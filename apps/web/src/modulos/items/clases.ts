@@ -16,7 +16,7 @@ export const ROTULO = 'text-2xs font-bold tracking-wider text-muted-foreground u
 export const TITULO_SEC = 'm-0 mb-2 flex items-center gap-2 text-sm font-bold [&>svg]:size-4 [&>svg]:text-muted-foreground';
 
 /** Botón que parece enlace (filtra la lista desde el pulso). */
-export const ENLACE = 'cursor-pointer border-0 bg-transparent p-0 font-bold text-primary underline underline-offset-2 hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
+export const ENLACE = 'cursor-pointer border-0 bg-transparent p-0 font-bold text-primary dark:text-primary-claro underline underline-offset-2 hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 /** Nota de ayuda en gris con su ícono. */
 export const NOTA = 'm-0 flex items-start gap-2 rounded-lg bg-muted px-4 py-2 text-sm text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-primary';

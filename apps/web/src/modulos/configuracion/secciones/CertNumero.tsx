@@ -42,7 +42,7 @@ export function Numeracion({ s }: { s: Seccion }) {
   return (
     <Tarjeta id="cfgCtNum" icono="hash" titulo="Numeración" desc="Arma el número con fichas. El correlativo nunca repite un número que ya existe.">
       <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-dashed border-primary/50 bg-primary/8 px-4 py-3" aria-live="polite">
-        <span className="font-mono text-xl font-bold text-primary">{x.num(x.n)}</span><small className="text-muted-foreground">Se reinicia {x.reinicio}</small></div>
+        <span className="font-mono text-xl font-bold text-primary dark:text-primary-claro">{x.num(x.n)}</span><small className="text-muted-foreground">Se reinicia {x.reinicio}</small></div>
       <div className={CAMPOS}>
         <Campo etiqueta="Prefijo" ayuda="Letras, números y guiones (máx. 10)" claseEntrada="font-mono uppercase" maxLength={10} placeholder="CERT" value={s.b<string>('cert_prefijo')} onChange={(e) => s.poner('cert_prefijo', e.target.value)} />
         <CampoNumero etiqueta="Empezar desde" ayuda="Solo cuenta si es mayor que el último emitido" min={1} valor={s.b<number>('cert_numero_inicio')} onCambiar={(v) => s.poner('cert_numero_inicio', Number(v) || 1)} />

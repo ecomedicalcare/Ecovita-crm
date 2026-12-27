@@ -24,7 +24,7 @@ export function VistaItem({ f, op, numero, sucio, ocupado, cancelar, otro }: Pro
       <div className="text-lg font-extrabold wrap-anywhere">{f.nombre.trim() || (prod ? 'Nombre del producto' : 'Nombre del servicio')}</div>
       <div className="flex flex-wrap gap-1"><Insignia color={color} icono={prod ? 'package' : 'stethoscope'}>{prod ? 'Producto' : 'Servicio'}</Insignia>{cat && <Insignia>{cat}{sub ? ` › ${sub}` : ''}</Insignia>}
         {f.estatus === 'inactivo' && <Insignia tono="aviso">Inactivo</Insignia>}</div>
-      <div className="grid rounded-md bg-primary/10 p-4"><span className={ROTULO}>Precio al paciente</span><b className="text-2xl text-primary tabular-nums">{rd(totalItem(p, it))}</b>
+      <div className="grid rounded-md bg-primary/10 p-4"><span className={ROTULO}>Precio al paciente</span><b className="text-2xl text-primary dark:text-primary-claro tabular-nums">{rd(totalItem(p, it))}</b>
         <small className={SUB}>{it > 0 ? `${rd(p)} + ITBIS ${num(it)} %` : p > 0 ? 'Exento de ITBIS' : 'Sin precio'}</small></div>
       <div className={cn(SUB, 'flex flex-wrap items-center gap-1 text-sm [&>svg]:size-3.5')}>{inv ? <><Icono n="boxes" /> {num(Number(f.stock_actual) || 0)} {uni?.abreviatura || 'und.'} en existencia{m !== null && <> · margen {m} %</>}</>
         : !prod ? <><Icono n="clock" /> {Number(f.duracion_minutos) || 0} min en la agenda</> : <><Icono n="info" /> Sin control de stock (unidad no inventariable)</>}</div>

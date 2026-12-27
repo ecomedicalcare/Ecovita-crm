@@ -49,7 +49,7 @@ export function QueMeLlamen({ cfg, listo, volver }: { cfg: ConfigReserva; listo:
       <div data-campo="mensaje"><CampoArea etiqueta="¿En qué le ayudamos?" obligatorio rows={3} maxLength={500} value={d.mensaje} error={e.mensaje} onChange={(x) => poner('mensaje', x.target.value)} onBlur={() => d.mensaje && tocar('mensaje')} /></div>
       <div data-campo="acepta" className="grid gap-2">
         <Casilla checked={d.acepta} onCheckedChange={(v) => poner('acepta', v === true)} aria-invalid={e.acepta ? true : undefined} className="pointer-coarse:min-h-12"
-          etiqueta={<span className="block">Acepto el <a href="/privacidad" target="_blank" rel="noopener" className="text-primary underline underline-offset-4">aviso de privacidad</a> y que la clínica use estos datos para llamarme.</span>} />
+          etiqueta={<span className="block">Acepto el <a href="/privacidad" target="_blank" rel="noopener" className="text-primary dark:text-primary-claro underline underline-offset-4">aviso de privacidad</a> y que la clínica use estos datos para llamarme.</span>} />
         {e.acepta && <p role="alert" className="m-0 text-sm text-destructive">{e.acepta}</p>}
       </div>
       {cfg.captcha.tipo && <Captcha ref={captcha} tipo={cfg.captcha.tipo} sitekey={cfg.captcha.sitekey} accion="reserva" activo boton="Enviar" oscuro={temaAcceso() === 'dark'} />}

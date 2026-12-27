@@ -58,7 +58,7 @@ export default function PaginaGuiaPuente() {
           <Alternar etiqueta="Computadora donde va el puente" valor={so} onCambiar={(v) => setSo(v as So)}
             opciones={[{ valor: 'windows', etiqueta: 'Windows', icono: 'monitor' }, { valor: 'mac', etiqueta: 'Mac', icono: 'apple' }]} />
           <p className="m-0 text-sm text-muted-foreground" aria-live="polite"><b className="text-foreground">{listos} de {PASOS.length}</b> pasos listos
-            {siguiente ? <> · sigue: <a className="text-primary underline-offset-4 hover:underline" href={`#paso-${siguiente.id}`}>{siguiente.titulo}</a></> : ' · ¡todo listo!'}</p>
+            {siguiente ? <> · sigue: <a className="text-primary dark:text-primary-claro underline-offset-4 hover:underline" href={`#paso-${siguiente.id}`}>{siguiente.titulo}</a></> : ' · ¡todo listo!'}</p>
         </div>
         <Progress value={Math.round((listos / PASOS.length) * 100)} aria-label="Avance de la guía" />
       </Tarjeta>

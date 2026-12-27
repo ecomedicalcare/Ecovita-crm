@@ -43,7 +43,7 @@ export function PanelItem({ id, op, onCerrar, editar, estatus, eliminar, pdf }: 
             <div className="grid grid-cols-3 gap-2 max-xs:grid-cols-1">
               <div className={CIFRA}><span className={ROTULO}>Precio</span><b>{it.precio > 0 ? rd(it.precio) : 'Sin precio'}</b></div>
               <div className={CIFRA}><span className={ROTULO}>ITBIS</span><b>{it.itbis_pct > 0 ? `${num(it.itbis_pct)} %` : 'Exento'}</b></div>
-              <div className={cn(CIFRA, 'bg-primary/12')}><span className={ROTULO}>Al paciente</span><b className="text-primary">{rd(totalItem(it.precio, it.itbis_pct))}</b></div></div>
+              <div className={cn(CIFRA, 'bg-primary/12')}><span className={ROTULO}>Al paciente</span><b className="text-primary dark:text-primary-claro">{rd(totalItem(it.precio, it.itbis_pct))}</b></div></div>
             {!prod && <p className={cn(SUB, 'm-0 inline-flex items-center gap-1 text-sm [&>svg]:size-4')}><Icono n="clock" /> Ocupa <b className="text-foreground">{it.duracion_minutos} min</b> en la agenda</p>}
           </SeccionPanel>
           {prod && conStock(it) && <Inventario it={it} />}

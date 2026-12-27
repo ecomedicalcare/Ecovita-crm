@@ -42,7 +42,7 @@ export function BarraTramos({ pasos, actual, avance = 0, abrir, etiqueta = 'Paso
           </span>
           {` de ${n}`}
         </span>
-        <span className="min-w-0 font-semibold break-words text-primary">{pasos[actual]}</span>
+        <span className="min-w-0 font-semibold break-words text-primary dark:text-primary-claro">{pasos[actual]}</span>
       </p>
       <ol className="m-0 grid list-none auto-cols-fr grid-flow-col gap-2 p-0">
         {pasos.map((t, i) => {

@@ -24,7 +24,7 @@ export function ListaContactos({ items, editable, abrir, accion, paginacion }: P
             <CeldaPrincipal onAbrir={() => abrir(c)} nombre={c.nombre}
               inicio={<span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-md bg-linear-to-br from-primary to-primary/70 text-xs font-extrabold text-primary-foreground">{ini(c.nombre)}</span>}
               detalle={<span className="flex flex-wrap items-center gap-1"><Insignia tono={tono}>{tt}</Insignia>{c.nombre_comercial && <small className={PEQUENO}>{c.nombre_comercial}</small>}
-                {c.vinculo && <span className="inline-flex items-center gap-1 text-xs text-primary [&_svg]:size-3"><Icono n="link" /> {c.vinculo}</span>}</span>} />
+                {c.vinculo && <span className="inline-flex items-center gap-1 text-xs text-primary dark:text-primary-claro [&_svg]:size-3"><Icono n="link" /> {c.vinculo}</span>}</span>} />
             <Celda etiqueta="RNC / cédula">{c.rnc ? <Codigo>{c.rnc}</Codigo> : <small className={PEQUENO}>Sin documento</small>}
               <small className={PEQUENO}>{c.persona === 'fisica' ? 'Persona física' : 'Persona jurídica'}</small></Celda>
             <Celda etiqueta="Contacto"><b className="wrap-anywhere">{c.telefono || c.correo || '—'}</b>{c.telefono && c.correo && <small className={cn(PEQUENO, 'wrap-anywhere')}>{c.correo}</small>}

@@ -126,7 +126,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             {d?.cita.nacionalidad && <span><Icono n="flag" /> {d.cita.nacionalidad}</span>}
           </p>
           {c.paciente_id
-            ? op.perm.pacientes && <Link className="inline-flex items-center gap-1 text-xs font-extrabold text-primary no-underline hover:underline" to={`/pacientes/${c.paciente_id}`}><Icono n="user-round" /> Ficha del paciente{d?.cita.paciente_codigo ? ` · ${d.cita.paciente_codigo}` : ''}</Link>
+            ? op.perm.pacientes && <Link className="inline-flex items-center gap-1 text-xs font-extrabold text-primary dark:text-primary-claro no-underline hover:underline" to={`/pacientes/${c.paciente_id}`}><Icono n="user-round" /> Ficha del paciente{d?.cita.paciente_codigo ? ` · ${d.cita.paciente_codigo}` : ''}</Link>
             : <NotaCampo><Icono n="user-x" /> Sin ficha de paciente vinculada.</NotaCampo>}
         </section>
         <Clinico x={d?.extras} />

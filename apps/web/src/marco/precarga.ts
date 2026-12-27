@@ -2,7 +2,7 @@ import { traerPantalla } from '@/modulos/cargarPantalla';
 import { moduloDe } from './arranque';
 
 /** Precarga la pantalla del módulo al que lleva una ruta (si aún no bajó en la cola) y los datos que declara. */
-function precargarDatos(pathname: string) {
+export function precargarRuta(pathname: string) {
   const m = moduloDe(pathname.replace(/\/+$/, '') || '/');
   if (!m) return;
   traerPantalla(m.Pagina);
@@ -19,7 +19,7 @@ export function escucharPrecarga() {
     const a = (e.target as Element | null)?.closest?.('a[href]');
     if (!(a instanceof HTMLAnchorElement) || a.origin !== location.origin || a.target === '_blank') return;
     if (a.pathname === location.pathname) return;
-    precargarDatos(a.pathname);
+    precargarRuta(a.pathname);
   };
   document.addEventListener('mouseover', al, { passive: true });
   document.addEventListener('focusin', al);

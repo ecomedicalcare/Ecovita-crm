@@ -25,7 +25,7 @@ const Fila = ({ icono, etiqueta, children }: { icono: string; etiqueta: string; 
 );
 
 const ENLACE =
-  'inline-flex min-h-6 pointer-coarse:min-h-12 items-center gap-1 text-sm font-semibold text-primary no-underline hover:underline';
+  'inline-flex min-h-6 pointer-coarse:min-h-12 items-center gap-1 text-sm font-semibold text-primary dark:text-primary-claro no-underline hover:underline';
 
 /**
  * res-5 (V3, Carlos 14-dic-2026): en el paso 1, antes de elegir, la columna muestra la clínica (horario de hoy,

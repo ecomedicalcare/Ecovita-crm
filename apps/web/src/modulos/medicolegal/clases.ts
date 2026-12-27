@@ -12,7 +12,7 @@ export const TONO: Record<'ok' | 'pend' | 'rev' | 'anu' | 'neu', Tono> = { ok: '
 export const REVOCADO = '#7c3aed';
 
 /** Código del documento (DL-2026-…), en mono y con el acento. */
-export const CODIGO = 'font-mono text-xs font-semibold tracking-wide text-primary';
+export const CODIGO = 'font-mono text-xs font-semibold tracking-wide text-primary dark:text-primary-claro';
 /** Celda de dos líneas de la tabla: dato y detalle. */
 export const CELDA = 'flex min-w-0 flex-col gap-0.5 [&>b]:truncate [&>b]:text-sm [&>b]:font-semibold [&>small]:flex [&>small]:flex-wrap [&>small]:items-center [&>small]:gap-1 [&>small]:text-xs [&>small]:text-muted-foreground';
 /** Etiqueta pequeña (representante, lectura, días esperando). */
@@ -29,7 +29,7 @@ export const ACCION = 'flex min-h-12 flex-col items-center justify-center gap-1 
 export const ELEGIBLE = 'relative flex cursor-pointer flex-col gap-1 rounded-lg border-2 border-border bg-card p-4 text-left text-foreground transition-colors hover:border-primary/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 export const ELEGIDA = 'border-primary ring-4 ring-primary/14';
 /** Ícono en su cuadrito con el acento. */
-export const ICONO_ACC = 'grid size-8 flex-none place-items-center rounded-md bg-primary/10 text-primary [&>svg]:size-4';
+export const ICONO_ACC = 'grid size-8 flex-none place-items-center rounded-md bg-primary/10 text-primary dark:text-primary-claro [&>svg]:size-4';
 /** Iniciales en círculo con el acento. */
 export const AVATAR = 'grid size-10 flex-none place-items-center rounded-full bg-primary text-sm font-extrabold text-primary-foreground';
 /** Caja suave (paciente elegido, resumen). */

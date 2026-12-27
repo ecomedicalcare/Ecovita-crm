@@ -27,7 +27,7 @@ export function Detalle({ c, p, ir, recargar }: { c: Certificacion; p: PasoCert;
   const titulo = 'm-0 flex items-center gap-2 text-base [&_svg]:size-4';
   return (
     <section className="grid min-w-0 gap-2" aria-labelledby="cert-det-t">
-      <small className="text-xs font-bold text-primary">Paso {p.n} de {total}</small>
+      <small className="text-xs font-bold text-primary dark:text-primary-claro">Paso {p.n} de {total}</small>
       <h2 id="cert-det-t" className="m-0 text-xl">{p.titulo}</h2>
       <p className="m-0 mb-1 text-muted-foreground">{p.desc}</p>
       <Tarjeta clase="gap-4">

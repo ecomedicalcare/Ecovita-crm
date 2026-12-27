@@ -61,7 +61,7 @@ function Vigencia({ s }: { s: Seccion }) {
   const m = s.b<number>('pacs_vigencia_meses'), otra = ![3, 6, 12, 24].includes(m), vence = new Date(), aviso = new Date();
   vence.setMonth(vence.getMonth() + m); aviso.setTime(vence.getTime() - 30 * 864e5);
   const punto = (ic: string, t: string, v: string) => (
-    <span className="flex items-center gap-2 text-sm"><Icono n={ic} className="size-5 flex-none text-primary" /><span className="flex flex-col"><small className="text-2xs text-muted-foreground">{t}</small><b>{v}</b></span></span>);
+    <span className="flex items-center gap-2 text-sm"><Icono n={ic} className="size-5 flex-none text-primary dark:text-primary-claro" /><span className="flex flex-col"><small className="text-2xs text-muted-foreground">{t}</small><b>{v}</b></span></span>);
   return (
     <Tarjeta id="cfgPxVig" icono="calendar-clock" tinte="emerald" titulo="Vigencia del informe firmado" desc="Hasta cuándo el informe se considera válido en la lista, en el PDF y en la página «Verificar PACS» del QR">
       <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Meses de vigencia">

@@ -42,7 +42,7 @@ export default function PaginaFrases() {
                 cabeceras={['Atajo', 'Título', 'Modalidad', 'Sección', 'Estado']}>
                 {l.map((f) => (
                   <Fila key={f.id}>
-                    <Celda etiqueta="Atajo"><span className="font-mono text-sm text-primary">/{f.atajo}</span></Celda>
+                    <Celda etiqueta="Atajo"><span className="font-mono text-sm text-primary dark:text-primary-claro">/{f.atajo}</span></Celda>
                     <Celda etiqueta="Título"><span className="font-semibold">{f.titulo}</span></Celda>
                     <Celda etiqueta="Modalidad">{f.modalidad ? MODALIDAD_PACS[f.modalidad].l : 'Todas'}</Celda>
                     <Celda etiqueta="Sección">{f.seccion ? SEC[f.seccion] : 'Cualquiera'}</Celda>

@@ -44,7 +44,7 @@ export function PanelProduccion({ f }: { f: FiltroRep }) {
         <Tarjeta icono="globe" titulo="Cobrado en otra moneda">
           {d.extranjero.length ? <ul className={RENGLONES}>{d.extranjero.map((x) => <li key={x.moneda} className={RENGLON}><span>{x.moneda}<small>{nf(x.n)} cobros · {x.moneda} {nf(x.total, 2)}</small></span><b>{rd(x.pesos)}</b></li>)}</ul>
             : <p className={SIN_DATOS}>Nada en otra moneda en este período.</p>}</Tarjeta>
-        <Tarjeta icono="undo-2" titulo="Devoluciones" hint={<Link className="text-primary" to="/ventas?vista=notas">Ver notas de crédito</Link>}>
+        <Tarjeta icono="undo-2" titulo="Devoluciones" hint={<Link className="text-primary dark:text-primary-claro" to="/ventas?vista=notas">Ver notas de crédito</Link>}>
           <ul className={RENGLONES}><li className={RENGLON}><span>Notas de crédito<small>{nf(d.devoluciones.n)} emitidas</small></span><b>{rd(d.devoluciones.total)}</b></li></ul></Tarjeta>
       </div>}
       <TablaProduccion d={d} />

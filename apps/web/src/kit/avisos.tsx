@@ -27,7 +27,7 @@ export function toast(
   if (tipo === 'error') return void sonner.error(<span role="alert">{msg}</span>, o);
   if (tipo === 'warn') return void sonner.warning(msg, o);
   if (tipo === 'info') return void sonner.info(msg, o);
-  sonner(msg, { ...o, icon: <Icono n="radio" className="size-4 text-primary" /> });
+  sonner(msg, { ...o, icon: <Icono n="radio" className="size-4 text-primary dark:text-primary-claro" /> });
 }
 
 /** Ícono y color de cada tipo: el color va en el ícono, la letra queda neutra (R7). */

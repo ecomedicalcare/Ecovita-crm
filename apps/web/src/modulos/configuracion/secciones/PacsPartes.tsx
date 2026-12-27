@@ -55,7 +55,7 @@ export function PacsRetencion({ s }: { s: Seccion }) {
           <div className="flex flex-col gap-2">
             <Slider min={12} max={240} step={12} value={[meses - (meses % 12) || 12]} onValueChange={([v]) => s.poner('pacs_purga_meses', v ?? 12)} etiquetaThumb="Antigüedad" />
             <div className="flex justify-between text-2xs text-muted-foreground" aria-hidden="true"><span>1 año</span><span>5 años</span><span>10 años</span><span>20</span></div>
-            <div className="flex items-center justify-between gap-2"><b className="text-lg text-primary">{anios(meses)}</b><span className="inline-flex items-center gap-2 text-sm"><CampoNumero className="w-28" unidad="meses" min={12} max={240} valor={meses} aria-label="Meses"
+            <div className="flex items-center justify-between gap-2"><b className="text-lg text-primary dark:text-primary-claro">{anios(meses)}</b><span className="inline-flex items-center gap-2 text-sm"><CampoNumero className="w-28" unidad="meses" min={12} max={240} valor={meses} aria-label="Meses"
               onCambiar={(v) => s.poner('pacs_purga_meses', Math.max(12, Math.min(240, Math.round(Number(v)) || 12)))} /></span></div>
           </div>
           <Rotulo>Contar desde</Rotulo>

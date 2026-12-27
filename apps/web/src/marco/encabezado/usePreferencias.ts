@@ -46,7 +46,36 @@ function aplicarTemaPref(t: Preferencias['tema']) {
   aplicandoTema = false;
 }
 
-const AVISO_FALLO = 'Se aplicó en este equipo, pero no se pudo guardar en tu usuario.';
+const AVISO_FALLO = 'Se aplicó en este equipo. Se guardará en tu usuario cuando vuelva la conexión.';
+
+// MAR-008: un cambio que no llegó al servidor queda marcado; al volver a entrar se manda el del equipo en vez de
+// perderlo bajo el que trae el servidor. Se reintenta a los 3 y a los 10 s, y al volver la red.
+const PENDIENTE = 'crmPrefsPendiente';
+const marcar = (si: boolean) => {
+  try {
+    if (si) localStorage.setItem(PENDIENTE, '1');
+    else localStorage.removeItem(PENDIENTE);
+  } catch {
+    /* idem */
+  }
+};
+const pendiente = () => {
+  try {
+    return localStorage.getItem(PENDIENTE) === '1';
+  } catch {
+    return false;
+  }
+};
+const ESPERAS = [3000, 10000];
+function enviar(p: Preferencias, intento = 0) {
+  api<{ prefs: Preferencias }>('/api/preferencias', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefs: p }) })
+    .then(() => marcar(false))
+    .catch(() => {
+      const espera = ESPERAS[intento];
+      if (espera === undefined) return toast('warn', AVISO_FALLO);
+      window.setTimeout(() => enviar(sanearPreferencias(leerLocal() ?? p), intento + 1), espera);
+    });
+}
 
 export function usePreferencias() {
   const [prefs, setPrefs] = useState<Preferencias>(() => sanearPreferencias(leerLocal() ?? PREFERENCIAS_DEFECTO));
@@ -54,15 +83,24 @@ export function usePreferencias() {
 
   const guardar = useCallback((p: Preferencias) => {
     guardarLocal(p);
+    marcar(true);
     window.clearTimeout(tGuardar.current);
-    tGuardar.current = window.setTimeout(() => {
-      api<{ prefs: Preferencias }>('/api/preferencias', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefs: p }) }).catch(() => toast('warn', AVISO_FALLO));
-    }, 500);
+    tGuardar.current = window.setTimeout(() => enviar(p), 500);
   }, []);
 
   // El servidor manda: al entrar se traen las guardadas y se aplican
   useEffect(() => {
     let vivo = true;
+    const alVolver = () => pendiente() && enviar(sanearPreferencias(leerLocal() ?? PREFERENCIAS_DEFECTO));
+    window.addEventListener('online', alVolver);
+    // Quedó un cambio sin guardar en el servidor: manda el del equipo, que es el último que eligió la persona
+    if (pendiente()) {
+      alVolver();
+      return () => {
+        vivo = false;
+        window.removeEventListener('online', alVolver);
+      };
+    }
     pedirPreferencias()
       .then(({ prefs: p }) => {
         if (!vivo) return;
@@ -77,6 +115,7 @@ export function usePreferencias() {
       });
     return () => {
       vivo = false;
+      window.removeEventListener('online', alVolver);
     };
   }, []);
 

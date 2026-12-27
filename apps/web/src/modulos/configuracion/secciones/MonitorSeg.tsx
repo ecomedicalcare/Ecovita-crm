@@ -69,7 +69,7 @@ export function MonitorSeg() {
               {r.frenada && <Insignia tono="peligro">Limitada</Insignia>}</li>) : vacio('Sin fallos en 24 horas')}</ul></Caja>
           <Caja ancha icono="monitor-smartphone" titulo="Sesiones activas" nota={`(con actividad en los últimos ${d.inactividadMin} min)`}>
             <ul className={cn(LISTA, DESLIZA)}>{d.sesiones.length ? d.sesiones.map((x) => <li key={x.id} className={FILA}>
-              <span className="grid size-8 flex-none place-items-center rounded-lg bg-primary/12 text-primary [&_svg]:size-4"><Icono n={x.ico} /></span>
+              <span className="grid size-8 flex-none place-items-center rounded-lg bg-primary/12 text-primary dark:text-primary-claro [&_svg]:size-4"><Icono n={x.ico} /></span>
               <span className={TEXTO}><b>{x.nombre} {x.actual && <Insignia tono="ok">Esta sesión</Insignia>} {x.dosfa && <Insignia icono="smartphone"><abbr title="Con verificación en 2 pasos" className="no-underline">2FA</abbr></Insignia>}</b>
                 <small>{x.rol} · {x.equipo} · {x.ip || 'sin IP'} · activa {hace(x.actividad)} · desde {hora(x.inicio)}</small></span>
               {!x.actual && <span className="flex flex-none gap-0.5"><BotonIcono icono="log-out" etiqueta="Cerrar esta sesión" onClick={() => void hacer('cerrar_sesion', x.id, `¿Cerrar esta sesión de ${x.nombre}?`, 'Cerrar sesión')} />

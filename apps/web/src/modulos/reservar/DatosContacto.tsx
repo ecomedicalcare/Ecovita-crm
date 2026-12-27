@@ -126,7 +126,7 @@ export function DatosContacto({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
                   href="/privacidad"
                   target="_blank"
                   rel="noopener"
-                  className="text-primary underline underline-offset-4"
+                  className="text-primary dark:text-primary-claro underline underline-offset-4"
                 >
                   aviso de privacidad
                 </a>{' '}

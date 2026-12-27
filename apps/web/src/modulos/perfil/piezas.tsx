@@ -48,7 +48,7 @@ export function Caja({ titulo, icono, color, ayuda, extra, onSubmit, clase, dato
 }
 
 /** Caja del ícono de una fila de lista, con el tinte del acento (era .eco-pf-lista__ico). */
-export const ICONO_FILA = 'grid size-9 flex-none place-items-center rounded-md bg-primary/11 text-primary [&_svg]:size-4';
+export const ICONO_FILA = 'grid size-9 flex-none place-items-center rounded-md bg-primary/11 text-primary dark:text-primary-claro [&_svg]:size-4';
 /** Botones de una fila de lista, a la derecha (era .eco-pf-lista__acc). */
 export const ACCIONES_FILA = 'flex flex-none gap-1';
 /** Detalle apagado junto al nombre (era .eco-pf-tenue). */

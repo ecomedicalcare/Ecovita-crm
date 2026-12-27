@@ -38,7 +38,7 @@ export function Preguntas({ q }: { q: string }) {
       {vis.map(([p, r, ic], i) => (
         <details key={p} className="group" open={!!q || i === 0}>
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 p-4 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
-            <span className="inline-grid flex-none text-primary [&_svg]:size-4"><Icono n={ic} /></span><span className={`flex-1 ${PARTE}`}>{p}</span>
+            <span className="inline-grid flex-none text-primary dark:text-primary-claro [&_svg]:size-4"><Icono n={ic} /></span><span className={`flex-1 ${PARTE}`}>{p}</span>
             <Icono n="chevron-down" className="size-4 flex-none text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
           </summary>
           <p className={`m-0 pr-4 pb-4 pl-11 leading-relaxed text-muted-foreground ${PARTE}`}>{conNegrita(r)}</p>

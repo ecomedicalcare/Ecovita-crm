@@ -52,7 +52,7 @@ export function Feriados({ b, d }: { b: BorradorHor; d: DatosHorarios }) {
           const pref = `${anio}-${String(m + 1).padStart(2, '0')}`, n = new Date(anio, m + 1, 0).getDate(), hueco = (new Date(anio, m, 1).getDay() + 6) % 7;
           const cuenta = vivos.filter((f) => f.fecha.startsWith(pref) && f.activo).length;
           return (
-            <div key={m}><b className="mb-1 block text-xs">{mes}{cuenta > 0 && <small className="text-primary"> {cuenta}</small>}</b>
+            <div key={m}><b className="mb-1 block text-xs">{mes}{cuenta > 0 && <small className="text-primary dark:text-primary-claro"> {cuenta}</small>}</b>
               <div className="grid grid-cols-7 gap-0.5">{Array.from({ length: hueco }, (_, i) => <i key={`v${i}`} />)}
                 {Array.from({ length: n }, (_, i) => {
                   const k = `${pref}-${String(i + 1).padStart(2, '0')}`, f = porFecha.get(k);

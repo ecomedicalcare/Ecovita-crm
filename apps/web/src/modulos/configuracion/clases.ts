@@ -45,7 +45,7 @@ export const CELDA =
 export const CELDA_PRINCIPAL =
   'flex min-w-0 flex-row items-center gap-4 rounded-2xl border border-border bg-linear-135 from-primary/12 to-card to-70% p-4 [&_small]:text-2xs [&_small]:font-extrabold [&_small]:tracking-wider [&_small]:text-muted-foreground [&_small]:uppercase [&_b]:text-base [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1 [&_span]:text-sm [&_span]:text-muted-foreground';
 /** Logo o ícono de la celda principal. */
-export const LOGO_CELDA = 'grid size-13 flex-none place-items-center overflow-hidden rounded-2xl bg-primary/14 font-extrabold text-primary [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain [&_svg]:size-6';
+export const LOGO_CELDA = 'grid size-13 flex-none place-items-center overflow-hidden rounded-2xl bg-primary/14 font-extrabold text-primary dark:text-primary-claro [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain [&_svg]:size-6';
 /** Anillo de avance pequeño (perfil completo, escudo): --p = porcentaje. */
 export const ANILLO = 'grid size-14 flex-none place-items-center rounded-full anillo-cfg';
 export const ANILLO_CENTRO = 'grid size-11 place-items-center rounded-full bg-card text-sm font-extrabold not-italic';
@@ -61,7 +61,7 @@ export const MEDIDAS = 'flex min-w-0 flex-wrap items-end gap-4 [&>small]:flex-1 
 /** Nota de una línea con su ícono y fondo suave (era .cfg-hp-nota). */
 export const NOTA_ICONO = 'm-0 flex min-w-0 items-center gap-2 rounded-md bg-muted/60 p-2 text-sm [&>svg]:flex-none';
 /** Ícono al inicio de una fila de lista (sucursal, secuencia, impuesto…). */
-export const ICONO_FILA = 'grid size-8 flex-none place-items-center rounded-md bg-primary/12 text-primary [&_svg]:size-4';
+export const ICONO_FILA = 'grid size-8 flex-none place-items-center rounded-md bg-primary/12 text-primary dark:text-primary-claro [&_svg]:size-4';
 /** Fila de una lista corta (tipos, avisos): fondo suave, el texto crece y las acciones al final. */
 export const ITEM = 'flex min-w-0 flex-wrap items-center gap-2 rounded-md bg-muted/60 p-2';
 /** Texto de un ITEM: título y detalle apilados. */

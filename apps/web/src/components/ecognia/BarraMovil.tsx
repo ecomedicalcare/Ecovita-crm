@@ -99,7 +99,7 @@ export function BotonFijo({
             >
               <span className="truncate font-semibold text-foreground first-letter:uppercase">{izq}</span>
               {der && <span className="flex-none tabular-nums">· {der}</span>}
-              <span className="ml-auto inline-flex flex-none items-center gap-1 font-semibold text-primary">
+              <span className="ml-auto inline-flex flex-none items-center gap-1 font-semibold text-primary dark:text-primary-claro">
                 Ver <Icono n="chevron-up" className="size-4" />
               </span>
             </button>
