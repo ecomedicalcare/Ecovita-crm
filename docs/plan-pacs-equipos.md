@@ -137,6 +137,7 @@ internet de la clínica (para clips pesados).
 | **pacs-d4** | Piloto con el ecógrafo en la clínica (una semana, con la subida manual como respaldo) |
 | **pacs-d5** | Resto de equipos; capturadora para los que no tienen DICOM |
 | **pacs-d6** | Orthanc en la nube y visor OHIF. Carlos eligió la opción A (24-dic): Hetzner + Cloudflare R2. Plan: https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1 (rondas d6-0 a d6e). Las medidas por DICOM SR ya se hicieron en pacs-d3c |
+| **pacs-d6a** (26-dic) | `tools/pacs-nube/`: Orthanc (índice en PostgreSQL, originales cifrados en R2, autorización contra Ecognia, DICOMweb, OHIF), Caddy como única puerta, túnel de Cloudflare, `instalar.sh`, copia nocturna cifrada del índice y `prueba/probar.sh` (19 comprobaciones sin cuentas). En Ecognia: migración 167 `pacs.visor_sesiones`, `POST /api/pacs/visor_sesion` (clave `ecv_` de 30 min de un estudio, bitácora) y `POST /api/pacs/visor/validar` (lo llama Orthanc con `VISOR_CLAVE_SERVICIO`; la clave del puente sube). Falta d6-0 (cuentas de Carlos) para instalarlo de verdad |
 
 ## Fuentes
 - Orthanc Book: [plugin de Worklists](https://orthanc.uclouvain.be/book/faq/worklist.html),

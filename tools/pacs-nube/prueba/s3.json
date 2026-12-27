@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "prueba",
+      "credentials": [{ "accessKey": "prueba", "secretKey": "prueba-secreto-local" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

@@ -28,6 +28,7 @@ import { auto, ejecutar, vistaPrevia } from './retencion/purga';
 import { recordatorioPacs } from './retencion/recordatorio';
 import { chat, estadoIa, historial, limpiar, sugerir, verificar } from './ia/asistente';
 import { revisar } from './ia/revisar';
+import { crearSesionVisor } from './visor-nube/sesion';
 import { aprender, borrarMemoria, guardarMemoria, listaMemoria } from './ia/memoria';
 import { listaBiblioteca } from './ia/biblioteca';
 import { medir, mediciones } from './ia/medir';
@@ -108,6 +109,8 @@ export const POST: Record<string, AccionPost> = {
   referencia: (i, { q, p }) => guardarReferencia(q, i, p),
   lado: (i, { q, p }) => guardarLado(q, i, p),
   eliminar_imagen: (i, { q, p }) => eliminarImagen(q, i.archivo_id, p),
+  // pacs-d6 · visor avanzado en la nube: clave de 30 minutos de un solo estudio
+  visor_sesion: (i, { q, p }) => crearSesionVisor(q, i, p),
   // pacs-3 · informe y plantillas
   guardar_informe: (i, { q, p }) => guardarInforme(q, i, p),
   reabrir_informe: (i, { q, p }) => reabrirInforme(q, i, p),
