@@ -1,6 +1,6 @@
 import { trasPintar } from '@/lib/trasPintar';
 import { useEffect, useRef, type RefObject } from 'react';
-import { REDUCIDO } from './formato';
+import { sinMovimiento } from './formato';
 
 /**
  * Indicador de scroll horizontal = CrmModern.scrollHint(scroller, host) del CRM:
@@ -37,7 +37,7 @@ export function useScrollHint(
       d.querySelector('button')!.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        sc.scrollBy({ left: dir * Math.max(160, sc.clientWidth * 0.7), behavior: REDUCIDO ? 'auto' : 'smooth' });
+        sc.scrollBy({ left: dir * Math.max(160, sc.clientWidth * 0.7), behavior: sinMovimiento() ? 'auto' : 'smooth' });
       });
       host.appendChild(d);
       return d;
@@ -79,14 +79,14 @@ export function useScrollHint(
       revelar: (el) => {
         if (!el) return;
         const c = el.offsetLeft - (sc.clientWidth - el.offsetWidth) / 2;
-        sc.scrollTo({ left: Math.max(0, c), behavior: REDUCIDO ? 'auto' : 'smooth' });
+        sc.scrollTo({ left: Math.max(0, c), behavior: sinMovimiento() ? 'auto' : 'smooth' });
       },
     };
 
     // Empujoncito único por sesión: enseña que la barra se mueve
     let tEmpujon = 0;
     let sinEmpujon = () => {};
-    if (!REDUCIDO && opts.empujon !== false) {
+    if (!sinMovimiento() && opts.empujon !== false) {
       let vio = false;
       try {
         vio = sessionStorage.getItem('crmShNudge') === '1';

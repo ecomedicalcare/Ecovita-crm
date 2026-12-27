@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Anillo, REDUCIDO } from '@/kit';
+import { Anillo, sinMovimiento } from '@/kit';
 import { cn } from '@/lib/utils';
 
 /**
@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * estado; al tocarla se va a ella. En celular y tablet es una barra que se desplaza sola.
  */
 export interface Paso { id: string; t: string; ok: boolean; obligatorio?: boolean }
-export const irSeccion = (id: string) => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: REDUCIDO ? 'auto' : 'smooth', block: 'start' });
+export const irSeccion = (id: string) => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: sinMovimiento() ? 'auto' : 'smooth', block: 'start' });
 
 export function Indice({ pasos, paciente }: { pasos: Paso[]; paciente: string }) {
   const [activa, setActiva] = useState(pasos[0]!.id), lista = useRef<HTMLOListElement>(null);
@@ -21,7 +21,7 @@ export function Indice({ pasos, paciente }: { pasos: Paso[]; paciente: string })
   }, []);
   useEffect(() => { // solo se desplaza la barra, no la página
     const l = lista.current, b = l?.querySelector<HTMLElement>('[aria-current]');
-    if (l && b) l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: REDUCIDO ? 'auto' : 'smooth' });
+    if (l && b) l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: sinMovimiento() ? 'auto' : 'smooth' });
   }, [activa]);
   const hechos = pasos.filter((p) => p.ok).length, faltan = pasos.filter((p) => p.obligatorio && !p.ok).map((p) => p.t.toLowerCase());
   return (

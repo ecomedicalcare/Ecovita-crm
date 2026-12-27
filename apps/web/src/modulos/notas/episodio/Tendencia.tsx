@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { ChartConfiguration } from 'chart.js';
 import type { PuntoVitalNota } from '@ecovita/shared';
-import { CajaGrafica, REDUCIDO, chartTxt, usePaleta } from '@/kit';
+import { CajaGrafica, sinMovimiento, chartTxt, usePaleta } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { Lienzo } from '@/kit/graficas/Lienzo';
 
@@ -17,7 +17,7 @@ export function TendenciaVitales({ puntos }: { puntos: PuntoVitalNota[] }) {
     const d = M.find((x) => x[0] === m)!, tc = chartTxt(), cols = [pal.acc, pal.series[3] ?? pal.acc];
     return { type: 'line', data: { labels: puntos.map((p) => p.fecha.slice(5).split('-').reverse().join('/')),
       datasets: d[2].map((k, i) => ({ label: d[3][i], data: puntos.map((p) => p[k] as number | null), borderColor: cols[i], backgroundColor: `${cols[i]}26`, fill: i === 0, tension: 0.3, spanGaps: true, pointRadius: 4 })) },
-      options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 600 }, interaction: { mode: 'index', intersect: false },
+      options: { responsive: true, maintainAspectRatio: false, animation: sinMovimiento() ? false : { duration: 600 }, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { position: 'bottom', labels: { color: tc, boxWidth: 10 } }, tooltip: { callbacks: { title: (x) => `${x[0]?.label} · ${puntos[x[0]?.dataIndex ?? 0]?.codigo ?? ''}` } } },
         scales: { x: { grid: { display: false }, ticks: { color: tc } }, y: { ticks: { color: tc }, grid: { color: 'rgba(100,116,139,.12)' } } } } };
   }, [m, puntos, pal]);

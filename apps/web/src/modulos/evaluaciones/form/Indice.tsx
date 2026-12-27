@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SECCIONES_EVAL } from '@ecovita/shared';
-import { Anillo, BarraFija, Boton, REDUCIDO, useMedia } from '@/kit';
+import { Anillo, BarraFija, Boton, sinMovimiento, useMedia } from '@/kit';
 import { cn } from '@/lib/utils';
 import type { EstadoSec } from './avance';
 import { irSeccion } from './navegar';
@@ -28,7 +28,7 @@ export function Indice({ f, paciente }: { f: Fe; paciente: string }) {
   useEffect(() => {
     const l = lista.current, b = l?.querySelector<HTMLElement>('[aria-current]');
     if (!l || !b) return;
-    l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, top: b.offsetTop - (l.clientHeight - b.offsetHeight) / 2, behavior: REDUCIDO ? 'auto' : 'smooth' });
+    l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, top: b.offsetTop - (l.clientHeight - b.offsetHeight) / 2, behavior: sinMovimiento() ? 'auto' : 'smooth' });
   }, [activa]);
   const pct = f.prog.pct, faltan = SECCIONES_EVAL.filter(([id]) => ['vacio', 'medio'].includes(f.estado(id)[0])).length;
   return (

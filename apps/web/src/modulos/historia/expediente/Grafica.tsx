@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import type { ChartConfiguration } from 'chart.js';
-import { REDUCIDO, chartTxt, usePaleta } from '@/kit';
+import { sinMovimiento, chartTxt, usePaleta } from '@/kit';
 import { Lienzo } from '@/kit/graficas/Lienzo';
 
 const SIN: NonNullable<ChartConfiguration<'line'>['plugins']> = [];
@@ -12,7 +12,7 @@ export function GraficaLinea({ cfg, etiqueta, plugins = SIN }: { cfg: (tc: strin
   const pal = usePaleta();
   const completa = useCallback(() => {
     const c = cfg(chartTxt(), pal.acc);
-    c.options = { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 600 }, interaction: { mode: 'index', intersect: false }, ...c.options };
+    c.options = { responsive: true, maintainAspectRatio: false, animation: sinMovimiento() ? false : { duration: 600 }, interaction: { mode: 'index', intersect: false }, ...c.options };
     return { ...c, plugins } as ChartConfiguration;
   }, [cfg, pal, plugins]);
   return <Lienzo cfg={completa} etiqueta={etiqueta} />;

@@ -1,4 +1,4 @@
-import { REDUCIDO } from '@/kit/formato';
+import { sinMovimiento } from '@/kit/formato';
 
 /**
  * Salto líquido del rail del menú (ui-marco-1 S4, Carlos 16-dic-2026): el mismo efecto de PestanasGoo
@@ -12,7 +12,7 @@ const vivas = new WeakMap<HTMLElement, Animation[]>();
 
 export function saltarRail(cuerpo: HTMLElement, gotas: HTMLElement[], a: CajaRail, b: CajaRail) {
   vivas.get(cuerpo)?.forEach((x) => x.cancel());
-  if (REDUCIDO || !cuerpo.animate || Math.abs(a.top - b.top) < 2) return;
+  if (sinMovimiento() || !cuerpo.animate || Math.abs(a.top - b.top) < 2) return;
   // La estela se queda cerca del destino (hasta 3 ítems hacia el de antes): en un menú largo, estirarla de punta a punta
   // tapaba media lista con un bloque de color.
   const largo = b.height * 3;

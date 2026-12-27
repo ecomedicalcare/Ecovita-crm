@@ -12,6 +12,7 @@ import { hojaHtml, probar } from './hoja';
 import { CLAVE_PL, listaPl, unaPl, type PlCompleta, type PlDl } from './tipos';
 import { SELLO } from '../firma/clases';
 import '@/estilos/modulos-propios.css';
+import { sinMovimiento } from '@/kit/formato';
 
 /**
  * Plantillas de documentos legales: tarjetas que se ordenan arrastrando el asa (o con ↑ ↓),
@@ -33,7 +34,7 @@ export default function PaginaPlantillasDl() {
     const cards = () => [...(caja.current?.querySelectorAll<HTMLElement>('.tpl-card[data-id]') ?? [])], antes = new Map(cards().map((c) => [c.dataset.id, c.getBoundingClientRect().top]));
     fn();
     requestAnimationFrame(() => cards().forEach((c) => { if (Number(c.dataset.id) === arr.current?.id) return; const d = (antes.get(c.dataset.id) ?? 0) - c.getBoundingClientRect().top;
-      if (d && !matchMedia('(prefers-reduced-motion: reduce)').matches) c.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' }); }));
+      if (d && !sinMovimiento()) c.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' }); }));
   };
   const mover = (id: number, a: number) => { const i = lista.findIndex((x) => x.id === id), j = i + a; if (i < 0 || j < 0 || j >= lista.length) return;
     const l = [...lista]; [l[i], l[j]] = [l[j]!, l[i]!]; flip(() => setLista(l)); guardarOrden(l); };

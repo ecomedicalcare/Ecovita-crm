@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { toast } from './avisos';
+import { sinMovimiento } from './formato';
 
 type Revision<T> =
   | { success: true; data: T }
@@ -62,7 +63,7 @@ export function useErrores<T = unknown>(revisar?: () => Revision<T>) {
       // Un error sin campo a la vista y sin Aviso propio (`general`) sale en un toast, para que nunca quede oculto
       if (!el && !conAviso.current) toast('error', r.error.issues[0]?.message ?? 'Revisa los datos.');
       el?.focus();
-      el?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      el?.scrollIntoView({ block: 'center', behavior: sinMovimiento() ? 'auto' : 'smooth' });
     });
     return null;
   };

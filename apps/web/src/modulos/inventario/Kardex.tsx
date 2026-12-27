@@ -1,7 +1,7 @@
 import { memo, useCallback } from 'react';
 import type { ChartConfiguration } from 'chart.js';
 import type { ArticuloInv, KardexInv, KardexMovInv, OpcionesInv } from '@ecovita/shared';
-import { Boton, BotonIcono, CajaGrafica, Cargando, Codigo, Icono, ListaBarras, Panel, REDUCIDO, chartTxt, corta, usePaleta } from '@/kit';
+import { Boton, BotonIcono, CajaGrafica, Cargando, Codigo, Icono, ListaBarras, Panel, sinMovimiento, chartTxt, corta, usePaleta } from '@/kit';
 import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { TEXTO } from '@/components/ecognia/tonos';
@@ -23,7 +23,7 @@ const Evolucion = memo(function Evolucion({ serie, color, min }: { serie: Kardex
       data: { labels: serie.map((x) => corta(x[0])), datasets: [
         { label: 'Existencia', data: serie.map((x) => x[1]), borderColor: color, backgroundColor: `${color}22`, fill: true, tension: .25, pointRadius: 0, borderWidth: 2 },
         ...(min > 0 ? [{ label: 'Mínimo', data: serie.map(() => min), borderColor: '#ea580c', borderDash: [4, 4], pointRadius: 0, borderWidth: 1, fill: false }] : [])] },
-      options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 600 }, plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+      options: { responsive: true, maintainAspectRatio: false, animation: sinMovimiento() ? false : { duration: 600 }, plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
         scales: { x: { grid: { display: false }, ticks: { color: tc, maxTicksLimit: 6, font: { size: 10 } } }, y: { beginAtZero: true, ticks: { color: tc, font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.12)' } } } },
     };
   }, [serie, color, min, pal]); // eslint-disable-line react-hooks/exhaustive-deps -- pal: rearmar con el tema nuevo

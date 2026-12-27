@@ -1,7 +1,7 @@
 import { htmlIcono } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
 import { logoEnGrupo } from '@/lib/logoDoc';
-import { estampar, firma, preparar, REDUCIDO } from '../firma/sello';
+import { estampar, firma, preparar, sinMovimiento } from '../firma/sello';
 import { marcarTitulos, type CfgPl } from './tipos';
 
 /**
@@ -62,10 +62,10 @@ let corriendo = 0;
 export async function probar(raiz: HTMLElement | null, c: CfgPl) {
   if (!raiz) return;
   const yo = ++corriendo, fs = [...raiz.querySelectorAll<HTMLElement>('.tplg-papel__f')], s = raiz.querySelector<HTMLElement>('.tplg-sello');
-  const pausa = (ms: number) => new Promise((r) => window.setTimeout(r, REDUCIDO ? 0 : ms));
+  const pausa = (ms: number) => new Promise((r) => window.setTimeout(r, sinMovimiento() ? 0 : ms));
   fs.forEach((f) => { f.classList.remove('is-firmada'); firma(f, false); });
   if (s) { preparar(s, { clinica: c.clinica.nombre }); s.classList.remove('is-puesto', 'is-tinta', 'is-quita'); s.classList.add('is-espera'); }
-  raiz.querySelector('.tplg-papel__otorga')?.scrollIntoView({ behavior: REDUCIDO ? 'auto' : 'smooth', block: 'center' });
+  raiz.querySelector('.tplg-papel__otorga')?.scrollIntoView({ behavior: sinMovimiento() ? 'auto' : 'smooth', block: 'center' });
   await pausa(500);
   for (const f of fs) { if (yo !== corriendo) return; f.classList.add('is-firmada'); await pausa(420); firma(f, true, { caja: '.tplg-papel__trazo' }); await pausa(520); }
   if (yo === corriendo && s) await estampar(s, { host: raiz });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PrepFirmaDl } from '@ecovita/shared';
-import { Icono, REDUCIDO } from '@/kit';
+import { Icono, sinMovimiento } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
 import type { EstadoFirma } from './estado';
 import type { ResFirma } from './guardar';
@@ -86,7 +86,7 @@ function Listo({ d, res, pila }: { d: PrepFirmaDl; res: ResFirma; pila: string }
   const ref = useRef<HTMLDivElement>(null), g = grupos(res.hash || res.huella);
   useEffect(() => {
     const cont = ref.current; if (!cont) return;
-    const ks = cont.querySelector<HTMLElement>('.dlf-k__sello'), pausa = (ms: number) => new Promise((r) => window.setTimeout(r, REDUCIDO ? 0 : ms));
+    const ks = cont.querySelector<HTMLElement>('.dlf-k__sello'), pausa = (ms: number) => new Promise((r) => window.setTimeout(r, sinMovimiento() ? 0 : ms));
     if (ks) preparar(ks, { clinica: d.clinica.nombre, hint: false });
     void pausa(350).then(() => { cont.classList.add('is-firmas'); return pausa(650); })
       .then(() => (ks && d.clinica.sello.mostrar ? estampar(ks, { host: cont }) : null))

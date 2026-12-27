@@ -1,11 +1,12 @@
+import { sinMovimiento } from '@/kit/formato';
 /**
  * Inclinación 3D de una tarjeta al pasar el puntero (como las tarjetas «Mes» del CRM, agenda-mes3d.js): el puntero
  * fija --rx / --ry y un brillo (--gx / --gy) que la recorre. Solo con mouse y sin «movimiento reducido».
  */
 const FINO = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
-const QUIETO = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export const inclinar = FINO && !QUIETO ? {
+
+export const inclinar = FINO && !sinMovimiento() ? {
   onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
     const el = e.currentTarget, r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;

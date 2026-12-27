@@ -2,8 +2,13 @@
  * Formato de números, dinero y fechas: igual que crm-kit.js (CK.nf, money, fecha, fechaHora, corta, hace…).
  * Locale es-DO, como el CRM PHP.
  */
-export const REDUCIDO =
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/**
+ * ¿Sin movimiento? «Reducir movimiento» del sistema o Movimiento apagado en Personalizar (<html data-motion="off">).
+ * Es una función (MOT-006, HOM-004): antes era una constante que se leía una vez y no veía Personalizar.
+ */
+export const sinMovimiento = () =>
+  typeof window !== 'undefined' &&
+  (!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off');
 
 /** «1 estudio», «3 estudios»: sin «(s)» (TXT-012). Con `varios` para plurales irregulares. */
 export const plural = (n: number, uno: string, varios = `${uno}s`) => `${nf(n)} ${n === 1 ? uno : varios}`;

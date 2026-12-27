@@ -14,6 +14,7 @@ import { ProveedorBarra } from './estado';
 import { SinConexion } from './SinConexion';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
+import { enfocarPantalla } from './focoPantalla';
 import { escucharScroll, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
 import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
 import { AvisoPrivacidad } from './legal/AvisoPrivacidad';
@@ -41,7 +42,7 @@ export function Marco() {
   useLayoutEffect(() => {
     // Al montar no hay altura que sostener: medirla ahí forzaba un recálculo de estilos antes del primer pintado
     if (primera.current) primera.current = false;
-    else if (previa.current !== pathname) { previa.current = pathname; soltarAlturaSostenida(); ponerScroll(); } else sostenerAltura();
+    else if (previa.current !== pathname) { previa.current = pathname; soltarAlturaSostenida(); ponerScroll(); enfocarPantalla(); } else sostenerAltura();
     // Personalizar: el panel (inicio) y las demás páginas pueden tener fondos distintos
     document.documentElement.setAttribute('data-pz-inicio', pathname === '/' || pathname === '/inicio' ? '1' : '0');
   }, [pathname, search]);
@@ -60,11 +61,15 @@ export function Marco() {
   return (
     <DatosMarcoCtx.Provider value={datos}>
       <ProveedorBarra>
+        {/* HOM-009: con el teclado, el primer Tab ofrece saltar el menú y la cabecera */}
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-2000 focus:rounded-md focus:bg-card focus:px-4 focus:py-3 focus:font-semibold focus:text-foreground focus:shadow-elev-2 focus:outline-2 focus:outline-ring">
+          Saltar al contenido
+        </a>
         <div className="crm-layout relative flex min-h-screen">
           <BarraLateral />
           <div className="crm-main-content flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-400 ease-suave motion-reduce:transition-none md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25 print:ml-0">
             <Encabezado />
-            <main data-marco data-app={app} data-raiz={raiz} className={cn('min-w-0 p-4 max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', ORDEN_CELULAR, app && claseApp(app))}>
+            <main id="contenido" tabIndex={-1} data-marco data-app={app} data-raiz={raiz} className={cn('min-w-0 p-4 outline-none max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', ORDEN_CELULAR, app && claseApp(app))}>
               <Aparicion>
                 <RedPantalla><Outlet /></RedPantalla>
               </Aparicion>

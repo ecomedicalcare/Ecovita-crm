@@ -4,6 +4,7 @@ import { ocultaGlobo, ponFantasma, quitaFantasma, sitio } from './efectos';
 import { conectarGestos } from './gestos';
 import { PAD, creaPagina, dibuja, reparte, salta, sincroniza } from './pagina';
 import type { Ctx, Opciones, Pagina } from './tipos';
+import { sinMovimiento } from '@/kit/formato';
 
 /* Semana · Moxen (semana.js del CRM) hecho motor: horas a la izquierda, una columna por día (7 en Semana, 1 en Día), el
    día de hoy resaltado, la línea de «ahora» con su bolita (la hora real de Santo Domingo), las tareas con resortes y el
@@ -12,7 +13,7 @@ export interface Partes { raiz: HTMLElement; viewport: HTMLElement; horas: HTMLE
 export type Semana = ReturnType<typeof crearSemana>;
 
 export function crearSemana(X: Partes, o: Opciones, tareas: Tarea[], inicio: number) {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = sinMovimiento();
   const relojes = new Set<number>();
   const C: Ctx = {
     o, raiz: X.raiz, viewport: X.viewport, vivo: X.vivo, G: { pxMin: 44 / 60, colW: 100, ancho: 700 },

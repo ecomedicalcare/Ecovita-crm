@@ -1,4 +1,4 @@
-import { REDUCIDO, htmlIcono } from '@/kit';
+import { sinMovimiento, htmlIcono } from '@/kit';
 import { SELLO } from './clases';
 
 /**
@@ -8,13 +8,13 @@ import { SELLO } from './clases';
  */
 const HEX = '0123456789ABCDEF';
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const espera = (ms: number) => new Promise<void>((r) => window.setTimeout(r, REDUCIDO ? 0 : ms));
+const espera = (ms: number) => new Promise<void>((r) => window.setTimeout(r, sinMovimiento() ? 0 : ms));
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
-export { REDUCIDO };
+export { sinMovimiento };
 
 /** El golpe: la hoja se hunde un pelo y vuelve. */
 export function golpe(host: Element | null | undefined) {
-  if (!host || REDUCIDO || !(host as HTMLElement).animate) return;
+  if (!host || sinMovimiento() || !(host as HTMLElement).animate) return;
   (host as HTMLElement).animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(.996)', offset: 0.32 }, { transform: 'translateY(-1px) scale(1.001)', offset: 0.7 }, { transform: 'none' }],
     { duration: 560, easing: 'cubic-bezier(.3,1.3,.5,1)' });
 }
@@ -56,7 +56,7 @@ export async function estampar(el: HTMLElement | null, o: { host?: Element | nul
 export function quitar(el: HTMLElement | null) {
   if (!el || !el.classList.contains('is-puesto')) return;
   el.classList.remove('is-puesto', 'is-tinta'); el.classList.add('is-quita');
-  window.setTimeout(() => { el.classList.remove('is-quita'); el.classList.add('is-espera'); }, REDUCIDO ? 0 : 320);
+  window.setTimeout(() => { el.classList.remove('is-quita'); el.classList.add('is-espera'); }, sinMovimiento() ? 0 : 320);
 }
 
 /** Una firma: cuatro esquinas la recortan y queda «Firmado ✓». */
@@ -69,7 +69,7 @@ export function firma(slot: HTMLElement | null, on: boolean, o: { caja?: string;
   tag?.remove(); // React pudo cambiar la clase del contenedor: no se duplica la marca
   slot.classList.add('is-dls-ok');
   tag = document.createElement('span'); tag.className = 'dls-firmado'; tag.innerHTML = `${CHECK}<b>${esc(o.texto || 'Firmado')}</b>`; caja.appendChild(tag);
-  if (o.quieto || REDUCIDO || !slot.getClientRects().length) { tag.classList.add('is-on', 'is-quieto'); return; }
+  if (o.quieto || sinMovimiento() || !slot.getClientRects().length) { tag.classList.add('is-on', 'is-quieto'); return; }
   const rs = slot.getBoundingClientRect(), rc = caja.getBoundingClientRect(), L = 14;
   const ini = [[6, 6], [rs.width - L - 6, 6], [6, rs.height - L - 6], [rs.width - L - 6, rs.height - L - 6]];
   const x0 = rc.left - rs.left - 3, y0 = rc.top - rs.top - 3, x1 = rc.right - rs.left + 3 - L, y1 = rc.bottom - rs.top + 3 - L;
@@ -97,7 +97,7 @@ export async function timbre(caja: HTMLElement | null, o: { estado?: string; tex
   t.innerHTML = `<span class="dls-timbre__sup">${est === 'ok' || est === 'listo' ? CHECK : ''}${esc(o.texto || TIMBRES[est])}</span>${o.codigo ? `<span class="dls-timbre__cod">${esc(o.codigo)}</span>` : ''}`;
   await espera(o.retraso || 0);
   void t.offsetWidth; t.classList.add('is-puesto');
-  if (!o.sinGolpe) window.setTimeout(() => golpe(o.host || caja), REDUCIDO ? 0 : 240);
+  if (!o.sinGolpe) window.setTimeout(() => golpe(o.host || caja), sinMovimiento() ? 0 : 240);
   return t;
 }
 
@@ -105,7 +105,7 @@ export async function timbre(caja: HTMLElement | null, o: { estado?: string; tex
 export function rodar(el: Element | null, texto: string, o: { dur?: number; retraso?: number } = {}) {
   if (!el) return;
   const fin = String(texto ?? '');
-  if (REDUCIDO || !fin) { el.textContent = fin; return; }
+  if (sinMovimiento() || !fin) { el.textContent = fin; return; }
   const dur = o.dur || 900, t0 = performance.now() + (o.retraso || 0), fijo = /[\s\-·:.]/;
   const paso = (t: number) => {
     const k = (t - t0) / dur;

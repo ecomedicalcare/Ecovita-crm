@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { diaCorto, h12, hhmm } from '../util';
+import { sinMovimiento } from '@/kit/formato';
 
 /**
  * Motor de arrastre de la rejilla (agenda-arrastre.js del CRM, rondas 25 y 26):
@@ -27,7 +28,7 @@ interface Estado {
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const durTxt = (d: number) => (d < 60 ? `${d} min` : d % 60 ? `${Math.floor(d / 60)} h ${d % 60} min` : `${d / 60} h`);
 const rango = (a: number, b: number) => `${h12(hhmm(a % 1440))} – ${h12(hhmm(b % 1440))}`;
-const quieto = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const quieto = () => sinMovimiento();
 
 export function useArrastre(o: Opc) {
   const [fant, setFant] = useState<Fant | null>(null);

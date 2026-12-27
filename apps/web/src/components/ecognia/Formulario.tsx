@@ -13,6 +13,7 @@ import {
 import { useBlocker } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { confirmar, toast } from '@/kit';
+import { sinMovimiento } from '@/kit/formato';
 
 /**
  * Formulario de Ecognia (ui-4 D2, Carlos 11-dic-2026). Una sola pieza para todo el CRM:
@@ -76,7 +77,7 @@ export function Formulario({ onGuardar, onSucio, className, children, onInput, o
       primero.focus();
       primero.scrollIntoView({
         block: 'center',
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        behavior: sinMovimiento() ? 'auto' : 'smooth',
       });
       return;
     }

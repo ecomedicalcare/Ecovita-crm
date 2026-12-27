@@ -1,4 +1,4 @@
-import { REDUCIDO } from './formato';
+import { sinMovimiento } from './formato';
 
 /**
  * Tema de Chart.js del CRM = CrmModern.chartTheme() (crm-modern.js §3): barras y arcos redondeados, línea
@@ -79,7 +79,7 @@ export function aplicarTemaChart(Chart: ChartLike): boolean {
     d.borderColor = c.grid;
     // No reemplazar d.animation por un objeto nuevo (Chart.js fallaría con «this._fn is not a function»)
     const g = prefsGraficos();
-    if (REDUCIDO || !g.animacion) d.animation = false;
+    if (sinMovimiento() || !g.animacion) d.animation = false;
     else if (d.animation && typeof d.animation === 'object') (d.animation.duration = 700), (d.animation.easing = 'easeOutQuart');
     else d.animation = { duration: 700, easing: 'easeOutQuart' };
     d.elements.bar.borderRadius = g.esquinas === 'rectas' ? 0 : 8;

@@ -1,5 +1,5 @@
 import type { ItemCat } from '@ecovita/shared';
-import { REDUCIDO } from '@/kit';
+import { sinMovimiento } from '@/kit';
 import { AGARRA, ALZADA, CLON, CODIGO, CUANTOS, DESTELLO, DESTINO, ETIQUETA, HUECO, LISTA, RECIBE, SOBRE, SOBRE_CHIP, SOBRE_SUB, pon, quita } from './clases';
 
 /**
@@ -90,7 +90,7 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
   };
   const aterrizar = (clon: HTMLElement, el: HTMLElement) => new Promise<void>((ok) => {
     const fin = () => { clon.remove(); destello(el); ok(); };
-    if (REDUCIDO || !el.isConnected) { fin(); return; }
+    if (sinMovimiento() || !el.isConnected) { fin(); return; }
     const a = clon.getBoundingClientRect(), b = el.getBoundingClientRect();
     Object.assign(clon.style, { left: `${b.left}px`, top: `${b.top}px` });
     quita(clon, ALZADA); clon.style.rotate = '0deg';
@@ -98,7 +98,7 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
   });
   const encoger = (clon: HTMLElement, z: HTMLElement) => new Promise<void>((ok) => {
     const fin = () => { clon.remove(); ok(); };
-    if (REDUCIDO) { fin(); return; }
+    if (sinMovimiento()) { fin(); return; }
     const a = clon.getBoundingClientRect(), b = z.getBoundingClientRect();
     clon.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(.15)`, opacity: 0 }],
       { duration: 360, easing: 'cubic-bezier(.55,0,.45,1)' }).finished.then(fin, fin);
@@ -161,7 +161,7 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
 }
 
 export function destello(el: Element | null) {
-  if (REDUCIDO || !el?.isConnected) return;
+  if (sinMovimiento() || !el?.isConnected) return;
   const r = el.getBoundingClientRect(), d = document.createElement('div');
   d.className = DESTELLO;
   Object.assign(d.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });

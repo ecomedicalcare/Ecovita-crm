@@ -56,7 +56,6 @@
     border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
     background: linear-gradient(135deg, var(--ck-acc2, color-mix(in srgb, var(--ck-acc) 55%, #fff)), var(--ck-acc));
     box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--ck-acc) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.35);
-    animation: ckMorph 11s ease-in-out infinite alternate;
 }
 .ck-sub { margin: .4rem 0 0; max-width: 66ch; font-size: .9rem; color: var(--ck-muted); }
 .ck-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
