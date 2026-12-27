@@ -1,0 +1,82 @@
+# pacs-d6a · el servidor del visor avanzado en la nube (plan https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1).
+# Orthanc guarda el índice en su PostgreSQL y los originales DICOM CIFRADOS en Cloudflare R2. Caddy es la única puerta:
+# deja pasar solo el visor, DICOMweb de lectura y la subida del puente. Cloudflared saca esa puerta a internet por un
+# túnel: el servidor no abre ningún puerto (el cortafuegos de Hetzner los cierra todos). Uso: ver LEEME.md.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: orthanc
+      POSTGRES_USER: orthanc
+      POSTGRES_PASSWORD: ${PG_CLAVE:?falta PG_CLAVE en .env}
+    volumes:
+      - indice:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orthanc -d orthanc"]
+      interval: 10s
+      retries: 10
+
+  orthanc:
+    image: orthancteam/orthanc:26.11.1  # fijada; se sube de versión en una ronda revisada
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      VERBOSE_STARTUP: "false"
+      POSTGRESQL_PLUGIN_ENABLED: "true"
+      AWS_S3_STORAGE_PLUGIN_ENABLED: "true"
+      AUTHORIZATION_PLUGIN_ENABLED: "true"
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+      OHIF_PLUGIN_ENABLED: "true"
+      PG_CLAVE: ${PG_CLAVE}
+      R2_CUBETA: ${R2_CUBETA:?falta R2_CUBETA en .env}
+      R2_ENDPOINT: ${R2_ENDPOINT:?falta R2_ENDPOINT en .env}
+      R2_ACCESO: ${R2_ACCESO:?falta R2_ACCESO en .env}
+      R2_SECRETO: ${R2_SECRETO:?falta R2_SECRETO en .env}
+      ECOGNIA_URL: ${ECOGNIA_URL:?falta ECOGNIA_URL en .env}
+      CLAVE_SERVICIO: ${CLAVE_SERVICIO:?falta CLAVE_SERVICIO en .env}
+    volumes:
+      - ./orthanc.json:/etc/orthanc/orthanc.json:ro
+      - ./llaves:/run/llaves:ro      # maestra.key: sin ella los originales de R2 no se pueden leer
+      - cache:/var/lib/orthanc/db
+    # Sin «ports»: solo Caddy le habla, por la red interna.
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [orthanc]
+    ports:
+      - "127.0.0.1:${PUERTO_LOCAL:-8080}:80"  # solo desde el mismo servidor (pruebas); internet entra por el túnel
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+
+  tunel:
+    image: cloudflare/cloudflared:2025.11.1
+    restart: unless-stopped
+    depends_on: [caddy]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNEL_TOKEN:-}
+    profiles: [nube]  # solo en el servidor real: `docker compose --profile nube up -d`
+
+  # ── Solo para probar en local, sin cuentas: una cubeta S3 de mentira y una Ecognia de mentira ──
+  s3-prueba:
+    image: chrislusf/seaweedfs:latest
+    command: server -s3 -dir=/tmp -s3.config=/s3.json
+    volumes:
+      - ./prueba/s3.json:/s3.json:ro
+    profiles: [prueba]
+
+  ecognia-prueba:
+    image: node:22-alpine
+    command: node /app/ecognia-falsa.mjs
+    environment:
+      CLAVE_SERVICIO: ${CLAVE_SERVICIO}
+    volumes:
+      - ./prueba/ecognia-falsa.mjs:/app/ecognia-falsa.mjs:ro
+    profiles: [prueba]
+
+volumes:
+  indice:
+  cache:

@@ -27,3 +27,4 @@ export * from './mapa-abdomen.js';
 export * from './puente.js';
 export * from './critico.js';
 export * from './medidas-equipo.js';
+export * from './visor-nube.js';

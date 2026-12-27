@@ -291,8 +291,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Pendiente de Carlos: desde qué presión deja de salir «Sano». Misma falla de «se borra al volver a la pestaña» por
 > revisar en Nómina (BancoNomina, CfgHonorarios, ReglasPonche, FormatosDecl) y Agenda (PanelAvisos).
 
-> **PACS · visor avanzado en la nube (pacs-d6), plan listo (24-dic, Carlos eligió la opción A).** Carlos lo trabaja
-> desde su otra cuenta. Plan completo (Claude Doc): https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1; costos y opciones:
+> **PACS · visor avanzado en la nube (pacs-d6), plan listo (24-dic, Carlos eligió la opción A).** Corrección del 26-dic:
+> Carlos NO lo empezó en su otra cuenta; lo construye el hilo «Construir el visor PACS avanzado» (pacs-d6a, ver «En curso»). Plan completo (Claude Doc): https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1; costos y opciones:
 > https://claude.ai/artifact/XpkPXjkXfQou3797V3m68V. Servidor Hetzner CX33 con Orthanc (plugin S3 con cifrado AES-256,
 > plugin de autorización que valida contra Ecognia) y OHIF (MIT) adaptado a Ecognia; originales en Cloudflare R2;
 > túnel de Cloudflare sin puertos abiertos. Rondas: d6-0 preparación (cuentas, subdominio `visor.`, **HTTPS en Ecognia**,
@@ -1203,7 +1203,12 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 
 ### En curso
 - **pon-5 · Enlace de la tableta de ponche y ubicación del teléfono (27-dic, hilo «ponche»):** rama
-  `claude/project-thread-a0zep1`, migración 167. PR abierto **sin fusión automática**: Carlos ve las capturas primero.
+  `claude/project-thread-a0zep1`, migración 168. PR #614 con fusión automática.
+- **PACS · visor avanzado en la nube (pacs-d6a, 26-dic, hilo «Construir el visor PACS avanzado»):** rama
+  `claude/project-thread-oazwe4`, migración **167**. Servidor en `tools/pacs-nube/` (probado en local con cubeta y Ecognia
+  de mentira y contra la API real) y en Ecognia la clave del visor y el validador. Falta d6-0, que hace Carlos (cuentas
+  de Hetzner y Cloudflare, subdominio, HTTPS en Ecognia, revisión legal); después d6b (puente → nube) y d6c (botón y OHIF
+  con la marca de Ecognia). Solo estudios ficticios en la nube hasta cerrar seguridad y la revisión legal.
 - **Parte B · PACS (módulo 11, 26-dic, hilo «Pasar PACS por las 8 fases»):** ✅ hecho, PR abierto con fusión automática; rama `claude/project-thread-uakslu`.
   M0–M7 en `modulos/pacs` **sin tocar el visor** (`modulos/pacs/estudio/visor/`), que Carlos trabaja desde su otra
   cuenta; tampoco toca el plan del visor en la nube (pacs-d6). Solo web, sin migraciones. Si la otra cuenta cambia
