@@ -107,3 +107,31 @@ Prueba en vivo (16 modales, 390/768/1366 px): foco atrapado 16/16 del kit (0/1 a
 | CMP-007 | Mej. | Avisos iguales se apilan (4 clics = 4 avisos) | `kit/avisos.tsx:14-28` | `id` por tipo y texto en Sonner | S |
 | CMP-008 | Mej. | Preguntas de descarte con textos distintos; Certificado solo marca cambios con `poner()` | `certificados/modal/ModalCert.tsx:87`, `agenda/cita/ModalCita.tsx:160` | Todo con `useCambios` | S |
 | CMP-009 | Mej. | Dos sistemas de Esc (`capas.ts` y Radix) | `kit/capas.ts:14-22`, `agenda/Tarjeta.tsx:25` | Tarjeta como Popover de Radix | S |
+
+## S2 · Login, telón, selector de empresa y sesión (`auditor-seguridad`, SEG-L)
+
+Usuarios ficticios creados y luego enviados a la papelera con sesiones revocadas. Bien: mismo mensaje y tiempo para usuario inexistente y clave mala; bcrypt 12; SQL parametrizado; JWT HS256 con `iss`/`aud` (`alg:none` → 401); refresh rotado con detección de reutilización; cookie `eco_rt` HttpOnly, Strict, `Path=/api/auth`; logout revoca la familia; 2FA de un solo uso con límite; enlaces de 256 bits, hash, un uso; OIDC con state+nonce+PKCE; llaves con verificación; CORS cerrado; el telón no deja ver datos sin sesión; al salir se vacía la caché de la web y Atrás no muestra datos.
+
+| ID | Sev. | Qué | Dónde | Arreglo | Talla |
+|---|---|---|---|---|---|
+| SEG-L-001 | Imp. | IP de `X-Forwarded-For` sin validar: se evade el freno por red, la bitácora guarda IP falsas; sin XFF todos serían 0.0.0.0 (freno global) | `api/lib/http.ts:41-45`, `apps/api/web.config:29` | `enableXFF="true"` + proxies de confianza | S |
+| SEG-L-002 | Imp. | Login CSRF: `/api/auth/*` acepta `text/plain` desde otro sitio (probado en navegador) | `api/auth/login/route.ts:19`, `api/src/middleware.ts` | Exigir JSON y `Origin` permitido | S |
+| SEG-L-003 | Imp. | Si falla el logout, la pantalla dice «cerrada» y la sesión sigue | `web/src/auth/AuthContext.tsx:62-66` | Reintentar/avisar; `sendBeacon` | S |
+| SEG-L-004 | Imp. | Cualquiera bloquea cualquier cuenta (incluido superadmin); el contador no vence | `api/modulos/acceso/bloqueo.ts:15-20`, `login.ts:72-83` | Retardo o captcha; usuario+IP; ventana 24 h | M |
+| SEG-L-005 | Imp. | «Recuperar» delata si el usuario existe por el tiempo (20–66 ms vs 400–900) | `api/modulos/acceso/recuperacion.ts:64-69` | Responder ya y enviar en segundo plano | S |
+| SEG-L-006 | Mej. | «Solicitar acceso» dice qué usuarios existen | `acceso/solicitud.ts:59-61` | Respuesta única | S |
+| SEG-L-007 | Imp. | La inactividad nunca cierra la sesión (renueva cada 14 min) | `AuthContext.tsx:56`, `auth/refresh/route.ts:40-42` | Renovar solo con actividad; aviso y cierre | M |
+| SEG-L-008 | Mej. | `max_sesiones` no se aplica | `perfil/sesiones.ts:35-41`, `lib/auth/sesion.ts` | Contar familias vivas | M |
+| SEG-L-009 | Mej. | Dos renovaciones a la vez cierran la sesión (varias pestañas) | `auth/refresh/route.ts:58-66`, `web/src/lib/api.ts:86-100` | `navigator.locks` + margen de gracia | M |
+| SEG-L-010 | Mej. | Bitácora sin reutilización de refresh, cierre por inactividad ni cambio de empresa | `auth/refresh/route.ts`, `login/empresaSesion.ts` | `segLog` | S |
+| SEG-L-011 | Imp. | Google/Microsoft se salta el 2FA en roles no admin (decisión A3) | `acceso/externo/cuenta.ts:97` | Pedir 2FA a quien lo tenga activo (decide Carlos) | S |
+| SEG-L-012 | Mej. | Vincular cuenta externa por enlace GET compartible | `acceso/externo/rutas.ts:19-21` | Iniciar con POST con Bearer | M |
+| SEG-L-013 | Mej. | Sin claves, el captcha se deja pasar en producción | `acceso/captcha.ts:31` | Fallar o alertar | S |
+| SEG-L-014 | Mej. | `COOKIE_SECURE=false` y `APP_URL` vacío por defecto (= SEG-C-012) | `api/lib/env.ts:17,85-88` | Exigirlos en producción | S |
+| SEG-L-015 | Mej. | login/refresh/me sin `no-store` (= SEG-C-002) | `apps/api/next.config.ts` | Ver SEG-C-002 | S |
+| SEG-L-016 | Mej. | Quedan claves de la persona en localStorage al salir; POS offline manipulable con F12 | `AuthContext.tsx:28-31`, `pos/offline/db.ts`, `pin.ts` | Borrar al salir; PIN más largo | M |
+| SEG-L-017 | Mej. | El token muestra rol y todos los permisos | `api/lib/auth/jwt.ts:10-16` | Solo `sub`, `fam` y pasos | S |
+| SEG-L-018 | Mej. | Aceptar términos solo se exige en la web | `marco/legal/AvisoPrivacidad.tsx:55` | Exigirlo en `conAuth` | S |
+| SEG-L-019 | Mej. | Selector de empresa solo visual; nada ata los datos a la empresa (preparar antes del multiempresa) | `auth/RequireAuth.tsx:26`, `acceso/pasos.ts:25` | Claim `emp` validado en `conAuth` | L |
+| SEG-L-020 | Mej. | Revocar tarda hasta 10 s por proceso; «cambiar clave» se lee del token | `lib/auth/estado.ts:12`, `guard.ts:42-43` | Leer de la base | S |
+| SEG-L-021 | Mej. | `img-src https:` y HSTS sin preload | `apps/api/next.config.ts:57-73` | Acotar | S |
