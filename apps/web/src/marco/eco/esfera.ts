@@ -1,10 +1,11 @@
 import type { Color } from './color';
+import { Espigas } from './espigas';
 import type { Traje } from './traje';
 
 /**
  * La esfera de Eco (eco-1b, la muestra que aprobó Carlos el 25-dic-2026): un núcleo que ondula, como en el Eco anterior,
  * dentro de una red neuronal en 3D con pulsos, que es el símbolo de Ecognia. Solo dibuja; escena.ts decide dónde va.
- * eco-12: el color, el estilo (la red, ondas o anillos), el brillo y el ritmo los pone su traje.
+ * eco-12: el color, el estilo (la red, ondas o anillos), el brillo y el ritmo los pone su traje. eco-14: cuando habla, las puntas y los ecos de su voz (espigas.ts).
  */
 type Ctx = CanvasRenderingContext2D;
 export type ModoEsfera = 'reposo' | 'habla' | 'piensa' | 'escucha';
@@ -37,8 +38,9 @@ export class Esfera {
   nivel = 0;
   private meta: Lugar = { x: 0, y: 0, r: 0 };
   private v: Lugar = { x: 0, y: 0, r: 0 };
-  private amp = 0; private giro = 0; private antes = 0; private ultOnda = 0;
+  private amp = 0; private giro = 0; private antes = 0;
   private red = armarRed();
+  private espigas = new Espigas();
   private pulsos: { u: number; t: number }[] = [];
   private ondas: { r: number; a: number }[] = [];
   private hilos = new Map<string, Hilo & { k: number; p: number }>();
@@ -78,11 +80,14 @@ export class Esfera {
     if (quieto) Object.assign(this, this.meta);
     else for (const k of ['x', 'y', 'r'] as const) { this.v[k] += ((this.meta[k] - this[k]) * 46 - this.v[k] * 11.5) * dt; this[k] += this.v[k] * dt; }
     if (this.r < 1) return;
-    const meta = quieto || this.modo === 'reposo' ? 0 : this.modo === 'piensa' ? 0.3 : this.modo === 'escucha' ? 0.1 + 0.9 * this.nivel : 0.45 + 0.45 * Math.abs(Math.sin(seg * 9.3) * Math.sin(seg * 3.1 + 1));
+    const habla = !quieto && this.modo === 'habla';
+    this.espigas.oir(habla, seg);
+    const meta = quieto || this.modo === 'reposo' ? 0 : this.modo === 'piensa' ? 0.3 : this.modo === 'escucha' ? 0.1 + 0.9 * this.nivel : 0.15 + 0.75 * this.espigas.nivel;
     this.amp += (meta - this.amp) * 0.15;
     if (!quieto) this.giro += dt * this.t.mov * (this.modo === 'piensa' ? 2.4 : 0.28 + this.amp * 0.5);
     this.pintarHilos(dt, quieto);
-    this.pintarOndas(t, dt, quieto);
+    this.pintarOndas(dt);
+    if (!quieto) this.pintarVoz(t, dt);
     this.pintarNucleo(seg);
     if (this.t.estilo === 'red') this.pintarRed(seg, dt, quieto);
     else if (this.t.estilo === 'ondas') this.pintarContornos(seg);
@@ -114,8 +119,17 @@ export class Esfera {
     }
   }
 
-  private pintarOndas(t: number, dt: number, quieto: boolean) {
-    if (this.modo === 'habla' && !quieto && t - this.ultOnda > 420 && this.amp > 0.5) { this.ondas.push({ r: this.r, a: 0.4 * this.amp }); this.ultOnda = t; }
+  private pintarVoz(t: number, dt: number) {
+    const { x, y, r: R } = this;
+    this.espigas.pintar(this.ctx, x, y, R, t, dt * this.t.mov, (a) => {
+      const g = this.ctx.createLinearGradient(x - R, y - R, x + R, y + R);
+      g.addColorStop(0, this.tinta(this.t.luz, a)); g.addColorStop(1, this.tinta(this.t.luz2, a));
+      return g;
+    });
+  }
+
+  /** El destello de cuando llega un resultado. */
+  private pintarOndas(dt: number) {
     this.ondas = this.ondas.filter((o) => o.a >= 0.01);
     for (const o of this.ondas) {
       o.r += 130 * dt * (1 + o.r / 400); o.a *= 0.972;
