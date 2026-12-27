@@ -89,3 +89,21 @@ Ecognia no usa Nginx: IIS + iisnode en SmarterASP; el visor PACS planea Caddy de
 | SEG-C-013 | Mej. | CSP amplia (`www.google.com` entero, `img-src https:`) | `apps/api/next.config.ts:38,41` | Acotar; COOP | S |
 | SEG-C-014 | Mej. | Ids fuera de rango → 500 y aviso por correo | `pacientes/[id]`, `bitacora_detalle`, `lib/http.ts:32` | `Number.isSafeInteger`; tope a avisos | S |
 | SEG-C-015 | Mej. | Llave de tableta en localStorage; llave del POS offline en la misma IndexedDB | `ponchar/kiosco/api.ts:26-32`, `pos/offline/db.ts:28-36` | Cookie `HttpOnly` con path | M |
+
+## A · Modales, hojas y avisos (`auditor-componentes`, CMP)
+
+Inventario: 220 usos de `Modal` del kit en 200 archivos (40 módulos), 27 de `Panel`, 4 archivos con shadcn directo, 4 ventanas a mano (`Atajos`, `VistaPrevia`, visor de `/validar`, `Kiosco`, este último correcto por diseño). 146 modales con campos; solo 36 con `antesDeCerrar`.
+
+Prueba en vivo (16 modales, 390/768/1366 px): foco atrapado 16/16 del kit (0/1 a mano); Esc cierra 16/16; foco devuelto 14/14; modal sobre modal 5/5 con Esc solo arriba y fondo fijo; hoja desde abajo con pie visible a 390×500 5/5; avisos fuera de la X y del pie en 3/3 tamaños, `aria-live`, 4,2 s (7 s el error). **Cerrar con lo escrito: solo 5 de 12 preguntan** (Contacto, ARS, Compra, Empresa, Usuario y Editar médico lo pierden, también tocando fuera en el celular).
+
+| ID | Sev. | Qué | Dónde | Arreglo | Talla |
+|---|---|---|---|---|---|
+| CMP-001 | Imp. | El `Modal` del kit cierra y pierde lo escrito si el módulo no pasa `antesDeCerrar` (110 de 146) | `kit/Modal.tsx:83-87` | El kit detecta cambios en el cuerpo y pregunta solo; `sinAvisoCambios` para buscadores; regla en `auditar-kit` | M |
+| CMP-002 | Imp. | Formularios largos y clínicos sin aviso (= FRM-002) | Contacto, ARS, Compra, Empresa, Usuario, Médico, Gasto, Asiento, Medicación, Vacunas, Cobro | `useCambios` (si no se hace CMP-001) | M |
+| CMP-003 | Imp. | `Panel` no tiene `antesDeCerrar`: asistente médico-legal y chat de IA se cierran sin preguntar | `kit/Panel.tsx:12-24,55-57` | Misma lógica que `Modal` | S |
+| CMP-004 | Imp. | Ventana de atajos a mano: el foco se escapa (12/12 Tab) y el fondo se mueve | `marco/barra/Atajos.tsx:42-56` | `Modal` del kit | S |
+| CMP-005 | Imp. | Visor de `/validar` a mano (= ACC-009) | `pacs/validar/Imagenes.tsx:21-22,42-44` | Radix Dialog a pantalla completa | M |
+| CMP-006 | Mej. | Vista previa de módulos a mano | `marco/barra/VistaPrevia.tsx:79-92` | `Modal` del kit | S |
+| CMP-007 | Mej. | Avisos iguales se apilan (4 clics = 4 avisos) | `kit/avisos.tsx:14-28` | `id` por tipo y texto en Sonner | S |
+| CMP-008 | Mej. | Preguntas de descarte con textos distintos; Certificado solo marca cambios con `poner()` | `certificados/modal/ModalCert.tsx:87`, `agenda/cita/ModalCita.tsx:160` | Todo con `useCambios` | S |
+| CMP-009 | Mej. | Dos sistemas de Esc (`capas.ts` y Radix) | `kit/capas.ts:14-22`, `agenda/Tarjeta.tsx:25` | Tarjeta como Popover de Radix | S |
