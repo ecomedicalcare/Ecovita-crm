@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import type { RespuestaRecepcion } from '@ecovita/shared';
 vi.mock('@/lib/pg', () => ({ sel: vi.fn(async () => []), ej: vi.fn(async () => 1), uno: vi.fn(async () => null), num: vi.fn(async () => 0), tx: vi.fn() }));
+vi.mock('@/lib/limites', () => ({ permitir: vi.fn(async () => true) }));
 vi.mock('@/lib/env', () => ({ env: () => ({ APP_URL: 'https://clinica.ejemplo/', META_GRAPH_URL: 'http://m', META_INSTAGRAM_URL: 'http://i' }) }));
 vi.mock('@/lib/http', () => ({ resumenError: String, HttpError: class extends Error { constructor(public status: number, m: string, public codigo?: string) { super(m); } } }));
 vi.mock('../src/modulos/agenda/web/publico', () => ({ configReserva: vi.fn() }));

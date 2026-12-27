@@ -47,9 +47,9 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
     return json(await anotarRecorrido(q, i), SIN_CACHE);
   }
   const w: Record<string, () => Promise<unknown>> = { preguntar: () => preguntar(q, i), opinar: () => opinar(q, i), visto: () => marcarVisto(q, i), ajustar: () => ajustar(q, i), mio: () => guardarMio(q, i), hacer: () => hacer(q, i, peticionDe(req)), ia: () => preguntarIa(q, i), imagen: () => crearImagen(q, i) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  if (!Object.hasOwn(w, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   // eco-13 · Hablando se pregunta más seguido, y contestar no cuesta: 60 por minuto. La IA de pago sigue en 30, aparte
   const pago = accion === 'ia' || accion === 'imagen';
   if (!(await permitir(`${pago ? 'eco-ia' : 'eco'}:${ctx.usuarioId}`, pago ? 30 : 60, 60))) throw new HttpError(429, 'Vas muy rápido. Espera un momento y pregunta otra vez.', 'limite');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await w[accion]!(), SIN_CACHE);
 });

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { leerObjeto } from '@/lib/cuerpo';
 import { responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { frenar, revisarOrigen } from '@/modulos/agenda/web/publico';
@@ -15,6 +16,6 @@ export async function POST(req: Request) {
   try {
     revisarOrigen(req);
     await frenar('recepcion', peticionDe(req).ip, 40, 600);
-    return NextResponse.json(await responder(await req.json().catch(() => ({}))), { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(await responder(await leerObjeto(req)), { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) { return responderError(e); }
 }

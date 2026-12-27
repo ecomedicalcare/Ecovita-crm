@@ -78,3 +78,21 @@ cada fallo y lo guarda Carlos.
   PIN y foto. Límites: 120 peticiones por minuto por tableta y 5 PIN errados por persona (15 min), contados antes de comparar.
   Crear, cambiar o quitar el enlace pide `puede_gestionar_ponche` y queda en la bitácora; cambiarlo deja fuera al anterior.
 - **Dashboard en modo TV (dash-6):** `/api/dashboard/tv?t=` es pública solo con un enlace vigente (vence en 4 h a 7 días; crearlo o quitarlo pide «Configurar sistema» y queda en la bitácora). No devuelve nombres de pacientes, montos ni el bloque de Dinero.
+- **Recepcionista en línea (`/api/publico/recepcion` y `/recepcion/mensaje`, eco-8):** sin sesión. Contesta con el catálogo, el horario y las
+  horas libres, nunca con datos de pacientes ni de citas. Revisa el origen; 40 preguntas y 3 mensajes cada 10 min por IP; «Que me llamen»
+  pide además la verificación humana. Cuerpo de 20 KB como máximo.
+- **WhatsApp e Instagram (`/api/publico/meta`, eco-8b):** solo entra lo que Meta firmó (HMAC-SHA256 con la clave secreta de la app, comparado en
+  tiempo constante) y, en WhatsApp, solo lo del número conectado. Cuerpo de 1 MB como máximo; lo repetido se ignora. El token y la clave se guardan cifrados
+  y no vuelven a la pantalla. 30 mensajes por hora por persona, tope mensual y una sola tarea urgente cada 15 min mientras siga pendiente.
+- **Eco (`/api/eco/*`):** cada respuesta y cada acción revisa el permiso de su tema en la API; lo de Configuraciones es solo del superadministrador.
+  La IA de pago no ejecuta nada: propone y la persona confirma con sus propios permisos. Lo que escribe se pinta como texto, nunca como HTML, y
+  solo enlaza a `http(s)`.
+
+## Auditoría de Eco y la recepcionista (27-dic-2026, `seg-eco`)
+Se revisaron las consultas SQL de estos módulos (ninguna pega texto de fuera), los permisos, la IA, las claves y las rutas públicas, y se atacó una copia
+con datos ficticios. Lo corregido lo cuida `apps/api/test/eco-seguridad.test.ts`:
+- `lib/cuerpo.ts`: toda ruta pública nueva lee el cuerpo con `leerObjeto` o `leerTexto`, que cortan por lo que de verdad llega.
+- `lib/limites.ts`: el límite se cumple también con muchas peticiones a la vez.
+- `lib/pg.ts`: el carácter nulo se quita antes de llegar a PostgreSQL.
+- `idDe` (`@ecovita/shared`): un id que viene suelto en la dirección o el cuerpo pasa por aquí.
+- `/api/publico/meta`: la clave de verificación se compara por huella.

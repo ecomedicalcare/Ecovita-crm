@@ -43,6 +43,6 @@ export const POST = conAuth<P>('puede_gestionar_usuarios', async (req, ctx, { ac
     globo: () => guardarGlobo(q, i, p), aspecto: () => guardarAspecto(q, i, p), globo_mensaje: () => guardarMensaje(q, i, p), globo_quitar: () => quitarMensaje(q, i, p),
     recorridos: () => guardarGeneral(q, i, p), recorrido: () => guardarRecorrido(q, i, p), recorridos_exportar: () => exportarRecorridos(q, p),
     recepcion: () => guardarAjustes(q, i, p), recepcion_respuesta: () => guardarRespuesta(q, i, p), recepcion_quitar: () => quitarRespuesta(q, i, p), recepcion_descartar: () => descartarPregunta(q, i, p), canal: () => guardarCanal(q, i, p) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  if (!Object.hasOwn(w, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await w[accion]!(), SIN_CACHE);
 });

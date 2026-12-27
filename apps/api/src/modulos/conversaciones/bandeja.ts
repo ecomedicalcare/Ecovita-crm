@@ -1,4 +1,4 @@
-import { HORAS_VENTANA, contestarChatSchema, type DetalleConversacion, type FilaConversacion, type ListaConversaciones, type MensajeChat } from '@ecovita/shared';
+import { idDe, HORAS_VENTANA, contestarChatSchema, type DetalleConversacion, type FilaConversacion, type ListaConversaciones, type MensajeChat } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, num, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -17,7 +17,7 @@ const SQL = `SELECT c.id::int, c.canal, c.contacto, c.nombre, c.estado, c.pendie
 const fila = ({ contacto, ...f }: Fila, corto = true): FilaConversacion => ({ ...f, telefono: f.canal === 'whatsapp' ? telefonoDe(contacto) : null, ...(corto && { ultimo: f.ultimo.replace(/\s+/g, ' ').slice(0, 140) }) });
 
 export async function listar(s: URLSearchParams): Promise<ListaConversaciones> {
-  const q = (s.get('q') ?? '').trim().slice(0, 80), digitos = q.replace(/\D/g, ''), pagina = Math.max(1, Number(s.get('pagina')) || 1);
+  const q = (s.get('q') ?? '').trim().slice(0, 80), digitos = q.replace(/\D/g, ''), pagina = Math.min(idDe(s.get('pagina')) || 1, 100_000);
   const donde = `WHERE ${s.get('ver') === 'pendientes' ? 'c.pendiente' : 'true'}${q ? ` AND (sistema.sin_tildes(c.nombre) LIKE '%' || sistema.sin_tildes(:q) || '%'${digitos.length > 2 ? ` OR (c.canal = 'whatsapp' AND c.contacto LIKE '%' || :digitos || '%')` : ''})` : ''}`;
   const p = { ...(q && { q: q.replace(/[\\%_]/g, '\\$&') }), ...(q && digitos.length > 2 && { digitos }) };
   const [total, pendientes, filas, enc] = await Promise.all([num(`SELECT count(*) FROM sistema.conversaciones c ${donde}`, p), num('SELECT count(*) FROM sistema.conversaciones WHERE pendiente'),
@@ -61,7 +61,7 @@ const CAMBIOS = {
 } as const;
 export type Cambio = keyof typeof CAMBIOS;
 export async function cambiar(q: Quien, que: Cambio, cuerpo: unknown, p: Peticion) {
-  const id = Number((cuerpo as { id?: unknown })?.id) || 0, [set, mensaje, log] = CAMBIOS[que];
+  const id = idDe((cuerpo as { id?: unknown })?.id), [set, mensaje, log] = CAMBIOS[que];
   if (!(await ej(`UPDATE sistema.conversaciones SET ${set} WHERE id = :id`, { id, ...(que === 'tomar' && { u: q.uid }) }))) throw NO_ESTA();
   olvidarContadores();
   await registrarLog(q.uid, 'editar', 'conversaciones', `Conversación #${id}: ${log}`, p, { referencia: id });

@@ -1,4 +1,4 @@
-import { ajustesRecepcionSchema, respuestaClinicaSchema, esSuperAdmin, type PanelRecepcion } from '@ecovita/shared';
+import { idDe, ajustesRecepcionSchema, respuestaClinicaSchema, esSuperAdmin, type PanelRecepcion } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto, recargarConfig } from '../acceso/config';
@@ -72,7 +72,7 @@ export async function guardarRespuesta(q: Quien, cuerpo: unknown, p: Peticion) {
 
 export async function quitarRespuesta(q: Quien, cuerpo: unknown, p: Peticion) {
   soloSuper(q);
-  const id = Number((cuerpo as { id?: unknown })?.id) || 0;
+  const id = idDe((cuerpo as { id?: unknown })?.id);
   if (!(await ej('UPDATE sistema.recepcion_respuestas SET deleted_at = now() WHERE id = :id AND deleted_at IS NULL', { id }))) throw new HttpError(404, 'Esa respuesta ya no está.', 'id');
   olvidarRespuestas();
   await registrarLog(q.uid, 'eliminar', 'configuracion', `Recepcionista: se quitó la respuesta #${id}`, p, { referencia: id });
