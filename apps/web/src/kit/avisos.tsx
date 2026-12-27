@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { toast as sonner } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icono } from './Icono';
@@ -19,12 +20,14 @@ export function toast(
     duration: opt.ms ?? (tipo === 'error' ? 7000 : 4200),
     action: opt.accion && { label: opt.accion.txt, onClick: opt.accion.fn },
   };
+  // Sin red ya lo dice la barra «Sin conexión»: el mismo aviso en un toast sobraba (EST-003)
+  if (tipo === 'error' && typeof navigator !== 'undefined' && !navigator.onLine && msg.startsWith('No hay conexión')) return;
   if (tipo === 'ok') return void sonner.success(msg, o);
   // Error: role=alert para que el lector lo anuncie de inmediato (Sonner solo tiene una región «polite»)
   if (tipo === 'error') return void sonner.error(<span role="alert">{msg}</span>, o);
   if (tipo === 'warn') return void sonner.warning(msg, o);
   if (tipo === 'info') return void sonner.info(msg, o);
-  sonner(msg, { ...o, icon: <Icono n="radio" className="size-4 text-primary" /> });
+  sonner(msg, { ...o, icon: <Icono n="radio" className="size-4 text-primary dark:text-primary-claro" /> });
 }
 
 /** Ícono y color de cada tipo: el color va en el ícono, la letra queda neutra (R7). */
@@ -35,15 +38,27 @@ const ICONOS = {
   info: <Icono n="info" className="size-4 text-info-texto" />,
 };
 
+// Sonner pasa a su vista de celular por debajo de 600 px
+const MOVIL = '(max-width: 600px)';
+const suscribir = (avisar: () => void) => {
+  const mq = window.matchMedia(MOVIL), obs = new MutationObserver(avisar);
+  obs.observe(document.body, { childList: true }); // el Modal del kit entra como portal en <body>
+  mq.addEventListener('change', avisar);
+  return () => { obs.disconnect(); mq.removeEventListener('change', avisar); };
+};
+const modalEnCelular = () => window.matchMedia(MOVIL).matches && !!document.querySelector('.ck-modal-ov');
+
 /** Contenedor de avisos. Montar una vez, dentro de la app. */
 export function Avisos() {
+  // EST-004: con un modal abierto en el celular, arriba tapaban su ✕ y su título; bajan, por encima de su pie (80 px)
+  const abajo = useSyncExternalStore(suscribir, modalEnCelular, () => false);
   return (
     <Toaster
       // Arriba al centro, bajo el encabezado (Carlos, 12-dic-2026): abajo tapaban la barra del celular y la esquina de
       // abajo a la derecha queda para el asistente de IA. Así los ponen Salesforce y HubSpot.
-      position="top-center"
+      position={abajo ? 'bottom-center' : 'top-center'}
       offset={{ top: 80 }}
-      mobileOffset={{ top: 72 }}
+      mobileOffset={abajo ? { bottom: 88 } : { top: 72 }}
       gap={16}
       closeButton
       icons={ICONOS}

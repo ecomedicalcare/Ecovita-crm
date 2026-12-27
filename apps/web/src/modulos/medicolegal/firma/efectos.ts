@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { PrepFirmaDl } from '@ecovita/shared';
 import type { EstadoFirma } from './estado';
-import { REDUCIDO, estampar, firma, golpe, preparar, quitar, rodar, timbre } from './sello';
+import { sinMovimiento, estampar, firma, golpe, preparar, quitar, rodar, timbre } from './sello';
 
 /** DlfSellado: cada firma que entra queda «Firmado ✓»; con todas, el sello cae solo sobre «Por la institución»; si se borra una, se levanta. */
 export function useSellado(d: PrepFirmaDl, e: EstadoFirma | null) {
@@ -18,7 +18,7 @@ export function useSellado(d: PrepFirmaDl, e: EstadoFirma | null) {
       listo.current = true;
       const golpeFinal = () => { if (dir?.querySelector('.dlp-firma__trazo img')) firma(dir, true); if (sello) void estampar(sello, { host: document.getElementById('docPaper'), retraso: 200 }); else golpe(document.getElementById('docPaper')); };
       const r = hoja?.getBoundingClientRect();
-      if (hoja && r && !(r.top > 40 && r.bottom < window.innerHeight - 40)) { hoja.scrollIntoView({ behavior: REDUCIDO ? 'auto' : 'smooth', block: 'center' }); window.setTimeout(golpeFinal, REDUCIDO ? 0 : 520); }
+      if (hoja && r && !(r.top > 40 && r.bottom < window.innerHeight - 40)) { hoja.scrollIntoView({ behavior: sinMovimiento() ? 'auto' : 'smooth', block: 'center' }); window.setTimeout(golpeFinal, sinMovimiento() ? 0 : 520); }
       else golpeFinal();
     } else if (!e.todo && listo.current) { listo.current = false; quitar(sello); firma(dir, false); }
   });

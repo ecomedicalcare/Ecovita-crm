@@ -120,7 +120,7 @@ export function BarraVistas<K extends string>({ etiqueta, vistas, activa, onCamb
 /** Enlace a otro reporte que vive en su módulo (Inventario, Contabilidad, Compras…); sin `to`, llega más adelante. */
 export function Enlace({ to, icono, titulo, sub, pronto }: { to?: string | null; icono: string; titulo: string; sub: string; pronto?: string }) {
   const cuerpo = <>
-    <span className="grid size-9 flex-none place-items-center rounded-md bg-primary/12 text-primary [&_svg]:size-4"><Icono n={icono} /></span>
+    <span className="grid size-9 flex-none place-items-center rounded-md bg-primary/12 text-primary dark:text-primary-claro [&_svg]:size-4"><Icono n={icono} /></span>
     <span className="flex min-w-0 flex-1 flex-col"><b className="text-sm">{titulo}</b><small className="text-xs text-muted-foreground">{sub}</small></span>
     {to ? <Icono n="chevron-right" className="size-4 flex-none text-muted-foreground" /> : pronto && <Insignia>{pronto}</Insignia>}
   </>;

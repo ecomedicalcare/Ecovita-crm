@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Vacio } from '@/components/ecognia/Vacio';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { AccionesCabecera, Apilado, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, FranjaResumen, IndicadorVivo, Lista as ListaKit, Pagina, Paginacion, PestanasGoo, nf, toast } from '@/kit';
@@ -37,7 +38,7 @@ export default function PaginaMedicoLegales() {
   const [nuevo, setNuevo] = useState<EventosDl['nuevo'] | null>(null);
   const [correo, setCorreo] = useState<EventosDl['correo'] | null>(null);
   const [zip, setZip] = useState<EventosDl['zip'] | null>(null);
-  const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
+  const { datos: op, error: eOp, recargar: rOp } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const { datos: st } = useConsulta(api.claveStats('6m'), () => api.stats(api.claveStats('6m')), { mantener: true, cadaMs: 60_000 });
   const kl = api.claveLista({ ...f, page: f.page === '1' ? '' : f.page });
   const lista = useConsulta(kl, () => api.lista(kl), { mantener: true, cadaMs: 60_000 });
@@ -67,7 +68,7 @@ export default function PaginaMedicoLegales() {
     const n = new URLSearchParams(sp); n.delete('nuevo'); n.delete('patient_id'); setSp(n, { replace: true });
   }, [op, sp.get('nuevo')]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!op) return <Pagina><Cargando clase="p-4" /></Pagina>;
+  if (!op) return <Pagina>{eOp ? <Vacio caso="error" titulo="No se pudieron abrir los documentos médico-legales" detalle={eOp} onReintentar={() => void rOp()} /> : <Cargando clase="p-4" />}</Pagina>;
   const p = op.perm, d = lista.datos, hayFiltro = !!(f.q || f.tipo || f.proc || f.medico || f.desde || f.hasta || f.firmante || f.modo);
   const filtroExp = { ...f, page: '', per: '' };
   const err = (e: unknown) => toast('error', (e as Error).message);

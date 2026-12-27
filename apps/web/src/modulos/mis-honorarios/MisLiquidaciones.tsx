@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_LIQ, nombreMesLiq } from '@ecovita/shared';
-import { BotonIcono, Celda, Tabla, Vacio, money } from '@/kit';
+import { BotonIcono, Celda, Tabla, Vacio, money, Reintentar } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Bloque } from '../nomina/ponche/Horarios';
 import { TONO_LIQ } from '../nomina/honorarios/Liquidaciones';
@@ -11,9 +11,9 @@ import { DetalleMiLiq } from './DetalleMiLiq';
 const COLS = 'minmax(12rem, 1.8fr) minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(8rem, 1fr) 6rem';
 
 export function MisLiquidaciones() {
-  const { datos: r, error } = useConsulta(CLAVE_LIQUIDACIONES, liquidaciones);
+  const { datos: r, error, recargar } = useConsulta(CLAVE_LIQUIDACIONES, liquidaciones);
   const [ver, setVer] = useState(0);
-  if (error && !r) return <Vacio error icono="triangle-alert" titulo="No se pudieron cargar sus liquidaciones" detalle={String(error)} />;
+  if (error && !r) return <Vacio error icono="triangle-alert" titulo="No se pudieron cargar sus liquidaciones" detalle={String(error)} extra={<Reintentar fn={recargar} />} />;
   if (!r) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   return (
     <div className="ck-apilado">

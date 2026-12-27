@@ -19,7 +19,7 @@ const COLS = 'minmax(11rem, 1fr) 10rem 8rem 10rem 7rem';
 
 export default function PaginaConciliacion() {
   const id = Number(useParams().id) || 0, banco = Number(useSearchParams()[0].get('banco')) || 0;
-  const k = useConsulta<DetalleConciliacion | { items: Conciliacion[] }>(id ? `/api/tesoreria/conciliacion?id=${id}` : `/api/tesoreria/conciliaciones?banco=${banco}`, (): Promise<DetalleConciliacion | { items: Conciliacion[] }> => (id ? api.conciliacion(id) : api.conciliaciones(banco)), { mantener: true }).datos;
+  const ck = useConsulta<DetalleConciliacion | { items: Conciliacion[] }>(id ? `/api/tesoreria/conciliacion?id=${id}` : `/api/tesoreria/conciliaciones?banco=${banco}`, (): Promise<DetalleConciliacion | { items: Conciliacion[] }> => (id ? api.conciliacion(id) : api.conciliaciones(banco)), { mantener: true }), k = ck.datos;
   const titulo = id && k && 'conciliacion' in k ? k.conciliacion : null, lista = !id && k && 'items' in k ? k.items : null;
   return (
     <Pagina>
@@ -28,7 +28,7 @@ export default function PaginaConciliacion() {
           : lista?.[0]?.banco ?? 'Historial del banco'}
         acciones={<BotonEnlace href="/tesoreria?tab=conciliacion" icono="arrow-left">Conciliación</BotonEnlace>} />
       {id ? <TrabajoConc id={id} /> : <Lista etiqueta="Conciliaciones">
-        {!lista ? <Cargando clase="p-4" /> : !lista.length ? <Vacio icono="scale" titulo="Este banco no tiene conciliaciones" detalle="Importa su extracto desde Tesorería › Conciliación." />
+        {!lista ? (ck.error ? <Vacio caso="error" titulo="No se pudieron cargar las conciliaciones" detalle={ck.error} onReintentar={() => void ck.recargar()} /> : <Cargando clase="p-4" />) : !lista.length ? <Vacio icono="scale" titulo="Este banco no tiene conciliaciones" detalle="Importa su extracto desde Tesorería › Conciliación." />
           : <Tabla etiqueta="Conciliaciones" cols={COLS} cabeceras={['Corte', { texto: 'Saldo del banco', num: true }, 'Líneas', 'Estado']}>
             {lista.map((c) => <Fila key={c.id}>
               <CeldaTitulo><b>{fd(c.hasta)}</b><small className={SUB}>{c.desde ? `desde ${fd(c.desde)}` : ''}{c.archivo ? ` · ${c.archivo}` : ''}</small></CeldaTitulo>

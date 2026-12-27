@@ -48,7 +48,7 @@ export function AvisoTareas({ enAgenda }: { enAgenda?: boolean }) {
   return (
     <Tarjeta libre como="aside" clase={cn(ESQUINA, enAgenda && EN_AGENDA, 'w-85 max-w-ventana px-4 pt-3.5 pb-3 shadow-lg animable:animate-tarea-aviso')} aria-label="Tareas pendientes">
       <header className="flex items-center gap-2.5">
-        <span className="grid size-9 place-items-center rounded-md bg-primary/14 text-primary"><Icono n="list-checks" /></span>
+        <span className="grid size-9 place-items-center rounded-md bg-primary/14 text-primary dark:text-primary-claro"><Icono n="list-checks" /></span>
         <div className="flex min-w-0 flex-1 flex-col"><b>Tus tareas</b><small className={datos.vencidas ? 'text-xs text-tarea-peligro' : sub}>{resumen}</small></div>
         <BotonIcono icono="minus" etiqueta="Más tarde" onClick={() => encoger(true)} />
       </header>

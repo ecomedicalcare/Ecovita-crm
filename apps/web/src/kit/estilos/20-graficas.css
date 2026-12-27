@@ -140,8 +140,8 @@
 .ck-hbarras__f > b { font-variant-numeric: tabular-nums; font-size: .78rem; }
 .ck-graf__rot.is-escala { font-weight: 600; }
 .ck-celda { display: grid; place-items: center; font-size: .68rem; font-weight: 700; color: var(--ck-text); font-variant-numeric: tabular-nums; }
-/* Blanco solo en oscuro: en claro el texto oscuro se lee mejor sobre las celdas fuertes (WCAG 1.4.3) */
-[data-theme="dark"] .ck-celda.is-fuerte { color: #fff; }
+/* En oscuro el acento es claro: las celdas fuertes llevan la tinta del fondo (antes blanco, 1,5–2,7:1; OSC-005) */
+[data-theme="dark"] .ck-celda.is-fuerte { color: var(--ck-bg); }
 
 /* Leyenda de BarrasSeries (más de una serie) */
 .ck-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .9rem; margin: .35rem 0 0; padding: 0; list-style: none; font-size: .74rem; color: var(--ck-muted); }

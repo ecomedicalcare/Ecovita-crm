@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { tienePermiso, type EmpleadoNomFila, type FiltrosEmpleadosNom } from '@ecovita/shared';
-import { Apilado, Boton, CabeceraPagina, FranjaResumen, Pagina, PestanasGoo, Vacio, useYaAbierto } from '@/kit';
+import { Apilado, Boton, CabeceraPagina, FranjaResumen, Pagina, PestanasGoo, Vacio, useYaAbierto, Reintentar } from '@/kit';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { useAuth } from '@/auth/AuthContext';
 import { guardarVista, useConsulta, useVista } from '@/lib/consulta';
@@ -76,7 +76,7 @@ export function PaginaNomina() {
     setSp(n, { replace: true });
   }, [f.pestana, sp, setSp, setF, nav]);
   const poner = useCallback((x: Partial<FiltrosEmpleadosNom>) => setF((a) => ({ ...a, p: 1, pestana: 'empleados', ...x })), [setF]);
-  const { datos: r, error } = useConsulta(CLAVE_RESUMEN, resumen);
+  const { datos: r, error, recargar } = useConsulta(CLAVE_RESUMEN, resumen);
   const { datos: rn } = useConsulta(CLAVE_RESUMEN_NOV, resumenNovedades);
   // hon-1 (H11): Honorarios solo para quien ve honorarios; sus cifras no las ve quien solo ve Nómina
   const verHon = perm('puede_ver_honorarios');
@@ -103,7 +103,7 @@ export function PaginaNomina() {
         <Pulso r={r} filtrar={poner} />
       </FranjaResumen>
       {f.pestana === 'empleados' && <AvisoCategoria r={r} irParametros={() => nav('/configuracion/nomina?s=ley')} />}
-      {error && !r && <Vacio error icono="wifi-off" titulo="No se pudo cargar la nómina" detalle={String(error)} />}
+      {error && !r && <Vacio error icono="wifi-off" titulo="No se pudo cargar la nómina" detalle={String(error)} extra={<Reintentar fn={recargar} />} />}
       {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} detalle={editar || permisos.aprobar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={darBaja} />}
       <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}>
       {f.pestana === 'quincenas' && <Quincenas editar={editar} aprobar={permisos.aprobar} />}

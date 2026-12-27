@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { Cargando, Pagina, Vacio, useYaAbierto } from '@/kit';
+import { Cargando, Pagina, Vacio, useYaAbierto, Reintentar } from '@/kit';
 import '@/estilos/modulos-propios.css';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPCIONES, opciones } from './api';
@@ -18,7 +18,7 @@ const FormMedico = lazy(() => import('./FormMedico').then((m) => ({ default: m.F
  */
 export function PaginaMedicos() {
   const [sp, setSp] = useSearchParams();
-  const { datos: op, error } = useConsulta(CLAVE_OPCIONES, opciones);
+  const { datos: op, error, recargar } = useConsulta(CLAVE_OPCIONES, opciones);
   const [form, setForm] = useState<PedidoForm | null>(null);
   const formYa = useYaAbierto(!!form);
 
@@ -33,7 +33,7 @@ export function PaginaMedicos() {
     setSp(s, { replace: true });
   }, [op, sp, setSp]);
 
-  if (error && !op) return <Vacio error icono="stethoscope" titulo={error} />;
+  if (error && !op) return <Vacio error icono="stethoscope" titulo={error} extra={<Reintentar fn={recargar} />} />;
   if (!op) return <Pagina><Cargando /></Pagina>;
   const directorio = sp.get('vista') === 'directorio' && op.perm.todos;
   if (op.mio && !directorio && !form) return <Navigate to={`/medicos/${op.mio.id}`} replace />;

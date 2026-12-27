@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { diaCorto, h12 } from '../util';
+import { sinMovimiento } from '@/kit/formato';
 
 /**
  * Arrastre en la vista Mes (agenda-arrastre.js · modo «mes»): la cita se levanta inclinada y sigue al puntero, el día bajo
@@ -9,7 +10,7 @@ import { diaCorto, h12 } from '../util';
  */
 interface Opc { mover?: (c: CitaAgenda, fecha: string, hora: string, medico: number | null) => Promise<boolean> | void; papelera?: (c: CitaAgenda) => void }
 interface G { c: CitaAgenda; el: HTMLElement; x0: number; y0: number; ox: number; oy: number; activo: boolean; timer: number; clon: HTMLElement | null; globo: HTMLElement | null; dest: string | null; zafa: boolean; lx: number; rot: number }
-const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const quieto = () => sinMovimiento();
 
 export function useArrastreMes(o: Opc) {
   const g = useRef<G | null>(null), opc = useRef(o), ultimo = useRef(0);

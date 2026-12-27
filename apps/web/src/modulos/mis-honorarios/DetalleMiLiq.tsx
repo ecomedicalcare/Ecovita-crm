@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_OBJECION, nombreMesLiq, type ParteMia } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, Vacio, confirmar, money, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, Tabla, Vacio, confirmar, money, toast, Reintentar } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../nomina/clases';
 import { Bloque } from '../nomina/ponche/Horarios';
@@ -21,10 +21,10 @@ const fallo = (e: Error) => toast('error', e.message);
 
 export function DetalleMiLiq({ id }: { id: number }) {
   const clave = claveLiquidacion(id);
-  const { datos: l, error } = useConsulta(clave, () => liquidacion(clave));
+  const { datos: l, error, recargar } = useConsulta(clave, () => liquidacion(clave));
   const [objetando, setObjetando] = useState<Objetando | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  if (error && !l) return <Vacio error icono="triangle-alert" titulo="No se pudo abrir la liquidación" detalle={String(error)} />;
+  if (error && !l) return <Vacio error icono="triangle-alert" titulo="No se pudo abrir la liquidación" detalle={String(error)} extra={<Reintentar fn={recargar} />} />;
   if (!l) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
   const objetar = (p: ParteMia | null) => setObjetando({ liquidacion_id: l.id, parte: p });
   const marcar = async () => {

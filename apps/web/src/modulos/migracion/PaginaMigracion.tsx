@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { CabeceraPagina, Cargando, Pagina, Vacio, confirmar, nf, toast } from '@/kit';
+import { CabeceraPagina, Cargando, Pagina, Vacio, confirmar, nf, toast, Reintentar } from '@/kit';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { Conexion } from '../basedatos/Conexion';
@@ -36,7 +36,7 @@ export function PaginaMigracion() {
     }
   };
 
-  if (error && !d) return <Vacio error icono="database" titulo={error} />;
+  if (error && !d) return <Vacio error icono="database" titulo={error} extra={<Reintentar fn={recargar} />} />;
   if (!d) return <Pagina><Cargando n={2} /></Pagina>;
   return (
     <Pagina>

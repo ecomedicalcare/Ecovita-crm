@@ -47,7 +47,7 @@ export function Filtros({ f, poner, op }: { f: FiltrosDl; poner: Poner; op: Opci
       <div className="flex flex-wrap items-center gap-2">
         <Buscador id="dlgQ" valor={q} onCambiar={setQ} tecla="/" etiqueta="Buscar documentos" clase="min-w-0 grow basis-72 max-sm:basis-full" placeholder="Paciente, cédula, DL-2026-…, estudio o médico" />
         <div className="flex min-w-0 grow basis-48 gap-2 overflow-x-auto py-1" aria-live="polite">
-          {chips.length ? chips.map(([k, ico, t, c]) => <span key={k} className={`${CHIP} border border-primary/22 bg-primary/9 pr-1 text-primary`}><Icono n={ico} />{t}
+          {chips.length ? chips.map(([k, ico, t, c]) => <span key={k} className={`${CHIP} border border-primary/22 bg-primary/9 pr-1 text-primary dark:text-primary-claro`}><Icono n={ico} />{t}
             <button type="button" className="grid size-6 place-items-center rounded-full hover:bg-primary/18 focus-visible:bg-primary/18 [&>svg]:size-3.5" aria-label="Quitar filtro" onClick={() => poner(c)}><Icono n="x" /></button></span>)
             : SUG.map(([k, ico, t, c]) => <button key={k} type="button" className={`${CHIP} border border-dashed border-border text-muted-foreground hover:border-solid hover:border-primary/40 hover:text-primary`} onClick={() => poner(c)}><Icono n={ico} />{t}</button>)}
         </div>

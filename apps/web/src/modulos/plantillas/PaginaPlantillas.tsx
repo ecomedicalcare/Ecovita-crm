@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { SECCIONES_CORREO } from '@ecovita/shared';
 import { useSearchParams } from 'react-router-dom';
-import { Boton, CabeceraPagina, Cargando, Cifras, Pagina, PestanasGoo, Vacio, confirmar, nf, type Cifra, type PestanaGoo } from '@/kit';
+import { Boton, CabeceraPagina, Cargando, Cifras, Pagina, PestanasGoo, Vacio, confirmar, nf, type Cifra, type PestanaGoo, Reintentar } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -33,7 +33,7 @@ export default function PaginaPlantillas() {
   const hoja = im || puede('puede_cfg_pacs') || puede('puede_cfg_evaluaciones') || (leg && puede('puede_ver_documentos_legales'));
   // doc-5a: Correos aparece si puede editar al menos un módulo con correo (Certificados, Recetas y órdenes, Facturas)
   const correos = Object.values(SECCIONES_CORREO).some((x) => x.permisos.every((p) => puede(p)));
-  const { datos: d, error } = useConsulta(api.CLAVE_IM, api.datos, { mantener: true, activa: im });
+  const { datos: d, error, recargar } = useConsulta(api.CLAVE_IM, api.datos, { mantener: true, activa: im });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true });
   const b = useBorrador(d);
   const [sp, setSp] = useSearchParams();
@@ -82,7 +82,7 @@ export default function PaginaPlantillas() {
       <PestanasGoo etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
       {enIm && cifras.length > 0 && <Cifras cifras={cifras} etiqueta="Este mes" />}
       <div role="tabpanel" className="min-w-0">
-        {enIm && error && !d && <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} />}
+        {enIm && error && !d && <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} extra={<Reintentar fn={recargar} />} />}
         {enIm && !error && (!d || !b.aj) && <Cargando />}
         {enIm && d && b.aj && <>
           {activa === 'tipos' && <SeccionTipos d={d} b={b} />}

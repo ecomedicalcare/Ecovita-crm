@@ -23,7 +23,7 @@ function Paso({ k, n, s, children }: { k: string; n: number; s: { ok: boolean; v
     <li data-paso={k} className={cn('dlf-paso relative grid grid-cols-paso-dl gap-2 pb-2 not-last:before:absolute not-last:before:top-8 not-last:before:bottom-0 not-last:before:left-3.25 not-last:before:w-0.5 not-last:before:rounded-full not-last:before:bg-border [&.is-pulso>span]:ring-4 [&.is-pulso>span]:ring-primary/30',
       s.ok && 'is-ok not-last:before:bg-ok/55', s.vacio && 'is-opcional')}>
       <span aria-hidden="true" className={cn('grid size-7 place-items-center rounded-full border-2 text-xs font-extrabold transition-colors [&>svg]:size-3.5',
-        s.ok ? 'border-ok bg-ok text-white' : s.vacio ? 'border-dashed border-border text-muted-foreground' : 'border-primary/35 bg-primary/10 text-primary')}>
+        s.ok ? 'border-ok bg-ok text-white' : s.vacio ? 'border-dashed border-border text-muted-foreground' : 'border-primary/35 bg-primary/10 text-primary dark:text-primary-claro')}>
         {s.ok ? <Icono n="check" /> : <b>{n}</b>}</span>
       <div className="flex min-w-0 flex-col gap-2 pb-2">{children}</div>
     </li>
@@ -85,7 +85,7 @@ export function Panel({ d, e, abrirKiosco, abrirPad, guardar }: { d: PrepFirmaDl
         <Paso k="firma" n={n('firma')} s={est('firma')}>
           <Campo etiqueta="Nombre del paciente, como figurará" id="nombrePacienteFirma" value={e.nombre} maxLength={255} placeholder="Nombre completo" onChange={(x) => e.setNombre(x.target.value)} />
           {!e.firmaPac
-            ? <button type="button" onClick={() => abrirPad('paciente')} className="flex min-h-16 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/45 bg-primary/5 font-bold text-primary transition-colors hover:border-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-99 [&>svg]:size-4">
+            ? <button type="button" onClick={() => abrirPad('paciente')} className="flex min-h-16 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/45 bg-primary/5 font-bold text-primary dark:text-primary-claro transition-colors hover:border-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-99 [&>svg]:size-4">
               <Icono n="pen-line" /> <span>{e.esRep ? 'Abrir pad · firma del representante' : 'Abrir pad de firma'}</span></button>
             : <div className="flex flex-col gap-2"><span className="flex items-center gap-1 text-xs font-bold text-ok-texto [&>svg]:size-3.5">Firma registrada <Icono n="circle-check" /></span>
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-hoja-dl p-2">

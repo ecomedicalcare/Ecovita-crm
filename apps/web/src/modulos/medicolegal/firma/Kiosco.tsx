@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PrepFirmaDl } from '@ecovita/shared';
-import { Icono, REDUCIDO, toast } from '@/kit';
+import { Icono, sinMovimiento, toast } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
 import { enviar } from '../api';
 import { KIOSCO, SELLO } from './clases';
@@ -52,7 +52,7 @@ export function Kiosco({ d, e, cerrar, alFirmar }: { d: PrepFirmaDl; e: EstadoFi
   const alternarVoz = () => {
     if (voz) { pararVoz(raiz.current); setVoz(false); return; }
     if (paso !== 'leer') setPaso('leer');
-    window.setTimeout(() => { const doc = document.getElementById('dlfKDoc'); if (doc && leer(doc, () => setVoz(false), REDUCIDO)) setVoz(true); }, 60);
+    window.setTimeout(() => { const doc = document.getElementById('dlfKDoc'); if (doc && leer(doc, () => setVoz(false), sinMovimiento())) setVoz(true); }, 60);
   };
   const guardarK = async (firmaPac: string, tipo: 'paciente' | 'representante', rep: { nombre: string; par: string; ced: string }, extraT?: Record<string, string>) => {
     try {

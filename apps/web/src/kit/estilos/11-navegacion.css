@@ -1,18 +1,7 @@
-/* Navegación y scroll (pedido de Carlos, 19-nov-2026)
-   1) View Transitions al cambiar de pantalla (marco/transicion.ts): la página se funde en 180 ms; el menú lateral y el
-      header no se mueven (tienen nombre propio solo mientras dura la navegación, para no estorbar la gota del cambio de
-      tema, que también usa View Transitions). Sin soporte o con movimiento reducido no pasa nada de esto.
-   2) La barra de scroll vertical de la página, más delicada: fina, sin carril, del color del texto muy tenue, y con
+/* Navegación y scroll (pedido de Carlos, 19-nov-2026). El fundido con View Transitions entre módulos se quitó el
+   27-dic-2026 (auditoría de interfaz, decisión de Carlos): solo la gota del cambio de tema usa View Transitions.
+   La barra de scroll vertical de la página, más delicada: fina, sin carril, del color del texto muy tenue, y con
       espacio reservado para que la página no salte de ancho al pasar de un módulo corto a uno largo. */
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-html.eco-vt .crm-sidebar { view-transition-name: eco-barra; }
-html.eco-vt .crm-content-header { view-transition-name: eco-cabecera; } html.eco-vt .eco-barra-inferior { view-transition-name: eco-barra-inf; }
-::view-transition-group(eco-barra), ::view-transition-group(eco-cabecera), ::view-transition-group(eco-barra-inf), ::view-transition-old(eco-barra-inf), ::view-transition-new(eco-barra-inf),
-::view-transition-old(eco-barra), ::view-transition-new(eco-barra),
-::view-transition-old(eco-cabecera), ::view-transition-new(eco-cabecera) { animation: none; }
-/* durante la transición, el fundido de «volver a una pantalla vista» sobra (ya lo hace la transición) */
-html.eco-vt .eco-vuelve { animation: none; }
-@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
 html {
   scrollbar-width: thin;

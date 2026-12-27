@@ -115,7 +115,7 @@ export default function PaginaDetalle() {
             <h2 className={CAJA_TIT}><Icono n="qr-code" /> Verificación</h2>
             <div className="flex flex-col gap-2">
               <span className={ROTULO}>Enlace de validación</span>
-              <div className="flex items-center gap-2 rounded-lg border border-border bg-muted py-1 pr-1 pl-4"><a className="min-w-0 flex-1 truncate text-xs text-primary no-underline hover:underline" href={url} target="_blank" rel="noopener noreferrer">{url}</a><BotonIcono icono="copy" etiqueta="Copiar enlace" onClick={() => void copiarEnlace(c.qr_token)} /></div>
+              <div className="flex items-center gap-2 rounded-lg border border-border bg-muted py-1 pr-1 pl-4"><a className="min-w-0 flex-1 truncate text-xs text-primary dark:text-primary-claro no-underline hover:underline" href={url} target="_blank" rel="noopener noreferrer">{url}</a><BotonIcono icono="copy" etiqueta="Copiar enlace" onClick={() => void copiarEnlace(c.qr_token)} /></div>
               {c.codigo_corto && <><span className={ROTULO}>Código corto</span><div className="self-start rounded-md border border-dashed border-primary/40 bg-primary/8 px-4 py-2 font-mono text-lg font-extrabold tracking-widest">{c.codigo_corto}</div></>}
               {c.pdf_hash && <><span className={ROTULO}>Hash del PDF (SHA-256)</span><div className="rounded-md border border-border bg-muted p-2 font-mono text-xs leading-normal break-all">{c.pdf_hash}
                 {c.pdf_generado_en && <small className="mt-1 block font-sans break-normal text-muted-foreground">Generado el {dmyHm(c.pdf_generado_en)} — se recalcula si el certificado se edita.</small>}</div></>}

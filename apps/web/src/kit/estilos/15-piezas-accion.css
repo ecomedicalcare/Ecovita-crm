@@ -69,9 +69,9 @@
 .ck-verif > i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #059669; opacity: 0; animation: ckOnda 2s infinite; }
 @keyframes ckOnda { 0% { transform: scale(.7); opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
 .ck-vivo { display: inline-flex; align-items: center; gap: .45rem; font-size: .76rem; font-weight: 700; color: var(--ck-text); }
-.ck-vivo > i { width: 9px; height: 9px; border-radius: 50%; background: #10b981; animation: ckLateV 1.6s infinite; }
-.ck-vivo.is-off > i { background: var(--ck-muted); animation: none; }
-@keyframes ckLateV { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .55); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+.ck-vivo > i { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #10b981; }
+.ck-vivo > i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ckLateV 1.6s infinite; } .ck-vivo.is-off > i { background: var(--ck-muted); } .ck-vivo.is-off > i::after { animation: none; }
+@keyframes ckLateV { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(3); opacity: 0; } } /* MOT-003: transform y opacidad, no box-shadow */
 
 /* Íconos con micro-movimiento: el ícono de botones y botones de ícono hace un pequeño gesto al pasar o enfocar */
 .ck-btn .crm-ico, .ck-iconbtn .crm-ico { transition: transform .35s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)); }

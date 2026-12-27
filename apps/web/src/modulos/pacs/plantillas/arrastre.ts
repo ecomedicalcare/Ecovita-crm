@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { REDUCIDO } from '@/kit';
+import { sinMovimiento } from '@/kit';
 
 /**
  * Arrastrar para ordenar (Arrastre de pacs-plantillas.js, el mismo efecto de la Agenda): la tarjeta se levanta como un
@@ -16,7 +16,7 @@ export function clonar(el: HTMLElement, clase: string) {
   return c;
 }
 export function destello(el: Element) {
-  if (REDUCIDO || !el.isConnected) return;
+  if (sinMovimiento() || !el.isConnected) return;
   const r = el.getBoundingClientRect(), d = document.createElement('div');
   d.className = 'arrastre-destello';
   Object.assign(d.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
@@ -27,7 +27,7 @@ export function destello(el: Element) {
 export function aterrizar(clon: HTMLElement, el: Element | null) {
   return new Promise<void>((res) => {
     const fin = () => { clon.remove(); if (el) destello(el); res(); };
-    if (!el || REDUCIDO || typeof clon.animate !== 'function') { fin(); return; }
+    if (!el || sinMovimiento() || typeof clon.animate !== 'function') { fin(); return; }
     const a = clon.getBoundingClientRect(), b = el.getBoundingClientRect();
     Object.assign(clon.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
     clon.classList.add('is-aterriza');
@@ -50,7 +50,7 @@ export function useArrastre(ids: number[], guardar: (nuevo: number[], antes: num
   const medir = () => new Map(tarjetas().map((c) => [Number(c.dataset.id), c.getBoundingClientRect()]));
   useLayoutEffect(() => {
     const antes = rects.current; rects.current = null;
-    if (!antes || REDUCIDO) return;
+    if (!antes || sinMovimiento()) return;
     for (const c of tarjetas()) {
       const a = antes.get(Number(c.dataset.id)), b = c.getBoundingClientRect();
       if (!a || (Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1)) continue;

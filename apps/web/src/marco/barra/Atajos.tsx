@@ -3,6 +3,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useScrollSutil } from '@/kit/useScrollSutil';
+import { sinMovimiento } from '@/kit/formato';
 import type { Atajo } from '../catalogo';
 import { useBarra } from '../estado';
 
@@ -12,7 +13,6 @@ import { useBarra } from '../estado';
  * No actúan mientras se escribe en un campo ni con una ventana abierta. Ctrl K y / son del buscador del header (kit-3c).
  */
 const esMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-const REDUCIDO = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function Panel({ atajos, abierto, cerrar }: { atajos: Atajo[]; abierto: boolean; cerrar: () => void }) {
   const [montado, setMontado] = useState(false);
@@ -113,7 +113,7 @@ export function Atajos({ atajos }: { atajos: Atajo[] }) {
   }, []);
   const cerrar = useCallback(() => {
     setAbierto(false);
-    window.setTimeout(() => setVisible(false), REDUCIDO ? 0 : 200);
+    window.setTimeout(() => setVisible(false), sinMovimiento() ? 0 : 200);
     (foco.current as HTMLElement | null)?.focus?.();
   }, []);
 

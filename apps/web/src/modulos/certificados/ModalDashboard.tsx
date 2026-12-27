@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import type { ChartConfiguration } from 'chart.js';
-import { Bandera, Boton, Cargando, Fecha, Icono, Modal, REDUCIDO, chartTxt, nf } from '@/kit';
+import { Bandera, Boton, Cargando, Fecha, Icono, Modal, sinMovimiento, chartTxt, nf } from '@/kit';
 import { conK } from './clases';
 import { GraficaBarras } from '@/kit/graficas';
 import { Lienzo } from '@/kit/graficas/Lienzo';
@@ -74,7 +74,7 @@ function Barras({ d }: { d: Stats }) {
   const cfg = useCallback(() => {
     const tc = chartTxt();
     return { type: 'bar', data: { labels: d.por_mes.map((r) => r.ym), datasets: [{ label: 'Certificados emitidos', data: d.por_mes.map((r) => r.n), backgroundColor: '#0284c7', borderRadius: 6, maxBarThickness: 28, crmGradient: true } as never] },
-      options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 }, plugins: { legend: { display: false } },
+      options: { responsive: true, maintainAspectRatio: false, animation: sinMovimiento() ? false : { duration: 700 }, plugins: { legend: { display: false } },
         scales: { y: { beginAtZero: true, ticks: { precision: 0, color: tc } }, x: { ticks: { color: tc, font: { size: 9 } }, grid: { display: false } } } } };
   }, [d]);
   return <GraficaBarras cfg={cfg} clave="cx:mes" etiqueta="Emitidos por mes" />;
@@ -83,6 +83,6 @@ function Dona({ d }: { d: Stats }) {
   // arq-1: el Lienzo del kit la crea una vez y la actualiza (y sigue el tema)
   const cfg = useCallback((): ChartConfiguration => ({ type: 'doughnut', data: { labels: d.por_tipo.map((r) => TIPOS[r.tipo as 'escolar']?.corto ?? r.tipo),
     datasets: [{ data: d.por_tipo.map((r) => r.n), backgroundColor: ['#0284c7', '#16a34a', '#f59e0b', '#dc2626', '#8b5cf6', '#0891b2'] }] },
-    options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 }, color: chartTxt() } } } } }), [d]);
+    options: { responsive: true, maintainAspectRatio: false, animation: sinMovimiento() ? false : { duration: 700 }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 }, color: chartTxt() } } } } }), [d]);
   return <Lienzo cfg={cfg} etiqueta="Por tipo" />;
 }

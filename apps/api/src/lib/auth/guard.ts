@@ -42,7 +42,9 @@ export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null
       if (opciones.conPasosPendientes !== true && claims.cpw) throw new HttpError(403, 'Debes cambiar tu contraseña para continuar.', 'paso_pendiente');
       if (!opciones.conPasosPendientes && claims.f2fa) throw new HttpError(403, 'Activa la verificación en dos pasos para continuar.', 'paso_pendiente');
       if (permiso && !tienePermiso(claims.permisos, claims.rol, permiso)) {
-        throw new HttpError(403, 'No tienes permiso para esta acción', 'sin_permiso');
+        // EST-005: nombra el permiso que falta para que la persona sepa qué pedir
+        const nombre = permiso.replace(/^puede_/, '').replaceAll('_', ' ');
+        throw new HttpError(403, `No tienes el permiso «${nombre}». Pídeselo a un administrador.`, 'sin_permiso');
       }
       return await handler(req, { usuarioId: Number(claims.sub), claims }, await segmento.params);
     } catch (e) {

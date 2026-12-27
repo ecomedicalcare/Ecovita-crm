@@ -1,4 +1,4 @@
-import { REDUCIDO } from '../formato';
+import { sinMovimiento } from '../formato';
 
 /**
  * Geometría y animaciones de las pestañas líquidas: traducción directa de CK.Goo (crm-kit.js):
@@ -48,12 +48,12 @@ export function crearMovimiento({ bar, nav, layer, pill, drops }: Piezas) {
   const centrar = (t: HTMLElement) => {
     if (nav.scrollWidth <= nav.clientWidth) return;
     const c = caja(t);
-    nav.scrollTo({ left: Math.max(0, c.x - (nav.clientWidth - c.w) / 2), behavior: REDUCIDO ? 'auto' : 'smooth' });
+    nav.scrollTo({ left: Math.max(0, c.x - (nav.clientWidth - c.w) / 2), behavior: sinMovimiento() ? 'auto' : 'smooth' });
   };
 
   /** Gota que se asoma hacia la pestaña bajo el mouse o con foco. */
   const buscar = (t: HTMLElement, a: HTMLElement | null | undefined) => {
-    if (REDUCIDO || animando || !hoverDrop || !a || t === a || plano()) return;
+    if (sinMovimiento() || animando || !hoverDrop || !a || t === a || plano()) return;
     const c = caja(t);
     const A = caja(a);
     const d = Math.round(c.h * 0.5);
@@ -79,7 +79,7 @@ export function crearMovimiento({ bar, nav, layer, pill, drops }: Piezas) {
 
   /** Estira la pastilla de `a` a `b` con rebote y dos gotas que saltan. */
   const estirar = (a: Caja, b: Caja, alTerminar: () => void) => {
-    if (REDUCIDO || plano() || !pill.animate) {
+    if (sinMovimiento() || plano() || !pill.animate) {
       alTerminar();
       return;
     }
@@ -143,7 +143,7 @@ export function crearMovimiento({ bar, nav, layer, pill, drops }: Piezas) {
         viejo.style.opacity = '';
       }
     };
-    if (REDUCIDO || !nuevo.animate) return quitar();
+    if (sinMovimiento() || !nuevo.animate) return quitar();
     const cp = nuevo.getBoundingClientRect();
     const n = nav.getBoundingClientRect();
     const pct = Math.max(0, Math.min(100, ((n.left - nav.scrollLeft + cH.x + cH.w / 2 - cp.left) / Math.max(1, cp.width)) * 100));

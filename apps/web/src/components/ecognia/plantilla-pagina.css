@@ -28,6 +28,10 @@
     font-size: 100%;
   }
 }
+/* «Grande» también en celular y tablet (antes solo cambiaba desde 1024 px; MAR-007) */
+html[data-tamano='grande'] {
+  font-size: 106.25%;
+}
 @media (width >= 64rem) {
   html[data-tamano='grande'] {
     font-size: 93.75%;

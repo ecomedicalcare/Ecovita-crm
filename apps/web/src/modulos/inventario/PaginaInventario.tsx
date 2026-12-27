@@ -47,7 +47,7 @@ export default function PaginaInventario() {
   const [art, setArt] = useState<PedidoArt | null>(sp.has('nuevo') ? {} : null), [mov, setMov] = useState<api.PedidoMov | null>(sp.get('mov') === 'entrada' || sp.get('mov') === 'salida' ? { tipo: sp.get('mov') as 'entrada' } : null);
   const [ins, setIns] = useState(() => sp.get('insumos') === '1'), [oc, setOc] = useState<PedidoOC | null>(null), [rec, setRec] = useState<OrdenCompraDet | null>(null), [provs, setProvs] = useState(false), ocId = Number(sp.get('oc')) || null;
   const [conteo, setConteo] = useState(false), [cat, setCat] = useState(false), [rep, setRep] = useState<PedidoRep | null>(() => (REP_URL.includes(sp.get('reporte') ?? '') ? { tipo: sp.get('reporte') as PedidoRep['tipo'] } : null)), [alms, setAlms] = useState(false);
-  const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
+  const { datos: op, error: eOp, recargar: rOp } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true, cadaMs: 30_000 });
   const kv = api.claveVistas(f), { datos: cuenta } = useConsulta(kv, () => api.vistas(kv), { mantener: true, cadaMs: 30_000 });
   const kl = api.claveLista(f, page), esMov = f.vista === 'movimientos', esOC = (f.vista as string) === 'compras';
@@ -75,7 +75,7 @@ export default function PaginaInventario() {
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
 
-  if (!op) return <Pagina><Cargando /></Pagina>;
+  if (!op) return <Pagina>{eOp ? <Vacio caso="error" titulo="No se pudo abrir Inventario" detalle={eOp} onReintentar={() => void rOp()} /> : <Cargando />}</Pagina>;
   // mientras llega la otra vista se conservan los datos previos: solo sirven si son del mismo tipo (artículos o movimientos)
   const p = op.perm, d = lista.datos && ('entradas_valor' in lista.datos) === esMov ? lista.datos : undefined, hayFiltro = !!(f.q || f.categoria || f.area || f.almacen || f.tipo || f.desde || f.hasta);
   const moverA = (tipo: 'entrada' | 'salida', as: ArticuloInv[], sub?: string) => setMov({ tipo, subtipo: sub, articulos: as.map((a) => ({ a, cantidad: tipo === 'entrada' && a.sugerido > 0 ? a.sugerido : 1 })) });

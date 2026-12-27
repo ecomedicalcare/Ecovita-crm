@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { trasPintar } from '@/lib/trasPintar';
-import { REDUCIDO } from '../formato';
+import { sinMovimiento } from '../formato';
 import { Bandera } from '../Bandera';
 import { Icono } from '../Icono';
 import { useScrollHint } from '../useScrollHint';
@@ -97,7 +97,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
     const drops = [...b.querySelectorAll<HTMLElement>('.ck-goo__drop')];
     mov.current = crearMovimiento({ bar: b, nav: nav.current!, layer: layer.current!, pill: pill.current!, drops });
     // Sin efecto liquid (movimiento reducido o navegador sin filtros SVG): pastilla simple y sin filtro
-    if (REDUCIDO || !CSS.supports('filter', `url(#${filtroId})`)) b.classList.add('is-plain');
+    if (sinMovimiento() || !CSS.supports('filter', `url(#${filtroId})`)) b.classList.add('is-plain');
     else layer.current!.style.filter = `url(#${filtroId})`;
     const medir = () => mov.current?.posicionar(tabDe(previa.current));
     const ro = new ResizeObserver(medir);
@@ -148,7 +148,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
     // En el celular, si lo que cambió quedó bajo el pliegue (tras cifras o pulso), se baja hasta ahí
     const dest = paneles ? panes.current[activa] : controla ? document.getElementById(controla) : null;
     if (seguir.current && dest && dest.getBoundingClientRect().top > window.innerHeight * 0.6) {
-      requestAnimationFrame(() => dest.scrollIntoView({ block: 'start', behavior: REDUCIDO ? 'auto' : 'smooth' }));
+      requestAnimationFrame(() => dest.scrollIntoView({ block: 'start', behavior: sinMovimiento() ? 'auto' : 'smooth' }));
     }
     if (url) {
       try {

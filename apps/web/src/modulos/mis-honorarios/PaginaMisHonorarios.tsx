@@ -1,4 +1,4 @@
-import { Icono, PestanasGoo, Vacio } from '@/kit';
+import { Icono, PestanasGoo, Vacio, Reintentar } from '@/kit';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_ESTIMADO, estimado } from './api';
@@ -18,7 +18,7 @@ const PESTANAS: { valor: Pestana; etiqueta: string; icono: string }[] = [
 
 export function PaginaMisHonorarios() {
   const [f, setF] = useVista('mis-honorarios', { pestana: 'mes' as Pestana });
-  const { datos: est, error } = useConsulta(CLAVE_ESTIMADO, estimado);
+  const { datos: est, error, recargar } = useConsulta(CLAVE_ESTIMADO, estimado);
   if (!est && !error) return <EsqueletoModulo cifras={0} />;
   const pestana = PESTANAS.some((p) => p.valor === f.pestana) ? f.pestana : 'mes';
   return (
@@ -29,7 +29,7 @@ export function PaginaMisHonorarios() {
           <p className="ck-sub">Lo que la clínica le liquida: lo estimado de este mes, sus liquidaciones y comprobantes, y sus constancias de retención.</p>
         </div>
       </header>
-      {error && !est ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar sus honorarios" detalle={String(error)} />
+      {error && !est ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar sus honorarios" detalle={String(error)} extra={<Reintentar fn={recargar} />} />
         : est && !est.medico ? <Vacio icono="user-round-x" titulo="Su usuario no está vinculado a un médico"
           detalle="Pídale a la administración que lo vincule en su ficha de médico (campo «Usuario de acceso»)." />
         : est && <>

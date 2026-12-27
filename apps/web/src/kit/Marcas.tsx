@@ -75,7 +75,7 @@ export function Rotulo({ children, clase }: { children: ReactNode; clase?: strin
 export function Cargando({ n = 3, clase }: { n?: 2 | 3; clase?: string }) {
   const pieza = 'block bg-foreground/7 animable:animate-pulse';
   return (
-    <div className={cn('grid gap-3.5 py-1', clase)} aria-busy="true">
+    <div className={cn('grid gap-3.5 py-1 animable:animate-esqueleto-entra', clase)} aria-busy="true" role="status" aria-label="Cargando">
       <i className={cn(pieza, 'h-6.5 w-1/3 rounded-md')} />
       <i className={cn(pieza, 'h-30 w-full rounded-lg')} />
       {n === 3 && <i className={cn(pieza, 'h-55 w-full rounded-lg')} />}

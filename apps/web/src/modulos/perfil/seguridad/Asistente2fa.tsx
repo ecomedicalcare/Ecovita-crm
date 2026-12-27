@@ -80,7 +80,7 @@ export function Asistente2fa({ usuario, accion, onCancelar, onListo }: { usuario
             role="img" aria-label="Código QR para tu app autenticadora" dangerouslySetInnerHTML={{ __html: svg }} aria-busy={!ini} />
           {ini && (
             <details className="group">
-              <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1.5 text-sm font-bold text-primary [&::-webkit-details-marker]:hidden [&_svg]:size-4">
+              <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1.5 text-sm font-bold text-primary dark:text-primary-claro [&::-webkit-details-marker]:hidden [&_svg]:size-4">
                 <Icono n="keyboard" /> No puedo escanear
               </summary>
               <p className={AYUDA}>Escribe esta clave en la app (tipo «basada en tiempo»):</p>

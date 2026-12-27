@@ -10,6 +10,7 @@ import type { Registrado } from '../pacientes/form/AccionesRapidas';
 import { buscarPacientes, crm } from './api';
 import { ELEGIDO, INICIALES } from './clases';
 import { documento, nombre } from './util';
+import { sinMovimiento } from '@/kit/formato';
 
 /**
  * «Nueva evaluación»: se busca al paciente (o se registra uno nuevo) y se confirma.
@@ -25,7 +26,7 @@ export function ModalNueva({ abierto, onCerrar, registrar = true }: { abierto: b
   // El puente se ve un momento (el ✓ y la barra) y abre el formulario; sin animaciones, casi al instante
   useEffect(() => {
     if (!puente) return;
-    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const quieto = sinMovimiento();
     const t = window.setTimeout(() => { onCerrar(); nav(`${crm.nueva(puente.id)}&nuevo=1`); }, quieto ? 250 : 1500);
     return () => window.clearTimeout(t);
   }, [puente, nav, onCerrar]);

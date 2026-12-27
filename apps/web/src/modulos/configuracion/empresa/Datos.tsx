@@ -56,7 +56,7 @@ export function SeccionDatos({ b, img, setImg }: P) {
                 <span><Icono n="map-pin" /> {a.clinic_address}</span>
                 <span><Icono n="phone" /> {a.clinic_phone} · {a.clinic_email}</span>
               </div>
-              {mapaOk && <a className="inline-flex items-center gap-1 self-start font-bold text-primary no-underline" href={a.clinic_maps_url} target="_blank" rel="noopener noreferrer"><Icono n="map" /> Ver en el mapa</a>}
+              {mapaOk && <a className="inline-flex items-center gap-1 self-start font-bold text-primary dark:text-primary-claro no-underline" href={a.clinic_maps_url} target="_blank" rel="noopener noreferrer"><Icono n="map" /> Ver en el mapa</a>}
             </div>
           </aside>
         </div>

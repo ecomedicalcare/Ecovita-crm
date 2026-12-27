@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ChartConfiguration } from 'chart.js';
 import type { StatsDl } from '@ecovita/shared';
-import { Alternar, Cargando, Icono, REDUCIDO, chartTxt, FalloLinea, usePaleta } from '@/kit';
+import { Alternar, Cargando, Icono, sinMovimiento, chartTxt, FalloLinea, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { Lienzo } from '@/kit/graficas/Lienzo';
 import { useConsulta } from '@/lib/consulta';
@@ -21,7 +21,7 @@ function GraficaCanvas({ cfg, etiqueta }: { cfg: () => ChartConfiguration; etiqu
 }
 function configs(s: StatsDl) {
   const txt = chartTxt(), grid = document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgba(148,163,184,.12)' : 'rgba(100,116,139,.12)';
-  const base = { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false as const : { duration: 700, easing: 'easeOutQuart' as const }, plugins: { legend: { labels: { color: txt, boxWidth: 10, usePointStyle: true } } } };
+  const base = { responsive: true, maintainAspectRatio: false, animation: sinMovimiento() ? false as const : { duration: 700, easing: 'easeOutQuart' as const }, plugins: { legend: { labels: { color: txt, boxWidth: 10, usePointStyle: true } } } };
   const ejeX = { ticks: { color: txt }, grid: { display: false } }, ejeY = { beginAtZero: true, ticks: { color: txt, precision: 0 }, grid: { color: grid } };
   const ser = s.serie;
   const barH = (d: { nombre: string; c: number }[], col: string): ChartConfiguration => ({ type: 'bar', data: { labels: d.map((r) => r.nombre), datasets: [{ data: d.map((r) => r.c), backgroundColor: col, borderRadius: 6 }] },

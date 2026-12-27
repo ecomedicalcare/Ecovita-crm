@@ -18,6 +18,7 @@ const GraficasCierre = lazy(() => import('./GraficasCierre'));
 import { useAuth } from '@/auth/AuthContext';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { copiarTexto } from '@/lib/portapapeles';
+import { sinMovimiento } from '@/kit/formato';
 
 /**
  * Recibo de cierre (agenda-cierre.php + agenda-cierre.js) en un modal emergente como el CRM (Carlos, 20-nov-2026: el panel
@@ -123,7 +124,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   }, [clave, fmt.formato, fmt.montos, fmt.detalle]);
   const imprimir = () => {
     if (!datos || imprimiendo) return;
-    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const quieto = sinMovimiento();
     setSellado(true);
     setImprimiendo(true);
     window.setTimeout(

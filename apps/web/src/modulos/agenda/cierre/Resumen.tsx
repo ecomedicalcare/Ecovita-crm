@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Cierre } from '../api';
 import { Icono, usePaleta } from '@/kit';
 import { dinero, h12 } from '../util';
+import { sinMovimiento } from '@/kit/formato';
 
 /**
  * Piezas del cierre de caja (agenda-cierre.js): totales que cuentan hacia arriba, la barra apilada por método (tocar un
@@ -13,7 +14,7 @@ import { dinero, h12 } from '../util';
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const DIA = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 const corto = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} M` : n >= 1e3 ? `${Math.round(n / 1e3)} mil` : String(Math.round(n)));
-const QUIETO = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 
 /** Número que cuenta hacia arriba desde el valor anterior. */
 export function Cuenta({ v, fmt }: { v: number; fmt: (n: number) => string }) {
@@ -21,7 +22,7 @@ export function Cuenta({ v, fmt }: { v: number; fmt: (n: number) => string }) {
   const prev = useRef(v);
   useEffect(() => {
     const a = prev.current; prev.current = v;
-    if (QUIETO || a === v) return void setX(v);
+    if (sinMovimiento() || a === v) return void setX(v);
     const t0 = performance.now(); let id = 0;
     const paso = (t: number) => { const p = Math.min(1, (t - t0) / 700); setX(a + (v - a) * (1 - (1 - p) ** 3)); if (p < 1) id = requestAnimationFrame(paso); };
     id = requestAnimationFrame(paso);

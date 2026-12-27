@@ -69,7 +69,7 @@ export function ModalMed({ pedido, r, onCerrar, alGuardar, reactivar }: Props) {
           <datalist id="vdFormas">{[...new Set([...FORMAS, ...(r?.formas ?? [])])].map((x) => <option key={x} value={x} />)}</datalist>
           <datalist id="vdCats">{(r?.categorias ?? []).map((x) => <option key={x.c} value={x.c} />)}</datalist>
         </fieldset>
-        <fieldset className={cn(GRUPO, 'rounded-lg border border-primary/20 bg-primary/5 p-4')}><legend className={LEYENDA}>Posología sugerida <span className="ml-2 rounded-full bg-primary/12 px-2 py-0.5 text-xs tracking-normal text-primary normal-case">se completa sola en la receta</span></legend>
+        <fieldset className={cn(GRUPO, 'rounded-lg border border-primary/20 bg-primary/5 p-4')}><legend className={LEYENDA}>Posología sugerida <span className="ml-2 rounded-full bg-primary/12 px-2 py-0.5 text-xs tracking-normal text-primary dark:text-primary-claro normal-case">se completa sola en la receta</span></legend>
           <div className={REJILLA4}>{campo('dosis_usual', 'Dosis usual (referencia)', { max: 200, ph: 'Ej.: 1 cápsula cada 8 horas por 7 días', span: true })}
             <Seleccion etiqueta="Vía" valor={f.via_usual} onCambiar={(v) => poner('via_usual', v)} opciones={[{ valor: '', etiqueta: '—' }, ...VIAS_FORM.map(([v, l]) => ({ valor: v, etiqueta: l }))]} />
             {campo('frecuencia_usual', 'Frecuencia', { max: 80, ph: 'cada 8 horas', list: 'vdFrecs' })}{campo('duracion_usual', 'Duración', { max: 80, ph: '7 días', list: 'vdDurs' })}

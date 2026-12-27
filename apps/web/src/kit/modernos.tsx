@@ -1,7 +1,7 @@
 import { useEffect, useRef, type HTMLAttributes, type RefObject } from 'react';
 import diccionario from './iconos/diccionario.json';
 import { ILUSTRACIONES } from './iconos/ilustraciones.generado';
-import { REDUCIDO } from './formato';
+import { sinMovimiento } from './formato';
 
 /**
  * Resto de crm-modern.js (CrmModern): ilustraciones 3D de estado vacío, brillo que sigue al cursor
@@ -39,7 +39,7 @@ export function GrupoGlow({ children, ...resto }: HTMLAttributes<HTMLDivElement>
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const grupo = ref.current;
-    if (!grupo || REDUCIDO || !PUNTERO) return;
+    if (!grupo || sinMovimiento() || !PUNTERO) return;
     let raf = 0;
     let ultimo: PointerEvent | null = null;
     const pintar = () => {

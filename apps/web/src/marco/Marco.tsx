@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { telonAbrir, telonActivo } from '@/lib/telon';
 import { entradaCrm } from './entrada';
 import { precargarModulos } from '@/modulos/cargarPantalla';
@@ -9,12 +9,13 @@ import { BarraInferior } from './BarraInferior';
 import { HojaCrear } from './apps/HojaCrear';
 import { Eco } from './eco/Eco';
 import { Encabezado } from './encabezado/Encabezado';
-import { RedPantalla } from './Fallo';
+import { Callado, RedPantalla } from './Fallo';
 import { ProveedorBarra } from './estado';
 import { SinConexion } from './SinConexion';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
-import { avisarRuta, escucharTransiciones, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
+import { enfocarPantalla } from './focoPantalla';
+import { escucharScroll, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
 import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
 import { AvisoPrivacidad } from './legal/AvisoPrivacidad';
 import { moduloDeRuta, rutaDe } from './catalogo';
@@ -32,17 +33,16 @@ export function Marco() {
   const datos = useDatosMarco();
   useEffect(() => escucharNavegacion(), []);
   useEffect(() => escucharPrecarga(), []);
-  // Navegación SPA con View Transitions y la altura de cada pantalla al volver (transicion.ts)
-  const navegar = useNavigate(), { pathname, search } = useLocation();
-  useEffect(() => escucharTransiciones(navegar), [navegar]);
+  // La altura de cada pantalla al volver (transicion.ts)
+  const { pathname, search } = useLocation();
+  useEffect(() => escucharScroll(), []);
   // La altura solo se pone al cambiar de pantalla; cambiar un filtro, una pestaña o una vista (?vista, ?tab…) no mueve la página
   // (pedido de Carlos, 21-nov-2026: «Por paciente | Por estudio», Urgentes, ECO/RX y las pestañas la subían).
   const previa = useRef(pathname), primera = useRef(true);
   useLayoutEffect(() => {
     // Al montar no hay altura que sostener: medirla ahí forzaba un recálculo de estilos antes del primer pintado
     if (primera.current) primera.current = false;
-    else if (previa.current !== pathname) { previa.current = pathname; soltarAlturaSostenida(); ponerScroll(); } else sostenerAltura();
-    avisarRuta();
+    else if (previa.current !== pathname) { previa.current = pathname; soltarAlturaSostenida(); ponerScroll(); enfocarPantalla(); } else sostenerAltura();
     // Personalizar: el panel (inicio) y las demás páginas pueden tener fondos distintos
     document.documentElement.setAttribute('data-pz-inicio', pathname === '/' || pathname === '/inicio' ? '1' : '0');
   }, [pathname, search]);
@@ -61,11 +61,15 @@ export function Marco() {
   return (
     <DatosMarcoCtx.Provider value={datos}>
       <ProveedorBarra>
+        {/* HOM-009: con el teclado, el primer Tab ofrece saltar el menú y la cabecera */}
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-2000 focus:rounded-md focus:bg-card focus:px-4 focus:py-3 focus:font-semibold focus:text-foreground focus:shadow-elev-2 focus:outline-2 focus:outline-ring">
+          Saltar al contenido
+        </a>
         <div className="crm-layout relative flex min-h-screen">
           <BarraLateral />
           <div className="crm-main-content flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-400 ease-suave motion-reduce:transition-none md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25 print:ml-0">
             <Encabezado />
-            <main data-marco data-app={app} data-raiz={raiz} className={cn('min-w-0 p-4 max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', ORDEN_CELULAR, app && claseApp(app))}>
+            <main id="contenido" tabIndex={-1} data-marco data-app={app} data-raiz={raiz} className={cn('min-w-0 p-4 outline-none max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', ORDEN_CELULAR, app && claseApp(app))}>
               <Aparicion>
                 <RedPantalla><Outlet /></RedPantalla>
               </Aparicion>
@@ -73,10 +77,10 @@ export function Marco() {
           </div>
         </div>
         <BarraInferior />
-        <HojaCrear />
-        <Eco />
+        <Callado nombre="crear"><HojaCrear /></Callado>
+        <Callado nombre="eco"><Eco /></Callado>
         <SinConexion />
-        <AvisoPrivacidad />
+        <Callado nombre="privacidad"><AvisoPrivacidad /></Callado>
       </ProveedorBarra>
     </DatosMarcoCtx.Provider>
   );

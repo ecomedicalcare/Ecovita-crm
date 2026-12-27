@@ -8,6 +8,7 @@ import { Recorte } from './Recorte';
 import { Escaneo, type EstadoEscaneo } from './Escaneo';
 import { cn } from '@/lib/utils';
 import '@/estilos/modulos-propios.css';
+import { sinMovimiento } from '@/kit/formato';
 
 /**
  * Paso «Documento» del alta (pacientes-5): Cédula / Pasaporte; subir foto o PDF (o cámara en el celular) o «Ingresar
@@ -59,7 +60,7 @@ export function LectorDocumento({ tipo, onTipo, onLeido, onManual, onSubvista }:
     const poner = (o: Partial<{ fase: Fase; pct: number; estado: EstadoEscaneo }>) =>
       mio === turno.current && setVista((v) => ({ v: 'leyendo', rec, fase: 'motor', pct: 0, estado: 'leyendo', ...(v.v === 'leyendo' ? v : {}), ...o }));
     setVista({ v: 'leyendo', rec, fase: 'motor', pct: 0, estado: 'leyendo' });
-    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const quieto = sinMovimiento();
     const t0 = performance.now();
     try {
       const l = await leerDocumento(rec, tipo, (fase) => poner({ fase, pct: 100 }), (pct) => poner({ fase: 'motor', pct }), { original: img, marco: r });

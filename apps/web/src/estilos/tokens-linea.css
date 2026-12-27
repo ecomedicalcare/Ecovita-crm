@@ -84,6 +84,16 @@
 
   /* doc-5a (18-dic-2026): vista previa del correo en un celular de 375 px (en px: 1rem = 14 px en el CRM) */
   --container-movil: 375px;
+  /* Esqueleto de carga: aparece a los 150 ms; si los datos llegan antes no destella (auditoría SKE-004) */
+  --animate-esqueleto-entra: esqueleto-entra 0.2s ease-out 0.15s both;
+  @keyframes esqueleto-entra {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Movimiento (MOT-007): las utilidades transition-* usan la duración de control y la curva del kit */
+  --default-transition-duration: var(--ck-dur-control);
+  --default-transition-timing-function: var(--ck-ease);
 }
 
 :root {
@@ -92,6 +102,11 @@
   --elev-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.04);
   --elev-2: 0 4px 12px -2px rgb(15 23 42 / 0.1), 0 2px 4px -2px rgb(15 23 42 / 0.06);
   --elev-3: 0 24px 48px -12px rgb(15 23 42 / 0.28);
+  /* Duraciones del CRM (MOT-007): control = botones, interruptores, hover; panel = menús, modales, hojas; entrada =
+     aparición de una pantalla. Lo nuevo usa estas en vez de un número suelto. */
+  --ck-dur-control: 150ms;
+  --ck-dur-panel: 250ms;
+  --ck-dur-entrada: 280ms;
 }
 [data-theme='dark'] {
   --ck-line-fuerte: #2f4b75;

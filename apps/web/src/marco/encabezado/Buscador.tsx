@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { avisoHeader } from './avisoHeader';
 import { TECLA } from './clases';
 import { Resultados } from './Resultados';
+import { precargarRuta } from '../precarga';
 
 /**
  * Buscador / paleta de comandos del header = header-crm.php (Ronda 12): ignora acentos y mayúsculas, resalta lo
@@ -96,6 +97,14 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
     if (!abierto) return; // cerrado no hay lista que mover (y medir al montar retrasaba el primer pintado)
     lista.current?.querySelector('.hsr-item.active')?.scrollIntoView({ block: 'nearest' });
   }, [activo, abierto]);
+  // PRE-004: el módulo resaltado se precarga (pantalla y datos), así Enter lo abre completo como un clic del menú
+  const resaltado = abierto ? items[activo] : undefined;
+  const rutaResaltada = resaltado && resaltado.tipo !== 'accion' && !resaltado.m.soon && resaltado.m.u ? rutaDe(resaltado.m) : '';
+  useEffect(() => {
+    if (!rutaResaltada) return;
+    const t = window.setTimeout(() => precargarRuta(rutaResaltada), 120);
+    return () => window.clearTimeout(t);
+  }, [rutaResaltada]);
 
   const cerrar = (limpiar: boolean) => {
     setAbierto(false);

@@ -66,7 +66,7 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
   return (
     <Panel abierto onCerrar={cerrar} ancho iconoAntetitulo="wand-sparkles" antetitulo="Nuevo documento"
       nombre={<>{TITULOS[paso - 1]}<ol className="m-0 mt-2 flex list-none flex-wrap gap-1 p-0 text-base" aria-label="Pasos">{['Paciente', 'Documento', 'Firma'].map((t, i) =>
-        <li key={t} className={cn('inline-flex items-center gap-1 rounded-full py-1 pr-2 pl-1 text-xs font-semibold', i + 1 === paso ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>
+        <li key={t} className={cn('inline-flex items-center gap-1 rounded-full py-1 pr-2 pl-1 text-xs font-semibold', i + 1 === paso ? 'bg-primary/10 text-primary dark:text-primary-claro' : 'bg-muted text-muted-foreground')}>
           <span className={cn('grid size-5 place-items-center rounded-full text-xs', i + 1 === paso ? 'bg-primary text-primary-foreground' : i + 1 < paso ? 'bg-ok text-white' : 'bg-border text-muted-foreground')}>{i + 1}</span> {t}</li>)}</ol></>}
       pie={<div className="flex w-full items-center gap-2">{paso > 1 && <Boton variante="ghost" icono="arrow-left" onClick={() => ir(paso - 1)}>Atrás</Boton>}
         <span className="flex-1 text-right text-sm text-muted-foreground">{pista}</span>
@@ -77,7 +77,7 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
           <div onKeyDown={teclas}><Buscador id="dlgPac" valor={q} onCambiar={setQ} etiqueta="Buscar paciente" placeholder="Nombre o cédula del paciente" clase="basis-auto" refEntrada={(el) => el?.setAttribute("data-autofocus", "")} /></div>
           <div className="grid min-h-30 gap-2" role="listbox" aria-label="Pacientes">
             {!res ? <Cargando n={3} />
-              : !res.l.length ? <div className={VACIO}><Icono n={res.q ? 'user-round' : 'search'} /><span>{res.q ? <>No hay pacientes registrados con «{res.q}». Revisa el nombre o la cédula; si es nuevo, regístralo primero en <a className="font-bold text-primary" href="/pacientes">Pacientes</a>.</> : 'Escribe al menos 2 letras del nombre o de la cédula del paciente registrado.'}</span></div>
+              : !res.l.length ? <div className={VACIO}><Icono n={res.q ? 'user-round' : 'search'} /><span>{res.q ? <>No hay pacientes registrados con «{res.q}». Revisa el nombre o la cédula; si es nuevo, regístralo primero en <a className="font-bold text-primary dark:text-primary-claro" href="/pacientes">Pacientes</a>.</> : 'Escribe al menos 2 letras del nombre o de la cédula del paciente registrado.'}</span></div>
               : <>{res.rec && <span className={cn(ROTULO, 'inline-flex items-center gap-1 [&>svg]:size-3.5')}><Icono n="history" /> Recientes</span>}
                 {res.l.map((p, i) => <button key={p.id} type="button" className={cn('flex w-full items-center gap-4 rounded-lg border border-border bg-card px-4 py-2 text-left transition-colors hover:border-primary/45 focus-visible:outline-2 focus-visible:outline-ring', i === foco && 'border-primary ring-2 ring-primary/18')} role="option" aria-selected={i === foco} onClick={() => elegir(p)}>
                   <span className={AVATAR}>{iniciales(p.nombre_completo)}</span>
@@ -94,9 +94,9 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
           <div className="grid grid-cols-tpls-dl gap-2" role="radiogroup" aria-label="Tipo de documento">
             {tpls.length ? tpls.map((t) => <button key={t.id} type="button" className={cn(ELEGIBLE, tpl === t.id && ELEGIDA)} role="radio" aria-checked={tpl === t.id} onClick={() => setTpl(t.id)}>
               <span className={ICONO_ACC}><Icono n="file-signature" /></span>{tpl === t.id && <span className="absolute top-2 right-2 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground [&>svg]:size-3"><Icono n="check" /></span>}<b className="pr-6 text-sm">{t.nombre}</b><small className="text-xs text-muted-foreground">{t.desc}</small>
-              <span className="mt-1 flex flex-wrap gap-1">{sug.has(t.id) && <em className={cn(ETIQUETA, 'border-primary/30 bg-primary/8 text-primary not-italic')}><Icono n="sparkles" /> Sugerido</em>}
+              <span className="mt-1 flex flex-wrap gap-1">{sug.has(t.id) && <em className={cn(ETIQUETA, 'border-primary/30 bg-primary/8 text-primary dark:text-primary-claro not-italic')}><Icono n="sparkles" /> Sugerido</em>}
                 {t.lectura && <em className={cn(ETIQUETA, 'not-italic')}><Icono n="book-open" /> Lectura guiada</em>}{t.puntos > 0 && <em className={cn(ETIQUETA, 'not-italic')}><Icono n="list-checks" /> {t.puntos} {t.puntos === 1 ? 'punto' : 'puntos'}</em>}</span></button>)
-              : <div className={VACIO}><Icono n="file-text" /><span>No hay plantillas activas.{op.perm.plantillas && <> <a className="font-bold text-primary" href="/plantillas?pestana=legales">Crear una</a></>}</span></div>}
+              : <div className={VACIO}><Icono n="file-text" /><span>No hay plantillas activas.{op.perm.plantillas && <> <a className="font-bold text-primary dark:text-primary-claro" href="/plantillas?pestana=legales">Crear una</a></>}</span></div>}
           </div>
           <Seleccion etiqueta="Médico que realiza el procedimiento" valor={med} onCambiar={setMed}
             opciones={[{ valor: '', etiqueta: '— Seleccionar médico —' }, ...op.medicos.map((m) => ({ valor: String(m.id), etiqueta: m.nombre }))]} /></>}
@@ -106,8 +106,8 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
             <div><span>Médico</span><b>{op.medicos.find((m) => String(m.id) === med)?.nombre || <span className="font-medium text-muted-foreground">Sin elegir</span>}</b></div></div>
           <div className="grid gap-2" role="radiogroup" aria-label="Cómo se firma">
             {MODOS.map(([k, ico, t, s]) => <button key={k} type="button" className={cn(ELEGIBLE, 'grid grid-cols-modo-dl grid-rows-2 gap-x-4 gap-y-0', modo === k && ELEGIDA)} role="radio" aria-checked={modo === k} onClick={() => setModo(k!)}>
-              <span className={cn('row-span-2 grid size-12 place-items-center rounded-lg [&>svg]:size-5', modo === k ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary')}><Icono n={ico!} /></span>
-              <b className="flex flex-wrap items-center gap-2 self-end text-sm">{t}{k === 'paciente' && <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">Recomendado</span>}</b><small className="text-sm leading-snug text-muted-foreground">{s}</small></button>)}
+              <span className={cn('row-span-2 grid size-12 place-items-center rounded-lg [&>svg]:size-5', modo === k ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary dark:text-primary-claro')}><Icono n={ico!} /></span>
+              <b className="flex flex-wrap items-center gap-2 self-end text-sm">{t}{k === 'paciente' && <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary dark:text-primary-claro">Recomendado</span>}</b><small className="text-sm leading-snug text-muted-foreground">{s}</small></button>)}
           </div></>}
       </section></div>
     </Panel>

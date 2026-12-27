@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { clasesBoton, type VarianteBoton } from './Boton';
-import { REDUCIDO, iniciales } from './formato';
+import { sinMovimiento, iniciales } from './formato';
 import { Icono } from './Icono';
 
 /**
@@ -9,7 +9,7 @@ import { Icono } from './Icono';
  * Personalizar y sin movimiento cuando el equipo pide «reducir movimiento».
  */
 const EASE = 'cubic-bezier(.22,1,.36,1)';
-const quieto = () => REDUCIDO || document.documentElement.dataset.motion === 'off';
+const quieto = sinMovimiento;
 
 /** Grupo de avatares: caras o iniciales superpuestas y «+N» con el resto (equipo de una cita, firmantes, usuarios en línea). */
 export interface PersonaAvatar { nombre: string; foto?: string | null }

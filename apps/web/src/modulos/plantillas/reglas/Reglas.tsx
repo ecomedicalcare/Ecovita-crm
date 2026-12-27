@@ -20,7 +20,7 @@ const REGLAS: [ClaveAjusteIm, string, string, string][] = [
 ];
 /** Cada papel con su hoja en miniatura, en su proporción real (carta 1,29 · media 1,55 · A5 1,42). */
 const PAPELES: [string, string, string, string][] = [['carta', 'Carta', '8½ × 11 in', 'h-12 w-9'], ['media', 'Media carta', '5½ × 8½ in', 'h-11 w-7'], ['a5', 'A5', '148 × 210 mm', 'h-10 w-7']];
-const BOTON_NUM = 'size-10 cursor-pointer border-0 bg-primary/8 text-xl font-bold text-primary transition-colors active:bg-primary/18 pointer-coarse:size-12';
+const BOTON_NUM = 'size-10 cursor-pointer border-0 bg-primary/8 text-xl font-bold text-primary dark:text-primary-claro transition-colors active:bg-primary/18 pointer-coarse:size-12';
 export const NOMBRE_PAPEL: Record<string, string> = { carta: 'Carta', media: 'Media carta', a5: 'A5' };
 const dmy = (f: string) => f.split('-').reverse().join('/');
 
@@ -40,7 +40,7 @@ export function Interr({ aj, b, k, ico, t, d }: { aj: AjustesIm; b: Borrador; k:
   const on = aj[k] === true;
   return (
     <label className={cn('flex cursor-pointer items-center gap-4 rounded-lg border p-2 transition-colors', on ? 'border-primary/35 bg-primary/6' : 'border-border bg-card')}>
-      <span className="grid size-8 flex-none place-items-center rounded-md bg-primary/12 text-primary [&>svg]:size-4"><Icono n={ico} /></span>
+      <span className="grid size-8 flex-none place-items-center rounded-md bg-primary/12 text-primary dark:text-primary-claro [&>svg]:size-4"><Icono n={ico} /></span>
       <span className="flex min-w-0 flex-1 flex-col [&>b]:text-sm [&>small]:text-xs [&>small]:text-muted-foreground [&>small]:text-pretty"><b>{t}</b><small>{d}</small></span>
       <Interruptor checked={on} onChange={(e) => b.poner(k, e.target.checked as never)} aria-label={t} />
     </label>

@@ -1,6 +1,6 @@
 import { useMemo, useState, useCallback } from 'react';
 import type { DatosRs } from '@ecovita/shared';
-import { Boton, Icono, REDUCIDO, Tarjeta, chartTxt, usePaleta } from '@/kit';
+import { Boton, Icono, sinMovimiento, Tarjeta, chartTxt, usePaleta } from '@/kit';
 import { cn } from '@/lib/utils';
 import { CAJA_T, REJILLA, SIN_DATOS } from './clases';
 import { GraficaBarras } from '@/kit/graficas';
@@ -20,7 +20,7 @@ function LienzoCanvas({ g }: { g: GraficaRs }) {
   const pal = usePaleta();
   const cfg = useCallback(() => {
     const oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
-    return g.cfg(chartTxt(), oscuro ? 'rgba(148,163,184,.12)' : 'rgba(100,116,139,.12)', !REDUCIDO);
+    return g.cfg(chartTxt(), oscuro ? 'rgba(148,163,184,.12)' : 'rgba(100,116,139,.12)', !sinMovimiento());
   }, [g, pal]); // eslint-disable-line react-hooks/exhaustive-deps -- pal: rearmar con los colores del tema nuevo
   return <LienzoKit cfg={cfg} etiqueta={`${g.titulo}: ${g.filas.map(([k, v]) => `${k} ${v}`).join(', ') || 'sin datos'}`} />;
 }

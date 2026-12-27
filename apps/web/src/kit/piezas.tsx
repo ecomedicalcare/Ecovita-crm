@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react';
-import { nf, REDUCIDO } from './formato';
+import { nf, sinMovimiento } from './formato';
 import { Icono } from './Icono';
 import { Vacio as VacioEcognia } from '@/components/ecognia/Vacio';
 
@@ -19,7 +19,7 @@ export function Contador({ valor, decimales }: { valor: number; decimales?: numb
     const desde = previo.current;
     previo.current = valor;
     const f = (v: number) => (decimales ? nf(v, decimales) : nf(Math.round(v)));
-    if (REDUCIDO || desde === valor) {
+    if (sinMovimiento() || desde === valor) {
       el.textContent = f(valor);
       return;
     }

@@ -38,7 +38,7 @@ export function Recursos() {
         <ul className="m-0 mt-4 grid list-none gap-2 p-0">
           {datos.map((r) => (
             <li key={r.id} className={cn('flex flex-wrap items-center gap-2.5 rounded-2xl bg-primary/6 px-3 py-2', !r.activo && 'opacity-60')}>
-              <span className="grid size-8 flex-none place-items-center rounded-xl bg-primary/12 text-primary"><Icono n={r.tipo === 'sala' ? 'door-open' : 'monitor'} /></span>
+              <span className="grid size-8 flex-none place-items-center rounded-xl bg-primary/12 text-primary dark:text-primary-claro"><Icono n={r.tipo === 'sala' ? 'door-open' : 'monitor'} /></span>
               <span className="grid min-w-0 flex-1 basis-40"><b className="wrap-anywhere">{r.nombre}</b><small className="text-xs text-muted-foreground wrap-anywhere">{r.tipo === 'sala' ? 'Sala' : 'Equipo'} · {r.items ? `${r.items} ítem${r.items === 1 ? '' : 's'} lo usa${r.items === 1 ? '' : 'n'}` : 'Ningún ítem lo usa todavía'}{r.notas ? ` · ${r.notas}` : ''}</small></span>
               <Interruptor etiqueta={r.activo ? 'Activo' : 'Inactivo'} checked={r.activo} onChange={(e) => void guardar({ ...r, activo: e.target.checked })} />
               <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setEd({ id: r.id, nombre: r.nombre, tipo: r.tipo, notas: r.notas })} />

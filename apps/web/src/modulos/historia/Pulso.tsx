@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useCallback } from 'react';
 import type { ChartConfiguration } from 'chart.js';
 import type { ResumenHc } from '@ecovita/shared';
-import { CajaGrafica, CeldaResumen, Codigo, Contador, Icono, REDUCIDO, Resumen, chartTxt, conAlfa, corta, nf, usePaleta } from '@/kit';
+import { CajaGrafica, CeldaResumen, Codigo, Contador, Icono, sinMovimiento, Resumen, chartTxt, conAlfa, corta, nf, usePaleta } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import type { Tono } from '@/components/ecognia/tonos';
 import { GraficaBarras } from '@/kit/graficas';
@@ -21,7 +21,7 @@ const Grafica = memo(function Grafica({ serie, conMias }: { serie: ResumenHc['se
     return {
       type: 'bar', data: { labels: serie.map((x) => corta(x.d)), datasets: ds },
       options: {
-        responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 },
+        responsive: true, maintainAspectRatio: false, animation: sinMovimiento() ? false : { duration: 700 },
         plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
         scales: { x: { grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { size: 10 } } }, y: { beginAtZero: true, ticks: { color: tc, precision: 0, font: { size: 10 } } } },
       },

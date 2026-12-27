@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Boton, CabeceraPagina, Cargando, Icono, Pagina, Tarjeta, Vacio, plural, toast } from '@/kit';
+import { Boton, CabeceraPagina, Cargando, Icono, Pagina, Tarjeta, Vacio, plural, toast, Reintentar } from '@/kit';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
@@ -34,7 +34,7 @@ export function PaginaBaseDatos() {
     }
   };
 
-  if (error && !d) return <Pagina><Vacio error icono="database" titulo={error} /></Pagina>;
+  if (error && !d) return <Pagina><Vacio error icono="database" titulo={error} extra={<Reintentar fn={recargar} />} /></Pagina>;
   if (!d) return <Pagina><Cargando /></Pagina>;
   return (
     <Pagina>

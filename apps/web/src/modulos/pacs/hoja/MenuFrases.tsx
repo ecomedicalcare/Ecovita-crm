@@ -70,7 +70,7 @@ export function MenuFrases({ editor, frases, modalidad }: { editor: Editor; fras
               <li key={f.id} role="option" aria-selected={n === i}>
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => elegir(f)} onMouseEnter={() => setI(n)}
                   className={cn('grid min-h-12 w-full gap-0.5 rounded-md px-2 py-1.5 text-left text-sm', n === i ? 'bg-accent text-accent-foreground' : 'hover:bg-muted')}>
-                  <span className="flex items-baseline gap-2"><span className="font-mono text-xs text-primary">/{f.atajo}</span><span className="font-medium">{f.titulo}</span></span>
+                  <span className="flex items-baseline gap-2"><span className="font-mono text-xs text-primary dark:text-primary-claro">/{f.atajo}</span><span className="font-medium">{f.titulo}</span></span>
                   <span className="line-clamp-1 text-xs text-muted-foreground">{textoPlano(f.html)}</span>
                 </button>
               </li>
