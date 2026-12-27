@@ -73,7 +73,8 @@ const esquema = z.object({
    * vacía = el botón «Abrir en visor avanzado» avisa que falta configurarlo. VISOR_CLAVE_SERVICIO: la clave larga con la
    * que ese servidor le pregunta a Ecognia si una clave vale (la misma en su .env; 32+ caracteres al azar).
    */
-  VISOR_URL: z.string().regex(/^(https:\/\/[a-z0-9.-]+(:\d+)?)?$/i, 'VISOR_URL debe empezar con https:// y no llevar barra al final').default(''),
+  // http solo para probar en el mismo equipo (tools/pacs-nube/prueba)
+  VISOR_URL: z.string().regex(/^(https:\/\/[a-z0-9.-]+(:\d+)?|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)?$/i, 'VISOR_URL debe empezar con https:// y no llevar barra al final').default(''),
   VISOR_CLAVE_SERVICIO: z.string().default(''),
   ALERTA_ERRORES_A: z.string().default(''),
   /**

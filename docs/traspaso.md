@@ -1205,8 +1205,11 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **PACS · visor avanzado en la nube (pacs-d6a, 26-dic, hilo «Construir el visor PACS avanzado»):** rama
   `claude/project-thread-oazwe4`, migración **167**. Servidor en `tools/pacs-nube/` (probado en local con cubeta y Ecognia
   de mentira y contra la API real) y en Ecognia la clave del visor y el validador. Falta d6-0, que hace Carlos (cuentas
-  de Hetzner y Cloudflare, subdominio, HTTPS en Ecognia, revisión legal); después d6b (puente → nube) y d6c (botón y OHIF
-  con la marca de Ecognia). Solo estudios ficticios en la nube hasta cerrar seguridad y la revisión legal.
+  de Hetzner y Cloudflare, subdominio, HTTPS en Ecognia, revisión legal). **27-dic:** d6b (puente → nube, migración
+  **168**), d6c (botón «Visor avanzado» y OHIF con la marca de Ecognia) y el aviso de cola de d6d, probados de punta a
+  punta con datos ficticios; todo apagado mientras `VISOR_URL` esté vacío. Falta: instalar (tras d6-0), CSP del visor,
+  revisión de `/salud` cada 5 min con aviso al administrador, gasto y retención (d6e). Solo estudios ficticios en la
+  nube hasta cerrar seguridad y la revisión legal.
 - **Parte B · PACS (módulo 11, 26-dic, hilo «Pasar PACS por las 8 fases»):** ✅ hecho, PR abierto con fusión automática; rama `claude/project-thread-uakslu`.
   M0–M7 en `modulos/pacs` **sin tocar el visor** (`modulos/pacs/estudio/visor/`), que Carlos trabaja desde su otra
   cuenta; tampoco toca el plan del visor en la nube (pacs-d6). Solo web, sin migraciones. Si la otra cuenta cambia

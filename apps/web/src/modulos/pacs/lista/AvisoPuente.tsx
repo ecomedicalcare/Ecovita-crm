@@ -7,7 +7,7 @@ import * as api from '../api';
  * pacs-d3d · el estado del puente con los equipos, arriba de la lista de PACS: si el mini PC dejó de responder, si tiene
  * imágenes atascadas o si hay imágenes del equipo sin asignar. Se revisa cada minuto; sin avisos no ocupa lugar.
  */
-const ICONO = { sin_senal: 'plug', atascado: 'triangle-alert', bandeja: 'inbox' } as const;
+const ICONO = { sin_senal: 'plug', atascado: 'triangle-alert', bandeja: 'inbox', nube: 'cloud' } as const;
 
 export function AvisoPuente({ activa }: { activa: boolean }) {
   const { datos } = useConsulta(api.CLAVE_SALUD, api.saludPuente, { mantener: true, cadaMs: 60_000, activa });

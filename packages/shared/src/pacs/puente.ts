@@ -40,6 +40,9 @@ export const estadoPuenteSchema = z.object({
   version: corto(40),
   cola: z.coerce.number().int().min(0).max(1_000_000).optional().default(0),
   errores: z.array(z.string().trim().max(500)).max(20).optional().default([]),
+  /** pacs-d6b: originales que esperan subir a la nube y los que ya subieron desde el último latido. */
+  cola_nube: z.coerce.number().int().min(0).max(1_000_000).optional().default(0),
+  en_nube: z.array(z.object({ sop: uid, study: uid })).max(1000).optional().default([]),
 });
 export type EstadoPuente = z.infer<typeof estadoPuenteSchema>;
 
@@ -119,6 +122,8 @@ export interface PuenteFila {
   ultima_conexion: string | null;
   version: string | null;
   cola: number | null;
+  /** pacs-d6b: originales que esperan para subir al visor avanzado (0 si el visor no está instalado). */
+  cola_nube: number | null;
   ultimo_error: string | null;
   creado_en: string;
 }
@@ -178,8 +183,14 @@ export function numeroDesdeIdEquipo(idEquipo: string, modalidadDicom: string, an
  * pacs-d3d · salud del puente, para el aviso de la lista de PACS: el mini PC late cada minuto. Sin latido en 10 minutos
  * (encendido el día) se avisa; con estudios en cola y un error, «atascado»; y si hay imágenes en la bandeja, cuántas.
  */
-export interface PuenteSalud { nombre: string; ultima_conexion: string | null; cola: number | null; ultimo_error: string | null }
-export interface AlertaPuente { tipo: 'sin_senal' | 'atascado' | 'bandeja'; titulo: string; detalle: string }
+export interface PuenteSalud {
+  nombre: string; ultima_conexion: string | null; cola: number | null; ultimo_error: string | null;
+  /** pacs-d6d: cola hacia el visor avanzado y última subida que llegó. */
+  cola_nube?: number | null; ultima_subida_nube?: string | null;
+}
+export interface AlertaPuente { tipo: 'sin_senal' | 'atascado' | 'bandeja' | 'nube'; titulo: string; detalle: string }
+/** Minutos sin que llegue ningún original a la nube, con cola, para avisar. */
+export const NUBE_MIN_ATASCADA = 60;
 const hace = (min: number) => (min < 60 ? `${min} min` : min < 2880 ? `${Math.floor(min / 60)} h` : `${Math.floor(min / 1440)} días`);
 export function alertasPuente(puentes: PuenteSalud[], sinAsignar: number, ahora = Date.now()): AlertaPuente[] {
   const out: AlertaPuente[] = [];
@@ -191,8 +202,18 @@ export function alertasPuente(puentes: PuenteSalud[], sinAsignar: number, ahora 
       detalle: 'Revisa que el mini PC esté encendido y con internet. Las imágenes esperan en el equipo y llegan solas cuando vuelve.' });
     else if ((p.cola ?? 0) > 0 && p.ultimo_error) out.push({ tipo: 'atascado', titulo: `El puente «${p.nombre}» tiene ${p.cola} ${p.cola === 1 ? 'imagen' : 'imágenes'} en espera`,
       detalle: `Último error: ${p.ultimo_error.slice(0, 200)}` });
+    else if (nubeAtascada(p, ahora)) out.push({ tipo: 'nube',
+      titulo: `${p.cola_nube} ${p.cola_nube === 1 ? 'original espera' : 'originales esperan'} para subir al visor avanzado`,
+      detalle: `Puente «${p.nombre}». Los estudios ya están en Ecognia; solo el visor avanzado los espera. Revisa el internet de la clínica o el servidor del visor.` });
   }
   if (sinAsignar > 0) out.push({ tipo: 'bandeja', titulo: sinAsignar === 1 ? 'Hay 1 imagen del equipo sin asignar' : `Hay ${sinAsignar} imágenes del equipo sin asignar`,
     detalle: 'No se pudieron unir solas a un estudio: revísalas y asígnalas.' });
   return out;
+}
+
+/** pacs-d6d: hay cola hacia la nube y no llega nada desde hace una hora (o nunca llegó). */
+function nubeAtascada(p: PuenteSalud, ahora: number): boolean {
+  if (!p.cola_nube || p.cola_nube <= 0) return false;
+  const t = p.ultima_subida_nube ? Date.parse(p.ultima_subida_nube) : NaN;
+  return !Number.isFinite(t) || ahora - t >= NUBE_MIN_ATASCADA * 60_000;
 }

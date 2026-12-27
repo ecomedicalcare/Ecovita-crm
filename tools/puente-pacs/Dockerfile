@@ -2,5 +2,5 @@
 FROM node:22-alpine
 RUN apk add --no-cache ffmpeg
 WORKDIR /puente
-COPY puente.mjs logica.mjs ./
+COPY puente.mjs logica.mjs nube.mjs ./
 CMD ["node", "puente.mjs"]
