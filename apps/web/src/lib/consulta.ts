@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { ErrorApi } from './api';
 
 /**
  * Caché de datos en memoria (solo en memoria: al cerrar la pestaña o la sesión desaparece; nunca en localStorage, por
@@ -41,6 +42,8 @@ function entrada(clave: string): Entrada {
   e.uso = ++reloj;
   return e;
 }
+/** Mensajes de error que vinieron de un 403: con ellos `Vacio` no ofrece «Reintentar» (EST-005). */
+export const sinPermiso = new Set<string>();
 const avisar = (e: Entrada) => e.oyentes.forEach((f) => f());
 
 function traer<T>(clave: string, pedir: Pedir<T>): Promise<void> {
@@ -54,6 +57,8 @@ function traer<T>(clave: string, pedir: Pedir<T>): Promise<void> {
     })
     .catch((x: unknown) => {
       e.error = x instanceof Error ? x.message : 'No se pudo cargar.';
+      // EST-005: sin permiso, reintentar no sirve; la pantalla lo sabe por esta marca
+      if (x instanceof ErrorApi && x.status === 403) sinPermiso.add(e.error);
     })
     .finally(() => {
       e.vuelo = null;

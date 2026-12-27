@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { toast as sonner } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icono } from './Icono';
@@ -37,15 +38,27 @@ const ICONOS = {
   info: <Icono n="info" className="size-4 text-info-texto" />,
 };
 
+// Sonner pasa a su vista de celular por debajo de 600 px
+const MOVIL = '(max-width: 600px)';
+const suscribir = (avisar: () => void) => {
+  const mq = window.matchMedia(MOVIL), obs = new MutationObserver(avisar);
+  obs.observe(document.body, { childList: true }); // el Modal del kit entra como portal en <body>
+  mq.addEventListener('change', avisar);
+  return () => { obs.disconnect(); mq.removeEventListener('change', avisar); };
+};
+const modalEnCelular = () => window.matchMedia(MOVIL).matches && !!document.querySelector('.ck-modal-ov');
+
 /** Contenedor de avisos. Montar una vez, dentro de la app. */
 export function Avisos() {
+  // EST-004: con un modal abierto en el celular, arriba tapaban su ✕ y su título; bajan, por encima de su pie (80 px)
+  const abajo = useSyncExternalStore(suscribir, modalEnCelular, () => false);
   return (
     <Toaster
       // Arriba al centro, bajo el encabezado (Carlos, 12-dic-2026): abajo tapaban la barra del celular y la esquina de
       // abajo a la derecha queda para el asistente de IA. Así los ponen Salesforce y HubSpot.
-      position="top-center"
+      position={abajo ? 'bottom-center' : 'top-center'}
       offset={{ top: 80 }}
-      mobileOffset={{ top: 72 }}
+      mobileOffset={abajo ? { bottom: 88 } : { top: 72 }}
       gap={16}
       closeButton
       icons={ICONOS}

@@ -108,7 +108,7 @@ export function PaginaApps() {
               <Icono n="user-round" />
               Mi perfil
             </Link>
-            <button type="button" className={FILA} onClick={abrirPersonalizar}>
+            <button type="button" className={FILA} onClick={(e) => abrirPersonalizar(e.currentTarget)}>
               <Icono n="palette" />
               Personalizar
             </button>

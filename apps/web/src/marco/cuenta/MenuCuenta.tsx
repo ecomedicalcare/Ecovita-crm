@@ -108,7 +108,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
       {puede('puede_configurar_sistema') && item(rutaDeClave('configuracion'), 'settings', 'Configuración')}
       {puede('puede_ver_logs') && puede('puede_ver_configuracion') && item('/configuracion/seguridad?s=bitacora', 'clipboard-list', 'Mis actividades')}
       {/* En el celular Personalizar y el tema salen del encabezado y viven aquí (vista app, app-1); a 48 px en táctil (MAR-006) */}
-      <button type="button" className={cn(ITEM_CUENTA, 'min-h-12 md:hidden')} role="menuitem" onClick={() => { cerrar(false); abrirPersonalizar(); }}>
+      <button type="button" className={cn(ITEM_CUENTA, 'min-h-12 md:hidden')} role="menuitem" onClick={() => { cerrar(false); abrirPersonalizar(ancla.current); }}>
         <Icono n="palette" />
         <span>Personalizar</span>
       </button>
