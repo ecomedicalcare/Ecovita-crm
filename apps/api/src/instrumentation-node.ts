@@ -16,6 +16,19 @@ export async function aplicarAlArrancar() {
   }
 }
 
+/** seg-claves: cifra las claves de Configuraciones que sigan legibles en la base. Si falla, se leen como antes. */
+export async function protegerAlArrancar() {
+  try {
+    const { pgConfigurado } = await import('./lib/pg');
+    if (!pgConfigurado()) return;
+    const { protegerClaves } = await import('./modulos/configuracion/proteger');
+    const n = await protegerClaves();
+    if (n) console.log(`[claves] cifradas en la base: ${n}`);
+  } catch (e) {
+    console.error('[claves] no se pudieron cifrar al arrancar:', (e as Error).message);
+  }
+}
+
 /** fin-5c1: cada minuto revisa la cola de envío de e-CF a la DGII (pendientes, reintentos y TrackId por consultar). */
 export function iniciarColaEcf() {
   const t = setInterval(() => {

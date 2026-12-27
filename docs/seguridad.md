@@ -96,3 +96,8 @@ con datos ficticios. Lo corregido lo cuida `apps/api/test/eco-seguridad.test.ts`
 - `lib/pg.ts`: el carácter nulo se quita antes de llegar a PostgreSQL.
 - `idDe` (`@ecovita/shared`): un id que viene suelto en la dirección o el cuerpo pasa por aquí.
 - `/api/publico/meta`: la clave de verificación se compara por huella.
+
+## Claves de Configuraciones cifradas (27-dic-2026, `seg-claves`)
+- Toda clave de `CFG_SECRETOS` va cifrada en `sistema.configuracion` (`lib/secretos.ts`, AES-256-GCM con `ECF_CLAVE_CIFRADO`). Una nueva se agrega a
+  esa lista y ya queda cubierta; se lee con `cfgTexto` y se guarda con `ponerCfg`, nunca con SQL directo.
+- El arranque cifra las que estén legibles. Si la clave del servidor cambia, salen vacías y se vuelven a escribir en Configuraciones.

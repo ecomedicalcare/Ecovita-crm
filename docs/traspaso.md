@@ -212,8 +212,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 > **`seg-eco` · Auditoría de seguridad de Eco y la recepcionista (27-dic).** La pidió Carlos. Sin inyección SQL ni datos a la vista sin permiso;
 > se corrigieron seis fallas de disponibilidad y de límites, con prueba en `apps/api/test/eco-seguridad.test.ts`. Qué cambió y las reglas para rutas
-> nuevas: `docs/seguridad.md`, al final. Sin migración ni cambios de pantalla. Pendiente de que Carlos decida: cifrar en la base las claves de la
-> IA de pago, que hoy se guardan legibles (nunca salen a la pantalla).
+> nuevas: `docs/seguridad.md`, al final. Sin migración ni cambios de pantalla. Lo pendiente lo cierra `seg-claves`.
+>
+> **`seg-claves` · Claves de Configuraciones cifradas en la base (27-dic).** Pedido por Carlos. Las de la IA de pago y, por el mismo camino, las de
+> correo, SMS, WhatsApp y JCE. `lib/secretos.ts` cifra y abre; el arranque cifra las que ya estaban. Sin migración ni cambios de pantalla.
+> Prueba: `apps/api/test/seg-claves.test.ts`. Volver a una versión anterior obliga a escribirlas de nuevo.
 
 > **Parte B · PACS (módulo 11) M0–M7 completo, visor incluido (26-dic).** Cero clases `ck-*` fuera de `estudio/visor/`; kit nuevo
 > `EnVivoFijo`, `Celda libre/principal`, `Tarjeta` con `ref`. Pulso compara el mismo tramo del mes pasado. Salir sin

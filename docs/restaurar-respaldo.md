@@ -23,4 +23,5 @@ herramienta solo escribe en una base **vacía** y se niega si ya tiene tablas, a
 - **Las imágenes, los PDF, las fotos y las firmas subidas** (carpeta privada de archivos). Se copian aparte hasta que
   exista la copia a OneDrive (res-2).
 - **El `.env.production`.** El certificado del e-CF y las claves guardadas en la base van cifrados con `ECF_CLAVE_CIFRADO`
-  (o `JWT_REFRESH_SECRET`): sin ese mismo valor, hay que volver a cargarlos. Guardar una copia junto a la clave.
+  (o `JWT_REFRESH_SECRET`): sin ese mismo valor, hay que volver a cargarlos. Desde `seg-claves` también van así las claves de Configuraciones (IA,
+  correo, SMS, WhatsApp y JCE). Guardar una copia junto a la clave.
