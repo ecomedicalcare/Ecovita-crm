@@ -1,4 +1,4 @@
--- 168 · Ponche pon-5: enlace propio de la tablet por sede, sin iniciar sesión (Carlos, 26-dic-2026). Idempotente.
+-- 169 · Ponche pon-5: enlace propio de la tablet por sede, sin iniciar sesión (Carlos, 26-dic-2026). Idempotente.
 -- `llave_huella` es el SHA-256 de la llave: el enlace se ve una sola vez, al crearlo. Uno vigente por sede; cambiarlo o
 -- quitarlo deja fuera a las tabletas que lo tenían.
 CREATE TABLE IF NOT EXISTS nomina.tabletas_ponche (

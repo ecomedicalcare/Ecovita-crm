@@ -20,6 +20,8 @@ export async function crearSesionVisor(q: Quien, i: Entrada, p: Peticion): Promi
     FROM pacs.estudios WHERE id = :id AND deleted_at IS NULL`, { id: id(i.estudio_id) });
   if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   if (!e.uid) throw err('Este estudio no tiene originales DICOM (sus imágenes se subieron como foto): ábrelo en el visor de Ecognia.', 409, 'sin_dicom');
+  const n = await uno<{ n: number }>('SELECT count(*)::int AS n FROM pacs.nube_instancias WHERE study_instance_uid = :uid', { uid: e.uid });
+  if (!n?.n) throw err('Los originales de este estudio todavía no llegan a la nube: el puente los sube en unos minutos.', 409, 'sin_subir');
   // Más de 30 estudios en una hora por usuario es «acceso raro» (plan, Avisos): se frena aquí y se ve en la bitácora.
   if (!(await permitir(`pacs-visor-sesion:${q.uid}`, 30, 3600))) throw err('Abriste muchos estudios en poco tiempo: espera unos minutos.', 429, 'limite');
   const clave = `ecv_${randomBytes(32).toString('base64url')}`;

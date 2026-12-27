@@ -38,6 +38,7 @@ services:
       CLAVE_SERVICIO: ${CLAVE_SERVICIO:?falta CLAVE_SERVICIO en .env}
     volumes:
       - ./orthanc.json:/etc/orthanc/orthanc.json:ro
+      - ./ohif-ecognia.js:/etc/orthanc/ohif-ecognia.js:ro  # OHIF con la cara de Ecognia (d6c)
       - ./llaves:/run/llaves:ro      # maestra.key: sin ella los originales de R2 no se pueden leer
       - cache:/var/lib/orthanc/db
     # Sin «ports»: solo Caddy le habla, por la red interna.

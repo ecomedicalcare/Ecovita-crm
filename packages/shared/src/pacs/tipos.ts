@@ -93,6 +93,8 @@ export interface EstudioPacs {
   confirmar_paciente?: { id_equipo: string; nombre_equipo: string } | null;
   /** pacs-d3c: las medidas que mandó el ecógrafo (DICOM SR), del más viejo al más nuevo. */
   medidas_equipo?: import('./medidas-equipo.js').InformeEquipo[];
+  /** pacs-d6: imágenes originales de este estudio que ya están en el visor avanzado; null = visor apagado o estudio sin DICOM. */
+  visor_nube?: number | null;
 }
 
 export interface ActividadPacs { tipo: string; fecha: string; detalle: string; version?: number; motivo?: string | null; destino?: string | null }

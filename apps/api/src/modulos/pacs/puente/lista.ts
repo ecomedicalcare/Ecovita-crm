@@ -1,4 +1,5 @@
 import { MODALIDAD_DICOM, fechaDicom, idPacienteDicom, nombreDicom, sexoDicom, type EstadoPuente, type ItemListaTrabajo, type ModalidadPacs } from '@ecovita/shared';
+import { env } from '@/lib/env';
 import { permitir } from '@/lib/limites';
 import { ej, sel } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
@@ -41,7 +42,16 @@ export async function listaTrabajo(pu: PuenteDb, p: Peticion): Promise<{ items: 
 /** Latido del puente: versión, cola y errores. Los errores quedan en puente_eventos; el latido sin error solo actualiza. */
 export async function estadoPuente(pu: PuenteDb, d: EstadoPuente) {
   const error = d.errores.length ? d.errores.join(' · ').slice(0, 500) : null;
-  await ej(`UPDATE pacs.puentes SET version = nullif(:v, ''), cola = :c, ultimo_error = :e WHERE id = :id`, { v: d.version, c: d.cola, e: error, id: pu.id });
+  await ej(`UPDATE pacs.puentes SET version = nullif(:v, ''), cola = :c, ultimo_error = :e, cola_nube = :cn,
+      ultima_subida_nube = CASE WHEN :hay THEN now() ELSE ultima_subida_nube END WHERE id = :id`,
+  { v: d.version, c: d.cola, e: error, cn: d.cola_nube, hay: d.en_nube.length > 0, id: pu.id });
   for (const t of d.errores) await ej(`INSERT INTO pacs.puente_eventos (puente_id, tipo, detalle) VALUES (:id, 'error', :t)`, { id: pu.id, t });
-  return { ok: true, hora: new Date().toISOString() };
+  if (d.en_nube.length) { // pacs-d6b: lo que ya subió al visor avanzado
+    await ej(`INSERT INTO pacs.nube_instancias (sop_instance_uid, study_instance_uid, puente_id)
+      SELECT x->>'sop', x->>'study', :id FROM jsonb_array_elements(CAST(:l AS jsonb)) x ON CONFLICT (sop_instance_uid) DO NOTHING`,
+    { id: pu.id, l: JSON.stringify(d.en_nube) });
+  }
+  // pacs-d6b: el puente sube los originales a la nube solo cuando Ecognia tiene el visor avanzado configurado
+  const nube = env().VISOR_URL;
+  return { ok: true, hora: new Date().toISOString(), nube: nube || null };
 }

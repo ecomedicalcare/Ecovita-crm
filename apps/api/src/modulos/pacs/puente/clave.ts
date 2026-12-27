@@ -31,7 +31,7 @@ export async function puenteDe(clave: string, p: Peticion, via: string): Promise
   return r;
 }
 
-const FILA = `SELECT id::int, nombre, estado, vence_el::text AS vence_el, ultima_conexion::text AS ultima_conexion, version, cola, ultimo_error,
+const FILA = `SELECT id::int, nombre, estado, vence_el::text AS vence_el, ultima_conexion::text AS ultima_conexion, version, cola, cola_nube, ultimo_error,
   creado_en::text AS creado_en FROM pacs.puentes WHERE deleted_at IS NULL`;
 
 export async function listarPuentes(q: Quien): Promise<DatosPuentes> {

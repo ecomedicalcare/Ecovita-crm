@@ -117,7 +117,7 @@ en vivo. Si no lo dice, igual sirve con el archivo.
 ## 7. pon-5 · Enlace de la tableta y ubicación del teléfono (27-dic-2026, aprobada por Carlos: «Hacer las dos cosas»)
 - **Enlace por sede, sin sesión:** Nómina › Ponche › «Enlace para la tableta» (`puede_gestionar_ponche`) crea
   `/tableta-ponche#k=<llave>` y su QR. Se ve una sola vez; la base guarda solo la huella SHA-256 (`nomina.tabletas_ponche`,
-  migración 168). Una sede tiene un enlace vigente: cambiarlo o quitarlo deja fuera a la tableta anterior.
+  migración 169). Una sede tiene un enlace vigente: cambiarlo o quitarlo deja fuera a la tableta anterior.
 - **Qué puede esa llave:** ver los nombres de quienes tienen PIN en esa sede y marcar con PIN y foto (`origen = 'kiosco'`, sin
   usuario). Nada más de Ecognia. Va en la cabecera `x-tableta-llave`, nunca en la dirección que ve el servidor.
 - **Teléfono:** la cabecera `Permissions-Policy` traía `geolocation=()` y el navegador negaba la ubicación antes de

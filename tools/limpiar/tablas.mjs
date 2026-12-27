@@ -39,7 +39,7 @@ export const BORRA = {
   inventario: ['consumos_cita', 'documentos', 'lotes', 'movimientos'],
   nomina: ['importaciones', 'ajustes_marca', 'ajustes_regalia', 'asistencia_cierres', 'ausencias', 'declaraciones', 'honorario_enlaces', 'honorario_liq_lineas', 'honorario_liq_partes', 'honorario_liquidaciones', 'liquidaciones', 'marcas', 'marcas_sin_dueno', 'novedades', 'periodos', 'prestamo_cuotas', 'prestamo_movimientos', 'prestamos', 'recibo_lineas', 'recibos', 'reloj_codigos', 'volante_enlaces'],
   ocupacional: ['correos_enviados', 'empleados', 'empresas', 'importaciones', 'jornada_empleados', 'jornadas', 'reportes_salud', 'rs_seguimiento', 'tarifario'],
-  pacs: ['visor_sesiones', 'antiguo_categorias', 'antiguo_estudios', 'antiguo_tipos_estudio', 'archivos', 'entregas', 'estudios', 'ia_mensajes', 'informes', 'informes_versiones', 'adendas', 'criticos', 'ia_mediciones', 'mapas', 'medidas_equipo', 'puente_codigos', 'puente_eventos', 'sin_asignar'],
+  pacs: ['visor_sesiones', 'nube_instancias', 'antiguo_categorias', 'antiguo_estudios', 'antiguo_tipos_estudio', 'archivos', 'entregas', 'estudios', 'ia_mensajes', 'informes', 'informes_versiones', 'adendas', 'criticos', 'ia_mediciones', 'mapas', 'medidas_equipo', 'puente_codigos', 'puente_eventos', 'sin_asignar'],
   seguridad: ['idempotencia', 'intentos_acceso', 'limites', 'tokens', 'tokens_gastados', 'validaciones'],
   sistema: ['archivos_copiados', 'auditoria', 'conversacion_mensajes', 'conversaciones', 'eco_eventos', 'eco_preguntas', 'eco_saludos', 'migracion_corridas', 'notificaciones_log', 'notificaciones_usuarios',
     'proveedores_agotados', 'proveedores_uso', 'recepcion_uso'],

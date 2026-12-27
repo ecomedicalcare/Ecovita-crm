@@ -144,3 +144,13 @@ export function medidasDeSR(tags) {
   recorrer(tags.ContentSequence, '');
   return [...vistas.values()].map((x) => x.m).slice(0, 300);
 }
+
+/**
+ * pacs-d6b: qué hacer según lo que contesta el servidor de la nube al subir un original. 200: subió (Orthanc también
+ * contesta 200 si ya lo tenía). 400/415: el archivo no es DICOM válido, no vale la pena insistir. Lo demás (403 mientras
+ * la clave no vale, 5xx, sin red): se reintenta con la espera creciente de siempre.
+ */
+export const respuestaNube = (status) => (status === 200 ? 'ok' : status === 400 || status === 415 ? 'descartar' : 'reintentar');
+
+/** pacs-d6b: lo que se reporta a Ecognia en un latido (hasta 1000) y lo que queda para el siguiente. */
+export const loteSubidos = (subidos, max = 1000) => ({ lote: subidos.slice(0, max), resto: subidos.slice(max) });

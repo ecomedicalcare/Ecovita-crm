@@ -10,9 +10,10 @@
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { argsFfmpeg, cuadrosDe, datosDeInstancia, definitiva, diferenciaLista, esCine, esImagen, esSR, fpsDe, medidasDeSR, esperaReintento, hoyDicom, huella, paraHoy, tagsLista } from './logica.mjs';
+import { argsFfmpeg, cuadrosDe, datosDeInstancia, definitiva, diferenciaLista, esCine, esImagen, esSR, fpsDe, medidasDeSR, esperaReintento, hoyDicom, huella, loteSubidos, paraHoy, tagsLista } from './logica.mjs';
+import { encolarNube, primeraVez, subirNube } from './nube.mjs';
 
-const VERSION = 'pacs-d3c';
+const VERSION = 'pacs-d6b';
 const env = (k, d = '') => (process.env[k] ?? d).trim();
 const CFG = {
   ecognia: env('ECOGNIA_URL').replace(/\/+$/, ''), clave: env('PUENTE_CLAVE'),
@@ -23,7 +24,7 @@ const CFG = {
 if (!CFG.ecognia) { console.error('Falta ECOGNIA_URL (ver ejemplo.env).'); process.exit(1); }
 
 const ARCHIVO = path.join(CFG.carpeta, 'estado.json');
-let estado = { seq: 0, listas: {}, cola: [] };
+let estado = { seq: 0, listas: {}, cola: [], nube: [], subidos: [], nubeUrl: null };
 const errores = [];
 const anotar = (m) => { const t = `${new Date().toISOString()} ${m}`; console.error(t); errores.push(m.slice(0, 300)); if (errores.length > 20) errores.shift(); };
 
@@ -86,6 +87,7 @@ async function revisarCambios() {
       const inst = await jsonDe(await orthanc(`/studies/${ch.ID}/instances`), 'Imágenes del estudio');
       const ya = new Set(estado.cola.map((x) => x.id));
       for (const i of inst) if (!ya.has(i.ID)) estado.cola.push({ id: i.ID, intentos: 0, proximo: 0 });
+      encolarNube(estado, inst.map((i) => i.ID)); // pacs-d6b: el original también va a la nube
     }
     estado.seq = c.Last ?? estado.seq;
     if (c.Done) break;
@@ -158,8 +160,13 @@ async function procesarCola() {
 
 /** 3. Latido: versión, cola y los errores desde el último aviso. */
 async function latido() {
-  const r = await ecognia('estado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: VERSION, cola: estado.cola.length, errores: errores.splice(0) }) });
-  if (!r.ok) console.error(`Latido rechazado: HTTP ${r.status}`);
+  const { lote, resto } = loteSubidos(estado.subidos);
+  const r = await ecognia('estado', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ version: VERSION, cola: estado.cola.length, errores: errores.splice(0), cola_nube: estado.nube.length, en_nube: lote }) });
+  if (!r.ok) { console.error(`Latido rechazado: HTTP ${r.status}`); return; }
+  estado.subidos = resto;
+  // pacs-d6b: Ecognia dice si hay visor en la nube y dónde
+  await primeraVez(estado, orthanc, (await r.json().catch(() => ({}))).nube);
 }
 
 const cada = (seg, nombre, fn) => {
@@ -179,3 +186,4 @@ console.log(`Puente PACS ${VERSION} → ${CFG.ecognia} · Orthanc ${CFG.orthanc}
 cada(CFG.listaSeg, 'Lista de trabajo', sincronizarLista);
 cada(CFG.cambiosSeg, 'Imágenes', async () => { await revisarCambios(); await procesarCola(); });
 cada(60, 'Latido', latido);
+cada(CFG.cambiosSeg, 'Nube', () => subirNube(estado, orthanc, CFG.clave, anotar));
