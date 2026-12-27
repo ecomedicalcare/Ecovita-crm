@@ -7,6 +7,12 @@ Pedida por Carlos el 27-dic («Si hazlo y empieza de una vez»), con dos bloques
 - **Hallazgos:** 103 reportados → **~94 distintos** (3 Críticos, 33 Importantes, 58 Mejoras).
 - **Ojo:** el equipo de prueba no tiene GPU y la CPU era compartida: los ms absolutos salen inflados; valen el orden de magnitud y las comparaciones.
 
+## Actualización (27-dic, noche)
+
+- La **tanda S1** (PR 622) ya arregla LAT-001 (bcrypt en hilos aparte), LAT-002 (pool de 10), LAT-003, LAT-009, SEG-L-001/002/003/005/011, SEG-C-001/002/004/008/012/014 y FRM-006.
+- **SEG-C-003 no era explotable**: probado con Orthanc en local, Orthanc ya bloqueaba esas búsquedas. Baja a Mejora; con eso los Críticos quedan en 2 y S1 sube de 70 a 79 y el general de 61 a 62.
+- **Prueba con 1.000 usuarios y plan para soportarlos:** `docs/plan-capacidad.md`.
+
 ## Resumen
 
 1. **Puntaje general: 61/100.**
@@ -37,7 +43,7 @@ Empiezan en 100: −10 por Crítico, −3 por Importante, −1 por Mejora. Un ha
 |---|---|---|
 | LAT-001 | `bcryptjs` calcula la clave en el hilo único de Node (376 ms): mientras alguien entra, nadie más recibe respuesta. 3 logins a la vez: lectura de 6 ms → 606 ms (p50), 1.059 (p95). | bcrypt nativo (mismo costo 12 y mismas claves guardadas). S |
 | LAT-002 | Pool de 4 conexiones a PostgreSQL; la Agenda dispara 8 peticiones. 10 usuarios: 533 ms y 95 % de espera; 50 usuarios: 2,8 s. | Subir a 10–20 según PgBouncer de SmarterASP y medir la espera. S |
-| SEG-C-003 | Visor PACS en la nube: `UncheckedLevels` de Orthanc y Caddy dejan pasar `/dicom-web/series` e `/instances`: podrían listar pacientes sin clave. **Sin probar** (no hay Orthanc local). | En Caddy, solo `/dicom-web/studies/{UID}/…`; probar antes de abrir el túnel. S |
+| SEG-C-003 | Visor PACS en la nube: `UncheckedLevels` de Orthanc y Caddy dejan pasar `/dicom-web/series` e `/instances`. **Actualización: probado con Orthanc en la tanda S1, no es explotable (Orthanc ya lo bloqueaba); queda como Mejora y el Caddy se acotó igual.** | En Caddy, solo `/dicom-web/studies/{UID}/…`. S |
 
 ## Importantes, por bloque
 
