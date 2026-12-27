@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_SUBSIDIO, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, nombreQuincena, type AusenciaFila } from '@ecovita/shared';
-import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Campo, Codigo, ConteoElegidos } from '@/kit';
+import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Campo, Codigo, ConteoElegidos, Cargando } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { anularAusencia, ausencias, claveAusencias, cobroSubsidio, quitarAusencia, revisarAusencias, type FiltrosAusencias } from '../api';
 import { hacer, hoyRD } from '../novedades/comun';
@@ -58,7 +58,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
           {editar && !sel.length && <Boton variante="primary" icono="plus" onClick={() => setForm('nueva')}>Nueva ausencia</Boton>}
         </BarraLista>
         {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las ausencias" detalle={String(error)} />
-          : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+          : !l ? <Cargando n={3} />
           : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'plane'} titulo={f.estado === 'pendiente' && !f.tipo && !f.mes ? 'Nada por aprobar' : 'Ninguna ausencia con ese filtro'}
               detalle="Las vacaciones, licencias y permisos se registran aquí; otra persona los aprueba y pasan solos a la quincena y a la Agenda."
               extra={editar ? <Boton tamano="sm" icono="plus" onClick={() => setForm('nueva')}>Nueva ausencia</Boton> : undefined} />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FORMATOS_DECL, NOMBRE_DECL, type ConfigDecl, type FormatoDecl, type Plantilla, type Vencimientos } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Tarjeta } from '@/kit';
+import { Boton, Campo, CampoControl, Tarjeta, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_DECL, guardarConfigDecl, verConfigDecl } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -27,7 +27,7 @@ export function FormatosDecl() {
   const [editar, setEditar] = useState<{ tipo: FormatoDecl; base: Plantilla } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   useEffect(() => { if (d) setC(d.config); }, [d]);
-  if (!d || !c) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+  if (!d || !c) return <Cargando n={2} />;
   const v = c.vencimientos;
   const ponerV = (x: Partial<Vencimientos>) => setC({ ...c, vencimientos: { ...v, ...x } });
   const ponerF = (t: FormatoDecl, p: Plantilla | null) => setC({ ...c, formatos: { ...c.formatos, [t]: p } });

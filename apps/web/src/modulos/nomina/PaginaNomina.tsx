@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { tienePermiso, type EmpleadoNomFila, type FiltrosEmpleadosNom } from '@ecovita/shared';
-import { Apilado, Boton, CabeceraPagina, FranjaResumen, Pagina, PestanasGoo, Vacio, useYaAbierto, Reintentar } from '@/kit';
+import { Apilado, Boton, CabeceraPagina, FranjaResumen, Pagina, PestanasGoo, Vacio, useYaAbierto, Reintentar, Cargando } from '@/kit';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { useAuth } from '@/auth/AuthContext';
 import { guardarVista, useConsulta, useVista } from '@/lib/consulta';
@@ -105,7 +105,7 @@ export function PaginaNomina() {
       {f.pestana === 'empleados' && <AvisoCategoria r={r} irParametros={() => nav('/configuracion/nomina?s=ley')} />}
       {error && !r && <Vacio error icono="wifi-off" titulo="No se pudo cargar la nómina" detalle={String(error)} extra={<Reintentar fn={recargar} />} />}
       {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} detalle={editar || permisos.aprobar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={darBaja} />}
-      <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}>
+      <Suspense fallback={<Cargando n={3} />}>
       {f.pestana === 'quincenas' && <Quincenas editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'declaraciones' && <Declaraciones />}
       {f.pestana === 'novedades' && <Novedades editar={editar} aprobar={permisos.aprobar} />}

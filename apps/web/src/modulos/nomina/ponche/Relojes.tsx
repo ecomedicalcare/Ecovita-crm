@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_CONEXION, type CodigoFila, type RelojFila, type SinDuenoFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, nf, Tabla, toast, Vacio, Seleccion, CeldaTitulo, Apilado, Fila } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, nf, Tabla, toast, Vacio, Seleccion, CeldaTitulo, Apilado, Fila, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { CLAVE_RELOJES, borrarReloj, descartarSinDueno, guardarCodigoReloj, nuevaLlaveReloj, relojes } from './api';
@@ -28,7 +28,7 @@ export function Relojes() {
   const [llave, setLlave] = useState<{ reloj: RelojFila; llave: string } | null>(null);
   const [verReloj, setVerReloj] = useState('');
   if (error && !d) return <Vacio error icono="wifi-off" titulo="No se pudieron cargar los relojes" detalle={String(error)} />;
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+  if (!d) return <Cargando n={2} />;
   const ed = d.editar, A = ed ? ' 8.5rem' : '';
   const intentar = async (f: () => Promise<{ mensaje: string }>) => { try { toast('ok', (await f()).mensaje); } catch (e) { toast('error', (e as Error).message); } };
   const quitar = async (r: RelojFila) => {

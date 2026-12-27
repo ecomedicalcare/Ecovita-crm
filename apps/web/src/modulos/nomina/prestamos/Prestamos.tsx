@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, Filtro, Lista, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Codigo, BotonNombre } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, Filtro, Lista, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Codigo, BotonNombre, Cargando } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { clavePrestamos, prestamos, type FiltrosPrestamos } from '../api';
 import { EstadoPre } from '../novedades/comun';
@@ -30,7 +30,7 @@ export function Prestamos({ permisos }: { permisos: Permisos }) {
         {permisos.editar && <Boton variante="primary" icono="hand-coins" onClick={() => setNuevo(true)}>Nuevo préstamo</Boton>}
       </BarraLista>
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los préstamos" detalle={String(error)} />
-        : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !l ? <Cargando n={3} />
         : !l.filas.length ? <Vacio icono="hand-coins" titulo={f.estado === 'vigentes' ? 'No hay préstamos vigentes' : 'Ninguno con ese filtro'}
             detalle="Préstamos sin intereses en cuotas quincenales y avances que se descuentan enteros la quincena siguiente."
             extra={permisos.editar ? <Boton tamano="sm" icono="hand-coins" onClick={() => setNuevo(true)}>Nuevo préstamo</Boton> : undefined} />

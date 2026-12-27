@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { NOMBRE_TIPO_TURNO, horasSemana, resumenTurno, type AsignacionFila, type SedePonche, type TurnoFila } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, TITULO } from '../clases';
 import { CLAVE_HORARIOS, borrarPin, borrarTurno, horarios, quitarTurno } from './api';
@@ -31,7 +31,7 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
   const [asignar, setAsignar] = useState<AsignacionFila | null>(null);
   const [sede, setSede] = useState<SedePonche | null>(null);
   if (error && !d) return <Vacio error icono="wifi-off" titulo="No se pudieron cargar los horarios" detalle={String(error)} />;
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!d) return <Cargando n={3} />;
   const ed = d.editar, A = ed ? ' 5.5rem' : '';
   const quitar = async (t: TurnoFila) => {
     if (!(await confirmar({ title: `¿Eliminar el turno «${t.nombre}»?`, icon: 'warning', confirmButtonText: 'Eliminar turno' })).isConfirmed) return;

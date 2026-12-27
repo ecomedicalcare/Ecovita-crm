@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BANCOS, NOMBRE_BANCO, formatoDe, type BancoNomina as Banco, type ConfigBancoNomina, type FormatoBanco } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Seleccion, Tarjeta } from '@/kit';
+import { Boton, Campo, CampoControl, Seleccion, Tarjeta, Cargando } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_BANCO, guardarBanco, verBanco } from '../api';
@@ -22,7 +22,7 @@ export function BancoNomina() {
   const [editar, setEditar] = useState<FormatoBanco | null>(null);
   const [ocupado, setOcupado] = useState(false);
   useEffect(() => { if (d) setC(d.config ?? VACIO); }, [d]);
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+  if (!d) return <Cargando n={2} />;
   const propioSinHacer = c.banco === 'propio' && !c.propio;
   const f = propioSinHacer ? null : formatoDe(c);
   const guardar = async () => { setOcupado(true); await hacer(() => guardarBanco(c)); setOcupado(false); };

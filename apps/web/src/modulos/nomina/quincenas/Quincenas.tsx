@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_PERIODO, nombreQuincena, titulo, type EstadoPeriodo } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonIcono, Celda, CeldaAcciones, Icono, Lista, money, nf, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Fila, BotonNombre } from '@/kit';
+import { AccionesCabecera, Boton, BotonIcono, Celda, CeldaAcciones, Icono, Lista, money, nf, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Fila, BotonNombre, Cargando } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { confirmarRecalculo } from './confirmarRecalculo';
 import { CLAVE_QUINCENAS, calcularEspecial, calcularQuincena, quincenas } from '../api';
@@ -56,7 +56,7 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
         {l.especiales.aviso && <li><Aviso tono="aviso">{l.especiales.aviso}</Aviso></li>}
       </ul>}
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las quincenas" detalle={String(error)} />
-        : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !l ? <Cargando n={3} />
         : !l.filas.length ? <Vacio icono="calculator" titulo="Aún no hay quincenas calculadas"
             detalle="El cálculo toma a cada empleado activo con su salario, las novedades aprobadas y las cuotas de sus préstamos." />
         : <Tabla etiqueta="Quincenas" cols={COLS} cabeceras={['Quincena', 'Estado', { texto: 'Empleados', num: true }, { texto: 'Bruto', num: true },

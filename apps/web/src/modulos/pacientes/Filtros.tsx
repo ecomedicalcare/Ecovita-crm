@@ -66,7 +66,7 @@ export function Filtros({ f, poner, conteo, op }: Props) {
         titulo="Nombre, cédula, teléfono, correo, código o expediente" clase="w-full flex-none" />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtros inteligentes">
         {CHIPS.map(([v, t, i]) => (
-          <Chip key={v} icono={i || undefined} seleccionado={f.chip === v} aria-pressed={f.chip === v} contador={conteo ? conteo[(v || 'todos') as keyof ConteoChips] : undefined}
+          <Chip key={v} icono={i || undefined} seleccionado={f.chip === v} aria-pressed={f.chip === v} contador={conteo ? conteo[(v || 'todos') as keyof ConteoChips] : null}
             onClick={() => poner({ chip: v as FiltrosPacientes['chip'] })}>{t}</Chip>
         ))}
       </div>
@@ -75,9 +75,10 @@ export function Filtros({ f, poner, conteo, op }: Props) {
         <Seleccion etiqueta="Edad" valor={f.edad} onCambiar={(v) => poner({ edad: v as FiltrosPacientes['edad'] })} opciones={opc([['', 'Todas'], ...EDADES])} />
         <Seleccion etiqueta="Seguro médico" valor={f.seguro} onCambiar={(v) => poner({ seguro: v })}
           opciones={opc([['', 'Todos'], ['__none', 'Sin seguro registrado'], ...(op?.seguros ?? []).map((x): [string, string] => [x, x])])} />
-        {!!op?.empresas.length && (
+        {/* Mientras llegan las opciones ya ocupa su lugar: antes aparecía después y empujaba la lista (SKE-002) */}
+        {(!op || !!op.empresas.length) && (
           <Seleccion etiqueta="Empresa" valor={String(f.empresa)} onCambiar={(v) => poner({ empresa: Number(v) })}
-            opciones={opc([['0', 'Todas'], ...op.empresas.map((e): [string, string] => [String(e.id), e.nombre])])} />
+            opciones={opc([['0', 'Todas'], ...(op?.empresas ?? []).map((e): [string, string] => [String(e.id), e.nombre])])} />
         )}
         <Fecha etiqueta="Alta desde" valor={f.desde} onCambiar={(v) => poner({ desde: v })} max={f.hasta || undefined} />
         <Fecha etiqueta="Alta hasta" valor={f.hasta} onCambiar={(v) => poner({ hasta: v })} min={f.desde || undefined} />

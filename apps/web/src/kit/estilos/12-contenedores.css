@@ -38,7 +38,7 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
   min-height: 0; padding: 1rem; /* igual en los 4 lados (ESP-3, Carlos 15-dic-2026) */ border-bottom: 1px solid var(--ck-line);
   background: linear-gradient(180deg, var(--ck-soft), transparent);
 }
-.ck-lista > .ck-empty, .ck-lista > .eco-esqueleto { margin: 1rem; }
+.ck-lista > .ck-empty, .ck-lista > [data-esqueleto] { margin: 1rem; }
 .ck-filas-cont { overflow-x: auto; scrollbar-width: none; }
 .ck-filas-cont::-webkit-scrollbar { display: none; }
 .ck-filas { gap: 0; }

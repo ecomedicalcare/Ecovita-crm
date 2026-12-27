@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ConfigHonorarios } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Vacio, Seleccion, Tarjeta } from '@/kit';
+import { Boton, Campo, CampoControl, Vacio, Seleccion, Tarjeta, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -16,7 +16,7 @@ export function CfgHonorarios() {
   const [ocupado, setOcupado] = useState(false);
   useEffect(() => { if (d) setC(d.config); }, [d]);
   if (error && !d) return <Vacio error icono="lock" titulo="No se pudo abrir la configuración de honorarios" detalle={String(error)} />;
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+  if (!d) return <Cargando n={2} />;
   const guardar = async () => { setOcupado(true); await hacer(() => guardarCfgHonorarios(c)); setOcupado(false); };
   const num = (v: string) => (v ? Number(v) : null);
   return (

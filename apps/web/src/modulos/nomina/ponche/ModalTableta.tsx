@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
-import { Apilado, Boton, Campo, confirmar, Modal, Seleccion, toast, Vacio } from '@/kit';
+import { Apilado, Boton, Campo, confirmar, Modal, Seleccion, toast, Vacio, Cargando } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
@@ -44,7 +44,7 @@ export function ModalTableta({ onCerrar }: { onCerrar: () => void }) {
           : <Boton variante={s?.creado_en ? 'ghost' : 'primary'} icono="link" ocupado={ocupado === 'crear'} disabled={!s || !!ocupado} onClick={() => void crear()}>{s?.creado_en ? 'Cambiar enlace' : 'Crear enlace'}</Boton>}
       </>}>
       {error && !d ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los enlaces" detalle={error} />
-        : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
+        : !d ? <Cargando n={2} />
           : !s ? <Vacio icono="map-pin" titulo="No hay sedes activas" />
             : <Apilado>
               {d.length > 1 && <Seleccion etiqueta="Sede" valor={String(s.sucursal_id)} onCambiar={setElegida} opciones={d.map((x) => ({ valor: String(x.sucursal_id), etiqueta: x.sede }))} />}

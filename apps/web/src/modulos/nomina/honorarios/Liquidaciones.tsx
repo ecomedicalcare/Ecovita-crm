@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_LIQ, anioConstancias, esMesConstancias, mesAnterior, nombreMesLiq, type DatosHonorarios, type EstadoLiquidacion } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo, Tarjeta } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo, Tarjeta, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -49,7 +49,7 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
       </Tarjeta>
       <ModalConstancias abierto={constancias} anioInicial={anioConstancias(d.hoy)} onCerrar={() => setConstancias(false)} />
       {error && !r ? <Vacio error icono="triangle-alert" titulo="No se pudieron cargar las liquidaciones" detalle={String(error)} />
-        : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !r ? <Cargando n={3} />
         : <>
           <Bloque titulo={`${nombreMesLiq(mes)} · ${money(neto)} neto`} icono="file-check"
             accion={r.gestiona && <Boton variante={ver > 0 ? undefined : 'primary'} tamano="sm" icono="calculator" ocupado={ocupado} onClick={() => void calcular()}>Calcular el mes</Boton>}>

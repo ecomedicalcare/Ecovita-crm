@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Apilado, PestanasGoo, Vacio } from '@/kit';
+import { Apilado, PestanasGoo, Vacio, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Acuerdos } from './Acuerdos';
 import { CLAVE_HONORARIOS, honorarios } from './api';
@@ -18,7 +18,7 @@ export function Honorarios() {
   const [sp] = useSearchParams();
   const [v, setV] = useState(() => VISTAS.find((x) => x.valor === sp.get('vista'))?.valor ?? 'acuerdos');
   if (error && !d) return <Vacio error icono="wifi-off" titulo="No se pudieron cargar los honorarios" detalle={String(error)} />;
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!d) return <Cargando n={3} />;
   return (
     <Apilado>
       {/* hon-4c2b (ESP-hon4c2-001): 5 vistas no caben en un Alternar del celular; 3 o más secciones van con PestanasGoo */}

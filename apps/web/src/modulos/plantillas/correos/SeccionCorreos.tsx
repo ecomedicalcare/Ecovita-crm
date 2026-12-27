@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { CORREOS, SECCIONES_CORREO, defCorreo, type SeccionCorreo } from '@ecovita/shared';
-import { Alternar, PestanasGoo, Vacio } from '@/kit';
+import { Alternar, PestanasGoo, Vacio, Cargando } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CORREOS, listar } from './api';
@@ -19,11 +19,7 @@ export default function SeccionCorreos() {
     return <Vacio icono="triangle-alert" error titulo="No se pudieron cargar los correos" detalle={String(error)} />;
   if (!datos)
     return (
-      <div className="eco-esqueleto" aria-busy="true">
-        <i />
-        <i />
-        <i />
-      </div>
+      <Cargando n={3} />
     );
   if (!datos.secciones.length)
     return (

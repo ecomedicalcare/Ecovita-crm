@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_CATEGORIA, TIPOS_EMPLEADO, nombreDe, nombreQuincena, type FiltrosEmpleadosNom, type ResumenNomina, type ResumenNovedades } from '@ecovita/shared';
-import { Boton, ListaBarras, money, moneyCorto, nf, usePaleta, type Cifra, Resumen, CeldaResumen, CajaGrafica } from '@/kit';
+import { Boton, ListaBarras, money, moneyCorto, nf, usePaleta, type Cifra, Resumen, CeldaResumen, CajaGrafica, Cargando } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { GraficaBarras } from '@/kit/graficas';
@@ -59,7 +59,7 @@ const CostoDepartamento = memo(function CostoDepartamento({ d, color }: { d: Res
 export function Pulso({ r, filtrar }: { r: ResumenNomina | undefined; filtrar: Filtrar }) {
   const pal = usePaleta();
   const hoy = new Date().toLocaleDateString('en-CA');
-  if (!r) return <Resumen ocupado><div className="eco-esqueleto"><i /><i /><i /></div></Resumen>;
+  if (!r) return <Resumen ocupado><Cargando n={3} /></Resumen>;
   return (
     <Resumen>
       <CeldaResumen ancha titulo={`Salarios del mes por departamento · ${money(r.costoMensual)}`}>

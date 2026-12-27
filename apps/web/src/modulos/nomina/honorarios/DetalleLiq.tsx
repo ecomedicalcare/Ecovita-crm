@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_OBJECION, type DetalleLiqHonorario, type TotalesLiqHonorario, type LineaLiqHonorario } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, money, Tabla, toast, Vacio, CeldaTitulo, Fila } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
@@ -44,7 +44,7 @@ export function DetalleLiq({ id }: { id: number }) {
   const [ocupado, setOcupado] = useState(false);
   const [modal, setModal] = useState<'aprobar' | 'pagar' | null>(null);
   if (error && !l) return <Vacio error icono="triangle-alert" titulo="No se pudo abrir la liquidación" detalle={String(error)} />;
-  if (!l) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+  if (!l) return <Cargando n={2} />;
   const abierta = ['borrador', 'calculada'].includes(l.estado) && l.gestiona;
   const paso = async (f: () => Promise<{ mensaje: string }>) => { setOcupado(true); await hacer(f); setOcupado(false); };
   const anular = async () => {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TIPOS_EMPLEADO, nombreDe, type EmpleadoNomFila, type FiltrosEmpleadosNom, type TipoEmpleado } from '@ecovita/shared';
-import { BarraLista, Boton, BotonIcono, Buscador, Celda, CeldaAcciones, CeldaPrincipal, Fila, Lista, Paginacion, Seleccion, Tabla, Vacio, abrirMenu, confirmar, iniciales, money, toast } from '@/kit';
+import { BarraLista, Boton, BotonIcono, Buscador, Celda, CeldaAcciones, CeldaPrincipal, Fila, Lista, Paginacion, Seleccion, Tabla, Vacio, abrirMenu, confirmar, iniciales, money, toast, Cargando } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESTRUCTURA, claveEmpleados, eliminarEmpleado, empleados, estructura, reactivar } from './api';
@@ -52,7 +52,7 @@ export function Empleados({ f, poner, editar, detalle, abrir, nuevo, importar, d
         </>}
       </BarraLista>
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los empleados" detalle={String(error)} />
-        : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !l ? <Cargando n={3} />
         : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'users-round'} titulo={hay ? 'Nadie con ese filtro' : f.estado === 'baja' ? 'Nadie ha salido' : 'Aún no hay empleados'}
             detalle={hay ? 'Cambia la búsqueda o quita los filtros.' : 'Agrega a cada persona que trabaja en el centro, también a los socios que cobran salario.'}
             extra={!hay && editar && f.estado !== 'baja' ? <Boton variante="soft" tamano="sm" icono="user-round-plus" onClick={nuevo}>Nuevo empleado</Boton> : undefined} />

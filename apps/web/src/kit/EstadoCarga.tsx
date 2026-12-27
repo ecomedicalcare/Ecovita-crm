@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icono } from './Icono';
+import { Cargando } from './Marcas';
 import { Vacio } from './piezas';
 
 /**
@@ -21,7 +22,7 @@ export function EstadoCarga({ q, vacio, cargando, secundario, titulo = 'No se pu
   if (q.error) return secundario
     ? <FalloLinea mensaje={titulo} onReintentar={q.recargar} />
     : <Vacio error icono="circle-x" titulo={titulo} detalle={q.error} extra={<Reintentar fn={q.recargar} />} />;
-  if (q.cargando) return <>{cargando ?? <div className="ck-skel animable:animate-esqueleto-entra" aria-busy="true" role="status" aria-label="Cargando"><div className="ck-skel__bar" /><div className="ck-skel__bar" /></div>}</>;
+  if (q.cargando) return <>{cargando ?? <Cargando n={2} />}</>;
   if (vacio) return <Vacio {...vacio} />;
   return <>{children}</>;
 }

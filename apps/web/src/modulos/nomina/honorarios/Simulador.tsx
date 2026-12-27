@@ -3,7 +3,7 @@ import {
   MODELOS_HONORARIO, NOMBRE_MODELO, quincenaAnterior, reglaDePrueba, simularHonorarios,
   type DatosHonorarios, type ModeloHonorario, type PruebaHonorario,
 } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion, CeldaTitulo, Fila, Tarjeta } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion, CeldaTitulo, Fila, Tarjeta, Cargando } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 
@@ -75,7 +75,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
         </div>
       </Tarjeta>
       {error && !s ? <Vacio error icono="triangle-alert" titulo="No se pudo simular" detalle={String(error)} />
-        : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !r ? <Cargando n={3} />
         : <>
           <TarjetasCifra cifras={cifras} etiqueta="Totales de la simulación" />
           <Bloque titulo={`${s!.nombre} · del ${fechaCorta(per.desde)} al ${fechaCorta(per.hasta)}`} icono="calculator"

@@ -1,5 +1,5 @@
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena } from '@ecovita/shared';
-import { Apilado, Celda, Icono, money, Tabla, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, Celda, Icono, money, Tabla, CeldaTitulo, Fila, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveNovedades, clavePrestamos, novedades, prestamos, type FiltrosNovedades, type FiltrosPrestamos } from '../api';
 import { APOYO, TITULO } from '../clases';
@@ -21,7 +21,7 @@ export function PrestamosNovedades({ empleado }: { empleado: number }) {
   return (
     <Apilado>
       <h3 className={TITULO}><Icono n="hand-coins" /> Préstamos y avances{saldo > 0 && ` · debe ${money(saldo)}`}</h3>
-      {!lp ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : lp.filas.length ? (
+      {!lp ? <Cargando n={2} /> : lp.filas.length ? (
         <Tabla etiqueta="Préstamos del empleado" cols={COLS_P} cabeceras={['Tipo', { texto: 'Monto', num: true }, { texto: 'Saldo', num: true }, 'Estado']} acciones={false}>
           {lp.filas.map((p) => (
             <Fila key={p.id}>
@@ -33,7 +33,7 @@ export function PrestamosNovedades({ empleado }: { empleado: number }) {
         </Tabla>
       ) : <p className={APOYO}>No tiene préstamos ni avances.</p>}
       <h3 className={TITULO}><Icono n="clipboard-list" /> Novedades</h3>
-      {!ln ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : ln.filas.length ? (
+      {!ln ? <Cargando n={2} /> : ln.filas.length ? (
         <Tabla etiqueta="Novedades del empleado" cols={COLS_N} cabeceras={['Concepto', 'Quincena', { texto: 'Monto', num: true }, 'Estado']} acciones={false}>
           {ln.filas.map((n) => (
             <Fila key={n.id}>

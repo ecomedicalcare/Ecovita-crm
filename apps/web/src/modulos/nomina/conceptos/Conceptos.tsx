@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BASES_LEGALES, nombreDe, type ConceptoNomina } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, Icono, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, Icono, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CONCEPTOS, conceptos } from '../api';
 import { TITULO } from '../clases';
@@ -23,7 +23,7 @@ export function Conceptos({ editar }: { editar: boolean }) {
       <BarraHerramientas><h2 className={TITULO}><Icono n="list-checks" /> Conceptos de nómina</h2><span className="flex-1" />
         {editar && <Boton icono="plus" onClick={() => setForm('nuevo')}>Nuevo concepto</Boton>}</BarraHerramientas>
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los conceptos" detalle={String(error)} />
-        : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !l ? <Cargando n={3} />
         : <Tabla etiqueta="Conceptos de nómina" cols={editar ? `${COLS} 5.5rem` : COLS} cabeceras={['Concepto', 'Tipo', 'Reglas de ley', 'Cuenta contable']} acciones={editar}>
           {l.map((c) => (
             <Fila key={c.id}>

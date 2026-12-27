@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { Apilado, Boton, Modal, PestanasGoo, Vacio, Codigo } from '@/kit';
+import { Apilado, Boton, Modal, PestanasGoo, Vacio, Codigo, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveFicha, ficha } from '../api';
 import { dia } from '../textos';
@@ -56,7 +56,7 @@ function Contenido({ id, sec, setSec, editar, detalle, setOcupado, preguntar }: 
   setOcupado: (v: boolean) => void; preguntar: MutableRefObject<(() => Promise<boolean>) | null> }) {
   const { datos: f, error } = useConsulta(claveFicha(id), () => ficha(id));
   if (error && !f) return <Vacio error icono="circle-x" titulo="No se pudo abrir la ficha" detalle={String(error)} />;
-  if (!f) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!f) return <Cargando n={3} />;
   const d = f.datos;
   return (
     <Apilado>

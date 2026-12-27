@@ -1,5 +1,5 @@
 import { AGRUPAR_COSTO, AGRUPAR_PERSONAL, NOMBRE_AGRUPAR, type AgruparCosto, type TipoReporteNom } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Lista, toast, Vacio, Seleccion, BarraHerramientas } from '@/kit';
+import { Boton, Campo, CampoControl, Lista, toast, Vacio, Seleccion, BarraHerramientas, Cargando } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { exportarReporteNom, reporteNom, claveReporteNom, type FiltroRepNom } from '../api';
 import { imprimirReporteNom } from './imprimirReporteNom';
@@ -42,7 +42,7 @@ export function ReportesNomina({ detalle, abrirFicha }: { detalle: boolean; abri
         <Boton icono="printer" onClick={() => void imprimirReporteNom(v).catch(fallo)}>Imprimir</Boton>
       </BarraHerramientas>
       {error && !r ? <Vacio error icono="wifi-off" titulo="No se pudo cargar el reporte" detalle={String(error)} />
-        : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !r ? <Cargando n={3} />
         : r.tipo === 'costo' ? (r.costo.filas.length ? <TablaCosto c={r.costo} />
           : <Vacio icono="chart-column" titulo="Sin nóminas aprobadas en ese rango" detalle="El costo sale de las quincenas, regalías, bonificaciones y liquidaciones aprobadas." />)
         : r.tipo === 'provisiones' ? <TablaProvisiones p={r.provisiones} abrir={abrirFicha} />

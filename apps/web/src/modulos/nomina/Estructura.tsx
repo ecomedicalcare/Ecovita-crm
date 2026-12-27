@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila, Codigo } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila, Codigo, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESTRUCTURA, eliminarEstructura, estructura } from './api';
 import { TITULO } from './clases';
@@ -23,7 +23,7 @@ export function Estructura({ editar }: { editar: boolean }) {
   const { datos: d, error } = useConsulta(CLAVE_ESTRUCTURA, estructura);
   const [p, setP] = useState<Pedido>(null);
   if (error && !d) return <Vacio error icono="wifi-off" titulo="No se pudo cargar la estructura" detalle={String(error)} />;
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!d) return <Cargando n={3} />;
   const quitar = async (tipo: TipoEstructura, id: number, nombre: string) => {
     if (!(await confirmar({ title: `¿Eliminar «${nombre}»?`, icon: 'warning', confirmButtonText: `Eliminar ${({ departamento: 'departamento', cargo: 'cargo', centro: 'centro de costo' } as Record<string, string>)[tipo] ?? ''}`.trim() })).isConfirmed) return;
     try { toast('ok', (await eliminarEstructura(tipo, id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
