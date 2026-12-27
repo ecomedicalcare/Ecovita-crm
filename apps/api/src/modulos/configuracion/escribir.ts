@@ -1,5 +1,6 @@
 import { esSecreto, type CambioCfg } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
+import { guardarSecreto, leerSecreto } from '../../lib/secretos';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { cfgPuede, err, olvidarTodo, type Quien } from './comun';
@@ -15,7 +16,7 @@ export interface FilaCfg { clave: string; valor: string; tipo: 'string' | 'int' 
 export async function ponerCfg(q: Quien, tab: string, filas: FilaCfg[], desc: string, p: Peticion): Promise<number> {
   if (!filas.length) return 0;
   const antes = new Map((await sel<{ clave: string; valor: string | null }>('SELECT clave, valor FROM sistema.configuracion WHERE clave IN (:c)',
-    { c: filas.map((f) => f.clave) })).map((r) => [r.clave, r.valor ?? '']));
+    { c: filas.map((f) => f.clave) })).map((r) => [r.clave, esSecreto(r.clave) ? leerSecreto(r.valor ?? '', r.clave) : (r.valor ?? '')]));
   const cambian = filas.filter((f) => (antes.get(f.clave) ?? null) !== f.valor);
   if (!cambian.length) return 0;
   await tx(async (t) => {
@@ -23,7 +24,7 @@ export async function ponerCfg(q: Quien, tab: string, filas: FilaCfg[], desc: st
       await ej(`INSERT INTO sistema.configuracion (clave, valor, tipo, categoria, actualizado_en, actualizado_por)
         VALUES (:clave, :valor, :tipo, :cat, now(), :uid)
         ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, actualizado_en = now(), actualizado_por = EXCLUDED.actualizado_por`,
-      { clave: f.clave, valor: f.valor, tipo: f.tipo, cat: tab, uid: q.uid || null }, t);
+      { clave: f.clave, valor: esSecreto(f.clave) ? guardarSecreto(f.valor) : f.valor, tipo: f.tipo, cat: tab, uid: q.uid || null }, t);
     }
   });
   olvidarTodo();

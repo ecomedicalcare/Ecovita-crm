@@ -1,9 +1,11 @@
+import { esSecreto } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
+import { leerSecreto } from '../../lib/secretos';
 
 /**
  * Lectura de sistema.configuracion (configuracion_clinica del CRM) = cfg_clinica / cfg_clinica_num de includes/config_clinica.php: el valor se
  * convierte según su columna `tipo` (int, bool, json) y, si la clave no está, vale el respaldo. Caché de 60 s por
- * proceso (en el CRM se lee una vez por petición).
+ * proceso (en el CRM se lee una vez por petición). Las claves secretas están cifradas en la base y aquí se abren (seg-claves).
  */
 type Fila = { clave: string; valor: string | null; tipo?: string | null };
 let cache: { mapa: Map<string, Fila>; hasta: number } | null = null;
@@ -16,7 +18,7 @@ async function cargar(): Promise<Map<string, Fila>> {
   } catch {
     filas = [];
   }
-  const mapa = new Map(filas.map((f) => [f.clave, f]));
+  const mapa = new Map(filas.map((f) => [f.clave, esSecreto(f.clave) ? { ...f, valor: leerSecreto(f.valor ?? '', f.clave) } : f]));
   cache = { mapa, hasta: Date.now() + 60_000 };
   return mapa;
 }
