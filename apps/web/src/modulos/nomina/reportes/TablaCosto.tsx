@@ -19,7 +19,7 @@ const PorMes = memo(function PorMes({ c }: { c: ReporteCosto }) {
   const etiquetas = useMemo(() => c.total.meses.map((m) => nombreMes(m.mes)), [c]);
   const series = useMemo(() => [{ nombre: 'Salario bruto', valores: c.total.meses.map((m) => m.bruto) },
     { nombre: 'Aportes de la clínica', valores: c.total.meses.map((m) => m.aportes) }], [c]);
-  return <Suspense fallback={<div className="eco-esqueleto h-64" aria-busy="true" />}>
+  return <Suspense fallback={<div className="h-64 rounded-lg bg-foreground/7 animable:animate-pulse" aria-busy="true" />}>
     <AreaApilada etiquetas={etiquetas} series={series} etiqueta="Costo de la nómina por mes: salario bruto y aportes de la clínica" formato={money} /></Suspense>;
 });
 

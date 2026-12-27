@@ -120,7 +120,7 @@
 .ck-ringwrap__t { display: flex; flex-direction: column; line-height: 1.25; } .ck-ringwrap__t b { font-size: .8rem; color: var(--c); } .ck-ringwrap__t small { font-size: .68rem; color: var(--ck-muted); }
 
 .ck-skel td { padding: .6rem .85rem; }
-.ck-skel__bar { height: 52px; border-radius: 14px; background: linear-gradient(90deg, rgba(100,116,139,.10) 25%, rgba(100,116,139,.20) 50%, rgba(100,116,139,.10) 75%); background-size: 200% 100%; animation: ckShimmer 1.2s linear infinite; }
+.ck-skel__bar { height: 52px; border-radius: 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--ck-text) 7%, transparent) 25%, color-mix(in srgb, var(--ck-text) 13%, transparent) 50%, color-mix(in srgb, var(--ck-text) 7%, transparent) 75%); background-size: 200% 100%; animation: ckShimmer 1.2s linear infinite; }
 .ck-empty { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 3rem 1rem; color: var(--color-muted-foreground); text-align: center; } /* ui-3 D4: igual que <Vacio> */
 .ck-empty__ico { --k: var(--color-muted-foreground); display: grid; place-items: center; width: 4rem; height: 4rem; color: var(--k); background: var(--color-muted); border-radius: 999px; } .ck-empty__ico .crm-ico { width: 2rem; height: 2rem; }
 .ck-empty__t { font-weight: 600; color: var(--color-foreground); font-size: 1rem; line-height: 1.5rem; }

@@ -18,15 +18,4 @@
 html[data-motion="off"] .eco-aparece, html[data-motion="off"] .eco-vuelve { animation: none; }
 @media (prefers-reduced-motion: reduce) { .eco-aparece, .eco-vuelve { animation: none; } }
 
-/* Mientras una pantalla se descarga por primera vez (antes de la precarga): un esqueleto quieto que respira */
-.eco-esqueleto { display: grid; gap: 14px; padding: 4px 0; }
-.eco-esqueleto i {
-    display: block; height: 18px; border-radius: 10px;
-    background: color-mix(in srgb, var(--ck-ink, #0f172a) 7%, transparent);
-    animation: ecoRespira 1.4s ease-in-out infinite;
-}
-.eco-esqueleto i:nth-child(1) { width: 34%; height: 26px; }
-.eco-esqueleto i:nth-child(2) { width: 100%; height: 120px; border-radius: 16px; }
-.eco-esqueleto i:nth-child(3) { width: 100%; height: 220px; border-radius: 16px; }
-@keyframes ecoRespira { 50% { opacity: .55; } }
-html[data-motion="off"] .eco-esqueleto i { animation: none; }
+/* El esqueleto de carga es la pieza `Cargando` del kit (kit/Marcas.tsx; auditoría HOM-001/SKE-005) */

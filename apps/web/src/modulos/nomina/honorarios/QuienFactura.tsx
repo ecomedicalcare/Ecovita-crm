@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DIAS_SIN_ENVIAR, NOMBRE_QUIEN, type DatosHonorarios, type FilaQuienFactura } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, nf, Tabla, toast, Vacio, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, nf, Tabla, toast, Vacio, CeldaTitulo, Fila, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
@@ -24,7 +24,7 @@ export function QuienFactura({ d }: { d: DatosHonorarios }) {
   const [ocupado, setOcupado] = useState('');
   const medicos = d.medicos.map((m) => ({ id: m.medico_id, nombre: m.nombre }));
   if (error && !q) return <Vacio error icono="wifi-off" titulo="No se pudo leer quién factura" detalle={String(error)} />;
-  if (!q) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!q) return <Cargando n={3} />;
   const choques = q.filas.filter((f) => f.choque).length;
   const confirmarSugerencia = async (f: FilaQuienFactura) => {
     setOcupado(`${f.medico_id}-${f.ars_id}`);

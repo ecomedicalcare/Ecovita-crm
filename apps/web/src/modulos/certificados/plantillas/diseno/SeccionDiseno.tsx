@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { PdfCert, PlantillaDoc, PlantillaDocFila } from '@ecovita/shared';
-import { Alternar, Boton, Interruptor, confirmar, toast } from '@/kit';
+import { Alternar, Boton, Interruptor, confirmar, toast, Cargando } from '@/kit';
 import { fechaHora } from '@/kit/formato';
 import { useConsulta } from '@/lib/consulta';
 import { paginarDocumento } from '@/kit/documento/paginar';
@@ -18,7 +18,7 @@ import { marcarDisenoSucio } from './sucio';
 const EditorDocumento = lazy(() => import('@/kit/documento/EditorDocumento').then((m) => ({ default: m.EditorDocumento })));
 const VistaPrevia = lazy(() => import('@/kit/documento/VistaPrevia').then((m) => ({ default: m.VistaPrevia })));
 const PAPELES = [{ valor: 'carta', etiqueta: 'Carta' }, { valor: 'media_carta', etiqueta: 'Media carta' }];
-const ESPERA = <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+const ESPERA = <Cargando n={3} />;
 type Props = { idioma: string; nombre: string; fila: PlantillaDocFila | null; enUso: PlantillaDocFila | null; activo: boolean; ejemplo: PdfCert };
 
 function Editor({ idioma, nombre, fila, enUso, activo, ejemplo }: Props) {

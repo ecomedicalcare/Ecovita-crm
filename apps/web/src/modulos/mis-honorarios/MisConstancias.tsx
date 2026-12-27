@@ -1,4 +1,4 @@
-import { BotonIcono, Celda, Tabla, Vacio, money, toast, Reintentar } from '@/kit';
+import { BotonIcono, Celda, Tabla, Vacio, money, toast, Reintentar, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../nomina/clases';
 import { Bloque } from '../nomina/ponche/Horarios';
@@ -11,7 +11,7 @@ const COLS = 'minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(8rem, 1fr) 6rem';
 export function MisConstancias() {
   const { datos: r, error, recargar } = useConsulta(CLAVE_CONSTANCIAS, constancias);
   if (error && !r) return <Vacio error icono="triangle-alert" titulo="No se pudieron cargar sus constancias" detalle={String(error)} extra={<Reintentar fn={recargar} />} />;
-  if (!r) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+  if (!r) return <Cargando n={2} />;
   return (
     <Bloque titulo="Constancias de retención" icono="file-badge">
       <p className={`${APOYO} p-4`}>Cada liquidación cuenta en el año de su primer pago. Imprímala o guárdela en PDF para su declaración jurada.</p>

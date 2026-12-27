@@ -1,5 +1,5 @@
 import { nombreQuincena, type ReciboDetalle } from '@ecovita/shared';
-import { Icono, Panel, Vacio, money } from '@/kit';
+import { Icono, Panel, Vacio, money, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveRecibo, recibo } from '../api';
 import { APOYO, TITULO } from '../clases';
@@ -16,7 +16,7 @@ export function PanelRecibo({ id, onCerrar }: { id: number | null; onCerrar: () 
     <Panel abierto={!!id} onCerrar={onCerrar} ancho antetitulo={listo ? nombreQuincena(d.recibo.quincena) : 'Recibo'} iconoAntetitulo="receipt-text"
       nombre={listo ? d.recibo.nombre : 'Cargando…'}>
       {error && !listo ? <Vacio error icono="circle-x" titulo="No se pudo abrir el recibo" detalle={String(error)} />
-        : !listo ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !listo ? <Cargando n={3} />
         : <Detalle d={d} />}
     </Panel>
   );

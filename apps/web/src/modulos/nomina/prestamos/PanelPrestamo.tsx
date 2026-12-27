@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena, type PrestamoDetalle } from '@ecovita/shared';
-import { AccionesCabecera, Apilado, Boton, Celda, Icono, money, nf, Panel, Tabla, Vacio, CeldaTitulo, Fila } from '@/kit';
+import { AccionesCabecera, Apilado, Boton, Celda, Icono, money, nf, Panel, Tabla, Vacio, CeldaTitulo, Fila, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { anularPrestamo, clavePrestamo, pausarCuota, prestamo, revisarPrestamo } from '../api';
 import { APOYO, TITULO } from '../clases';
@@ -26,7 +26,7 @@ export function PanelPrestamo({ id, permisos, onCerrar }: { id: number | null; p
       nombre={listo ? p.empleado : 'Cargando…'} meta={listo ? <EstadoPre e={p.estado} /> : undefined}
       pie={listo ? <Acciones p={p} permisos={permisos} dinero={setDinero} /> : undefined}>
       {error && !listo ? <Vacio error icono="circle-x" titulo="No se pudo abrir el préstamo" detalle={String(error)} />
-        : !listo ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !listo ? <Cargando n={3} />
         : <Detalle p={p} />}
       {listo && <ModalDinero p={p} modo={dinero} onCerrar={() => setDinero(null)} />}
     </Panel>

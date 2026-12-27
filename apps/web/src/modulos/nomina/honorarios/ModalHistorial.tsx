@@ -1,5 +1,5 @@
 import { NOMBRE_ROL, textoRegla } from '@ecovita/shared';
-import { Apilado, Boton, Modal, money, Vacio } from '@/kit';
+import { Apilado, Boton, Modal, money, Vacio, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, TITULO } from '../clases';
 import { claveHistorial, historial } from './api';
@@ -15,7 +15,7 @@ export function ModalHistorial({ de, onCerrar }: { de: { id: number; nombre: str
   return (
     <Modal abierto onCerrar={onCerrar} icono="history" tamano="lg" titulo={`Historial de ${de.nombre}`} pie={<Boton onClick={onCerrar}>Cerrar</Boton>}>
       {error && !h ? <Vacio error icono="wifi-off" titulo="No se pudo cargar el historial" detalle={String(error)} />
-        : !h ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
+        : !h ? <Cargando n={2} />
         : <Apilado>
           {de.id > 0 && <section className="flex min-w-0 flex-col gap-2" aria-label="Versiones del acuerdo">
             <h3 className={TITULO}>Acuerdo</h3>

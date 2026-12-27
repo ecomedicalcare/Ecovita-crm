@@ -1,5 +1,5 @@
 import { tienePermiso } from '@ecovita/shared';
-import { Apilado, Vacio } from '@/kit';
+import { Apilado, Vacio, Cargando } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_PARAMETROS, CLAVE_RESUMEN, parametros, resumen } from './api';
@@ -24,7 +24,7 @@ function Ley() {
   const { datos: par, error } = useConsulta(CLAVE_PARAMETROS, parametros);
   const { datos: r } = useConsulta(CLAVE_RESUMEN, resumen);
   if (error && !par) return <Vacio error icono="wifi-off" titulo="No se pudieron cargar los parámetros" detalle={String(error)} />;
-  if (!par) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!par) return <Cargando n={3} />;
   const aprobar = tienePermiso(usuario?.permisos ?? [], usuario?.rol, 'puede_aprobar_nomina');
   return <Parametros d={par} aprobar={aprobar} categoria={<Categoria c={r?.categoria} />} />;
 }

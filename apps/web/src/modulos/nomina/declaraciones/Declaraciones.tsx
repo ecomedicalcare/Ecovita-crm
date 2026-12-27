@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_ARCHIVO, CON_PAGO, NOMBRE_DECL, SIN_ARCHIVO, type EstadoDecl, type FilaDeclaracion } from '@ecovita/shared';
-import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, Lista, money, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, Lista, money, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Fila, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { bajarDecl, claveDeclaraciones, declaraciones } from '../api';
 import { APOYO } from '../clases';
@@ -34,7 +34,7 @@ export function Declaraciones() {
   const [presentar, setPresentar] = useState<FilaDeclaracion | null>(null);
   const [pagar, setPagar] = useState<FilaDeclaracion | null>(null);
   if (error && !d) return <Vacio error icono="circle-x" titulo="No se pudieron cargar las declaraciones" detalle={String(error)} />;
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!d) return <Cargando n={3} />;
   const bajar = (f: FilaDeclaracion) => {
     const pedir = f.tipo === 'ir13' ? bajarIr13(f.periodo) : f.tipo === 'ir17' ? bajarIr17(f.periodo) : bajarDecl(f.tipo, f.periodo);
     void pedir.catch((x: Error) => toast('error', x.message));

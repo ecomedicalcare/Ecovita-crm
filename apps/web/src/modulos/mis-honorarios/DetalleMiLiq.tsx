@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_OBJECION, nombreMesLiq, type ParteMia } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, Vacio, confirmar, money, toast, Reintentar } from '@/kit';
+import { Boton, BotonIcono, Celda, Tabla, Vacio, confirmar, money, toast, Reintentar, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../nomina/clases';
 import { Bloque } from '../nomina/ponche/Horarios';
@@ -25,7 +25,7 @@ export function DetalleMiLiq({ id }: { id: number }) {
   const [objetando, setObjetando] = useState<Objetando | null>(null);
   const [ocupado, setOcupado] = useState(false);
   if (error && !l) return <Vacio error icono="triangle-alert" titulo="No se pudo abrir la liquidación" detalle={String(error)} extra={<Reintentar fn={recargar} />} />;
-  if (!l) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+  if (!l) return <Cargando n={2} />;
   const objetar = (p: ParteMia | null) => setObjetando({ liquidacion_id: l.id, parte: p });
   const marcar = async () => {
     if (!(await confirmar({ title: `¿Está conforme con ${l.numero}?`, text: `Neto de ${money(l.neto)}. La administración verá que usted la revisó.`,

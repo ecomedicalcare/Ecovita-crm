@@ -3,6 +3,7 @@ import type { DatosPlantillasIm, PiezaSistema, PlantillaDoc } from '@ecovita/sha
 import { incrustar } from '../../docmed/pdf/bytes';
 import { alPapel, marcas, opcionesReceta } from '../../docmed/diseno/receta';
 import type { TipoHoja } from './tipos';
+import { Cargando } from '@/kit';
 
 /**
  * doc-3, doc-4a y doc-4b: la vista previa en vivo de cada diseño de hoja, con un documento de ejemplo (paciente ficticio y los
@@ -12,7 +13,7 @@ import type { TipoHoja } from './tipos';
  */
 const VistaPrevia = lazy(() => import('@/kit/documento/VistaPrevia').then((m) => ({ default: m.VistaPrevia })));
 const VistaPreviaHtml = lazy(() => import('@/kit/documento/VistaPreviaHtml').then((m) => ({ default: m.VistaPreviaHtml })));
-export const ESPERA = <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+export const ESPERA = <Cargando n={3} />;
 
 /** pl-pacs1: la pieza elegida y cómo avisar que se tocó otra en la vista previa. */
 export type Elegir = { pieza?: PiezaSistema; onPieza?: (p: PiezaSistema) => void; onTitulos?: (hay: boolean) => void };

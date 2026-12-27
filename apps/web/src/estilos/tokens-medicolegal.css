@@ -28,8 +28,8 @@
   /* Cada paso del panel: el número en su círculo y el contenido. */
   --grid-template-columns-paso-dl: 1.75rem minmax(0, 1fr);
   /* El reloj de arena de «Por firmar» se voltea despacio; la etiqueta de «espera» late; el sello cae sobre la hoja. */
-  --animate-arena: arena 2.4s ease-in-out infinite;
-  --animate-latido: latido 2.4s ease-in-out infinite;
+  --animate-arena: arena 2.4s ease-in-out 3; /* 3 veces y se queda quieto: con muchas filas no hay decenas de animaciones sin fin (HOM-010) */
+  --animate-latido: latido 2.4s ease-in-out 3;
   --animate-sello-dl: sello-dl 0.55s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   @keyframes arena {
     0%,

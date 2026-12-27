@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { nombreQuincena, type NovedadFila } from '@ecovita/shared';
-import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Codigo, ConteoElegidos } from '@/kit';
+import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Codigo, ConteoElegidos, Cargando } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_CONCEPTOS, claveNovedades, conceptos, novedades, quitarNovedad, revisarNovedades, type FiltrosNovedades } from '../api';
 import { EstadoNov, conMotivo, hacer, opcionesQuincena } from './comun';
@@ -48,7 +48,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
         {editar && !sel.length && <Boton variante="primary" icono="plus" onClick={() => setForm('nueva')}>Nueva novedad</Boton>}
       </BarraLista>
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las novedades" detalle={String(error)} />
-        : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !l ? <Cargando n={3} />
         : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'clipboard-list'} titulo={f.estado === 'pendiente' && !f.quincena && !f.concepto ? 'Nada por aprobar' : 'Ninguna novedad con ese filtro'}
             detalle="Las comisiones, horas extra, bonos y descuentos de cada quincena se registran aquí y otra persona los aprueba."
             extra={editar ? <Boton tamano="sm" icono="plus" onClick={() => setForm('nueva')}>Nueva novedad</Boton> : undefined} />

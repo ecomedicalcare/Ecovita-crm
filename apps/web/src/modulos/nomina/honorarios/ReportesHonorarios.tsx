@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo } from 'react';
 import { NOMBRE_REP_HON, TIPOS_REP_HON, reporteHonSchema, type FiltroRepHon, type ReporteHonorarios, type TipoRepHon } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion, CeldaTitulo, BarraHerramientas, Fila, CajaGrafica } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion, CeldaTitulo, BarraHerramientas, Fila, CajaGrafica, Cargando } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { APOYO } from '../clases';
@@ -88,7 +88,7 @@ export function ReportesHonorarios() {
       </BarraHerramientas>
       {!valido.success ? <Vacio icono="calendar-x" titulo={valido.error.issues[0]!.message} />
         : error && !r ? <Vacio error icono="circle-x" titulo="No se pudo cargar el reporte" detalle={String(error)} />
-        : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !r ? <Cargando n={3} />
         : vacio ? <Vacio icono="chart-column" titulo="Sin liquidaciones en ese rango" detalle="Salen de las liquidaciones calculadas, aprobadas o pagadas." />
         : r.tipo === 'medicos' ? <PorMedico r={r} /> : <PorEstudio r={r} />}
     </Lista>

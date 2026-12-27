@@ -13,9 +13,7 @@ import { VistaCorreo } from './VistaCorreo';
  */
 const EditorTexto = lazy(() => import('@/kit/documento/EditorDocumento').then((m) => ({ default: m.EditorTexto })));
 const ESPERA = (
-  <div className="eco-esqueleto" aria-busy="true">
-    <i />
-  </div>
+  <div className="h-12 rounded-md bg-foreground/7 animable:animate-pulse" aria-busy="true" />
 );
 
 /** El asunto va en una sola línea: los párrafos se juntan. */

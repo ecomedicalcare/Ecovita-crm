@@ -1,4 +1,4 @@
-import { Apilado, Celda, Icono, Tabla, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, Celda, Icono, Tabla, CeldaTitulo, Fila, Cargando } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { useConsulta } from '@/lib/consulta';
 import { claveSaldoAus, saldoAus } from '../api';
@@ -17,7 +17,7 @@ const ESTADO = { ganandose: 'Se está ganando', disponible: 'Disponible', vencid
 export function Vacaciones({ empleado }: { empleado: number }) {
   const { datos: s, error } = useConsulta(claveSaldoAus(empleado), () => saldoAus(empleado));
   if (error && !s) return <p className={APOYO}>No se pudo cargar el saldo de vacaciones.</p>;
-  if (!s) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+  if (!s) return <Cargando n={2} />;
   return (
     <Apilado>
       <div className="flex flex-col gap-2">

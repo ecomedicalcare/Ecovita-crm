@@ -34,7 +34,8 @@ export function Chip({
   ...resto
 }: {
   seleccionado?: boolean;
-  contador?: number;
+  /** Número a la derecha. `null` = aún no llegó: guarda su lugar para que la fila no salte (auditoría SKE-002). */
+  contador?: number | null;
   /** Punto de color (leyenda de estados, médicos). */
   color?: string;
   icono?: string;
@@ -91,6 +92,11 @@ export function Chip({
       {icono && <Icono n={icono} />}
       <span className={amplio ? 'min-w-0 break-words' : 'truncate'}>{children}</span>
       {contador != null && <Conteo>{contador}</Conteo>}
+      {contador === null && (
+        <span aria-hidden className="contents">
+          <Conteo className="text-transparent animable:animate-pulse">00</Conteo>
+        </span>
+      )}
     </button>
   );
 }

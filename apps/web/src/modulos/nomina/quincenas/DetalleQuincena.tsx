@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { titulo, type DetallePeriodo, type ReciboFila } from '@ecovita/shared';
-import { AccionesCabecera, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Lista, Marca, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Fila, Codigo, BotonNombre } from '@/kit';
+import { AccionesCabecera, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Lista, Marca, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Fila, Codigo, BotonNombre, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { aprobarQuincena, calcularEspecial, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena, recalcularLiquidacion } from '../api';
@@ -42,7 +42,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
   const [bonif, setBonif] = useState(false);
   const [salida, setSalida] = useState<SalidaDe | null>(null);
   if (error && !d) return <Vacio error icono="circle-x" titulo="No se pudo abrir la quincena" detalle={String(error)} extra={<Boton tamano="sm" icono="arrow-left" onClick={volver}>Volver</Boton>} />;
-  if (!d || d.periodo.id !== id) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!d || d.periodo.id !== id) return <Cargando n={3} />;
   const p = d.periodo, conPago = p.estado !== 'calculada';
   const pagables = d.permisos.pagar ? d.recibos.filter((r) => !r.pago && !r.suyo) : [];
   const todos = pagables.length > 0 && sel.length === pagables.length;

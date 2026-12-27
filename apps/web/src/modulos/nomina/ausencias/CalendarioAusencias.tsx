@@ -1,4 +1,4 @@
-import { BotonIcono, Icono, Vacio, Tarjeta } from '@/kit';
+import { BotonIcono, Icono, Vacio, Tarjeta, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { claveMesAusencias, mesAusencias } from '../api';
@@ -32,7 +32,7 @@ export function CalendarioAusencias({ mes, setMes, abrir }: { mes: string; setMe
         <BotonIcono icono="chevron-right" etiqueta="Mes siguiente" onClick={() => setMes(mover(mes, 1))} />
       </div>
       {error && !d ? <Vacio error icono="wifi-off" titulo="No se pudo cargar el calendario" detalle={String(error)} />
-        : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !d ? <Cargando n={3} />
         : (
           <div role="list" aria-label={`Ausencias de ${MESES[m - 1]}`} className="grid min-w-0 grid-cols-7 gap-2">
             {DIAS.map((x) => <span key={x} aria-hidden="true" className="text-center text-xs font-semibold text-muted-foreground">{x}</span>)}

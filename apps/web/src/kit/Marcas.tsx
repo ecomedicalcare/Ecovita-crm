@@ -70,12 +70,12 @@ export function Rotulo({ children, clase }: { children: ReactNode; clase?: strin
 
 /**
  * Esqueleto de carga de un bloque (Parte B, M1 de Agenda y Tareas, 24-dic-2026): un título corto y uno o dos bloques que
- * respiran, el mismo dibujo que `.eco-esqueleto` sin que el módulo escriba esa clase. `n` = cuántas piezas (2 o 3).
+ * respiran. Es la única pieza de carga del CRM (auditoría HOM-001): ningún módulo dibuja la suya. `n` = cuántas piezas (2 o 3).
  */
 export function Cargando({ n = 3, clase }: { n?: 2 | 3; clase?: string }) {
   const pieza = 'block bg-foreground/7 animable:animate-pulse';
   return (
-    <div className={cn('grid gap-3.5 py-1 animable:animate-esqueleto-entra', clase)} aria-busy="true" role="status" aria-label="Cargando">
+    <div className={cn('grid gap-3.5 py-1 animable:animate-esqueleto-entra', clase)} aria-busy="true" role="status" aria-label="Cargando" data-esqueleto>
       <i className={cn(pieza, 'h-6.5 w-1/3 rounded-md')} />
       <i className={cn(pieza, 'h-30 w-full rounded-lg')} />
       {n === 3 && <i className={cn(pieza, 'h-55 w-full rounded-lg')} />}

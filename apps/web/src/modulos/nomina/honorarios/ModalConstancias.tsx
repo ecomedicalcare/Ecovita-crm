@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS } from '../clases';
@@ -37,7 +37,7 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
         </div>
         {!valido ? <Vacio icono="calendar-search" titulo="Escribe un año desde 2020" />
           : error && !r ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las constancias" detalle={String(error)} />
-          : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
+          : !r ? <Cargando n={2} />
           : r.medicos.length ? <Tabla etiqueta={`Constancias de ${anio}`} cols={COLS} cabeceras={['Médico', { texto: 'ISR retenido', num: true }]}>
             {r.medicos.map((m) => <Fila key={m.medico_id}>
               <CeldaTitulo><b>{m.medico}</b>

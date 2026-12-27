@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { produccionHonorarios, quincenaAnterior, type DatosHonorarios } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo, Tarjeta } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo, Tarjeta, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -37,7 +37,7 @@ export function Produccion({ d }: { d: DatosHonorarios }) {
         </div>
       </Tarjeta>
       {error && !p ? <Vacio error icono="triangle-alert" titulo="No se pudo calcular la producción" detalle={String(error)} />
-        : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !r ? <Cargando n={3} />
         : <>
           <Bloque titulo={`Del ${fechaCorta(per.desde)} al ${fechaCorta(per.hasta)} · ${money(r.total.honorario)} en honorarios`} icono="hand-coins"
             accion={<Boton tamano="sm" icono="file-spreadsheet" onClick={() => exportar()} disabled={!r.medicos.length}>Exportar a Excel</Boton>}>
