@@ -135,3 +135,23 @@ Usuarios ficticios creados y luego enviados a la papelera con sesiones revocadas
 | SEG-L-019 | Mej. | Selector de empresa solo visual; nada ata los datos a la empresa (preparar antes del multiempresa) | `auth/RequireAuth.tsx:26`, `acceso/pasos.ts:25` | Claim `emp` validado en `conAuth` | L |
 | SEG-L-020 | Mej. | Revocar tarda hasta 10 s por proceso; «cambiar clave» se lee del token | `lib/auth/estado.ts:12`, `guard.ts:42-43` | Leer de la base | S |
 | SEG-L-021 | Mej. | `img-src https:` y HSTS sin preload | `apps/api/next.config.ts:57-73` | Acotar | S |
+
+## C · Velocidad real: INP, peso, celular y listas (`auditor-rendimiento`, REN)
+
+Cifras (sin GPU y con CPU compartida: ±50 % entre corridas; vale el orden de magnitud). INP a CPU 1×: Nueva cita 392 ms, pestaña Semana 312–440, escribir en Buscar de Pacientes 288–384 por tecla, buscador global 448–720, abrir ficha 120–360; en la traza el tiempo se va en **recálculo de estilos** (276–448 ms por ventana de 1,5 s), no en React (<25 ms). Celular (Slow 4G, CPU 4×, 390 px): campos del login a 7,0 s; contenido útil en Inicio 8,2 s, Agenda 9,8, Pacientes 10,5, POS 9,6. Trozo inicial 296 KB gzip de JS y 86 KB de CSS. Precarga: 341 archivos y 6,4 MB al abrir Inicio. Listas: todas paginan en el servidor (11 filas en el DOM con 10.000 pacientes). Sin peticiones duplicadas al abrir. Fuentes: 0 B (letra del sistema). JWT de 5 KB en cada petición.
+
+| ID | Sev. | Qué | Dónde | Arreglo | Talla |
+|---|---|---|---|---|---|
+| REN-301 | Imp. | INP alto por recálculo de estilos: 1,15 MB de CSS, ~14.500 reglas, 170 `:has()` | `index-*.css`, `estilos/modulos-propios.css` | Terminar `twm-*`; `:has()` amplios → `data-*` en `<html>` | L |
+| REN-302 | Imp. | Red neuronal, orbe y animaciones que no paran mientras se escribe o desplaza (Pacientes a 30 fps) | `marco/corriente-neuronal.ts:73,75`, `estilos/tokens-eco.css:9`, `kit/estilos/15-piezas-accion.css:73` | Pausar al escribir/desplazar; ~20 fps; limpiar `ckRise` | M |
+| REN-303 | Imp. | Celular modesto: contenido útil a 8–10,5 s; login a 7 s | `apps/web/index.html`, `marco/arranque.ts:17-25` | Arranque mínimo que lanza el refresh antes del marco; CSS crítico | L |
+| REN-304 | Imp. | Diccionario de 435 íconos (21,9 KB gzip) en el arranque | `kit/Icono.tsx:2`, `kit/modernos.tsx:2` | Mapa del marco en el build; resto por grupo | M |
+| REN-305 | Imp. | La precarga baja todas las pantallas en cualquier red (= LAT-019) | `modulos/cargarPantalla.ts:43-58` | Solo frecuentes y con permiso; solo en 4g; sin PDF/OCR/editores | S |
+| REN-306 | Imp. | JSON sin comprimir (= LAT-006) | `tools/iisnode-server.js:52`, `apps/api/server.js:14` | gzip/br en el servidor o IIS | S |
+| REN-307 | Imp. | Conteos y búsqueda de Pacientes crecen con la tabla (= LAT-004) | `pacientes/lista.ts:19-25`, `buscar.ts:16-24` | Un `count FILTER`; sin recontar al paginar; `EXISTS/UNION` | M |
+| REN-308 | Mej. | Datos del módulo esperan sesión y su trozo `api` | `marco/arranque.ts:21-25`, `registro.ts` | Importar el `api` junto con la pantalla | S |
+| REN-309 | Mej. | JWT de 5 KB con 142 permisos en cada petición (ver SEG-L-017) | `api/lib/auth/jwt.ts:10-12` | Token corto | M |
+| REN-310 | Mej. | Buscador global filtra y precarga en cada tecla | `marco/encabezado/Buscador.tsx:68-82,101-106` | `useDeferredValue`; precarga tras pausa | S |
+| REN-311 | Mej. | html2canvas ×2, jspdf + pdfmake, TipTap en «colores», zod en el arranque | `kit/documento/colores.ts`, `@ecovita/shared` | Una librería por función; subrutas | M |
+| REN-312 | Mej. | Nueva cita y Semana tardan 1,2–2,6 s en verse | `modulos/agenda` | Armazón primero; precargar `ModalCita` | M |
+| REN-313 | Mej. | Listas con `OFFSET` (bien hoy) | `pacientes/lista.ts:62` | Nada por ahora | S |
