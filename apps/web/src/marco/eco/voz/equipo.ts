@@ -1,3 +1,5 @@
+import { hablaEquipo } from './medidor';
+
 /**
  * La voz que ya trae el equipo (eco-1b), sin costo. Solo se usan las instaladas (`localService`): las otras mandarían el texto a
  * un servicio de fuera, y nada de Ecognia sale de Ecognia sin que se haya elegido.
@@ -20,6 +22,7 @@ export function leerEquipo(texto: string, velocidad: number): Promise<boolean> {
   return new Promise((r) => {
     const u = new SpeechSynthesisUtterance(texto);
     u.voice = v; u.lang = v.lang; u.rate = velocidad;
+    u.onstart = hablaEquipo;
     u.onend = () => r(true);
     u.onerror = (e) => r(e.error === 'canceled' || e.error === 'interrupted');
     speechSynthesis.speak(u);

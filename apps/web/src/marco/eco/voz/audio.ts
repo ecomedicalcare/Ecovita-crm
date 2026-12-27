@@ -1,3 +1,5 @@
+import { acabaSonido, seguirSonido } from './medidor';
+
 /** Un solo reproductor para todo lo que Eco dice: el que se desbloquea con el toque que enciende la voz (Safari lo exige). */
 let el: HTMLAudioElement | null = null, soltar: (() => void) | null = null;
 const reproductor = () => (el ??= new Audio());
@@ -22,6 +24,7 @@ export function sonar(fuente: Blob | string, velocidad: number): Promise<boolean
     const fin = (bien: boolean) => {
       if (soltar !== parar) return;
       soltar = a.onended = a.onerror = null;
+      acabaSonido();
       if (url !== fuente) URL.revokeObjectURL(url);
       listo(bien);
     };
@@ -31,6 +34,7 @@ export function sonar(fuente: Blob | string, velocidad: number): Promise<boolean
     a.onerror = () => fin(false);
     a.src = url;
     a.playbackRate = velocidad;
+    void seguirSonido(a, fuente);
     a.play().catch(() => fin(false));
   });
 }

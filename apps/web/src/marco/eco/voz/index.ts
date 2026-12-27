@@ -6,6 +6,7 @@ import { leerConsulta, precargar } from '@/lib/consulta';
 import { desbloquear, pararAudio, sonar } from './audio';
 import { callarEquipo, leerEquipo, vozLocal } from './equipo';
 import { calentar, leerGratis, olvidar, puedeEnVivo } from './gratis';
+import { esperarVoz, soltarVoz } from './medidor';
 
 /**
  * eco-9 (Carlos, 26-dic-2026) · Lo que Eco dice en voz alta, con la voz elegida en Configuraciones. Si esa falla (sin internet,
@@ -24,7 +25,7 @@ const quien = (): IdentidadEco => leerConsulta<IdentidadEco>(CLAVE_IDENTIDAD) ??
 let turno = 0;
 export function callar() {
   turno++;
-  pararAudio(); callarEquipo(); olvidar();
+  pararAudio(); callarEquipo(); olvidar(); soltarVoz();
 }
 /** Al encender la voz, dentro del toque: Safari solo deja sonar lo que empezó con un toque. */
 export function prepararVoz() {
@@ -49,6 +50,7 @@ async function leerEleven(d: Dicho, velocidad: number, vigente: () => boolean): 
 /** Lee un texto; `alAcabar` se llama siempre, también si ninguna voz pudo. */
 export async function leer(d: Dicho, alAcabar: () => void) {
   callar();
+  esperarVoz();
   const id = turno, vigente = () => id === turno, q = quien(), dicho = paraDecir(d.texto, q.pronunciacion);
   let leido = false;
   for (const m of ORDEN[q.motor]) {
@@ -57,6 +59,7 @@ export async function leer(d: Dicho, alAcabar: () => void) {
       : leerGratis(dicho, { voz: q.gratis, velocidad: q.velocidad, vigente, unica: !vozLocal() })).catch(() => false);
   }
   if (!vigente()) return;
+  soltarVoz();
   if (!leido) toast('error', puedeEnVivo() ? 'No pude leer eso en voz alta. Queda por escrito.' : 'Este equipo no tiene una voz en español instalada. Eso queda por escrito.');
   alAcabar();
 }
