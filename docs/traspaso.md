@@ -210,6 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (27-dic-2026)
 
+> **`aud-ui` · Auditoría de interfaz y movimiento (27-dic, PR #619).** La pidió Carlos: Personalizar, claro y oscuro, cambio entre
+> módulos, esqueletos y aparición. Informe `docs/auditoria/informes/2026-12-27-interfaz.md` (63/100). Carlos eligió quitar el fundido
+> entre módulos. Hechas las tandas S y M: tema automático, nada se cae ni se queda cargando, el 403 nombra el permiso, movimiento con
+> `sinMovimiento()` del kit (ya no la constante `REDUCIDO`), tokens `--ck-dur-*`, foco al h1 y «Saltar al contenido», acento legible en
+> oscuro, Personalizar reintenta guardar. **Sigue la tanda L** (una sola pieza de carga, las 132 animaciones propias de los módulos,
+> PestanasGoo sin goo pesado, cifras y encabezados) y lo que quedó de M: SKE-002/003, HOM-005, MAR-003, MAR-005.
+
 > **`seg-eco` · Auditoría de seguridad de Eco y la recepcionista (27-dic).** La pidió Carlos. Sin inyección SQL ni datos a la vista sin permiso;
 > se corrigieron seis fallas de disponibilidad y de límites, con prueba en `apps/api/test/eco-seguridad.test.ts`. Qué cambió y las reglas para rutas
 > nuevas: `docs/seguridad.md`, al final. Sin migración ni cambios de pantalla. Lo pendiente lo cierra `seg-claves`.
