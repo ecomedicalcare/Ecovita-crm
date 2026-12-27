@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MOTIVO_SIN_ASIGNAR, type GrupoSinAsignar } from '@ecovita/shared';
-import { Boton, CabeceraPagina, confirmar, nf, Pagina, Tarjeta, toast, Vacio } from '@/kit';
+import { Boton, CabeceraPagina, confirmar, nf, Pagina, Tarjeta, toast, Vacio, Reintentar } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import { Migas } from '../comun/Bloques';
@@ -48,14 +48,14 @@ function Grupo({ g, asignar }: { g: GrupoSinAsignar; asignar: () => void }) {
 }
 
 export default function PaginaSinAsignar() {
-  const { datos, error } = useConsulta(api.CLAVE_SIN_ASIGNAR, api.sinAsignar, { cadaMs: 60_000 });
+  const { datos, error, recargar } = useConsulta(api.CLAVE_SIN_ASIGNAR, api.sinAsignar, { cadaMs: 60_000 });
   const [grupo, setGrupo] = useState<GrupoSinAsignar | null>(null);
   return (
     <Pagina>
       <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: 'Imágenes sin asignar' }]} />
       <CabeceraPagina icono="inbox" titulo="Imágenes sin asignar" sub="Lo que llegó de los equipos y no se pudo unir solo a un estudio. Para que lleguen solas, el técnico elige al paciente en la lista de trabajo del equipo." />
       <section className="grid min-w-0 gap-6" aria-live="polite">
-        {error ? <Vacio error icono="circle-x" titulo="No se pudieron cargar las imágenes sin asignar" detalle={String(error)} />
+        {error ? <Vacio error icono="circle-x" titulo="No se pudieron cargar las imágenes sin asignar" detalle={String(error)} extra={<Reintentar fn={recargar} />} />
           : !datos ? <div className="grid gap-6" aria-busy="true"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
           : !datos.grupos.length ? <Vacio icono="circle-check" titulo="No hay imágenes sin asignar" detalle="Todo lo que mandaron los equipos ya está en su estudio." />
           : <>

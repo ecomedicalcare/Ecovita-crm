@@ -19,6 +19,8 @@ export function toast(
     duration: opt.ms ?? (tipo === 'error' ? 7000 : 4200),
     action: opt.accion && { label: opt.accion.txt, onClick: opt.accion.fn },
   };
+  // Sin red ya lo dice la barra «Sin conexión»: el mismo aviso en un toast sobraba (EST-003)
+  if (tipo === 'error' && typeof navigator !== 'undefined' && !navigator.onLine && msg.startsWith('No hay conexión')) return;
   if (tipo === 'ok') return void sonner.success(msg, o);
   // Error: role=alert para que el lector lo anuncie de inmediato (Sonner solo tiene una región «polite»)
   if (tipo === 'error') return void sonner.error(<span role="alert">{msg}</span>, o);

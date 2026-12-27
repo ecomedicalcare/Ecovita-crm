@@ -88,6 +88,14 @@ if (typeof document !== 'undefined')
       if (e && Date.now() - e.en > FRESCO_MS) set.forEach((f) => f());
     }
   });
+// Al volver la red se pide de nuevo lo que quedó en error o viejo: antes la pantalla seguía en «Sin conexión» (EST-003)
+if (typeof window !== 'undefined')
+  window.addEventListener('online', () => {
+    for (const [k, set] of revalidadores) {
+      const e = cache.get(k);
+      if (!e || e.error || Date.now() - e.en > FRESCO_MS) set.forEach((f) => f());
+    }
+  });
 
 /** Lee lo guardado sin pedirlo (p. ej. la identidad de los impresos, que llega con el marco). */
 export const leerConsulta = <T,>(clave: string): T | undefined => cache.get(clave)?.datos as T | undefined;

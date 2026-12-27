@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { AREAS_CFG, SECCIONES_HUB, rutaDeTabCrm } from '@ecovita/shared';
-import { Boton, CabeceraPagina, Buscador, Icono, Pagina, Tarjeta, Vacio, confirmar, toast } from '@/kit';
+import { Boton, CabeceraPagina, Buscador, Icono, Pagina, Tarjeta, Vacio, confirmar, toast, Reintentar } from '@/kit';
 import { cn } from '@/lib/utils';
 import { AYUDA, CHIPS, ICONO_TONO } from './clases';
 import { useConsulta } from '@/lib/consulta';
@@ -45,7 +45,7 @@ export default function PaginaCentro() {
               className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-foreground no-underline hover:bg-k/10 focus-visible:bg-k/10 [&>svg]:flex-none [&>svg]:text-k">
               <Icono n={s.icono} /><span className="min-w-0"><b>{s.titulo}</b><small className="block text-xs text-muted-foreground">{a.titulo} · {s.desc}</small></span></Link></li>))}</ul>}
         </>} />
-      {error && !c && <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} />}
+      {error && !c && <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} extra={<Reintentar fn={recargar} />} />}
       {c && total > 0 && (
         <Tarjeta clase="flex-row items-center max-sm:flex-col max-sm:items-start" aria-label="Puesta a punto">
           <span className="grid size-18 flex-none place-items-center rounded-full anillo-cfg" style={{ ['--p' as string]: Math.round((listos / total) * 100) }}>

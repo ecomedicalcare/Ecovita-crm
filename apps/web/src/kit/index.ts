@@ -83,7 +83,7 @@ export {
   type ResultadoValidacion,
 } from './piezas-accion';
 export { PulsoDinero } from './PulsoDinero';
-export { EstadoCarga, FalloLinea, type EstadoConsulta } from './EstadoCarga';
+export { EstadoCarga, FalloLinea, Reintentar, type EstadoConsulta } from './EstadoCarga';
 export { useAngosto, useMedia } from './useMedia';
 export { CampoControl, Filtro, TITULO_SECCION, ZonaArchivo } from './Formulario';
 export { useErrores } from './useErrores';

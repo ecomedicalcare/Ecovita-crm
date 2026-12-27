@@ -1,4 +1,4 @@
-import { BotonIcono, Celda, Tabla, Vacio, money, toast } from '@/kit';
+import { BotonIcono, Celda, Tabla, Vacio, money, toast, Reintentar } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../nomina/clases';
 import { Bloque } from '../nomina/ponche/Horarios';
@@ -9,8 +9,8 @@ import { imprimirMiConstancia } from './imprimir';
 const COLS = 'minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(8rem, 1fr) 6rem';
 
 export function MisConstancias() {
-  const { datos: r, error } = useConsulta(CLAVE_CONSTANCIAS, constancias);
-  if (error && !r) return <Vacio error icono="triangle-alert" titulo="No se pudieron cargar sus constancias" detalle={String(error)} />;
+  const { datos: r, error, recargar } = useConsulta(CLAVE_CONSTANCIAS, constancias);
+  if (error && !r) return <Vacio error icono="triangle-alert" titulo="No se pudieron cargar sus constancias" detalle={String(error)} extra={<Reintentar fn={recargar} />} />;
   if (!r) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
   return (
     <Bloque titulo="Constancias de retención" icono="file-badge">

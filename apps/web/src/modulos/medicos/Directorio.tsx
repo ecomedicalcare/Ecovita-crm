@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { OpcionesMedicos, VistaMedicos } from '@ecovita/shared';
-import { AccionesCabecera, Boton, Buscador, CabeceraPagina, EnVivo, FranjaResumen, Pagina, PestanasGoo, Seleccion, Tarjeta as Caja, Vacio } from '@/kit';
+import { AccionesCabecera, Boton, Buscador, CabeceraPagina, EnVivo, FranjaResumen, Pagina, PestanasGoo, Seleccion, Tarjeta as Caja, Vacio, Reintentar } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_RESUMEN, FILTROS_DIR, claveLista, listar, resumen } from './api';
 import type { PedidoForm } from './FormMedico';
@@ -40,7 +40,7 @@ export function Directorio({ op, abrirForm }: { op: OpcionesMedicos; abrirForm: 
   const sinFirma = () => setF((x) => ({ ...x, vista: 'sin_firma' }));
   const cambio = () => void Promise.all([recargar(), rePulso()]);
 
-  const grid = error && !d ? <Vacio error icono="wifi-off" titulo={error} />
+  const grid = error && !d ? <Vacio error icono="wifi-off" titulo={error} extra={<Reintentar fn={recargar} />} />
     : !d ? <div className={REJILLA} aria-busy="true">{[0, 1, 2, 3, 4, 5].map((i) => <Caja key={i} libre clase="h-56 animable:animate-pulse" aria-hidden="true"><span /></Caja>)}</div>
       : d.rows.length ? <div className={REJILLA}>{d.rows.map((m) => <Tarjeta key={m.id} m={m} perm={op.perm} editar={() => abrirForm({ id: m.id })} cambio={cambio} />)}</div>
         : <Vacio icono="stethoscope" titulo={f.q ? 'Sin resultados' : 'No hay médicos en esta vista'} detalle={f.q ? 'Prueba con otro nombre o especialidad.' : undefined} />;

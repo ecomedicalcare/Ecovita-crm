@@ -21,7 +21,7 @@ import { abrirPersonalizar } from '../encabezado/Personalizar';
  */
 /** Opción del menú de la cuenta (estilos con Tailwind, fase B3). `eco-cuenta-menu__item` queda para las flechas. */
 const ITEM_CUENTA =
-  'eco-cuenta-menu__item flex w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 py-2 text-left text-sm leading-tight font-medium text-inherit no-underline outline-none transition-colors duration-150 hover:bg-primary/9 focus-visible:bg-primary/9 [&_svg]:size-4.25 [&_svg]:text-muted-foreground [&_svg]:transition-colors hover:[&_svg]:text-foreground focus-visible:[&_svg]:text-foreground ';
+  'eco-cuenta-menu__item flex w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 py-2 text-left text-sm leading-tight font-medium pointer-coarse:min-h-12 text-inherit no-underline outline-none transition-colors duration-150 hover:bg-primary/9 focus-visible:bg-primary/9 [&_svg]:size-4.25 [&_svg]:text-muted-foreground [&_svg]:transition-colors hover:[&_svg]:text-foreground focus-visible:[&_svg]:text-foreground ';
 
 export type Lado = 'abajo' | 'derecha' | 'arriba';
 
@@ -107,12 +107,13 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
       {item('/perfil', 'user-round', 'Mi perfil')}
       {puede('puede_configurar_sistema') && item(rutaDeClave('configuracion'), 'settings', 'Configuración')}
       {puede('puede_ver_logs') && puede('puede_ver_configuracion') && item('/configuracion/seguridad?s=bitacora', 'clipboard-list', 'Mis actividades')}
-      {/* En el celular Personalizar y el tema salen del encabezado y viven aquí (vista app, app-1) */}
+      {/* En el celular Personalizar y el tema salen del encabezado y viven aquí (vista app, app-1); a 48 px en táctil (MAR-006) */}
       <button type="button" className={cn(ITEM_CUENTA, 'min-h-12 md:hidden')} role="menuitem" onClick={() => { cerrar(false); abrirPersonalizar(); }}>
         <Icono n="palette" />
         <span>Personalizar</span>
       </button>
-      <button type="button" className={cn(ITEM_CUENTA, 'min-h-12 md:hidden')} role="menuitemcheckbox" aria-checked={oscuro} onClick={(e) => { cerrar(false); alternarTemaGota(e.currentTarget); }}>
+      {/* Hasta 1024 px: entre 768 y ~945 px el interruptor del encabezado ya no cabe (MAR-004) */}
+      <button type="button" className={cn(ITEM_CUENTA, 'min-h-12 lg:hidden')} role="menuitemcheckbox" aria-checked={oscuro} onClick={(e) => { cerrar(false); alternarTemaGota(e.currentTarget); }}>
         <Icono n={oscuro ? 'moon' : 'sun'} />
         <span>Modo oscuro</span>
         <span className="ml-auto text-xs text-muted-foreground">{oscuro ? 'Activado' : 'Desactivado'}</span>
