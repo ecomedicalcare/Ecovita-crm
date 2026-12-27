@@ -22,11 +22,13 @@ const { borrarPin, estadoKiosco, marcarKiosco, ponerPin } = await import('../src
 const kiosco = { uid: 20, claims: { rol: 'recepcion', permisos: ['puede_usar_kiosco_ponche'] } } as never;
 const otro = { uid: 21, claims: { rol: 'recepcion', permisos: ['puede_ver_nomina'] } } as never;
 const p = { ip: '127.0.0.1', ua: 'prueba' } as never;
-const ANA = (o: Record<string, unknown> = {}): [string, unknown] => ['pin_hash,\n      ceil', { nombre: 'Ana Ficticia', pin_hash: 'hash:482915', bloqueo: null, intentos: 0, ...o }];
+const ANA: [string, unknown] = ['AS nombre, pin_hash', { nombre: 'Ana Ficticia', pin_hash: 'hash:482915' }];
+/** El intento que descuenta la base: n = 0 es el quinto (deja el bloqueo) y null, que ya estaba bloqueada. */
+const INTENTO = (n: number | null): [string, unknown] => ['RETURNING pin_intentos', n === null ? null : { n }];
 const FOTO = 'x'.repeat(200);
 
 describe('pon-2b: kiosco de ponche', () => {
-  beforeEach(() => { db.ej = []; db.uno = [ANA(), ['FROM finanzas.sucursales WHERE id', { '?column?': 1 }]]; db.log.mockClear(); });
+  beforeEach(() => { db.ej = []; db.uno = [ANA, INTENTO(1), ['FROM finanzas.sucursales WHERE id', { '?column?': 1 }]]; db.log.mockClear(); });
 
   it('sin «Kiosco de ponche» no se usa', async () => {
     await expect(estadoKiosco(otro, { empleado_id: 1, pin: '482915' }, p)).rejects.toMatchObject({ status: 403 });
@@ -38,16 +40,16 @@ describe('pon-2b: kiosco de ponche', () => {
 
   it('un PIN errado cuenta el intento y queda en la bitácora; el quinto bloquea', async () => {
     await expect(estadoKiosco(kiosco, { empleado_id: 1, pin: '000001' }, p)).rejects.toMatchObject({ status: 403, codigo: 'pin' });
-    expect(db.ej[0]![1]).toMatchObject({ n: 1, b: false });
-    db.ej = []; db.uno = [ANA({ intentos: 4 })];
+    await expect(estadoKiosco(kiosco, { empleado_id: 1, pin: '000001' }, p)).rejects.toThrow('Te quedan 4 intentos');
+    db.uno = [ANA, INTENTO(0)];
     await expect(estadoKiosco(kiosco, { empleado_id: 1, pin: '000001' }, p)).rejects.toThrow(/Se bloqueó/);
-    expect(db.ej[0]![1]).toMatchObject({ n: 0, b: true, m: 15 });
-    expect(db.log).toHaveBeenCalledTimes(2);
+    expect(db.ej).toHaveLength(0); // errar no devuelve el intento
+    expect(db.log).toHaveBeenCalledTimes(3);
   });
 
   it('bloqueado no deja intentar ni con el PIN correcto', async () => {
-    db.uno = [ANA({ bloqueo: 12 })];
-    await expect(estadoKiosco(kiosco, { empleado_id: 1, pin: '482915' }, p)).rejects.toMatchObject({ status: 429 });
+    db.uno = [ANA, INTENTO(null), ['greatest(1', { min: 12 }]];
+    await expect(estadoKiosco(kiosco, { empleado_id: 1, pin: '482915' }, p)).rejects.toMatchObject({ status: 429, message: expect.stringContaining('12 min') });
   });
 
   it('marca con origen kiosco, la sede elegida y la foto obligatoria', async () => {

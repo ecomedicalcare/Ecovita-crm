@@ -32,3 +32,7 @@ export type KioscoMarcar = z.infer<typeof kioscoMarcarSchema>;
 
 export interface KioscoDatos { personas: { id: number; nombre: string }[]; sedes: { id: number; nombre: string }[] }
 export interface KioscoEstado { nombre: string; permitidas: TipoMarca[] }
+
+/** pon-5: el enlace propio de la tablet, uno vigente por sede. La sede la pone el enlace, nunca la tablet. */
+export const sedeTabletaSchema = z.object({ sucursal_id: z.number().int().positive({ message: 'Elige la sede.' }) });
+export interface TabletaSede { sucursal_id: number; sede: string; creado_en: string | null; ultimo_uso: string | null }

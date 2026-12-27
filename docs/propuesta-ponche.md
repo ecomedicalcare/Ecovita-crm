@@ -113,3 +113,14 @@ puertas. Si un día se quiere, es otra ronda.
 
 **Nota para la compra:** que el reloj diga en su ficha «ADMS», «Cloud Server», «Push» o «HTTP event»; con eso marca
 en vivo. Si no lo dice, igual sirve con el archivo.
+
+## 7. pon-5 · Enlace de la tableta y ubicación del teléfono (27-dic-2026, aprobada por Carlos: «Hacer las dos cosas»)
+- **Enlace por sede, sin sesión:** Nómina › Ponche › «Enlace para la tableta» (`puede_gestionar_ponche`) crea
+  `/tableta-ponche#k=<llave>` y su QR. Se ve una sola vez; la base guarda solo la huella SHA-256 (`nomina.tabletas_ponche`,
+  migración 167). Una sede tiene un enlace vigente: cambiarlo o quitarlo deja fuera a la tableta anterior.
+- **Qué puede esa llave:** ver los nombres de quienes tienen PIN en esa sede y marcar con PIN y foto (`origen = 'kiosco'`, sin
+  usuario). Nada más de Ecognia. Va en la cabecera `x-tableta-llave`, nunca en la dirección que ve el servidor.
+- **Teléfono:** la cabecera `Permissions-Policy` traía `geolocation=()` y el navegador negaba la ubicación antes de
+  preguntar; ahora es `geolocation=(self)`.
+- `/kiosco-ponche` (con sesión) sigue igual y usa la misma pieza (`ponchar/kiosco/Kiosco.tsx`).
+- Pruebas: `apps/api/test/ponche-tabletas.test.ts` y `e2e/flujos/70-ponche-tableta.spec.ts`.

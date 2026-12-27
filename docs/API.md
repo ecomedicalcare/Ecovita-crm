@@ -20,7 +20,7 @@
 ## Módulos (carpetas de `app/api`)
 agenda · apps · archivos · auth · basedatos · certificados · compras · configuracion · contabilidad · contactos ·
 correos · cron · dashboard · docmed · documentos · ecf · empresa · empresas · evaluaciones · gasto-express · health ·
-historia · honorarios · inventario · items · kiosco-ponche · marco · medico-legales · medicos · migracion ·
+historia · honorarios · inventario · items · kiosco-ponche · ponche-tableta (pública, con la llave de la tableta) · marco · medico-legales · medicos · migracion ·
 mis-honorarios · nomina · notas · pacientes · pacs · padron · perfil · plantillas · ponchar · ponche · preferencias ·
 publico · reloj · reporte-salud · reportes · seguros · tareas · tesoreria · tv · usuarios · vademecum · ventas · visitas
 

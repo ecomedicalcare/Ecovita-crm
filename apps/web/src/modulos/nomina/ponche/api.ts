@@ -1,5 +1,5 @@
 import type {
-  AsignarTurno, CierreAsistencia, ConfigPonche, DatosHoy, DatosRelojes, FilaReloj, HorariosPonche, ListaMarcas, MapeoArchivo, RelojEntrada, ResultadoIngreso, TurnoEntrada,
+  AsignarTurno, CierreAsistencia, ConfigPonche, DatosHoy, DatosRelojes, FilaReloj, HorariosPonche, ListaMarcas, MapeoArchivo, RelojEntrada, ResultadoIngreso, TabletaSede, TurnoEntrada,
   RevisarDispositivoEntrada,
 } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
@@ -62,6 +62,12 @@ export const borrarReloj = (id: number) => escribir('reloj-borrar', { id });
 export const guardarCodigoReloj = (empleado_id: number, reloj_id: number | null, codigo: string) => escribir('reloj-codigo', { empleado_id, reloj_id, codigo });
 export const descartarSinDueno = (reloj_id: number, codigo: string) => escribir('reloj-descartar', { reloj_id, codigo });
 export const importarReloj = (reloj_id: number, filas: FilaReloj[], mapeo: MapeoArchivo) => escribir<ResultadoIngreso>('reloj-importar', { reloj_id, filas, mapeo });
+// pon-5: el enlace propio de la tablet, por sede. La llave va tras «#»: el navegador no la manda al servidor ni queda en sus registros
+export const CLAVE_TABLETAS = '/api/ponche/tabletas';
+export const tabletas = () => api<TabletaSede[]>(CLAVE_TABLETAS);
+export const crearTableta = (sucursal_id: number) => escribir<Respuesta & { llave: string }>('tableta-crear', { sucursal_id });
+export const quitarTableta = (sucursal_id: number) => escribir('tableta-quitar', { sucursal_id });
+export const enlaceTableta = (llave: string) => `${location.origin}/tableta-ponche#k=${llave}`;
 /** La dirección de Ecognia que se escribe en el reloj: la de la API (en el servidor es el mismo sitio). */
 export function servidorEcognia() {
   const u = new URL((import.meta.env.VITE_API_URL as string | undefined) || location.origin);

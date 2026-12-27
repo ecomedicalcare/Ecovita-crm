@@ -32,6 +32,8 @@ const PaginaPanelTv = lazy(() => import('@/modulos/inicio/tv/PaginaPanelTv'));
 const PaginaReservar = lazy(() => import('@/modulos/reservar/PaginaReservar'));
 const PaginaMiCita = lazy(() => import('@/modulos/reservar/mi-cita/PaginaMiCita'));
 const PaginaVolante = lazy(() => import('@/modulos/nomina/volante/PaginaVolante'));
+/** La tablet de ponche con el enlace propio de su sede (pon-5): sin sesión y fuera del marco. */
+const PaginaTableta = lazy(() => import('@/modulos/ponchar/kiosco/PaginaTableta'));
 const PaginaHonorario = lazy(() => import('@/modulos/nomina/honorarios/PaginaHonorario'));
 /** Verificación pública del QR del informe médico. */
 /** Verificación pública del QR de los documentos médico-legales. */
@@ -64,6 +66,7 @@ const router = createBrowserRouter(
     <Route path="/login" element={<Suspense fallback={null}><PaginaLogin /></Suspense>} />
     <Route path="/tv" element={<Suspense fallback={null}><PaginaTv /></Suspense>} />
     <Route path="/panel-tv" element={<Suspense fallback={null}><PaginaPanelTv /></Suspense>} />
+    <Route path="/tableta-ponche" element={<Suspense fallback={null}><PaginaTableta /></Suspense>} />
     <Route path="/pos" element={<Suspense fallback={null}><PaginaPos /></Suspense>} />
     {/* qr-1: una sola validación /validar/:codigo; las direcciones viejas (QR ya impresos) llevan a la nueva */}
     {(['indicacion', 'certificado', 'evaluacion', 'pacs', 'reporte-salud', 'medico-legal', 'nota'] as const).map((t) =>

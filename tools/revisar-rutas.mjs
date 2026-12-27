@@ -18,6 +18,8 @@ const PUBLICAS = new Set([
   'reloj/iclock/[ruta]', 'reloj/marcas',
   // pon-3b: eventos HTTP (Hikvision, Dahua…) con la llave del reloj en la cabecera o en la dirección
   'reloj/eventos', 'reloj/eventos/[llave]',
+  // pon-5: la tablet de ponche, con la llave del enlace de su sede (solo se guarda su huella; se quita en Nómina › Ponche)
+  'ponche-tableta/[accion]',
   // pacs-d1: el puente PACS de la clínica entra con su clave (vence y se revoca en Configuración › PACS)
   'pacs/puente/[accion]',
   'cron/agenda', 'cron/padron', 'health', 'tv', 'dashboard/tv',
