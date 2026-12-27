@@ -73,4 +73,8 @@ cada fallo y lo guarda Carlos.
   `/api/archivos/img` con sesión y el permiso de su carpeta.
 - HTML de usuarios: saneado en el servidor al guardar y al mostrar.
 
+- **Tableta de ponche (pon-5):** `/api/ponche-tableta/{datos,estado,marcar}` es pública solo con la llave vigente de una sede
+  (cabecera `x-tableta-llave`; la base guarda su huella SHA-256). Expone los nombres de quienes tienen PIN y solo marca con
+  PIN y foto. Límites: 120 peticiones por minuto por tableta y 5 PIN errados por persona (15 min), contados antes de comparar.
+  Crear, cambiar o quitar el enlace pide `puede_gestionar_ponche` y queda en la bitácora; cambiarlo deja fuera al anterior.
 - **Dashboard en modo TV (dash-6):** `/api/dashboard/tv?t=` es pública solo con un enlace vigente (vence en 4 h a 7 días; crearlo o quitarlo pide «Configurar sistema» y queda en la bitácora). No devuelve nombres de pacientes, montos ni el bloque de Dinero.

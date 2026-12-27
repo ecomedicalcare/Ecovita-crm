@@ -1202,6 +1202,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **pon-5 · Enlace de la tableta de ponche y ubicación del teléfono (27-dic, hilo «ponche»):** rama
+  `claude/project-thread-a0zep1`, migración 169. PR #614, espera el sí de Carlos.
 - **PACS · visor avanzado en la nube (pacs-d6a, 26-dic, hilo «Construir el visor PACS avanzado»):** rama
   `claude/project-thread-oazwe4`, migración **167**. Servidor en `tools/pacs-nube/` (probado en local con cubeta y Ecognia
   de mentira y contra la API real) y en Ecognia la clave del visor y el validador. Falta d6-0, que hace Carlos (cuentas

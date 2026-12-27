@@ -742,3 +742,7 @@ en cada sección y en los formularios de empleado, préstamo, novedad y ausencia
 - **Cierre aprobado (24-dic-2026, Carlos: «Todo, con los ajustes del kit»).** Se aplicaron en el kit ESP-1 (modal con
   radio de 24 px, `rounded-xl`) y ESP-2 (8 px entre los botones de cada fila, `.ck-fila__acts`). Nómina queda COMPLETA
   en la Parte B; sigue Inicio.
+
+## pon-5 · Enlace de la tableta de ponche (27-dic-2026)
+- Ponche › «Enlace para la tableta»: crear, cambiar, quitar, QR y copiar, por sede. La tableta abre `/tableta-ponche` sin sesión.
+- El teléfono ya lee la ubicación (`geolocation=(self)`). Detalle en `docs/propuesta-ponche.md` §7.

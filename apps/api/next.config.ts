@@ -31,6 +31,7 @@ const config: NextConfig = {
   // sí (React y los PDF los usan). Imágenes y archivos: siempre de Ecognia (des-2); ya no se conecta al CRM viejo.
   // 'wasm-unsafe-eval' solo permite compilar WebAssembly (no eval de JS): lo necesita la lectura local de cédula y
   // pasaporte (Tesseract y ZXing, servidos desde /ocr y el propio bundle). La cámara, solo para este sitio (pacientes-5).
+  // La ubicación, igual: sin ella nadie puede ponchar desde el teléfono (pon-5).
   async headers() {
     const csp = [
       "default-src 'self'",
@@ -56,7 +57,7 @@ const config: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), payment=(), usb=(), geolocation=()' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), payment=(), usb=(), geolocation=(self)' },
           // Carlos (8-dic-2026): Ecognia es privada; ningún buscador la guarda ni la muestra (va con robots.txt)
           { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
         ],

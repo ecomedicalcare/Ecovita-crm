@@ -11,7 +11,9 @@ import { asignaciones, jornadaEn, ZONA } from './comun';
 export interface NuevaMarca {
   empleado_id: number; tipo: TipoMarca; hora: number; hora_equipo: string | null; origen: 'movil' | 'kiosco';
   dispositivo_id: number | null; sucursal_id: number; lat: number | null; lng: number | null; distancia_m: number | null;
-  precision_m: number | null; foto: string | null; fuera_linea: boolean; ip: string | null; usuario_id: number;
+  precision_m: number | null; foto: string | null; fuera_linea: boolean; ip: string | null;
+  /** null: la tablet con su enlace propio (pon-5), que no tiene usuario. */
+  usuario_id: number | null;
 }
 
 /** La última marca de la persona en las 26 horas anteriores a `hora` (ms). */

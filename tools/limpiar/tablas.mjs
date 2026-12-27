@@ -13,7 +13,7 @@ export const QUEDA = {
     'items', 'ncf_secuencias', 'ncf_tipos', 'padron_rnc', 'sucursales', 'tasas_cambio', 'tipos_vendedor', 'vendedores'],
   inventario: ['almacenes', 'articulos', 'insumos_estudio', 'secuencias'],
   nomina: ['cargo_niveles', 'cargos', 'categoria_empresa', 'centros_costo', 'departamentos', 'dependientes', 'documentos', 'empleados', 'formacion',
-    'isr_escala', 'parametros', 'salarios', 'conceptos', 'dispositivos_ponche', 'empleado_turnos', 'honorario_acuerdos', 'honorario_reglas', 'ponche_config', 'relojes_ponche', 'turnos'],
+    'isr_escala', 'parametros', 'salarios', 'conceptos', 'dispositivos_ponche', 'empleado_turnos', 'honorario_acuerdos', 'honorario_reglas', 'ponche_config', 'relojes_ponche', 'tabletas_ponche', 'turnos'],
   ocupacional: ['plantillas_correo', 'tipos_examen'],
   pacs: ['plantillas_categorias', 'plantillas_informe', 'tipo_categoria', 'equipos', 'frases', 'ia_memoria', 'plantillas_versiones', 'puentes'],
   seguridad: ['aceptaciones_legales', 'cambios_password', 'dispositivos_confianza', 'llaves_acceso', 'rol_permisos', 'sesion_nombres', 'sesiones',

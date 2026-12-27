@@ -3,6 +3,11 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 27-dic-2026
+- Nuevo en Nómina › Ponche: «Enlace para la tableta». Cada sede tiene su enlace con código QR; la tableta lo abre a pantalla
+  completa, sin iniciar sesión, y los empleados marcan con PIN y foto. Se puede cambiar o quitar, y el anterior deja de servir.
+- Arreglo en Ponchar: el teléfono ya puede leer la ubicación. El sitio la tenía bloqueada y ninguna marca del teléfono pasaba.
+
 ## 25-dic-2026
 - Nuevo en Certificados: en el laboral con reposo, las fechas y el diagnóstico pasan solos al texto. Si se corrige a mano y ya no
   coincide con los campos, avisa antes de firmar.
