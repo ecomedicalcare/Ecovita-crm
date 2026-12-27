@@ -43,7 +43,20 @@ ver "buscar todos con clave" 403 "$(c -H "Authorization: Bearer visor:$A" $B/dic
 ver "buscar A con su clave" 200 "$(c -H "Authorization: Bearer visor:$A" "$B/dicom-web/studies?StudyInstanceUID=$A")"
 ver "buscar B con la clave de A" 403 "$(c -H "Authorization: Bearer visor:$A" "$B/dicom-web/studies?StudyInstanceUID=$OTRO")"
 ver "buscar con comodín" 403 "$(c -H "Authorization: Bearer visor:$A" "$B/dicom-web/studies?StudyInstanceUID=*")"
-ver "todas las series" 403 "$(c -H "Authorization: Bearer visor:$A" $B/dicom-web/series)"
+ver "todas las series" 404 "$(c -H "Authorization: Bearer visor:$A" $B/dicom-web/series)"
+# SEG-C-003 y SEG-C-004 (auditoría 27-dic-2026): búsquedas de series e instancias, una serie de otro estudio, sin clave.
+# Fuera de /dicom-web/studies/{UID}/… Caddy responde 404 sin preguntarle a Orthanc.
+ver "todas las series sin clave" 404 "$(c $B/dicom-web/series)"
+ver "todas las instancias sin clave" 404 "$(c $B/dicom-web/instances)"
+ver "todas las instancias con clave" 404 "$(c -H "Authorization: Bearer visor:$A" $B/dicom-web/instances)"
+ver "series de A sin clave" 403 "$(c $B/dicom-web/studies/$A/series)"
+SB=$(curl -s -H "Authorization: Bearer visor:$OTRO" "$B/dicom-web/studies/$OTRO/series" | python3 -c 'import sys,json; print(json.load(sys.stdin)[0]["0020000E"]["Value"][0])' 2>/dev/null)
+ver "serie de B sin clave" 403 "$(c $B/dicom-web/studies/$OTRO/series/$SB/metadata)"
+ver "serie de B por la ruta de A con la clave de A" 404 "$(c -H "Authorization: Bearer visor:$A" $B/dicom-web/studies/$A/series/$SB/metadata)"
+ver "serie de B sola (sin estudio) sin clave" 404 "$(c $B/dicom-web/series/$SB/metadata)"
+ver "Host con valores pegados" 400 "$(c -H 'Host: visor.test;proto=http' $B/salud)"
+cc=$(curl -s -D - -o /dev/null -H "Authorization: Bearer visor:$A" $B/dicom-web/studies/$A/metadata | tr -d '\r' | grep -i '^cache-control:' | tr 'A-Z' 'a-z')
+case "$cc" in *no-store*) echo "  ✓ DICOMweb sin guardar en caché ($cc)";; *) echo "  ✗ DICOMweb sin Cache-Control no-store ($cc)"; mal=1;; esac
 ver "API de Orthanc" 404 "$(c -H "Authorization: Bearer visor:$A" $B/patients)"
 ver "explorador de Orthanc" 404 "$(c $B/ui/app/)"
 ver "visor OHIF" 200 "$(c $B/ohif/)"

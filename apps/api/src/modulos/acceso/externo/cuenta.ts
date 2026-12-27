@@ -94,7 +94,9 @@ export async function resolver(p: Proveedor, idt: Identidad, uidVincular: number
   }
   const uid = Number(u.id);
   if (!u.activo) return { tipo: 'error', codigo: inactiva(u) };
-  if ((u.rol === 'admin' || u.rol === 'superadmin') && u.dosfa_activo && !(await esDeConfianza(req, uid))) {
+  // SEG-L-011 (Carlos, 27-dic-2026, reemplaza la decisión A3): entrar con Google o Microsoft también pide el código a
+  // todo el que tenga el 2FA activo, sea cual sea su rol. Si alguien roba su cuenta de Google, no entra a Ecognia.
+  if (u.dosfa_activo && !(await esDeConfianza(req, uid))) {
     const { token, expira } = await crearPendiente(uid, NOMBRE[p]);
     return { tipo: '2fa', pendiente: token, expira };
   }

@@ -36,7 +36,7 @@ Médico ──visor.<dominio>──▶ Cloudflare ──túnel──▶ Caddy �
 ## Probar en local, sin cuentas ni datos reales
 ```bash
 pip install pydicom numpy
-bash prueba/probar.sh      # cubeta S3 y Ecognia de mentira: 19 comprobaciones
+bash prueba/probar.sh      # cubeta S3 y Ecognia de mentira: 28 comprobaciones
 ```
 Contra una Ecognia de verdad en la misma máquina (API en el puerto 4000 con `VISOR_URL` y `VISOR_CLAVE_SERVICIO`), con
 `CLAVE_SERVICIO` igual a esa clave:

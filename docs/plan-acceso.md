@@ -20,7 +20,7 @@ La pantalla de entrada tendrá, debajo de usuario y contraseña:
      vuelve sola a Ecognia, ya dentro.
    - Funciona solo si en Ecognia **ya existe un usuario con ese mismo correo**. Si no existe, no entra: le sale «Solicitar
      acceso», como hoy, y un administrador lo aprueba.
-   - A administradores y superadmin se les pide además el código del 2FA de Ecognia (decisión A3).
+   - A todo usuario con el 2FA activo se le pide además el código de Ecognia (SEG-L-011, Carlos 27-dic-2026; reemplaza A3, que era solo administradores y superadmin).
 3. **Usuario y contraseña + 2FA:** siguen igual. Ninguna forma nueva quita la anterior.
 
 **Lo que se hace una sola vez, por única vez y no lo ve el personal:** registrar Ecognia en Google y en Microsoft para
@@ -76,5 +76,6 @@ Cierre de cada ronda: `auditor-seguridad` y `auditor-roles`; CSP sin cambios de 
 - Respuestas: A1 sí; A2 Apple después; A3 2FA de Ecognia solo para administradores y superadmin (no se puede saber si
   la cuenta de Google o Microsoft tiene 2FA, así que el resto entra directo); A4 pendiente: quién crea las claves con
   `docs/guia-google-microsoft.md`.
+- **A3 cambiada (Carlos, 27-dic-2026, SEG-L-011):** se pide el código a todo el que tenga el 2FA de Ecognia activo, sea cual sea su rol.
 - **A4.** ¿Alguien tiene acceso a la consola de Google Cloud y al portal de Microsoft Entra para crear las aplicaciones?
   Se hacen una sola vez; se deja la guía paso a paso.

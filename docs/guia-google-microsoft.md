@@ -54,6 +54,6 @@
 - Una persona entra con Google o Microsoft solo si en Ecognia ya existe un usuario con **el mismo correo**. La primera
   vez su cuenta queda vinculada sola. Si su correo allá es otro, la vincula desde **Mi perfil › Mis datos › Vincular**.
 - Quien no tiene cuenta ve el aviso y puede pedir acceso con «Solicitar acceso».
-- Administradores y superadmin con la verificación en dos pasos activa escriben además su código de Ecognia (A3).
+- Todo usuario con la verificación en dos pasos activa escribe además su código de Ecognia (SEG-L-011, Carlos 27-dic-2026; antes solo administradores, A3).
 - Para quitar la entrada con Google o Microsoft: **Mi perfil › Mis datos › Desvincular**. Al desactivar a alguien en
   Ecognia, deja de poder entrar por cualquier vía.

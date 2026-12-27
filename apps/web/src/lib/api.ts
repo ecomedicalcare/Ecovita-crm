@@ -2,6 +2,8 @@ import type { ApiError, LoginResponse } from '@ecovita/shared';
 import { nuevoUuid } from './uuid';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+/** Dirección completa de una ruta de la API (sendBeacon y otros que no pasan por `api()`). */
+export const urlApi = (ruta: string) => `${BASE}${ruta}`;
 
 export class ErrorApi extends Error {
   constructor(

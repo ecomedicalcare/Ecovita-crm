@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { ej, uno } from '@/lib/pg';
-import { env } from '@/lib/env';
+import { cookieSegura } from '@/lib/auth/sesion';
 import { politica } from './politica';
 import type { Peticion } from './registro';
 
@@ -56,6 +56,6 @@ export async function guardarConfianza(uid: number, p: Peticion): Promise<string
     { uid, hash: createHash('sha256').update(token).digest('hex'), device: (p.ua || 'Navegador').slice(0, 255), ip: p.ip, dias },
   );
   const valor = Buffer.from(`${uid}:${token}`).toString('base64');
-  const seguro = env().COOKIE_SECURE ? '; Secure' : '';
+  const seguro = (await cookieSegura()) ? '; Secure' : '';
   return `${COOKIE_CONFIANZA}=${encodeURIComponent(valor)}; Max-Age=${86400 * dias}; Path=/; HttpOnly; SameSite=Lax${seguro}`;
 }

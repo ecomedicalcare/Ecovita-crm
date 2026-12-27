@@ -1,5 +1,5 @@
 import { CATEGORIAS_INV, catInfo, subtipoLabel, type FiltrosInv, type KardexInv, type OpcionesInv, type PaginaArtInv, type ResumenInv } from '@ecovita/shared';
-import { ej, sel, uno } from '@/lib/pg';
+import { sel, uno } from '@/lib/pg';
 import { almacenesInv, existenciaEn, lotesInv } from './almacenes';
 import { catalogoProveedores } from './proveedores';
 import { COLS, CONSUMO, HOY, ORDEN_SQL, REG, SUBQ, VAL, ajustesInv, err, filaArt, n, puede, s, whereLista, type Quien } from './comun';
@@ -8,7 +8,8 @@ import { COLS, CONSUMO, HOY, ORDEN_SQL, REG, SUBQ, VAL, ajustesInv, err, filaArt
 const POR = 15;
 
 export async function opcionesInv(q: Quien): Promise<OpcionesInv> {
-  await ej('SELECT inventario.sembrar_lotes(NULL)'); // lo que llegó del CRM sin lotes pasa al central
+  // LAT-009 (auditoría 27-dic-2026): una lectura ya no escribe. Lo que llegó sin lotes pasa al central en la migración
+  // 170, y cada entrada, salida o ajuste siembra su artículo antes de moverlo (mover.ts, registrar.ts).
   const aj = await ajustesInv();
   const cats = await sel<{ c: string }>("SELECT DISTINCT categoria AS c FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(categoria, '') <> '' ORDER BY 1");
   const dist = async (col: string) => (await sel<{ v: string }>(`SELECT DISTINCT ${col} AS v FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(${col}, '') <> '' ORDER BY 1 LIMIT 300`)).map((r) => r.v);

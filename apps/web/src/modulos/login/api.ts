@@ -85,6 +85,7 @@ export function olvidarPendiente() {
 /** Avisos que llegan por la URL (?ok= / ?error=): lista blanca, nunca se muestra texto de la URL ($MENSAJES). */
 export const MENSAJES: Record<string, ['ok' | 'warn' | 'err', string]> = {
   logout: ['ok', 'Sesión cerrada correctamente.'],
+  logout_sin_confirmar: ['warn', 'No pudimos confirmar el cierre de sesión con el servidor. Si usas un equipo compartido, vuelve a entrar con internet y cierra sesión otra vez.'],
   clave_actualizada: ['ok', 'Tu contraseña se actualizó. Ya puedes iniciar sesión.'],
   correo_verificado: ['ok', 'Correo confirmado. Te avisaremos cuando un administrador apruebe tu acceso.'],
   sesion_revocada: ['warn', 'Tu sesión fue cerrada desde otro dispositivo o por un administrador.'],

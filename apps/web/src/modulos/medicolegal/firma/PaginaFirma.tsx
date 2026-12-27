@@ -86,7 +86,7 @@ function Firmar({ d, kiosco }: { d: PrepFirmaDl; kiosco: boolean }) {
   return <Pagina><div className="mx-auto flex w-full max-w-330 flex-col gap-6 max-xl:pb-20">
     <Arriba d={d} />
     <div className={REJILLA}><div className="min-w-0"><Papel d={d} e={e} /></div>
-      <aside className={LADO} aria-label="Firma"><Panel d={d} e={e} abrirKiosco={() => setK(true)} abrirPad={setPad} guardar={() => void desdePanel(d, e, ir)} /></aside></div>
+      <aside className={LADO} aria-label="Firma"><Panel d={d} e={e} abrirKiosco={() => setK(true)} abrirPad={setPad} guardar={() => desdePanel(d, e, ir)} /></aside></div>
     {!(panelVisto || k) && <div className={IR}>
       <Boton variante="ghost" icono="tablet" onClick={() => setK(true)}>Modo paciente</Boton>
       <Boton variante="primary" icono="signature" onClick={irPanel}>Ir a firmar <span className="rounded-full bg-white/20 px-1.5 text-xs tabular-nums">{e.todo ? '✓' : `${e.hechos}/${e.total}`}</span></Boton></div>}

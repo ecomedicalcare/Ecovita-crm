@@ -101,3 +101,15 @@ con datos ficticios. Lo corregido lo cuida `apps/api/test/eco-seguridad.test.ts`
 - Toda clave de `CFG_SECRETOS` va cifrada en `sistema.configuracion` (`lib/secretos.ts`, AES-256-GCM con `ECF_CLAVE_CIFRADO`). Una nueva se agrega a
   esa lista y ya queda cubierta; se lee con `cfgTexto` y se guarda con `ponerCfg`, nunca con SQL directo.
 - El arranque cifra las que estén legibles. Si la clave del servidor cambia, salen vacías y se vuelven a escribir en Configuraciones.
+
+## Tanda S1: seguridad y servidor (27-dic-2026, auditoría de modales, velocidad y seguridad)
+Lo cuida `apps/api/test/seg-s1.test.ts` y, en el visor en la nube, `tools/pacs-nube/prueba/probar.sh` (28 comprobaciones).
+- **Escrituras solo desde Ecognia** (`middleware.ts`, SEG-L-002): un POST, PUT, PATCH o DELETE a `/api` desde otro sitio da 403, y el login y sus
+  pasos exigen JSON. Libres: `/api/publico/` (reservas de la página web) y `/api/reloj/` (relojes). Una ruta nueva para máquinas sin navegador
+  funciona igual (no mandan `Origin`); una para formularios de otra web va bajo `/api/publico/`.
+- **Nada de la API se guarda en cachés** (SEG-C-002): `no-store, private` por defecto; una ruta que quiera caché pone su propio `Cache-Control`.
+- **IP real** (`lib/ip.ts`, SEG-L-001): la última IP válida de `X-Forwarded-For`; si algún día va un proxy o CDN delante, sus rangos en
+  `PROXIES_CONFIANZA`.
+- **Cookies `Secure`** con `COOKIE_SECURE` o, aunque falte, cuando la petición llega por https (`cookieSegura()`).
+- **Un id fuera de rango o con letras** da 400 (no 500 ni correo de aviso).
+- `/assets/` y `/marca/` inexistentes dan 404 sin caché (antes la página con caché de un año).
