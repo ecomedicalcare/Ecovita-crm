@@ -34,7 +34,7 @@ function FilaPuente({ p }: { p: PuenteFila }) {
   return (
     <Fila titulo={<span className="inline-flex flex-wrap items-center gap-2">{p.nombre} <Insignia tono={e.tono} punto>{e.texto}</Insignia></span>}
       desc={<>Último contacto: {fecha(p.ultima_conexion)}{p.vence_el ? ` · vence el ${new Date(`${p.vence_el}T12:00:00`).toLocaleDateString('es-DO')}` : ''}
-        {p.cola ? ` · ${nf(p.cola)} en cola` : ''}{p.version ? ` · versión ${p.version}` : ''}
+        {p.cola ? ` · ${nf(p.cola)} en cola` : ''}{p.cola_nube ? ` · ${nf(p.cola_nube)} por subir al visor avanzado` : ''}{p.version ? ` · versión ${p.version}` : ''}
         {p.ultimo_error && <span className="block text-destructive">Último error: {p.ultimo_error}</span>}</>}>
       {p.estado === 'activo' ? <Boton variante="soft" icono="key-round" onClick={() => void revocar()}>Revocar</Boton> : <span />}
     </Fila>

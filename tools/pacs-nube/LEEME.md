@@ -50,13 +50,22 @@ Contra una Ecognia de verdad en la misma máquina (API en el puerto 4000 con `VI
 | `Caddyfile` | La única puerta: qué rutas pasan y encabezados de seguridad |
 | `instalar.sh` | Prepara el servidor: Docker, actualizaciones automáticas, SSH sin contraseña, claves, cron |
 | `copia-indice.sh` | Copia nocturna del índice, cifrada, a R2 (quedan 30) |
+| `ohif-ecognia.js` | Marca, colores y español de Ecognia para OHIF |
 | `prueba/` | Prueba local: `probar.sh`, Ecognia y cubeta de mentira |
 
 Nunca se suben `.env` ni `llaves/` (están en `.gitignore`). Hasta cerrar la revisión de seguridad y la legal, **solo
 estudios ficticios** en la nube.
 
+## Lo que ya está en Ecognia y en el puente (27-dic, probado con datos ficticios)
+- **d6b:** el puente (`tools/puente-pacs/nube.mjs`, versión `pacs-d6b`) sube cada original a `POST /instances` con su
+  clave, 50 por vuelta, con reintentos; la primera vez sube todo lo que ya tenía. Solo arranca cuando el latido le trae
+  la dirección del visor (`VISOR_URL` en la API). Ecognia guarda lo subido en `pacs.nube_instancias` (migración 168).
+- **d6c:** botón «Visor avanzado» en el estudio (aparece solo con `VISOR_URL`; si los originales aún no llegan, lo dice).
+  `ohif-ecognia.js` da a OHIF el nombre, los colores y el español de Ecognia, sin lista de estudios ni avisos en inglés.
+- **d6d (parte):** aviso en la lista de PACS cuando hay originales en cola y no llega ninguno desde hace 1 hora; la cola
+  se ve en Configuración › PACS › Puente.
+
 ## Lo que sigue
-- **d6b:** el puente sube cada original a `POST /instances` con su clave; tabla de estado en Ecognia.
-- **d6c:** botón «Abrir en visor avanzado» (la API ya existe: `POST /api/pacs/visor_sesion`) y OHIF con el nombre, los
-  colores y el español de Ecognia; CSP del visor.
-- **d6d:** tarjeta «Nube», revisión de `/salud` cada 5 minutos, avisos y gasto. **d6e:** retención y clase infrecuente.
+- Instalar el servidor (después de d6-0) y poner `VISOR_URL` y `VISOR_CLAVE_SERVICIO` en la API.
+- CSP del visor; revisión de `/salud` cada 5 minutos con aviso al administrador; alertas de gasto.
+- **d6e:** retención y clase infrecuente de R2.

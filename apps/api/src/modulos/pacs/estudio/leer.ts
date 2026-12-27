@@ -1,6 +1,7 @@
 import type { ActividadPacs, ArchivoPacs, EstudioPacs } from '@ecovita/shared';
 import { disenoEnUso } from '../../docmed/diseno';
 import { tituloEstudioPacs } from '@ecovita/shared';
+import { env } from '@/lib/env';
 import { sel, uno } from '@/lib/pg';
 import { EDAD, err, id, nOrNull, nombreMed, s } from '../comun';
 import { INFORME } from '../lista/filas';
@@ -34,7 +35,8 @@ export async function estudio(estudioId: unknown): Promise<EstudioPacs> {
       coalesce(p.telefono, '') AS pt, coalesce(p.email, '') AS pm,
       mi.id::int AS mi_id, ${nombreMed('mi')} AS mi_n, mi.sexo AS mi_sx, coalesce(mi.exequatur, '') AS mi_ex, (SELECT me.nombre FROM clinico.especialidades me WHERE me.id = mi.especialidad_id) AS mi_esp,
       pi.id::int AS inf_id, pi.estado_informe AS inf_e, coalesce(pi.version, 1)::int AS inf_v, to_char(pi.firmado_en, 'YYYY-MM-DD HH24:MI:SS') AS inf_f, pi.conclusion AS inf_c,
-      ${nombreMed('mf')} AS mf_n, mf.sexo AS mf_sx
+      ${nombreMed('mf')} AS mf_n, mf.sexo AS mf_sx,
+      (SELECT count(*)::int FROM pacs.nube_instancias n WHERE n.study_instance_uid = pe.study_instance_uid) AS nube
     FROM pacs.estudios pe JOIN clinico.pacientes p ON p.id = pe.paciente_id LEFT JOIN clinico.medicos mi ON mi.id = pe.medico_interpreta_id
     ${INFORME} LEFT JOIN clinico.medicos mf ON mf.id = pi.medico_firmante_id
     WHERE pe.id = :id AND pe.deleted_at IS NULL`, { id: id(estudioId) });
@@ -56,6 +58,7 @@ export async function estudio(estudioId: unknown): Promise<EstudioPacs> {
     collage_inicio: (await disenoEnUso('imagenes_pacs'))?.contenido.collage ?? null, // pl-pacs2: con qué empieza un collage nuevo
     confirmar_paciente: e.confirmar_paciente ? { id_equipo: s(e.confirmar_id_equipo), nombre_equipo: s(e.confirmar_nombre_equipo) } : null, // pacs-d3
     medidas_equipo: await medidasDe(Number(e.eid)), // pacs-d3c
+    visor_nube: env().VISOR_URL && e.study_instance_uid ? Number(e.nube) || 0 : null, // pacs-d6
   };
 }
 

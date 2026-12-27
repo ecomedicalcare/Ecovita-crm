@@ -72,7 +72,8 @@
   },
   "OHIF": {
     "DataSource": "dicom-web",
-    "RouterBasename": "/ohif/"
+    "RouterBasename": "/ohif/",
+    "UserConfiguration": "/etc/orthanc/ohif-ecognia.js"
   },
   "OrthancExplorer2": {
     "Enable": false
