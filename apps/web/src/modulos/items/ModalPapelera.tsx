@@ -24,7 +24,7 @@ export function ModalPapelera({ abierto, editar, onCerrar }: { abierto: boolean;
     if ((await confirmar({ title: ids.length === 1 ? '¿Eliminar para siempre?' : `¿Eliminar ${ids.length} ítems para siempre?`, text: 'No se puede deshacer.', icon: 'warning', confirmButtonText: 'Sí, eliminar' })).isConfirmed) await hacer('purgar', ids);
   };
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} tamano="lg" icono="trash-2" titulo="Papelera de ítems" subtitulo="Lo eliminado del catálogo. Al restaurar, el ítem toma el siguiente código ITM."
+    <Modal sinAvisoCambios abierto={abierto} onCerrar={onCerrar} tamano="lg" icono="trash-2" titulo="Papelera de ítems" subtitulo="Lo eliminado del catálogo. Al restaurar, el ítem toma el siguiente código ITM."
       pie={editar && d && d.total > 0 ? <BotonMantener onConfirmar={() => void hacer('vaciar_papelera', [])}>Mantén para vaciar la papelera</BotonMantener> : undefined}>
       <div className="flex min-w-0 flex-col gap-4">
         <p className={NOTA}><Icono n="info" /><span>Papelera temporal de Ítems: cuando llegue la <b>Papelera general</b>, lo de aquí pasará allí con lo de los demás módulos.</span></p>

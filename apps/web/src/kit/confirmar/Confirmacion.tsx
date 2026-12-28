@@ -110,16 +110,16 @@ export function Confirmacion({ opciones: o, onFin }: { opciones: OpcionesConfirm
   ].filter(Boolean);
 
   return (
-    <Modal alerta abierto={abierto} onCerrar={() => descartar('esc')} titulo={o.title ?? ''} tamano="sm" pie={botones.length ? <div className="ck-modal__foot-r">{o.reverseButtons === false ? botones.reverse() : botones}</div> : undefined}>
+    <Modal alerta sinAvisoCambios idDescripcion={o.text || o.html ? `${id}-texto` : undefined} abierto={abierto} onCerrar={() => descartar('esc')} titulo={o.title ?? ''} tamano="sm" pie={botones.length ? <div className="ck-modal__foot-r">{o.reverseButtons === false ? botones.reverse() : botones}</div> : undefined}>
       <div ref={cuerpo} className="flex flex-col items-center gap-3 text-center">
         {ico && (
           <span className={`grid size-12 place-items-center rounded-full text-2xl ${ico.tono}`} aria-hidden="true">
             <Icono n={ico.n} />
           </span>
         )}
-        {o.text && <p className="m-0 text-sm text-muted-foreground">{o.text}</p>}
+        {o.text && <p id={`${id}-texto`} className="m-0 text-sm text-muted-foreground">{o.text}</p>}
         {/* HTML armado por el código del módulo, como en SweetAlert */}
-        {o.html && <div className="w-full text-sm text-muted-foreground" dangerouslySetInnerHTML={{ __html: o.html }} />}
+        {o.html && <div id={o.text ? undefined : `${id}-texto`} className="w-full text-sm text-muted-foreground" dangerouslySetInnerHTML={{ __html: o.html }} />}
         {o.input && (
           <div className="ck-field w-full text-left">
             {o.inputLabel && (

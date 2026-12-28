@@ -1,12 +1,19 @@
 /**
- * Validadores del CRM = assets/js/validaciones.js (window.Validaciones), mismas reglas y mensajes.
- * Viven en el paquete compartido para que la web y la API validen igual.
- * Los validadores de formularios concretos (cita, login, cambio de contraseña, recordatorio) se migran
- * con su módulo (Agenda, Login, Perfil) usando estas mismas funciones.
+ * Validadores de Ecognia para los campos comunes (correo, teléfono, obligatorio, largo).
+ * Viven en el paquete compartido para que la web y la API validen igual; cada formulario arma su esquema Zod con
+ * estas mismas funciones y mensajes (FRM-016, 28-dic-2026).
  */
 export const validarEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-export const validarTelefono = (telefono: string) => /^[\d\s()+-]{10,}$/.test(telefono);
+/**
+ * Teléfono: solo dígitos, espacios, paréntesis, + y guiones, con 10 a 15 dígitos de verdad (FRM-009, 28-dic-2026:
+ * antes «((((((((((» pasaba porque se contaban los símbolos). 809-555-1234 y +1 (829) 555-1234 son válidos.
+ */
+export const validarTelefono = (telefono: string) => {
+  if (!/^[\d\s()+-]+$/.test(telefono)) return false;
+  const digitos = telefono.replace(/\D/g, '').length;
+  return digitos >= 10 && digitos <= 15;
+};
 
 export const validarNoVacio = (valor: string | null | undefined) => !!valor && valor.trim().length > 0;
 
@@ -29,9 +36,9 @@ export function validarFechaFutura(fecha: string) {
 export const validarFortalezaContrasena = (password: string) =>
   /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password);
 
-/** Mensajes en vivo que el CRM pone a todos los campos obligatorios, de correo y de teléfono. */
+/** Mensajes en vivo de los campos obligatorios, de correo y de teléfono: dicen qué falta, con un ejemplo (FRM-009). */
 export const MENSAJES_VALIDACION = {
   requerido: 'Este campo es obligatorio',
-  email: 'Formato de email inválido',
-  telefono: 'Formato de teléfono inválido',
+  email: 'Escribe un correo como nombre@correo.com',
+  telefono: 'Escribe un teléfono de 10 dígitos, como 809-555-1234',
 } as const;

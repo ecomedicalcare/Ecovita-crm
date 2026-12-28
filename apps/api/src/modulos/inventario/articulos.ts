@@ -24,6 +24,9 @@ async function existentes(c?: Cliente) {
 }
 
 function campos(i: Record<string, unknown>, cats: string[]) {
+  // FRM-012 (28-dic-2026): un número negativo se rechaza con su motivo (antes se guardaba 0 sin avisar)
+  for (const [k, t] of [['stock_minimo', 'El stock mínimo'], ['stock_maximo', 'El stock máximo'], ['costo_unitario', 'El costo unitario']] as const)
+    if (nn(i[k]) != null && n(i[k]) < 0) throw err(`${t} no puede ser negativo.`, 400, k);
   const f = {
     codigo: texto(i.codigo, 30).toUpperCase(), nombre: texto(i.nombre, 200), descripcion: s(i.descripcion).replace(/<[^>]*>/g, '').trim().slice(0, 2000),
     categoria: catCanon(texto(i.categoria, 60), cats) || 'Material Gastable', area: texto(i.area, 60), unidad: texto(i.unidad, 30) || 'unidad',

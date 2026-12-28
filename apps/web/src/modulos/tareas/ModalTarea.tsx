@@ -20,8 +20,8 @@ const vacio = (p: PedidoTarea) => ({
 interface Props { pedido: PedidoTarea | null; onCerrar: () => void }
 const DURACIONES = [15, 30, 45, 60, 90, 120, 180, 240];
 const REJILLA = 'grid gap-4 sm:grid-cols-3';
-/** Categoría elegible: pastilla con el punto de su color (relleno suave cuando está elegida). */
-const chipCat = (elegida: boolean) => cn('color-cat inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors active:scale-95 pointer-coarse:min-h-12',
+/** Categoría elegible: pastilla con el punto de su color (relleno suave cuando está elegida); foco visible (ACC-006). */
+const chipCat = (elegida: boolean) => cn('color-cat inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 pointer-coarse:min-h-12',
   elegida ? 'bg-cat/15 text-foreground' : 'bg-foreground/6 text-muted-foreground hover:bg-primary/9');
 const puntoCat = (elegida: boolean) => cn('size-2.5 rounded-full', elegida ? 'bg-cat' : 'ring-2 ring-muted-foreground/70 ring-inset');
 
@@ -37,6 +37,15 @@ export function ModalTarea({ pedido, onCerrar }: Props) {
   const e = useErrores(() => tareaSchema.safeParse({ ...f, id: t?.id, hora: f.hora || null, duracion: Number(f.duracion) || 30,
     asignado_a: f.asignado_a || null, paciente_id: f.paciente_id || null }));
   const cambios = useCambios(f, !!pedido, pedido);
+  // ACC-006 (28-dic-2026): las categorías son un radiogroup de verdad: un solo Tab y las flechas cambian (como Alternar)
+  const teclasCat = (ev: React.KeyboardEvent<HTMLDivElement>) => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+    if (!d) return;
+    ev.preventDefault();
+    const n = CATEGORIAS_TAREA.length, j = (CATEGORIAS_TAREA.indexOf(f.categoria as never) + d + n) % n;
+    poner('categoria', CATEGORIAS_TAREA[j]!);
+    ev.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[j]?.focus();
+  };
   useEffect(() => { if (pedido) e.limpiar(); }, [pedido]); // eslint-disable-line react-hooks/exhaustive-deps
   const guardar = async () => {
     if (ocupado || !puede) return;
@@ -95,8 +104,8 @@ export function ModalTarea({ pedido, onCerrar }: Props) {
             <Alternar className="self-start" etiqueta="Prioridad" valor={f.prioridad} onCambiar={(v) => poner('prioridad', v as typeof f.prioridad)}
               opciones={[{ valor: 'baja', etiqueta: 'Baja' }, { valor: 'normal', etiqueta: 'Normal' }, { valor: 'alta', etiqueta: 'Alta' }]} />
           </CampoControl>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Categoría">
-            {CATEGORIAS_TAREA.map((c) => <button key={c} type="button" role="radio" data-cat={c} aria-checked={f.categoria === c} className={chipCat(f.categoria === c)} onClick={() => poner('categoria', c)}><i className={puntoCat(f.categoria === c)} />{NOMBRES_CATEGORIA[c]}</button>)}
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Categoría" onKeyDown={teclasCat}>
+            {CATEGORIAS_TAREA.map((c) => <button key={c} type="button" role="radio" data-cat={c} aria-checked={f.categoria === c} tabIndex={f.categoria === c ? 0 : -1} className={chipCat(f.categoria === c)} onClick={() => poner('categoria', c)}><i className={puntoCat(f.categoria === c)} />{NOMBRES_CATEGORIA[c]}</button>)}
           </div>
           <div className={REJILLA}>
             <CampoControl etiqueta="Repetir">

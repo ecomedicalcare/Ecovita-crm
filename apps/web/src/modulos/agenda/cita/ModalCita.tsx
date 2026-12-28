@@ -2,7 +2,7 @@ import { Cargando, FalloLinea } from '@/kit';
 import { FORM } from './clases';
 import { useEffect, useRef, useState } from 'react';
 import { citaSchema, type OpcionesAgenda } from '@ecovita/shared';
-import { Boton, Icono, Modal, confirmar, toast, useErrores } from '@/kit';
+import { Boton, Icono, Modal, confirmar, preguntarDescartar, toast, useErrores } from '@/kit';
 import { nuevoUuid } from '@/lib/uuid';
 import { cita, enviar, type PacienteCita, type RespGuardar } from '../api';
 import { dinero, diaLargo, h12 } from '../util';
@@ -157,17 +157,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
     return () => document.removeEventListener('keydown', k);
   }); // se re-suscribe con el formulario actual
 
-  const antesDeCerrar = async () =>
-    !sucio.current ||
-    (
-      await confirmar({
-        title: '¿Descartar los cambios?',
-        text: 'Hay cambios en la cita que se perderán.',
-        icon: 'question',
-        confirmButtonText: 'Descartar', confirmButtonColor: 'danger',
-        cancelButtonText: 'Seguir editando',
-      })
-    ).isConfirmed;
+  const antesDeCerrar = async () => !sucio.current || (await preguntarDescartar('Se perderán los cambios de la cita.'));
   return (
     <Modal
       abierto={!!pedido}

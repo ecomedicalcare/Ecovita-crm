@@ -196,7 +196,7 @@ export function Paciente({
         type="button"
         aria-expanded={mas}
         onClick={() => setMas((x) => !x)}
-        className="inline-flex cursor-pointer items-center gap-1 self-start rounded-md text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-10"
+        className="inline-flex cursor-pointer items-center gap-1 self-start rounded-md text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-12"
       >
         <Icono n={mas ? 'minus' : 'plus'} className="size-3.5" />
         {mas ? 'Menos datos' : 'Sexo, nacionalidad y dirección'}
