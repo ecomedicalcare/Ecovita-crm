@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { PrepFirmaDl } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Campo, Seleccion } from '@/components/ecognia/Campos';
@@ -30,7 +30,17 @@ function Paso({ k, n, s, children }: { k: string; n: number; s: { ok: boolean; v
   );
 }
 
-export function Panel({ d, e, abrirKiosco, abrirPad, guardar }: { d: PrepFirmaDl; e: EstadoFirma; abrirKiosco: () => void; abrirPad: (q: 'paciente' | 'testigo') => void; guardar: () => void }) {
+export function Panel({ d, e, abrirKiosco, abrirPad, guardar }: { d: PrepFirmaDl; e: EstadoFirma; abrirKiosco: () => void; abrirPad: (q: 'paciente' | 'testigo') => void; guardar: () => Promise<unknown> }) {
+  // FRM-006 (auditoría 27-dic-2026): «Firmar y guardar» no se puede pulsar otra vez mientras se confirma y se envía (un
+  // segundo toque creaba otro consentimiento firmado)
+  const [firmando, setFirmando] = useState(false);
+  const enCurso = useRef(false);
+  const firmar = () => {
+    if (enCurso.current) return;
+    enCurso.current = true;
+    setFirmando(true);
+    void guardar().finally(() => { enCurso.current = false; setFirmando(false); });
+  };
   const P = e.pasos, n = (k: string) => Object.keys(P).indexOf(k) + 1;
   const est = (k: string) => { const x = P[k]!; const vacio = !x.req && (k === 'medico' ? !x.ok : !!x.vacio); return { ok: x.ok && !vacio, vacio }; };
   const repSet = (k: 'nombre' | 'par' | 'ced', v: string) => e.setRep({ ...e.rep, [k]: v });
@@ -107,7 +117,7 @@ export function Panel({ d, e, abrirKiosco, abrirPad, guardar }: { d: PrepFirmaDl
             </div></details>
         </Paso>}
       </ol>
-      <Boton variante="primary" tamano="lg" icono="circle-check" className="min-h-12 w-full justify-center xl:sticky xl:bottom-0 xl:z-2 xl:shadow-lg" onClick={guardar}>Firmar y guardar</Boton>
+      <Boton variante="primary" tamano="lg" icono="circle-check" className="min-h-12 w-full justify-center xl:sticky xl:bottom-0 xl:z-2 xl:shadow-lg" ocupado={firmando} onClick={firmar}>Firmar y guardar</Boton>
       <p className="flex items-start gap-2 text-xs leading-snug text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-3.5 [&>svg]:flex-none [&>svg]:text-primary"><Icono n="fingerprint" /> Al guardar, el texto queda congelado y sellado con una huella SHA-256 que el QR del PDF permite verificar.</p>
     </section>
   </>;

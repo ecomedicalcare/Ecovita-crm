@@ -1,11 +1,21 @@
 import { randomUUID } from 'node:crypto';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { sel, type Cliente } from '../pg';
 import { PERMISOS, esSuperAdmin, resolverPermisos, type LoginResponse, type PasosObligatorios, type Permiso, type UsuarioSesion } from '@ecovita/shared';
 import { pasosDe } from '@/modulos/acceso/pasos';
 import { crearSesion, revocarFamiliaPg, type Usuario } from './cuenta';
 import { env } from '../env';
 import { firmarAccess, firmarPaseImagen, firmarRefresh, hashJti } from './jwt';
+
+/**
+ * SEG-C-012 (auditoría 27-dic-2026): las cookies van Secure con COOKIE_SECURE o, aunque falte, cuando la petición llega
+ * por https (iisnode lo pasa en x-iisnode-https). Así un .env sin esa línea no deja viajar la sesión por http.
+ */
+export async function cookieSegura(): Promise<boolean> {
+  if (env().COOKIE_SECURE) return true;
+  const h = await headers();
+  return (h.get('x-iisnode-https') ?? '').toLowerCase() === 'on' || h.get('x-forwarded-proto') === 'https';
+}
 
 export const COOKIE_REFRESH = 'eco_rt';
 /** Pase de imágenes (des-2): solo viaja a /api/archivos. */
@@ -64,16 +74,17 @@ export async function emitirSesion(
     agente: meta.userAgent?.slice(0, 255) ?? null,
   }, meta.cliente);
 
+  const seguro = await cookieSegura();
   (await cookies()).set(COOKIE_REFRESH, refresh, {
     httpOnly: true,
-    secure: e.COOKIE_SECURE,
+    secure: seguro,
     // 'none' solo con HTTPS y si la web y la API están en dominios distintos (COOKIE_SAMESITE); por defecto 'strict'.
-    sameSite: e.COOKIE_SAMESITE === 'none' && !e.COOKIE_SECURE ? 'lax' : e.COOKIE_SAMESITE,
+    sameSite: e.COOKIE_SAMESITE === 'none' && !seguro ? 'lax' : e.COOKIE_SAMESITE,
     path: '/api/auth',
     maxAge: e.JWT_REFRESH_TTL,
   });
   (await cookies()).set(COOKIE_IMG, await firmarPaseImagen({ sub: String(user.id), rol: user.rol, fam: familia }), {
-    httpOnly: true, secure: e.COOKIE_SECURE, sameSite: 'strict', path: RUTA_IMG, maxAge: e.JWT_REFRESH_TTL,
+    httpOnly: true, secure: seguro, sameSite: 'strict', path: RUTA_IMG, maxAge: e.JWT_REFRESH_TTL,
   });
 
   return { accessToken, expiraEn: e.JWT_ACCESS_TTL, usuario: usuarioSesion(user, permisos, pasos) };

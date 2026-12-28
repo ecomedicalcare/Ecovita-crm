@@ -2,11 +2,24 @@ import { limpiarConsultas, limpiarVistas } from '@/lib/consulta';
 import { telonCerrar } from '@/lib/telon';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { tienePermiso, type LoginResponse, type PermisoPedido, type UsuarioSesion } from '@ecovita/shared';
-import { api, refrescar, refrescoFalloPorRed, refrescoInicial, tokens } from '@/lib/api';
+import { api, refrescar, refrescoFalloPorRed, refrescoInicial, tokens, urlApi } from '@/lib/api';
 
 type Estado = 'cargando' | 'autenticado' | 'anonimo';
-/** Por qué terminó la sesión: el login lo muestra con su aviso (?ok=logout / ?error=sesion_expirada). */
-export type Salida = 'logout' | 'sesion_expirada' | null;
+/** Por qué terminó la sesión: el login lo muestra con su aviso (?ok=logout / ?error=sesion_expirada / ?error=logout_sin_confirmar). */
+export type Salida = 'logout' | 'logout_sin_confirmar' | 'sesion_expirada' | null;
+
+/**
+ * SEG-L-003 (auditoría 27-dic-2026): si «Cerrar sesión» fallaba (sin internet, error del servidor), la pantalla decía
+ * «Sesión cerrada» y la cookie seguía viva en el servidor. Se intenta dos veces; si no responde, se deja un último aviso
+ * con sendBeacon (el navegador lo entrega aunque la página cambie) y el login dice que no se pudo confirmar.
+ */
+async function cerrarEnServidor(): Promise<boolean> {
+  for (let i = 0; i < 2; i++) {
+    try { await api('/api/auth/logout', { method: 'POST' }); return true; } catch { /* se reintenta */ }
+  }
+  try { navigator.sendBeacon?.(urlApi('/api/auth/logout')); } catch { /* sin beacon */ }
+  return false;
+}
 
 interface AuthValor {
   estado: Estado;
@@ -61,8 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const salir = useCallback(async () => {
     // El telón se cierra sobre el logo del menú mientras el servidor cierra la sesión
-    await Promise.all([telonCerrar('.crm-sidebar-logo', true), api('/api/auth/logout', { method: 'POST' }).catch(() => undefined)]);
-    aplicar(null, 'logout');
+    const [, cerrada] = await Promise.all([telonCerrar('.crm-sidebar-logo', true), cerrarEnServidor()]);
+    aplicar(null, cerrada ? 'logout' : 'logout_sin_confirmar');
   }, [aplicar]);
 
   const valor = useMemo<AuthValor>(

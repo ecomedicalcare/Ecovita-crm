@@ -36,6 +36,20 @@ cargarEnv();
 const { config } = JSON.parse(fs.readFileSync(path.join(dir, '.next', 'required-server-files.json'), 'utf8'));
 process.env.__NEXT_PRIVATE_STANDALONE_CONFIG = JSON.stringify(config);
 
+// SEG-C-001 (auditoría 27-dic-2026): un archivo de /assets/ o /marca/ que no existe caía en la página de React con la
+// caché de un año de esas carpetas; un CDN delante la guardaría como si fuera el JavaScript y dejaría el CRM en blanco
+// para todos (caché envenenada). Aquí se responde 404 sin guardar, antes de que llegue a Next.
+const PUBLICO = path.join(dir, 'public');
+function estaticoInexistente(url) {
+  const ruta = String(url || '').split('?')[0];
+  if (!/^\/(assets|marca)\//.test(ruta)) return false;
+  let nombre;
+  try { nombre = decodeURIComponent(ruta); } catch { return true; }
+  const archivo = path.join(PUBLICO, path.normalize(nombre));
+  if (!archivo.startsWith(PUBLICO + path.sep)) return true;
+  try { return !fs.statSync(archivo).isFile(); } catch { return true; }
+}
+
 const next = require('next');
 const app = next({ dev: false, dir, conf: config });
 const handle = app.getRequestHandler();
@@ -51,6 +65,10 @@ app
     const esHttps = (req) => String(req.headers['x-iisnode-https'] ?? '').toLowerCase() === 'on' || req.headers['x-forwarded-proto'] === 'https';
     createServer((req, res) => {
       if (forzar && !esHttps(req) && req.headers.host) { res.writeHead(301, { Location: `https://${req.headers.host}${req.url}` }); return res.end(); }
+      if (estaticoInexistente(req.url)) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+        return res.end('No encontrado');
+      }
       return handle(req, res);
     }).listen(port, () => console.log(`[ecovita] escuchando en ${port}`));
   })

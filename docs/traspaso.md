@@ -210,6 +210,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (27-dic-2026)
 
+> **`seg-s1` · Tanda S1 de la auditoría de modales, velocidad y seguridad (27-dic).** Login CSRF cerrado, IP real, cierre de sesión que
+> avisa si falla, «Recuperar» sin delatar usuarios, 2FA también con Google o Microsoft para todo el que lo tenga (Carlos, reemplaza A3),
+> API sin caché, `/assets` inexistente sin caché, IIS sin X-Powered-By, bcrypt en un hilo aparte, pool de 10, tope de consultas de 30 s en
+> el rol (migración **170**), Inventario ya no escribe al leer, doble firma médico-legal y el Caddy del visor (probado con Orthanc real
+> en local). Reglas nuevas en `docs/seguridad.md`, al final. Sigue la tanda S2 (kit de modales y formularios).
+
 > **`aud-ui` · Auditoría de interfaz y movimiento (27-dic, PR #619).** La pidió Carlos: Personalizar, claro y oscuro, cambio entre
 > módulos, esqueletos y aparición. Informe `docs/auditoria/informes/2026-12-27-interfaz.md` (63/100). Carlos eligió quitar el fundido
 > entre módulos. Hechas las tandas S y M: tema automático, nada se cae ni se queda cargando, el 403 nombra el permiso, movimiento con

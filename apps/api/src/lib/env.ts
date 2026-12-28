@@ -65,7 +65,9 @@ const esquema = z.object({
   // Auditoría 2026-11: certificado del servidor de la base (ruta a un .pem) para comprobar que es el verdadero; tamaño del
   // pool por proceso y tope de cada consulta (ms) para que una lenta no deje a todos esperando.
   PGSSL_CA: z.string().default(''),
-  PG_POOL_MAX: z.coerce.number().int().min(1).max(30).default(4),
+  // LAT-002 (auditoría 27-dic-2026): con 4 conexiones la Agenda (8 peticiones a la vez) ya hacía esperar a todos; 10 por
+  // proceso. Si PgBouncer de SmarterASP admite menos, se baja con PG_POOL_MAX en .env.production.
+  PG_POOL_MAX: z.coerce.number().int().min(1).max(30).default(10),
   PG_QUERY_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(120_000),
   FORZAR_HTTPS: z.string().default('false'),
   /**
@@ -101,6 +103,12 @@ export function env(): Env {
       throw new Error(`Variables de entorno inválidas: ${faltan}`);
     }
     cache = r.data;
+    // SEG-C-012 / SEG-L-014: en producción, sin APP_URL https los enlaces de los correos salen mal y sin COOKIE_SECURE
+    // la cookie de la sesión depende de que la petición llegue por https (sesion.ts lo detecta). Se avisa en el registro.
+    if (process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build') {
+      if (!cache.APP_URL.startsWith('https://')) console.warn('[env] APP_URL debería ser la dirección https de Ecognia.');
+      if (!cache.COOKIE_SECURE) console.warn('[env] COOKIE_SECURE=true falta: la cookie de sesión se marca Secure solo si la petición llega por https.');
+    }
   }
   return cache;
 }

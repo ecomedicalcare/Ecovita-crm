@@ -1,3 +1,4 @@
+import { ipDeEncabezados, proxiesConfianza } from './ip';
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import type { ApiError } from '@ecovita/shared';
@@ -28,20 +29,26 @@ export function responderError(e: unknown, donde = 'API') {
       { status: 422 },
     );
   }
+  // SEG-C-014 (auditoría 27-dic-2026): un id fuera de rango o con letras (/pacientes/99999999999999999999) lo rechazaba
+  // PostgreSQL con 500 y mandaba el correo de aviso; cualquiera podía llenar el buzón. Es un dato malo de quien pide: 400.
+  const codigoPg = (e as { code?: unknown } | null)?.code;
+  if (codigoPg === '22003' || codigoPg === '22P02') {
+    console.warn('[api] dato fuera de rango o con formato inválido', donde);
+    return NextResponse.json<ApiError>({ error: 'Uno de los datos no es válido. Revísalo e inténtalo de nuevo.', codigo: 'dato_invalido' }, { status: 400 });
+  }
   console.error('[api] error no controlado', resumenError(e));
   avisarError(donde, resumenError(e));
   return NextResponse.json<ApiError>({ error: 'Error interno del servidor' }, { status: 500 });
 }
 
 /**
- * IP del visitante = seg_ip() del CRM. En SmarterASP, iisnode (enableXFF="true" en web.config) AGREGA la IP real de la
- * conexión al final de X-Forwarded-For; lo que venga antes lo puede escribir el propio visitante, así que se toma el
- * último valor. Sin ese encabezado (desarrollo), x-real-ip o null.
+ * IP del visitante = seg_ip() del CRM. Ver lib/ip.ts (SEG-L-001): la última IP válida de X-Forwarded-For que no sea de un
+ * proxy de confianza. x-real-ip solo cuenta fuera de producción (desarrollo, pruebas): en producción lo escribiría el
+ * propio visitante.
  */
 export function ipDe(req: Request): string | null {
-  const xf = req.headers.get('x-forwarded-for');
-  const ultimo = xf?.split(',').map((x) => x.trim()).filter(Boolean).pop();
-  return (ultimo || req.headers.get('x-real-ip') || null)?.slice(0, 45) ?? null;
+  const respaldo = process.env.NODE_ENV === 'production' ? null : req.headers.get('x-real-ip');
+  return ipDeEncabezados(req.headers.get('x-forwarded-for'), proxiesConfianza(), respaldo);
 }
 
 /**

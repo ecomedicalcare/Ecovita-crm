@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { SignJWT, createRemoteJWKSet, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { env } from '@/lib/env';
+import { cookieSegura } from '@/lib/auth/sesion';
 import { ej } from '@/lib/pg';
 import { config, identidadDe, type Identidad, type Proveedor } from './proveedores';
 
@@ -34,7 +35,7 @@ export async function iniciar(p: Proveedor, req: Request, uid = 0): Promise<stri
     .setExpirationTime(Math.floor(Date.now() / 1000) + VIGENCIA_S)
     .sign(clave());
   // Lax: tiene que viajar en la vuelta, que llega desde el sitio del proveedor
-  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: env().COOKIE_SECURE, sameSite: 'lax', path: `/api/auth/${p}`, maxAge: VIGENCIA_S });
+  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: await cookieSegura(), sameSite: 'lax', path: `/api/auth/${p}`, maxAge: VIGENCIA_S });
   const u = new URL(c.autorizar);
   u.search = new URLSearchParams({
     client_id: c.clienteId,

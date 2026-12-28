@@ -16,8 +16,9 @@ function hashesReporteAnual(): string {
 }
 
 const config: NextConfig = {
+  // LAT-001: bcryptjs también, para que esté en node_modules del paquete y lo encuentre el hilo de lib/auth/password.ts.
   // mysql2 (solo la copia desde el CRM) y pg se cargan con require() en Node; no deben pasar por el bundler.
-  serverExternalPackages: ['mysql2', 'pg'],
+  serverExternalPackages: ['mysql2', 'pg', 'bcryptjs'],
   // pacs-e1: Next pasa al servidor solo los primeros 10 MB si no se dice otra cosa, y la imagen llegaba vacía («No se
   // recibió ningún archivo»). El tope real lo pone middleware.ts (15 MB; 60 MB el collage).
   experimental: { middlewareClientMaxBodySize: '60mb' },
@@ -87,7 +88,8 @@ const config: NextConfig = {
         { source: '/validar/:doc', destination: '/api/publico/pagina/validar/:doc' },
         // pon-3a: los relojes ZKTeco y compatibles (ADMS) siempre llaman a /iclock/… en la raíz del sitio
         { source: '/iclock/:ruta', destination: '/api/reloj/iclock/:ruta' },
-        { source: '/:path((?!api/).*)', destination: '/index.html' },
+        // SEG-C-001: /assets y /marca nunca devuelven la página (tienen caché larga); lo que no exista ahí es 404
+        { source: '/:path((?!api/|assets/|marca/).*)', destination: '/index.html' },
       ],
     };
   },

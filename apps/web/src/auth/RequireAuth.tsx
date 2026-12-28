@@ -17,7 +17,7 @@ export function RequireAuth({ permiso, soloSuperadmin }: { permiso?: PermisoPedi
     return <div className="grid min-h-dvh place-items-center text-texto-suave">Cargando…</div>;
   }
   if (estado === 'anonimo') {
-    const q = salida === 'logout' ? '?ok=logout' : salida === 'sesion_expirada' ? '?error=sesion_expirada' : '';
+    const q = salida === 'logout' ? '?ok=logout' : salida ? `?error=${salida}` : '';
     return <Navigate to={`/login${q}`} replace state={{ desde: loc.pathname }} />;
   }
   const pasos = usuario?.pasos;

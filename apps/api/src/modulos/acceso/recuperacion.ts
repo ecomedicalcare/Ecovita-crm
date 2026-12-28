@@ -57,6 +57,15 @@ export async function pedirEnlace(dato: string, captcha: string, p: Peticion) {
   if ((await conteoTokens('reset', { ip: p.ip }, 60)) >= 10 || (await redFrenada(p.ip))) {
     return { success: false, error: 'Se hicieron demasiadas solicitudes desde esta red. Inténtalo dentro de una hora.' };
   }
+  // SEG-L-005 (auditoría 27-dic-2026): enviar el correo tarda 0,4–0,9 s y el «no existe» respondía en 20–60 ms, así que
+  // el tiempo delataba qué usuarios existen. Ahora todo se hace detrás y la respuesta sale siempre a los 300–900 ms.
+  void atenderPedido(d, p).catch((e) => console.error('[recuperar] no se pudo atender el pedido', e instanceof Error ? e.message : e));
+  await new Promise((r) => setTimeout(r, 300 + Math.floor(Math.random() * 600)));
+  return GENERICO;
+}
+
+/** Lo que se hace con un pedido de «Recuperar contraseña», sin que la respuesta lo espere. */
+async function atenderPedido(d: string, p: Peticion) {
   const u = await uno<{ id: number; is_active: number }>(
     'SELECT id, activo::int AS is_active FROM seguridad.usuarios WHERE (lower(usuario) = lower(:d) OR lower(email) = lower(:d)) AND deleted_at IS NULL LIMIT 1',
     { d },
@@ -65,7 +74,6 @@ export async function pedirEnlace(dato: string, captcha: string, p: Peticion) {
     await enviarEnlace(u.id, false, p.ip);
     await segLog('pedir_reset', 'Pidió un enlace para restablecer la contraseña', u.id, p);
   } else {
-    await new Promise((r) => setTimeout(r, 300 + Math.floor(Math.random() * 600))); // tiempo parecido aunque no se envíe nada
     if (u) await segLog('pedir_reset_rechazado', 'Pedido de restablecimiento no enviado (cuenta inactiva o límite por hora)', u.id, p);
     else {
       try { // se registra para el freno por red, sin usuario
@@ -78,7 +86,6 @@ export async function pedirEnlace(dato: string, captcha: string, p: Peticion) {
       }
     }
   }
-  return GENERICO;
 }
 
 /** Datos para dibujar «Elige una contraseña nueva» / «Activa tu cuenta» (o null si el enlace no sirve). */
