@@ -1,4 +1,5 @@
 import { traerPantalla } from '@/modulos/cargarPantalla';
+import { tokens } from '@/lib/api';
 import { moduloDe } from './arranque';
 
 /** Precarga la pantalla del módulo al que lleva una ruta (si aún no bajó en la cola) y los datos que declara. */
@@ -7,6 +8,16 @@ export function precargarRuta(pathname: string) {
   if (!m) return;
   traerPantalla(m.Pagina);
   m.datos?.();
+}
+
+/**
+ * LAT-007: al iniciar sesión el telón tarda 1,7–2,4 s en cerrarse. Mientras corre (sin acortarlo) ya se deja el token
+ * listo: el arranque pide marco y preferencias (tokens.alEntrar) y aquí se bajan la pantalla y los datos del destino.
+ * La app sigue en el login hasta que el telón termina y se llama a iniciarSesion.
+ */
+export function adelantarEntrada(destino: string, accessToken?: string) {
+  if (accessToken) tokens.set(accessToken);
+  precargarRuta(destino.split(/[?#]/)[0] || '/');
 }
 
 /**

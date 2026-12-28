@@ -9,14 +9,12 @@ import { createElement, lazy, type ComponentType } from 'react';
  * Así cada módulo abre al instante sin que la descarga de todos compita con el que se está abriendo.
  */
 type Traer = () => Promise<unknown>;
-const importadores: Traer[] = [];
 const traerDe = new WeakMap<ComponentType, Traer>();
 
 export function cargar<T extends Record<string, ComponentType>>(importar: () => Promise<T>, nombre: keyof T): ComponentType {
   let lista: ComponentType | null = null;
   let vuelo: Promise<ComponentType> | null = null;
   const traer = () => (vuelo ??= importar().then((m) => (lista = m[nombre] as ComponentType)).catch((e: unknown) => { vuelo = null; throw e; }));
-  importadores.push(traer);
   const Perezosa = lazy(() => traer().then((c) => ({ default: c })));
   // Ya descargada (precarga): se dibuja directo, sin pasar por el esqueleto ni un cuadro en blanco
   function Pagina() {
@@ -39,15 +37,18 @@ const ESPERA_MS = 1200;
 const A_LA_VEZ = 3;
 let precargado = false;
 
-/** Descarga las demás pantallas, en cola y con el equipo libre (una vez por sesión del navegador). */
-export function precargarModulos() {
+/**
+ * Descarga en cola y con el equipo libre las pantallas dadas (una vez por sesión del navegador). REN-305: solo las que el
+ * usuario puede abrir (modulos/precargables.ts) y solo en red rápida: con ahorro de datos o red 3g o peor se baja
+ * únicamente lo que se abre o se señala. Sin el dato de la red (Safari, Firefox) se precarga como antes.
+ */
+export function precargarModulos(paginas: ComponentType[]) {
   if (precargado) return;
   precargado = true;
-  // Ahorro de datos o red muy lenta: solo se baja lo que se abre o se señala
   const con = (navigator as Navigator & { connection?: Conexion }).connection;
-  if (con?.saveData || /2g/.test(con?.effectiveType ?? '')) return;
+  if (con?.saveData || (con?.effectiveType && con.effectiveType !== '4g')) return;
   const ric = (window as Ventana).requestIdleCallback?.bind(window) ?? ((fn: () => void) => window.setTimeout(fn, 200));
-  const cola = [...importadores];
+  const cola = paginas.map((p) => traerDe.get(p)).filter((t): t is Traer => !!t);
   const siguiente = (): void => {
     const traer = cola.shift();
     if (traer) ric(() => void traer().catch(() => undefined).finally(siguiente));

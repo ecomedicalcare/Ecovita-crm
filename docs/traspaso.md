@@ -210,6 +210,15 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-dic-2026)
 
+> **`seg-s3` · Tanda S3 de la auditoría: velocidad en la web (28-dic).** Al entrar, el telón ya no se espera: mientras corre
+> (sin acortarlo) se deja el token listo y bajan marco, preferencias, pantalla y datos del destino (`adelantarEntrada` en
+> `marco/precarga.ts`; LAT-007). Inicio precarga sus datos (`modulos/inicio/datos.ts`; LAT-008); el código del `api` de cada
+> módulo baja junto con la pantalla (`Datos.prep` en `registro.ts`; REN-308). La precarga en segundo plano solo baja la
+> página principal de los módulos que el usuario puede abrir y solo en red 4g (`modulos/precargables.ts`; REN-305/LAT-019).
+> Buscador con texto diferido y precarga tras pausa (REN-310); Caja y Contabilidad piden en paralelo (LAT-017); pestañas de
+> Inventario en una consulta (LAT-010); el pool espera 45 s antes de soltar conexiones (LAT-016). LAT-011, LAT-012 y LAT-015 ya
+> los había cerrado cap-2. No toca CSS (lo lleva el hilo «Pasar el CSS viejo a Tailwind»). Siguen M1, M2 y M3.
+
 > **`seg-s2` · Tanda S2 de la auditoría: kit de modales y formularios (28-dic).** El `Modal` y el `Panel` del kit protegen lo
 > escrito solos: si la persona escribió algo y cierra con Esc, el fondo o la ✕, preguntan «¿Descartar los cambios?»
 > (`kit/proteccion.ts`); el `antesDeCerrar` del módulo sigue mandando y `sinAvisoCambios` lo apaga en buscadores, Personalizar,

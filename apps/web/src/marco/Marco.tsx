@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { telonAbrir, telonActivo } from '@/lib/telon';
 import { entradaCrm } from './entrada';
 import { precargarModulos } from '@/modulos/cargarPantalla';
+import { paginasPrecargables } from '@/modulos/precargables';
+import { useAuth } from '@/auth/AuthContext';
 import { Aparicion } from './Aparicion';
 import { BarraLateral } from './barra/BarraLateral';
 import { BarraInferior } from './BarraInferior';
@@ -51,7 +53,8 @@ export function Marco() {
   // y, al terminar, el pulso neuronal de entrada recorre el CRM (entrada.ts)
   useEffect(() => { const conTelon = telonActivo(); void telonAbrir('.crm-sidebar-logo').then(() => conTelon && entradaCrm()); }, []);
   // Las demás pantallas se bajan en cola cuando la actual ya cargó (cargarPantalla.ts), así cada módulo abre al instante
-  useEffect(() => precargarModulos(), []);
+  const { puede, usuario } = useAuth();
+  useEffect(() => precargarModulos(paginasPrecargables(puede, usuario?.rol)), []); // eslint-disable-line react-hooks/exhaustive-deps
   // Módulo abierto desde Apps (app-4b, Carlos 12-dic-2026): <main> lleva su color (--app) y data-app; en el celular sus
   // secciones (PestanasGoo) salen como íconos de ese color. Inicio, Agenda y Pacientes están en la barra: no lo llevan.
   const mod = moduloDeRuta(pathname);

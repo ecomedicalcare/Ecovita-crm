@@ -1,10 +1,11 @@
+import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ESTADO_ASIENTO } from '@ecovita/shared';
 import { Apilado, Boton, Cargando, Icono, Tarjeta, TarjetasCifra, toast } from '@/kit';
 import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { useAuth } from '@/auth/AuthContext';
-import { useConsulta } from '@/lib/consulta';
+import { precargar, useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { NOTA, RENGLONES, SUB, TITULO, tono } from '../tesoreria/clases';
 import * as api from './api';
@@ -25,6 +26,7 @@ const ULTIMO = 'grid w-full min-w-0 grid-cols-1 items-center gap-2 rounded-md bo
 export function Resumen() {
   const { puede } = useAuth(), ir = useNavigate();
   const { datos: d, error, recargar } = useConsulta('/api/contabilidad/resumen', api.resumen, { mantener: true });
+  useEffect(() => precargar('/api/contabilidad/alertas', api.alertas), []); // LAT-017: las alertas se piden junto con el resumen, no después
   const base = async () => { try { toast('ok', (await api.catalogoBase()).mensaje); await recargar(); } catch (e) { toast('error', (e as Error).message); } };
   if (error && !d) return <Vacio caso="error" titulo="No se pudo cargar el resumen" detalle={String(error)} onReintentar={recargar} />;
   if (!d) return <Cargando />;
