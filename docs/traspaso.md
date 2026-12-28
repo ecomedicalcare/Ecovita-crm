@@ -1223,6 +1223,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **seg-s2 · Tanda S2 de la auditoría: kit de modales y formularios (28-dic, hilo «Mejorar modales y formularios del CRM»):**
+  rama `claude/project-thread-g05q8l`. Toca `kit/Modal.tsx`, `kit/Panel.tsx`, `kit/confirmar/`, `kit/avisos.tsx`,
+  `kit/useCambios.ts`, `components/ecognia/Campos.tsx`, `marco/barra/Atajos.tsx` y `VistaPrevia.tsx`,
+  `packages/shared/src/validaciones.ts`, la API de usuarios e inventario (artículos) y retoques en `tareas/ModalTarea`,
+  `agenda/cita/` y `certificados/modal/`. Sin migraciones. No toca la caché de catálogos ni el refresco de filas (hilo de 1.000 usuarios).
 - **pon-5 · Enlace de la tableta de ponche y ubicación del teléfono (27-dic, hilo «ponche»):** rama
   `claude/project-thread-a0zep1`, migración 169. PR #614, espera el sí de Carlos.
 - **PACS · visor avanzado en la nube (pacs-d6a, 26-dic, hilo «Construir el visor PACS avanzado»):** rama
