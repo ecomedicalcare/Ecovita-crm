@@ -76,7 +76,14 @@ app
     // subdominio no tenga certificado, para no dejar el sitio sin acceso.
     const forzar = process.env.FORZAR_HTTPS === 'true';
     const esHttps = (req) => String(req.headers['x-iisnode-https'] ?? '').toLowerCase() === 'on' || req.headers['x-forwarded-proto'] === 'https';
+    // Mudanza de dirección (docs/plan-dominios.md §4, 28-dic-2026): lo que llegue a un dominio de DOMINIOS_VIEJOS
+    // (p. ej. medicrm.ecomedicc.do) se manda con 301 a APP_URL, con la misma ruta. Así siguen abriendo los QR impresos y
+    // los enlaces de correos viejos. El destino sale de APP_URL, nunca del encabezado Host.
+    const viejos = String(process.env.DOMINIOS_VIEJOS || '').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
+    const destino = /^https:\/\/[a-z0-9.-]+$/i.test(String(process.env.APP_URL || '').replace(/\/+$/, '')) ? String(process.env.APP_URL).replace(/\/+$/, '') : '';
+    const esViejo = (req) => destino !== '' && viejos.includes(String(req.headers.host || '').toLowerCase().split(':')[0]);
     createServer((req, res) => {
+      if (esViejo(req)) { res.writeHead(301, { Location: `${destino}${req.url}`, 'Cache-Control': 'no-store' }); return res.end(); }
       if (forzar && !esHttps(req) && req.headers.host) { res.writeHead(301, { Location: `https://${req.headers.host}${req.url}` }); return res.end(); }
       if (estaticoInexistente(req.url)) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });

@@ -16,8 +16,8 @@ opción B.** La opción A queda registrada para cuando se decida vender.
 ## 2. Opción B: hoy, uso interno en un subdominio de ecomedicc.do (elegida)
 
 - Ecognia sigue en un subdominio de `ecomedicc.do`, solo para el centro.
-- Carlos quiere cambiar el nombre a `ecognia.ecomedicc.do` (recomendado, por la marca) o a `app.ecomedicc.do`. Mientras no
-  lo confirme, vale `medicrm.ecomedicc.do`.
+- **Nombre confirmado (Carlos, 28-dic-2026): `ecognia.ecomedicc.do`.** `medicrm.ecomedicc.do` queda solo para redirigir
+  (301) al nuevo con `DOMINIOS_VIEJOS` (§5).
 - **Conviene decidir el nombre antes de cargar las claves de Google y Microsoft y antes de registrar huellas**, porque
   las tres cosas quedan atadas a la dirección.
 - Privado: `robots.txt` con `Disallow: /`, la cabecera `X-Robots-Tag: noindex` y la etiqueta `meta robots`.
@@ -76,3 +76,34 @@ Sale de cómo está hecho Ecognia hoy. Nada se pierde, pero cada punto hay que h
 - [ ] **Vigilancia** (UptimeRobot, `…/api/health`) con la dirección nueva.
 - [ ] **Documentos del repo:** el comentario del flujo de despliegue, `docs/flujo-migracion.md`, `docs/pendientes-produccion.md` y
       este plan.
+
+## 5. Mudanza a `ecognia.ecomedicc.do` (28-dic-2026), en este orden
+
+Lo hace Carlos en los paneles; Claude lo guía por capturas. Ninguna clave se manda por chat.
+
+1. **DNS:** ver dónde se manejan los DNS de `ecomedicc.do` (SmarterASP, NIC.do, Cloudflare u otro). Si no son de
+   SmarterASP, crear un registro para `ecognia` igual al que hoy tiene `medicrm` (mismo CNAME o la misma IP).
+2. **SmarterASP › Sitio › Dominios:** agregar `ecognia.ecomedicc.do` al **mismo sitio** que `medicrm` (la misma carpeta).
+   No se borra `medicrm`: tiene que seguir llegando al sitio para redirigir.
+3. **Certificado SSL** (Let's Encrypt, gratis) para `ecognia.ecomedicc.do`. Si deja, también para `medicrm`, así la
+   redirección funciona con `https://` sin aviso del navegador.
+4. **`.env.production`** (por FTP, en la carpeta del sitio, nunca en el repo):
+   ```
+   APP_URL=https://ecognia.ecomedicc.do
+   CORS_ORIGINS=https://ecognia.ecomedicc.do
+   DOMINIOS_VIEJOS=medicrm.ecomedicc.do
+   FORZAR_HTTPS=true
+   COOKIE_SECURE=true
+   ```
+   Se reinicia el sitio (o se sube `reinicio.txt`). Comprobar `https://ecognia.ecomedicc.do/api/health` y que
+   `http://medicrm.ecomedicc.do/login` salte solo a `https://ecognia.ecomedicc.do/login`.
+5. **Claves que faltan** en el mismo archivo, cada una larga y al azar (`openssl rand -base64 48`): `DOSFA_CLAVE` (una vez
+   puesta no se cambia), `CRON_SECRET`, `ECF_CLAVE_CIFRADO` y `ALERTA_ERRORES_A`. Los `JWT_*` se cambian por unos nuevos
+   aprovechando la mudanza (todos vuelven a entrar una vez, que igual pasa por el cambio de dominio).
+6. **Base de datos:** `PG_POOL_MAX` según el límite de conexiones del plan de SmarterASP; `PGSSL_CA` si dan el
+   certificado. Las variables `DB_*` (MySQL viejo) solo sirven para /migracion y se vacían tras el corte.
+7. **Google y Microsoft:** `docs/guia-google-microsoft.md` con `https://ecognia.ecomedicc.do`. Si ya existían clientes con
+   `medicrm`, se agrega la dirección nueva y se deja la vieja hasta terminar.
+8. **Captcha** (Turnstile o reCAPTCHA): agregar `ecognia.ecomedicc.do` a los dominios permitidos de la clave.
+9. **Después:** avisar que las huellas o Face ID se vuelven a registrar en Mi perfil › Seguridad; cambiar UptimeRobot a la
+   dirección nueva; si una página web externa manda reservas, revisar `WEB_RESERVA_ORIGENES` y `WEB_RESERVA_EXITO`.

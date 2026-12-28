@@ -66,6 +66,6 @@ docs/                       plan de migración y despliegue
 
 ## Ramas y despliegue
 
-- `main` = lo publicado en `medicrm.ecomedicc.do`. Cada fusión a `main` se despliega sola por FTP (GitHub Actions).
+- `main` = lo publicado en `ecognia.ecomedicc.do`. Cada fusión a `main` se despliega sola por FTP (GitHub Actions).
 - Cada módulo en su rama `modulo/<clave>` con PR hacia `main`.
 - Detalles de SmarterASP e iisnode: [`docs/despliegue-smarterasp.md`](docs/despliegue-smarterasp.md).
