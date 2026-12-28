@@ -18,7 +18,7 @@ export function ModalPin({ abierto, cambiar, onCerrar }: { abierto: boolean; cam
   const campo = (k: 'pin' | 'repetir') => <input className="ck-input tabular-nums" type="password" inputMode="numeric" autoComplete="new-password" maxLength={6}
     value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value.replace(/\D/g, '') })} />;
   return (
-    <Modal abierto={abierto} onCerrar={cerrar} icono="key-round" titulo={cambiar ? 'Cambiar mi PIN del kiosco' : 'Poner mi PIN del kiosco'}
+    <Modal sinAvisoCambios abierto={abierto} onCerrar={cerrar} icono="key-round" titulo={cambiar ? 'Cambiar mi PIN del kiosco' : 'Poner mi PIN del kiosco'}
       pie={<><Boton onClick={cerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar PIN</Boton></>}>
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Con este PIN marcas en la tableta de recepción. No lo compartas: cada marca queda a tu nombre y con tu foto.</p>

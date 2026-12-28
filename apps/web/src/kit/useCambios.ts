@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { confirmar } from './avisos';
+import { preguntarDescartar, TEXTO_DESCARTE } from './descartar';
 
 /**
  * Cambios sin guardar en un modal (M3, FRM-005). Toma una foto de `valor` cada vez que el modal se abre (o al llamar a
@@ -8,7 +8,7 @@ import { confirmar } from './avisos';
  *   - `cerrarCon(onCerrar)` es lo mismo para el botón «Cancelar».
  *   - Recargar o cerrar la pestaña avisa el navegador.
  */
-export function useCambios(valor: unknown, abierto: boolean, reinicio?: unknown, texto = 'Lo que escribiste no se ha guardado.') {
+export function useCambios(valor: unknown, abierto: boolean, reinicio?: unknown, texto = TEXTO_DESCARTE) {
   const foto = useRef<string | null>(null);
   const actual = JSON.stringify(valor);
   const ahora = useRef(actual);
@@ -30,9 +30,7 @@ export function useCambios(valor: unknown, abierto: boolean, reinicio?: unknown,
   }, [sucio]);
   const preguntar = async () => {
     if (!sucio) return true;
-    const r = await confirmar({ title: '¿Descartar los cambios?', text: texto,
-      confirmButtonText: 'Descartar', cancelButtonText: 'Seguir editando', confirmButtonColor: 'danger' });
-    return r.isConfirmed;
+    return preguntarDescartar(texto);
   };
   const cerrarCon = (onCerrar: () => void) => () => { void preguntar().then((ok) => ok && onCerrar()); };
   return { sucio, preguntar, cerrarCon };

@@ -30,7 +30,7 @@ export function ModalReportes({ pedido, op, onCerrar }: { pedido: PedidoRep | nu
   const todas = (ops: string[]) => [{ valor: '', etiqueta: 'Todas' }, ...ops.map((o) => ({ valor: o, etiqueta: o }))];
   const sel = (k: 'categoria' | 'area' | 'ubicacion', l: string, ops: string[]) => <Seleccion etiqueta={l} valor={f[k]} onCambiar={(v) => poner(k, v)} opciones={todas(ops)} />;
   return (
-    <Modal abierto={!!pedido} onCerrar={onCerrar} tamano="lg" icono="file-chart-column" titulo="Reportes del inventario" subtitulo="PDF tamaño carta con el membrete del centro. Elige el reporte y, si quieres, acótalo."
+    <Modal sinAvisoCambios abierto={!!pedido} onCerrar={onCerrar} tamano="lg" icono="file-chart-column" titulo="Reportes del inventario" subtitulo="PDF tamaño carta con el membrete del centro. Elige el reporte y, si quieres, acótalo."
       pie={<><Boton variante="ghost" onClick={onCerrar}>Cerrar</Boton><Boton variante="ghost" icono="download" ocupado={ocupado === 'bajar'} disabled={!!ocupado} onClick={() => void ir('bajar')}>Descargar PDF</Boton>
         <Boton variante="primary" icono="eye" ocupado={ocupado === 'ver'} disabled={!!ocupado} onClick={() => void ir('ver')}>Ver e imprimir</Boton></>}>
       <div className={FORM}>

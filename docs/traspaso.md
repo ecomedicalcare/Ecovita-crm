@@ -208,7 +208,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (27-dic-2026)
+## 6. Dónde quedamos (28-dic-2026)
+
+> **`seg-s2` · Tanda S2 de la auditoría: kit de modales y formularios (28-dic).** El `Modal` y el `Panel` del kit protegen lo
+> escrito solos: si la persona escribió algo y cierra con Esc, el fondo o la ✕, preguntan «¿Descartar los cambios?»
+> (`kit/proteccion.ts`); el `antesDeCerrar` del módulo sigue mandando y `sinAvisoCambios` lo apaga en buscadores, Personalizar,
+> PIN y contraseña. Una sola pregunta de descarte (`preguntarDescartar`), `aria-modal`, subtítulo anunciado, «Cancelar» con el
+> foco en las confirmaciones (`data-autofocus`), Atajos y Vista previa en el `Modal`, avisos iguales sin apilarse, categorías
+> de Tareas con flechas, teléfono contado por dígitos y mensajes con ejemplo, teclado del celular en `Campo`
+> (`components/ecognia/reglasCampo.ts`), API de usuarios con 400 en español e Inventario que rechaza negativos. Queda para M1:
+> el botón «Cancelar» del pie de los modales sin `useCambios` sigue cerrando sin preguntar. Sigue la tanda S3 (velocidad en la web).
 
 > **`cap-1` y `cap-2` · Capacidad para 1.000 usuarios (28-dic).** `docs/plan-capacidad.md`: Server-Timing en toda ruta
 > (`lib/medicion.ts`, resumen en `/api/health` con detalle), JSON comprimido en el servidor propio de iisnode, token de

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { OpcionesDlBandeja, PacienteDl } from '@ecovita/shared';
-import { Boton, Buscador, Cargando, Icono, Panel, Seleccion, toast } from '@/kit';
+import { Boton, Buscador, Cargando, Icono, Panel, Seleccion, preguntarDescartar, toast } from '@/kit';
 import { cn } from '@/lib/utils';
 import { AVATAR, ELEGIBLE, ELEGIDA, ETIQUETA, ICONO_ACC, ROTULO, SUAVE } from './clases';
 import { enviar, pacientes, qs } from './api';
@@ -64,7 +64,7 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
   };
   const pista = ok ? '' : ['Elige un paciente', 'Elige el tipo de documento', 'Elige cómo se firma'][paso - 1];
   return (
-    <Panel abierto onCerrar={cerrar} ancho iconoAntetitulo="wand-sparkles" antetitulo="Nuevo documento"
+    <Panel abierto onCerrar={cerrar} antesDeCerrar={async () => (paso === 1 && !pac) || preguntarDescartar('Se perderá lo que elegiste para este documento.')} ancho iconoAntetitulo="wand-sparkles" antetitulo="Nuevo documento"
       nombre={<>{TITULOS[paso - 1]}<ol className="m-0 mt-2 flex list-none flex-wrap gap-1 p-0 text-base" aria-label="Pasos">{['Paciente', 'Documento', 'Firma'].map((t, i) =>
         <li key={t} className={cn('inline-flex items-center gap-1 rounded-full py-1 pr-2 pl-1 text-xs font-semibold', i + 1 === paso ? 'bg-primary/10 text-primary dark:text-primary-claro' : 'bg-muted text-muted-foreground')}>
           <span className={cn('grid size-5 place-items-center rounded-full text-xs', i + 1 === paso ? 'bg-primary text-primary-foreground' : i + 1 < paso ? 'bg-ok text-white' : 'bg-border text-muted-foreground')}>{i + 1}</span> {t}</li>)}</ol></>}

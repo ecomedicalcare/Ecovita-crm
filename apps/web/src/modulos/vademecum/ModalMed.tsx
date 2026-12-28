@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ResumenVad } from '@ecovita/shared';
-import { Boton, Campo, CampoArea, Icono, Interruptor, Modal, Seleccion, confirmar, toast } from '@/kit';
+import { Boton, Campo, CampoArea, Icono, Interruptor, Modal, Seleccion, preguntarDescartar, toast } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import { POSOLOGIA, REJILLA, SUB } from './clases';
@@ -45,7 +45,7 @@ export function ModalMed({ pedido, r, onCerrar, alGuardar, reactivar }: Props) {
   const s = sig(f), nom = [f.nombre_comercial.trim(), f.concentracion.trim()].filter(Boolean).join(' ');
   const llenos = (['nombre_comercial', 'principio_activo', 'concentracion', 'forma_farmaceutica', 'categoria', 'dosis_usual', 'frecuencia_usual', 'duracion_usual', 'indicaciones', 'contraindicaciones'] as const).filter((k) => f[k].trim()).length;
   const pct = llenos * 10, tono = pct >= 80 ? 'ok' as const : pct >= 50 ? 'aviso' as const : 'neutro' as const;
-  const antesDeCerrar = async () => !sucio || (await confirmar({ title: '¿Cerrar sin guardar?', text: 'Se perderán los cambios de este medicamento.', confirmButtonText: 'Cerrar sin guardar', confirmButtonColor: '#dc2626' })).isConfirmed;
+  const antesDeCerrar = async () => !sucio || (await preguntarDescartar('Se perderán los cambios de este medicamento.'));
   const guardar = async () => {
     if (!f.nombre_comercial.trim() || !f.principio_activo.trim()) return toast('warn', 'Nombre comercial y principio activo son obligatorios.');
     if (dup) return toast('warn', `Ya existe «${dup.nombre_comercial}${dup.concentracion ? ` ${dup.concentracion}` : ''}» en el Vademécum.`);

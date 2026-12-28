@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SECCIONES_INFORME, type MensajeIaPacs, type RespChatIaPacs, type SeccionInforme, type TextosInforme, type UsoIaPacs } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Panel, abrirMenu, confirmar, toast } from '@/kit';
+import { Boton, BotonIcono, Icono, Panel, abrirMenu, confirmar, preguntarDescartar, toast } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
@@ -48,7 +48,7 @@ export function ChatIa({ abierto, onCerrar, estudioId, textos, aplicar, ponerUso
     ]);
   };
   return (
-    <Panel abierto={abierto} onCerrar={onCerrar} antetitulo="Asistente de IA" iconoAntetitulo="sparkles" nombre="Chat sobre este estudio" ancho
+    <Panel abierto={abierto} onCerrar={onCerrar} antesDeCerrar={async () => !txt.trim() || preguntarDescartar('Se perderá la pregunta que escribiste.')} antetitulo="Asistente de IA" iconoAntetitulo="sparkles" nombre="Chat sobre este estudio" ancho
       meta={<span className="text-muted-foreground">{restantes} {restantes === 1 ? 'consulta disponible' : 'consultas disponibles'} hoy · la conversación queda guardada en el estudio</span>}
       pie={<form className="flex w-full items-end gap-2 max-xs:flex-col max-xs:items-stretch" onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
         <Textarea className="max-h-40 min-h-10 min-w-0 flex-1 resize-y" rows={2} maxLength={4000} value={txt} placeholder="Escribe tu pregunta o pide una sección…" aria-label="Mensaje para la IA" data-autofocus

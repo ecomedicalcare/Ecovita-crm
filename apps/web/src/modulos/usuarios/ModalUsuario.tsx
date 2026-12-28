@@ -86,8 +86,9 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
         if (!r.success) return toast('error', r.error);
         onListo(r.mensaje, { id: r.id, rol: f.rol, nombre: f.nombre });
       }
-    } catch {
-      toast('error', 'No se pudo conectar con el servidor.');
+    } catch (err) {
+      // La API ya dice qué falta (FRM-011); sin respuesta, el mensaje de conexión de lib/api
+      toast('error', (err as Error).message || 'No se pudo conectar con el servidor.');
     } finally {
       setOcupado(false);
     }

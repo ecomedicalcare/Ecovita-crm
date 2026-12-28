@@ -35,6 +35,7 @@ export function PedirPassword({ abierto, titulo, detalle, boton, peligro, onCerr
 
   return (
     <Modal
+      sinAvisoCambios
       abierto={abierto}
       onCerrar={onCerrar}
       titulo={titulo}

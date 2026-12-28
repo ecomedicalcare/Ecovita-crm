@@ -88,6 +88,7 @@ export { useAngosto, useMedia } from './useMedia';
 export { CampoControl, Filtro, TITULO_SECCION, ZonaArchivo } from './Formulario';
 export { useErrores } from './useErrores';
 export { useCambios } from './useCambios';
+export { preguntarDescartar, TEXTO_DESCARTE } from './descartar';
 // Parte B (M1 de Nómina, 23-dic-2026): página, cabecera y lista sin clases ck-* en los módulos
 export { Pagina, CabeceraPagina, Apilado, BarraFija } from './Pagina';
 export { Lista, BarraLista, Buscador, CajaBusqueda, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';

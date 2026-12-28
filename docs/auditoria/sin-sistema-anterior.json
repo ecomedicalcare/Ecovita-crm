@@ -1,5 +1,5 @@
 {
- "total": 478,
+ "total": 475,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -144,8 +144,6 @@
   "apps/web/src/modulos/pacs/plantillas/lista.ts": 1,
   "apps/web/src/modulos/perfil/Cabecera.tsx": 1,
   "apps/web/src/modulos/perfil/PaginaPerfil.tsx": 1,
-  "apps/web/src/modulos/perfil/actividad/Rendimiento.tsx": 1,
-  "apps/web/src/modulos/perfil/admin/PaginaUsuario.tsx": 1,
   "apps/web/src/modulos/perfil/formato.ts": 1,
   "apps/web/src/modulos/perfil/seguridad/Chequeo.tsx": 1,
   "apps/web/src/modulos/perfil/seguridad/GestionarSesiones.tsx": 1,
@@ -155,7 +153,6 @@
   "apps/web/src/modulos/registro.ts": 3,
   "apps/web/src/modulos/reporte-salud/api.ts": 1,
   "apps/web/src/modulos/reportes/PaginaReportes.tsx": 1,
-  "apps/web/src/modulos/seguros/PaginaArs.tsx": 1,
   "apps/web/src/modulos/tareas/Bandeja.tsx": 1,
   "apps/web/src/modulos/tareas/PaginaTareas.tsx": 3,
   "apps/web/src/modulos/tareas/api.ts": 1,
