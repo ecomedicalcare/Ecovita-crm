@@ -67,7 +67,8 @@ test('la esfera guía el recorrido y un «No» avisa al superadministrador', asy
 test('con movimiento reducido no vuela: una sola esfera, quieta en la tarjeta, sin copias al cambiar de paso', async ({ browser }) => {
   const c = await browser.newContext({ locale: 'es-DO', timezoneId: 'America/Santo_Domingo', reducedMotion: 'reduce', viewport: { width: 390, height: 844 } }), page = await c.newPage();
   await preparar(page);
-  await page.evaluate(() => window.dispatchEvent(new Event('eco:asistente')));
+  // Por su botón: si está a la vista, la página ya lo escucha
+  await page.locator('.eco-flotante').click();
   const eco = page.getByRole('dialog', { name: 'Eco' });
   await eco.getByRole('radio', { name: 'Recorridos' }).click();
   await eco.locator('[data-recorrido="agenda"]').click();
