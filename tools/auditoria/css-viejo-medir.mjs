@@ -17,7 +17,7 @@ const arg = new Set(process.argv.slice(2));
 
 /** Grupo de una hoja: qué clase de CSS es. */
 function grupo(rel) {
-  if (rel.startsWith('kit/estilos/')) return 'viejo-kit'; // hojas heredadas del PHP y del kit (capa crm)
+  if (rel.startsWith('kit/estilos/')) return 'viejo-kit'; // hojas heredadas y del kit (capa crm)
   if (rel.startsWith('components/ecognia/')) return 'puente'; // clases ck-* rehechas con @apply
   if (rel === 'index.css' || rel.startsWith('estilos/')) return 'estilos';
   return 'otra';
