@@ -6,7 +6,9 @@ import { callar, leer, prepararVoz, type Dicho } from './voz';
 
 const PASO = 110;
 /** Lo que se espera a que empiece la voz antes de escribir sin ella. */
-const ESPERA_VOZ = 1500;
+const ESPERA_VOZ = 2000;
+/** Entre una frase y la siguiente el equipo puede tardar en prepararla: el texto la espera, para no adelantarse a la voz. */
+const ESPERA_FRASE = 9000;
 /**
  * Lo que Eco dice: la frase se escribe palabra por palabra al paso de la voz (eco-17) y, salvo que la persona apague la voz, se lee
  * con la elegida en Configuraciones. `modo` mueve la esfera y da el estado escrito («Hablando», «Buscando», «Escuchando», «Listo»).
@@ -34,16 +36,15 @@ export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVo
     const acabar = () => { if (id === turno.current) { setDichas(Infinity); poner('reposo'); } };
     poner('habla');
     if (enPantalla) { setFrase(letrero); setDichas(sinMovimiento() ? palabras : 0); }
-    const t0 = performance.now();
-    let van = 0, solo = false;
+    let van = 0, hasta = performance.now() + ESPERA_VOZ;
     if (conVoz) {
       // Si ninguna voz pudo, se sigue escribiendo a su propio paso
       void leer(d, (leido) => { suena = false; if (leido) { clearInterval(reloj.current); acabar(); } else if (van >= palabras) acabar(); }, pidio.current); pidio.current = false; }
     reloj.current = window.setInterval(() => {
       const va = suena ? avance() : null;
-      if (va !== null && !solo) van = Math.max(van, Math.ceil(va * palabras));
-      else if (suena && !solo && performance.now() - t0 < ESPERA_VOZ) return;
-      else { solo = true; van++; }
+      if (va !== null) { van = Math.max(van, Math.ceil(va * palabras)); hasta = performance.now() + ESPERA_FRASE; }
+      else if (suena && performance.now() < hasta) return;
+      else van++;
       if (enPantalla) setDichas((x) => Math.max(x, van));
       if (van < palabras) return;
       clearInterval(reloj.current);
