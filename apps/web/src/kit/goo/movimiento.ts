@@ -13,7 +13,7 @@ export interface Piezas {
   layer: HTMLElement;
   pill: HTMLElement;
   drops: HTMLElement[];
-  /** `url(#id)` del filtro: en táctil se pone solo mientras la pastilla se mueve. */
+  /** `url(#id)` del filtro: se pone solo mientras la pastilla o la gota se mueven (en todos los equipos). */
   filtro?: string;
 }
 
@@ -24,12 +24,26 @@ export interface Piezas {
  */
 export const tactil = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
+/**
+ * Filtro solo en movimiento, también con mouse (Carlos, 28-dic-2026: «el Dashboard se siente pesado»). Un filtro SVG
+ * puesto todo el tiempo lo vuelve a calcular el navegador en CADA cuadro que pinta la pantalla (la red neuronal del
+ * fondo, el punto «en vivo», la esfera de Eco): con las 3 barras de pestañas del Dashboard el reposo bajaba a 43–48
+ * cuadros por segundo. Quieta, la pastilla se ve igual sin él; se enciende al estirarse o al asomarse la gota.
+ */
+const RESTO_GOTA_MS = 400;
+
 export function crearMovimiento({ bar, nav, layer, pill, drops, filtro }: Piezas) {
   const toque = tactil();
   const hoverDrop = drops[2] ?? null;
   let animando = false;
   let anim: Animation[] | null = null;
   const plano = () => bar.classList.contains('is-plain');
+  let asomada = false, relojFiltro = 0;
+  const encender = () => { window.clearTimeout(relojFiltro); if (filtro) layer.style.filter = filtro; };
+  const apagar = (ms = 0) => {
+    window.clearTimeout(relojFiltro);
+    relojFiltro = window.setTimeout(() => { if (!animando && !asomada) layer.style.filter = ''; }, ms);
+  };
 
   const caja = (t: HTMLElement): Caja => {
     const n = nav.getBoundingClientRect();
@@ -68,6 +82,8 @@ export function crearMovimiento({ bar, nav, layer, pill, drops, filtro }: Piezas
     const A = caja(a);
     const d = Math.round(c.h * 0.5);
     const der = c.x > A.x;
+    asomada = true;
+    encender();
     hoverDrop.style.transition = 'none';
     hoverDrop.style.opacity = '1';
     hoverDrop.style.transform = `translate(${der ? A.x + A.w - d : A.x}px, ${c.y + (c.h - d) / 2}px) scale(.7)`;
@@ -85,6 +101,8 @@ export function crearMovimiento({ bar, nav, layer, pill, drops, filtro }: Piezas
     hoverDrop.style.transition = 'transform .35s cubic-bezier(.4,0,.2,1), opacity .25s';
     hoverDrop.style.transform = `translate(${c.x + c.w / 2 - d / 2}px, ${c.y + (c.h - d) / 2}px) scale(.2)`;
     hoverDrop.style.opacity = '0';
+    asomada = false;
+    apagar(RESTO_GOTA_MS);
   };
 
   /** Estira la pastilla de `a` a `b` con rebote y dos gotas que saltan. */
@@ -101,7 +119,7 @@ export function crearMovimiento({ bar, nav, layer, pill, drops, filtro }: Piezas
     const dir = b.x > a.x ? 1 : -1;
     const yy = b.y;
     const dur = toque ? Math.min(420, 300 + Math.abs(b.x - a.x) * 0.2) : Math.min(760, 480 + Math.abs(b.x - a.x) * 0.35);
-    if (toque && filtro) layer.style.filter = filtro;
+    encender();
     pill.style.width = `${b.w}px`;
     pill.style.height = `${b.h}px`;
     pill.style.transform = `translate(${b.x}px, ${yy}px)`;
@@ -135,7 +153,7 @@ export function crearMovimiento({ bar, nav, layer, pill, drops, filtro }: Piezas
     anim = [cuerpo, ...gotas];
     const fin = () => {
       animando = false;
-      if (toque && filtro) layer.style.filter = '';
+      apagar();
     };
     cuerpo.onfinish = () => {
       fin();

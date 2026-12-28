@@ -99,7 +99,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
     mov.current = crearMovimiento({ bar: b, nav: nav.current!, layer: layer.current!, pill: pill.current!, drops, filtro: `url(#${filtroId})` });
     // Sin efecto liquid (movimiento reducido o navegador sin filtros SVG): pastilla simple y sin filtro
     if (sinMovimiento() || !CSS.supports('filter', `url(#${filtroId})`)) b.classList.add('is-plain');
-    else if (!tactil()) layer.current!.style.filter = `url(#${filtroId})`; // en táctil solo al moverse (movimiento.ts)
+    // El filtro se pone solo mientras algo se mueve (movimiento.ts): quieto le costaba un cálculo por cuadro
     const medir = () => mov.current?.posicionar(tabDe(previa.current));
     const ro = new ResizeObserver(medir);
     ro.observe(nav.current!);
