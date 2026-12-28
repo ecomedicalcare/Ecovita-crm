@@ -29,6 +29,7 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | eco-12 | Esfera a gusto (color, estilo, tamaño, brillo, movimiento), saludo con horario y ajustes de cada persona | Aprobada por Carlos con capturas el 26-dic, PR #611 |
 | eco-13 | Hablarle por voz, sin costo y sin que el audio salga del equipo, y más acciones con «Sí, hazlo»: crear, mover y cancelar citas y registrar pacientes. Cobrar, facturar y lo clínico quedan fuera | Publicada el 26-dic, PR #612; falta probar el micrófono en un celular real |
 | eco-14 | Puntas y ecos espigados que siguen la voz de Eco cuando habla | Aprobada por Carlos con video el 27-dic, PR #616; falta oírla en un celular real |
+| eco-15 | Saluda en vez de recitar el estado, voz encendida de fábrica, «¿Te sirvió?» con aviso real al superadministrador, lenguaje más fino (`docs/voz-eco.md`) y la esfera que flota y guía los recorridos (migración 171) | Construida el 28-dic; espera el sí de Carlos con el video |
 
 ## Reglas
 1. **No adivina.** Si dos temas se parecen, pregunta cuál; si no lo sabe, lo dice y lo anota.

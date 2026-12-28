@@ -20,16 +20,14 @@ export const lugaresDe = (k: ClaveRecorrido): string[] => ['intro', ...PASOS_REC
 export interface AjustesRecorridos {
   /** Eco se presenta una vez a cada persona y le ofrece conocer Ecognia. */
   bienvenida: boolean;
-  /** Los recorridos empiezan leyéndose en voz alta. */
-  narrar: boolean;
   /** El globito ofrece recorridos que la persona no ha visto. */
   sugerir: boolean;
   apagados: ClaveRecorrido[];
   obligatorios: Partial<Record<ClaveRecorrido, ParaRecorrido[]>>;
   textos: Partial<Record<ClaveRecorrido, TextosRecorrido>>;
 }
-export const RECORRIDOS_DE_FABRICA: AjustesRecorridos = { bienvenida: true, narrar: false, sugerir: true, apagados: [], obligatorios: {}, textos: {} };
-export const generalRecorridosSchema = z.object({ bienvenida: z.boolean(), narrar: z.boolean(), sugerir: z.boolean() });
+export const RECORRIDOS_DE_FABRICA: AjustesRecorridos = { bienvenida: true, sugerir: true, apagados: [], obligatorios: {}, textos: {} };
+export const generalRecorridosSchema = z.object({ bienvenida: z.boolean(), sugerir: z.boolean() });
 export type GeneralRecorridos = z.infer<typeof generalRecorridosSchema>;
 export const ajustarRecorridoSchema = z.object({
   clave,
@@ -45,7 +43,7 @@ export type AjustarRecorrido = z.infer<typeof ajustarRecorridoSchema>;
 /** Lo guardado puede ser de una versión anterior: se queda solo lo que todavía existe. */
 export function sanearRecorridos(x: unknown): AjustesRecorridos {
   const o = (x && typeof x === 'object' ? x : {}) as Partial<Record<keyof AjustesRecorridos, unknown>>, f = RECORRIDOS_DE_FABRICA;
-  const si = (k: 'bienvenida' | 'narrar' | 'sugerir') => (typeof o[k] === 'boolean' ? o[k] : f[k]);
+  const si = (k: 'bienvenida' | 'sugerir') => (typeof o[k] === 'boolean' ? o[k] : f[k]);
   const pares = (v: unknown) => Object.entries(v && typeof v === 'object' ? v : {}).filter((p): p is [ClaveRecorrido, unknown] => tieneRecorrido(p[0]));
   const obligatorios: AjustesRecorridos['obligatorios'] = {}, textos: AjustesRecorridos['textos'] = {};
   for (const [k, v] of pares(o.obligatorios)) { const l = PARA_RECORRIDO.filter((p) => Array.isArray(v) && v.includes(p)); if (l.length) obligatorios[k] = l; }
@@ -53,7 +51,7 @@ export function sanearRecorridos(x: unknown): AjustesRecorridos {
     const l = Object.entries(v && typeof v === 'object' ? v : {}).filter((t): t is [string, string] => typeof t[1] === 'string' && !!t[1].trim() && lugaresDe(k).includes(t[0]));
     if (l.length) textos[k] = Object.fromEntries(l);
   }
-  return { bienvenida: si('bienvenida'), narrar: si('narrar'), sugerir: si('sugerir'), apagados: CLAVES_RECORRIDO.filter((k) => Array.isArray(o.apagados) && o.apagados.includes(k)), obligatorios, textos };
+  return { bienvenida: si('bienvenida'), sugerir: si('sugerir'), apagados: CLAVES_RECORRIDO.filter((k) => Array.isArray(o.apagados) && o.apagados.includes(k)), obligatorios, textos };
 }
 export const leToca = (para: readonly ParaRecorrido[] | undefined, suyos: ReadonlySet<PublicoGlobo>) => !!para?.some((p) => p === 'todos' || suyos.has(p));
 
@@ -63,7 +61,6 @@ export interface MisRecorridos {
   /** Los obligatorios que le faltan. */
   pendientes: ClaveRecorrido[];
   apagados: ClaveRecorrido[];
-  narrar: boolean;
   textos: AjustesRecorridos['textos'];
 }
 const lugar = z.number().int().min(0).max(60);
@@ -89,6 +86,8 @@ export interface RecorridoDePersona {
   de_equipo: boolean;
 }
 export interface PersonaRecorridos { id: number; nombre: string; publico: PublicoGlobo | null; ultima: string | null; recorridos: RecorridoDePersona[] }
+/** eco-15 · A quién no le sirvió un recorrido: sale en la campanita del superadministrador hasta que abre la pestaña Recorridos. */
+export interface AvisoRecorrido { id: string; nombre: string; recorrido: string; en: string }
 export interface PanelRecorridos { ajustes: AjustesRecorridos; /** El globito está en «Nunca»: ahí no se recuerdan los obligatorios. */ sinGlobo: boolean; personas: PersonaRecorridos[] }
 
 export function cuentaDe(p: Pick<PersonaRecorridos, 'recorridos'>) {

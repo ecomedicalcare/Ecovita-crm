@@ -5,13 +5,13 @@ import { callar, leer, prepararVoz, type Dicho } from './voz';
 
 const PASO = 110;
 /**
- * Lo que Eco dice: la frase aparece palabra por palabra mientras la esfera habla y, si la persona encendió la voz, se lee
+ * Lo que Eco dice: la frase aparece palabra por palabra mientras la esfera habla y, salvo que la persona apague la voz, se lee
  * con la elegida en Configuraciones. `modo` mueve la esfera y da el estado escrito («Hablando», «Buscando», «Escuchando», «Listo»).
  */
 export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVoz: (v: boolean) => void) {
   const [frase, setFrase] = useState(''), [dichas, setDichas] = useState(0), [modo, setModo] = useState<ModoEsfera>('reposo');
   /** eco-13 · Con el micrófono abierto Eco no habla: se oiría a sí mismo. */
-  const oyendo = useRef(false);
+  const oyendo = useRef(false), pidio = useRef(false);
   const turno = useRef(0), reloj = useRef(0), avisar = useRef(alCambiar);
   avisar.current = alCambiar;
   const poner = useCallback((m: ModoEsfera) => { oyendo.current = m === 'escucha'; setModo(m); avisar.current(m); }, []);
@@ -28,7 +28,7 @@ export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVo
     const acabar = () => { if (id === turno.current) poner('reposo'); };
     poner('habla');
     if (enPantalla) { setFrase(texto); setDichas(sinMovimiento() ? palabras : 0); }
-    if (conVoz) void leer(d, acabar);
+    if (conVoz) { void leer(d, acabar, pidio.current); pidio.current = false; }
     let van = 0;
     reloj.current = window.setInterval(() => {
       if (enPantalla) setDichas((x) => Math.max(x, van + 1));
@@ -47,6 +47,7 @@ export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVo
     alternarVoz: () => {
       if (voz) { callar(); setVoz(false); poner('reposo'); return false; }
       prepararVoz();
+      pidio.current = true;
       setVoz(true);
       return true;
     },

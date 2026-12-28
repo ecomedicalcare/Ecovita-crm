@@ -1,9 +1,10 @@
-import { tienePermiso } from '@ecovita/shared';
+import { esSuperAdmin, tienePermiso } from '@ecovita/shared';
 import type { AccessClaims, DatosMarco } from '@ecovita/shared';
 import { avisosCuota } from '../comunicacion/cupo';
 import { cfgPuede } from '../configuracion/comun';
 import { avisosNcf } from '../fiscal/avisosNcf';
 import { avisosPos } from '../ventas/posMonitor';
+import { avisosRecorridos } from '../eco/recorridos';
 import { avisosPonche } from '../ponche/avisos';
 import { avisosHonorarios } from '../honorarios/ars';
 import { avisosObjeciones } from '../honorarios/portal-escribir';
@@ -34,13 +35,15 @@ export async function datosMarco(usuarioId: number, claims?: AccessClaims): Prom
   const vePos = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_ver_facturas'); // pos-4
   const vePonche = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_gestionar_ponche'); // pon-4b
   const veHon = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_gestionar_honorarios'); // hon-2a (A4)
-  const [clinica, pie, contadores, foto, avisos, ncf, pos, ponche, hon] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId),
+  const [clinica, pie, contadores, foto, avisos, ncf, pos, ponche, hon, rec] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId),
     veCuota ? avisosCuota() : Promise.resolve([]), veNcf ? avisosNcf() : Promise.resolve([]), vePos ? avisosPos() : Promise.resolve([]),
     vePonche ? avisosPonche().catch((e: unknown) => { console.error('[marco] avisos del ponche', (e as Error).message); return []; }) : Promise.resolve([]),
     // hon-4b: también las objeciones que hizo el médico desde «Mis honorarios»
     veHon ? Promise.all([avisosHonorarios(), avisosObjeciones()]).then((x) => x.flat()).catch((e: unknown) => { console.error('[marco] avisos de honorarios', (e as Error).message); return []; })
-      : Promise.resolve([])]);
+      : Promise.resolve([]),
+    // eco-15: el «No me sirvió» de un recorrido le llega a quien puede mejorarlo
+    esSuperAdmin(claims?.rol) ? avisosRecorridos(usuarioId).catch((e: unknown) => { console.error('[marco] avisos de recorridos', (e as Error).message); return []; }) : Promise.resolve([])]);
   // eco-8b: quién espera respuesta solo lo sabe quien puede contestarle
   if (!claims || !tienePermiso(claims.permisos, claims.rol, 'puede_atender_conversaciones')) contadores.conversaciones_pendientes = 0;
-  return { clinica, pie, contadores, foto, avisosCuota: avisos, avisosNcf: ncf, avisosPos: pos, avisosPonche: ponche, avisosHonorarios: hon };
+  return { clinica, pie, contadores, foto, avisosCuota: avisos, avisosNcf: ncf, avisosPos: pos, avisosPonche: ponche, avisosHonorarios: hon, avisosRecorridos: rec };
 }

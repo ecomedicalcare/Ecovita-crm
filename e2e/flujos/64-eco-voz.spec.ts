@@ -78,8 +78,8 @@ test('cambia de nombre y de voz en todas partes, con ElevenLabs y con respaldo',
     expect((await medico.leer('eco/identidad')).nombre).toBe('Aura');
     expect((await medico.enviar('eco/preguntar', { texto: 'Aura, ¿quién eres?', pagina: '/' })).voz).toContain('Aura');
 
-    let panel = await recorrer(page, 'Aura');
-    await Promise.all([grabado(introRecorrido('agenda')), panel.getByRole('button', { name: 'Leer en voz alta' }).click()]);
+    // La voz viene encendida (eco-15): el recorrido se presenta solo
+    let [, panel] = await Promise.all([grabado(introRecorrido('agenda')), recorrer(page, 'Aura')]);
     const [, titulo, texto] = PASOS_RECORRIDO.agenda[0]!;
     await Promise.all([grabado(`${titulo}. ${texto}`), panel.getByRole('button', { name: 'Empezar', exact: true }).click()]);
     await panel.getByRole('button', { name: 'Salir del recorrido' }).click();
@@ -103,7 +103,6 @@ test('cambia de nombre y de voz en todas partes, con ElevenLabs y con respaldo',
     await medico.enviar('eco/voz', { texto: 'Un texto cualquiera', firma: 'inventada-por-mi' }, 403);
 
     panel = await recorrer(page, 'Aura');
-    await panel.getByRole('button', { name: 'Leer en voz alta' }).click();
     await expect.poll(() => leido.some((x) => x.texto === paraDecir(introRecorrido('agenda')))).toBe(true);
     // Sin saldo: sigue la voz gratuita sin que la persona haga nada
     cae = true;

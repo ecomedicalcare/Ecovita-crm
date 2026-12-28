@@ -1,5 +1,5 @@
 import { PERMISOS_BLOQUE_DASH, esSuperAdmin, otorgadasDe, type ModuloDashId, type PerfilDash, type PermisoPedido, type ResumenEco, type TarjetaEco, type TarjetaPanel } from '@ecovita/shared';
-import { ahoraRd, puede, type Quien } from '../agenda/comun';
+import { puede, type Quien } from '../agenda/comun';
 import { medicoDeUsuario } from '../medicos/vinculo';
 import { bloque } from '../tablero/cache';
 import { panelDe, panelDelPerfil } from '../tablero/panel';
@@ -16,7 +16,6 @@ import { firmar } from './voz-firma';
 const DICE_ECO: Record<string, PermisoPedido | undefined> = { agenda: 'puede_eco_agenda', ventas: 'puede_eco_finanzas', pacs: 'puede_eco_pacs', inventario: 'puede_eco_inventario', tareas: 'puede_eco_tareas' };
 type Pedida = [nombre: string, hacer: () => Promise<t.SinPregunta | null>, pregunta: string | null];
 
-const saludo = () => { const h = Number(ahoraRd().slice(11, 13)); return h < 12 ? 'Buenos días.' : h < 19 ? 'Buenas tardes.' : 'Buenas noches.'; };
 
 /** Qué tarjetas le tocan a esta persona, en el orden en que salen. */
 async function pedidas(q: Quien): Promise<Pedida[]> {
@@ -57,6 +56,7 @@ export async function veSemana(q: Quien): Promise<boolean> {
   return (await pedidas(q)).some(([nombre]) => nombre === 'Ventas');
 }
 
+/** `frase` = cómo va el día, para cuando se lo piden (eco-15: al abrirse, Eco solo saluda). */
 export async function resumenEco(q: Quien): Promise<ResumenEco> {
   const lista = await pedidas(q), fallas: string[] = [];
   const hechas = await Promise.all(lista.map(async ([nombre, hacer, pregunta]): Promise<TarjetaEco[]> => {
@@ -67,6 +67,6 @@ export async function resumenEco(q: Quien): Promise<ResumenEco> {
     return [{ ...b.d, pregunta: pregunta ? visibles(q, [pregunta])[0] ?? null : null, ...(firma ? { firma } : {}) }];
   }));
   const tarjetas = hechas.flat(), dichas = tarjetas.slice(0, 3);
-  const frase = [saludo(), ...(dichas.length ? dichas.map((x) => x.frase) : ['¿En qué te ayudo?'])].join(' '), firma = await firmar(frase, dichas.some((x) => x.dinero));
+  const frase = dichas.length ? dichas.map((x) => x.frase).join(' ') : 'Por ahora no tengo nada que contarte. ¿Qué quieres saber?', firma = await firmar(frase, dichas.some((x) => x.dinero));
   return { frase, ...(firma ? { firma } : {}), tarjetas, fallas };
 }

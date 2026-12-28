@@ -67,7 +67,7 @@ test('cada quien silencia la voz y oculta su esfera, solo para sí, si la clíni
   await page.goto('/pacientes');
   await page.locator('.eco-flotante').click();
   const eco = page.getByRole('dialog', { name: 'Eco' });
-  await eco.getByRole('button', { name: 'Leer en voz alta' }).click();
+  await expect(eco.getByRole('button', { name: 'Leer en voz alta' })).toHaveAttribute('aria-pressed', 'true');
   await eco.getByRole('button', { name: 'Ajustar a Eco a tu manera' }).click();
   const mio = page.getByRole('dialog', { name: 'Eco a tu manera' });
   await mio.getByText('Silenciar la voz').click();

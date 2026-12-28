@@ -13,11 +13,12 @@ const raiz = new URL('../', import.meta.url).pathname, modelos = join(raiz, 'app
 const revisar = process.argv.includes('--revisar'), pedidas = process.argv.slice(2).filter((x) => !x.startsWith('--'));
 const nombres = s.PERSONAJES.map((k) => s.PERSONALIDADES[k].nombre).filter(Boolean);
 
-// Lo que no lleva datos: cada paso de cada recorrido y la frase de prueba, con el nombre de cada personalidad si lo dice
+// Lo que no lleva datos: cada paso de cada recorrido, los saludos (eco-15) y la frase de prueba, con el nombre de cada personalidad si lo dice
 const textos = new Map(), anotar = (t) => { const d = s.paraDecir(t); textos.set(s.huellaDicho(d), d); };
 for (const k of s.CLAVES_RECORRIDO)
   for (const p of ['intro', ...s.PASOS_RECORRIDO[k].keys(), 'fin']) for (const n of nombres) anotar(s.conNombre(s.dichoRecorrido(k, p), n));
 for (const n of nombres) anotar(s.fraseDePrueba(n));
+for (const k of s.CLAVES_FRASE) anotar(s.fraseDicha(k));
 
 const voces = s.VOCES_GRATIS.filter((v) => !pedidas.length || pedidas.includes(v.id));
 const falta = (v) => [...textos].filter(([h]) => !existsSync(join(salida, v.id, `${h}.mp3`)));

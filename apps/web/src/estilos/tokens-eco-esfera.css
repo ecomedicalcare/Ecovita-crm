@@ -102,6 +102,10 @@
   width: calc(var(--eco-lado, max(3.5rem, 56px)) - 0.5rem);
   height: calc(var(--eco-lado, max(3.5rem, 56px)) - 0.5rem);
 }
+/* En la cabecera hay menos aire: flota la mitad */
+@utility eco-vuela-poco {
+  --eco-vuela: 0.5;
+}
 /* Esfera chica (cabecera, abajo a la derecha, avisos): el núcleo con la luz arriba y un reflejo que gira */
 @utility eco-orbe {
   border-radius: 9999px;
@@ -122,7 +126,6 @@
   border-radius: 9999px;
   background: var(--eco-reflejo, conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%));
   transform: var(--eco-gira, none);
-  animation-play-state: var(--eco-corre, running);
 }
 /* Muestras de Configuraciones: la noche donde vive Eco y la página en claro, con cualquier tema */
 @utility eco-muestra {

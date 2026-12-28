@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 import * as api from './api';
 import { Temas } from './Mensaje';
 import { OpinionRecorrido } from './OpinionRecorrido';
-import { OrbeEco } from './OrbeEco';
 import { Recorridos } from './Recorridos';
 import type { VistaRecorrido } from './Recorrido';
 
@@ -29,9 +28,9 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
   return (
     <aside data-theme="dark" data-eco-panel="" aria-label="Recorridos" className={cn('eco-noche eco-panel fixed inset-y-0 right-0 flex flex-col border-l border-menta/40 text-foreground shadow-2xl', !quieto && 'animable:animate-in animable:slide-in-from-right animable:duration-300')}>
       <div className="flex items-center gap-2 border-b border-border p-4">
-        <OrbeEco modo={v.modo} />
+        <span data-eco-ancla="" aria-hidden="true" className="size-10 flex-none" />
         <p className="m-0 mr-auto min-w-0 text-sm font-semibold break-words">Recorridos</p>
-        {v.alternarVoz && <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={v.voz} className={cn('pointer-coarse:size-12', v.voz && 'border-menta text-menta')} onClick={v.alternarVoz} />}
+        {v.alternarVoz && <BotonIcono icono={v.voz ? 'volume-2' : 'volume-x'} etiqueta="Leer en voz alta" aria-pressed={v.voz} className={cn('pointer-coarse:size-12', v.voz && 'border-menta text-menta')} onClick={v.alternarVoz} />}
         <BotonIcono icono="x" etiqueta="Salir del recorrido" className="pointer-coarse:size-12" onClick={v.salir} />
       </div>
       {lista ? (
@@ -55,7 +54,7 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
               </div>
               <p id="eco-paso" className="m-0 text-sm text-foreground">{pasos && total ? r.intro : dice.texto}</p>
               {fin && <p role="status" className="m-0 rounded-lg border border-menta/40 bg-card p-2 text-sm"><b className="block">{dice.titulo}</b>{dice.texto}</p>}
-              {v.opinar && <OpinionRecorrido valor={v.opinion} onOpinar={v.opinar} />}
+              {v.opinar && <OpinionRecorrido ocupado={v.opinando} onOpinar={v.opinar} />}
             </div>
             <p className="sr-only" aria-live="polite">{n > 0 && !fin ? `Paso ${n} de ${total}. ${dice.titulo}. ${dice.texto}` : ''}</p>
             {!!total && (

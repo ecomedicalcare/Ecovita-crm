@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { MINUTOS_CRITICO, textoAvisoHonorario, type AvisoCuota, type AvisoHonorario, type AvisoNcf, type ContadoresMenu, type DatosMarco } from '@ecovita/shared';
+import { MINUTOS_CRITICO, textoAvisoHonorario, type AvisoCuota, type AvisoHonorario, type AvisoNcf, type AvisoRecorrido, type ContadoresMenu, type DatosMarco } from '@ecovita/shared';
 import { Icono, PestanasGoo, useMecer } from '@/kit';
 import { cn } from '@/lib/utils';
 import { rutaDeClave } from '../catalogo';
@@ -45,7 +45,7 @@ function textoPonche(a: AvisoPon): ReactNode {
   if (a.tipo === 'incompleta') return <><strong>{a.nombre}</strong> no cerró su jornada del {diaCorto(a.fecha)}</>;
   return a.llego ? <><strong>{a.nombre}</strong> llegó a las {a.llego} ({tardeTxt(a.minutos)} tarde)</> : <><strong>{a.nombre}</strong> no ha llegado (entraba a las {a.entrada})</>;
 }
-function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoNcf[] = [], pos: AvisoPos[] = [], ponche: AvisoPon[] = [], hon: AvisoHonorario[] = []): Notif[] {
+function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoNcf[] = [], pos: AvisoPos[] = [], ponche: AvisoPon[] = [], hon: AvisoHonorario[] = [], rec: AvisoRecorrido[] = []): Notif[] {
   const n: Notif[] = [];
   const ahora = Date.now();
   // hub-3: proveedores sin cuota, primero (rojo si ya no hay otro que envíe)
@@ -62,6 +62,8 @@ function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoN
   // hon-4b: las objeciones del médico desde «Mis honorarios» abren Honorarios › Liquidaciones
   for (const a of hon) n.push({ id: a.id, tipo: 'sistema', icono: a.tipo === 'objecion' ? 'flag' : 'landmark', tono: a.tipo === 'doble' ? 'danger' : 'warn', texto: textoAvisoHonorario(a),
     sub: 'Nómina · Honorarios', ruta: `/nomina?pestana=honorarios&vista=${a.tipo === 'objecion' ? 'liquidaciones' : 'ars'}`, ts: ahora - 45000 });
+  // eco-15: a quién no le sirvió un recorrido de Eco; abre la pestaña donde se cambian sus textos
+  for (const a of rec) n.push({ id: a.id, tipo: 'sistema', icono: 'compass', tono: 'warn', texto: <>A <strong>{a.nombre}</strong> no le sirvió el recorrido «{a.recorrido}»</>, sub: 'Asistente IA · Recorridos', ruta: '/configuracion/inteligencia?s=asistente&ver=recorridos', ts: new Date(a.en).getTime() });
   const c = C ?? ({} as Partial<ContadoresMenu>);
   const v = (k: keyof ContadoresMenu) => Number(c[k] ?? 0);
   const b = (x: number, uno: string, varios: string) => <strong>{`${x} ${s(x, uno, varios)}`}</strong>;
@@ -129,7 +131,7 @@ const TONO: Record<Notif['tono'], string> = {
   muted: 'text-muted-foreground',
 };
 
-export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos, avisosPonche, avisosHonorarios }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[]; ncf?: AvisoNcf[]; avisosPos?: AvisoPos[]; avisosPonche?: AvisoPon[]; avisosHonorarios?: AvisoHonorario[] }) {
+export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos, avisosPonche, avisosHonorarios, avisosRecorridos }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[]; ncf?: AvisoNcf[]; avisosPos?: AvisoPos[]; avisosPonche?: AvisoPon[]; avisosHonorarios?: AvisoHonorario[]; avisosRecorridos?: AvisoRecorrido[] }) {
   const [abierto, setAbierto] = useState(false);
   const [tab, setTab] = useState('todas');
   const [leidas, setLeidas] = useState(leerLeidas);
@@ -138,7 +140,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos, avi
   const panel = useRef<HTMLDivElement>(null);
   const navegar = useNavigate();
   useAvisosCuota(cuota, navegar);
-  const todas = generar(contadores, cuota, ncf, avisosPos, avisosPonche, avisosHonorarios).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
+  const todas = generar(contadores, cuota, ncf, avisosPos, avisosPonche, avisosHonorarios, avisosRecorridos).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
   const noLeidas = todas.filter((x) => !x.leida).length;
   const mece = useMecer(noLeidas);
   const filtradas = tab === 'todas' ? todas : todas.filter((x) => x.tipo === tab);

@@ -97,6 +97,7 @@ export async function marcarVisto(q: Quien, cuerpo: unknown) {
   const i = vistoEcoSchema.parse(cuerpo), hoy = hoyRd(), { saludo } = await ajustesAspecto();
   if (i.tipo === 'nuevo') { if (AVISA_AL_SUBIR.has(i.clave)) await guardar(q.uid, 'vistos = vistos || jsonb_build_object(:k::text, :n::int)', { k: i.clave, n: i.valor }); }
   else if (i.tipo === 'bienvenida') await guardar(q.uid, 'bienvenida = now()', {});
+  else if (i.tipo === 'opiniones') await guardar(q.uid, 'opiniones_vistas = now()', {});
   else if (i.tipo === 'semana') await guardar(q.uid, 'semana = :f::date', { f: lunesDe(hoy) });
   // Quien entra por primera vez ya de tarde acaba de oír sus pendientes: el cierre sobra
   else if (i.tipo === 'dia') {

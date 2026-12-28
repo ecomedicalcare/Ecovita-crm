@@ -36,6 +36,8 @@ export class Esfera {
   modo: ModoEsfera = 'reposo';
   /** eco-13 · Mientras escucha, qué tan fuerte se oye a la persona (0 a 1): la esfera se mueve con su voz. */
   nivel = 0;
+  /** eco-15 · Cuánto flota en su sitio, en px. */
+  flota = 0;
   private meta: Lugar = { x: 0, y: 0, r: 0 };
   private v: Lugar = { x: 0, y: 0, r: 0 };
   private amp = 0; private giro = 0; private antes = 0;
@@ -78,7 +80,7 @@ export class Esfera {
     this.reloj += dt * this.t.mov;
     const seg = quieto ? 0 : this.reloj;
     if (quieto) Object.assign(this, this.meta);
-    else for (const k of ['x', 'y', 'r'] as const) { this.v[k] += ((this.meta[k] - this[k]) * 46 - this.v[k] * 11.5) * dt; this[k] += this.v[k] * dt; }
+    else for (const k of ['x', 'y', 'r'] as const) { const mece = k === 'r' ? 0 : this.flota * (k === 'y' ? Math.sin(seg * 1.1) : Math.sin(seg * 0.7) * 0.6); this.v[k] += ((this.meta[k] + mece - this[k]) * 46 - this.v[k] * 11.5) * dt; this[k] += this.v[k] * dt; }
     if (this.r < 1) return;
     const habla = !quieto && this.modo === 'habla';
     this.espigas.oir(habla, seg);

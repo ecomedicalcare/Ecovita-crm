@@ -1,9 +1,9 @@
-import { DESCRIPCION_MODULO } from '../ayuda.js';
 import type { ClaveRecorrido } from '../eco.js';
 import { CLINICO } from './clinico.js';
 import { DIARIO } from './diario.js';
 import { DOCUMENTOS } from './documentos.js';
 import { FINANZAS } from './finanzas.js';
+import { INTROS } from './intros.js';
 import { SISTEMA } from './sistema.js';
 import type { Paso } from './tipos.js';
 
@@ -14,9 +14,8 @@ import type { Paso } from './tipos.js';
 export type { Paso } from './tipos.js';
 export const PASOS_RECORRIDO: Readonly<Record<ClaveRecorrido, readonly Paso[]>> = { ...DIARIO, ...CLINICO, ...DOCUMENTOS, ...FINANZAS, ...SISTEMA };
 
-export const introRecorrido = (k: ClaveRecorrido): string =>
-  (k === 'general' ? 'Te enseño en un minuto dónde está cada cosa. Puedes salir cuando quieras.' : DESCRIPCION_MODULO[k] ?? 'Te enseño esta pantalla paso a paso.');
-export const FIN_RECORRIDO = 'Eso es todo. Puedes repetirlo cuando quieras.';
+export const introRecorrido = (k: ClaveRecorrido): string => INTROS[k];
+export const FIN_RECORRIDO = 'Listo. ¿Te sirvió?';
 
 /** Lo que se lee en un paso (su lugar en `PASOS_RECORRIDO`), al empezar o al terminar; null si no existe. */
 export type PasoDicho = number | 'intro' | 'fin';
