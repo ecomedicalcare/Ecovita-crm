@@ -7,7 +7,6 @@ import { SUB } from './clases';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { TrabajoConc } from './TrabajoConc';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Conciliación bancaria (fin-7d1): /tesoreria/conciliacion/:id es la pantalla de trabajo de una; /tesoreria/conciliacion

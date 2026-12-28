@@ -15,7 +15,6 @@ import { LadoVista } from './LadoVista';
 import { PadModal } from './PadModal';
 import { EST_LBL, Papel } from './Papel';
 import { Panel } from './Panel';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Ver y firmar: /medico-legales/:id (firmado → lectura; por firmar → se firma) o

@@ -1,7 +1,6 @@
 import { Suspense, lazy, useCallback, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { BotonEnlace, Cargando, Pagina, PestanasGoo, Vacio, type PestanaGoo, useYaAbierto } from '@/kit';
-import '@/estilos/modulos-propios.css';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPCIONES, claveMedico, medico, opciones } from '../api';
 import type { PedidoForm } from '../FormMedico';

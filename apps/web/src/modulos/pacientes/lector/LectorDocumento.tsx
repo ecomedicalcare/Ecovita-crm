@@ -7,7 +7,6 @@ import { TEXTO_FASE, leerDocumento, type Fase } from './leer';
 import { Recorte } from './Recorte';
 import { Escaneo, type EstadoEscaneo } from './Escaneo';
 import { cn } from '@/lib/utils';
-import '@/estilos/modulos-propios.css';
 import { sinMovimiento } from '@/kit/formato';
 
 /**

@@ -18,7 +18,6 @@ const SeccionHoja = lazy(() => import('./hoja/SeccionHoja').then((m) => ({ defau
 // doc-2b (Carlos, 18-dic-2026): los editores de certificados y médico-legales viven aquí (antes, en su módulo)
 const PlantillasCert = lazy(() => import('../certificados/plantillas/PaginaPlantillas'));
 const PlantillasLegales = lazy(() => import('../medicolegal/plantillas/PaginaPlantillasDl'));
-import '@/estilos/modulos-propios.css';
 
 /**
  * Documentos médicos › Plantillas. Reemplaza Configuraciones › Indicación médica del CRM (configuracion.php?tab=

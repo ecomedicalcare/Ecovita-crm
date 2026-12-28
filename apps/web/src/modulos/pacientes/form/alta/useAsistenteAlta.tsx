@@ -5,7 +5,6 @@ import { Pasos } from '@/components/ecognia/Pasos';
 import { LectorDocumento } from '../../lector/LectorDocumento';
 import type { Form } from '../util';
 import { PasoDatos } from './PasoDatos';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Nuevo paciente en 3 pasos (pacientes-5): Empresa (opcional) → Documento (leer cédula o pasaporte, o a mano) → Datos

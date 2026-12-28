@@ -13,7 +13,6 @@ import { PulsoCertificados, cifrasCert } from './Pulso';
 import { FiltrosCert } from './Filtros';
 import { TablaCert } from './Tabla';
 import { PESTANAS } from './util';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Certificados médicos (modo lista): pulso, pestañas por estado con conteo, filtros que se aplican solos

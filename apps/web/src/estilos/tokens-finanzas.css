@@ -2,7 +2,7 @@
  * Contabilidad, Tesorería, Compras y Gasto Express (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa.
  * Reemplaza las hojas viejas modulos/tesoreria/tesoreria.css, conciliacion.css, modulos/compras/compras.css,
  * modulos/gastoexpress/gastoexpress.css y modulos/contabilidad/contabilidad.css, periodos.css y reportes.css.
- * Lo genera modulos-propios.css (los cuatro módulos están fuera del CSS inicial).
+ * Lo genera la hoja única (index.css).
  */
 
 @theme {

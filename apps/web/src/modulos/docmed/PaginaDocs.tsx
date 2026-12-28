@@ -15,7 +15,6 @@ import { ModalEmitir, type PedidoEmitir } from './emitir/ModalEmitir';
 import { HostDocs } from './envio/Host';
 import { abrirZip } from './envio/util';
 import { useEnlacesDocs } from './enlaces';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Recetas y Órdenes (Parte B de Documentos clínicos, 26-dic-2026): cabecera, pestañas por tipo con las cifras y su

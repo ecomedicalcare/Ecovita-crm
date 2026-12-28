@@ -8,7 +8,6 @@ import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { ModalContabilizar, ModalMov, ModalTransferir } from './Modales';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Movimientos de una cuenta de Tesorería (fin-7a): saldo, registrar movimiento, transferir y la lista con su saldo

@@ -8,7 +8,6 @@ import PaginaPos from '../PaginaPos';
 import { equipoLocal } from './equipo';
 import { cajeros, verificarPin, type CajeroLocal } from './pin';
 import { AVISO, PASOS, Paso } from '../piezas';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Entrada al POS (pos-3). Con sesión y «Facturar», el POS de siempre. Sin sesión porque no hay internet, y con el equipo

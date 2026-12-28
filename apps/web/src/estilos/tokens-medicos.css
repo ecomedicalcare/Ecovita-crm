@@ -1,7 +1,7 @@
 /*
  * Médicos (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa. Reemplaza las hojas viejas
- * kit/estilos/ecovita/medicos*.css y kit/estilos/modulos/medicos.css. Lo generan modulos-propios.css (módulo) y el CSS
- * inicial (Mi perfil y Usuarios usan el avatar).
+ * kit/estilos/ecovita/medicos*.css y kit/estilos/modulos/medicos.css. Lo genera la hoja única (index.css)
+ * (Mi perfil y Usuarios usan el avatar).
  */
 
 /* Foto o iniciales del médico o del paciente: tinte suave con el color del sexo (rosa F, azul M, acento sin dato). */

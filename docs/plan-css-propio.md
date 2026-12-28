@@ -725,6 +725,8 @@ En C-ag2a:
   Agenda pasa a usarlas.
 
 ### C-ag6 hecho (2-dic): CSS propio de la Agenda y pantalla TV (Carlos eligió la opción 1)
+- **Reemplazado el 28-dic-2026 (Carlos, tarjeta «Una sola hoja»):** ya no hay `modulos-propios.css` ni `@source not`.
+  Todo el CRM usa una sola hoja (≈ 130 KB gzip, se guarda en caché); repetía 218 KB de utilidades. Lo de abajo es historia.
 - **CSS por módulo.** `index.css` no busca clases en `modulos/agenda` (`@source not`). La Agenda y la TV cargan
   `estilos/modulos-propios.css` (antes modulo-agenda.css) con su página. Tokens, `@utility` y variantes comunes pasan a `estilos/referencia.css`,
   que importan la hoja global y la del módulo (esta por `@reference`, sin repetir nada).

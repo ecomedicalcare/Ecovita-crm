@@ -5,27 +5,7 @@
  */
 @layer theme, base, crm, components, utilities;
 @import 'tailwindcss';
-/* Agenda, Tareas, Pacientes, Historia, Médicos, Ventas, POS, Contabilidad, Tesorería, Compras, Gasto Express, Inventario, Ítems, Recetas y Órdenes, Vademécum, Plantillas, Notas, Certificados, Médico-legales y Reporte de salud llevan su propio CSS (estilos/modulos-propios.css, se carga con su página): no se buscan aquí. */
-@source not './modulos/agenda';
-@source not './modulos/tareas';
-@source not './modulos/pacientes';
-@source not './modulos/historia';
-@source not './modulos/medicos';
-@source not './modulos/ventas';
-@source not './modulos/pos';
-@source not './modulos/contabilidad';
-@source not './modulos/tesoreria';
-@source not './modulos/compras';
-@source not './modulos/gastoexpress';
-@source not './modulos/inventario';
-@source not './modulos/items';
-@source not './modulos/docmed';
-@source not './modulos/vademecum';
-@source not './modulos/plantillas';
-@source not './modulos/notas';
-@source not './modulos/certificados';
-@source not './modulos/medicolegal';
-@source not './modulos/reporte-salud';
+/* Una sola hoja para todo el CRM (Carlos, 28-dic-2026, tarjeta «Una sola hoja»): antes los módulos grandes cargaban estilos/modulos-propios.css, que repetía 218 KB de utilidades. */
 @import './kit/estilos/index.css' layer(crm);
 /* Puente del kit: clases ck-* rehechas con Tailwind (plan CSS propio §11, fase A). */
 @import './components/ecognia/puente-kit.css' layer(crm);

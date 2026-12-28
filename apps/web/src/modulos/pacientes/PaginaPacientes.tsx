@@ -2,7 +2,6 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import type { FilaPaciente, FiltrosPacientes } from '@ecovita/shared';
 import { useNavigate } from 'react-router-dom';
 import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Cargando, confirmar, EnVivo, FranjaResumen, hayCapaAbierta, money, nf, Pagina, Seccion, toast, useYaAbierto } from '@/kit';
-import '@/estilos/modulos-propios.css';
 import { useAuth } from '@/auth/AuthContext';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';

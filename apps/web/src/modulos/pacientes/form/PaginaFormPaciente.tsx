@@ -14,7 +14,6 @@ import { PasosIdentidad, PasosResto } from './Pasos';
 import { VACIO, esMenor, progreso, type Form } from './util';
 import { FOCO } from '../clases';
 import { Kbd } from '@/components/ui/kbd';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Formulario completo «carnet en vivo»: /pacientes/nuevo (?cita=ID si viene de la

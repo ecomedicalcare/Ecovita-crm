@@ -1,7 +1,7 @@
 /*
  * Pacientes · ficha (Parte B, M1 de Pacientes, 25-dic-2026): lo que no tiene clase de Tailwind directa en el expediente
  * (/pacientes/:id). Antes vivía en kit/estilos/ecovita/pacientes-ficha*.css (pv-* del CRM). El resto usa clases de
- * Tailwind y piezas del kit; las genera modulos-propios.css.
+ * Tailwind y piezas del kit; las genera la hoja única (index.css).
  */
 @keyframes ficha-alerta {
   50% {

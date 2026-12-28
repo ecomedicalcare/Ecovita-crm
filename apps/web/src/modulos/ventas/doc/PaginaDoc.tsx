@@ -4,7 +4,6 @@ import { BotonEnlace, CabeceraPagina, Cargando, Pagina, Tarjeta } from '@/kit';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
-import '@/estilos/modulos-propios.css';
 
 // Parte B · M4: el editor y la vista se cargan por separado (cada documento usa uno solo)
 const Editor = lazy(() => import('./Editor').then((x) => ({ default: x.Editor })));

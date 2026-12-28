@@ -1,6 +1,6 @@
 /*
  * Punto de venta (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa. Reemplaza las hojas viejas
- * modulos/pos/pos.css y pos/offline/offline.css. El POS es solo claro y para el dedo; lo genera modulos-propios.css.
+ * modulos/pos/pos.css y pos/offline/offline.css. El POS es solo claro y para el dedo; lo genera la hoja única (index.css).
  */
 
 @theme {

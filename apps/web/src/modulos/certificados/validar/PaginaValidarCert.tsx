@@ -15,7 +15,6 @@ import { dmy } from '../util';
 import { FormCodigo, QrYHash } from './Herramientas';
 import { Tarjeta } from './Tarjeta';
 import type { CentroVal, ValCert } from './tipos';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Validación pública del certificado, sin sesión (qr-1): /validar/CE-<token del QR o código corto>. Estado, paciente

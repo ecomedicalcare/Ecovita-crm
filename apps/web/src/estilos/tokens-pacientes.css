@@ -1,7 +1,7 @@
 /*
  * Pacientes · lista (Parte B, M1 de Pacientes, 25-dic-2026): lo que no tiene una clase de Tailwind directa. Antes vivía en
  * kit/estilos/ecovita/pacientes.css y pacientes-lista.css (pm-* del CRM). El resto de la pantalla usa clases de Tailwind
- * y piezas del kit. Las genera modulos-propios.css, que se carga con las páginas de Pacientes.
+ * y piezas del kit. Las genera la hoja única (index.css).
  * Anillos y avatares leen su avance de --p (0–100), que pone el componente: es una medida calculada.
  */
 @theme {

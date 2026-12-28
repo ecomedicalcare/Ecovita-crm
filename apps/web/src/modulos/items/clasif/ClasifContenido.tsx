@@ -5,7 +5,6 @@ import { ArbolClasif } from './Arbol';
 import { PrefsClasif } from './Prefs';
 import { SaludCatalogo } from './Salud';
 import { UnidadesClasif } from './Unidades';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Clasificación, numeración y preferencias del catálogo: salud del catálogo, árbol de categorías y subcategorías, unidades

@@ -8,7 +8,6 @@ import { err } from '../util';
 import { desdeItem, nuevoForm, type FormItem, type PonerForm } from './estado';
 import { SeccionesItem } from './Secciones';
 import { VistaItem } from './Vista';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Formulario de un ítem: nuevo o editar, con vista previa en vivo, aviso de cambios sin
