@@ -8,184 +8,94 @@
       var(--animate-dlsDibuja);
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(2) {
-    animation-delay: 0.05s;
+    @apply [animation-delay:0.05s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(3) {
-    animation-delay: 0.1s;
+    @apply [animation-delay:0.1s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(4) {
-    animation-delay: 0.15s;
+    @apply [animation-delay:0.15s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(5) {
-    animation-delay: 0.2s;
+    @apply [animation-delay:0.2s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(n + 6) {
-    animation-delay: 0.25s;
+    @apply [animation-delay:0.25s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto:active {
-    transform: scale(0.985);
+    @apply [transform:scale(0.985)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__check {
-    display: grid;
-    place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    border-radius: 50%;
-    border: 2px solid var(--k-line);
-    transition: all 0.25s var(--dlf-spring);
+    @apply grid h-[2.2rem] w-[2.2rem] place-items-center rounded-[50%] [border:2px_solid_var(--k-line)] [transition:all_0.25s_var(--dlf-spring)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__check .crm-ico {
-    width: 20px;
-    height: 20px;
-    color: #fff;
-    transform: scale(0);
-    transition: transform 0.3s var(--dlf-spring);
+    @apply h-[20px] w-[20px] [transform:scale(0)] text-[color:#fff] [transition:transform_0.3s_var(--dlf-spring)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto.is-on {
-    border-color: color-mix(in srgb, var(--dlf-ok) 60%, transparent);
-    background: var(--dlf-ok-bg);
+    @apply border-[color:color-mix(in_srgb,var(--dlf-ok)_60%,transparent)] [background:var(--dlf-ok-bg)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto.is-on .dlf-k__check {
-    background: var(--dlf-ok);
-    border-color: var(--dlf-ok);
-    transform: scale(1.06);
+    @apply [transform:scale(1.06)] border-[color:var(--dlf-ok)] [background:var(--dlf-ok)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto.is-on .dlf-k__check .crm-ico {
-    transform: scale(1);
+    @apply [transform:scale(1)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__quien {
-    display: flex;
-    justify-content: center;
-    gap: 0.5rem;
-    margin: 0.4rem 0 0.8rem;
-    flex-wrap: wrap;
+    @apply [margin:0.4rem_0_0.8rem] flex flex-wrap justify-center gap-[0.5rem];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__quien button {
-    min-height: 48px;
-    padding: 0 1.1rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    border-radius: 999px;
-    border: 2px solid var(--k-line);
-    background: var(--k-card);
-    color: var(--k-muted);
-    font: 700 calc(0.95rem * var(--dlf-k-fs))/1 inherit;
-    cursor: pointer;
-    transition: all 0.2s;
+    @apply inline-flex min-h-[48px] cursor-pointer items-center gap-[0.45rem] rounded-[999px] [padding:0_1.1rem] text-[color:var(--k-muted)] [background:var(--k-card)] [border:2px_solid_var(--k-line)] [font:700_calc(0.95rem_*_var(--dlf-k-fs))/1_inherit] [transition:all_0.2s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__quien button.is-on {
-    color: var(--ck-acc);
-    border-color: var(--ck-acc);
-    background: var(--k-soft);
+    @apply border-marca text-marca [background:var(--k-soft)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__rep {
-    display: grid;
-    grid-template-columns: 2fr 1.4fr 1fr;
-    gap: 0.5rem;
-    margin-bottom: 0.8rem;
-    animation: dlfAbre 0.3s var(--dlf-out) both;
+    @apply mb-[0.8rem] grid [animation:dlfAbre_0.3s_var(--dlf-out)_both] grid-cols-[2fr_1.4fr_1fr] gap-[0.5rem];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__rep[hidden] {
-    display: none;
+    @apply hidden;
   }
   &.kiosco-dl.kiosco-dl .dlf-k__rep input {
-    min-height: 52px;
-    padding: 0 0.9rem;
-    border-radius: 14px;
-    border: 2px solid var(--k-line);
-    background: var(--k-card);
-    color: var(--k-text);
-    font: 600 calc(1rem * var(--dlf-k-fs))/1 inherit;
-    outline: none;
-    transition: border-color 0.2s;
+    @apply min-h-[52px] rounded-[14px] [padding:0_0.9rem] text-[color:var(--k-text)] [outline:none] [background:var(--k-card)] [border:2px_solid_var(--k-line)] [font:600_calc(1rem_*_var(--dlf-k-fs))/1_inherit] [transition:border-color_0.2s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__rep input:focus {
-    border-color: var(--ck-acc);
+    @apply border-marca;
   }
   &.kiosco-dl.kiosco-dl .dlf-k__pad {
-    position: relative;
-    flex: 1;
-    min-height: 200px;
-    max-height: 420px;
-    border-radius: 22px;
-    background: #fff;
-    border: 2px dashed color-mix(in srgb, var(--ck-acc) 45%, transparent);
-    box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.05);
-    overflow: hidden;
-    transition: border-color 0.25s;
+    @apply relative max-h-[420px] min-h-[200px] flex-1 overflow-hidden rounded-[22px] [box-shadow:inset_0_2px_10px_rgba(15,23,42,0.05)] [background:#fff] [border:2px_dashed_color-mix(in_srgb,var(--ck-acc)_45%,transparent)] [transition:border-color_0.25s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__pad.is-signed {
-    border-style: solid;
-    border-color: color-mix(in srgb, var(--dlf-ok) 55%, transparent);
+    @apply [border-style:solid] border-[color:color-mix(in_srgb,var(--dlf-ok)_55%,transparent)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__pad canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-    cursor: crosshair;
-    z-index: 1;
+    @apply absolute inset-0 z-[1] h-full w-full cursor-crosshair touch-none;
   }
   &.kiosco-dl.kiosco-dl .dlf-k__linea {
-    position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: 28%;
-    border-top: 2px solid var(--ck-line);
+    @apply absolute right-[8%] bottom-[28%] left-[8%] [border-top:2px_solid_var(--ck-line)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__x {
-    position: absolute;
-    left: 8%;
-    bottom: calc(28% + 6px);
-    font: 700 1.3rem/1 system-ui;
-    color: var(--ck-muted);
+    @apply absolute bottom-[calc(28%_+_6px)] left-[8%] text-muted-foreground [font:700_1.3rem/1_system-ui];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__pad.is-signed .dlf-k__x {
-    opacity: 0;
-    transition: opacity 0.3s;
+    @apply opacity-0 [transition:opacity_0.3s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__sellado {
-    position: relative;
-    width: min(280px, 72vw);
-    aspect-ratio: 1 / 0.8;
-    margin: 0 auto 0.9rem;
-    animation: dlfSube 0.45s var(--dlf-out) both;
+    @apply relative [margin:0_auto_0.9rem] aspect-[1_/_0.8] w-[min(280px,72vw)] [animation:dlfSube_0.45s_var(--dlf-out)_both];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__hojita {
-    position: absolute;
-    inset: 0;
-    padding: 1.1rem 1.2rem;
-    border-radius: 14px;
-    background: #fff;
-    border: 1px solid var(--ck-line);
-    box-shadow: 0 18px 36px -20px rgba(15, 23, 42, 0.4);
+    @apply absolute inset-0 rounded-[14px] [padding:1.1rem_1.2rem] [box-shadow:0_18px_36px_-20px_rgba(15,23,42,0.4)] [background:#fff] [border:1px_solid_var(--ck-line)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__hojita > i {
-    display: block;
-    height: 7px;
-    margin-bottom: 8px;
-    border-radius: 4px;
-    background: var(--ck-line);
+    @apply mb-[8px] block h-[7px] rounded-[4px] bg-border;
   }
   &.kiosco-dl.kiosco-dl .dlf-k__hojita > i:first-child {
-    width: 55%;
-    height: 10px;
-    margin-bottom: 12px;
-    background: var(--ck-line);
+    @apply mb-[12px] h-[10px] w-[55%] bg-border;
   }
   &.kiosco-dl.kiosco-dl .dlf-k__hojita > i.is-c {
-    width: 70%;
+    @apply w-[70%];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__firmitas {
-    position: absolute;
-    left: 1.1rem;
-    right: 1.1rem;
-    bottom: 1rem;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.6rem;
+    @apply absolute right-[1.1rem] bottom-[1rem] left-[1.1rem] grid grid-cols-[repeat(3,1fr)] gap-[0.6rem];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__firmitas b {
     display: block;
@@ -196,64 +106,39 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 14'%3E%3Cpath d='M2 10c6-9 9-9 11-2s4 6 8-2 6-6 8 1 5 5 9-3 6-5 9 1 6 4 10-2 6-3 9 2' fill='none' stroke='%231e293b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
   }
   &.kiosco-dl.kiosco-dl .dlf-k__sellado.is-firmas .dlf-k__firmitas b {
-    animation: dlsDibuja 0.5s var(--dlf-out) forwards;
+    @apply [animation:dlsDibuja_0.5s_var(--dlf-out)_forwards];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__sellado.is-firmas .dlf-k__firmitas b:nth-child(2) {
-    animation-delay: 0.15s;
+    @apply [animation-delay:0.15s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__sellado.is-firmas .dlf-k__firmitas b:nth-child(3) {
-    animation-delay: 0.3s;
+    @apply [animation-delay:0.3s];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__sello {
-    position: absolute;
-    right: 6%;
-    top: 9%;
-    width: 42%;
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
+    @apply absolute top-[9%] right-[6%] grid aspect-[1] w-[42%] place-items-center;
   }
   &.kiosco-dl.kiosco-dl .dlf-k__sello img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-    rotate: -9deg;
+    @apply h-full w-full [rotate:-9deg] object-contain [mix-blend-mode:multiply];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__sello .dls-sello__svg {
     --dls-tinta: #1d4ed8;
-    rotate: -9deg;
+    @apply [rotate:-9deg];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__timbre {
-    position: absolute;
-    left: 7%;
-    top: 38%;
+    @apply absolute top-[38%] left-[7%];
     --dls-card: #fff;
     --dls-ok: #059669;
   }
   &.kiosco-dl.kiosco-dl .dlf-k__huella {
-    margin: 0 auto 1.2rem;
+    @apply [margin:0_auto_1.2rem];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__huella .dls-huella__g b {
-    font-size: calc(0.95rem * var(--dlf-k-fs));
+    @apply text-[length:calc(0.95rem_*_var(--dlf-k-fs))];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__codigo {
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 0.35rem 1rem;
-    align-items: baseline;
-    margin: 0.3rem auto 0.8rem;
-    padding: 0.9rem 1.3rem;
-    border-radius: 16px;
-    background: var(--k-card);
-    border: 1px solid var(--k-line);
-    text-align: left;
+    @apply [margin:0.3rem_auto_0.8rem] grid grid-cols-[auto_auto] items-baseline gap-[0.35rem_1rem] rounded-[16px] [padding:0.9rem_1.3rem] text-left [background:var(--k-card)] [border:1px_solid_var(--k-line)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__codigo span {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--k-muted);
+    @apply text-[length:0.78rem] [font-weight:700] [letter-spacing:0.08em] text-[color:var(--k-muted)] uppercase;
   }
 }

@@ -3,30 +3,15 @@
  * una bolita del acento. En el celular las pastillas del mes pasan a rayitas de color.
  */
 @utility sm-mesv {
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--sm-lienzo);
-  box-shadow:
-    0 0 0 1px var(--sm-linea),
-    0 20px 30px -24px var(--sm-sombra-suave);
+  @apply overflow-hidden rounded-[18px] [box-shadow:0_0_0_1px_var(--sm-linea),0_20px_30px_-24px_var(--sm-sombra-suave)] [background:var(--sm-lienzo)];
   & .sm-mesv__dow {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    box-shadow: 0 1px 0 var(--sm-linea);
+    @apply grid grid-cols-[repeat(7,minmax(0,1fr))] [box-shadow:0_1px_0_var(--sm-linea)];
   }
   & .sm-mesv__dow span {
-    padding: 0.7rem 0.5rem;
-    text-align: center;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--sm-tenue);
+    @apply [padding:0.7rem_0.5rem] text-center text-[length:0.68rem] [font-weight:700] [letter-spacing:0.12em] text-[color:var(--sm-tenue)] uppercase;
   }
   & .sm-mesv__grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    grid-auto-rows: minmax(108px, 1fr);
+    @apply grid [grid-auto-rows:minmax(108px,1fr)] grid-cols-[repeat(7,minmax(0,1fr))];
   }
   & .sm-mesv__dia {
     position: relative;
@@ -41,17 +26,17 @@
     animation-delay: calc(var(--i) * 6ms);
   }
   & .sm-mesv__dia.is-finde {
-    background: repeating-linear-gradient(135deg, var(--sm-finde) 0 6px, transparent 6px 12px);
+    @apply [background:repeating-linear-gradient(135deg,var(--sm-finde)_0_6px,transparent_6px_12px)];
   }
   & .sm-mesv__dia.is-fuera {
-    opacity: 0.45;
+    @apply opacity-45;
   }
   & .sm-mesv__dia.is-hoy {
-    background: linear-gradient(180deg, var(--sm-hoy-fondo), transparent 80%);
+    @apply [background:linear-gradient(180deg,var(--sm-hoy-fondo),transparent_80%)];
   }
   @media (hover: hover) {
     & .sm-mesv__dia:hover {
-      background-color: color-mix(in srgb, var(--sm-acc) 5%, transparent);
+      @apply bg-[color:color-mix(in_srgb,var(--sm-acc)_5%,transparent)];
     }
   }
   & .sm-mesv__num {
@@ -76,19 +61,14 @@
   }
   @media (hover: hover) {
     & .sm-mesv__num:hover {
-      background: color-mix(in srgb, var(--sm-acc) 12%, transparent);
+      @apply [background:color-mix(in_srgb,var(--sm-acc)_12%,transparent)];
     }
   }
   & .sm-mesv__dia.is-hoy .sm-mesv__num {
-    color: #fff;
-    background: var(--sm-acc);
-    box-shadow: 0 8px 14px -6px color-mix(in srgb, var(--sm-acc) 85%, transparent);
+    @apply text-[color:#fff] [box-shadow:0_8px_14px_-6px_color-mix(in_srgb,var(--sm-acc)_85%,transparent)] [background:var(--sm-acc)];
   }
   & .sm-mesv__lista {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
+    @apply flex min-w-0 flex-col gap-[3px];
   }
   & .sm-pill {
     --barra: var(--tr-c-general);
@@ -112,74 +92,41 @@
     background: linear-gradient(90deg, var(--barra) 0 3px, color-mix(in srgb, var(--barra) 16%, var(--sm-lienzo)) 3px);
   }
   & .sm-pill small {
-    flex-shrink: 0;
-    font-size: 0.64rem;
-    font-weight: 700;
-    color: var(--sm-tenue);
-    font-variant-numeric: tabular-nums;
+    @apply shrink-0 text-[length:0.64rem] [font-weight:700] text-[color:var(--sm-tenue)] tabular-nums;
   }
   & .sm-pill.is-hecha {
-    opacity: 0.55;
+    @apply opacity-55;
   }
   & .sm-pill.is-hecha .sm-pill__t {
-    text-decoration: line-through;
+    @apply [text-decoration:line-through];
   }
   & .sm-pill__t {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    @apply min-w-0 overflow-hidden text-ellipsis;
   }
   /* círculo de hecha en la pastilla (como en la semana) */
   & .sm-pchk {
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 13px;
-    height: 13px;
-    padding: 0;
-    border-radius: 50%;
-    cursor: pointer;
-    color: #fff;
-    border: 1.3px solid color-mix(in srgb, var(--barra) 70%, transparent);
-    background: var(--ck-card);
-    transition:
-      transform 0.3s var(--sm-muelle),
-      background 0.2s;
+    @apply grid h-[13px] w-[13px] shrink-0 cursor-pointer place-items-center rounded-[50%] bg-card p-0 text-[color:#fff] [border:1.3px_solid_color-mix(in_srgb,var(--barra)_70%,transparent)] [transition:transform_0.3s_var(--sm-muelle),background_0.2s];
   }
   & .sm-pchk svg {
-    width: 8px;
-    height: 8px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0;
-    transform: scale(0.4);
-    transition:
-      opacity 0.3s,
-      transform 0.3s var(--sm-muelle);
+    @apply h-[8px] w-[8px] [transform:scale(0.4)] fill-[color:none] stroke-current [stroke-width:3.4] opacity-0 [stroke-linecap:round] [stroke-linejoin:round] [transition:opacity_0.3s,transform_0.3s_var(--sm-muelle)];
   }
   & .sm-pill.is-hecha .sm-pchk {
-    background: var(--tr-ok);
-    border-color: var(--tr-ok);
+    @apply border-[color:var(--tr-ok)] [background:var(--tr-ok)];
   }
   & .sm-pill.is-hecha .sm-pchk svg {
-    opacity: 1;
-    transform: none;
+    @apply [transform:none] opacity-[1];
   }
   @media (hover: hover) {
     & .sm-pchk:hover {
-      transform: scale(1.2);
+      @apply [transform:scale(1.2)];
     }
   }
   /* rebote de resorte al entrar una tarea en un día */
   & .sm-pill.is-entra {
-    animation: smEntra 0.6s var(--sm-muelle) both;
+    @apply [animation:smEntra_0.6s_var(--sm-muelle)_both];
   }
   & :is(.sm-pill, .sm-mas, .sm-mesv__num, .sm-pchk):focus-visible {
-    outline: 2px solid var(--sm-acc);
-    outline-offset: 1px;
+    @apply [outline:2px_solid_var(--sm-acc)] outline-offset-[1px];
   }
   & .sm-mas {
     align-self: flex-start;
@@ -194,38 +141,31 @@
   }
   @media (width < 40rem) {
     & .sm-mesv__grid {
-      grid-auto-rows: minmax(72px, 1fr);
+      @apply [grid-auto-rows:minmax(72px,1fr)];
     }
     & .sm-mesv__dia {
-      padding: 4px 3px;
+      @apply [padding:4px_3px];
     }
     & .sm-pill {
-      width: calc(50% - 1px);
-      font-size: 0;
-      padding: 0;
-      height: 6px;
-      border-radius: 3px;
-      background: var(--barra);
+      @apply h-[6px] w-[calc(50%_-_1px)] rounded-[3px] p-0 text-[length:0] [background:var(--barra)];
     }
     & :is(.sm-pill small, .sm-pchk, .sm-pill__t) {
-      display: none;
+      @apply hidden;
     }
     & .sm-mesv__lista {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 2px;
+      @apply flex-row flex-wrap gap-[2px];
     }
     & .sm-mas {
-      font-size: 0.62rem;
+      @apply text-[length:0.62rem];
     }
   }
   @media (prefers-reduced-motion: reduce) {
     & :is(.sm-mesv__dia, .sm-pill.is-entra) {
-      animation: none;
+      @apply [animation:none];
     }
   }
   &:where([data-motion='off'] *) .sm-pill.is-entra {
-    animation: none;
+    @apply [animation:none];
   }
   /* crear en el sitio: el nombre se escribe en una pastilla nueva */
   & .sm-ren {
@@ -243,13 +183,10 @@
     cursor: text;
   }
   & .sm-ren::placeholder {
-    color: color-mix(in srgb, var(--sm-tinta) 55%, transparent);
-    font-weight: 600;
+    @apply [font-weight:600] text-[color:color-mix(in_srgb,var(--sm-tinta)_55%,transparent)];
   }
   & input.sm-pill.is-nueva {
-    cursor: text;
-    font-size: 0.72rem;
-    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ck-acc) 55%, transparent);
+    @apply cursor-text text-[length:0.72rem] [box-shadow:0_0_0_1.5px_color-mix(in_srgb,var(--ck-acc)_55%,transparent)];
   }
 }
 @keyframes smEntra {

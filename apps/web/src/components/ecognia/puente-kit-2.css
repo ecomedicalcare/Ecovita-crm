@@ -7,7 +7,7 @@
 /* ── Menú contextual ⋯ (.ck-menu, lo coloca kit/Menu.tsx) ── */
 .ck-menu {
   @apply relative z-9800 max-h-(--radix-dropdown-menu-content-available-height) min-w-55 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg;
-  animation: ckPop 0.18s var(--ck-ease);
+  @apply [animation:ckPop_0.18s_var(--ck-ease)];
 }
 .ck-menu button,
 .ck-menu a {
@@ -25,14 +25,11 @@
 .ck-alt {
   @apply relative isolate inline-flex max-w-full items-center gap-0.5 rounded-md border p-0.75;
   /* Con más opciones de las que caben (240 px), pasa a fila deslizable sin barra en vez de salirse de la página. */
-  overflow-x: auto;
-  scrollbar-width: none;
+  @apply [scrollbar-width:none] overflow-x-auto;
 }
 .ck-alt__ind {
   @apply absolute inset-y-0.75 left-0 -z-1 rounded-md bg-primary bg-degradado shadow-boton;
-  transition:
-    transform 0.35s var(--ck-spring),
-    width 0.35s var(--ck-ease);
+  @apply [transition:transform_0.35s_var(--ck-spring),width_0.35s_var(--ck-ease)];
 }
 .ck-alt button {
   @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-3 text-xs leading-none font-bold whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8;
@@ -41,22 +38,22 @@
   @apply text-primary-foreground hover:text-primary-foreground;
 }
 html[data-motion='off'] .ck-alt__ind {
-  transition: none;
+  @apply [transition:none];
 }
 @media (prefers-reduced-motion: reduce) {
   .ck-alt__ind {
-    transition: none;
+    @apply [transition:none];
   }
 }
 
 /* ── Paginación (.ck-pager con .ck-pager__info, __nav de .ck-pg y __jump) ── */
 .ck-pager {
   @apply grid items-center gap-3 border-t border-border bg-linear-to-t from-muted to-transparent px-4.5 py-3.5 max-md:justify-items-center max-md:text-center;
-  grid-template-columns: 1fr auto 1fr;
+  @apply grid-cols-[1fr_auto_1fr];
 }
 @media (width < 48rem) {
   .ck-pager {
-    grid-template-columns: 1fr;
+    @apply grid-cols-[1fr];
   }
 }
 .ck-pager__info {
@@ -85,7 +82,7 @@ html[data-motion='off'] .ck-alt__ind {
 }
 .ck-pg.is-active {
   @apply bg-primary bg-degradado text-primary-foreground shadow-boton;
-  animation: ckPop 0.3s var(--ck-ease);
+  @apply [animation:ckPop_0.3s_var(--ck-ease)];
 }
 .ck-pg--gap {
   @apply min-w-5.5 cursor-default text-muted-foreground;

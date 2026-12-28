@@ -50,26 +50,14 @@
 }
 
 @utility ico-app {
-  display: grid;
-  place-items: center;
-  color: var(--color-white);
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--app, var(--color-primary)) 75%, #fff),
-    var(--app, var(--color-primary))
-  );
-  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--app, var(--color-primary)) 60%, transparent);
-  transition:
-    transform 180ms var(--ck-ease),
-    box-shadow 180ms var(--ck-ease);
+  @apply grid place-items-center text-[color:var(--color-white)] [box-shadow:0_6px_14px_-6px_color-mix(in_srgb,var(--app,var(--color-primary))_60%,transparent)] [background:linear-gradient(_145deg,color-mix(in_srgb,var(--app,var(--color-primary))_75%,#fff),var(--app,var(--color-primary))_)] [transition:transform_180ms_var(--ck-ease),box-shadow_180ms_var(--ck-ease)];
   :where(.group\/app:hover, .group\/app:focus-visible) & {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 20px -6px color-mix(in srgb, var(--app, var(--color-primary)) 70%, transparent);
+    @apply [transform:translateY(-4px)] [box-shadow:0_10px_20px_-6px_color-mix(in_srgb,var(--app,var(--color-primary))_70%,transparent)];
   }
   @media (prefers-reduced-motion: reduce) {
     transition: none;
     :where(.group\/app:hover, .group\/app:focus-visible) & {
-      transform: none;
+      @apply [transform:none];
     }
   }
 }

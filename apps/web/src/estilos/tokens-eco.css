@@ -52,7 +52,7 @@
 /* Capa de Eco: tapa toda la pantalla, debajo de las ventanas del kit (9700) y de los avisos. Dentro, las piezas del kit
    toman la noche de Ecognia aunque la persona tenga otra paleta. */
 @utility eco-noche {
-  z-index: 9690;
+  @apply z-[9690] [background:radial-gradient(circle_at_15%_0,rgb(13_148_136_/_0.26),transparent_46%),radial-gradient(circle_at_90%_105%,rgb(79_70_229_/_0.3),transparent_50%),var(--color-noche-2)];
   --ck-acc: #5eead4;
   --ck-acc2: #a5b4fc;
   --eco-acc: #0d8f86;
@@ -63,22 +63,17 @@
   --ck-card: #121f42;
   --ck-soft: #1a2a50;
   --ck-line: #33496b;
-  background:
-    radial-gradient(circle at 15% 0, rgb(13 148 136 / 0.26), transparent 46%),
-    radial-gradient(circle at 90% 105%, rgb(79 70 229 / 0.3), transparent 50%), var(--color-noche-2);
 }
 /* La cifra de cada módulo, con el brillo de la esfera; la que pide atención, en ámbar */
 @utility eco-cifra {
-  color: #fff;
-  text-shadow: 0 0 22px rgb(94 234 212 / 0.55);
+  @apply text-[color:#fff] [text-shadow:0_0_22px_rgb(94_234_212_/_0.55)];
 }
 @utility eco-cifra-aviso {
-  color: #ffd88a;
-  text-shadow: 0 0 22px rgb(255 184 77 / 0.45);
+  @apply text-[color:#ffd88a] [text-shadow:0_0_22px_rgb(255_184_77_/_0.45)];
 }
 /* Celular: la esfera toma el alto que sobra y los resultados van debajo en dos columnas */
 @utility grid-rows-eco {
-  grid-template-rows: minmax(8rem, 1fr);
+  @apply grid-rows-[minmax(8rem,1fr)];
 }
 /* Desde tablet, la esfera en medio y las tarjetas a los lados: las filas se reparten el alto, pero nunca miden menos que su
    tarjeta (en una ventana baja se desliza, no se montan una sobre otra) */
@@ -87,51 +82,40 @@
 }
 /* El hueco donde se dibuja la esfera, y la parte que se toca: un círculo de su mismo tamaño */
 @utility eco-hueco {
-  container-type: size;
+  @apply [container-type:size];
 }
 @utility eco-hueco-toque {
-  width: min(80cqw, 80cqh);
-  aspect-ratio: 1;
+  @apply aspect-[1] w-[min(80cqw,80cqh)];
 }
 /* Recorridos (eco-3): la pantalla se atenúa y queda iluminado lo que Eco explica. Recorrido.tsx le da sitio y medida. */
 @utility eco-capa {
-  z-index: 9690;
+  @apply z-[9690];
 }
 /* eco-15: la esfera que guía el recorrido va por encima de la capa, debajo de las ventanas del kit. Mientras anda fuera, su botón queda vacío */
 @utility eco-viajera {
-  z-index: 9691;
+  @apply z-[9691];
 }
 html[data-eco-fuera] .eco-boton .eco-orbe {
-  opacity: 0;
+  @apply opacity-0;
 }
 @utility eco-foco {
-  border-radius: 12px;
-  outline: 2px solid #5eead4;
-  outline-offset: 2px;
-  box-shadow:
-    0 0 0 4px rgb(11 18 48 / 0.35),
-    0 0 28px 6px rgb(94 234 212 / 0.45),
-    0 0 0 200vmax rgb(11 18 48 / 0.62);
+  @apply rounded-[12px] [box-shadow:0_0_0_4px_rgb(11_18_48_/_0.35),0_0_28px_6px_rgb(94_234_212_/_0.45),0_0_0_200vmax_rgb(11_18_48_/_0.62)] [outline:2px_solid_#5eead4] outline-offset-[2px];
 }
 @utility eco-foco-nada {
-  box-shadow: 0 0 0 200vmax rgb(11 18 48 / 0.62);
+  @apply [box-shadow:0_0_0_200vmax_rgb(11_18_48_/_0.62)];
 }
 /* El carril de la barra de scroll queda fuera de cualquier capa: mientras Eco está abierto se pinta de noche */
 html:has(.eco-noche[role='dialog'], .eco-panel) {
-  background: var(--color-noche-2);
+  @apply [background:var(--color-noche-2)];
 }
 /* El aviso de tareas flota sobre lo que Eco señala: se aparta mientras dura el recorrido */
 html:has(.eco-capa) .esquina-tareas {
-  visibility: hidden;
+  @apply invisible;
 }
 /* Lo que Eco dice por su cuenta (eco-5): abajo a la derecha, donde no tapa el botón principal de la pantalla; en el celular,
    sobre la barra de abajo. Nunca sobre una ventana ni un recorrido, y el aviso de tareas de la Agenda espera a que se cierre */
 @utility eco-aviso {
-  z-index: 901;
-  right: 1.5rem;
-  bottom: calc(1.5rem + var(--eco-piso, 0rem));
-  width: 22rem;
-  max-height: calc(100dvh - 7rem - var(--eco-piso, 0rem));
+  @apply right-[1.5rem] bottom-[calc(1.5rem_+_var(--eco-piso,0rem))] z-[901] max-h-[calc(100dvh_-_7rem_-_var(--eco-piso,0rem))] w-[22rem];
   @media (width < 48rem) {
     left: 1rem;
     right: 1rem;
@@ -143,17 +127,15 @@ html:has(.eco-capa) .esquina-tareas {
   }
 }
 html:has(.eco-aviso) .esquina-tareas {
-  visibility: hidden;
+  @apply invisible;
 }
 html:has(.eco-capa, .eco-panel) :is(.eco-aviso, .eco-ondas) {
-  visibility: hidden;
+  @apply invisible;
 }
 /* eco-10 (Carlos, 26-dic-2026): la esfera abajo a la derecha, por equipo (Configuraciones › Asistente IA › Globito). `--eco-piso`
    es lo que ocupa: los avisos de esa esquina suben y la página deja sitio al final, así no tapa el último botón. */
 @utility eco-flotante {
-  z-index: 900;
-  right: 1.5rem;
-  bottom: 1.5rem;
+  @apply right-[1.5rem] bottom-[1.5rem] z-[900];
   @media (width < 48rem) {
     right: 1rem;
     bottom: calc(6rem + env(safe-area-inset-bottom));
@@ -161,7 +143,7 @@ html:has(.eco-capa, .eco-panel) :is(.eco-aviso, .eco-ondas) {
 }
 /* eco-16: las ondas alrededor de su botón, a su misma altura */
 @utility eco-ondas {
-  z-index: 900;
+  @apply z-[900];
 }
 html[data-eco-abajo] {
   --eco-piso: calc(var(--eco-lado, max(3.5rem, 56px)) + 0.5rem);
@@ -169,17 +151,17 @@ html[data-eco-abajo] {
 @media (width < 48rem) {
   /* La barra de guardar puede ir en 2 filas: la esfera queda encima (kit/estilos/16-barra-fija.css). Acostado va en una */
   html:has(.ck-barra-fija) .eco-flotante {
-    bottom: 16rem;
+    @apply bottom-[16rem];
     @media (max-height: 500px) and (orientation: landscape) {
       bottom: 11.5rem;
     }
   }
 }
 html[data-eco-abajo] main[data-marco] {
-  margin-bottom: var(--eco-piso, 0rem);
+  @apply mb-[var(--eco-piso,0rem)];
 }
 html[data-eco-abajo] .esquina-tareas {
-  bottom: calc(1.25rem + var(--eco-piso, 0rem));
+  @apply bottom-[calc(1.25rem_+_var(--eco-piso,0rem))];
   @media (width < 48rem) {
     bottom: calc(6rem + var(--eco-piso, 0rem) + env(safe-area-inset-bottom));
   }
@@ -187,15 +169,12 @@ html[data-eco-abajo] .esquina-tareas {
 /* El panel de un recorrido ocupa la derecha: la esfera se corre con la página */
 @media (width >= 64rem) {
   html:has(.eco-panel) .eco-flotante {
-    right: 27.75rem;
+    @apply right-[27.75rem];
   }
 }
 /* El globito: Globo.tsx mide su esfera y le da la orilla (--eco-der), la altura (--eco-alto) y dónde va el pico */
 @utility eco-globo {
-  z-index: 902;
-  right: var(--eco-der, 1.5rem);
-  width: max-content;
-  max-width: min(18rem, calc(100vw - 2rem));
+  @apply right-[var(--eco-der,1.5rem)] z-[902] w-[max-content] max-w-[min(18rem,calc(100vw_-_2rem))];
   &::after {
     content: '';
     position: absolute;
@@ -208,20 +187,19 @@ html[data-eco-abajo] .esquina-tareas {
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
   }
   &[data-ancla='abajo'] {
-    bottom: var(--eco-alto, 6rem);
+    @apply bottom-[var(--eco-alto,6rem)];
     &::after {
-      bottom: -7px;
+      @apply bottom-[-7px];
     }
   }
   &[data-lado]::after {
-    display: none;
+    @apply hidden;
   }
   &[data-ancla='cabecera'] {
     --eco-sale: -8px;
-    top: var(--eco-alto, 4rem);
+    @apply top-[var(--eco-alto,4rem)];
     &::after {
-      top: -7px;
-      transform: rotate(225deg);
+      @apply top-[-7px] [transform:rotate(225deg)];
     }
   }
 }
@@ -236,32 +214,32 @@ html:has(
     #crmHeader [aria-expanded='true']
   )
   :is(.eco-globo, .eco-ondas:has(+ .eco-globo)) {
-  visibility: hidden;
+  @apply invisible;
 }
 /* El panel de los recorridos (Carlos, 25-dic-2026): la pantalla se corre y le deja sitio, así nada queda debajo */
 @utility eco-panel {
-  width: 26.25rem;
+  @apply w-[26.25rem];
 }
 @media (width >= 64rem) {
   html:has(.eco-panel) .crm-layout {
-    padding-right: 26.25rem;
+    @apply pr-[26.25rem];
   }
 }
 /* Con el panel abierto queda menos sitio: las cifras de dinero pasan a dos por fila, como en una pantalla de ese ancho */
 @media (width >= 64rem) and (width <= 95rem) {
   html:has(.eco-panel) .ck-pulsod {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @apply grid-cols-[repeat(2,minmax(0,1fr))];
   }
   html:has(.eco-panel) .ck-pulsod .ck-pulse__cell:nth-child(n + 3 of .ck-pulse__cell) {
-    border-top: 1px dashed var(--ck-line);
+    @apply [border-top:1px_dashed_var(--ck-line)];
   }
   html:has(.eco-panel) .ck-pulsod .ck-pulse__cell:nth-child(3 of .ck-pulse__cell) {
-    border-left: 0;
+    @apply [border-left:0];
   }
   html:has(.eco-panel) .ck-pulsod.is-4 .ck-pulse__cell {
-    grid-column: auto;
+    @apply col-[auto];
   }
   html:has(.eco-panel) .ck-pulsod.is-3 .ck-pulse__cell:nth-child(3 of .ck-pulse__cell) {
-    grid-column: 1 / -1;
+    @apply col-[1_/_-1];
   }
 }

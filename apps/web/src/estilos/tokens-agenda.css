@@ -43,11 +43,10 @@
   }
 }
 @utility grid-cols-rejilla {
-  grid-template-columns: var(--gut) repeat(var(--cols), minmax(7.5rem, 1fr));
+  @apply grid-cols-[var(--gut)_repeat(var(--cols),minmax(7.5rem,1fr))];
 }
 @utility max-h-rejilla {
-  max-height: min(calc(100vh - 12rem), 1080px);
-  min-height: 26rem;
+  @apply max-h-[min(calc(100vh_-_12rem),1080px)] min-h-[26rem];
   @media (width < 40rem) {
     max-height: calc(100vh - 9rem);
     min-height: 22rem;
@@ -55,65 +54,51 @@
 }
 /* Scroll sutil: barra fina del color de la letra tenue. */
 @utility scroll-fino {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--ck-muted) 35%, transparent) transparent;
+  @apply [scrollbar-width:thin] [scrollbar-color:color-mix(in_srgb,var(--ck-muted)_35%,transparent)_transparent];
 }
 /* Hoy: raya del acento debajo del encabezado (indicador, no texto; R7). */
 @utility shadow-hoy {
-  box-shadow: inset 0 -2px 0 var(--ck-acc);
+  @apply [box-shadow:inset_0_-2px_0_var(--ck-acc)];
 }
 
 /* Fondos rayados: día no laborable, festivo, pausa del médico y horas fuera de su horario. */
 @utility bg-rayado-off {
-  background: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, #94a3b8 8%, transparent) 8px 9px);
+  @apply [background:repeating-linear-gradient(-45deg,transparent_0_8px,color-mix(in_srgb,#94a3b8_8%,transparent)_8px_9px)];
 }
 @utility bg-rayado-festivo {
-  background: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, #8b5cf6 9%, transparent) 8px 9px);
+  @apply [background:repeating-linear-gradient(-45deg,transparent_0_8px,color-mix(in_srgb,#8b5cf6_9%,transparent)_8px_9px)];
 }
 @utility bg-rayado-pausa {
-  background: repeating-linear-gradient(
-    -45deg,
-    transparent 0 6px,
-    color-mix(in srgb, #f59e0b 12%, transparent) 6px 7px
-  );
+  @apply [background:repeating-linear-gradient(_-45deg,transparent_0_6px,color-mix(in_srgb,#f59e0b_12%,transparent)_6px_7px_)];
 }
 @utility bg-fuera {
-  background: color-mix(in srgb, #94a3b8 9%, transparent);
+  @apply [background:color-mix(in_srgb,#94a3b8_9%,transparent)];
 }
 /* Fantasma al arrastrar: rayas del acento; en rojo si el hueco está ocupado. */
 @utility bg-rayado-fant {
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--ck-acc) 15%, transparent) 0 6px,
-    color-mix(in srgb, var(--ck-acc) 5%, transparent) 6px 12px
-  );
+  @apply [background:repeating-linear-gradient(_135deg,color-mix(in_srgb,var(--ck-acc)_15%,transparent)_0_6px,color-mix(in_srgb,var(--ck-acc)_5%,transparent)_6px_12px_)];
 }
 @utility bg-rayado-bloq {
-  background: repeating-linear-gradient(135deg, rgb(239 68 68 / 0.14) 0 6px, transparent 6px 12px);
+  @apply [background:repeating-linear-gradient(135deg,rgb(239_68_68_/_0.14)_0_6px,transparent_6px_12px)];
 }
 
 /* La cita: su color mezclado con la tarjeta, la letra teñida con su color y la sombra al levantarse. */
 @utility bg-k-suave {
-  background: color-mix(in srgb, var(--k) 14%, var(--ck-card));
+  @apply [background:color-mix(in_srgb,var(--k)_14%,var(--ck-card))];
 }
 @utility text-k-tinta {
   /* 55 % (M6): con 70 % el nombre no llegaba al contraste AA sobre su fondo teñido */
-  color: color-mix(in srgb, var(--k) 55%, var(--ck-text));
+  @apply text-[color:color-mix(in_srgb,var(--k)_55%,var(--ck-text))];
 }
 @utility shadow-cita {
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+  @apply [box-shadow:0_1px_2px_rgb(15_23_42_/_0.08)];
 }
 @utility shadow-cita-alzada {
-  box-shadow:
-    0 14px 26px -12px rgb(15 23 42 / 0.5),
-    0 3px 8px -4px color-mix(in srgb, var(--k) 45%, transparent);
+  @apply [box-shadow:0_14px_26px_-12px_rgb(15_23_42_/_0.5),0_3px_8px_-4px_color-mix(in_srgb,var(--k)_45%,transparent)];
 }
 /* Cita recién movida, esperando que el servidor confirme: late con el acento. */
 @utility animate-provisional {
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--ck-acc) 55%, transparent),
-    0 8px 18px -10px rgb(15 23 42 / 0.4);
-  animation: agArrLate 1s ease-in-out infinite;
+  @apply [animation:agArrLate_1s_ease-in-out_infinite] [box-shadow:0_0_0_2px_color-mix(in_srgb,var(--ck-acc)_55%,transparent),0_8px_18px_-10px_rgb(15_23_42_/_0.4)];
 }
 @keyframes agArrLate {
   50% {
@@ -125,13 +110,13 @@
 
 /* ── Lista y Sala ── */
 @utility grid-cols-fila {
-  grid-template-columns: 6.5rem minmax(0, 1fr) auto auto;
+  @apply grid-cols-[6.5rem_minmax(0,1fr)_auto_auto];
 }
 @utility grid-cols-fila-movil {
-  grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+  @apply grid-cols-[4.6rem_minmax(0,1fr)_auto];
 }
 @utility grid-cols-filtros {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  @apply grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))];
 }
 /* Entrada escalonada de las filas y tarjetas (--i la pone el componente). */
 @utility animate-entra {
@@ -150,9 +135,9 @@
 }
 /* Fila deslizable sin barra (estados de la Lista). */
 @utility scroll-oculto {
-  scrollbar-width: none;
+  @apply [scrollbar-width:none];
   &::-webkit-scrollbar {
-    display: none;
+    @apply hidden;
   }
 }
 
@@ -161,13 +146,10 @@
    estados se apagan y las del estado elegido se marcan con su color (--k). */
 @utility leyenda {
   & :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis] {
-    transition:
-      opacity 0.18s,
-      transform 0.18s,
-      outline-color 0.18s;
+    @apply [transition:opacity_0.18s,transform_0.18s,outline-color_0.18s];
   }
   &[data-lg]:where(:not([data-lg='festivo'], [data-lg='nolab'])) :where(.ag-bloque, .ag-chip, .ag-fila)[data-vis] {
-    opacity: 0.22;
+    @apply opacity-22;
   }
   &[data-lg='pendiente'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='pendiente'],
   &[data-lg='confirmada'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='confirmada'],
@@ -176,30 +158,24 @@
   &[data-lg='completada'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='completada'],
   &[data-lg='cancelada'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='cancelada'],
   &[data-lg='no_show'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='no_show'] {
-    opacity: 1;
-    outline: 2px solid var(--k);
-    outline-offset: 1px;
-    z-index: 3;
+    @apply z-[3] opacity-[1] [outline:2px_solid_var(--k)] outline-offset-[1px];
   }
   &[data-lg='festivo'] .is-festivo {
-    outline: 2px dashed #8b5cf6;
-    outline-offset: -3px;
+    @apply [outline:2px_dashed_#8b5cf6] outline-offset-[-3px];
   }
   &[data-lg='nolab'] .is-nolab {
-    outline: 2px dashed #94a3b8;
-    outline-offset: -3px;
+    @apply [outline:2px_dashed_#94a3b8] outline-offset-[-3px];
   }
 }
 @utility muestra-festivo {
-  background: repeating-linear-gradient(-45deg, #8b5cf6 0 2px, color-mix(in srgb, #8b5cf6 25%, transparent) 2px 4px);
+  @apply [background:repeating-linear-gradient(-45deg,#8b5cf6_0_2px,color-mix(in_srgb,#8b5cf6_25%,transparent)_2px_4px)];
 }
 @utility muestra-nolab {
-  background: repeating-linear-gradient(-45deg, #94a3b8 0 2px, transparent 2px 4px);
-  border: 1px solid #94a3b8;
+  @apply [background:repeating-linear-gradient(-45deg,#94a3b8_0_2px,transparent_2px_4px)] [border:1px_solid_#94a3b8];
 }
 /* Punto «en vivo»: una onda que sale y se desvanece. */
 @utility animate-onda {
-  animation: agOnda 2s ease-out infinite;
+  @apply [animation:agOnda_2s_ease-out_infinite];
 }
 @keyframes agOnda {
   from {
@@ -214,21 +190,19 @@
 
 /* ── Ventana de cita (cita/clases.ts) ── */
 @utility grid-cols-linea {
-  grid-template-columns: minmax(0, 1fr) 7.5rem auto minmax(0, 13rem) auto;
+  @apply grid-cols-[minmax(0,1fr)_7.5rem_auto_minmax(0,13rem)_auto];
   @media (width < 40rem) {
     grid-template-columns: minmax(0, 1fr) 6rem auto auto;
   }
 }
 @utility grid-cols-horas {
-  grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
+  @apply grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))];
 }
 
 /* Impresión de la vista actual (antes en ecovita/agenda-11.css): los colores de las citas y estados salen tal cual en papel */
 @utility color-exacto {
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  @apply [-webkit-print-color-adjust:exact] [print-color-adjust:exact];
   & * {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    @apply [-webkit-print-color-adjust:exact] [print-color-adjust:exact];
   }
 }

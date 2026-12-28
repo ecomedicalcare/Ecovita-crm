@@ -57,26 +57,15 @@
 
 /* Visor del escaneo: sus partes (data-parte) cambian con el estado del contenedor (data-estado leyendo, listo o mal). */
 @utility lec-visor {
-  max-height: 40vh;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.3),
-    0 18px 30px -18px rgb(2 6 23 / 0.6);
+  @apply max-h-[40vh] [box-shadow:0_0_0_1px_rgb(0_0_0_/_0.3),0_18px_30px_-18px_rgb(2_6_23_/_0.6)];
   & img {
-    filter: saturate(0.85) brightness(0.92);
-    transition: filter 0.4s var(--ck-ease);
+    @apply [filter:saturate(0.85)_brightness(0.92)] [transition:filter_0.4s_var(--ck-ease)];
   }
   & [data-parte='esquina'] {
-    position: absolute;
-    z-index: 2;
-    width: 26px;
-    height: 26px;
-    border: 0 solid var(--ck-acc);
-    transition:
-      transform 0.4s var(--ck-ease),
-      border-color 0.25s;
+    @apply absolute z-[2] h-[26px] w-[26px] [border:0_solid_var(--ck-acc)] [transition:transform_0.4s_var(--ck-ease),border-color_0.25s];
   }
   & [data-parte='linea'] {
-    box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ck-acc) 70%, transparent);
+    @apply [box-shadow:0_0_14px_3px_color-mix(in_srgb,var(--ck-acc)_70%,transparent)];
   }
   & [data-parte='cinta'] {
     border: 6px solid transparent;
@@ -84,127 +73,85 @@
   }
   [data-estado='listo'] & {
     & img {
-      filter: none;
+      @apply [filter:none];
     }
     & [data-parte='esquina'] {
-      transform: scale(1.18);
-      border-color: #34d399;
+      @apply [transform:scale(1.18)] border-[color:#34d399];
     }
     & [data-parte='destello'] {
-      animation: lec-destello 0.5s ease-out;
+      @apply [animation:lec-destello_0.5s_ease-out];
     }
   }
   [data-estado='listo'] &,
   [data-estado='mal'] & {
     & [data-parte='linea'] {
-      animation-play-state: paused;
-      opacity: 0;
+      @apply opacity-0 [animation-play-state:paused];
     }
   }
   [data-estado='mal'] & {
-    animation: lec-tiembla 0.45s;
+    @apply [animation:lec-tiembla_0.45s];
     & [data-parte='cinta'] {
-      opacity: 1;
+      @apply opacity-[1];
     }
   }
   @media (prefers-reduced-motion: reduce) {
     animation: none;
     & * {
-      animation: none;
+      @apply [animation:none];
     }
     & [data-parte='linea'] {
-      top: 50%;
+      @apply top-[50%];
     }
   }
 }
 /* Las 4 esquinas del visor (a, b, c, d) y del marco del recorte (nw, ne, sw, se). */
 @utility lec-esquina {
   &[data-q='a'] {
-    left: 10px;
-    top: 10px;
-    border-top-width: 4px;
-    border-left-width: 4px;
-    border-top-left-radius: 8px;
+    @apply top-[10px] left-[10px] [border-top-left-radius:8px] [border-top-width:4px] [border-left-width:4px];
   }
   &[data-q='b'] {
-    right: 10px;
-    top: 10px;
-    border-top-width: 4px;
-    border-right-width: 4px;
-    border-top-right-radius: 8px;
+    @apply top-[10px] right-[10px] [border-top-right-radius:8px] [border-top-width:4px] [border-right-width:4px];
   }
   &[data-q='c'] {
-    left: 10px;
-    bottom: 10px;
-    border-bottom-width: 4px;
-    border-left-width: 4px;
-    border-bottom-left-radius: 8px;
+    @apply bottom-[10px] left-[10px] [border-bottom-left-radius:8px] [border-bottom-width:4px] [border-left-width:4px];
   }
   &[data-q='d'] {
-    right: 10px;
-    bottom: 10px;
-    border-bottom-width: 4px;
-    border-right-width: 4px;
-    border-bottom-right-radius: 8px;
+    @apply right-[10px] bottom-[10px] [border-bottom-right-radius:8px] [border-right-width:4px] [border-bottom-width:4px];
   }
 }
 /* Recorte: el lienzo no pasa de 46 % del alto ni de 420 px, con el ancho que da su proporción (--lec-asp). */
 @utility lec-lienzo {
-  max-height: min(46vh, 420px);
-  max-width: calc(min(46vh, 420px) * var(--lec-asp, 10));
+  @apply max-h-[min(46vh,420px)] max-w-[calc(min(46vh,420px)_*_var(--lec-asp,10))];
 }
 /* Marco del recorte: oscurece lo que queda fuera. */
 @utility lec-marco {
-  box-shadow:
-    0 0 0 9999px rgb(2 6 23 / 0.55),
-    inset 0 0 0 1px rgb(0 0 0 / 0.25);
+  @apply [box-shadow:0_0_0_9999px_rgb(2_6_23_/_0.55),inset_0_0_0_1px_rgb(0_0_0_/_0.25)];
 }
 /* Esquinas del marco del recorte, con un área táctil de 44 px. */
 @utility lec-asa {
-  border: 4px solid var(--ck-acc);
+  @apply [border:4px_solid_var(--ck-acc)];
   &::after {
     content: '';
     position: absolute;
     inset: -12px;
   }
   &[data-q='nw'] {
-    left: -6px;
-    top: -6px;
-    border-right: 0;
-    border-bottom: 0;
-    border-top-left-radius: 10px;
-    cursor: nwse-resize;
+    @apply top-[-6px] left-[-6px] cursor-nwse-resize [border-top-left-radius:10px] [border-bottom:0] [border-right:0];
   }
   &[data-q='ne'] {
-    right: -6px;
-    top: -6px;
-    border-left: 0;
-    border-bottom: 0;
-    border-top-right-radius: 10px;
-    cursor: nesw-resize;
+    @apply top-[-6px] right-[-6px] cursor-nesw-resize [border-top-right-radius:10px] [border-bottom:0] [border-left:0];
   }
   &[data-q='sw'] {
-    left: -6px;
-    bottom: -6px;
-    border-right: 0;
-    border-top: 0;
-    border-bottom-left-radius: 10px;
-    cursor: nesw-resize;
+    @apply bottom-[-6px] left-[-6px] cursor-nesw-resize [border-bottom-left-radius:10px] [border-right:0] [border-top:0];
   }
   &[data-q='se'] {
-    right: -6px;
-    bottom: -6px;
-    border-left: 0;
-    border-top: 0;
-    border-bottom-right-radius: 10px;
-    cursor: nwse-resize;
+    @apply right-[-6px] bottom-[-6px] cursor-nwse-resize [border-bottom-right-radius:10px] [border-left:0] [border-top:0];
   }
 }
 /* Guía de la cámara: oscurece alrededor y se pone verde cuando la imagen está nítida (data-nitido). */
 @utility lec-guia {
-  top: 46%;
-  box-shadow: 0 0 0 9999px rgb(2 6 23 / 0.45);
+  @apply top-[46%] [box-shadow:0_0_0_9999px_rgb(2_6_23_/_0.45)];
   &[data-nitido='1'] {
-    border-color: #34d399;
+    @apply border-[color:#34d399];
   }
 }

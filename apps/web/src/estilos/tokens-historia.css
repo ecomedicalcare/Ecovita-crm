@@ -33,10 +33,7 @@
 /* Avatar con iniciales del color del sexo (data-sexo), forma de gota. La foto lo cubre si la hay. */
 @utility hc-avatar {
   --k: var(--ck-acc);
-  border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%;
-  color: var(--k);
-  background: color-mix(in srgb, var(--k) 13%, transparent);
-  border: 1px solid color-mix(in srgb, var(--k) 25%, transparent);
+  @apply rounded-[55%_45%_52%_48%_/_48%_54%_46%_52%] text-[color:var(--k)] [background:color-mix(in_srgb,var(--k)_13%,transparent)] [border:1px_solid_color-mix(in_srgb,var(--k)_25%,transparent)];
   &[data-sexo='F'] {
     --k: #db2777;
   }
@@ -46,19 +43,15 @@
 }
 /* Ícono redondeado en forma de gota (tipo de consulta, alergia, vacuna, medicamento). */
 @utility hc-gota {
-  border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%;
+  @apply rounded-[55%_45%_52%_48%_/_48%_54%_46%_52%];
 }
 /* Ícono lleno con el degradado del color de la pieza (título de pestaña, punto de la línea de tiempo). */
 @utility hc-lleno {
-  color: #fff;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--k, var(--ck-acc)) 60%, #fff), var(--k, var(--ck-acc)));
-  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--k, var(--ck-acc)) 80%, transparent);
+  @apply text-[color:#fff] [box-shadow:0_8px_16px_-8px_color-mix(in_srgb,var(--k,var(--ck-acc))_80%,transparent)] [background:linear-gradient(135deg,color-mix(in_srgb,var(--k,var(--ck-acc))_60%,#fff),var(--k,var(--ck-acc)))];
 }
 /* Punto de la línea de tiempo: el anillo del color de la tarjeta lo separa del hilo. */
 @utility hc-punto {
-  box-shadow:
-    0 0 0 4px var(--ck-card),
-    0 8px 18px -8px color-mix(in srgb, var(--k, var(--ck-acc)) 80%, transparent);
+  @apply [box-shadow:0_0_0_4px_var(--ck-card),0_8px_18px_-8px_color-mix(in_srgb,var(--k,var(--ck-acc))_80%,transparent)];
 }
 /* Hilo vertical de la línea de tiempo: del acento hacia transparente, detrás de los puntos. */
 @utility hc-hilo {
@@ -74,23 +67,23 @@
   }
   @media (width < 48rem) {
     &::before {
-      left: 17px;
+      @apply left-[17px];
     }
   }
 }
 /* Cabecera del expediente: tinte del acento que se apaga hacia la tarjeta. */
 @utility bg-hc-cabecera {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 10%, var(--ck-card)), var(--ck-card) 55%);
+  @apply [background:linear-gradient(135deg,color-mix(in_srgb,var(--ck-acc)_10%,var(--ck-card)),var(--ck-card)_55%)];
 }
 /* Barra de un diagnóstico frecuente: de menta al acento. */
 @utility bg-hc-barra {
-  background: linear-gradient(90deg, #2dd4bf, var(--ck-acc));
+  @apply [background:linear-gradient(90deg,#2dd4bf,var(--ck-acc))];
 }
 /* Fondo de lo que es solo del médico (notas privadas): tinte índigo y borde punteado. */
 @utility bg-hc-privado {
-  background: color-mix(in srgb, #6366f1 6%, var(--ck-soft));
+  @apply [background:color-mix(in_srgb,#6366f1_6%,var(--ck-soft))];
 }
 /* Borde de un borrador: ámbar punteado y un tinte cálido. */
 @utility bg-hc-borrador {
-  background: color-mix(in srgb, #f59e0b 5%, var(--ck-soft));
+  @apply [background:color-mix(in_srgb,#f59e0b_5%,var(--ck-soft))];
 }

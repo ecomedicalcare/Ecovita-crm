@@ -46,15 +46,12 @@
 
 /* Fondo a cuadros detrás de una imagen con transparencia (logo, sello). */
 @utility bg-cuadros {
-  background: repeating-conic-gradient(var(--ck-soft) 0 25%, var(--ck-card) 0 50%) 0 0 / 14px 14px;
+  @apply [background:repeating-conic-gradient(var(--ck-soft)_0_25%,var(--ck-card)_0_50%)_0_0_/_14px_14px];
 }
 
 /* Anillo de avance (puesta a punto): --p es el porcentaje y --k su color. */
 @utility anillo-cfg {
-  background: conic-gradient(
-    var(--k, var(--ck-acc)) calc(var(--p) * 1%),
-    color-mix(in srgb, var(--ck-line) 80%, transparent) 0
-  );
+  @apply [background:conic-gradient(_var(--k,var(--ck-acc))_calc(var(--p)_*_1%),color-mix(in_srgb,var(--ck-line)_80%,transparent)_0_)];
 }
 
 /* Membrete de muestra («Así se ve en el PDF»): la raya del encabezado del PDF. */
@@ -64,18 +61,15 @@
 
 /* Sello a tamaño real: --mm milímetros. */
 @utility sello-real {
-  width: calc(var(--mm) * 1mm);
-  height: calc(var(--mm) * 1mm);
+  @apply h-[calc(var(--mm)_*_1mm)] w-[calc(var(--mm)_*_1mm)];
 }
 
 /* Logo y sello en la hoja de muestra, a escala: --w y --mm son los milímetros configurados. */
 @utility logo-hoja {
-  width: calc(var(--w) * 0.28rem);
-  max-width: 6rem;
+  @apply w-[calc(var(--w)_*_0.28rem)] max-w-[6rem];
 }
 @utility sello-hoja {
-  width: calc(var(--mm) * 0.13rem);
-  height: calc(var(--mm) * 0.13rem);
+  @apply h-[calc(var(--mm)_*_0.13rem)] w-[calc(var(--mm)_*_0.13rem)];
 }
 
 /* Mi empresa › Horarios y feriados: semana en barras, año de feriados, salas y equipos. */
@@ -108,15 +102,11 @@
 
 /* Carril de un día: rayas finas cada hora entre las 6 a. m. y las 10 p. m. (16 tramos). */
 @utility carril-cfg {
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ck-soft) 0 calc(100% / 16 - 1px),
-    var(--ck-line) 0 calc(100% / 16)
-  );
+  @apply [background:repeating-linear-gradient(_90deg,var(--ck-soft)_0_calc(100%_/_16_-_1px),var(--ck-line)_0_calc(100%_/_16)_)];
 }
 /* La pausa (almuerzo): rayas ámbar. */
 @utility pausa-cfg {
-  background: repeating-linear-gradient(45deg, #f59e0b 0 6px, #fbbf24 6px 12px);
+  @apply [background:repeating-linear-gradient(45deg,#f59e0b_0_6px,#fbbf24_6px_12px)];
 }
 /* Asa para arrastrar un borde: una raya en el centro (blanca sobre la barra, oscura sobre la pausa). */
 @utility asa-cfg {
@@ -133,12 +123,12 @@
 }
 @utility asa-cfg-oscura {
   &::after {
-    background: rgb(0 0 0 / 0.35);
+    @apply [background:rgb(0_0_0_/_0.35)];
   }
 }
 /* Día de feriado apagado en el año: rayado. */
 @utility feriado-apagado {
-  background: repeating-linear-gradient(45deg, var(--ck-soft) 0 2px, var(--ck-line) 2px 4px);
+  @apply [background:repeating-linear-gradient(45deg,var(--ck-soft)_0_2px,var(--ck-line)_2px_4px)];
 }
 
 /* Finanzas y Comunicación: tarjetas de tipos (vendedor, comprobante), obligaciones y cabeceras con ícono. */
@@ -156,5 +146,5 @@
 
 /* Vista previa del modo paciente: la letra crece con el tamaño elegido (--f = 1, 1.15 o 1.3). */
 @utility letra-escala {
-  font-size: calc(0.75rem * var(--f, 1));
+  @apply text-[length:calc(0.75rem_*_var(--f,1))];
 }

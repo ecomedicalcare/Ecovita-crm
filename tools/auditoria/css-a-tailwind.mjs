@@ -181,7 +181,7 @@ const corchete = (v) =>
     .trim()
     .replace(/\s*,\s*/g, ',')
     .replace(/\s+/g, '_');
-const seguro = (v) => !/url\(|theme\(|;|\[|\]|\\|'|"/.test(v) && !v.includes('_');
+const seguro = (v) => !/url\(|theme\(|--[a-z-]+\(|;|\[|\]|\\|'|"/.test(v) && !v.includes('_');
 
 /** Una declaración → una utilidad, o null si se deja como está. */
 export function utilidad(prop, valor, importante) {

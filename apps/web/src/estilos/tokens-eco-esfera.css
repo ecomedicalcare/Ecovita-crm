@@ -95,12 +95,10 @@
 }
 /* La de abajo a la derecha: el botón nunca baja de 48 px */
 @utility eco-lado {
-  width: var(--eco-lado, max(3.5rem, 56px));
-  height: var(--eco-lado, max(3.5rem, 56px));
+  @apply h-[var(--eco-lado,max(3.5rem,56px))] w-[var(--eco-lado,max(3.5rem,56px))];
 }
 @utility eco-lado-orbe {
-  width: calc(var(--eco-lado, max(3.5rem, 56px)) - 0.5rem);
-  height: calc(var(--eco-lado, max(3.5rem, 56px)) - 0.5rem);
+  @apply h-[calc(var(--eco-lado,max(3.5rem,56px))_-_0.5rem)] w-[calc(var(--eco-lado,max(3.5rem,56px))_-_0.5rem)];
 }
 /* En la cabecera hay menos aire: flota la mitad */
 @utility eco-vuela-poco {
@@ -108,31 +106,15 @@
 }
 /* Esfera chica (cabecera, abajo a la derecha, avisos): el núcleo con la luz arriba y un reflejo que gira */
 @utility eco-orbe {
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle at 36% 30%,
-    #fff 0 6%,
-    var(--eco-luz) 24%,
-    var(--eco-hondo) 52%,
-    var(--eco-hondo2) 100%
-  );
-  filter: brightness(calc(0.7 + 0.3 * var(--eco-brillo, 1)));
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--eco-hondo) 16%, transparent),
-    0 0 calc(12px * var(--eco-brillo, 1)) color-mix(in srgb, var(--eco-hondo2) 45%, transparent);
+  @apply rounded-[9999px] [box-shadow:0_0_0_3px_color-mix(in_srgb,var(--eco-hondo)_16%,transparent),0_0_calc(12px_*_var(--eco-brillo,1))_color-mix(in_srgb,var(--eco-hondo2)_45%,transparent)] [filter:brightness(calc(0.7_+_0.3_*_var(--eco-brillo,1)))] [background:radial-gradient(_circle_at_36%_30%,#fff_0_6%,var(--eco-luz)_24%,var(--eco-hondo)_52%,var(--eco-hondo2)_100%_)];
 }
 @utility eco-orbe-luz {
-  border: var(--eco-aro, 0 solid transparent);
-  border-radius: 9999px;
-  background: var(--eco-reflejo, conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%));
-  transform: var(--eco-gira, none);
+  @apply [transform:var(--eco-gira,none)] rounded-[9999px] [background:var(--eco-reflejo,conic-gradient(transparent_0_55%,rgb(255_255_255_/_0.55)_78%,transparent_92%))] [border:var(--eco-aro,0_solid_transparent)];
 }
 /* Muestras de Configuraciones: la noche donde vive Eco y la página en claro, con cualquier tema */
 @utility eco-muestra {
-  background:
-    radial-gradient(circle at 15% 0, rgb(13 148 136 / 0.26), transparent 46%),
-    radial-gradient(circle at 90% 105%, rgb(79 70 229 / 0.3), transparent 50%), var(--color-noche-2);
+  @apply [background:radial-gradient(circle_at_15%_0,rgb(13_148_136_/_0.26),transparent_46%),radial-gradient(circle_at_90%_105%,rgb(79_70_229_/_0.3),transparent_50%),var(--color-noche-2)];
 }
 @utility eco-muestra-clara {
-  background: #fff;
+  @apply [background:#fff];
 }

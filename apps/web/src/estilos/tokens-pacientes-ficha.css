@@ -37,7 +37,7 @@
 @utility ficha-cabecera {
   --h1: color-mix(in srgb, var(--ck-acc) 72%, #fff);
   --h2: var(--eco-acc2, #6366f1);
-  border-radius: var(--radius-xl);
+  @apply rounded-[var(--radius-xl)];
   &[data-sexo='f'] {
     --h1: #f472b6;
     --h2: #a78bfa;
@@ -49,56 +49,50 @@
 /* Avatar de la cabecera: anillo de completitud (--p) con los colores de la cabecera. */
 @utility ficha-avatar {
   --p: 0;
-  background: conic-gradient(var(--h1), var(--h2) calc(var(--p) * 1%), rgb(100 116 139 / 0.2) 0);
-  filter: drop-shadow(0 12px 18px rgb(15 23 42 / 0.18));
+  @apply [filter:drop-shadow(0_12px_18px_rgb(15_23_42_/_0.18))] [background:conic-gradient(var(--h1),var(--h2)_calc(var(--p)_*_1%),rgb(100_116_139_/_0.2)_0)];
 }
 @utility bg-ficha-cara {
-  background: linear-gradient(135deg, var(--h1), var(--h2));
+  @apply [background:linear-gradient(135deg,var(--h1),var(--h2))];
 }
 
 /* Paneles y tarjetas del expediente con los radios del kit: exterior = interior + relleno (ESP-4, 25-dic-2026). */
 @utility ficha-panel {
-  border-radius: var(--radius-xl);
+  @apply rounded-[var(--radius-xl)];
 }
 @utility ficha-tarjeta {
-  border-radius: var(--radius-lg);
+  @apply rounded-[var(--radius-lg)];
 }
 @utility ficha-fila {
-  border-radius: var(--radius-md);
+  @apply rounded-[var(--radius-md)];
 }
 @utility ficha-dato {
-  border-radius: var(--radius-lg);
+  @apply rounded-[var(--radius-lg)];
 }
 /* Ícono de un dato con su tono (data-tono, ver pac-tono): forma de gota. */
 @utility ficha-gota {
-  border-radius: 50% 42% 50% 46%;
+  @apply rounded-[50%_42%_50%_46%];
 }
 /* Ícono del título de cada panel: el degradado del acento al índigo. */
 @utility ficha-icono {
-  border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 72%, #fff), var(--eco-acc2, #6366f1));
-  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--ck-acc) 70%, transparent);
+  @apply rounded-[55%_45%_50%_50%_/_50%_55%_45%_50%] [box-shadow:0_8px_16px_-8px_color-mix(in_srgb,var(--ck-acc)_70%,transparent)] [background:linear-gradient(135deg,color-mix(in_srgb,var(--ck-acc)_72%,#fff),var(--eco-acc2,#6366f1))];
 }
 /* Fondo de la tarjeta de la próxima cita: tinte índigo que se apaga. */
 @utility bg-ficha-cita {
-  background: linear-gradient(135deg, rgb(99 102 241 / 0.1), var(--ck-soft) 70%);
+  @apply [background:linear-gradient(135deg,rgb(99_102_241_/_0.1),var(--ck-soft)_70%)];
 }
 /* Anillo de completitud del resumen: como pac-anillo, con el fondo gris de la tarjeta. */
 @utility ficha-anillo {
   &::before {
-    inset: 9px;
-    background: var(--ck-soft);
-    box-shadow: none;
+    @apply inset-[9px] bg-muted [box-shadow:none];
   }
 }
 
 /* Aviso «Completa el expediente»: tinte ámbar sobre la tarjeta. */
 @utility bg-ficha-revision {
-  background: linear-gradient(120deg, rgb(251 191 36 / 0.12), rgb(251 191 36 / 0.03) 60%), var(--ck-card);
+  @apply [background:linear-gradient(120deg,rgb(251_191_36_/_0.12),rgb(251_191_36_/_0.03)_60%),var(--ck-card)];
 }
 @utility bg-ficha-ambar {
-  background: linear-gradient(135deg, #fbbf24, #d97706);
-  box-shadow: 0 8px 18px -10px #d97706;
+  @apply [box-shadow:0_8px_18px_-10px_#d97706] [background:linear-gradient(135deg,#fbbf24,#d97706)];
 }
 
 /* Línea de tiempo: el hilo vertical que une los puntos. */
@@ -116,25 +110,23 @@
 }
 /* Color de un punto, una ficha o un filtro de la línea de vida: sale de --c (el tipo de evento). */
 @utility ficha-color {
-  color: var(--c);
-  background: color-mix(in srgb, var(--c) 14%, var(--ck-card));
-  border-color: color-mix(in srgb, var(--c) 35%, transparent);
+  @apply border-[color:color-mix(in_srgb,var(--c)_35%,transparent)] text-[color:var(--c)] [background:color-mix(in_srgb,var(--c)_14%,var(--ck-card))];
 }
 @utility bg-c {
-  background: var(--c);
+  @apply [background:var(--c)];
 }
 @utility borde-c {
-  border-color: var(--c);
+  @apply border-[color:var(--c)];
 }
 @utility text-c {
-  color: var(--c);
+  @apply text-[color:var(--c)];
 }
 @utility sombra-c {
-  box-shadow: 0 8px 16px -10px var(--c);
+  @apply [box-shadow:0_8px_16px_-10px_var(--c)];
 }
 /* Cinta de años: el eje con el degradado hacia el acento, las marcas de cada año y la de «hoy». */
 @utility ficha-eje {
-  background: linear-gradient(90deg, var(--ck-line), color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)));
+  @apply [background:linear-gradient(90deg,var(--ck-line),color-mix(in_srgb,var(--ck-acc)_45%,var(--ck-line)))];
 }
 @utility ficha-marca {
   &::before {
@@ -160,37 +152,32 @@
   }
 }
 @utility ficha-punto {
-  margin: -7px 0 0 -7px;
-  border: 2.5px solid var(--ck-card);
-  background: var(--c);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent),
-    0 4px 10px -4px var(--c);
+  @apply [margin:-7px_0_0_-7px] [box-shadow:0_0_0_1px_color-mix(in_srgb,var(--c)_40%,transparent),0_4px_10px_-4px_var(--c)] [background:var(--c)] [border:2.5px_solid_var(--ck-card)];
 }
 /* Sombra de color de la etiqueta del paciente. */
 @utility sombra-etiqueta {
-  box-shadow: 0 6px 14px -8px var(--c);
+  @apply [box-shadow:0_6px_14px_-8px_var(--c)];
 }
 /* Tratamientos activos: tantos de 220 px como quepan. */
 @utility grid-cols-auto-tratamiento {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  @apply grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))];
 }
 /* «Completa el expediente»: tantos campos de 180 px como quepan. */
 @utility grid-cols-auto-revision {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  @apply grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))];
 }
 /* Las cuatro cifras de la cabecera: tantas de 210 px como quepan. */
 @utility grid-cols-auto-dato {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  @apply grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))];
 }
 /* Certificados: franja superior y barra de vigencia con el tono de su estado (--t de pac-tono). */
 @utility borde-arriba-tono {
-  border-top: 4px solid var(--t);
+  @apply [border-top:4px_solid_var(--t)];
 }
 @utility bg-tono {
-  background: var(--t);
+  @apply [background:var(--t)];
 }
 /* Tarjetas de certificados (290 px) y de tratamientos (220 px): tantas como quepan. */
 @utility grid-cols-auto-certificado {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  @apply grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))];
 }

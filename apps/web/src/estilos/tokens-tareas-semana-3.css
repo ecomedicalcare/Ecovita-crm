@@ -5,199 +5,104 @@
  */
 @utility sm-tarjetas {
   & .sm-ev-cuerpo {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 2px;
-    padding: 4px 22px 4px 8px;
-    overflow: hidden;
-    border-radius: inherit;
-    pointer-events: none;
+    @apply pointer-events-none absolute inset-0 flex flex-col justify-start gap-[2px] overflow-hidden rounded-[inherit] [padding:4px_22px_4px_8px];
   }
   & .sm-ev-t {
-    display: block;
-    font-weight: 650;
-    font-size: 12px;
-    line-height: 1.22;
-    letter-spacing: -0.008em;
-    color: color-mix(in srgb, var(--barra) 58%, var(--ck-text));
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @apply block overflow-hidden text-[length:12px] [line-height:1.22] [font-weight:650] [letter-spacing:-0.008em] text-ellipsis whitespace-nowrap text-[color:color-mix(in_srgb,var(--barra)_58%,var(--ck-text))];
   }
   & .sm-ev-h {
-    font-size: 10.5px;
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--ck-muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    @apply overflow-hidden text-[length:10.5px] [line-height:1.2] [font-weight:500] text-ellipsis whitespace-nowrap text-muted-foreground tabular-nums;
   }
   & .sm-ev.is-largo .sm-ev-t {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    @apply [display:-webkit-box] whitespace-normal [-webkit-box-orient:vertical] [-webkit-line-clamp:2];
   }
   & .sm-ev.is-corto .sm-ev-cuerpo {
-    flex-direction: row;
-    align-items: center;
-    gap: 7px;
-    padding-top: 2px;
-    padding-bottom: 2px;
+    @apply flex-row items-center gap-[7px] pt-[2px] pb-[2px];
   }
   & .sm-ev.is-corto .sm-ev-t {
-    flex: 0 1 auto;
-    min-width: 0;
-    font-size: 11.5px;
+    @apply min-w-0 [flex:0_1_auto] text-[length:11.5px];
   }
   & .sm-ev.is-corto .sm-ev-h {
-    flex: 0 0 auto;
+    @apply [flex:0_0_auto];
   }
   & .sm-ev.is-diminuto .sm-ev-h,
   & .sm-ev.is-corto .sm-fin {
-    display: none;
+    @apply hidden;
   }
   @container (max-width: 168px) {
     & .sm-ev.is-corto .sm-ev-h {
-      display: none;
+      @apply hidden;
     }
   }
   @container (max-width: 112px) {
     & .sm-ev-h .sm-fin {
-      display: none;
+      @apply hidden;
     }
   }
   & .sm-ev.is-estrecho .sm-ev-cuerpo {
-    padding-left: 6px;
-    padding-right: 17px;
+    @apply pr-[17px] pl-[6px];
   }
   & .sm-ev.is-estrecho .sm-ev-t {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    font-size: 11px;
-    line-height: 1.14;
+    @apply [display:-webkit-box] text-[length:11px] [line-height:1.14] whitespace-normal [-webkit-box-orient:vertical] [-webkit-line-clamp:2];
   }
   & .sm-ev.is-estrecho.is-corto .sm-ev-t {
-    -webkit-line-clamp: 1;
+    @apply [-webkit-line-clamp:1];
   }
   & .sm-ev.is-estrecho:not(.is-largo) .sm-ev-h {
-    display: none;
+    @apply hidden;
   }
   & .sm-ev.is-hecha .sm-ev-t {
     text-decoration: line-through;
     text-decoration-thickness: 1.5px;
   }
   & .sm-ev.is-nueva .sm-ev-h {
-    opacity: 0.8;
+    @apply opacity-80;
   }
   /* el círculo de hecha; en columnas angostas se queda, más pequeño (pedido de Carlos) */
   & .sm-chk {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    z-index: 3;
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    padding: 0;
-    border-radius: 50%;
-    cursor: pointer;
-    border: 1.5px solid color-mix(in srgb, var(--barra) 65%, transparent);
-    background: var(--ck-card);
-    color: #fff;
-    transition:
-      transform 0.3s var(--sm-muelle),
-      background 0.2s;
+    @apply absolute top-[4px] right-[4px] z-[3] grid h-[16px] w-[16px] cursor-pointer place-items-center rounded-[50%] bg-card p-0 text-[color:#fff] [border:1.5px_solid_color-mix(in_srgb,var(--barra)_65%,transparent)] [transition:transform_0.3s_var(--sm-muelle),background_0.2s];
   }
   & .sm-chk svg {
-    width: 10px;
-    height: 10px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0;
-    transform: scale(0.4);
-    transition:
-      opacity 0.3s,
-      transform 0.3s var(--sm-muelle);
+    @apply h-[10px] w-[10px] [transform:scale(0.4)] fill-[color:none] stroke-current [stroke-width:3.4] opacity-0 [stroke-linecap:round] [stroke-linejoin:round] [transition:opacity_0.3s,transform_0.3s_var(--sm-muelle)];
   }
   @media (hover: hover) {
     & .sm-chk:hover {
-      transform: scale(1.18);
+      @apply [transform:scale(1.18)];
     }
   }
   & .sm-chk:focus-visible {
-    outline: 2px solid var(--sm-acc);
-    outline-offset: 1px;
+    @apply [outline:2px_solid_var(--sm-acc)] outline-offset-[1px];
   }
   & .sm-ev.is-hecha .sm-chk {
-    background: var(--tr-ok);
-    border-color: var(--tr-ok);
+    @apply border-[color:var(--tr-ok)] [background:var(--tr-ok)];
   }
   & .sm-ev.is-hecha .sm-chk svg {
-    opacity: 1;
-    transform: none;
+    @apply [transform:none] opacity-[1];
   }
   & .sm-ev.is-estrecho .sm-chk {
-    top: 3px;
-    right: 3px;
-    width: 13px;
-    height: 13px;
-    border-width: 1.3px;
+    @apply top-[3px] right-[3px] h-[13px] w-[13px] [border-width:1.3px];
   }
   & .sm-ev.is-estrecho .sm-chk svg {
-    width: 8px;
-    height: 8px;
+    @apply h-[8px] w-[8px];
   }
   /* el asa para estirar: se ve al pasar, con foco o mientras se mueve; en táctil siempre, tenue */
   & .sm-asa {
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    bottom: -5px;
-    height: 14px;
-    display: grid;
-    place-items: center;
-    cursor: ns-resize;
-    z-index: 3;
-    touch-action: none;
+    @apply absolute right-[6px] bottom-[-5px] left-[6px] z-[3] grid h-[14px] cursor-ns-resize touch-none place-items-center;
   }
   & .sm-asa i {
-    width: 26px;
-    height: 4px;
-    border-radius: 4px;
-    background: var(--barra);
-    opacity: 0;
-    transform: scaleX(0.4);
-    transition:
-      opacity 0.2s,
-      transform 0.35s var(--sm-muelle);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fondo) 80%, #fff);
+    @apply h-[4px] w-[26px] [transform:scaleX(0.4)] rounded-[4px] opacity-0 [box-shadow:0_0_0_2px_color-mix(in_srgb,var(--fondo)_80%,#fff)] [background:var(--barra)] [transition:opacity_0.2s,transform_0.35s_var(--sm-muelle)];
   }
   @media (hover: hover) {
     & .sm-ev:hover .sm-asa i {
-      opacity: 0.85;
-      transform: none;
+      @apply [transform:none] opacity-85;
     }
   }
   & :is(.sm-ev:focus-visible, .sm-ev.is-alza, .sm-ev.is-estira) .sm-asa i {
-    opacity: 0.9;
-    transform: none;
+    @apply [transform:none] opacity-90;
   }
   @media (hover: none) {
     & .sm-asa i {
-      opacity: 0.5;
-      transform: none;
+      @apply [transform:none] opacity-50;
     }
   }
   /* crear en el sitio: el nombre se escribe en la tarjeta nueva */
@@ -216,7 +121,6 @@
     cursor: text;
   }
   & .sm-ren::placeholder {
-    color: color-mix(in srgb, var(--sm-tinta) 55%, transparent);
-    font-weight: 600;
+    @apply [font-weight:600] text-[color:color-mix(in_srgb,var(--sm-tinta)_55%,transparent)];
   }
 }

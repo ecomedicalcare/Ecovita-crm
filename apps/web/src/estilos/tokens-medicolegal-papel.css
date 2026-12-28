@@ -70,78 +70,40 @@
     --p-soft: #111c33;
     --p-head: #1e293b;
     --p-slip: #f8fafc;
-    box-shadow:
-      0 0 0 1px rgba(148, 163, 184, 0.08),
-      0 24px 50px -28px #000;
+    @apply [box-shadow:0_0_0_1px_rgba(148,163,184,0.08),0_24px_50px_-28px_#000];
   }
   & .dlp-marca-agua {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-    font:
-      800 clamp(3rem, 12vw, 8rem)/1 system-ui,
-      sans-serif;
-    letter-spacing: 0.12em;
-    color: currentColor;
-    opacity: 0.06;
-    transform: rotate(-28deg);
+    @apply pointer-events-none absolute inset-0 z-[-1] grid [transform:rotate(-28deg)] place-items-center [letter-spacing:0.12em] text-current opacity-6 [font:800_clamp(3rem,12vw,8rem)/1_system-ui,sans-serif];
   }
   &.dlf-paper.is-rev .dlp-marca-agua {
-    color: var(--dlf-rev);
+    @apply text-[color:var(--dlf-rev)];
   }
   &.dlf-paper.is-anu .dlp-marca-agua {
-    color: var(--dlf-anu);
+    @apply text-[color:var(--dlf-anu)];
   }
   & .dlp-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
-    padding-bottom: 0.85rem;
-    margin-bottom: 1rem;
-    border-bottom: 2px solid var(--dlp);
+    @apply mb-[1rem] flex items-end justify-between gap-[1rem] pb-[0.85rem] [border-bottom:2px_solid_var(--dlp)];
   }
   & .dlp-clinica {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    min-width: 0;
+    @apply flex min-w-0 items-center gap-[0.85rem];
   }
   & .dlp-logo {
-    width: 64px;
-    max-height: 58px;
-    object-fit: contain;
-    flex: none;
+    @apply max-h-[58px] w-[64px] flex-none object-contain;
   }
   [data-theme='dark'] & .dlp-logo {
-    padding: 0.25rem;
-    border-radius: 10px;
-    background: #f8fafc;
+    @apply rounded-[10px] p-[0.25rem] [background:#f8fafc];
   }
   & .dlp-clinica b {
-    display: block;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--p-strong);
-    letter-spacing: -0.01em;
+    @apply block text-[length:1.05rem] [font-weight:800] [letter-spacing:-0.01em] text-[color:var(--p-strong)];
   }
   & .dlp-clinica b span {
-    font-weight: 600;
-    color: var(--p-muted);
+    @apply [font-weight:600] text-[color:var(--p-muted)];
   }
   & .dlp-clinica i {
-    display: block;
-    font-size: 0.78rem;
-    color: var(--p-muted);
+    @apply block text-[length:0.78rem] text-[color:var(--p-muted)];
   }
   & .dlp-clinica small {
-    display: block;
-    font-size: 0.72rem;
-    line-height: 1.45;
-    color: var(--p-muted);
+    @apply block text-[length:0.72rem] [line-height:1.45] text-[color:var(--p-muted)];
   }
   & .dlp-folio {
     flex: none;
@@ -152,24 +114,13 @@
     gap: 0.1rem;
   }
   & .dlp-folio small {
-    font-size: 0.64rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--p-muted);
+    @apply text-[length:0.64rem] [letter-spacing:0.1em] text-[color:var(--p-muted)] uppercase;
   }
   & .dlp-folio b {
-    font:
-      700 1rem/1.2 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Consolas,
-      monospace;
-    letter-spacing: 0.04em;
-    color: var(--p-strong);
+    @apply [letter-spacing:0.04em] text-[color:var(--p-strong)] [font:700_1rem/1.2_ui-monospace,SFMono-Regular,Menlo,Consolas,monospace];
   }
   & .dlp-folio span {
-    font-size: 0.72rem;
-    color: var(--p-muted);
+    @apply text-[length:0.72rem] text-[color:var(--p-muted)];
   }
   & .dlp-estado {
     margin-top: 0.2rem;
@@ -184,105 +135,57 @@
     background: var(--dlf-ok-bg);
   }
   & .dlp-estado.is-pend {
-    color: var(--dlf-pend);
-    background: var(--dlf-pend-bg);
+    @apply text-[color:var(--dlf-pend)] [background:var(--dlf-pend-bg)];
   }
   & .dlp-estado.is-rev {
-    color: var(--dlf-rev);
-    background: var(--dlf-rev-bg);
+    @apply text-[color:var(--dlf-rev)] [background:var(--dlf-rev-bg)];
   }
   & .dlp-estado.is-anu {
-    color: var(--dlf-anu);
-    background: var(--dlf-anu-bg);
+    @apply text-[color:var(--dlf-anu)] [background:var(--dlf-anu-bg)];
   }
   & .dlp-titulo {
-    text-align: center;
-    margin: 0.3rem 0 1rem;
+    @apply [margin:0.3rem_0_1rem] text-center;
   }
   & .dlp-titulo h2 {
-    margin: 0;
-    font-size: clamp(1.05rem, 2.2vw, 1.32rem);
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    color: var(--p-strong);
+    @apply m-0 text-[length:clamp(1.05rem,2.2vw,1.32rem)] [font-weight:800] [letter-spacing:0.06em] text-[color:var(--p-strong)];
   }
   & .dlp-titulo .dlp-titulo__sub {
-    margin: 0.1rem 0 0;
-    font-size: 0.86rem;
-    font-weight: 700;
-    font-style: normal;
-    color: var(--dlp);
+    @apply [margin:0.1rem_0_0] text-[length:0.86rem] [font-weight:700] text-[color:var(--dlp)] not-italic;
   }
   & .dlp-titulo p {
-    margin: 0.15rem 0 0;
-    font-size: 0.78rem;
-    font-style: italic;
-    color: var(--p-muted);
+    @apply [margin:0.15rem_0_0] text-[length:0.78rem] text-[color:var(--p-muted)] italic;
   }
   & .dlp-banda {
-    display: flex;
-    gap: 0.6rem;
-    align-items: flex-start;
-    margin: 0 0 1rem;
-    padding: 0.7rem 0.9rem;
-    border-radius: 12px;
-    font-size: 0.84rem;
-    line-height: 1.5;
+    @apply [margin:0_0_1rem] flex items-start gap-[0.6rem] rounded-[12px] [padding:0.7rem_0.9rem] text-[length:0.84rem] [line-height:1.5];
   }
   & .dlp-banda .crm-ico {
-    width: 18px;
-    height: 18px;
-    flex: none;
-    margin-top: 1px;
+    @apply mt-[1px] h-[18px] w-[18px] flex-none;
   }
   & .dlp-banda.is-rev {
-    color: var(--dlf-rev);
-    background: var(--dlf-rev-bg);
-    border: 1px solid color-mix(in srgb, var(--dlf-rev) 30%, transparent);
+    @apply text-[color:var(--dlf-rev)] [background:var(--dlf-rev-bg)] [border:1px_solid_color-mix(in_srgb,var(--dlf-rev)_30%,transparent)];
   }
   & .dlp-banda.is-anu {
-    color: var(--dlf-anu);
-    background: var(--dlf-anu-bg);
-    border: 1px solid color-mix(in srgb, var(--dlf-anu) 30%, transparent);
+    @apply text-[color:var(--dlf-anu)] [background:var(--dlf-anu-bg)] [border:1px_solid_color-mix(in_srgb,var(--dlf-anu)_30%,transparent)];
   }
   & .dlp-banda.is-pend {
-    color: var(--dlf-pend);
-    background: var(--dlf-pend-bg);
-    border: 1px solid color-mix(in srgb, var(--dlf-pend) 30%, transparent);
+    @apply text-[color:var(--dlf-pend)] [background:var(--dlf-pend-bg)] [border:1px_solid_color-mix(in_srgb,var(--dlf-pend)_30%,transparent)];
   }
   & .dlp-ficha {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
-    margin-bottom: 1.2rem;
+    @apply mb-[1.2rem] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[0.9rem];
   }
   & .dlp-caja {
-    border: 1px solid var(--p-line);
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--p-bg);
+    @apply overflow-hidden rounded-[12px] [background:var(--p-bg)] [border:1px_solid_var(--p-line)];
   }
   & .dlp-caja h3 {
-    margin: 0;
-    padding: 0.4rem 0.8rem;
-    font-size: 0.66rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #fff;
-    background: var(--dlp);
+    @apply m-0 [padding:0.4rem_0.8rem] text-[length:0.66rem] [font-weight:800] [letter-spacing:0.12em] text-[color:#fff] uppercase [background:var(--dlp)];
   }
   & .dlp-caja.is-doc h3 {
-    background: var(--p-head);
+    @apply [background:var(--p-head)];
   }
   & .dlp-caja dl {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin: 0;
+    @apply m-0 grid grid-cols-[1fr_1fr];
   }
   & .dlp-caja dl > div {
-    padding: 0.45rem 0.8rem;
-    border-top: 1px solid var(--p-line);
-    min-width: 0;
+    @apply min-w-0 [padding:0.45rem_0.8rem] [border-top:1px_solid_var(--p-line)];
   }
 }

@@ -2,11 +2,10 @@
 
 /* Campo de número sin las flechas del navegador: en táctil estorban y con la rueda del mouse cambian el valor solas. */
 @utility sin-flechas {
-  appearance: textfield;
+  @apply [appearance:textfield];
   &::-webkit-inner-spin-button,
   &::-webkit-outer-spin-button {
-    appearance: none;
-    margin: 0;
+    @apply m-0 [appearance:none];
   }
 }
 

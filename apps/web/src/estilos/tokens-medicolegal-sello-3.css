@@ -11,45 +11,41 @@
     &.sello-dl.sello-dl .dls-sello.is-espera::before,
     &.sello-dl.sello-dl .dls-firmado.is-on,
     &.sello-dl.sello-dl .dls-timbre.is-puesto {
-      animation: none !important;
-      opacity: 1;
+      @apply [animation:none]! opacity-[1];
     }
     &.sello-dl.sello-dl .dls-sello.is-puesto img,
     &.sello-dl.sello-dl .dls-sello.is-puesto .dls-sello__svg {
-      transform: none;
+      @apply [transform:none];
     }
     &.sello-dl.sello-dl .dls-firmado.is-on {
-      transform: rotate(-6deg);
+      @apply [transform:rotate(-6deg)];
     }
     &.sello-dl.sello-dl .dls-timbre.is-puesto {
-      transform: rotate(-8deg);
+      @apply [transform:rotate(-8deg)];
     }
     &.sello-dl.sello-dl .dls-firmado svg,
     &.sello-dl.sello-dl .dls-timbre__sup svg {
-      stroke-dashoffset: 0;
-      animation: none !important;
+      @apply [animation:none]! [stroke-dashoffset:0];
     }
     &.sello-dl.sello-dl .dls-listo__firmas i {
-      clip-path: none;
-      animation: none !important;
+      @apply [animation:none]! [clip-path:none];
     }
     &.sello-dl.sello-dl.dls-listo,
     &.sello-dl.sello-dl .dls-listo__card {
-      transition: none;
+      @apply [transition:none];
     }
   }
   @media print {
     &.sello-dl.sello-dl .dls-sello.is-espera::before,
     &.sello-dl.sello-dl .dls-sello__hint,
     &.sello-dl.sello-dl .dls-esq {
-      display: none !important;
+      @apply hidden!;
     }
     &.sello-dl.sello-dl .dls-sello img,
     &.sello-dl.sello-dl .dls-sello .dls-sello__svg,
     &.sello-dl.sello-dl .dls-firmado,
     &.sello-dl.sello-dl .dls-timbre {
-      animation: none !important;
-      opacity: 1 !important;
+      @apply [animation:none]! opacity-[1]!;
     }
   }
 }

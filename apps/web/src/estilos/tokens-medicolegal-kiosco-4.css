@@ -6,95 +6,55 @@
     --kf-kiosco-dl-4: var(--animate-dlfLate);
   }
   &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__codigo b {
-    font:
-      700 1.15rem/1.2 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      monospace;
-    letter-spacing: 0.08em;
-    color: var(--ck-acc);
-    outline: none;
+    @apply [letter-spacing:0.08em] text-marca [outline:none] [font:700_1.15rem/1.2_ui-monospace,SFMono-Regular,Menlo,monospace];
   }
   &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__devolver {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.7rem 1.1rem;
-    border-radius: 999px;
-    font-weight: 700;
-    color: var(--dlf-pend) !important;
-    background: var(--dlf-pend-bg);
-    animation: dlfLate 2.4s ease-in-out infinite;
+    @apply inline-flex [animation:dlfLate_2.4s_ease-in-out_infinite] items-center gap-[0.5rem] rounded-[999px] [padding:0.7rem_1.1rem] [font-weight:700] text-[color:var(--dlf-pend)]! [background:var(--dlf-pend-bg)];
   }
   &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__aviso {
-    position: absolute;
-    left: 50%;
-    bottom: calc(1.2rem + env(safe-area-inset-bottom));
-    z-index: 3;
-    max-width: min(92vw, 560px);
-    padding: 0.85rem 1.1rem;
-    border-radius: 14px;
-    color: #fff;
-    background: var(--ck-text);
-    font-weight: 600;
-    font-size: 0.95rem;
-    box-shadow: 0 20px 40px -18px rgba(0, 0, 0, 0.5);
-    transform: translate(-50%, 160%);
-    transition: transform 0.35s var(--dlf-spring);
-    pointer-events: none;
+    @apply pointer-events-none absolute bottom-[calc(1.2rem_+_env(safe-area-inset-bottom))] left-[50%] z-[3] max-w-[min(92vw,560px)] [transform:translate(-50%,160%)] rounded-[14px] bg-foreground [padding:0.85rem_1.1rem] text-[length:0.95rem] [font-weight:600] text-[color:#fff] [box-shadow:0_20px_40px_-18px_rgba(0,0,0,0.5)] [transition:transform_0.35s_var(--dlf-spring)];
   }
   &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__aviso.is-on {
-    transform: translate(-50%, 0);
+    @apply [transform:translate(-50%,0)];
   }
   @media (max-width: 720px) {
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__top {
-      grid-template-columns: 1fr auto;
-      gap: 0.5rem;
-      padding: 0.55rem 0.7rem;
+      @apply grid-cols-[1fr_auto] gap-[0.5rem] [padding:0.55rem_0.7rem];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__marca span {
-      display: none;
+      @apply hidden;
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__tit {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      text-align: left;
+      @apply col-[1_/_-1] row-[2] text-left;
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__marca {
-      grid-row: 1;
+      @apply row-[1];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__tool,
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__fs {
-      min-width: 40px;
-      height: 40px;
-      padding: 0 0.5rem;
+      @apply h-[40px] min-w-[40px] [padding:0_0.5rem];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__fs {
-      font-size: 0;
-      gap: 0;
+      @apply gap-0 text-[length:0];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__fs .crm-ico {
-      width: 18px;
-      height: 18px;
+      @apply h-[18px] w-[18px];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__pasos li {
-      padding: 0.3rem 0.6rem 0.3rem 0.3rem;
-      font-size: 0.78rem;
+      @apply [padding:0.3rem_0.6rem_0.3rem_0.3rem] text-[length:0.78rem];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__main {
-      padding: 0.7rem 0.7rem 0.8rem;
+      @apply [padding:0.7rem_0.7rem_0.8rem];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__rep {
-      grid-template-columns: 1fr;
+      @apply grid-cols-[1fr];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__pie .dlf-k__cta,
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__pie .dlf-k__sec {
-      flex: 1;
-      padding: 0 1rem;
+      @apply flex-1 [padding:0_1rem];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__pie > span {
-      width: 100%;
-      text-align: center;
+      @apply w-full text-center;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -102,23 +62,22 @@
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__punto,
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__hola-ico,
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__devolver {
-      animation: none !important;
+      @apply [animation:none]!;
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl.dlf-k,
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__prog i,
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__check,
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__check .crm-ico {
-      transition: none !important;
+      @apply [transition:none]!;
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__sellado {
-      animation: none;
+      @apply [animation:none];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__firmitas b {
-      clip-path: none;
-      animation: none !important;
+      @apply [animation:none]! [clip-path:none];
     }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__doc {
-      scroll-behavior: auto;
+      @apply [scroll-behavior:auto];
     }
   }
 }

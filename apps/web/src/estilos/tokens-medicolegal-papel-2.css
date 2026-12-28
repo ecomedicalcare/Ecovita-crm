@@ -3,67 +3,51 @@
  */
 @utility papel-dl-2 {
   &.papel-dl .dlp-caja dl > div:first-child {
-    border-top: 0;
+    @apply [border-top:0];
   }
   &.papel-dl .dlp-caja dl > div.is-ancho {
-    grid-column: 1 / -1;
+    @apply col-[1_/_-1];
   }
   &.papel-dl .dlp-caja dl > div:not(.is-ancho) + div:not(.is-ancho) {
-    border-left: 1px solid var(--p-line);
+    @apply [border-left:1px_solid_var(--p-line)];
   }
   &.papel-dl .dlp-caja dt {
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--p-muted);
+    @apply text-[length:0.62rem] [font-weight:700] [letter-spacing:0.08em] text-[color:var(--p-muted)] uppercase;
   }
   &.papel-dl .dlp-caja dd {
-    margin: 0.05rem 0 0;
-    font-size: 0.86rem;
-    font-weight: 700;
-    color: var(--p-strong);
-    overflow-wrap: anywhere;
+    @apply [margin:0.05rem_0_0] text-[length:0.86rem] [font-weight:700] [overflow-wrap:anywhere] text-[color:var(--p-strong)];
   }
   &.papel-dl .dlp-caja dd.is-grande {
-    font-size: 1rem;
+    @apply text-[length:1rem];
   }
   &.papel-dl .dlp-caja dd small {
-    font-weight: 500;
-    color: var(--p-muted);
+    @apply [font-weight:500] text-[color:var(--p-muted)];
   }
   &.papel-dl .dlp-caja .is-nd {
-    font-weight: 500;
-    color: var(--p-muted);
+    @apply [font-weight:500] text-[color:var(--p-muted)];
   }
   &.papel-dl .dlp-cuerpo {
-    text-align: justify;
-    hyphens: auto;
-    color: var(--p-text);
+    @apply text-justify [hyphens:auto] text-[color:var(--p-text)];
   }
   &.papel-dl .dlp-cuerpo p {
-    margin: 0 0 0.65rem;
+    @apply [margin:0_0_0.65rem];
   }
   &.papel-dl .dlp-cuerpo ul,
   &.papel-dl .dlp-cuerpo ol {
-    margin: 0 0 0.7rem 1.2rem;
-    padding: 0;
+    @apply [margin:0_0_0.7rem_1.2rem] p-0;
   }
   &.papel-dl .dlp-cuerpo li {
-    margin-bottom: 0.25rem;
+    @apply mb-[0.25rem];
   }
   &.papel-dl .dlp-cuerpo strong,
   &.papel-dl .dlp-cuerpo b {
-    color: var(--p-strong);
+    @apply text-[color:var(--p-strong)];
   }
   &.papel-dl .dlp-cuerpo h1,
   &.papel-dl .dlp-cuerpo h2,
   &.papel-dl .dlp-cuerpo h3,
   &.papel-dl .dlp-cuerpo h4 {
-    margin: 1.15rem 0 0.5rem;
-    color: var(--p-strong);
-    font-weight: 800;
-    line-height: 1.35;
+    @apply [margin:1.15rem_0_0.5rem] [line-height:1.35] [font-weight:800] text-[color:var(--p-strong)];
   }
   &.papel-dl.dlf-paper .dlp-cuerpo h1.doc-num,
   &.papel-dl.dlf-paper .dlp-cuerpo h2.doc-num,
@@ -83,175 +67,101 @@
     text-transform: uppercase;
   }
   &.papel-dl .dlp-cuerpo > :first-child {
-    margin-top: 0;
+    @apply mt-0;
   }
   &.papel-dl .dlp-cuerpo table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0.4rem 0 0.8rem;
-    font-size: 0.86rem;
+    @apply [margin:0.4rem_0_0.8rem] w-full [border-collapse:collapse] text-[length:0.86rem];
   }
   &.papel-dl .dlp-cuerpo td,
   &.papel-dl .dlp-cuerpo th {
-    border: 1px solid var(--p-line);
-    padding: 0.4rem 0.6rem;
-    text-align: left;
+    @apply [padding:0.4rem_0.6rem] text-left [border:1px_solid_var(--p-line)];
   }
   &.papel-dl .dlp-cuerpo th {
-    background: var(--p-soft);
-    color: var(--p-strong);
+    @apply text-[color:var(--p-strong)] [background:var(--p-soft)];
   }
   &.papel-dl .dlp-cuerpo blockquote {
-    margin: 0.4rem 0;
-    padding: 0.1rem 0 0.1rem 0.8rem;
-    border-left: 3px solid var(--p-line);
-    color: var(--p-muted);
+    @apply [margin:0.4rem_0] [padding:0.1rem_0_0.1rem_0.8rem] text-[color:var(--p-muted)] [border-left:3px_solid_var(--p-line)];
   }
   &.papel-dl .dlp-cuerpo .ql-align-center {
-    text-align: center;
+    @apply text-center;
   }
   &.papel-dl .dlp-cuerpo .ql-align-right {
-    text-align: right;
+    @apply text-right;
   }
   &.papel-dl .dlp-cuerpo .ql-align-justify {
-    text-align: justify;
+    @apply text-justify;
   }
   &.papel-dl .dlp-cuerpo .ql-indent-1 {
-    padding-left: 1.5rem;
+    @apply pl-[1.5rem];
   }
   &.papel-dl .dlp-cuerpo .ql-indent-2 {
-    padding-left: 3rem;
+    @apply pl-[3rem];
   }
   &.papel-dl .dlp-cuerpo .ql-indent-3 {
-    padding-left: 4.5rem;
+    @apply pl-[4.5rem];
   }
   &.papel-dl .dlp-sec {
-    margin-top: 1.4rem;
+    @apply mt-[1.4rem];
   }
   &.papel-dl .dlp-nota {
-    margin: 0 0 0.7rem;
-    font-size: 0.84rem;
-    color: var(--p-muted);
-    text-align: justify;
+    @apply [margin:0_0_0.7rem] text-justify text-[length:0.84rem] text-[color:var(--p-muted)];
   }
   &.papel-dl .dlp-nota b {
-    color: var(--p-strong);
+    @apply text-[color:var(--p-strong)];
   }
   &.papel-dl .dlp-puntos {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border: 1px solid color-mix(in srgb, var(--dlf-ok) 35%, transparent);
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--dlf-ok-bg);
+    @apply m-0 list-none overflow-hidden rounded-[12px] p-0 [background:var(--dlf-ok-bg)] [border:1px_solid_color-mix(in_srgb,var(--dlf-ok)_35%,transparent)];
   }
   &.papel-dl .dlp-puntos li {
-    display: flex;
-    gap: 0.55rem;
-    align-items: flex-start;
-    padding: 0.5rem 0.8rem;
-    font-size: 0.86rem;
-    color: var(--p-strong);
+    @apply flex items-start gap-[0.55rem] [padding:0.5rem_0.8rem] text-[length:0.86rem] text-[color:var(--p-strong)];
   }
   &.papel-dl .dlp-puntos li + li {
-    border-top: 1px solid color-mix(in srgb, var(--dlf-ok) 18%, transparent);
+    @apply [border-top:1px_solid_color-mix(in_srgb,var(--dlf-ok)_18%,transparent)];
   }
   &.papel-dl .dlp-puntos .crm-ico {
-    width: 16px;
-    height: 16px;
-    flex: none;
-    margin-top: 3px;
-    color: var(--dlf-ok);
+    @apply mt-[3px] h-[16px] w-[16px] flex-none text-[color:var(--dlf-ok)];
   }
   &.papel-dl .dlp-grupo + .dlp-grupo {
-    margin-top: 1rem;
+    @apply mt-[1rem];
   }
   &.papel-dl .dlp-grupo h4 {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0 0 0.5rem;
-    font-size: 0.66rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--p-muted);
+    @apply [margin:0_0_0.5rem] flex items-center gap-[0.4rem] text-[length:0.66rem] [font-weight:800] [letter-spacing:0.12em] text-[color:var(--p-muted)] uppercase;
   }
   &.papel-dl .dlp-grupo h4 .crm-ico {
-    width: 14px;
-    height: 14px;
-    color: var(--dlp);
+    @apply h-[14px] w-[14px] text-[color:var(--dlp)];
   }
   &.papel-dl .dlp-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    @apply grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[0.75rem];
   }
   &.papel-dl .dlp-grid.is-solo {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
+    @apply grid-cols-[minmax(0,1fr)] justify-items-center;
   }
   &.papel-dl .dlp-grid.is-solo > .dlp-firma {
-    width: min(100%, 24rem);
+    @apply w-[min(100%,24rem)];
   }
   &.papel-dl .dlp-firma {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    min-width: 0;
-    padding: 0.7rem 0.8rem 0.8rem;
-    border: 1px solid var(--p-line);
-    border-radius: 14px;
-    background: var(--p-bg);
-    transition:
-      border-color 0.25s,
-      box-shadow 0.25s;
+    @apply relative flex min-w-0 flex-col items-center rounded-[14px] [padding:0.7rem_0.8rem_0.8rem] text-center [background:var(--p-bg)] [border:1px_solid_var(--p-line)] [transition:border-color_0.25s,box-shadow_0.25s];
   }
   &.papel-dl .dlp-firma[hidden] {
-    display: none;
+    @apply hidden;
   }
   &.papel-dl .dlp-firma__rol {
-    align-self: stretch;
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--dlp);
+    @apply self-stretch text-[length:0.62rem] [font-weight:800] [letter-spacing:0.1em] text-[color:var(--dlp)] uppercase;
   }
   &.papel-dl .dlp-firma__rol em {
-    font-style: normal;
-    font-weight: 700;
-    margin-left: 0.25rem;
-    padding: 0.05rem 0.35rem;
-    border-radius: 5px;
-    color: var(--dlf-pend);
-    background: var(--dlf-pend-bg);
-    letter-spacing: 0.04em;
+    @apply ml-[0.25rem] rounded-[5px] [padding:0.05rem_0.35rem] [font-weight:700] [letter-spacing:0.04em] text-[color:var(--dlf-pend)] not-italic [background:var(--dlf-pend-bg)];
   }
   &.papel-dl .dlp-firma.is-tes .dlp-firma__rol {
-    color: var(--p-muted);
+    @apply text-[color:var(--p-muted)];
   }
   &.papel-dl .dlp-firma__trazo {
-    display: grid;
-    place-items: end center;
-    width: 100%;
-    height: 76px;
-    margin-top: 0.3rem;
-    border-radius: 10px;
-    background: var(--p-slip);
+    @apply mt-[0.3rem] grid h-[76px] w-full [place-items:end_center] rounded-[10px] [background:var(--p-slip)];
   }
   &.papel-dl .dlp-firma__trazo img {
-    max-height: 70px;
-    max-width: 92%;
-    object-fit: contain;
+    @apply max-h-[70px] max-w-[92%] object-contain;
   }
   &.papel-dl .dlp-firma__trazo:empty {
-    place-items: center;
-    background: transparent;
-    border: 1px dashed var(--p-line);
+    @apply place-items-center bg-transparent [border:1px_dashed_var(--p-line)];
   }
   &.papel-dl .dlp-firma__trazo:empty::after {
     content: 'Firma no registrada';
@@ -262,27 +172,16 @@
     opacity: 0.7;
   }
   &.papel-dl .dlp-firma__linea {
-    width: 86%;
-    height: 0;
-    border-top: 1.5px solid var(--p-strong);
-    margin: 0.15rem 0 0.35rem;
-    opacity: 0.8;
+    @apply [margin:0.15rem_0_0.35rem] h-[0] w-[86%] opacity-80 [border-top:1.5px_solid_var(--p-strong)];
   }
   &.papel-dl .dlp-firma__nom {
-    font-size: 0.9rem;
-    font-weight: 800;
-    color: var(--p-strong);
-    overflow-wrap: anywhere;
+    @apply text-[length:0.9rem] [font-weight:800] [overflow-wrap:anywhere] text-[color:var(--p-strong)];
   }
   &.papel-dl .dlp-firma__sub,
   &.papel-dl .dlp-firma__fecha {
-    font-size: 0.74rem;
-    line-height: 1.4;
-    color: var(--p-muted);
-    overflow-wrap: anywhere;
+    @apply text-[length:0.74rem] [line-height:1.4] [overflow-wrap:anywhere] text-[color:var(--p-muted)];
   }
   &.papel-dl .dlp-firma__fecha {
-    margin-top: 0.1rem;
-    font-variant-numeric: tabular-nums;
+    @apply mt-[0.1rem] tabular-nums;
   }
 }

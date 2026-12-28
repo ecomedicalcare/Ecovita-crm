@@ -4,14 +4,14 @@
     "hojas": 49,
     "lineas": 3041,
     "hex": 268,
-    "important": 33,
+    "important": 2,
     "medias": 168,
     "lineasPhp": 1971,
     "hojasEnModulos": 0,
-    "variablesUnicas": 1012,
-    "clasesPisadas": 64,
-    "reglasAMano": 4059,
-    "hexAMano": 180,
+    "variablesUnicas": 1014,
+    "clasesPisadas": 63,
+    "reglasAMano": 754,
+    "hexAMano": 11,
     "estiloEnLinea": 197,
     "hexEnTsxModulos": 175,
     "claseArbitraria": 0
@@ -75,9 +75,9 @@
     },
     "nuevo": {
       "hojas": 75,
-      "lineas": 11461,
-      "hex": 657,
-      "important": 33,
+      "lineas": 9130,
+      "hex": 630,
+      "important": 2,
       "medias": 113
     }
   },

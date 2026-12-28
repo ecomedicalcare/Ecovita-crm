@@ -60,5 +60,5 @@
 
 /* La vista en vivo de la plantilla queda fija al bajar y no pasa del alto de la pantalla. */
 @utility max-h-vivo-dl {
-  max-height: calc(100dvh - 2rem);
+  @apply max-h-[calc(100dvh_-_2rem)];
 }

@@ -6,40 +6,19 @@
  */
 @utility hoja-dl-papel {
   & {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 1.1rem 1.15rem 1.3rem;
-    border-radius: 12px;
-    background: #fff;
-    color: #0f172a;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 22px 40px -28px rgba(15, 23, 42, 0.55);
-    font-size: 0.8rem;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, #4f46e5 35%, transparent) transparent;
+    @apply min-h-0 flex-1 [scrollbar-width:thin] [scrollbar-color:color-mix(in_srgb,#4f46e5_35%,transparent)_transparent] overflow-y-auto [overscroll-behavior:contain] rounded-[12px] [padding:1.1rem_1.15rem_1.3rem] text-[length:0.8rem] text-[color:#0f172a] [box-shadow:0_22px_40px_-28px_rgba(15,23,42,0.55)] [background:#fff] [border:1px_solid_#e2e8f0];
   }
   &::-webkit-scrollbar {
-    width: 6px;
+    @apply w-[6px];
   }
   &::-webkit-scrollbar-thumb {
-    border-radius: 99px;
-    background: color-mix(in srgb, #4f46e5 35%, transparent);
+    @apply rounded-[99px] [background:color-mix(in_srgb,#4f46e5_35%,transparent)];
   }
   & .tplg-papel__memb {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding-bottom: 0.45rem;
-    margin-bottom: 0.7rem;
-    border-bottom: 2px solid #0891b2;
+    @apply mb-[0.7rem] flex items-center gap-[0.55rem] pb-[0.45rem] [border-bottom:2px_solid_#0891b2];
   }
   & .tplg-papel__logo {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
-    flex: none;
+    @apply h-[30px] w-[30px] flex-none object-contain;
   }
   & .tplg-papel__cli {
     flex: 1;
@@ -49,89 +28,50 @@
     gap: 0.1rem;
   }
   & .tplg-papel__cli b {
-    font-size: 0.78rem;
-    overflow-wrap: anywhere;
+    @apply text-[length:0.78rem] [overflow-wrap:anywhere];
   }
   & .tplg-papel__cli small {
-    font-size: 0.62rem;
-    color: #64748b;
-    overflow-wrap: anywhere;
+    @apply text-[length:0.62rem] [overflow-wrap:anywhere] text-[color:#64748b];
   }
   & .tplg-papel__folio {
-    font:
-      700 0.68rem/1 ui-monospace,
-      Menlo,
-      Consolas,
-      monospace;
-    color: #0891b2;
-    white-space: nowrap;
+    @apply whitespace-nowrap text-[color:#0891b2] [font:700_0.68rem/1_ui-monospace,Menlo,Consolas,monospace];
   }
   & .tplg-papel__t {
-    margin: 0;
-    text-align: center;
-    font-size: 0.92rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    overflow-wrap: anywhere;
+    @apply m-0 text-center text-[length:0.92rem] [font-weight:800] [letter-spacing:0.04em] [overflow-wrap:anywhere];
   }
   & .tplg-papel__d {
-    margin: 0.15rem 0 0;
-    text-align: center;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #0891b2;
+    @apply [margin:0.15rem_0_0] text-center text-[length:0.72rem] [font-weight:700] text-[color:#0891b2];
   }
   & .tplg-papel__ficha {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.45rem;
-    margin: 0.8rem 0;
+    @apply [margin:0.8rem_0] grid grid-cols-[1fr_1fr] gap-[0.45rem];
   }
   & .tplg-papel__ficha span {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    padding: 0.45rem 0.55rem;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-    min-width: 0;
+    @apply flex min-w-0 flex-col gap-[0.1rem] rounded-[8px] [padding:0.45rem_0.55rem] [border:1px_solid_#e2e8f0];
   }
   & .tplg-papel__ficha small {
-    font-size: 0.58rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #64748b;
+    @apply text-[length:0.58rem] [font-weight:800] [letter-spacing:0.08em] text-[color:#64748b] uppercase;
   }
   & .tplg-papel__ficha b {
-    font-size: 0.74rem;
-    overflow-wrap: anywhere;
+    @apply text-[length:0.74rem] [overflow-wrap:anywhere];
   }
   & .tplg-papel__cuerpo {
-    font-size: 0.8rem;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
+    @apply text-[length:0.8rem] [line-height:1.6] [overflow-wrap:anywhere];
   }
   & .tplg-papel__cuerpo img {
-    max-width: 100%;
-    height: auto;
+    @apply h-auto max-w-full;
   }
   & .tplg-papel__cuerpo table {
-    max-width: 100%;
+    @apply max-w-full;
   }
 
   [data-theme='dark'] & {
-    background: #f8fafc;
-    border-color: #334155;
-    box-shadow: 0 22px 40px -24px rgba(0, 0, 0, 0.85);
+    @apply border-[color:#334155] [box-shadow:0_22px_40px_-24px_rgba(0,0,0,0.85)] [background:#f8fafc];
   }
   & .tplg-papel__cuerpo :is(h1, h2, h3, h4) {
-    font-size: 0.86rem;
-    line-height: 1.35;
-    margin: 0.7rem 0 0.3rem;
+    @apply [margin:0.7rem_0_0.3rem] text-[length:0.86rem] [line-height:1.35];
   }
   & .tplg-papel__cuerpo p {
-    margin: 0 0 0.45rem;
+    @apply [margin:0_0_0.45rem];
   }
   @media (max-width: 1150px) {
     max-height: 70vh;

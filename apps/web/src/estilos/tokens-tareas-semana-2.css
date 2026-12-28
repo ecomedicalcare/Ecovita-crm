@@ -5,90 +5,47 @@
  */
 @utility sm-semana {
   & .sm-dias {
-    display: grid;
-    grid-template-columns: repeat(var(--sm-n-dias, 7), 1fr);
-    height: var(--sm-dias-h);
-    box-shadow: 0 1px 0 var(--ck-line);
+    @apply grid h-[var(--sm-dias-h)] grid-cols-[repeat(var(--sm-n-dias,7),1fr)] [box-shadow:0_1px_0_var(--ck-line)];
   }
   & .sm-dia {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 6px 8px;
-    box-shadow: inset 1px 0 0 var(--sm-l2);
+    @apply relative flex flex-col items-start justify-center [padding:6px_8px] [box-shadow:inset_1px_0_0_var(--sm-l2)];
   }
   & .sm-dia:first-child {
-    box-shadow: none;
+    @apply [box-shadow:none];
   }
   & .sm-dia-nom {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--ck-muted);
+    @apply text-[length:10.5px] [font-weight:700] [letter-spacing:0.07em] text-muted-foreground uppercase;
   }
   & .sm-dia-num {
-    display: inline-block;
-    border-radius: 9px;
-    font-weight: 700;
-    font-size: 1.25rem;
-    line-height: 1.15;
-    font-variant-numeric: tabular-nums;
-    color: var(--sm-tinta);
+    @apply inline-block rounded-[9px] text-[length:1.25rem] [line-height:1.15] [font-weight:700] text-[color:var(--sm-tinta)] tabular-nums;
   }
   & .sm-dia.is-finde .sm-dia-num {
-    color: var(--ck-text);
+    @apply text-foreground;
   }
   & .sm-dia.is-hoy .sm-dia-nom {
-    color: var(--sm-acc);
+    @apply text-[color:var(--sm-acc)];
   }
   & .sm-dia.is-hoy .sm-dia-num {
-    padding: 0 7px;
-    color: #fff;
-    background: var(--sm-acc);
-    box-shadow: 0 6px 14px -6px var(--sm-acc);
+    @apply [padding:0_7px] text-[color:#fff] [box-shadow:0_6px_14px_-6px_var(--sm-acc)] [background:var(--sm-acc)];
   }
   & .sm-dia-n {
-    position: absolute;
-    right: 8px;
-    top: 10px;
-    padding: 0 6px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: var(--ck-muted);
-    background: var(--ck-soft);
-    border: 1px solid var(--ck-line);
-    font-variant-numeric: tabular-nums;
+    @apply absolute top-[10px] right-[8px] rounded-[999px] bg-muted [padding:0_6px] text-[length:10.5px] [font-weight:700] text-muted-foreground tabular-nums [border:1px_solid_var(--ck-line)];
   }
   & .sm-dia-n[hidden] {
-    display: none;
+    @apply hidden;
   }
   /* la franja «Sin hora»: siempre visible */
   & .sm-sinhora {
-    display: grid;
-    grid-template-columns: repeat(var(--sm-n-dias, 7), 1fr);
-    min-height: 40px;
-    box-shadow: 0 1px 0 var(--ck-line);
+    @apply grid min-h-[40px] grid-cols-[repeat(var(--sm-n-dias,7),1fr)] [box-shadow:0_1px_0_var(--ck-line)];
   }
   & .sm-sinhora-col {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 4px;
-    min-width: 0;
-    max-height: 82px;
-    overflow-y: auto;
-    scrollbar-width: none;
-    box-shadow: inset 1px 0 0 var(--sm-l2);
+    @apply flex max-h-[82px] min-w-0 [scrollbar-width:none] flex-col gap-[3px] overflow-y-auto p-[4px] [box-shadow:inset_1px_0_0_var(--sm-l2)];
   }
   & .sm-sinhora-col::-webkit-scrollbar {
-    display: none;
+    @apply hidden;
   }
   & .sm-sinhora-col:first-child {
-    box-shadow: none;
+    @apply [box-shadow:none];
   }
   & .sm-chip {
     --barra: var(--tr-c-general);
@@ -111,159 +68,88 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--barra) 24%, transparent);
   }
   & .sm-chip.is-hecha {
-    opacity: 0.55;
-    text-decoration: line-through;
+    @apply opacity-55 [text-decoration:line-through];
   }
   & .sm-chip.is-oculto {
-    display: none;
+    @apply hidden;
   }
   & .sm-chip:focus-visible {
-    outline: 2px solid var(--sm-acc);
-    outline-offset: 1px;
+    @apply [outline:2px_solid_var(--sm-acc)] outline-offset-[1px];
   }
   /* la rejilla: líneas de hora, columnas, hoy teñido y el fin de semana rayado */
   & .sm-cuerpo {
-    position: relative;
-    height: calc(var(--sm-hora) * var(--sm-n-horas, 14));
-    margin-bottom: 14px;
-    cursor: crosshair;
+    @apply relative mb-[14px] h-[calc(var(--sm-hora)_*_var(--sm-n-horas,14))] cursor-crosshair;
   }
   & .sm-rejilla {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(90deg, var(--sm-l2) 1px, transparent 1px) 0 0 / calc(100% / var(--sm-n-dias, 7)) 100%,
-      repeating-linear-gradient(
-        180deg,
-        transparent 0 calc(var(--sm-hora) - 1px),
-        var(--sm-l2) calc(var(--sm-hora) - 1px) var(--sm-hora)
-      );
+    @apply absolute inset-0 [background:linear-gradient(90deg,var(--sm-l2)_1px,transparent_1px)_0_0_/_calc(100%_/_var(--sm-n-dias,7))_100%,repeating-linear-gradient(_180deg,transparent_0_calc(var(--sm-hora)_-_1px),var(--sm-l2)_calc(var(--sm-hora)_-_1px)_var(--sm-hora)_)];
   }
   & .sm-finde {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(100% * 5 / 7);
-    width: calc(100% * 2 / 7);
-    background: color-mix(in srgb, var(--ck-muted) 4%, transparent)
-      repeating-linear-gradient(135deg, color-mix(in srgb, var(--ck-muted) 7%, transparent) 0 6px, transparent 6px 12px);
+    @apply absolute top-0 bottom-0 left-[calc(100%_*_5_/_7)] w-[calc(100%_*_2_/_7)] [background:color-mix(in_srgb,var(--ck-muted)_4%,transparent)_repeating-linear-gradient(135deg,color-mix(in_srgb,var(--ck-muted)_7%,transparent)_0_6px,transparent_6px_12px)];
   }
   & .sm-hoy-col {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: calc(100% / var(--sm-n-dias, 7));
-    background: color-mix(in srgb, var(--sm-acc) 4%, transparent);
+    @apply absolute top-0 bottom-0 w-[calc(100%_/_var(--sm-n-dias,7))] [background:color-mix(in_srgb,var(--sm-acc)_4%,transparent)];
   }
   & .sm-eventos {
-    position: absolute;
-    inset: 0;
+    @apply absolute inset-0;
   }
   /* la tarjeta de la tarea */
   & .sm-ev {
     --barra: var(--tr-c-general);
     --fondo: color-mix(in srgb, var(--barra) 17%, var(--sm-lienzo));
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 2;
-    border-radius: 10px;
-    overflow: visible;
-    container-type: inline-size;
-    cursor: grab;
-    background: color-mix(in srgb, var(--barra) 13%, var(--ck-card));
-    box-shadow:
-      inset 3px 0 0 var(--barra),
-      inset 0 0 0 1px color-mix(in srgb, var(--barra) 26%, transparent),
-      0 1px 2px rgba(15, 23, 42, 0.06);
-    transition:
-      box-shadow 0.3s,
-      filter 0.3s,
-      opacity 0.3s;
-    touch-action: auto;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
+    @apply [container-type:inline-size] absolute top-0 left-0 z-[2] cursor-grab touch-auto overflow-visible rounded-[10px] [box-shadow:inset_3px_0_0_var(--barra),inset_0_0_0_1px_color-mix(in_srgb,var(--barra)_26%,transparent),0_1px_2px_rgba(15,23,42,0.06)] select-none [-webkit-tap-highlight-color:transparent] [background:color-mix(in_srgb,var(--barra)_13%,var(--ck-card))] [transition:box-shadow_0.3s,filter_0.3s,opacity_0.3s];
   }
   & .sm-ev:where([data-theme='dark'] *) {
-    box-shadow:
-      inset 3px 0 0 var(--barra),
-      inset 0 0 0 1px color-mix(in srgb, var(--barra) 26%, transparent);
+    @apply [box-shadow:inset_3px_0_0_var(--barra),inset_0_0_0_1px_color-mix(in_srgb,var(--barra)_26%,transparent)];
   }
   @media (hover: hover) {
     & .sm-ev:hover {
-      box-shadow:
-        inset 3px 0 0 var(--barra),
-        inset 0 0 0 1px color-mix(in srgb, var(--barra) 26%, transparent),
-        0 8px 18px -10px color-mix(in srgb, var(--barra) 75%, transparent);
+      @apply [box-shadow:inset_3px_0_0_var(--barra),inset_0_0_0_1px_color-mix(in_srgb,var(--barra)_26%,transparent),0_8px_18px_-10px_color-mix(in_srgb,var(--barra)_75%,transparent)];
     }
   }
   & .sm-ev:focus-visible {
-    outline: 2.5px solid var(--sm-acc);
-    outline-offset: 2px;
-    z-index: 6;
+    @apply z-[6] [outline:2.5px_solid_var(--sm-acc)] outline-offset-[2px];
   }
   & .sm-ev:focus {
-    box-shadow:
-      inset 3px 0 0 var(--barra),
-      inset 0 0 0 1px color-mix(in srgb, var(--barra) 40%, transparent);
+    @apply [box-shadow:inset_3px_0_0_var(--barra),inset_0_0_0_1px_color-mix(in_srgb,var(--barra)_40%,transparent)];
   }
   & .sm-ev.is-alza {
-    z-index: 20;
-    cursor: grabbing;
-    filter: saturate(1.1);
-    box-shadow:
-      inset 3px 0 0 var(--barra),
-      0 22px 40px -14px rgba(15, 23, 42, 0.5),
-      0 0 0 1px color-mix(in srgb, var(--barra) 35%, transparent);
+    @apply z-[20] cursor-grabbing [box-shadow:inset_3px_0_0_var(--barra),0_22px_40px_-14px_rgba(15,23,42,0.5),0_0_0_1px_color-mix(in_srgb,var(--barra)_35%,transparent)] [filter:saturate(1.1)];
   }
   & .sm-ev.is-vencida {
-    box-shadow:
-      inset 3px 0 0 var(--tr-danger),
-      inset 0 0 0 1px color-mix(in srgb, var(--barra) 26%, transparent);
+    @apply [box-shadow:inset_3px_0_0_var(--tr-danger),inset_0_0_0_1px_color-mix(in_srgb,var(--barra)_26%,transparent)];
   }
   & .sm-ev.is-estira {
-    z-index: 20;
-    cursor: ns-resize;
+    @apply z-[20] cursor-ns-resize;
   }
   & .sm-ev.is-entra {
     animation: sm-entra 0.28s var(--sm-curva) both;
     animation-delay: var(--retardo, 0s);
   }
   & .sm-ev.is-sale {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s;
+    @apply pointer-events-none opacity-0 [transition:opacity_0.22s];
   }
   & .sm-ev.is-oculto {
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-    transition:
-      opacity 0.25s,
-      visibility 0s 0.25s;
+    @apply pointer-events-none invisible opacity-0 [transition:opacity_0.25s,visibility_0s_0.25s];
   }
   & .sm-ev.is-hecha {
-    opacity: 0.6;
+    @apply opacity-60;
   }
   & .sm-ev.is-fija {
-    cursor: pointer;
+    @apply cursor-pointer;
   }
   & .sm-ev.is-nueva {
-    cursor: text;
-    box-shadow:
-      0 0 0 2px color-mix(in srgb, var(--ck-acc) 55%, transparent),
-      0 10px 24px -12px rgba(15, 23, 42, 0.45);
+    @apply cursor-text [box-shadow:0_0_0_2px_color-mix(in_srgb,var(--ck-acc)_55%,transparent),0_10px_24px_-12px_rgba(15,23,42,0.45)];
   }
   & .sm-ev.is-vuelo {
-    opacity: 0.7;
+    @apply opacity-70;
   }
   & .sm-ev-barra {
-    display: none;
+    @apply hidden;
   }
 }
 
 /* En oscuro el acento y el rojo son claros: el número de hoy y la hora actual van con la tinta del fondo (OSC-006) */
 html[data-theme='dark'] .sm-dia.is-hoy .sm-dia-num,
 html[data-theme='dark'] .sm-ahora-hora {
-  color: var(--ck-bg);
+  @apply text-background;
 }
