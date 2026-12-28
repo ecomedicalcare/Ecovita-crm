@@ -15,7 +15,7 @@ const abrir = async (page: Page) => {
   return page.getByRole('dialog', { name: 'Eco' });
 };
 
-test('saluda y pregunta; cómo va el día solo si se lo piden, y la voz apagada se recuerda', async ({ page }) => {
+test('saluda y pregunta; al tocar la esfera pregunta en qué ayuda, sin cifras, y la voz apagada se recuerda', async ({ page }) => {
   await preparar(page);
   const eco = await abrir(page), voz = eco.getByRole('button', { name: 'Leer en voz alta' }), frase = eco.locator('[data-eco-frase]');
   await expect(frase).toContainText('?');
@@ -24,10 +24,43 @@ test('saluda y pregunta; cómo va el día solo si se lo piden, y la voz apagada 
   await voz.click();
   await expect(voz).toHaveAttribute('aria-pressed', 'false');
   const saludo = (await frase.textContent())!;
-  await eco.getByRole('button', { name: 'Cuéntame cómo va el día' }).click();
-  await expect(frase).not.toContainText(saludo);
+  const vistas = new Set([saludo]), hueco = eco.getByRole('button', { name: '¿En qué me ayudas?' });
+  for (let i = 0; i < 3; i++) {
+    await hueco.click();
+    await expect.poll(async () => vistas.has((await frase.textContent())!)).toBe(false);
+    const dice = (await frase.textContent())!;
+    expect(dice).not.toMatch(/\d|peso|cita|factura/);
+    vistas.add(dice);
+  }
   await page.reload();
   await expect((await abrir(page)).getByRole('button', { name: 'Leer en voz alta' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('al abrir, la esfera sale de su botón y cruza al centro; al cerrar regresa a él', async ({ page }) => {
+  await preparar(page);
+  const boton = page.locator('.eco-flotante');
+  await expect(boton).toBeVisible();
+  const b = (await boton.boundingBox())!, casa = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  // El telón se abre y se cierra desde el botón: ahí empieza y termina la esfera
+  const telon = () => page.locator('.eco-noche').evaluate((n) => ({ x: parseFloat(n.style.getPropertyValue('--eco-x')), y: parseFloat(n.style.getPropertyValue('--eco-y')) }));
+  const cerca = (o: { x: number; y: number }) => Math.hypot(o.x - casa.x, o.y - casa.y);
+  await boton.click();
+  const eco = page.getByRole('dialog', { name: 'Eco' });
+  expect(cerca(await telon())).toBeLessThan(12);
+  // La luz del lienzo: primero junto al botón, después en el centro
+  const luz = (px: number, py: number) => page.locator('.eco-noche canvas').first().evaluate((n, [x, y]) => {
+    const c = n as HTMLCanvasElement, k = c.width / c.getBoundingClientRect().width;
+    return c.getContext('2d')!.getImageData(Math.round(x! * k), Math.round(y! * k), 1, 1).data[3]!;
+  }, [px, py]);
+  const h = (await eco.getByRole('button', { name: '¿En qué me ayudas?' }).boundingBox())!;
+  await expect.poll(() => luz(h.x + h.width / 2, h.y + h.height / 2)).toBeGreaterThan(60);
+  await expect.poll(() => luz(casa.x, casa.y)).toBeLessThan(20);
+  await eco.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(eco).toBeHidden();
+  await expect(boton).toBeFocused();
+  // Se puede volver a abrir enseguida
+  await boton.click();
+  await expect(eco.locator('[data-eco-frase]')).toContainText('?');
 });
 
 test('la esfera guía el recorrido y un «No» avisa al superadministrador', async ({ page, browser }) => {

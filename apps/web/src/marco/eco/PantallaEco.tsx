@@ -42,9 +42,9 @@ export function PantallaEco({ abierto, onCerrar, pedido }: { abierto: boolean; o
   const [encendida, setVoz] = useVozEncendida(), { callada } = useMio(), voz = encendida && !callada;
   const [recorrido, setRecorrido] = useState<string | null>(null), [vista0, setVista0] = useState<Vista>('esfera');
   const volver = useRef<() => void>(() => undefined), soltar = useRef<() => Lugar | null>(() => null);
-  // Primero la esfera regresa a su botón y luego se cierra el fondo
+  // eco-16: la esfera emprende el regreso a su botón y el telón se cierra detrás de ella
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const cerrar = () => { clearTimeout(espera.current); volver.current(); setTimeout(onCerrar, sinMovimiento() ? 0 : 240); };
+  const cerrar = () => { clearTimeout(espera.current); volver.current(); setTimeout(onCerrar, sinMovimiento() ? 0 : 300); };
   // eco-15: la esfera no regresa a su botón, se va volando a guiar el recorrido, que empieza cuando la pantalla de Eco ya se fue
   const recorrer = (clave: string) => { clearTimeout(espera.current); despegar(soltar.current()); onCerrar(); setVista0('esfera'); espera.current = setTimeout(() => setRecorrido(clave), sinMovimiento() ? 60 : 450); };
   // Si vuelve a abrir a Eco antes de que empiece, manda lo último; y durante el recorrido Eco queda cerrado
@@ -93,44 +93,39 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, abierto, voz,
     volver.current = () => e?.volver();
     soltar.current = () => e?.soltar() ?? null;
     raiz.current?.querySelector<HTMLElement>(raton ? '#eco-pregunta' : '[data-eco-cerrar]')?.focus({ preventScroll: true });
-    // La esfera sale del botón un instante después que el fondo
-    const id = setTimeout(() => { e?.colocar(); e?.esfera.destello(); }, sinMovimiento() ? 0 : 140);
-    return () => { clearTimeout(id); e?.fin(); escena.current = null; };
+    return () => { e?.fin(); escena.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Lo elegido en Configuraciones viste la página; el lienzo lo lee un instante después
   useEffect(() => { const id = setTimeout(() => escena.current?.vestir(), 60); return () => clearTimeout(id); }, [traje]);
   // Si se vuelve a abrir mientras se estaba cerrando, la esfera regresa a su sitio
-  useEffect(() => { if (abierto) escena.current?.quedarse(); }, [abierto]);
+  // Si se cerró por otro lado (abrió una pantalla), regresa mientras baja el telón
+  useEffect(() => { if (abierto) escena.current?.quedarse(); else escena.current?.volver(true); }, [abierto]);
 
-  // Saluda al abrirse; cómo va el día lo dice al tocar la esfera (y si todavía se está leyendo, en cuanto llega)
-  const [vuelta, setVuelta] = useState(0), hay = !!res, total = tarjetas.length, { saludo, contar, setContar, que } = useSaludo(res), hola = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Saluda al abrirse, mientras la esfera llega al centro; al tocarla, pregunta en qué ayuda
+  const total = tarjetas.length, hay = !!res, { que, otra } = useSaludo(), hola = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
-    if (vista !== 'esfera' || (contar && !hay)) { if (vista === 'esfera') { if (error) reposar(); else pensar(); } return; }
-    hola.current = setTimeout(() => decir(que, voz), contar || sinMovimiento() ? 0 : 500);
+    if (vista !== 'esfera') return;
+    hola.current = setTimeout(() => decir(que, voz), sinMovimiento() ? 0 : 500);
     return () => clearTimeout(hola.current);
-  }, [contar, vuelta, contar && hay, contar && !!error]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Si en ese instante ya eligió otra cosa o cerró, no lo interrumpe
   useEffect(() => { if (vista !== 'esfera' || !abierto) clearTimeout(hola.current); }, [vista, abierto]);
-  // Las tarjetas salen una a una; al tocar la esfera, otra vez
+  // Las tarjetas salen una a una, cuando la esfera ya llegó
   useEffect(() => {
     if (vista !== 'esfera' || !hay) return;
     if (sinMovimiento()) { setSalidas(total); return; }
     setSalidas(0);
-    const ids = Array.from({ length: total }, (_, i) => setTimeout(() => { setSalidas(i + 1); escena.current?.esfera.destello(); }, (vuelta ? 200 : 800) + i * 240));
+    const ids = Array.from({ length: total }, (_, i) => setTimeout(() => { setSalidas(i + 1); escena.current?.esfera.destello(); }, 1000 + i * 240));
     return () => ids.forEach(clearTimeout);
-  }, [hay, total, vista, vuelta]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Los datos cambiaron con la frase ya dicha: se escribe la nueva, para que nunca contradiga las cifras
-  useEffect(() => {
-    if (vista === 'esfera' && contar && res && guion.frase && guion.frase !== res.frase) decir(res.frase, false);
-  }, [res?.frase]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hay, total, vista]); // eslint-disable-line react-hooks/exhaustive-deps
   // Cada cambio de vista mueve la esfera a su hueco y los hilos a lo que ya salió (otra vez cuando termina la entrada)
   useEffect(() => {
-    if (!vuelta && !salidas && vista === 'esfera') return;
+    if (!salidas && vista === 'esfera') return;
     escena.current?.colocar();
     const id = setTimeout(() => escena.current?.colocar(), 520);
     return () => clearTimeout(id);
-  }, [vista, elegida, salidas, vuelta, res, guion.frase]);
+  }, [vista, elegida, salidas, res, guion.frase]);
 
   // La respuesta del chat: se lee si la voz está encendida
   const ultimo = eco.turnos.at(-1), resp = ultimo?.respuesta;
@@ -153,16 +148,16 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, abierto, voz,
     decir(ultimo.hecho.voz ?? ultimo.hecho.texto, voz, false);
   }, [ultimo?.hecho]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /** De vuelta a la esfera no repite nada; tocarla ahí es pedirle cómo va el día. */
-  const esfera = () => { setElegida(null); setVista('esfera'); setContar(false); decir(saludo.texto, false); };
-  const contarDia = () => { setContar(true); setVuelta((v) => v + 1); };
+  const esfera = () => { setElegida(null); setVista('esfera'); decir(que.texto, false); };
+  const preguntar = () => { clearTimeout(hola.current); escena.current?.esfera.destello(); decir(otra(), voz); };
   const chat = () => { if (eco.pensando) pensar(); else reposar(); setVista('chat'); };
   const guiar = () => {
     reposar(); setVista('recorridos');
     requestAnimationFrame(() => raiz.current?.querySelector<HTMLElement>('[data-eco-foco]')?.focus({ preventScroll: true }));
   };
+  // eco-16: los montos se leen en la pantalla, nunca en voz alta (en recepción los oiría cualquiera)
   const abrir = (t: TarjetaEco) => {
-    setElegida(t.clave); setVista('detalle'); decir({ texto: t.frase, firma: t.firma }, voz, false); escena.current?.esfera.destello();
+    setElegida(t.clave); setVista('detalle'); decir({ texto: t.frase, firma: t.firma }, voz && !t.dinero, false); escena.current?.esfera.destello();
     requestAnimationFrame(() => raiz.current?.querySelector<HTMLElement>('[data-eco-foco]')?.focus({ preventScroll: true }));
   };
   const tocar = (t: TemaEco, de?: (typeof eco.turnos)[number]) => { setVista('chat'); eco.tocar(t, de); };
@@ -173,11 +168,11 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, abierto, voz,
     if (a.tipo === 'cita') return hayModalNuevaCita() ? abrirModalNuevaCita() : navegar('/agenda?nueva=1');
     navegar(a.tipo === 'modulo' ? rutaDeClave(a.clave) : a.ruta);
   };
-  const conVoz = () => { if (!guion.alternarVoz()) return; if (vista === 'esfera') return decir(que, true); decir(vista === 'detalle' && tarjeta ? { texto: tarjeta.frase, firma: tarjeta.firma } : resp ? { texto: resp.voz, firma: resp.firma } : 'Voz encendida.', true, false); };
+  const conVoz = () => { if (!guion.alternarVoz()) return; if (vista === 'esfera') return decir(que, true); decir(vista === 'detalle' && tarjeta && !tarjeta.dinero ? { texto: tarjeta.frase, firma: tarjeta.firma } : vista === 'chat' && resp ? { texto: resp.voz, firma: resp.firma } : 'Voz encendida.', true, false); };
 
   const hueco = (clase: string, etiqueta: string, alTocar = esfera) => (
     <div data-eco-hueco className={cn('eco-hueco grid place-items-center', clase)}>
-      <button type="button" aria-label={etiqueta} title={alTocar === contarDia ? etiqueta : undefined} onClick={alTocar} className="eco-hueco-toque cursor-pointer rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-ring" />
+      <button type="button" aria-label={etiqueta} title={alTocar === preguntar ? etiqueta : undefined} onClick={alTocar} className="eco-hueco-toque cursor-pointer rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-ring" />
     </div>
   );
   const palabras = guion.frase.split(' ');
@@ -201,16 +196,17 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, abierto, voz,
       {ajustes && <ModalMio onCerrar={() => setAjustes(false)} />}
 
       {/* En pantallas muy chicas todo se desliza junto: la esfera, los resultados y la frase */}
-      <main data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scroll-oculto max-xs:gap-2 md:gap-6 apaisado:gap-2">
+      <main data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scroll-oculto max-md:scroll-pb-2 max-md:pb-2 max-xs:gap-2 md:gap-6 apaisado:gap-2">
         {vista === 'esfera' && (
           <>
-            <Resultados tarjetas={tarjetas} salidas={salidas} onAbrir={abrir}>{hueco('absolute inset-0', 'Cuéntame cómo va el día', contarDia)}</Resultados>
+            <Resultados tarjetas={tarjetas} salidas={salidas} onAbrir={abrir}>{hueco('absolute inset-0', '¿En qué me ayudas?', preguntar)}</Resultados>
             {error && !res ? (
               <div role="alert" className="flex flex-col items-center gap-2 text-center text-sm"><p className="m-0">No pude leer los resultados. Puedes escribir tu pregunta.</p><Boton tamano="sm" icono="rotate-ccw" className="pointer-coarse:min-h-12" onClick={() => void recargar()}>Reintentar</Boton></div>
             ) : (
-              <p className="mx-auto my-0 min-h-14 w-full max-w-3xl text-center text-lg leading-snug font-medium text-balance max-md:text-base">
-                <span id="eco-saludo" data-eco-frase="" className="sr-only" aria-live="polite">{contar && !res ? 'Leyendo cómo va el día' : que.texto}</span>
-                <span aria-hidden="true">{!contar || res ? palabras.map((w, i) => <span key={i} className={cn('transition-opacity duration-150', i < guion.dichas ? 'opacity-100' : 'opacity-15')}>{w} </span>) : 'Leyendo cómo va el día…'}</span>
+              // En el celular va sobre la esfera: debajo de las tarjetas no se veía lo que dice al tocarla
+              <p className="mx-auto my-0 min-h-14 w-full max-w-3xl text-center text-lg leading-snug font-medium text-balance max-md:order-first max-md:min-h-12 max-md:text-base">
+                <span id="eco-saludo" data-eco-frase="" className="sr-only" aria-live="polite">{que.texto}</span>
+                <span aria-hidden="true">{palabras.map((w, i) => <span key={i} className={cn('transition-opacity duration-150', i < guion.dichas ? 'opacity-100' : 'opacity-15')}>{w} </span>)}</span>
               </p>
             )}
             {!!res?.fallas.length && <p className="m-0 text-center text-xs text-muted-foreground">No pude leer {res.fallas.join(', ')}. <button type="button" className="cursor-pointer font-semibold text-menta underline pointer-coarse:min-h-12" onClick={() => void recargar()}>Reintentar</button></p>}

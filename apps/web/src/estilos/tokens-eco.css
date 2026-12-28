@@ -145,7 +145,7 @@ html:has(.eco-capa) .esquina-tareas {
 html:has(.eco-aviso) .esquina-tareas {
   visibility: hidden;
 }
-html:has(.eco-capa, .eco-panel) .eco-aviso {
+html:has(.eco-capa, .eco-panel) :is(.eco-aviso, .eco-ondas) {
   visibility: hidden;
 }
 /* eco-10 (Carlos, 26-dic-2026): la esfera abajo a la derecha, por equipo (Configuraciones › Asistente IA › Globito). `--eco-piso`
@@ -158,6 +158,10 @@ html:has(.eco-capa, .eco-panel) .eco-aviso {
     right: 1rem;
     bottom: calc(6rem + env(safe-area-inset-bottom));
   }
+}
+/* eco-16: las ondas alrededor de su botón, a su misma altura */
+@utility eco-ondas {
+  z-index: 900;
 }
 html[data-eco-abajo] {
   --eco-piso: calc(var(--eco-lado, max(3.5rem, 56px)) + 0.5rem);
@@ -231,7 +235,7 @@ html:has(
     .ck-drawer.is-open,
     #crmHeader [aria-expanded='true']
   )
-  .eco-globo {
+  :is(.eco-globo, .eco-ondas:has(+ .eco-globo)) {
   visibility: hidden;
 }
 /* El panel de los recorridos (Carlos, 25-dic-2026): la pantalla se corre y le deja sitio, así nada queda debajo */

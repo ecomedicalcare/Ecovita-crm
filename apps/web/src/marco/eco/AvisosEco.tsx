@@ -9,6 +9,8 @@ import { abrirEco, pedirEco } from './abrir';
 import * as api from './api';
 import { encender } from './Campana';
 import { useNombreEco } from './identidad';
+import { OndasBoton } from './OndasBoton';
+import { botonDe } from './useGlobo';
 import { sumarDeEquipo } from './recorridos/mios';
 
 const CADA_MS = 10 * 60_000;
@@ -50,6 +52,7 @@ export function AvisosEco() {
   const tapada = !!n?.tapada && !destapada;
   return (
     <div role="status">
+      {n && <OndasBoton boton={() => botonDe('abajo') ?? botonDe('cabecera')} />}
       {n && (
         <aside className="eco-aviso fixed flex flex-col gap-4 overflow-y-auto scroll-oculto rounded-lg border border-border bg-popover p-4 md:gap-6 md:p-6 text-popover-foreground shadow-lg animable:animate-tarea-aviso" aria-label={`Aviso de ${nombre}`}>
           <header className="flex items-center gap-2">
