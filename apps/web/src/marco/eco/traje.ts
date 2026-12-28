@@ -16,7 +16,6 @@ export function ponerTraje(n: HTMLElement, e: EsferaEco) {
   n.style.setProperty('--eco-corre', e.movimiento === 0 ? 'paused' : 'running');
   n.style.setProperty('--eco-brillo', String(e.brillo));
   n.style.setProperty('--eco-mov', String(e.movimiento));
-  n.style.setProperty('--eco-giro', `${(9 / Math.max(e.movimiento, 0.1)).toFixed(1)}s`);
 }
 
 export function leerTraje(n: Element): Traje {

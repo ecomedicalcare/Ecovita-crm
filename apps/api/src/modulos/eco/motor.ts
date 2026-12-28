@@ -49,7 +49,7 @@ const GENERICAS = new Set(['nuevo', 'cuanto'].map(raiz));
 const PIDE_HACER = /\b(hacer|hago|haces|hacen)\b/, PESO_ABRIR = 0.9;
 /** Las palabras tal como se dicen (con «sin», «por», «no»…): separa «facturas por cobrar» de «cobrar una factura». */
 const RELLENO = new Set('el la los las un una unos unas de del al a me le se lo que como mi'.split(' '));
-const literales = (t: string) => [...new Set(t.split(' ').filter((p) => p && !RELLENO.has(p)).map(raiz))];
+const literales = (t: string) => [...new Set(t.replace(/\b(hago|haces?|hacen|hacerle)\b/g, 'hacer').split(' ').filter((p) => p && !RELLENO.has(p)).map(raiz))];
 const partes = (frase: string) => { const t = sacarFecha(normalizar(frase), '2026-01-07').texto; return { palabras: palabrasDe(t), literal: literales(t) }; };
 
 /** Prepara la guía (una vez) con las frases enseñadas por el superadministrador: `extra` = [id del tema, frase]. */
@@ -99,12 +99,17 @@ export function puntuar(l: Lectura, ix: Indice, modulo: string | null = null): P
 }
 
 export type Decision = { tipo: 'respuesta'; tema: Tema } | { tipo: 'opciones'; temas: Tema[] } | { tipo: 'no_entendida' };
-/** Contesta si el mejor se parece bastante y le saca ventaja al segundo; si no, pregunta cuál o dice que no lo sabe. */
-export function decidir(r: readonly Punto[]): Decision {
+/** Contesta si el mejor se parece bastante y le saca ventaja al segundo; si no, pregunta cuál o dice que no lo sabe. `ir`: pidió abrir una pantalla, no hacer algo en ella. */
+export function decidir(r: readonly Punto[], puede: (t: Tema) => boolean = () => true, ir = false): Decision {
   const [a, b] = r;
   if (!a || a.puntos < 0.42) return { tipo: 'no_entendida' };
   const ventaja = a.puntos - (b?.puntos ?? 0);
   if ((a.puntos >= 0.9 && ventaja > 0) || (a.puntos >= 0.62 && ventaja >= 0.04) || (a.puntos >= 0.5 && ventaja >= 0.14)) return { tipo: 'respuesta', tema: a.tema };
+  // eco-17 · «Abrir X» y algo que se hace en X no son una duda: se contesta lo que se hace
+  if (a.puntos >= 0.62 && b && a.tema.modulo === b.tema.modulo && (a.tema.id.startsWith('modulo.') || b.tema.id.startsWith('modulo.'))) {
+    const [mod, hace] = a.tema.id.startsWith('modulo.') ? [a.tema, b.tema] : [b.tema, a.tema];
+    return { tipo: 'respuesta', tema: (ir || !puede(hace)) && puede(mod) ? mod : hace };
+  }
   const cerca = r.filter((x) => x.puntos >= Math.max(0.36, a.puntos * 0.72)).slice(0, 4);
   return { tipo: 'opciones', temas: cerca.map((x) => x.tema) };
 }

@@ -11,7 +11,7 @@ const EDITA_HC = ['puede_crear_historia_clinica', 'puede_editar_historia_clinica
 /** eco-4 · Guía de la consulta: Consultorio, Historia clínica y Notas de evolución. */
 export const CONSULTA: Tema[] = [
   { ...con, id: 'consultorio.atender', titulo: 'Atender a un paciente', permiso: 'puede_atender_consultorio',
-    frases: ['atender a un paciente', 'empezar la consulta', 'pasar consulta', 'atender al siguiente paciente', 'iniciar una consulta medica', 'llamar al siguiente de la sala', 'atender en el consultorio'],
+    frases: ['atender a un paciente', 'empezar la consulta', 'pasar consulta', 'atender al siguiente paciente', 'iniciar una consulta medica', 'llamar al siguiente de la sala', 'atender en el consultorio', 'hacer una consulta', 'hacer una consulta medica'],
     texto: 'Todo está en el Consultorio, en una sola página.',
     pasos: ['En **Por atender** pulsa **Atender siguiente**, o **Atender** en la fila del paciente que quieras.', 'Llena el motivo, los signos vitales, el examen, el diagnóstico y el plan. Se guarda solo mientras escribes.', 'Pulsa **Finalizar consulta**. La cita se completa y te ofrece al siguiente.'],
     acciones: [CON], relacionadas: ['consultorio.finalizar', 'consultorio.documentos', 'consultorio.borrador'] },
@@ -42,11 +42,11 @@ export const CONSULTA: Tema[] = [
     pasos: ['En Historia clínica pulsa **Nueva historia**.', 'Busca al paciente. Si ya tiene expediente, te lo abre.', 'Completa los datos básicos y empieza la consulta.'],
     acciones: [HIS], relacionadas: ['historia.consulta', 'historia.buscar'] },
   { ...his, id: 'historia.buscar', titulo: 'Ver la historia de un paciente',
-    frases: ['ver la historia clinica de un paciente', 'buscar un expediente clinico', 'consultas anteriores de un paciente', 'que le dieron la vez pasada', 'historial medico de un paciente', 'que medicamentos toma un paciente', 'diagnosticos de un paciente'],
+    frases: ['ver la historia clinica de un paciente', 'buscar un expediente clinico', 'consultas anteriores de un paciente', 'que le dieron la vez pasada', 'historial medico de un paciente', 'que medicamentos toma un paciente', 'diagnosticos de un paciente', 'historia clinica de un paciente', 'antecedentes de un paciente'],
     texto: 'En Historia clínica busca por nombre, cédula, expediente o diagnóstico y toca al paciente. En su expediente tienes el resumen, las consultas, los antecedentes, las alergias, la medicación, las vacunas y los documentos.',
     acciones: [HIS], relacionadas: ['historia.pdf', 'historia.alergia'] },
   { ...his, id: 'historia.consulta', titulo: 'Registrar una consulta en la historia', permiso: EDITA_HC,
-    frases: ['nueva consulta en la historia', 'agregar una consulta al expediente', 'registrar una consulta medica', 'anotar una consulta'],
+    frases: ['nueva consulta en la historia', 'agregar una consulta al expediente', 'registrar una consulta medica', 'anotar una consulta', 'poner el diagnostico', 'hacer un diagnostico', 'anotar los signos vitales', 'anotar la presion y el peso', 'escribir el examen fisico'],
     texto: 'Abre el expediente del paciente y pulsa **Nueva consulta**, o usa **Atender paciente** si tiene cita hoy. Si la dejas a medias, queda en borrador y la sigues después.',
     acciones: [HIS], relacionadas: ['consultorio.atender', 'historia.adenda'] },
   { ...his, id: 'historia.alergia', titulo: 'Anotar una alergia', permiso: EDITA_HC,

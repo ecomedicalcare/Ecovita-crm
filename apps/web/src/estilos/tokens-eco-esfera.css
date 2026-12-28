@@ -72,27 +72,6 @@
   --eco-lado: max(4.5rem, 72px);
   --eco-tam: 1.2;
 }
-/* El reflejo de la chica según el estilo. Van como variables: en la muestra de Configuraciones manda lo elegido, no la página */
-[data-eco-estilo='red'] {
-  --eco-aro: 0 solid transparent;
-  --eco-reflejo: conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%);
-  --eco-gira: none;
-}
-[data-eco-estilo='ondas'] {
-  --eco-aro: 0 solid transparent;
-  --eco-reflejo: repeating-radial-gradient(
-    circle at 36% 30%,
-    transparent 0 14%,
-    rgb(255 255 255 / 0.4) 17%,
-    transparent 20%
-  );
-  --eco-gira: none;
-}
-[data-eco-estilo='anillos'] {
-  --eco-aro: 2px solid rgb(255 255 255 / 0.7);
-  --eco-reflejo: none;
-  --eco-gira: rotate(-24deg) scaleY(0.36);
-}
 /* La de abajo a la derecha: el botón nunca baja de 48 px */
 @utility eco-lado {
   @apply h-[var(--eco-lado,max(3.5rem,56px))] w-[var(--eco-lado,max(3.5rem,56px))];
@@ -104,12 +83,9 @@
 @utility eco-vuela-poco {
   --eco-vuela: 0.5;
 }
-/* Esfera chica (cabecera, abajo a la derecha, avisos): el núcleo con la luz arriba y un reflejo que gira */
+/* El icono de Eco (cabecera, abajo a la derecha, avisos, Configuraciones): un cristal con la noche dentro. La red la dibuja EsferaLienzo (eco-17) */
 @utility eco-orbe {
-  @apply rounded-[9999px] [box-shadow:0_0_0_3px_color-mix(in_srgb,var(--eco-hondo)_16%,transparent),0_0_calc(12px_*_var(--eco-brillo,1))_color-mix(in_srgb,var(--eco-hondo2)_45%,transparent)] [filter:brightness(calc(0.7_+_0.3_*_var(--eco-brillo,1)))] [background:radial-gradient(_circle_at_36%_30%,#fff_0_6%,var(--eco-luz)_24%,var(--eco-hondo)_52%,var(--eco-hondo2)_100%_)];
-}
-@utility eco-orbe-luz {
-  @apply [transform:var(--eco-gira,none)] rounded-[9999px] [background:var(--eco-reflejo,conic-gradient(transparent_0_55%,rgb(255_255_255_/_0.55)_78%,transparent_92%))] [border:var(--eco-aro,0_solid_transparent)];
+  @apply rounded-[9999px] [box-shadow:0_0_0_1px_color-mix(in_srgb,var(--eco-luz)_55%,transparent),0_0_calc(12px_*_var(--eco-brillo,1))_color-mix(in_srgb,var(--eco-hondo2)_45%,transparent)] [background:radial-gradient(circle_at_36%_30%,var(--color-noche-1),var(--color-noche-2)_75%)];
 }
 /* Muestras de Configuraciones: la noche donde vive Eco y la página en claro, con cualquier tema */
 @utility eco-muestra {

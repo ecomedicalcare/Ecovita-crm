@@ -1,7 +1,7 @@
 import { Esfera, type Hilo, type Lugar } from './esfera';
 import { Estela, pintarCuerpo } from './estela';
 import { leerTraje, type Traje } from './traje';
-import { curva } from './vuelo';
+import { DE_ORBE, curva } from './vuelo';
 
 /**
  * La escena de Eco (eco-1b): pone la esfera en el hueco que le deja la pantalla ([data-eco-hueco]) y la une con un hilo a
@@ -24,7 +24,7 @@ export function botonEco(): HTMLElement | undefined {
 export function origenEco(b = botonEco()): Lugar {
   const r = b?.getBoundingClientRect(), orbe = b?.querySelector<HTMLElement>('.eco-orbe')?.offsetWidth;
   // Del tamaño de la suya, para que al llegar no se note el cambio
-  return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: orbe ? orbe / 2 : CHICA } : { x: innerWidth / 2, y: innerHeight / 2, r: CHICA };
+  return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: orbe ? (orbe / 2) * DE_ORBE : CHICA } : { x: innerWidth / 2, y: innerHeight / 2, r: CHICA };
 }
 
 export interface Escena { esfera: Esfera; vestir: () => void; colocar: () => void; volver: (yaCerro?: boolean) => void; quedarse: () => void; /** La esfera se va de esta pantalla a guiar un recorrido: dice dónde estaba y deja de pintarse aquí. */ soltar: () => Lugar; fin: () => void }

@@ -1,3 +1,4 @@
+import { seguirAudio } from './avance';
 import { acabaSonido, seguirSonido } from './medidor';
 
 /** Un solo reproductor para todo lo que Eco dice: el que se desbloquea con el toque que enciende la voz (Safari lo exige). */
@@ -16,8 +17,8 @@ export function pararAudio() {
   el?.pause();
   soltar?.();
 }
-/** Suena hasta el final. `false` si el navegador no pudo; también termina si lo paran. */
-export function sonar(fuente: Blob | string, velocidad: number): Promise<boolean> {
+/** Suena hasta el final. `false` si el navegador no pudo; también termina si lo paran. `tramo` = qué parte del texto dice (eco-17). */
+export function sonar(fuente: Blob | string, velocidad: number, tramo: readonly [number, number] = [0, 1]): Promise<boolean> {
   pararAudio();
   const a = reproductor(), url = typeof fuente === 'string' ? fuente : URL.createObjectURL(fuente);
   return new Promise((listo) => {
@@ -35,6 +36,6 @@ export function sonar(fuente: Blob | string, velocidad: number): Promise<boolean
     a.src = url;
     a.playbackRate = velocidad;
     void seguirSonido(a, fuente);
-    a.play().catch(() => fin(false));
+    a.play().then(() => { if (soltar === parar) seguirAudio(a, ...tramo); }).catch(() => fin(false));
   });
 }

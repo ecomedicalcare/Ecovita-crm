@@ -1,3 +1,4 @@
+import { seguirEquipo } from './avance';
 import { hablaEquipo } from './medidor';
 
 /**
@@ -22,7 +23,7 @@ export function leerEquipo(texto: string, velocidad: number): Promise<boolean> {
   return new Promise((r) => {
     const u = new SpeechSynthesisUtterance(texto);
     u.voice = v; u.lang = v.lang; u.rate = velocidad;
-    u.onstart = hablaEquipo;
+    u.onstart = () => { hablaEquipo(); const va = seguirEquipo(texto.length, velocidad); u.onboundary = (e) => va(e.charIndex); };
     u.onend = () => r(true);
     u.onerror = (e) => r(e.error === 'canceled' || e.error === 'interrupted');
     speechSynthesis.speak(u);

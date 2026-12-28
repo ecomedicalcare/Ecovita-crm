@@ -1,4 +1,4 @@
-import { conNombre, preguntarEcoSchema, opinarEcoSchema, esSuperAdmin, tieneAlgunPermiso, type InicioEco, type PedidoEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
+import { PANTALLAS_RECORRIDO, conNombre, preguntarEcoSchema, opinarEcoSchema, esSuperAdmin, tieneAlgunPermiso, type AccionEco, type InicioEco, type PedidoEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ahoraRd, hoyRd, puede, type Quien } from '../agenda/comun';
 import type { Periodo } from './fechas';
@@ -31,6 +31,8 @@ export async function indiceActual(): Promise<Indice> {
 const SALUDO = /^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos|que tal)( eco)?$/;
 const GRACIAS = /^(muchas |mil )?(gracias|ok|okey|listo|perfecto|entendido|excelente)( eco| gracias)?$/;
 
+/** «¿Dónde están las ventas?», «entrar a Nómina»: quiere llegar a la pantalla. */
+const IR = /^(eco )?(donde (esta|estan|queda|quedan)|entrar|entra|abrir|abre|abreme|ir|llevame|quiero (entrar|ir|abrir))\b/;
 const CORTESIAS = new Set(['general.saludo', 'general.gracias']);
 
 export type Cuerpo = Omit<RespuestaEco, 'turno' | 'voz'>;
@@ -41,6 +43,12 @@ const VOZ_FALTA = (p: PedidoEco) => (p.que === 'paciente_crear' ? (!p.nombre ? '
 export const hablado = (c: Cuerpo, tema: string | null) => (c.propuesta ? 'Lo tengo listo. Revísalo en la pantalla y dime si lo hago.' : c.pendiente ? (/\?$/.test(c.titulo) ? VOZ_FALTA(c.pendiente) : `${c.titulo}. Mira la pantalla.`) : c.elegir ? 'Hay varias. Elige una en la pantalla.' : c.resultado === 'respuesta' && tema && temaPorId.get(tema)?.reservado ? 'La respuesta está en la pantalla.' : `${c.resultado === 'respuesta' && c.texto ? '' : `${c.titulo}. `}${c.texto.replaceAll('**', '')}${c.pasos.length ? ' Te dejo los pasos en la pantalla.' : ''}`);
 export const vacia: Omit<Cuerpo, 'resultado' | 'titulo' | 'texto'> = { pasos: [], acciones: [], opciones: [], relacionadas: [] };
 
+/** eco-17 · Una pantalla para hacer algo («Nuevo estudio», «Caja»), o su recorrido, solo se le ofrece a quien puede abrirla. */
+const abrePantalla = (q: Quien, a: AccionEco) => {
+  const k = a.tipo === 'recorrido' ? a.clave : a.tipo === 'ir' ? Object.entries(PANTALLAS_RECORRIDO).find(([, p]) => p.ruta === a.ruta)?.[0] : null, t = k && k in PANTALLAS_RECORRIDO && temaPorId.get(`recorrido.${k}`);
+  return !t || puedeTema(q, t);
+};
+
 export async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa' | 'mias'> = { periodo: null, dudosa: false, mias: false }): Promise<Cuerpo> {
   if (!puedeTema(q, t)) {
     return { ...vacia, resultado: 'sin_permiso', titulo: t.titulo, texto: t.cifra ? SIN_CIFRAS : SIN_PERMISO };
@@ -48,7 +56,7 @@ export async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 
   const periodo: Periodo | null = l.periodo;
   // Un botón a un módulo que la persona no ve sería un «no tienes permiso»
   const nombre = await nombreEco(), { apagados } = await ajustesRecorridos();
-  let texto = conNombre(t.texto, nombre), acciones = (t.acciones ?? []).filter((a) => { const m = (a.tipo === 'modulo' || (a.tipo === 'recorrido' && a.clave)) && temaPorId.get(`modulo.${a.clave}`); return !(a.tipo === 'recorrido' && a.clave && apagados.includes(a.clave)) && (!m || puedeTema(q, m)); });
+  let texto = conNombre(t.texto, nombre), acciones = (t.acciones ?? []).filter((a) => { const m = (a.tipo === 'modulo' || (a.tipo === 'recorrido' && a.clave)) && temaPorId.get(`modulo.${a.clave}`); return !(a.tipo === 'recorrido' && a.clave && apagados.includes(a.clave)) && (!m || puedeTema(q, m)) && abrePantalla(q, a); });
   if (t.id.startsWith('recorrido.') && !acciones.length) return { ...vacia, resultado: 'respuesta', titulo: t.titulo, texto: 'Ese recorrido está apagado. Pregúntame lo que necesites del módulo.' };
   // Nunca la cifra de hoy si preguntaron por otro día
   if (t.dato && l.dudosa) return { ...vacia, resultado: 'respuesta', titulo: t.titulo, texto: 'No entendí de qué fecha hablas. Dímela así: «mañana», «el viernes», «28 de diciembre», «este mes» o «del 1 al 5 de enero».' };
@@ -62,7 +70,7 @@ export async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 
       texto = 'No pude leer ese dato ahora mismo. Inténtalo de nuevo en un momento.';
     }
   }
-  return { resultado: 'respuesta', titulo: t.titulo, texto, pasos: (t.pasos ?? []).map((p) => conNombre(p, nombre)), acciones, opciones: [], relacionadas: visibles(q, t.relacionadas) };
+  return { resultado: 'respuesta', titulo: t.titulo, texto, pasos: (t.pasos ?? []).map((p) => conNombre(p, nombre)), acciones, opciones: [], relacionadas: visibles(q, t.relacionadas), ...(t.cifra === 'puede_eco_finanzas' && { dinero: true }) };
 }
 
 /** «Oye Aura, ¿cuántas citas hay?» y «gracias, Aura»: el nombre elegido se lee como «Eco». Sin saludo ni coma puede ser un paciente. */
@@ -82,7 +90,7 @@ async function entender(q: Quien, pregunta: string, modulo: string | null): Prom
   if (tf) return { cuerpo: await contestar(q, tf, leer(texto, ix, hoyRd())), tema: tf.id };
   const l = leer(texto, ix, hoyRd()), puntos = puntuar(l, ix, modulo);
   // Lo que no puede ver no compite con lo que sí: solo se dice «sin permiso» si era claramente eso
-  const d = decidir(puntos);
+  const d = decidir(puntos, (t) => puedeTema(q, t), IR.test(norm));
   if (d.tipo === 'respuesta') return { cuerpo: await contestar(q, d.tema, l), tema: d.tema.id };
   const opciones = d.tipo === 'opciones' ? d.temas.filter((t) => puedeTema(q, t)) : [];
   if (opciones.length) {

@@ -16,7 +16,7 @@ const VAD = { tipo: 'ir', ruta: '/vademecum', txt: 'Abrir Vademécum' } as const
 /** eco-4 · Guía de los documentos médicos. */
 export const DOCUMENTOS: Tema[] = [
   { ...rec, id: 'recetas.crear', titulo: 'Hacer una receta', permiso: 'puede_crear_indicaciones',
-    frases: ['hacer una receta', 'nueva receta', 'recetar un medicamento', 'emitir una receta', 'indicar medicamentos a un paciente'],
+    frases: ['hacer una receta', 'nueva receta', 'recetar un medicamento', 'emitir una receta', 'indicar medicamentos a un paciente', 'indicarle un medicamento a un paciente', 'mandar una medicina a un paciente', 'receta medica'],
     texto: 'Sale con su código QR para que la farmacia la verifique.',
     pasos: ['En Recetas pulsa **Nueva receta** y elige al paciente y al médico que firma.', 'Busca cada medicamento en el Vademécum, o usa **Escribir a mano**.', 'Revisa la dosis, confirma que es de ese paciente y emítela. Ahí mismo la imprimes o la envías.'],
     acciones: [REC], relacionadas: ['recetas.enviar', 'recetas.repetir', 'vademecum.crear'] },
@@ -25,7 +25,7 @@ export const DOCUMENTOS: Tema[] = [
     texto: 'En Recetas pulsa **Nueva indicación** y elige si es reposo, dieta o general. Trae un texto base que puedes cambiar.',
     acciones: [REC], relacionadas: ['recetas.crear', 'certificados.crear'] },
   { ...rec, id: 'recetas.enviar', titulo: 'Enviar o imprimir una receta', permiso: 'puede_ver_indicaciones',
-    frases: ['enviar la receta al paciente', 'enviar la receta por correo', 'mandar una receta por whatsapp', 'imprimir una receta', 'enviar la orden por correo', 'reimprimir una receta', 'receta en pdf'],
+    frases: ['mandarle la receta al paciente por whatsapp', 'enviar la receta al paciente', 'enviar la receta por correo', 'mandar una receta por whatsapp', 'imprimir una receta', 'enviar la orden por correo', 'reimprimir una receta', 'receta en pdf'],
     texto: 'Busca el documento y en su menú usa **Ver / imprimir PDF** o **Enviar al paciente…** (correo, WhatsApp o SMS). En Órdenes es igual. Para imprimir varias juntas, márcalas y pulsa **Imprimir juntos**.',
     acciones: [REC, ORD], relacionadas: ['recetas.repetir'] },
   { ...rec, id: 'recetas.repetir', titulo: 'Repetir una receta', permiso: 'puede_crear_indicaciones',
@@ -38,7 +38,7 @@ export const DOCUMENTOS: Tema[] = [
     acciones: [REC, ORD], relacionadas: ['recetas.repetir'] },
 
   { ...ord, id: 'ordenes.crear', titulo: 'Hacer una orden de estudio o laboratorio', permiso: 'puede_crear_indicaciones',
-    frases: ['hacer una orden', 'orden de laboratorio', 'mandar a hacer analisis', 'mandar a hacer una sonografia', 'orden para una radiografia', 'orden de sonografia', 'pedir un estudio a un paciente', 'nueva orden medica', 'indicar laboratorios'],
+    frases: ['hacer una orden', 'orden de laboratorio', 'mandar a hacer analisis', 'mandar a hacer una sonografia', 'orden para una radiografia', 'orden de sonografia', 'pedir un estudio a un paciente', 'nueva orden medica', 'indicar laboratorios', 'pedir una sonografia', 'pedir laboratorios', 'ordenar un laboratorio', 'pedir un estudio'],
     texto: 'En Órdenes van los estudios de imagen, los laboratorios y los referimientos.',
     pasos: ['En Órdenes pulsa **Nueva orden** y elige al paciente y al médico que firma.', 'Elige si es de imagen, laboratorio o referimiento. Puedes hacer varias a la vez.', 'Toca los estudios de la plantilla o escribe los que falten y emítela.'],
     acciones: [ORD], relacionadas: ['ordenes.referir', 'recetas.enviar'] },
@@ -48,7 +48,7 @@ export const DOCUMENTOS: Tema[] = [
     acciones: [ORD], relacionadas: ['ordenes.crear'] },
 
   { ...cer, id: 'certificados.crear', titulo: 'Hacer un certificado médico', permiso: 'puede_crear_certificados',
-    frases: ['hacer un certificado medico', 'nuevo certificado', 'certificado de buena salud', 'certificado laboral', 'certificado de incapacidad', 'certificado de reposo', 'certificado para viajar', 'certificado escolar', 'certificado medico para un paciente'],
+    frases: ['justificante para el trabajo', 'hacer un certificado medico', 'nuevo certificado', 'certificado de buena salud', 'certificado laboral', 'certificado de incapacidad', 'certificado de reposo', 'certificado para viajar', 'certificado escolar', 'certificado medico para un paciente', 'certificado medico', 'constancia medica', 'constancia para el trabajo', 'justificante medico', 'excusa medica', 'papel para el trabajo'],
     texto: 'Sale numerado, con la firma del médico y un QR para verificarlo.',
     pasos: ['Pulsa **Nuevo certificado** y elige al paciente, al médico y el tipo.', 'El texto se llena solo con la plantilla; revisa lo que marque en rojo.', 'Emítelo. Después lo imprimes o lo envías por correo o WhatsApp.'],
     acciones: [CER], relacionadas: ['certificados.enviar', 'certificados.renovar', 'certificados.idioma'] },
@@ -66,7 +66,7 @@ export const DOCUMENTOS: Tema[] = [
     acciones: [CER], relacionadas: ['certificados.crear'] },
 
   { ...leg, id: 'legales.crear', titulo: 'Hacer firmar un consentimiento', permiso: 'puede_crear_documentos_legales',
-    frases: ['consentimiento informado', 'hacer un consentimiento', 'firmar un consentimiento', 'el paciente firma un consentimiento', 'documento para que el paciente firme', 'el paciente tiene que firmar un documento', 'nuevo documento medico legal', 'autorizacion de un procedimiento'],
+    frases: ['consentimiento informado', 'hacer un consentimiento', 'firmar un consentimiento', 'el paciente firma un consentimiento', 'documento para que el paciente firme', 'el paciente tiene que firmar un documento', 'nuevo documento medico legal', 'autorizacion de un procedimiento', 'firmar un documento'],
     texto: 'El paciente firma en la pantalla y queda sellado con fecha y hora.',
     pasos: ['En Médico-legales pulsa **Nuevo documento** y elige al paciente y el tipo.', 'Elige cómo firma: aquí en el pad, o en otro equipo con **Modo paciente**.', 'El paciente lee, confirma y firma. Si es menor o no puede, firma su representante.', 'Queda en **Firmados**, con su PDF sellado.'],
     acciones: [LEG], relacionadas: ['legales.pendientes', 'legales.revocar'] },

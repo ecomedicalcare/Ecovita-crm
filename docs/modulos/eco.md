@@ -64,6 +64,18 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 - **Citas y pacientes (eco-13):** «agéndale una sonografía a Juan Pérez el jueves a las 3», «mueve la cita de Rosa Pérez para el viernes»,
   «cancela la cita de las 4», «registra un paciente nuevo…». Lo que falta se pregunta de uno en uno, nunca agenda encima de otra cita y
   enseña si al paciente le llega un aviso. Todo se puede deshacer, con los mismos permisos y validaciones de Agenda y Pacientes.
+- **Más orgánica (eco-17, Carlos, 28-dic-2026):**
+  - **Un solo icono:** `IconoEco` (con `EsferaLienzo`) es la única forma de pintar a Eco en un icono: botón, cabecera, avisos y Configuraciones. Es la
+    misma `esfera.ts` de la pantalla y de los recorridos. Nadie dibuja otra.
+  - **Contesta desde la esfera** (`Dicho.tsx`) y escribe al paso de su voz (`voz/avance.ts`, `useGuion.ts`). Al chat pasa sola si hay pasos,
+    opciones, una acción por confirmar o un texto largo (`pideChat` en `PantallaEco.tsx`).
+  - **Todas las preguntas** (`Preguntas.tsx`, `GET /api/eco/preguntas`): por módulo, con buscador, y solo las que permiten sus permisos.
+  - **Cerrar al tocar fuera:** el recorrido, al tocar fuera de su panel; Eco, al tocar donde no hay datos ni botones (`vacio.ts`). Con algo
+    escrito o mientras escucha, no se cierra.
+  - **Distinguir lo parecido:** `distinguir()` en `texto.ts`. «Informe médico» y «reporte médico» son PACS › Nuevo estudio; «reporte» solo
+    sigue siendo un reporte. Cada caso real que falle se agrega a `test/eco-17-entiende.test.ts`.
+  - **56 recorridos:** los de «Cómo se hace» y los de Configuraciones están en `shared/recorridos/acciones.ts`; las pantallas que no están en
+    el menú, en `PANTALLAS_RECORRIDO`.
 - **Esfera de ida y vuelta (eco-16, Carlos, 28-dic-2026):** al tocarla pregunta en qué ayuda (`alTocarEco`), ya no cuenta el día; las tarjetas
   de dinero se leen en la pantalla y nunca en voz alta. Al abrir, la esfera sale de su botón y cruza al centro mientras se abre el telón, y al
   cerrar regresa a él (`escena.ts` con `curva` y `estela.ts`). Mientras hay un globito o un aviso, las ondas de la voz salen alrededor de su

@@ -86,7 +86,7 @@ test('girar la tablet, la lista abierta y las cifras: nada queda fuera ni cortad
   await expect.poll(() => page.locator('.ck-pulsod__big').evaluateAll((l) => l.length > 0 && l.every((e) => e.scrollWidth <= e.clientWidth))).toBe(true);
 });
 
-test('las preguntas del módulo, al pie del desglose, siguen en el chat', async ({ page }) => {
+test('las preguntas del módulo, al pie del desglose, se contestan al abrir a Eco', async ({ page }) => {
   await preparar(page);
   await (await elegir(page)).locator('[data-recorrido="agenda"]').click();
   await page.getByRole('list', { name: 'Preguntas de Agenda' }).getByRole('button', { name: 'Crear una cita' }).click();
@@ -115,8 +115,8 @@ test('en el celular: la tarjeta con las partes, paso a paso', async ({ page }) =
   await expect(eco.getByRole('button', { name: /^Agenda.*Ya lo viste/ })).toBeVisible();
 });
 
-// Los 37 en grupos independientes, para poder correrlos a la vez
-const GRUPOS = 4;
+// Los 56 en grupos independientes, para poder correrlos a la vez
+const GRUPOS = 6;
 for (let g = 1; g <= GRUPOS; g++) {
   test(`cada recorrido abre su pantalla y encuentra qué enseñar (grupo ${g} de ${GRUPOS})`, async ({ page }) => {
     test.setTimeout(150_000);
@@ -134,6 +134,8 @@ for (let g = 1; g <= GRUPOS; g++) {
       } else mal.push(`${clave}: no encontró nada`);
       await page.keyboard.press('Escape');
       await expect(paso).toHaveCount(0);
+      // El punto de venta no lleva el botón de Eco: el recorrido se da ahí y se sigue desde otra pantalla
+      if (clave === 'pos') { await expect(page).toHaveURL(/\/pos$/); await page.goto('/agenda'); }
     }
     expect(mal).toEqual([]);
   });

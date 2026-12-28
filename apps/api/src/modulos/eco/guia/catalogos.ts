@@ -38,7 +38,7 @@ export const CATALOGOS: Tema[] = [
     acciones: [ITE], relacionadas: ['items.crear'] },
 
   { ...inv, id: 'inventario.entrada', titulo: 'Registrar una entrada al almacén', permiso: 'puede_mover_inventario',
-    frases: ['registrar una entrada de inventario', 'llego mercancia', 'entrada de insumos', 'recibir una compra en el almacen', 'agregar existencia a un articulo', 'sumar stock'],
+    frases: ['registrar una entrada de inventario', 'llego mercancia', 'entrada de insumos', 'recibir una compra en el almacen', 'agregar existencia a un articulo', 'sumar stock', 'entrada de mercancia', 'llego un pedido al almacen'],
     texto: 'Todo lo que llega se anota como entrada.',
     pasos: ['En Inventario pulsa **Entrada** y elige el motivo.', 'Agrega cada artículo con su cantidad, costo, lote y vencimiento. Puedes escanear su código de barras.', 'Guarda. Queda un comprobante en PDF.'],
     acciones: [INV], relacionadas: ['inventario.salida', 'inventario.orden'] },
@@ -85,7 +85,7 @@ export const CATALOGOS: Tema[] = [
     texto: 'En ARS, el botón **Tarifario** de cada aseguradora tiene, por estudio, el precio acordado, lo que cubre y si **Pide autorización**. Con eso, al cobrar se calcula solo lo que paga el paciente.',
     acciones: [ARS], relacionadas: ['ars.reclamar', 'items.precio'] },
   { ...ars, id: 'ars.reclamar', titulo: 'Reclamarle a una aseguradora', permiso: 'puede_crear_facturas',
-    frases: ['reclamar a una ars', 'hacer un lote de reclamacion', 'facturar a la ars', 'enviar la reclamacion al seguro', 'nuevo lote de ars', 'relacion de pacientes para la ars'],
+    frases: ['reclamar a una ars', 'hacer un lote de reclamacion', 'facturar a la ars', 'enviar la reclamacion al seguro', 'nuevo lote de ars', 'relacion de pacientes para la ars', 'el paciente tiene seguro como lo cobro', 'cobrarle al seguro'],
     texto: 'Se le factura por lote: muchas atenciones en una sola reclamación.',
     pasos: ['En ARS pulsa **Reclamaciones** y luego **Nuevo lote**.', 'Elige la aseguradora y las fechas, y pulsa **Ver lo que entra**: son las atenciones que aún no se han reclamado.', 'Crea el lote. Sale su factura y la relación para enviarla.'],
     acciones: [ARS], relacionadas: ['ars.pago', 'ars.deuda'] },

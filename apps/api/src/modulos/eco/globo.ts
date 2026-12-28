@@ -1,4 +1,4 @@
-import { CLAVES_RECORRIDO, conNombre, estadoMensaje, leToca, type AccionGlobo, type AjustesRecorridos, type ClaveRecorrido, type DichoGlobo, type GloboEco, type MensajeGlobo, type PanelGlobo } from '@ecovita/shared';
+import { CLAVES_RECORRIDO, PANTALLAS_RECORRIDO, conNombre, estadoMensaje, leToca, type AccionGlobo, type AjustesRecorridos, type ClaveRecorrido, type DichoGlobo, type GloboEco, type MensajeGlobo, type PanelGlobo } from '@ecovita/shared';
 import { hoyRd, type Quien } from '../agenda/comun';
 import { personalDe } from './aspecto-ajustes';
 import { ajustesGlobo, mensajesGlobo } from './globo-ajustes';
@@ -66,7 +66,8 @@ export async function globo(q: Quien): Promise<GloboEco> {
       if (t && puedeTema(q, t)) dichos.push({ id: `guia.${tema}`, de: 'guia', texto: conNombre(texto, nombre), modulo: t.modulo, accion: { tipo: 'pregunta', texto: pregunta } });
     }
     for (const t of rec.sugerir ? RECORRIDOS : [])
-      if (ofrece(t.modulo as ClaveRecorrido) && !obliga(t.modulo as ClaveRecorrido)) dichos.push({ id: t.id, de: 'guia', texto: `¿Te enseño el módulo ${t.titulo.replace('Recorrido de ', '')}? Es paso a paso y no cambia nada.`, modulo: t.modulo, accion: { tipo: 'recorrido', clave: t.modulo as ClaveRecorrido } });
+    { const k = t.id.replace('recorrido.', '') as ClaveRecorrido, p = PANTALLAS_RECORRIDO[k];
+      if (ofrece(k) && !obliga(k)) dichos.push({ id: t.id, de: 'guia', texto: p ? `¿Te enseño esto? ${p.titulo}. Es paso a paso y no cambia nada.` : `¿Te enseño el módulo ${tituloRecorrido(k)}? Es paso a paso y no cambia nada.`, modulo: t.modulo, accion: { tipo: 'recorrido', clave: k } }); }
   }
   return { modo: a.modo, cada: a.cada, dichos };
 }

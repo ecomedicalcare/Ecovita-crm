@@ -46,7 +46,7 @@ function Andar({ r, voz, setVoz, onSalir, onOtro, onElegir, onPreguntar, alCerra
   const grande = useMedia('(width >= 64rem) and (height > 31.25rem)'), enLista = grande && lista;
   const hallado = usePasos(r, onSalir), pasos = hallado?.pasos ?? null, aMedias = !!hallado?.aMedias, [n, setN] = useState(0);
   const foco = useRef<HTMLDivElement>(null), tarjeta = useRef<HTMLDivElement>(null), titulo = useRef<HTMLHeadingElement>(null);
-  const muda = useMio().callada;
+  const muda = useMio().callada, nacio = useRef(Date.now());
   const guion = useGuion(ponerModo, voz, setVoz), { decir, reposar: callar } = guion;
   // 0 = presentación, 1…N = los pasos, N + 1 = el final
   const total = pasos?.length ?? 0, paso = n > 0 && n <= total ? pasos![n - 1]! : null, fin = !!pasos && n > total;
@@ -118,7 +118,8 @@ function Andar({ r, voz, setVoz, onSalir, onOtro, onElegir, onPreguntar, alCerra
       <D.Portal>
         {/* Deja quieto lo de atrás: sin esto la rueda o el dedo se llevan lo que Eco señala */}
         <D.Overlay className="fixed inset-0" />
-        <D.Content data-eco-recorrido={r.clave} aria-describedby="eco-paso" onOpenAutoFocus={(e) => { e.preventDefault(); titulo.current?.focus({ preventScroll: true }); }} onCloseAutoFocus={alCerrar}
+        {/* eco-17 (Carlos, 28-dic-2026): tocar fuera de su ventana lo cierra. Lo de atrás no recibe el toque */}
+        <D.Content data-eco-recorrido={r.clave} onClick={(e) => { if (e.target === e.currentTarget && Date.now() - nacio.current > 500) onSalir(); }} aria-describedby="eco-paso" onOpenAutoFocus={(e) => { e.preventDefault(); titulo.current?.focus({ preventScroll: true }); }} onCloseAutoFocus={alCerrar}
           onEscapeKeyDown={(e) => { if (enLista) { e.preventDefault(); setLista(false); } }}
           onKeyDown={(e) => { if (!total || enLista) return; if (e.key === 'ArrowRight' && !fin) irA(n + 1); if (e.key === 'ArrowLeft') irA(n - 1); }}
           className={cn('eco-capa fixed inset-0 overflow-hidden outline-none', !quieto && 'animable:animate-in animable:fade-in')}>

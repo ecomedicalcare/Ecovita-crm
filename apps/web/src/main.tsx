@@ -5,7 +5,8 @@ import { AuthProvider, EsperaSesion } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { FinDeNavegacion, Marco } from '@/marco/Marco';
-import { PantallaCaida } from '@/marco/Fallo';
+import { Callado, PantallaCaida } from '@/marco/Fallo';
+import { Eco } from '@/marco/eco/Eco';
 import { PaginaPendiente } from '@/marco/PaginaPendiente';
 import { RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
 import { prepintarMarco } from '@/marco/prepintado';
@@ -70,7 +71,7 @@ const router = createBrowserRouter(
     <Route path="/tv" element={<Suspense fallback={null}><PaginaTv /></Suspense>} />
     <Route path="/panel-tv" element={<Suspense fallback={null}><PaginaPanelTv /></Suspense>} />
     <Route path="/tableta-ponche" element={<Suspense fallback={null}><PaginaTableta /></Suspense>} />
-    <Route path="/pos" element={<Suspense fallback={null}><PaginaPos /></Suspense>} />
+    <Route path="/pos" element={<><Suspense fallback={null}><PaginaPos /></Suspense><Callado nombre="eco"><Eco soloPantalla /></Callado></>} />
     {/* qr-1: una sola validación /validar/:codigo; las direcciones viejas (QR ya impresos) llevan a la nueva */}
     {(['indicacion', 'certificado', 'evaluacion', 'pacs', 'reporte-salud', 'medico-legal', 'nota'] as const).map((t) =>
       <Route key={t} path={`/validar/${t}`} element={<Suspense fallback={null}><RedirigirValidar tipo={t} /></Suspense>} />)}

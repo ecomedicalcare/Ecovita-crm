@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useAuth } from '@/auth/AuthContext';
 import { abrirEco } from './abrir';
 import { Globo } from './Globo';
+import { IconoEco } from './IconoEco';
 import { useNombreEco, useViveEn } from './identidad';
 import { useMio, useTraje } from './traje';
 import { prepararVoz } from './voz';
@@ -32,7 +33,7 @@ export function Flotante({ conGlobo }: { conGlobo: boolean }) {
       {abajo && (
         <button type="button" title={`Preguntarle a ${nombre}`} aria-label={`Preguntarle a ${nombre}`} aria-haspopup="dialog" onClick={abrirEco}
           className="eco-boton eco-flotante eco-lado fixed grid cursor-pointer place-items-center rounded-full bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring print:hidden">
-          <span aria-hidden="true" className="eco-orbe eco-lado-orbe relative block animable:animate-eco-flota"><i className="eco-orbe-luz absolute inset-0 animable:animate-eco-orbe" /></span>
+          <IconoEco className="eco-lado-orbe relative animable:animate-eco-flota" />
         </button>
       )}
       {conGlobo && <Globo />}

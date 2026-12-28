@@ -6,7 +6,6 @@
   /* Sin recorte al terminar: si quedara, al girar el equipo o achicar la ventana el círculo no cubriría la pantalla */
   --animate-eco-abre: eco-abre 0.9s cubic-bezier(0.4, 0, 0.2, 1) backwards;
   --animate-eco-cierra: eco-cierra 0.45s cubic-bezier(0.5, 0, 0.15, 1) both;
-  --animate-eco-orbe: spin var(--eco-giro, 9s) linear infinite var(--eco-corre, running);
   --animate-eco-flota: eco-flota 7s ease-in-out infinite var(--eco-corre, running);
   --animate-eco-globo: eco-globo 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both;
   /* eco-15 (Carlos, 27-dic-2026): la esfera flota en su sitio, unos pocos px y sin repetirse igual hacia los lados */

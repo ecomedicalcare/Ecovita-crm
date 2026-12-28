@@ -79,7 +79,7 @@ export const CONTABLE: Tema[] = [
     acciones: [GAS], relacionadas: ['gasto.registrar'] },
 
   { ...rep, id: 'reportes.ver', titulo: 'Sacar un reporte',
-    frases: ['sacar un reporte', 'reportes en excel', 'exportar un reporte', 'reporte del mes', 'ver las estadisticas', 'reporte de ventas del mes', 'reporte de citas', 'reporte por medico', 'reporte de pacientes'],
+    frases: ['sacar un reporte', 'reportes en excel', 'exportar un reporte', 'reporte del mes', 'ver las estadisticas', 'reporte de ventas del mes', 'reporte de citas', 'reporte por medico', 'reporte de pacientes', 'reporte de ventas', 'reporte financiero', 'reporte de ingresos', 'hacer un reporte', 'sacar un informe del mes', 'reporte de cobros'],
     texto: 'Todos salen del mismo lugar; cambias las fechas y la sección.',
     pasos: ['En Reportes elige las fechas; con **Personalizado** pones las que quieras.', 'Cambia de sección: citas, pacientes, médicos, finanzas, comerciales, inventario y más.', 'Descárgalo con **Excel** o **Exportar PDF**.'],
     acciones: [REP], relacionadas: ['reportes.estudios', 'reportes.produccion', 'finanzas.ganancia'] },

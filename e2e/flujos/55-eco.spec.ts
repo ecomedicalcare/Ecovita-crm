@@ -93,7 +93,7 @@ test('el chat: contesta, lleva a la pantalla, y aprende lo que no sabía', async
   await page.getByRole('button', { name: `Enseñar «${NUEVA}»` }).click();
   const modal = page.getByRole('dialog', { name: /Enseñar a Eco/ });
   await modal.getByRole('combobox').click();
-  await page.getByRole('option', { name: 'Registrar un paciente' }).click();
+  await page.getByRole('option', { name: 'Registrar un paciente', exact: true }).click();
   await modal.getByRole('button', { name: 'Enseñar', exact: true }).click();
   await expect(modal).toBeHidden();
   eco = await abrir(page);

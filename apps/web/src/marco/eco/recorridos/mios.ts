@@ -1,4 +1,4 @@
-import type { AnotarRecorrido, ClaveRecorrido, MisRecorridos } from '@ecovita/shared';
+import { CLAVES_RECORRIDO, type AnotarRecorrido, type ClaveRecorrido, type MisRecorridos } from '@ecovita/shared';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 
@@ -17,7 +17,7 @@ export async function sumarDeEquipo(uid: number) {
   const l = [...new Set([...enEquipo(llaveDe(uid)), ...enEquipo(VIEJA)])];
   if (!l.length) return;
   try {
-    await api.anotarRecorrido({ de_equipo: l.slice(0, 37) });
+    await api.anotarRecorrido({ de_equipo: l.slice(0, CLAVES_RECORRIDO.length) });
     for (const k of [llaveDe(uid), VIEJA]) localStorage.removeItem(k);
     refrescar();
   } catch { /* se intenta la próxima vez que entre */ }

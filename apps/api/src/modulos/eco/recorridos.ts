@@ -22,7 +22,7 @@ export function veRecorrido(q: Pick<Quien, 'uid' | 'claims'>, k: string): boolea
   const t = temaPorId.get(`recorrido.${k}`);
   return k === 'general' || k === 'perfil' || (!!t && puedeTema(q as Quien, t));
 }
-export const tituloRecorrido = (k: ClaveRecorrido) => (k === 'general' ? 'Conoce Ecognia' : k === 'perfil' ? 'Mi perfil' : (temaPorId.get(`recorrido.${k}`)?.titulo ?? k).replace('Recorrido de ', ''));
+export const tituloRecorrido = (k: ClaveRecorrido) => (k === 'general' ? 'Conoce Ecognia' : k === 'perfil' ? 'Mi perfil' : (temaPorId.get(`recorrido.${k}`)?.titulo ?? k).replace(/^Recorrido(?: de|:) /, ''));
 
 export const hechosDe = async (uid: number): Promise<Set<ClaveRecorrido>> =>
   new Set((await sel<{ clave: ClaveRecorrido }>('SELECT clave FROM sistema.eco_recorridos WHERE usuario_id = :uid AND terminado_en IS NOT NULL', { uid })).map((f) => f.clave));

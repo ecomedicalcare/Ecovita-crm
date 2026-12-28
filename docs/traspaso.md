@@ -210,6 +210,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-dic-2026)
 
+> **`eco-17` · Eco más orgánica (28-dic).** Un solo icono, la misma esfera de red, en el botón, la cabecera, los avisos y Configuraciones
+> (`IconoEco`). Contesta desde la esfera escribiendo al paso de su voz y pasa al chat solo con pasos u opciones. Lista de todas las
+> preguntas, 19 recorridos nuevos (56 en total) y cierre al tocar fuera. «Informe médico» y «reporte médico» llevan a PACS › Nuevo
+> estudio (`distinguir()` en `eco/texto.ts`). Sin migración. Detalle en `docs/modulos/eco.md`.
+
 > **`seg-s3` · Tanda S3 de la auditoría: velocidad en la web (28-dic).** Al entrar, el telón ya no se espera: mientras corre
 > (sin acortarlo) se deja el token listo y bajan marco, preferencias, pantalla y datos del destino (`adelantarEntrada` en
 > `marco/precarga.ts`; LAT-007). Inicio precarga sus datos (`modulos/inicio/datos.ts`; LAT-008); el código del `api` de cada

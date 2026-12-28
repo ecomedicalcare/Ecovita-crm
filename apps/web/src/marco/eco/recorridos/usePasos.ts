@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import type { Paso } from '@ecovita/shared';
+import type { ClaveRecorrido, Paso } from '@ecovita/shared';
 import type { Recorrido } from '.';
+import { seguirAlLlegar } from '../abrir';
 import { buscar } from './buscar';
 
 const CADA = 200, TOPE = 9000;
@@ -21,7 +22,7 @@ export function usePasos(r: Recorrido, salir: () => void) {
   // Algún módulo lleva solo a su ficha (Médicos, al propio médico): cuenta igual como haber llegado
   const esSuya = (p: string) => !r.ruta || p === r.ruta || (r.ruta !== '/' && salio.current && p.startsWith(`${r.ruta}/`));
   const llego = esSuya(pathname);
-  useEffect(() => { salio.current = true; if (!llego) navegar(r.ruta!); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { salio.current = true; if (llego) return; if ((r.ruta === '/pos') !== (pathname === '/pos')) seguirAlLlegar(r.clave as ClaveRecorrido); navegar(r.ruta!); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (llego) { estuvo.current = true; return; }

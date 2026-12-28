@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Buscador, Icono } from '@/kit';
+import { Icono } from '@/kit';
+import { BuscarEn } from './BuscarEn';
 import { Progress } from '@/components/ui/progress';
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
@@ -42,7 +43,7 @@ export function Recorridos({ onElegir, enPanel }: { onElegir: (clave: string) =>
           <p className="m-0 text-sm text-muted-foreground">Te lo enseño en su propia pantalla, paso a paso. No cambia nada.</p>
         </div>
         <div className="flex flex-col gap-2">
-          <Buscador clase="w-full flex-none basis-auto" valor={q} onCambiar={setQ} placeholder="Buscar un módulo" etiqueta="Buscar un recorrido" />
+          <BuscarEn valor={q} onCambiar={setQ} etiqueta="Buscar un recorrido" />
           <p className="m-0 text-xs text-muted-foreground">{vistos} de {todos.length} vistos</p>
           <Progress aria-hidden="true" className="h-1" value={(vistos / Math.max(1, todos.length)) * 100} />
         </div>

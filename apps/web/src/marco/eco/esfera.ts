@@ -158,8 +158,8 @@ export class Esfera {
       g.addColorStop(0, this.tinta(this.t.hondo, al)); g.addColorStop(1, this.tinta(this.t.hondo2, al));
       ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = this.tinta(this.t.luz, 0.16 + a * 0.3); ctx.lineWidth = 1; ctx.stroke();
     }
-    const c = ctx.createRadialGradient(cx - R * 0.16 + this.mx * R * 0.2, cy - R * 0.2 + this.my * R * 0.2, 1, cx, cy, R * 0.62);
-    c.addColorStop(0, this.tinta(BLANCO, 0.85 + a * 0.15)); c.addColorStop(0.25, this.tinta(this.t.luz, 0.5)); c.addColorStop(1, this.tinta(this.t.luz2, 0));
+    const c = ctx.createRadialGradient(cx - R * 0.16 + this.mx * R * 0.2, cy - R * 0.2 + this.my * R * 0.2, R < 30 ? 0 : 1, cx, cy, R * 0.62);
+    c.addColorStop(0, this.tinta(BLANCO, (R < 30 ? 0.7 : 0.85) + a * 0.15)); c.addColorStop(0.25, this.tinta(this.t.luz, 0.5)); c.addColorStop(1, this.tinta(this.t.luz2, 0));
     this.disco(cx, cy, R * 0.62, c);
   }
 
@@ -212,14 +212,16 @@ export class Esfera {
       ctx.strokeStyle = this.tinta(p.c, 0.1 + (z + 1) * 0.17 + e * 0.5); ctx.lineWidth = chica ? 0.7 : 1 + e;
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
     }
-    if (!chica) P.forEach((p, i) => this.disco(p.x, p.y, Math.max(0.6, R * 0.012 * (1.3 + p.z * 0.6)) + pts[i]!.brillo * 2, this.tinta(p.c, 0.25 + (p.z + 1) * 0.35 + pts[i]!.brillo)));
+    // eco-17: en un icono, solo los nodos de delante, para que se lea la misma red
+    if (chica) P.forEach((p, i) => { if (p.z > 0) this.disco(p.x, p.y, Math.max(0.7, R * 0.045) * (0.7 + p.z * 0.5) + pts[i]!.brillo * 0.6, this.tinta(p.c, 0.5 + p.z * 0.5)); });
+    else P.forEach((p, i) => this.disco(p.x, p.y, Math.max(0.6, R * 0.012 * (1.3 + p.z * 0.6)) + pts[i]!.brillo * 2, this.tinta(p.c, 0.25 + (p.z + 1) * 0.35 + pts[i]!.brillo)));
     const piensa = this.modo === 'piensa', tope = piensa ? 26 : this.modo === 'habla' ? 14 : 6;
     if (!quieto && pulsos.length < tope && Math.random() < (piensa ? 0.7 : 0.2) * Math.min(1, this.t.mov)) pulsos.push({ u: Math.floor(Math.random() * uniones.length), t: 0 });
     this.pulsos = pulsos.filter((u) => {
       const [i, j] = uniones[u.u]!, p = P[i]!, q = P[j]!;
       u.t += dt * 2.6 * this.t.mov;
       if (u.t >= 1) { pts[j]!.brillo = 1; return false; }
-      if (!chica) this.luz(p.x + (q.x - p.x) * u.t, p.y + (q.y - p.y) * u.t, 6, this.t.pulso, 0.95);
+      if (!chica || p.z > 0) this.luz(p.x + (q.x - p.x) * u.t, p.y + (q.y - p.y) * u.t, chica ? 2.6 : 6, this.t.pulso, 0.95);
       return true;
     });
   }

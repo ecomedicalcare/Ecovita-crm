@@ -3,6 +3,7 @@ import { toast } from '@/kit';
 import { bajarAudio } from '../api';
 import { CLAVE_IDENTIDAD, pedirIdentidad } from '../identidad';
 import { leerConsulta, precargar } from '@/lib/consulta';
+import { sinAvance } from './avance';
 import { desbloquear, pararAudio, sonar } from './audio';
 import { callarEquipo, leerEquipo, vozLocal } from './equipo';
 import { calentar, leerGratis, olvidar, puedeEnVivo } from './gratis';
@@ -27,7 +28,7 @@ const quien = (): IdentidadEco => leerConsulta<IdentidadEco>(CLAVE_IDENTIDAD) ??
 let turno = 0;
 export function callar() {
   turno++;
-  pararAudio(); callarEquipo(); olvidar(); soltarVoz();
+  pararAudio(); callarEquipo(); olvidar(); soltarVoz(); sinAvance();
 }
 let luego: ReturnType<typeof setTimeout> | undefined;
 /** Al encender la voz, dentro del toque: Safari solo deja sonar lo que empezó con un toque. */
@@ -52,8 +53,8 @@ async function leerEleven(d: Dicho, velocidad: number, vigente: () => boolean): 
   return !vigente() || sonar(b, velocidad);
 }
 
-/** Lee un texto; `alAcabar` se llama siempre, también si ninguna voz pudo. Eso solo se `avisa` a quien acaba de pedir la voz (eco-15: ahora viene encendida). */
-export async function leer(d: Dicho, alAcabar: () => void, avisar = false) {
+/** Lee un texto; `alAcabar` se llama siempre y dice si alguna voz pudo. Eso solo se `avisa` a quien acaba de pedir la voz (eco-15: ahora viene encendida). */
+export async function leer(d: Dicho, alAcabar: (leido: boolean) => void, avisar = false) {
   callar();
   esperarVoz();
   const id = turno, vigente = () => id === turno, q = quien(), dicho = paraDecir(d.frase ? fraseDicha(d.frase) : d.texto, q.pronunciacion);
@@ -66,7 +67,7 @@ export async function leer(d: Dicho, alAcabar: () => void, avisar = false) {
   if (!vigente()) return;
   soltarVoz();
   if (!leido && avisar) toast('error', puedeEnVivo() ? 'No pude leer eso en voz alta. Queda por escrito.' : 'Este equipo no tiene una voz en español instalada. Eso queda por escrito.');
-  alAcabar();
+  alAcabar(leido);
 }
 
 /** «Escuchar» en Configuraciones: la voz elegida, aunque no se haya guardado, y ninguna otra. Devuelve si sonó. */

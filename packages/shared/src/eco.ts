@@ -13,7 +13,9 @@ export type AccionEco =
   | { tipo: 'ir'; ruta: string; txt: string }
   | { tipo: 'modulo'; clave: string; txt: string }
   | { tipo: 'cita'; txt: string }
-  | { tipo: 'recorrido'; clave: ClaveRecorrido | null; txt: string };
+  | { tipo: 'recorrido'; clave: ClaveRecorrido | null; txt: string }
+  /** eco-17 · Abre la lista de todo lo que se le puede preguntar. */
+  | { tipo: 'preguntas'; txt: string };
 
 /** eco-3 · Los módulos con recorrido; los pasos están en `recorridos/` (desde eco-9 los usa también la API, para leerlos en voz alta). */
 export const CLAVES_RECORRIDO = [
@@ -22,8 +24,24 @@ export const CLAVES_RECORRIDO = [
   'recetas', 'ordenes', 'certificados', 'documentos_legales', 'plantillas', 'vademecum',
   'facturacion', 'certificacion_ecf', 'compras', 'gasto_express', 'nomina', 'tesoreria', 'contabilidad', 'reportes', 'ars', 'contactos', 'item', 'inventario',
   'configuracion', 'usuarios', 'perfil', 'ayuda',
+  // eco-17: las acciones, lo que faltaba y las páginas de Configuraciones
+  'estudio_nuevo', 'paciente_nuevo', 'factura_nueva', 'caja', 'pos', 'item_nuevo', 'precios_masivos', 'plantillas_informe', 'conversaciones', 'basedatos',
+  'cfg_empresa', 'cfg_documentos', 'cfg_servicios', 'cfg_maestros', 'cfg_seguridad', 'cfg_finanzas', 'cfg_nomina', 'cfg_inteligencia', 'cfg_hub',
 ] as const;
 export type ClaveRecorrido = (typeof CLAVES_RECORRIDO)[number];
+/** eco-17 · Los recorridos que no son un módulo del menú: dónde están, de qué módulo salen y quién puede verlos. */
+export interface PantallaRecorrido { titulo: string; modulo: string; icono: string; ruta: string; permiso: string | null; soloSuper?: boolean }
+export const PANTALLAS_RECORRIDO: Readonly<Partial<Record<ClaveRecorrido, PantallaRecorrido>>> = {
+  estudio_nuevo: { titulo: 'Hacer un estudio y su informe', modulo: 'pacs', icono: 'scan-line', ruta: '/pacs/nuevo', permiso: 'puede_crear_pacs' },
+  paciente_nuevo: { titulo: 'Registrar un paciente', modulo: 'pacientes', icono: 'user-plus', ruta: '/pacientes/nuevo', permiso: 'puede_crear_pacientes' },
+  factura_nueva: { titulo: 'Hacer una factura', modulo: 'facturacion', icono: 'receipt', ruta: '/ventas/nueva', permiso: 'puede_crear_facturas' },
+  caja: { titulo: 'Abrir y cerrar la caja', modulo: 'facturacion', icono: 'banknote', ruta: '/ventas/caja', permiso: 'puede_ver_facturas' },
+  pos: { titulo: 'Vender en el punto de venta', modulo: 'facturacion', icono: 'shopping-cart', ruta: '/pos', permiso: 'puede_crear_facturas' },
+  item_nuevo: { titulo: 'Agregar un servicio o producto', modulo: 'item', icono: 'plus', ruta: '/item/nuevo', permiso: 'puede_crear_items' },
+  precios_masivos: { titulo: 'Cambiar muchos precios', modulo: 'item', icono: 'percent', ruta: '/item/masivos', permiso: 'puede_ver_items' },
+  plantillas_informe: { titulo: 'Plantillas de informe', modulo: 'pacs', icono: 'layout-template', ruta: '/pacs/plantillas', permiso: 'puede_editar_pacs' },
+  basedatos: { titulo: 'Base de datos y respaldos', modulo: 'basedatos', icono: 'database', ruta: '/base-datos', permiso: null, soloSuper: true },
+};
 export const tieneRecorrido = (k: string): k is ClaveRecorrido => (CLAVES_RECORRIDO as readonly string[]).includes(k);
 
 /** Un tema de la guía, para ofrecerlo como botón. */
@@ -46,6 +64,8 @@ export interface RespuestaEco {
   voz: string;
   /** eco-9 · Permiso para que ElevenLabs lea `voz` tal cual; falta si no puede salir de Ecognia o si esa voz está apagada. */
   firma?: string;
+  /** eco-17 · Lleva montos del negocio: al encender la voz no se lee lo que ya estaba en la pantalla. */
+  dinero?: boolean;
   pasos: string[];
   acciones: AccionEco[];
   opciones: TemaEco[];
@@ -63,6 +83,10 @@ export interface RespuestaEco {
   imagen?: { descripcion: string; forma: FormaImagen };
   fuentes?: FuenteEco[];
 }
+
+/** eco-17 · Todo lo que esta persona le puede preguntar a Eco, por módulo. `ejemplos` = otras formas de decirlo, para el buscador. */
+export interface PreguntaEco extends TemaEco { ejemplos: string[] }
+export interface CatalogoEco { grupos: { modulo: string; titulo: string; preguntas: PreguntaEco[] }[]; total: number }
 
 /** `ia` = lo que esta persona puede pedirle a la IA de pago (eco-7); null si no puede. */
 export interface InicioEco { sugerencias: TemaEco[]; modulo: string | null; ia?: PuedeIaEco | null }
