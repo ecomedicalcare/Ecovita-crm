@@ -77,6 +77,9 @@ export function aplicarTemaChart(Chart: ChartLike): boolean {
     if (familia) d.font.family = familia;
     d.color = c.texto;
     d.borderColor = c.grid;
+    // Al abrir o cerrar el menú lateral el ancho cambia en cada cuadro de la transición: sin espera, cada gráfica se
+    // redibujaba en todos esos cuadros (el Dashboard tiene varias). Con 150 ms se dibuja una vez al llegar (28-dic-2026).
+    d.resizeDelay = 150;
     // No reemplazar d.animation por un objeto nuevo (Chart.js fallaría con «this._fn is not a function»)
     const g = prefsGraficos();
     if (sinMovimiento() || !g.animacion) d.animation = false;

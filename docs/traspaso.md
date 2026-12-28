@@ -701,6 +701,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > cotización y aceptación pública, migración 090). **empresas-6 hecha** (factura, cobro, estado de cuenta, migración 093). **Sigue:** empresas-7; luego el estilo de
 > tarjetas y panel al resto de los módulos.
 
+> **28-dic · Mudanza de dominio:** Carlos confirmó `ecognia.ecomedicc.do`, cambio de raíz y sin redirección
+> (la dirección anterior se quita). Pasos en orden: `docs/plan-dominios.md` §5.
+
 > **9-dic · Dominios:** Carlos eligió la **opción B**: hoy Ecognia queda en un subdominio de `ecomedicc.do` solo para el
 > centro (hoy `medicrm.ecomedicc.do`; quiere `ecognia.ecomedicc.do` o `app.ecomedicc.do`, falta confirmar). La **opción A**
 > (`ecognia.do` para promocionarlo y `app.ecognia.do` para la aplicación, al venderlo) queda en `docs/plan-dominios.md`.

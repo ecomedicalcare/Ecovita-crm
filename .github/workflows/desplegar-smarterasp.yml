@@ -6,7 +6,7 @@ name: Desplegar en SmarterASP
 on:
   workflow_dispatch:
   push:
-    branches: [main]   # main = lo que está publicado en medicrm.ecomedicc.do
+    branches: [main]   # main = lo que está publicado en ecognia.ecomedicc.do
 
 concurrency:
   group: desplegar-smarterasp

@@ -17,6 +17,7 @@ import { SinConexion } from './SinConexion';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
 import { enfocarPantalla } from './focoPantalla';
+import { deslizarContenido } from './deslizar';
 import { escucharScroll, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
 import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
 import { AvisoPrivacidad } from './legal/AvisoPrivacidad';
@@ -57,6 +58,12 @@ export function Marco() {
   useEffect(() => precargarModulos(paginasPrecargables(puede, usuario?.rol)), []); // eslint-disable-line react-hooks/exhaustive-deps
   // Módulo abierto desde Apps (app-4b, Carlos 12-dic-2026): <main> lleva su color (--app) y data-app; en el celular sus
   // secciones (PestanasGoo) salen como íconos de ese color. Inicio, Agenda y Pacientes están en la barra: no lo llevan.
+  // Fijar o soltar el menú: el margen cambia de una vez y el contenido se desliza (deslizar.ts)
+  const contenido = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const barra = document.querySelector<HTMLElement>('.crm-sidebar');
+    return contenido.current && barra ? deslizarContenido(contenido.current, barra) : undefined;
+  }, []);
   const mod = moduloDeRuta(pathname);
   const app = mod && !['apps', 'agenda', 'pacientes', 'inicio'].includes(mod.k) ? mod.k : undefined;
   // Página raíz del módulo: la barra de arriba ya muestra su nombre, así que en el celular su h1 queda solo para lectores (app-7 P3)
@@ -70,7 +77,7 @@ export function Marco() {
         </a>
         <div className="crm-layout relative flex min-h-screen">
           <BarraLateral />
-          <div className="crm-main-content flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-400 ease-suave motion-reduce:transition-none md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25 print:ml-0">
+          <div ref={contenido} className="crm-main-content flex min-h-screen min-w-0 flex-1 flex-col md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25 print:ml-0">
             <Encabezado />
             <main id="contenido" tabIndex={-1} data-marco data-app={app} data-raiz={raiz} className={cn('min-w-0 p-4 outline-none max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', ORDEN_CELULAR, app && claseApp(app))}>
               <Aparicion>

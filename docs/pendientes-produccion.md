@@ -121,9 +121,9 @@ cada despliegue; skills de seguridad en `ecovita-skills` (plugin `ecovita-seguri
 
 Falta hacer en el servidor (solo Carlos):
 
-- [ ] **HTTPS en `medicrm.ecomedicc.do`:** panel de SmarterASP → SSL gratis (Let's Encrypt) para el subdominio. Después,
+- [ ] **HTTPS en `ecognia.ecomedicc.do`:** panel de SmarterASP → SSL gratis (Let's Encrypt) para el subdominio. Después,
       en `.env.production`: `FORZAR_HTTPS=true`, `COOKIE_SECURE=true`, `CORS_ORIGINS` y `APP_URL` con `https://`.
-      Comprobar: `http://medicrm.ecomedicc.do` debe saltar solo a `https://` y el navegador mostrar el candado.
+      Comprobar: `http://ecognia.ecomedicc.do` debe saltar solo a `https://` y el navegador mostrar el candado.
 - [ ] **Certificado de PostgreSQL:** pedir a SmarterASP el certificado (CA) de `pg1001.site4now.net`, subirlo por FTP
       fuera de la web y poner su ruta en `PGSSL_CA`. Si la conexión falla, dejar `PGSSL_CA` vacío y avisar.
 - [ ] **Aviso de errores:** `ALERTA_ERRORES_A=<correo de soporte>` en `.env.production` (usa el SMTP de la clínica).

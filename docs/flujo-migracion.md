@@ -256,13 +256,13 @@ El avance de cada módulo está en [`docs/modulos/README.md`](modulos/README.md)
    ([docs/revision-impecable.md](revision-impecable.md)); lo hallado se corrige con el kit y se anota en la ficha.
 5. **Verificar en local:** `npm run verificar` (300 líneas, tipos, secretos y compilación).
 6. **PR hacia `main`** con la plantilla de PR llena. La revisión automática debe quedar en verde.
-7. **Fusionar** → GitHub despliega solo a `medicrm.ecomedicc.do`.
+7. **Fusionar** → GitHub despliega solo a `ecognia.ecomedicc.do`.
 8. **Validación de Carlos** en el sitio, comparando con el CRM PHP. Si algo difiere, se corrige en otra ronda.
 9. **Marcar** el módulo como migrado en `docs/modulos/README.md`.
 
 ## 6 · Ramas y despliegue
 
-- `main` = lo publicado en `medicrm.ecomedicc.do`. Nunca se trabaja directo en `main`.
+- `main` = lo publicado en `ecognia.ecomedicc.do`. Nunca se trabaja directo en `main`.
 - Cada ronda en su rama y su PR. La revisión "Calidad" corre en cada PR; el despliegue corre al fusionar a `main`.
 - El CRM PHP está congelado desde el 7-dic-2026: no hay más rondas en `carcopilator`. Lo que falte se construye desde cero
   en Ecognia.
@@ -307,4 +307,4 @@ si una ruta nueva no tiene `conAuth`.
 - [ ] Revisión impecable hecha (skill Impeccable) y anotada en la ficha.
 - [ ] Ningún archivo pasa de 300 líneas; revisión "Calidad" en verde.
 - [ ] Ficha `docs/modulos/<modulo>.md` completa.
-- [ ] Validado por Carlos en `medicrm.ecomedicc.do`.
+- [ ] Validado por Carlos en `ecognia.ecomedicc.do`.

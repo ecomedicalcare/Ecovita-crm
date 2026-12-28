@@ -1,4 +1,4 @@
-import { useCallback, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Boton, BotonIcono } from './Boton';
 import { Icono } from './Icono';
 import { abrirMenu } from './Menu';
@@ -24,17 +24,30 @@ const FIRMA_LIENZO =
 /** Barra tipo «dock» (Magic UI): accesos que crecen cerca del puntero; en táctil quedan fijos y grandes. */
 export interface AccesoDock { id: string; icono: string; etiqueta: string; onClick: () => void; aviso?: number }
 export function Dock({ accesos, etiqueta = 'Accesos rápidos' }: { accesos: AccesoDock[]; etiqueta?: string }) {
-  const [x, setX] = useState<number | null>(null);
-  const mover = (e: MouseEvent<HTMLElement>) => { if (window.matchMedia?.('(pointer: fine)').matches) setX(e.clientX); };
+  // Sin estado de React (28-dic-2026): antes cada movimiento del mouse volvía a pintar el dock y cada botón medía su caja
+  // en el pintado, también al abrir el Dashboard, sin el mouse encima (una medida forzada por botón). Ahora se mide todo
+  // junto una vez por cuadro y solo mientras el mouse está encima.
+  const nav = useRef<HTMLElement>(null), cuadro = useRef(0), x = useRef(0);
+  const ajustar = () => {
+    cuadro.current = 0;
+    const bs = [...(nav.current?.querySelectorAll<HTMLElement>(':scope > button') ?? [])];
+    const cajas = bs.map((b) => b.getBoundingClientRect());
+    bs.forEach((b, i) => b.style.setProperty('--dk', String(Math.max(1, 1.45 - Math.abs(x.current - (cajas[i]!.left + cajas[i]!.width / 2)) / 160))));
+  };
+  const mover = (e: MouseEvent<HTMLElement>) => {
+    if (!window.matchMedia?.('(pointer: fine)').matches) return;
+    x.current = e.clientX;
+    if (!cuadro.current) cuadro.current = requestAnimationFrame(ajustar);
+  };
+  const salir = () => {
+    cancelAnimationFrame(cuadro.current); cuadro.current = 0;
+    nav.current?.querySelectorAll<HTMLElement>(':scope > button').forEach((b) => b.style.removeProperty('--dk'));
+  };
+  useEffect(() => () => cancelAnimationFrame(cuadro.current), []);
   return (
-    <nav className={DOCK} aria-label={etiqueta} onMouseMove={mover} onMouseLeave={() => setX(null)}>
+    <nav ref={nav} className={DOCK} aria-label={etiqueta} onMouseMove={mover} onMouseLeave={salir}>
       {accesos.map((a) => (
-        <button key={a.id} type="button" className={DOCK_B} aria-label={a.etiqueta} title={a.etiqueta} onClick={a.onClick}
-          ref={(el) => {
-            if (!el) return;
-            const r = el.getBoundingClientRect(), d = x === null ? 999 : Math.abs(x - (r.left + r.width / 2));
-            el.style.setProperty('--dk', String(Math.max(1, 1.45 - d / 160)));
-          }}>
+        <button key={a.id} type="button" className={DOCK_B} aria-label={a.etiqueta} title={a.etiqueta} onClick={a.onClick}>
           <Icono n={a.icono} />{!!a.aviso && <span className={DOCK_N}>{a.aviso > 99 ? '99+' : a.aviso}</span>}
           <span className={DOCK_T} aria-hidden="true">{a.etiqueta}</span>
         </button>))}
