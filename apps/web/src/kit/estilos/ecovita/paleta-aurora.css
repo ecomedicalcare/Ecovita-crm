@@ -60,12 +60,11 @@ html[data-shell="v2"][data-theme="dark"][data-pal="aurora"]:not([data-side="mari
 
 /* 5 · Íconos: el de cada título y los seleccionados llevan el mismo degradado; los de sección, el violeta */
 html[data-shell="v2"]:is([data-pal="aurora"], [data-pal="ecognia"], [data-pal="bruma"], [data-pal="marea"]) :is(.ck-title__ico, .ck-seg__btn.is-active .ck-seg__ico) {
-    background: linear-gradient(135deg, var(--eco-g1), var(--eco-g2));
-    box-shadow: 0 10px 20px -8px var(--eco-glow), inset 0 1px 0 rgba(255, 255, 255, .32);
+    @apply [background:linear-gradient(135deg,var(--eco-g1),var(--eco-g2))] [box-shadow:0_10px_20px_-8px_var(--eco-glow),inset_0_1px_0_rgba(255,255,255,.32)];
 }
 
 /* 6 · Piezas que también llevan la línea: indicador de Alternar, botón principal de la ficha, interruptor del tema
    y el --primary heredado del CRM (enlaces y detalles del marco) */
 html[data-shell="v2"][data-pal="aurora"] { --primary: #6d28d9; }
 html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] { --primary: #8b5cf6; }
-html[data-shell="v2"]:is([data-pal="aurora"], [data-pal="ecognia"], [data-pal="bruma"], [data-pal="marea"]) .ck-alt__ind { background: var(--eco-grad); box-shadow: 0 6px 14px -6px var(--eco-glow); }
+html[data-shell="v2"]:is([data-pal="aurora"], [data-pal="ecognia"], [data-pal="bruma"], [data-pal="marea"]) .ck-alt__ind { @apply [background:var(--eco-grad)] [box-shadow:0_6px_14px_-6px_var(--eco-glow)]; }

@@ -25,10 +25,7 @@
    ======================================== */
 
 .btn.loading {
-    opacity: 0.6;
-    pointer-events: none;
-    position: relative;
-    color: transparent !important;  /* oculta el texto */
+    @apply opacity-60 pointer-events-none relative text-transparent!;  /* oculta el texto */
 }
 
 /* Spinner circular centrado */
@@ -63,19 +60,11 @@
 /* Display */
 
 /* Alineación flex */
-.align-center   { align-items: center !important; }
+.align-center   { @apply items-center!; }
 
 /* Visualmente oculto pero accesible para screen readers */
 .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+    @apply absolute w-[1px] h-[1px] p-0 m-[-1px] overflow-hidden [clip:rect(0,0,0,0)] whitespace-nowrap [border:0];
 }
 
 /* ========================================

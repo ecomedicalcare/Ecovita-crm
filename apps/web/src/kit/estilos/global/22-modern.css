@@ -13,37 +13,29 @@
    ======================================== */
 
 .crm-illus {
-    display: block;
-    width: 8.25rem; max-width: 100%; height: auto;
-    margin: 0 auto;
-    overflow: visible;
+    @apply block w-[8.25rem] max-w-full h-auto [margin:0_auto] overflow-visible;
 }
 
 /* ── Íconos Lucide en línea (CrmModern.icon) y en HTML estático (<i data-lucide class="crm-ico">) ──
    reset.css declara "svg { display: block }": sin esto cada ícono rompería la línea de texto. */
 .crm-ico {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 1.1em; height: 1.1em;
-    vertical-align: -0.2em;
-    stroke-width: 2.1;
-    overflow: visible;
+    @apply inline-block shrink-0 w-[1.1em] h-[1.1em] [vertical-align:-0.2em] [stroke-width:2.1] overflow-visible;
 }
 
 /* Íconos sueltos (sin texto al lado): botones de solo ícono */
 button > .crm-ico:only-child,
-a > .crm-ico:only-child { vertical-align: middle; }
+a > .crm-ico:only-child { @apply [vertical-align:middle]; }
 
 /* Solo la ilustración flota; la sombra del suelo se queda quieta (da sensación de altura) */
-.crm-illus__float { animation: crmFloat 6s ease-in-out infinite; }
+.crm-illus__float { @apply [animation:crmFloat_6s_ease-in-out_infinite]; }
 @keyframes crmFloat {
     0%, 100% { transform: translateY(0); }
     50%      { transform: translateY(-5px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .crm-illus__float { animation: none; }
+    .crm-illus__float { @apply [animation:none]; }
 }
 @media print {
-    .crm-illus { display: none; }
+    .crm-illus { @apply hidden; }
 }

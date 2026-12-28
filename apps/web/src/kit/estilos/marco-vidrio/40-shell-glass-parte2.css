@@ -6,35 +6,30 @@
 /* Mientras carga la página, sin transiciones de ancho (el sidebar ya viene en su estado guardado) */
 html.crm-sin-anim .crm-sidebar,
 html.crm-sin-anim .crm-sidebar *,
-html.crm-sin-anim .crm-main-content { transition: none !important; }
+html.crm-sin-anim .crm-main-content { @apply [transition:none]!; }
 
 /* ── Scroll del menú sin barra: no ocupa espacio, los íconos quedan centrados ──
    Los bordes se desvanecen cuando hay más arriba o abajo y una rayita de 3 px flota al hacer scroll (crm-nav.js). */
 .crm-sidebar .crm-nav {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    @apply [scrollbar-width:none] [-ms-overflow-style:none] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0,#000_var(--sg-ft),#000_calc(100%_-_var(--sg-fb)),transparent_100%)] [mask-image:linear-gradient(to_bottom,transparent_0,#000_var(--sg-ft),#000_calc(100%_-_var(--sg-fb)),transparent_100%)];
     --sg-ft: 0px; --sg-fb: 0px;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sg-ft), #000 calc(100% - var(--sg-fb)), transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sg-ft), #000 calc(100% - var(--sg-fb)), transparent 100%);
 }
-.crm-sidebar .crm-nav::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.crm-sidebar .crm-nav::-webkit-scrollbar { @apply hidden w-[0] h-[0]; }
 .crm-nav-thumb {
-    position: absolute; right: 4px; top: 0; width: 3px; height: 0; z-index: 5;
-    border-radius: 3px; background: rgba(var(--sidebar-fg-rgb), .45);
-    opacity: 0; pointer-events: none; transition: opacity .35s ease;
+    @apply absolute right-[4px] top-0 w-[3px] h-[0] z-[5] rounded-[3px] [background:rgba(var(--sidebar-fg-rgb),.45)] opacity-0 pointer-events-none [transition:opacity_.35s_ease];
 }
-.crm-nav-thumb.is-on { opacity: 1; }
+.crm-nav-thumb.is-on { @apply opacity-[1]; }
 
 /* Panel de atajos: los bordes del scroll se desvanecen (las variables las mueve useScrollSutil) */
 
 /* RONDA 60b · utilidad: scroll vertical sutil en cualquier caja (CrmNav.scrollSutil la activa): sin barra nativa,
    solo la rayita fina que aparece al moverse */
-.crm-scroll-sutil { scrollbar-width: none; }
-.crm-scroll-sutil::-webkit-scrollbar { display: none; width: 0; }
-.crm-scroll-host > .crm-nav-thumb { background: currentColor; }
-.crm-scroll-host > .crm-nav-thumb.is-on { opacity: .3; }
+.crm-scroll-sutil { @apply [scrollbar-width:none]; }
+.crm-scroll-sutil::-webkit-scrollbar { @apply hidden w-[0]; }
+.crm-scroll-host > .crm-nav-thumb { @apply [background:currentColor]; }
+.crm-scroll-host > .crm-nav-thumb.is-on { @apply opacity-30; }
 
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { @apply [animation:none]!; }
 }
-@media print { .crm-nav-thumb { display: none; } }
+@media print { .crm-nav-thumb { @apply hidden; } }

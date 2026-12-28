@@ -12,90 +12,64 @@
 *,
 *::before,
 *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+    @apply box-border m-0 p-0;
 }
 
 /* ========================================
    ELEMENTOS BASE
    ======================================== */
 html {
-    font-size: 16px;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    scroll-behavior: smooth;
+    @apply text-[length:16px] [-webkit-font-smoothing:antialiased] [-moz-osx-font-smoothing:grayscale] [scroll-behavior:smooth];
 }
 
 body {
-    font-family: var(--font-family-base);
-    font-size: var(--font-size-base);
-    line-height: var(--line-height-normal);
-    color: var(--text-primary);
-    background-color: var(--body-bg);
-    margin: 0;
-    padding: 0;
-    overflow-x: visible; /* Cambiar a visible para pruebas */
-    transition: background-color var(--transition-base),
-                color var(--transition-base);
+    @apply [font-family:var(--font-family-base)] text-[length:var(--font-size-base)] [line-height:var(--line-height-normal)] text-[color:var(--text-primary)] bg-[color:var(--body-bg)] m-0 p-0 overflow-x-visible [transition:background-color_var(--transition-base),color_var(--transition-base)]; /* Cambiar a visible para pruebas */
 }
 
 /* ========================================
    TIPOGRAFÍA
    ======================================== */
 h1, h2, h3, h4, h5, h6 {
-    margin: 0;
-    padding: 0;
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-tight);
-    color: inherit;
+    @apply m-0 p-0 [font-weight:var(--font-weight-bold)] [line-height:var(--line-height-tight)] text-inherit;
 }
 
-h1 { font-size: var(--font-size-4xl); }
-h2 { font-size: var(--font-size-3xl); }
-h3 { font-size: var(--font-size-2xl); }
-h4 { font-size: var(--font-size-xl); }
-h5 { font-size: var(--font-size-lg); }
-h6 { font-size: var(--font-size-base); }
+h1 { @apply text-[length:var(--font-size-4xl)]; }
+h2 { @apply text-[length:var(--font-size-3xl)]; }
+h3 { @apply text-[length:var(--font-size-2xl)]; }
+h4 { @apply text-[length:var(--font-size-xl)]; }
+h5 { @apply text-[length:var(--font-size-lg)]; }
+h6 { @apply text-[length:var(--font-size-base)]; }
 
 p {
-    margin: 0;
-    padding: 0;
+    @apply m-0 p-0;
 }
 
 a {
-    color: var(--primary);
-    text-decoration: none;
-    transition: color var(--transition-fast);
+    @apply text-[color:var(--primary)] no-underline [transition:color_var(--transition-fast)];
 }
 
 /* Los botones del kit que son enlaces (ck-btn, ck-iconbtn, ck-chip) conservan su color al pasar el mouse: antes el texto
    de «Ver informe» (primario) se volvía del mismo color del fondo en modo oscuro. */
 a:not(.ck-btn):not(.ck-iconbtn):not(.ck-chip):hover {
-    color: var(--primary-dark);
+    @apply text-[color:var(--primary-dark)];
 }
 
 /* ========================================
    LISTAS
    ======================================== */
 ul, ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    @apply list-none m-0 p-0;
 }
 
 /* ========================================
    IMÁGENES Y MEDIA
    ======================================== */
 img {
-    max-width: 100%;
-    height: auto;
-    display: block;
+    @apply max-w-full h-auto block;
 }
 
 svg {
-    display: block;
-    max-width: 100%;
+    @apply block max-w-full;
 }
 
 /* ========================================
@@ -105,24 +79,18 @@ button,
 input,
 textarea,
 select {
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-    margin: 0;
+    @apply [font-family:inherit] text-[length:inherit] [line-height:inherit] m-0;
 }
 
 button {
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 0;
+    @apply cursor-pointer [background:none] [border:none] p-0;
 }
 
 input:focus,
 textarea:focus,
 select:focus,
 button:focus {
-    outline: none;
+    @apply [outline:none];
 }
 
 /* ========================================
@@ -130,23 +98,15 @@ button:focus {
    ======================================== */
 /* Sobrescribir estilos de reset.css */
 .table-container {
-    width: 100%;
-    overflow-x: auto;
-    margin: 0 auto;
-    padding: 1rem;
-    box-sizing: border-box;
+    @apply w-full overflow-x-auto [margin:0_auto] p-[1rem] box-border;
 }
 
 .table-container table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: auto; /* O fixed, según sea necesario */
+    @apply w-full [border-collapse:collapse] [table-layout:auto]; /* O fixed, según sea necesario */
 }
 
 .table-container th, .table-container td {
-    padding: 0.5rem;
-    border: 1px solid #ddd;
-    text-align: left;
+    @apply p-[0.5rem] [border:1px_solid_#ddd] text-left;
 }
 
 /* ========================================
@@ -160,24 +120,19 @@ hr {
 
 code,
 pre {
-    font-family: var(--font-family-mono);
-    font-size: 0.9em;
+    @apply [font-family:var(--font-family-mono)] text-[length:0.9em];
 }
 
 code {
-    background: var(--gray-100);
-    padding: 2px 6px;
-    border-radius: var(--border-radius-sm);
+    @apply [background:var(--gray-100)] [padding:2px_6px] rounded-[var(--border-radius-sm)];
 }
 
 [data-theme="dark"] code {
-    background: rgba(255, 255, 255, 0.1);
+    @apply [background:rgba(255,255,255,0.1)];
 }
 
 blockquote {
-    margin: 0;
-    padding-left: var(--spacing-lg);
-    border-left: 4px solid var(--border-color);
+    @apply m-0 pl-[var(--spacing-lg)] [border-left:4px_solid_var(--border-color)];
 }
 
 /* ========================================
@@ -185,15 +140,7 @@ blockquote {
    ======================================== */
 /* Ocultar visualmente pero mantener accesible */
 .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+    @apply absolute w-[1px] h-[1px] p-0 m-[-1px] overflow-hidden [clip:rect(0,0,0,0)] whitespace-nowrap [border:0];
 }
 
 /* Skip to main content */
@@ -205,10 +152,7 @@ blockquote {
     *,
     *::before,
     *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
+        @apply [animation-duration:0.01ms]! [animation-iteration-count:1]! [transition-duration:0.01ms]! [scroll-behavior:auto]!;
     }
 }
 
@@ -216,46 +160,42 @@ blockquote {
    SELECTION
    ======================================== */
 ::selection {
-    background-color: var(--primary);
-    color: white;
+    @apply bg-[color:var(--primary)] text-[color:white];
 }
 
 ::-moz-selection {
-    background-color: var(--primary);
-    color: white;
+    @apply bg-[color:var(--primary)] text-[color:white];
 }
 
 /* ========================================
    SCROLLBAR PERSONALIZADO (WEBKIT)
    ======================================== */
 ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    @apply w-[10px] h-[10px];
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--gray-100);
+    @apply [background:var(--gray-100)];
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--gray-400);
-    border-radius: var(--border-radius-full);
+    @apply [background:var(--gray-400)] rounded-[var(--border-radius-full)];
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--gray-500);
+    @apply [background:var(--gray-500)];
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.05);
+    @apply [background:rgba(255,255,255,0.05)];
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+    @apply [background:rgba(255,255,255,0.2)];
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3);
+    @apply [background:rgba(255,255,255,0.3)];
 }
 
 /* ========================================

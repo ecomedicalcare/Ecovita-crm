@@ -59,17 +59,16 @@ html[data-shell="v2"][data-theme="dark"] :is(.crm-sidebar, .crm-content-header, 
 
 /* ── 2 · Corriente de fondo (detrás de todo, en bucle continuo) ───────────── */
 /* El fondo pasa de .crm-layout (opaco, tapaba cualquier efecto) al <body>; la corriente queda entre los dos. */
-html[data-shell="v2"] body { background-color: var(--body-bg); background-image: var(--aurora); background-repeat: no-repeat; background-attachment: fixed; }
-html[data-shell="v2"] .crm-layout { background: transparent; }
-.crm-bg-flow { display: none; }
-html[data-shell="v2"] .crm-bg-flow { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
-html[data-shell="v2"] .crm-bg-flow i { position: absolute; width: 62vw; height: 58vh; border-radius: 50%; will-change: transform; animation: ecoLoop 46s linear infinite; }
-html[data-shell="v2"] .crm-bg-flow i:nth-child(1) { left: -10vw; top: -8vh; background: radial-gradient(closest-side, var(--cur-1), transparent); }
-html[data-shell="v2"] .crm-bg-flow i:nth-child(2) { right: -12vw; top: 26vh; background: radial-gradient(closest-side, var(--cur-2), transparent); animation-duration: 58s; animation-direction: reverse; }
-html[data-shell="v2"] .crm-bg-flow i:nth-child(3) { left: 24vw; bottom: -14vh; background: radial-gradient(closest-side, var(--cur-3), transparent); animation-duration: 64s; animation-delay: -20s; }
-html[data-shell="v2"] .crm-bg-flow b { position: absolute; inset: -60%; will-change: transform; animation: ecoStream 26s linear infinite;
-    background: linear-gradient(115deg, transparent 44%, var(--cur-s) 49%, color-mix(in srgb, var(--cur-b) 7%, transparent) 51%, transparent 56%); }
-html[data-shell="v2"] .crm-bg-flow b + b { animation-duration: 38s; animation-delay: -15s; opacity: .7; }
+html[data-shell="v2"] body { @apply bg-[color:var(--body-bg)] [background-image:var(--aurora)] [background-repeat:no-repeat] [background-attachment:fixed]; }
+html[data-shell="v2"] .crm-layout { @apply bg-transparent; }
+.crm-bg-flow { @apply hidden; }
+html[data-shell="v2"] .crm-bg-flow { @apply block fixed inset-0 z-[-1] overflow-hidden pointer-events-none [contain:strict]; }
+html[data-shell="v2"] .crm-bg-flow i { @apply absolute w-[62vw] h-[58vh] rounded-[50%] [will-change:transform] [animation:ecoLoop_46s_linear_infinite]; }
+html[data-shell="v2"] .crm-bg-flow i:nth-child(1) { @apply left-[-10vw] top-[-8vh] [background:radial-gradient(closest-side,var(--cur-1),transparent)]; }
+html[data-shell="v2"] .crm-bg-flow i:nth-child(2) { @apply right-[-12vw] top-[26vh] [background:radial-gradient(closest-side,var(--cur-2),transparent)] [animation-duration:58s] [animation-direction:reverse]; }
+html[data-shell="v2"] .crm-bg-flow i:nth-child(3) { @apply left-[24vw] bottom-[-14vh] [background:radial-gradient(closest-side,var(--cur-3),transparent)] [animation-duration:64s] [animation-delay:-20s]; }
+html[data-shell="v2"] .crm-bg-flow b { @apply absolute inset-[-60%] [will-change:transform] [animation:ecoStream_26s_linear_infinite] [background:linear-gradient(115deg,transparent_44%,var(--cur-s)_49%,color-mix(in_srgb,var(--cur-b)_7%,transparent)_51%,transparent_56%)]; }
+html[data-shell="v2"] .crm-bg-flow b + b { @apply [animation-duration:38s] [animation-delay:-15s] opacity-70; }
 @keyframes ecoLoop { 0% { transform: rotate(0deg) translateX(7%) rotate(0deg) scale(1); } 50% { transform: rotate(180deg) translateX(7%) rotate(-180deg) scale(1.1); } 100% { transform: rotate(360deg) translateX(7%) rotate(-360deg) scale(1); } }
 @keyframes ecoStream { from { transform: translate(-30%, -20%); } to { transform: translate(30%, 20%); } }
 
@@ -78,12 +77,12 @@ html[data-shell="v2"] .crm-bg-flow b + b { animation-duration: 38s; animation-de
    cada cuadro (rendimiento fase 3). El desenfoque real se queda en las islas del menú y del encabezado. */
 html[data-shell="v2"][data-glass="on"] { --glass-bg-strong: rgba(255, 255, 255, .78); }
 html[data-shell="v2"][data-glass="on"][data-theme="dark"] { --glass-bg-strong: rgba(30, 41, 59, .78); }
-html[data-shell="v2"][data-glass="on"] :is(.ck-card, .ck-tabs, .ck-goo) { background: color-mix(in srgb, var(--ck-card, #ffffff) 93%, transparent); }
+html[data-shell="v2"][data-glass="on"] :is(.ck-card, .ck-tabs, .ck-goo) { @apply [background:color-mix(in_srgb,var(--ck-card,#ffffff)_93%,transparent)]; }
 /* la tarjeta de color del kit y las de número no se tocan: su degradado ya es opaco */
 
 /* ── 5 · Sidebar «Azul marino» (el del CRM en oscuro) y oscuro marino ─────── */
 html[data-shell="v2"][data-side="marino"] .crm-sidebar {
-    color-scheme: dark;
+    @apply [color-scheme:dark];
     --sidebar-fg-rgb: 255, 255, 255;
     --sidebar-text: rgba(255, 255, 255, .76);
     --sidebar-text-hover: #ffffff;
@@ -115,28 +114,28 @@ html[data-shell="v2"][data-pal="marino"][data-theme="dark"] {
 }
 
 /* ── 6 · Densidad, contenedor y efectos ───────────────────────────────────── */
-html[data-shell="v2"][data-density="compacta"] .ck-page { padding: 1.1rem 1.25rem 1.5rem; } @media (width >= 64rem) { html[data-shell="v2"][data-density="compacta"] .ck-page { padding: 0 0 1rem; } }
-html[data-shell="v2"][data-density="amplia"] .ck-page { padding: 2.25rem 2.75rem 2.75rem; } @media (width >= 64rem) { html[data-shell="v2"][data-density="amplia"] .ck-page { padding: .75rem .75rem 2rem; } }
+html[data-shell="v2"][data-density="compacta"] .ck-page { @apply [padding:1.1rem_1.25rem_1.5rem]; } @media (width >= 64rem) { html[data-shell="v2"][data-density="compacta"] .ck-page { @apply [padding:0_0_1rem]; } }
+html[data-shell="v2"][data-density="amplia"] .ck-page { @apply [padding:2.25rem_2.75rem_2.75rem]; } @media (width >= 64rem) { html[data-shell="v2"][data-density="amplia"] .ck-page { @apply [padding:.75rem_.75rem_2rem]; } }
 
 /* Lo fijo en pantalla (volver arriba, barras de guardar) no se encaja: con width 100% se estiraba a lo ancho */
-html[data-shell="v2"][data-container="encajado"] .crm-main-content > :not(script):not(style):not(.eco-totop):not(.ck-barra-fija) { width: 100%; max-width: 1320px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+html[data-shell="v2"][data-container="encajado"] .crm-main-content > :not(script):not(style):not(.eco-totop):not(.ck-barra-fija) { @apply w-full max-w-[1320px] ml-auto mr-auto box-border; }
 
-html[data-shell="v2"][data-current="off"] .crm-bg-flow { display: none; }
+html[data-shell="v2"][data-current="off"] .crm-bg-flow { @apply hidden; }
 
 html[data-shell="v2"][data-motion="off"] *,
 html[data-shell="v2"][data-motion="off"] *::before,
-html[data-shell="v2"][data-motion="off"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+html[data-shell="v2"][data-motion="off"] *::after { @apply [animation-duration:.01ms]! [animation-iteration-count:1]! [transition-duration:.01ms]! [scroll-behavior:auto]!; }
 
-html[data-shell="v2"][data-glass="off"] :is(.ck-card, .ck-tabs, .ck-goo) { background: var(--ck-card, #fff); }
+html[data-shell="v2"][data-glass="off"] :is(.ck-card, .ck-tabs, .ck-goo) { @apply [background:var(--ck-card,#fff)]; }
 
 
 /* ── Accesibilidad y respaldos ─────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-    html[data-shell="v2"] .crm-bg-flow i, html[data-shell="v2"] .crm-bg-flow b { animation: none; }
+    html[data-shell="v2"] .crm-bg-flow i, html[data-shell="v2"] .crm-bg-flow b { @apply [animation:none]; }
 }
 @media (prefers-reduced-transparency: reduce) {
-    html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo) { background: var(--ck-card, #fff); }
+    html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo) { @apply [background:var(--ck-card,#fff)]; }
 }
 @media print {
-    .crm-bg-flow { display: none !important; }
+    .crm-bg-flow { @apply hidden!; }
 }

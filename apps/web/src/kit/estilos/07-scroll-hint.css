@@ -1,26 +1,26 @@
 /* Copia literal del CSS que inyecta crm-modern.js › inyectarCssHint() (indicador de scroll horizontal). */
 
-.crm-sh{position:absolute;top:var(--crm-sh-t,0px);bottom:var(--crm-sh-b,0px);width:var(--crm-sh-w,56px);z-index:5;display:flex;align-items:center;pointer-events:none;opacity:0;transition:opacity .25s ease}
-.crm-sh--l{left:var(--crm-sh-x,0px);justify-content:flex-start;background:linear-gradient(90deg,var(--crm-sh-bg,var(--ck-card)) 22%,transparent);border-radius:var(--crm-sh-r,18px) 0 0 var(--crm-sh-r,18px)}
-.crm-sh--r{right:var(--crm-sh-x,0px);justify-content:flex-end;background:linear-gradient(270deg,var(--crm-sh-bg,var(--ck-card)) 22%,transparent);border-radius:0 var(--crm-sh-r,18px) var(--crm-sh-r,18px) 0}
-.crm-sh-host.has-l>.crm-sh--l,.crm-sh-host.has-r>.crm-sh--r{opacity:1}
-.crm-sh-host.has-l>.crm-sh--l .crm-sh__b,.crm-sh-host.has-r>.crm-sh--r .crm-sh__b{pointer-events:auto}
-.crm-sh__b{width:26px;height:26px;margin:0 5px;padding:0;border:1px solid var(--crm-sh-line,var(--ck-line));border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--crm-sh-fg,var(--ck-muted));background:var(--crm-sh-btn,var(--ck-card));box-shadow:0 3px 10px rgba(15,23,42,.14);transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;-webkit-tap-highlight-color:transparent}
-@media (hover: hover) { .crm-sh__b:hover {transform:scale(1.14);box-shadow:0 5px 14px rgba(15,23,42,.2)} }
-.crm-sh__b:active{transform:scale(.94)}
-.crm-sh__b svg{width:14px;height:14px;display:block}
-.crm-sh--r .crm-sh__b{animation:crmShPulse 2.6s ease-in-out 1.2s 3}
-.crm-sh--l .crm-sh__b{animation:none}
+.crm-sh{@apply absolute top-[var(--crm-sh-t,0px)] bottom-[var(--crm-sh-b,0px)] w-[var(--crm-sh-w,56px)] z-[5] flex items-center pointer-events-none opacity-0 [transition:opacity_.25s_ease]}
+.crm-sh--l{@apply left-[var(--crm-sh-x,0px)] justify-start [background:linear-gradient(90deg,var(--crm-sh-bg,var(--ck-card))_22%,transparent)] rounded-[var(--crm-sh-r,18px)_0_0_var(--crm-sh-r,18px)]}
+.crm-sh--r{@apply right-[var(--crm-sh-x,0px)] justify-end [background:linear-gradient(270deg,var(--crm-sh-bg,var(--ck-card))_22%,transparent)] rounded-[0_var(--crm-sh-r,18px)_var(--crm-sh-r,18px)_0]}
+.crm-sh-host.has-l>.crm-sh--l,.crm-sh-host.has-r>.crm-sh--r{@apply opacity-[1]}
+.crm-sh-host.has-l>.crm-sh--l .crm-sh__b,.crm-sh-host.has-r>.crm-sh--r .crm-sh__b{@apply pointer-events-auto}
+.crm-sh__b{@apply w-[26px] h-[26px] [margin:0_5px] p-0 [border:1px_solid_var(--crm-sh-line,var(--ck-line))] rounded-[50%] grid place-items-center cursor-pointer text-[color:var(--crm-sh-fg,var(--ck-muted))] [background:var(--crm-sh-btn,var(--ck-card))] [box-shadow:0_3px_10px_rgba(15,23,42,.14)] [transition:transform_.2s_cubic-bezier(.34,1.56,.64,1),box-shadow_.2s] [-webkit-tap-highlight-color:transparent]}
+@media (hover: hover) { .crm-sh__b:hover {@apply [transform:scale(1.14)] [box-shadow:0_5px_14px_rgba(15,23,42,.2)]} }
+.crm-sh__b:active{@apply [transform:scale(.94)]}
+.crm-sh__b svg{@apply w-[14px] h-[14px] block}
+.crm-sh--r .crm-sh__b{@apply [animation:crmShPulse_2.6s_ease-in-out_1.2s_3]}
+.crm-sh--l .crm-sh__b{@apply [animation:none]}
 @keyframes crmShPulse{0%,100%{transform:translateX(0)}
 50%{transform:translateX(3px)}
 }
-@media (prefers-reduced-motion:reduce){.crm-sh,.crm-sh__b{transition:none;animation:none!important}
+@media (prefers-reduced-motion:reduce){.crm-sh,.crm-sh__b{@apply [transition:none] [animation:none]!}
 }
-@media (hover:none){.crm-sh__b{width:24px;height:24px}
+@media (hover:none){.crm-sh__b{@apply w-[24px] h-[24px]}
 }
 
 /* Deslizable (kit/Deslizable.tsx, Carlos, 13-dic-2026): el borde se desvanece mientras queda contenido de ese lado. */
-.ck-desliza{--dl:0px;--dr:0px;scroll-padding-inline:2rem;mask-image:linear-gradient(90deg,transparent,#000 var(--dl),#000 calc(100% - var(--dr)),transparent)}
+.ck-desliza{--dl:0px;--dr:0px;@apply [scroll-padding-inline:2rem] [mask-image:linear-gradient(90deg,transparent,#000_var(--dl),#000_calc(100%_-_var(--dr)),transparent)]}
 .ck-desliza.has-l{--dl:2rem}.ck-desliza.has-r{--dr:2rem}
 /* F6 (Carlos, 13-dic-2026): con el dedo las pestañas se deslizan; sin flechas que tapen el texto, solo el borde desvanecido. */
-@media (pointer:coarse){.crm-sh__b{display:none}.crm-sh{width:2rem}}
+@media (pointer:coarse){.crm-sh__b{@apply hidden}.crm-sh{@apply w-[2rem]}}

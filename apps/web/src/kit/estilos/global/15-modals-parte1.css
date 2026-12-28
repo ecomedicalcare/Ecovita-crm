@@ -71,12 +71,12 @@
    ======================================== */
 
 #day-details-modal {
-    z-index: 1050 !important;
+    @apply z-[1050]!;
 }
 
 #modal-imagen,
 #modal-mensaje {
-    z-index: 1060 !important;
+    @apply z-[1060]!;
 }
 
 /* ========================================

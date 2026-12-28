@@ -21,3 +21,13 @@ export function reglasAMano() {
   }
   return { reglasAMano: reglas, hexAMano: hex };
 }
+
+/** Valores exactos entre corchetes dentro de @apply ([line-height:1.2], gap-[.55rem]): pasados a Tailwind, por normalizar. */
+export function valoresExactos() {
+  let n = 0;
+  for (const f of archivos(SRC, /\.css$/))
+    postcss.parse(readFileSync(f, 'utf8')).walkAtRules('apply', (a) => {
+      n += (a.params.match(/\[[^\]]+\]/g) ?? []).length;
+    });
+  return n;
+}

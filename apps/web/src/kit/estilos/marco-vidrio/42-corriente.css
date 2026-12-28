@@ -20,22 +20,22 @@ html[data-shell="v2"][data-theme="dark"][data-cur-d="on"] {
     --cur-3: color-mix(in srgb, var(--cur-d2) 9%, transparent); --cur-s: color-mix(in srgb, var(--cur-d1) 7%, transparent);
 }
 /* Aurora (gradiente de malla): manchas grandes y difusas, muy lentas */
-html[data-shell="v2"] .crm-bg-flow[data-estilo="aurora"] i { width: 70vw; height: 70vh; filter: blur(70px); opacity: .9; animation: ecoAurora 38s ease-in-out infinite alternate; }
-html[data-shell="v2"] .crm-bg-flow[data-estilo="aurora"] i:nth-child(4) { right: 0; bottom: -20vh; background: radial-gradient(closest-side, var(--cur-1), transparent); animation-duration: 52s; animation-delay: -12s; }
+html[data-shell="v2"] .crm-bg-flow[data-estilo="aurora"] i { @apply w-[70vw] h-[70vh] [filter:blur(70px)] opacity-90 [animation:ecoAurora_38s_ease-in-out_infinite_alternate]; }
+html[data-shell="v2"] .crm-bg-flow[data-estilo="aurora"] i:nth-child(4) { @apply right-0 bottom-[-20vh] [background:radial-gradient(closest-side,var(--cur-1),transparent)] [animation-duration:52s] [animation-delay:-12s]; }
 @keyframes ecoAurora { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8vw, 6vh) scale(1.15); } 100% { transform: translate(-6vw, 4vh) scale(.95); } }
 /* Líneas de datos (wind lines): trazos finos en degradado que viajan */
-html[data-shell="v2"] .crm-bg-flow[data-estilo="lineas"] svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+html[data-shell="v2"] .crm-bg-flow[data-estilo="lineas"] svg { @apply absolute inset-0 w-full h-full; }
 html[data-shell="v2"] .crm-bg-flow[data-estilo="lineas"] path { stroke-width: 1.4px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 420 900;
     opacity: .28; animation: ecoLinea var(--d, 18s) linear infinite; animation-delay: var(--o, 0s); }
-html[data-shell="v2"][data-theme="dark"] .crm-bg-flow[data-estilo="lineas"] path { opacity: .16; }
+html[data-shell="v2"][data-theme="dark"] .crm-bg-flow[data-estilo="lineas"] path { @apply opacity-16; }
 @keyframes ecoLinea { from { stroke-dashoffset: 1320; } to { stroke-dashoffset: 0; } }
 /* Partículas (campo de flujo): el canvas ocupa la capa */
-html[data-shell="v2"] .crm-bg-flow[data-estilo="particulas"] canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-html[data-shell="v2"][data-motion="off"] .crm-bg-flow :is(i, b, path) { animation: none; }
-@media (prefers-reduced-motion: reduce) { html[data-shell="v2"] .crm-bg-flow :is(i, b, path) { animation: none; } }
+html[data-shell="v2"] .crm-bg-flow[data-estilo="particulas"] canvas { @apply absolute inset-0 w-full h-full; }
+html[data-shell="v2"][data-motion="off"] .crm-bg-flow :is(i, b, path) { @apply [animation:none]; }
+@media (prefers-reduced-motion: reduce) { html[data-shell="v2"] .crm-bg-flow :is(i, b, path) { @apply [animation:none]; } }
 /* Detrás de todo (Carlos, 25-nov-2026): el header y las tarjetas de vidrio son translúcidos; los estilos nítidos
    (líneas, partículas, red neuronal) se desvanecen en la franja del header y quedan suaves, para no verse «encima». */
 html[data-shell="v2"] .crm-bg-flow:is([data-estilo="lineas"], [data-estilo="particulas"], [data-estilo="neuronal"]) {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 88px, #000 190px); mask-image: linear-gradient(to bottom, transparent 0, transparent 88px, #000 190px); }
-html[data-shell="v2"] .crm-bg-flow[data-estilo="lineas"] svg { filter: blur(.6px); }
-html[data-shell="v2"] .crm-bg-flow[data-estilo="neuronal"] canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    @apply [-webkit-mask-image:linear-gradient(to_bottom,transparent_0,transparent_88px,#000_190px)] [mask-image:linear-gradient(to_bottom,transparent_0,transparent_88px,#000_190px)]; }
+html[data-shell="v2"] .crm-bg-flow[data-estilo="lineas"] svg { @apply [filter:blur(.6px)]; }
+html[data-shell="v2"] .crm-bg-flow[data-estilo="neuronal"] canvas { @apply absolute inset-0 w-full h-full; }

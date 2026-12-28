@@ -26,22 +26,20 @@ html[data-shell="v2"][data-theme="dark"][data-pal="clinica"] {
 /* 3 · Vidrio en los contenedores de los módulos (además de ck-card, ck-tabs y ck-goo) */
 html[data-shell="v2"][data-glass="on"] :is(.ck-vidrio, .ck-tablecard, .ck-pager,
     .md-box, .md-day, .md-ci, .md-tl__c, .pl-hero > div, .pl-it, .pl-regla, .pl-canal, .pl-papel, .pl-form) {
-    background: color-mix(in srgb, var(--ck-card, #ffffff) var(--ck-vidrio-op, 78%), transparent);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
+    @apply [background:color-mix(in_srgb,var(--ck-card,#ffffff)_var(--ck-vidrio-op,78%),transparent)] [-webkit-backdrop-filter:blur(12px)_saturate(140%)] [backdrop-filter:blur(12px)_saturate(140%)];
 }
-html[data-shell="v2"][data-glass="off"] .ck-vidrio { background: var(--ck-card, #fff); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.ck-vidrio { background: var(--ck-card); border: 1px solid var(--ck-line); border-radius: 22px; }
+html[data-shell="v2"][data-glass="off"] .ck-vidrio { @apply [background:var(--ck-card,#fff)] [-webkit-backdrop-filter:none] [backdrop-filter:none]; }
+.ck-vidrio { @apply bg-card [border:1px_solid_var(--ck-line)] rounded-[22px]; }
 
 /* 4 · Densidad: compacta / normal / amplia también dentro de los módulos */
 html { --ck-dens: 1; }
 html[data-shell="v2"][data-density="compacta"] { --ck-dens: .78; }
 html[data-shell="v2"][data-density="amplia"] { --ck-dens: 1.2; }
-html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-sec { margin-bottom: calc(1.4rem * var(--ck-dens)); }
+html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-sec { @apply mb-[calc(1.4rem_*_var(--ck-dens))]; }
 html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-table :is(th, td) {
-    padding-top: calc(.8rem * var(--ck-dens)); padding-bottom: calc(.8rem * var(--ck-dens));
+    @apply pt-[calc(.8rem_*_var(--ck-dens))] pb-[calc(.8rem_*_var(--ck-dens))];
 }
-html[data-shell="v2"][data-density="compacta"] :is(.ck-modal__body) { padding: .9rem 1.1rem; }
+html[data-shell="v2"][data-density="compacta"] :is(.ck-modal__body) { @apply [padding:.9rem_1.1rem]; }
 
 /* 5 · Paleta «Crepúsculo» (pedido de Carlos, 19-nov-2026): #0B132B · #1C2541 · #3A506B · #5BC0DE · #F4D6B0 · #D97706.
    Reparto 60-30-10: los azules profundos son la estructura (botones principales, y en oscuro el fondo y las tarjetas);

@@ -4,28 +4,26 @@
    ======================================== */
 
 [data-theme="dark"] .filtros {
-    background: var(--dark-card);
+    @apply [background:var(--dark-card)];
 }
 
 [data-theme="dark"] .filtros h3 {
-    color: var(--dark-text);
+    @apply text-[color:var(--dark-text)];
 }
 
 [data-theme="dark"] .filtros label {
-    color: var(--dark-text-secondary);
+    @apply text-[color:var(--dark-text-secondary)];
 }
 
 [data-theme="dark"] .filtros select,
 [data-theme="dark"] .filtros input[type="text"],
 [data-theme="dark"] .filtros textarea {
-    background: var(--dark-surface);
-    border-color: var(--dark-border);
-    color: var(--dark-text);
+    @apply [background:var(--dark-surface)] border-[color:var(--dark-border)] text-[color:var(--dark-text)];
 }
 
 [data-theme="dark"] .filtros select:focus,
 [data-theme="dark"] .filtros input[type="text"]:focus {
-    border-color: var(--primary);
+    @apply border-[color:var(--primary)];
 }
 
 /* ========================================

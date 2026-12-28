@@ -5,15 +5,15 @@
       franja de color (--k), las columnas salen de --cols (las pone cada módulo), el encabezado usa las mismas
       columnas (títulos alineados con su contenido, «Acciones» a la derecha) y, cuando la lista no cabe en SU ancho,
       pasa a tarjetas. La paginación va dentro de la tarjeta, igual en todos los módulos. */
-.ck-apilado { display: flex; flex-direction: column; gap: 1rem; }
-.ck-apilado > * { margin-block: 0; }
+.ck-apilado { @apply flex flex-col gap-[1rem]; }
+.ck-apilado > * { @apply [margin-block:0]; }
 
-.ck-lista { padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
-.ck-lista__tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; /* 8 px dentro del grupo (ESP-3) */ min-height: 2.2rem; padding-inline: .2rem; }
-.ck-lista .ck-pager { border: 0; border-radius: 16px; background: var(--ck-soft); }
+.ck-lista { @apply p-[1rem] flex flex-col gap-[.5rem]; }
+.ck-lista__tools { @apply flex flex-wrap items-center gap-[.5rem] min-h-[2.2rem] [padding-inline:.2rem]; /* 8 px dentro del grupo (ESP-3) */ }
+.ck-lista .ck-pager { @apply [border:0] rounded-[16px] bg-muted; }
 
-.ck-filas-cont { container: ckfilas / inline-size; }
-.ck-filas { display: flex; flex-direction: column; gap: .35rem; }
+.ck-filas-cont { @apply [container:ckfilas_/_inline-size]; }
+.ck-filas { @apply flex flex-col gap-[.35rem]; }
 .ck-fila {
   --cols: 2rem minmax(0, 1fr) auto;
   display: grid; grid-template-columns: var(--cols); align-items: center; gap: .7rem; padding: .55rem .6rem; position: relative;
@@ -27,51 +27,49 @@
 .ck-fila.is-cab {
   --cab-bg: color-mix(in srgb, var(--ck-acc) 9%, var(--ck-soft)); --cab-bd: color-mix(in srgb, var(--ck-acc) 22%, var(--ck-line));
   --cab-tx: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-text));
-  background: var(--cab-bg); border: 1px solid var(--cab-bd); color: var(--cab-tx); box-shadow: var(--ck-hi);
-  font-size: var(--text-etiqueta); line-height: var(--text-etiqueta--line-height); font-weight: 600; padding-block: .62rem; /* tamaño de etiqueta, sin mayúsculas (Carlos, 11-dic) */ animation: none;
+  @apply [background:var(--cab-bg)] [border:1px_solid_var(--cab-bd)] text-[color:var(--cab-tx)] [box-shadow:var(--ck-hi)] text-[length:var(--text-etiqueta)] [line-height:var(--text-etiqueta--line-height)] [font-weight:600] [padding-block:.62rem] [animation:none]; /* tamaño de etiqueta, sin mayúsculas (Carlos, 11-dic) */
 }
 [data-theme="dark"] .ck-fila.is-cab {
   --cab-bg: var(--ck-soft); --cab-bd: var(--ck-line); --cab-tx: color-mix(in srgb, var(--ck-acc) 25%, var(--ck-muted));
 }
-.ck-fila.is-sel { border-color: color-mix(in srgb, var(--ck-acc) 40%, transparent); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); }
-.ck-fila.is-click { cursor: pointer; }
-.ck-fila > * { min-width: 0; }
-.ck-fila__chk { display: grid; place-items: center; }
-.ck-fila__chk input { width: 1rem; height: 1rem; accent-color: var(--ck-acc); cursor: pointer; }
-.ck-fila__acts { display: flex; justify-content: flex-end; align-items: center; gap: .5rem; }
-.ck-fila.is-cab .ck-fila__acts { padding-right: .2rem; }
-.ck-fila__cab-tarj { display: none; }
-.ck-fila__t { display: flex; flex-direction: column; min-width: 0; font-size: .82rem; color: var(--ck-text); }
-.ck-fila__t b { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ck-fila__t small { font-size: .74rem; color: var(--ck-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ck-fila__lbl { display: none; }
+.ck-fila.is-sel { @apply border-[color:color-mix(in_srgb,var(--ck-acc)_40%,transparent)] [background:color-mix(in_srgb,var(--ck-acc)_6%,var(--ck-card))]; }
+.ck-fila.is-click { @apply cursor-pointer; }
+.ck-fila > * { @apply min-w-0; }
+.ck-fila__chk { @apply grid place-items-center; }
+.ck-fila__chk input { @apply w-[1rem] h-[1rem] [accent-color:var(--ck-acc)] cursor-pointer; }
+.ck-fila__acts { @apply flex justify-end items-center gap-[.5rem]; }
+.ck-fila.is-cab .ck-fila__acts { @apply pr-[.2rem]; }
+.ck-fila__cab-tarj { @apply hidden; }
+.ck-fila__t { @apply flex flex-col min-w-0 text-[length:.82rem] text-foreground; }
+.ck-fila__t b { @apply text-[length:.86rem] whitespace-nowrap overflow-hidden text-ellipsis; }
+.ck-fila__t small { @apply text-[length:.74rem] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis; }
+.ck-fila__lbl { @apply hidden; }
 /* Hover visible en claro y en oscuro: tinte del acento, borde y sombra (antes solo el borde gris, que no se notaba) */
-@media (hover: hover) { .ck-fila:not(.is-cab):hover { transform: translateY(-1px); background: color-mix(in srgb, var(--ck-acc) 5%, var(--ck-card));
-  border-color: color-mix(in srgb, var(--ck-acc) 32%, var(--ck-line)); box-shadow: 0 12px 26px -18px color-mix(in srgb, var(--ck-acc) 55%, rgba(15, 23, 42, .5)); } }
+@media (hover: hover) { .ck-fila:not(.is-cab):hover { @apply [transform:translateY(-1px)] [background:color-mix(in_srgb,var(--ck-acc)_5%,var(--ck-card))] border-[color:color-mix(in_srgb,var(--ck-acc)_32%,var(--ck-line))] [box-shadow:0_12px_26px_-18px_color-mix(in_srgb,var(--ck-acc)_55%,rgba(15,23,42,.5))]; } }
 
 /* Tarjetas cuando la lista no cabe en su ancho (con el menú lateral abierto o cerrado, celular o tablet) */
 @container ckfilas (max-width: 56rem) {
-  .ck-filas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .6rem; }
-  .ck-fila.is-cab { display: flex; gap: .55rem; padding-inline: .7rem; grid-column: 1 / -1; }
-  .ck-fila.is-cab > :not(.ck-fila__chk):not(.ck-fila__cab-tarj) { display: none; }
-  .ck-fila.is-cab .ck-fila__cab-tarj { display: inline; text-transform: none; letter-spacing: 0; font-size: .78rem; }
-  .ck-fila:not(.is-cab) { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .45rem .55rem; align-items: start; padding: 1rem; border-color: var(--ck-line); }
-  .ck-fila:not(.is-cab) > :not(.ck-fila__chk):not(.ck-fila__acts):not(.ck-fila__main) { grid-column: 2 / -1; }
-  .ck-fila:not(.is-cab) > .ck-fila__main { grid-column: 2 / -1; grid-row: 1; }
-  .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 2 / -1; padding-top: .55rem; margin-top: .15rem; border-top: 1px dashed var(--ck-line); }
-  .ck-fila:not(.is-cab) > .ck-fila__chk { grid-row: 1; }
-  .ck-fila__lbl { display: inline; margin-right: .35rem; font-size: .66rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ck-muted); }
-  .ck-fila .is-ocultable:empty { display: none; }
+  .ck-filas { @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-[.6rem]; }
+  .ck-fila.is-cab { @apply flex gap-[.55rem] [padding-inline:.7rem] col-[1_/_-1]; }
+  .ck-fila.is-cab > :not(.ck-fila__chk):not(.ck-fila__cab-tarj) { @apply hidden; }
+  .ck-fila.is-cab .ck-fila__cab-tarj { @apply inline normal-case [letter-spacing:0] text-[length:.78rem]; }
+  .ck-fila:not(.is-cab) { @apply grid-cols-[1.6rem_minmax(0,1fr)_auto] gap-[.45rem_.55rem] [align-items:start] p-[1rem] border-border; }
+  .ck-fila:not(.is-cab) > :not(.ck-fila__chk):not(.ck-fila__acts):not(.ck-fila__main) { @apply col-[2_/_-1]; }
+  .ck-fila:not(.is-cab) > .ck-fila__main { @apply col-[2_/_-1] row-[1]; }
+  .ck-fila:not(.is-cab) > .ck-fila__acts { @apply col-[2_/_-1] pt-[.55rem] mt-[.15rem] [border-top:1px_dashed_var(--ck-line)]; }
+  .ck-fila:not(.is-cab) > .ck-fila__chk { @apply row-[1]; }
+  .ck-fila__lbl { @apply inline mr-[.35rem] text-[length:.66rem] [font-weight:800] [letter-spacing:.05em] uppercase text-muted-foreground; }
+  .ck-fila .is-ocultable:empty { @apply hidden; }
   /* En tarjeta nada se corta con «…»: el nombre y los textos envuelven (D7 de nom-2, Carlos 13-dic-2026) */
-  .ck-fila__t b, .ck-fila__t small { white-space: normal; overflow-wrap: anywhere; }
+  .ck-fila__t b, .ck-fila__t small { @apply whitespace-normal [overflow-wrap:anywhere]; }
   /* Listas sin casilla de selección: la tarjeta usa todo el ancho */
-  .ck-filas.is-sinchk .ck-fila:not(.is-cab) { grid-template-columns: minmax(0, 1fr) auto; }
-  .ck-filas.is-sinchk .ck-fila:not(.is-cab) > *, .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 1 / -1; }
-  .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__main { grid-column: 1 / -1; grid-row: 1; }
-  .ck-filas.is-sinchk .ck-fila.is-cab { display: none; }
+  .ck-filas.is-sinchk .ck-fila:not(.is-cab) { @apply grid-cols-[minmax(0,1fr)_auto]; }
+  .ck-filas.is-sinchk .ck-fila:not(.is-cab) > *, .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__acts { @apply col-[1_/_-1]; }
+  .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__main { @apply col-[1_/_-1] row-[1]; }
+  .ck-filas.is-sinchk .ck-fila.is-cab { @apply hidden; }
 }
-@media (pointer: coarse) { .ck-fila__chk input { width: 1.2rem; height: 1.2rem; } }
-@media (prefers-reduced-motion: reduce) { .ck-fila { animation: none; transition: none; } }
+@media (pointer: coarse) { .ck-fila__chk input { @apply w-[1.2rem] h-[1.2rem]; } }
+@media (prefers-reduced-motion: reduce) { .ck-fila { @apply [animation:none] [transition:none]; } }
 
 /* Pestañas: el texto centrado en cada pestaña y las pestañas repartidas a lo ancho, como la Agenda (Día · Semana · Mes…).
    Si no caben, cada una conserva su ancho y aparecen las flechas (useScrollHint). */
