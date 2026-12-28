@@ -67,7 +67,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 - **Saludo, voz y esfera guía (eco-15, Carlos, 27-dic-2026):** al abrirse saluda (`useSaludo.ts`, frases en `shared/eco-dichos.ts`) y cómo va el
   día lo cuenta al tocar la esfera. La voz viene encendida; apagarla se recuerda por equipo y persona (`voz/encendida.ts`). Al
   terminar un recorrido pregunta «¿Te sirvió?»; un «No» sale en la campanita del superadministrador (`avisosRecorridos`,
-  migración 171) hasta que abre Configuraciones › Inteligencia › Asistente IA › Recorridos. La esfera flota en su sitio y, al elegir un recorrido, vuela de su centro
+  migración 172) hasta que abre Configuraciones › Inteligencia › Asistente IA › Recorridos. La esfera flota en su sitio y, al elegir un recorrido, vuela de su centro
   a la ventana y a cada parte iluminada (`viajera.ts`, `vuelo.ts`); con movimiento reducido no vuela.
 - **Puntas y ecos al hablar (eco-14, Carlos, 27-dic-2026, eligió «Los dos juntos» en la muestra):** `espigas.ts` dibuja la corona y las
   ondas espigadas; `voz/medidor.ts` mide lo que suena en una copia del audio, sin tocar por dónde sale la voz. Con la voz del equipo,

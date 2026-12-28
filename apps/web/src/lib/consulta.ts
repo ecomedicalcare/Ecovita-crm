@@ -18,6 +18,8 @@ interface Entrada {
   /** Cuándo llegó el dato (0 = viejo: hay que volver a pedirlo). */
   en: number;
   uso: number;
+  /** Sube cuando el dato cambia en el sitio (editarConsultas), para que la pantalla se vuelva a pintar. */
+  cambio: number;
   vuelo: Promise<void> | null;
   oyentes: Set<() => void>;
 }
@@ -31,7 +33,7 @@ let reloj = 0;
 function entrada(clave: string): Entrada {
   let e = cache.get(clave);
   if (!e) {
-    e = { datos: undefined, error: null, en: 0, uso: ++reloj, vuelo: null, oyentes: new Set() };
+    e = { datos: undefined, error: null, en: 0, uso: ++reloj, cambio: 0, vuelo: null, oyentes: new Set() };
     cache.set(clave, e);
     if (cache.size > MAX) {
       // Se va la menos usada que nadie está mirando
@@ -75,10 +77,11 @@ export function precargar<T>(clave: string, pedir: Pedir<T>, frescoMs = FRESCO_M
 
 const revalidadores = new Map<string, Set<() => void>>();
 /** Marca como viejas las claves que empiezan por el prefijo; las que están en pantalla se vuelven a pedir.
- *  `excepto` deja fuera un prefijo (p. ej. la ficha de un registro recién borrado, que daría 404). */
-export function invalidar(prefijo: string, excepto?: string) {
+ *  `excepto` deja fuera uno o varios prefijos (la ficha de un registro recién borrado, que daría 404; los catálogos). */
+export function invalidar(prefijo: string, excepto?: string | string[]) {
+  const fuera = excepto === undefined ? [] : Array.isArray(excepto) ? excepto : [excepto];
   for (const [k, e] of cache) {
-    if (!k.startsWith(prefijo) || (excepto && (k === excepto || k.startsWith(`${excepto}/`) || k.startsWith(`${excepto}?`)))) continue;
+    if (!k.startsWith(prefijo) || fuera.some((x) => k === x || k.startsWith(`${x}/`) || k.startsWith(`${x}?`))) continue;
     e.en = 0;
     revalidadores.get(k)?.forEach((f) => f());
   }
@@ -101,6 +104,55 @@ if (typeof window !== 'undefined')
       if (!e || e.error || Date.now() - e.en > FRESCO_MS) set.forEach((f) => f());
     }
   });
+
+/**
+ * cap-2 (LAT-005): una sola petición que trae varias claves a la vez (p. ej. /api/agenda/pantalla). Se pide solo si
+ * faltan o están viejas al menos `minimo` de las claves; las que ya vienen en camino o están al día no se tocan. Cada
+ * clave queda «en vuelo» con esa petición, así la pantalla que la lee espera en vez de pedirla aparte. Si la petición
+ * falla o una parte no viene (sin permiso), esa clave se pide sola como siempre: nunca se queda cargando.
+ */
+export function sembrar(claves: string[], pedir: () => Promise<Record<string, unknown>>, minimo = 2, frescoMs = FRESCO_MS): boolean {
+  const faltan = [...new Set(claves)].filter((k) => {
+    const e = entrada(k);
+    return !e.vuelo && (e.datos === undefined || Date.now() - e.en > frescoMs);
+  });
+  if (faltan.length < minimo) return false;
+  const todo = pedir();
+  for (const k of faltan) {
+    const e = entrada(k);
+    let vino = false;
+    e.vuelo = todo
+      .then((r) => {
+        if (r[k] === undefined || r[k] === null) return;
+        vino = true;
+        e.datos = r[k];
+        e.error = null;
+        e.en = Date.now();
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        e.vuelo = null;
+        avisar(e);
+        if (!vino) revalidadores.get(k)?.forEach((f) => f());
+      });
+  }
+  return true;
+}
+
+/**
+ * LAT-018 (cap-2): cambia en el sitio lo guardado de todas las claves que empiezan por el prefijo (la fila que se acaba
+ * de mover o marcar), sin volver a pedir la pantalla. `fn` devuelve el dato nuevo o undefined para dejarlo igual.
+ */
+export function editarConsultas<T>(prefijo: string, fn: (datos: T) => T | undefined) {
+  for (const [k, e] of cache) {
+    if (!k.startsWith(prefijo) || e.datos === undefined) continue;
+    const nuevo = fn(e.datos as T);
+    if (nuevo === undefined) continue;
+    e.datos = nuevo;
+    e.cambio++;
+    avisar(e);
+  }
+}
 
 /** Lee lo guardado sin pedirlo (p. ej. la identidad de los impresos, que llega con el marco). */
 export const leerConsulta = <T,>(clave: string): T | undefined => cache.get(clave)?.datos as T | undefined;
@@ -150,7 +202,7 @@ export function useConsulta<T>(clave: string, pedir: Pedir<T>, o: Opciones = {})
   );
   const e = useSyncExternalStore(suscribir, () => {
     const x = entrada(clave);
-    return `${x.en}|${x.error ?? ''}|${x.vuelo ? 1 : 0}|${x.datos === undefined ? 0 : 1}`;
+    return `${x.en}|${x.cambio}|${x.error ?? ''}|${x.vuelo ? 1 : 0}|${x.datos === undefined ? 0 : 1}`;
   });
   void e;
   const actual = entrada(clave);

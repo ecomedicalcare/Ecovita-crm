@@ -6,6 +6,7 @@ import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia, hayCapaAbierta } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
+import { sembrarAgenda } from './pantalla';
 import { ejecutar, moverCita } from './acciones';
 import { Filtros, Franja } from './Cabecera';
 import { Pie, type ClaveLg } from './Pie';
@@ -85,6 +86,9 @@ export function PaginaAgenda() {
   const fe = fecha || hoy;
   const fechaVista = vista === 'sala' ? hoy : fe;
   const clave = api.claveEventos(vista, fechaVista, f, vista === 'list' ? rango[0] || undefined : undefined, vista === 'list' ? rango[1] || undefined : undefined);
+  // cap-2 (LAT-005): al abrir o cambiar de vista, todo lo de la Agenda en una sola petición (pantalla.ts)
+  useMemo(() => vista !== 'year' && sembrarAgenda({ eventos: clave, insumos: puede('puede_ver_inventario') ? fechaVista : null,
+    tareas: puede('puede_ver_tareas') && ['day', 'week', 'month', 'list'].includes(vista) }), [clave]); // eslint-disable-line react-hooks/exhaustive-deps
   const ev = useConsulta(clave, () => api.eventos(clave), { mantener: true, activa: vista !== 'year', cadaMs: ['sala', 'day', 'medicos'].includes(vista) ? 20_000 : 60_000 });
   /** Tareas del período visible (agenda-tareas.js): fila «Tareas» en Día y Semana, chips en Mes y bloque en Lista. */
   const ta = useTareasAgenda(ev.datos?.desde, ev.datos?.hasta, !!op?.perm.tareas && ['day', 'week', 'month', 'list'].includes(vista), () => navegar('/tareas'));

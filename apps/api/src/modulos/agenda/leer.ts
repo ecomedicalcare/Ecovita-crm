@@ -2,31 +2,47 @@ import { puedeCorregir } from './cobros';
 import { extrasCita } from './detalleExtra';
 import type { AnioAgenda, DetalleCita, EventosAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
+import { cacheCorta } from '../../lib/cacheCorta';
 import { SQL_CITA, citaDe, duraciones, err, esFecha, estudiosDe, fechaSql, festivos, hoyRd, nombreMedico, puede, sumarDias, titulo, turnosDe, type Quien } from './comun';
 
 /** Lecturas de la Agenda: opciones, citas de un rango (mes, semana, día, lista), detalle, KPIs, año y búsqueda. */
 const V = 'c.deleted_at IS NULL';
 
-export async function opciones(q: Quien): Promise<OpcionesAgenda> {
-  const d = await duraciones();
-  const meds = await sel<Record<string, unknown>>(
-    `SELECT m.id, m.nombre, m.apellido, m.sexo, e.nombre AS especialidad FROM clinico.medicos m LEFT JOIN clinico.especialidades e ON e.id = m.especialidad_id
-      WHERE m.activo AND m.deleted_at IS NULL ORDER BY m.nombre, m.apellido`);
-  const hor = await sel<Record<string, unknown>>(`SELECT medico_id, dia_semana, to_char(hora_inicio,'HH24:MI') AS i, to_char(hora_fin,'HH24:MI') AS f FROM clinico.medico_horarios WHERE activo`);
-  const yo = await uno<{ id: number }>('SELECT id FROM clinico.medicos WHERE usuario_id = :u AND activo AND deleted_at IS NULL ORDER BY id LIMIT 1', { u: q.uid });
+/**
+ * Catálogo de la Agenda (médicos con su horario, horario de atención, ARS y estudios): igual para todos. cap-2: 60 s en la
+ * memoria del servidor (lib/cacheCorta.ts; cualquier cambio en la API lo borra). Lo de cada persona va en opciones().
+ */
+const catalogo = () => cacheCorta('agenda:catalogo', 60_000, async () => {
+  const [d, meds, hor, horarios, ars, estudios] = await Promise.all([
+    duraciones(),
+    sel<Record<string, unknown>>(`SELECT m.id, m.nombre, m.apellido, m.sexo, e.nombre AS especialidad FROM clinico.medicos m LEFT JOIN clinico.especialidades e ON e.id = m.especialidad_id
+      WHERE m.activo AND m.deleted_at IS NULL ORDER BY m.nombre, m.apellido`),
+    sel<Record<string, unknown>>(`SELECT medico_id, dia_semana, to_char(hora_inicio,'HH24:MI') AS i, to_char(hora_fin,'HH24:MI') AS f FROM clinico.medico_horarios WHERE activo`),
+    sel<Record<string, unknown>>(`SELECT dia_semana, activo, to_char(hora_inicio,'HH24:MI') AS hi, to_char(hora_fin,'HH24:MI') AS hf, to_char(pausa_inicio,'HH24:MI') AS pi, to_char(pausa_fin,'HH24:MI') AS pf, max_citas_dia
+         FROM sistema.horarios_atencion WHERE deleted_at IS NULL ORDER BY dia_semana`),
+    sel<{ id: number; nombre: string }>(`SELECT id::int AS id, nombre FROM finanzas.ars WHERE activa AND deleted_at IS NULL ORDER BY nombre`), // fin-9a
+    sel<Record<string, unknown>>(`SELECT id, nombre, duracion_minutos, precio, recurso_id FROM finanzas.items WHERE activo AND tipo_item = 'servicio' AND deleted_at IS NULL ORDER BY nombre`),
+  ]);
   return {
-    hoy: hoyRd(), duracion: d.duracion, slot: d.slot, extraPorEstudio: d.extra,
+    duracion: d.duracion, slot: d.slot, extraPorEstudio: d.extra,
     medicos: meds.map((m) => ({ id: Number(m.id), nombre: String(m.nombre), apellido: String(m.apellido ?? ''), sexo: (m.sexo as string) ?? null, especialidad: (m.especialidad as string) ?? null,
       titulo: titulo(m.sexo), horario: hor.filter((h) => Number(h.medico_id) === Number(m.id)).map((h) => ({ dia: Number(h.dia_semana), inicio: String(h.i), fin: String(h.f) })) })),
-    horarios: (await sel<Record<string, unknown>>(
-      `SELECT dia_semana, activo, to_char(hora_inicio,'HH24:MI') AS hi, to_char(hora_fin,'HH24:MI') AS hf, to_char(pausa_inicio,'HH24:MI') AS pi, to_char(pausa_fin,'HH24:MI') AS pf, max_citas_dia
-         FROM sistema.horarios_atencion WHERE deleted_at IS NULL ORDER BY dia_semana`)).map((h) => ({
+    horarios: horarios.map((h) => ({
       dia_semana: Number(h.dia_semana), activo: !!h.activo, hora_inicio: (h.hi as string) ?? null, hora_fin: (h.hf as string) ?? null, pausa_inicio: (h.pi as string) ?? null,
       pausa_fin: (h.pf as string) ?? null, max_citas_dia: h.max_citas_dia == null ? null : Number(h.max_citas_dia) })),
-    ars: await sel<{ id: number; nombre: string }>(`SELECT id::int AS id, nombre FROM finanzas.ars WHERE activa AND deleted_at IS NULL ORDER BY nombre`), // fin-9a
-    estudios: (await sel<Record<string, unknown>>(`SELECT id, nombre, duracion_minutos, precio, recurso_id FROM finanzas.items WHERE activo AND tipo_item = 'servicio' AND deleted_at IS NULL ORDER BY nombre`))
-      .map((e) => ({ id: Number(e.id), nombre: String(e.nombre), duracion_minutos: Number(e.duracion_minutos ?? 0) || d.duracion, precio: e.precio == null ? null : Number(e.precio),
-        recurso_id: e.recurso_id == null ? null : Number(e.recurso_id) })), // ag-1c: su sala o equipo
+    ars,
+    estudios: estudios.map((e) => ({ id: Number(e.id), nombre: String(e.nombre), duracion_minutos: Number(e.duracion_minutos ?? 0) || d.duracion, precio: e.precio == null ? null : Number(e.precio),
+      recurso_id: e.recurso_id == null ? null : Number(e.recurso_id) })), // ag-1c: su sala o equipo
+  };
+});
+
+export async function opciones(q: Quien): Promise<OpcionesAgenda> {
+  const [c, yo] = await Promise.all([
+    catalogo(),
+    uno<{ id: number }>('SELECT id FROM clinico.medicos WHERE usuario_id = :u AND activo AND deleted_at IS NULL ORDER BY id LIMIT 1', { u: q.uid }),
+  ]);
+  return {
+    hoy: hoyRd(), ...c,
     perm: {
       ver: puede(q, 'puede_ver_citas'), crear: puede(q, 'puede_crear_citas'), editar: puede(q, 'puede_editar_citas'), eliminar: puede(q, 'puede_eliminar_citas'),
       cambiarEstado: puede(q, 'puede_cambiar_estado'), anularCobro: puede(q, 'puede_anular_facturas'), sobrecupo: puede(q, 'puede_agendar_sobrecupo'), recordatorio: puede(q, 'puede_enviar_recordatorios'), configurar: puede(q, 'puede_configurar_sistema'),

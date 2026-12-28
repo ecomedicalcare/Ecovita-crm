@@ -4,7 +4,7 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { cambiarEstado, flujo, volverALlamar } from '@/modulos/agenda/escribir';
-import { anio, buscar, cita, eventos, kpis, opciones } from '@/modulos/agenda/leer';
+import { anio, buscar, cita, opciones } from '@/modulos/agenda/leer';
 import { disponibilidad, huecos, primerHueco } from '@/modulos/agenda/disponibilidad';
 import { pacientesCita } from '@/modulos/agenda/pacientes';
 import { estadoEspera, guardarEspera, listaEspera } from '@/modulos/agenda/espera';
@@ -26,6 +26,7 @@ import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/av
 import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
 import { leerAjustes } from '@/modulos/agenda/avisos/ajustes';
 import { idempotente } from '@/lib/idempotencia';
+import { eventosDe, kpisHoy, pantallaAgenda } from '@/modulos/agenda/pantalla';
 import { enCentro } from '@/modulos/ponche/en-centro';
 
 export const runtime = 'nodejs';
@@ -35,16 +36,17 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 const dur = (v: string | null) => Math.max(5, Math.min(480, Number(v) || 30));
 
+
 /** GET /api/agenda/:accion — lecturas de la Agenda. */
 export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams;
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const r: Record<string, () => Promise<unknown>> = {
     opciones: () => opciones(q),
-    eventos: () => eventos({ vista: s.get('vista') ?? 'month', fecha: s.get('fecha') ?? '', desde: s.get('desde'), hasta: s.get('hasta'), estado: s.get('estado') ?? '',
-      origen: s.get('origen') ?? '', medico: Number(s.get('medico')) || 0, buscar: (s.get('buscar') ?? '').trim().slice(0, 80) }),
+    eventos: () => eventosDe(s),
     cita: () => cita(Number(s.get('id')) || 0, q),
-    kpis: () => kpis(),
+    kpis: () => kpisHoy(),
+    pantalla: () => pantallaAgenda(q, s), // cap-2 (LAT-005): todo lo de la Agenda en una petición
     anio: () => anio(Number(s.get('year')) || 0),
     papelera_hoy: () => papeleraHoy(q),
     tv_enlace: () => enlaceTv(q),

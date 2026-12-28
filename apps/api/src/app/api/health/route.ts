@@ -1,8 +1,9 @@
 import { readdirSync } from 'node:fs';
-import { q } from '@/lib/pg';
+import { pg, q } from '@/lib/pg';
 import { env } from '@/lib/env';
 import { timingSafeEqual } from 'node:crypto';
 import { ipDe, json } from '@/lib/http';
+import { resumenTiempos } from '@/lib/medicion';
 
 /**
  * Detalle del diagnóstico (nombres de variables que faltan y de archivos .env de la carpeta) solo desde el propio servidor
@@ -52,7 +53,9 @@ export async function GET(req: Request) {
 
   try {
     await q('SELECT 1');
-    return json({ ok: true, db: 'ok' });
+    // cap-1: con detalle (servidor o X-Cron-Key), las rutas más lentas de este proceso: p50, p95 y cuántas pasaron de 500 ms
+    const p = pg();
+    return json({ ok: true, db: 'ok', ...(detalle && { tiempos: resumenTiempos(), pool: { total: p.totalCount, libres: p.idleCount, esperando: p.waitingCount } }) });
   } catch (e) {
     // Un error de conexión puede venir agrupado (AggregateError: IPv4 e IPv6): se toma el código del primero
     const err = e as { code?: string; name?: string; errors?: { code?: string }[] };

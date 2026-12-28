@@ -8,6 +8,7 @@ import type { AccionCita } from './Detalle';
 import { dinero } from './util';
 import { ErrorApi } from '@/lib/api';
 import { atenderSinFactura } from './sinFactura';
+import { ahoraRd, parchearCita, revertirCitas } from './optimista';
 
 /**
  * Acciones sobre una cita con las confirmaciones del CRM: cancelar y «no se presentó» preguntan; completar una cita con
@@ -60,6 +61,9 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
       return toast(r.omitidas.length ? 'warn' : 'ok', r.msg, { ms: r.omitidas.length ? 10_000 : 4000 });
     }
     if (a === 'llegada' || a === 'atencion' || a === 'deshacer') {
+      // LAT-018: «Llegó» y «En atención» se ven al instante (el turno llega con la respuesta)
+      if (a === 'llegada') parchearCita(c.id, { hora_llegada: ahoraRd() });
+      if (a === 'atencion') parchearCita(c.id, { hora_inicio_atencion: ahoraRd() });
       const r = await enviar('flujo', { id: c.id, paso: a });
       return toast('ok', r.msg);
     }
@@ -100,7 +104,7 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
     const extra = r.noshow_email === 'enviado' ? ' Se le envió un correo para reagendar.' : r.noshow_email === 'error' ? ' No se pudo enviar el correo.' : '';
     if (r.ars_aviso) toast('warn', r.ars_aviso, { ms: 9000 });
     toast('ok', r.msg + extra, r.sin_paciente ? { accion: { txt: 'Registrar paciente', fn: () => irRegistro(c.id) }, ms: 9000 } : {});
-  } catch (e) { fallo(e); }
+  } catch (e) { revertirCitas(); fallo(e); }
 }
 
 /**
@@ -112,6 +116,9 @@ export async function moverCita(c: CitaAgenda, fecha: string, hora: string, medi
     // doc-5b: si cambia el día o la hora y la cita tiene cómo avisar, «Avisar al paciente» (marcada de entrada)
     const avisar = o.avisar ?? (await preguntarAviso(c, fecha, hora));
     if (avisar === null) return false;
+    // LAT-018: la cita se ve en su nuevo lugar al soltarla; si choca o falla, vuelve
+    parchearCita(c.id, { fecha: `${fecha} ${hora.slice(0, 5)}:00`, hora: hora.slice(0, 5), ...(medico != null ? { medico_id: medico } : {}),
+      ...(o.duracion != null ? { duracion: o.duracion, duracion_manual: o.duracion } : {}) });
     const r = await enviar<{ ok: boolean; msg: string }>('mover', { id: c.id, fecha: `${fecha} ${hora}`, medico_id: medico ?? '', duracion: o.duracion ?? '', forzar: !!o.forzar, avisar });
     if (r.ok) {
       if (!o.deshacer) toast('ok', r.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void moverCita(c, c.fecha.slice(0, 10), c.hora ?? '00:00', c.medico_id,
@@ -119,11 +126,12 @@ export async function moverCita(c: CitaAgenda, fecha: string, hora: string, medi
       else toast('ok', 'Listo: la cita volvió a como estaba.');
       return true;
     }
+    revertirCitas();
     // ag-1a / A5: mover o cambiar la duración de todos modos (sobrecupo) solo con el permiso «Agendar sobrecupo»
     if (!o.sobrecupo) { toast('warn', `${r.msg} Elige otro horario.`); return false; }
     const x = await confirmar({ title: 'Ese horario no está libre', icon: 'warning', html: esc(r.msg), confirmButtonText: o.duracion ? 'Cambiar de todos modos' : 'Mover de todos modos', cancelButtonText: 'Dejarla como estaba' });
     return x.isConfirmed ? moverCita(c, fecha, hora, medico, { ...o, forzar: true, avisar }) : false;
-  } catch (e) { fallo(e); return false; }
+  } catch (e) { revertirCitas(); fallo(e); return false; }
 }
 
 /**

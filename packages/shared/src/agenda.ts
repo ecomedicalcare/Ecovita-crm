@@ -1,3 +1,4 @@
+import type { ListaTareas } from './tareas.js';
 /**
  * Agenda (api-agenda.php del CRM): citas con sus estudios, médico, cobro y flujo de la sala de espera
  * (llegada → atención, turno T-05). Estados y vistas iguales a los del CRM.
@@ -98,4 +99,19 @@ export interface ExtrasCita {
   evaluacion: { id: number; codigo: string; estado: string } | null;
   insumos: { documentos: string[]; faltantes: string[] } | null;
   alergias: string[] | null;
+}
+
+/**
+ * cap-2 (docs/plan-capacidad.md, LAT-005): todo lo que la Agenda necesita al abrirse, en una sola petición
+ * (GET /api/agenda/pantalla) en vez de siete. Cada parte es la misma respuesta que su ruta propia; lo que la persona no
+ * tiene permiso de ver llega en null. La web reparte cada parte en la caché con la clave de su ruta.
+ */
+export interface PantallaAgenda {
+  opciones: OpcionesAgenda;
+  eventos: EventosAgenda;
+  kpis: KpisAgenda;
+  por_revisar: { rows: unknown[] };
+  papelera_hoy: { rows: unknown[] };
+  faltantes: unknown;
+  tareas: ListaTareas | null;
 }

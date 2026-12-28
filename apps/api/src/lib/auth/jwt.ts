@@ -5,11 +5,15 @@ import { env } from '../env';
 
 const clave = (s: string) => new TextEncoder().encode(s);
 
-export async function firmarAccess(claims: AccessClaims): Promise<string> {
+/**
+ * cap-1 (SEG-L-017/REN-309): el token ya no lleva la lista de permisos (eran ~5 KB que viajaban en CADA petición). La API
+ * nunca los leía del token: conAuth los toma de la base en cada petición (estado.ts, H-03), y la web los recibe una vez
+ * con el login. Un token viejo con la lista sigue valiendo hasta que vence (la lista se ignora).
+ */
+export async function firmarAccess(claims: Omit<AccessClaims, 'permisos'>): Promise<string> {
   const e = env();
   return new SignJWT({
     rol: claims.rol,
-    permisos: claims.permisos,
     ...(claims.cpw ? { cpw: true } : {}),
     ...(claims.f2fa ? { f2fa: true } : {}),
     ...(claims.fam ? { fam: claims.fam } : {}),
@@ -30,7 +34,8 @@ export async function verificarAccess(token: string): Promise<AccessClaims & JWT
     audience: 'ecovita-web',
     algorithms: ['HS256'],
   });
-  return payload as AccessClaims & JWTPayload;
+  // Los permisos se leen de la base en conAuth; aquí van vacíos aunque un token viejo los traiga
+  return { ...(payload as AccessClaims & JWTPayload), permisos: [] };
 }
 
 export interface RefreshClaims {

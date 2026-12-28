@@ -108,6 +108,11 @@ Lo cuida `apps/api/test/seg-s1.test.ts` y, en el visor en la nube, `tools/pacs-n
   pasos exigen JSON. Libres: `/api/publico/` (reservas de la página web) y `/api/reloj/` (relojes). Una ruta nueva para máquinas sin navegador
   funciona igual (no mandan `Origin`); una para formularios de otra web va bajo `/api/publico/`.
 - **Nada de la API se guarda en cachés** (SEG-C-002): `no-store, private` por defecto; una ruta que quiera caché pone su propio `Cache-Control`.
+- **Caché corta del servidor** (cap-2, `lib/cacheCorta.ts`): solo para datos iguales para toda la clínica (catálogos,
+  conteos generales), nunca filtrados por usuario, permiso o dueño; el permiso de la ruta se revisa antes de leerla y
+  cualquier escritura la borra. Es memoria del proceso: no cambia el `no-store` de las respuestas.
+- **Tiempos en las respuestas** (cap-1, `lib/medicion.ts`): `Server-Timing` solo lleva milisegundos y el número de
+  consultas (nunca SQL, tablas ni datos); el resumen por ruta de `/api/health` sale solo desde el servidor o con `X-Cron-Key`.
 - **IP real** (`lib/ip.ts`, SEG-L-001): la última IP válida de `X-Forwarded-For`; si algún día va un proxy o CDN delante, sus rangos en
   `PROXIES_CONFIANZA`.
 - **Cookies `Secure`** con `COOKIE_SECURE` o, aunque falte, cuando la petición llega por https (`cookieSegura()`).

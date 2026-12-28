@@ -4,7 +4,7 @@ import type { Tarea } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Tarjeta, toast } from '@/kit';
 import { cn } from '@/lib/utils';
 import { useConsulta } from '@/lib/consulta';
-import { CLAVE_AVISO, aviso, enviar } from './api';
+import { CLAVE_AVISO, aviso, marcarTarea } from './api';
 import { CIRCULO_OK } from './clases';
 
 /**
@@ -33,7 +33,7 @@ export function AvisoTareas({ enAgenda }: { enAgenda?: boolean }) {
   const encoger = (v: boolean) => { setChica(v); try { if (v) sessionStorage.setItem(CLAVE(), '1'); else sessionStorage.removeItem(CLAVE()); } catch { /* sin almacenamiento */ } };
   const marcar = async (t: Tarea) => {
     setHechas((h) => [...h, t.id]);
-    try { const x = await enviar('completar', { id: t.id, completada: true }); toast('ok', x.msg); }
+    try { const x = await marcarTarea(t, true); toast('ok', x.msg); }
     catch (e) { setHechas((h) => h.filter((i) => i !== t.id)); toast('error', e instanceof Error ? e.message : 'No se pudo marcar la tarea como hecha. Vuelve a intentarlo.'); }
   };
   const resumen = [datos.hoy && `${datos.hoy} para hoy`, datos.vencidas && `${datos.vencidas} vencida${datos.vencidas === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
