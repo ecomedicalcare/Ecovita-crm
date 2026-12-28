@@ -115,9 +115,12 @@ export function Modal({
   );
 
   return (
-    <D.Root open modal onOpenChange={(o) => !o && void intentarCerrar()}>
-      <D.Portal>
+    // Mientras sale (animación), Radix ya la ve cerrada: suelta el foco atrapado y lo que se toca después no rebota a la
+    // ventana que se va (28-dic-2026, «Seguir editando» y enseguida un campo). forceMount la deja dibujada hasta el final.
+    <D.Root open={abierto} modal onOpenChange={(o) => !o && void intentarCerrar()}>
+      <D.Portal forceMount>
         <D.Overlay
+          forceMount
           className={`ck-modal-ov ${visible ? 'is-open' : ''}`}
           style={estilo}
           onMouseDown={(e) => (fuera.current = e.target === e.currentTarget)}
@@ -126,6 +129,7 @@ export function Modal({
           }}
         >
           <D.Content
+            forceMount
             ref={(n) => {
               hoja.current = n;
               setCaja(n);
