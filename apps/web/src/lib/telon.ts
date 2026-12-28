@@ -8,7 +8,13 @@
  * Con «reducir movimiento» o «Movimiento» apagado todo se resuelve con un fundido corto.
  */
 const LADO = 72; // tamaño de la E en el telón (px), igual que en index.html
-const MIN_VISIBLE = 340; // lo mínimo que la E se queda al centro para que se alcance a ver
+const MIN_VISIBLE = 220; // lo mínimo que la E se queda al centro para que se alcance a ver
+/**
+ * Apertura más corta (Carlos, 28-dic-2026: «el tiempo de recarga hay que optimizarlo más»). Al recargar, la pantalla
+ * ya estaba lista ~1,2 s antes de que el telón terminara de abrirse. Mismo vuelo de la E y mismo círculo, más cortos,
+ * y el círculo empieza cuando la E va llegando al logo (antes esperaba a que terminara): de ~1,4 s a ~0,8 s.
+ */
+const VUELO_MS = 360, CIRCULO_MS = 440, SOLAPE_MS = 120;
 let desde = performance.now();
 let seguro = 0;
 
@@ -142,9 +148,12 @@ export async function telonAbrir(selector: string) {
   reservarBarra();
   if (!d) { await fundir(); avisar(); return; }
   void mover(nombre(), [{ opacity: 1 }, { opacity: 0 }], 180, 'ease');
-  await mover(letra(), [{ transform: 'none' }, { transform: tr(d) }], 460);
-  void mover(letra(), [{ opacity: 1 }, { opacity: 0 }], 260, 'ease');
-  await animarRadio(d, (LADO * d.s) / 2, radioTotal(d), 580);
+  const vuelo = mover(letra(), [{ transform: 'none' }, { transform: tr(d) }], VUELO_MS);
+  await pausa(VUELO_MS - SOLAPE_MS);
+  const circulo = animarRadio(d, (LADO * d.s) / 2, radioTotal(d), CIRCULO_MS);
+  await vuelo;
+  void mover(letra(), [{ opacity: 1 }, { opacity: 0 }], 220, 'ease');
+  await circulo;
   apagar();
   avisar();
 }

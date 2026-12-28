@@ -43,9 +43,11 @@
   @apply opacity-100;
 }
 /* Sin la sombra del botón: dentro del filtro liquid la sombra se vuelve una franja sólida bajo la pastilla y la capa la
-   corta recta abajo (Carlos, 2-dic-2026). Queda solo el brillo de arriba. */
+   corta recta abajo (Carlos, 2-dic-2026). Queda solo el brillo de arriba.
+   Radio de 12 px (28-dic-2026): el filtro ahora solo trabaja en movimiento, y quieta la pastilla tiene que verse igual
+   que cuando el filtro le redondeaba las esquinas (medido: 12 px es lo que más se parece). */
 .ck-goo__pill {
-  @apply absolute top-0 left-0 block size-0 rounded-sm will-change-transform;
+  @apply absolute top-0 left-0 block size-0 rounded-graf-12 will-change-transform;
   @apply [box-shadow:inset_0_1px_0_rgb(255_255_255_/_0.3)] [background:var(--goo-g)];
 }
 .ck-goo__drop {

@@ -1,4 +1,5 @@
 import { createElement, lazy, type ComponentType } from 'react';
+import { EVENTO_TELON, telonActivo } from '@/lib/telon';
 
 /**
  * Cada pantalla va en su propio archivo (la web inicial sigue siendo liviana). Se descarga de tres maneras
@@ -53,7 +54,15 @@ export function precargarModulos(paginas: ComponentType[]) {
     const traer = cola.shift();
     if (traer) ric(() => void traer().catch(() => undefined).finally(siguiente));
   };
-  const empezar = () => window.setTimeout(() => { for (let i = 0; i < A_LA_VEZ; i++) siguiente(); }, ESPERA_MS);
+  let ya = false;
+  const arrancar = () => !ya && (ya = true) && window.setTimeout(() => { for (let i = 0; i < A_LA_VEZ; i++) siguiente(); }, ESPERA_MS);
+  // Con el telón puesto se cuenta desde que termina de abrirse (28-dic-2026): antes la cola arrancaba justo cuando el
+  // telón se iba y competía con la entrada al sistema y con lo primero que se tocaba
+  const empezar = () => {
+    if (!telonActivo()) return arrancar();
+    const seguro = window.setTimeout(arrancar, 4000);
+    window.addEventListener(EVENTO_TELON, () => { window.clearTimeout(seguro); arrancar(); }, { once: true });
+  };
   if (document.readyState === 'complete') empezar();
   else window.addEventListener('load', empezar, { once: true });
 }

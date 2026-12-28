@@ -3,7 +3,7 @@ import type { DatosDash, Estados } from '@ecovita/shared';
 import { Alternar, Icono, PestanasGoo, moneyCorto, nf, Tarjeta } from '@/kit';
 import { BarrasSeries } from '@/kit/graficas';
 import { FalloBloque } from './Estados';
-import { useAlVer } from './useAlVer';
+import { useAlVer, useTrasTelon } from './useAlVer';
 import { ESTADO_CITA } from './estadosCita';
 import { GraficaPanel, ejePrivado, etq } from './Graficas';
 import { oculto } from './usePanel';
@@ -36,6 +36,9 @@ function Barras({ clave, titulo, sub, icono, filas, dinero, privado, extra }: {
 
 export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
   const [area, setArea] = useState<Area>('todo'), [servRd, setServRd] = useState(true);
+  // Las ~10 gráficas de Explorar (en columnas, que el navegador acomoda caro) se arman cuando el telón ya se abrió y el
+  // navegador quedó libre, o antes si se baja hasta ahí: así lo de arriba aparece antes (28-dic-2026). Al imprimir, igual.
+  const [caja, cerca] = useAlVer<HTMLDivElement>('25% 0px'), libre = useTrasTelon(), visto = cerca || libre;
   const fi = d.finanzas, ag = d.agenda?.ok ? d.agenda.d : null, x = fi?.ok ? fi.d.explora : null;
   if (!fi && !ag) return null;
   const verFi = area !== 'agenda' && !!fi, verAg = area !== 'finanzas' && !!ag;
@@ -48,7 +51,7 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
           pestanas={[{ valor: 'todo', etiqueta: 'Todo' }, { valor: 'finanzas', etiqueta: 'Finanzas' }, { valor: 'agenda', etiqueta: 'Agenda' }]} />}
       </div>
       {/* Columnas de 20 rem que se llenan de arriba abajo: tarjetas de alto distinto sin huecos (Carlos aprobó, 24-dic-2026) */}
-      <div className="columns-xs gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
+      {!visto ? <div ref={caja} className="min-h-96" aria-busy="true" /> : <div className="columns-xs gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
         {verFi && fi && !fi.ok && <FalloBloque titulo="Dinero" error={fi.error} />}
         {verFi && fi?.ok && <>
           <Barras clave="metodos" titulo="Métodos de pago" sub="Lo cobrado en el período" icono="credit-card" filas={fi.d.metodos.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />
@@ -75,7 +78,7 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
           <Barras clave="estudios" titulo="Estudios más pedidos" sub="Citas del período" icono="microscope" filas={ag.citas.estudios.map((e) => ({ k: e.k, v: e.n }))} dinero={false} privado={privado} />
           <Barras clave="agendan" titulo="Cómo agendan" sub="Citas por canal" icono="calendar-plus" filas={ag.citas.origen.map((o) => ({ k: ORIGEN[o.k] ?? o.k, v: o.n }))} dinero={false} privado={privado} />
         </>}
-      </div>
+      </div>}
     </section>
   );
 }
