@@ -77,7 +77,7 @@ app
     const forzar = process.env.FORZAR_HTTPS === 'true';
     const esHttps = (req) => String(req.headers['x-iisnode-https'] ?? '').toLowerCase() === 'on' || req.headers['x-forwarded-proto'] === 'https';
     // Mudanza de dirección (docs/plan-dominios.md §4, 28-dic-2026): lo que llegue a un dominio de DOMINIOS_VIEJOS
-    // (p. ej. medicrm.ecomedicc.do) se manda con 301 a APP_URL, con la misma ruta. Así siguen abriendo los QR impresos y
+    // (la dirección anterior del sitio) se manda con 301 a APP_URL, con la misma ruta. Así siguen abriendo los QR impresos y
     // los enlaces de correos viejos. El destino sale de APP_URL, nunca del encabezado Host.
     const viejos = String(process.env.DOMINIOS_VIEJOS || '').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
     const destino = /^https:\/\/[a-z0-9.-]+$/i.test(String(process.env.APP_URL || '').replace(/\/+$/, '')) ? String(process.env.APP_URL).replace(/\/+$/, '') : '';
