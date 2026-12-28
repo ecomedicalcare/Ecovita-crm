@@ -28,10 +28,13 @@ export const cita = (id: number) => api<DetalleCita>(claveCita(id));
 export interface Hallazgo { id: number; nombre: string; estudio: string | null; telefono: string | null; fecha: string; estado: string; medico: string | null }
 export const buscar = (q: string) => api<{ rows: Hallazgo[] }>(`${B}buscar?${qs({ q })}`).then((r) => r.rows);
 
-/** Escritura: al terminar se refresca todo lo de la Agenda. */
+/**
+ * Escritura: al terminar se refresca lo de la Agenda que está en pantalla, menos los catálogos (médicos, estudios,
+ * horarios, métodos de pago), que ninguna acción de la Agenda cambia (cap-2: menos peticiones después de guardar).
+ */
 export async function enviar<T = { ok: true; msg: string }>(accion: string, datos: Record<string, unknown>): Promise<T> {
   const r = await api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
-  invalidar(B);
+  invalidar(B, [CLAVE_OPCIONES, CLAVE_METODOS]);
   return r;
 }
 

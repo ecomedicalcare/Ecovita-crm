@@ -1,5 +1,5 @@
 import { PERMISOS, esSuperAdmin, resolverPermisos, type Permiso } from '@ecovita/shared';
-import { sel, uno } from '../pg';
+import { uno } from '../pg';
 
 /**
  * Estado vivo de la sesión para cada petición (auditoría H-03): el access token solo dice QUIÉN es; si la cuenta sigue
@@ -21,16 +21,19 @@ export async function estadoSesion(uid: number, familia: string | undefined): Pr
   const clave = `${uid}:${familia ?? ''}`;
   const c = cache.get(clave);
   if (c && c.hasta > Date.now()) return c.e;
-  const u = await uno<{ activo: boolean; rol: string }>('SELECT activo, rol FROM seguridad.usuarios WHERE id = :id AND deleted_at IS NULL', { id: uid });
-  let famViva = false;
-  if (u && familia && /^[0-9a-f-]{36}$/i.test(familia)) {
-    famViva = !!(await uno('SELECT 1 AS x FROM seguridad.sesiones WHERE familia = :f::uuid AND revocado_en IS NULL AND expira_en > now() LIMIT 1', { f: familia }));
-  }
+  // LAT-015 (cap-2): cuenta, sesión y permisos en UNA consulta (antes eran tres viajes a la base en serie)
+  const f = familia && /^[0-9a-f-]{36}$/i.test(familia) ? familia : null;
+  const u = await uno<{ activo: boolean; rol: string; fam_viva: boolean; concedidos: string[] }>(
+    `SELECT u.activo, u.rol,
+            (:f::uuid IS NOT NULL AND EXISTS (SELECT 1 FROM seguridad.sesiones s WHERE s.familia = :f::uuid AND s.revocado_en IS NULL AND s.expira_en > now())) AS fam_viva,
+            ARRAY(SELECT p.permiso FROM seguridad.usuario_permisos p WHERE p.usuario_id = u.id) AS concedidos
+       FROM seguridad.usuarios u WHERE u.id = :id AND u.deleted_at IS NULL`, { id: uid, f });
+  const famViva = !!u?.fam_viva;
   let permisos: Permiso[] = [];
   if (u?.activo) {
     if (esSuperAdmin(u.rol)) permisos = [...PERMISOS];
     else {
-      const concedidos = new Set((await sel<{ permiso: string }>('SELECT permiso FROM seguridad.usuario_permisos WHERE usuario_id = :id', { id: uid })).map((f) => f.permiso));
+      const concedidos = new Set(u.concedidos ?? []);
       permisos = resolverPermisos(Object.fromEntries(PERMISOS.map((p) => [p, concedidos.has(p) ? 1 : 0])), u.rol);
     }
   }

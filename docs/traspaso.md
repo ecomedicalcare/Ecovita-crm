@@ -210,6 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (27-dic-2026)
 
+> **`cap-1` y `cap-2` · Capacidad para 1.000 usuarios (28-dic).** `docs/plan-capacidad.md`: Server-Timing en toda ruta
+> (`lib/medicion.ts`, resumen en `/api/health` con detalle), JSON comprimido en el servidor propio de iisnode, token de
+> 280 bytes, Agenda en una petición (`/api/agenda/pantalla` + `sembrar` en `lib/consulta.ts`), conteos de Pacientes en
+> una consulta, caché corta del servidor (`lib/cacheCorta.ts`, la borra cualquier escritura), sesión en una consulta,
+> migración 171 (índice del expediente) y guardados optimistas en lo reversible. 1.000 personas trabajando normal: p95 de
+> 2–7,6 s a 84–121 ms. Sigue cap-3 (núcleos u hospedaje): **lo decide Carlos**.
+
 > **`seg-s1` · Tanda S1 de la auditoría de modales, velocidad y seguridad (27-dic).** Login CSRF cerrado, IP real, cierre de sesión que
 > avisa si falla, «Recuperar» sin delatar usuarios, 2FA también con Google o Microsoft para todo el que lo tenga (Carlos, reemplaza A3),
 > API sin caché, `/assets` inexistente sin caché, IIS sin X-Powered-By, bcrypt en un hilo aparte, pool de 10, tope de consultas de 30 s en

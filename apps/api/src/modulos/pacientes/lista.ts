@@ -1,5 +1,6 @@
 import type { AlertasPaciente, ConteoChips, FilaPaciente, FiltrosPacientes, ListaPacientes } from '@ecovita/shared';
 import { CHIPS_PACIENTES, ETIQUETAS_PACIENTE, POR_PAGINA_PACIENTES } from '@ecovita/shared';
+import { cacheCorta } from '../../lib/cacheCorta';
 import { COMPLETITUD, FROM, condChip, faltan, orden, sel, uno, where } from './filtros';
 
 /**
@@ -16,37 +17,45 @@ interface Fila {
 const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null);
 export const etiquetasValidas = (csv: string | null) => [...new Set(String(csv ?? '').split(',').map((x) => x.trim()).filter((k) => k in ETIQUETAS_PACIENTE))];
 
-export async function conteoChips(f: FiltrosPacientes): Promise<ConteoChips> {
+/**
+ * LAT-004 (cap-2): el conteo de todos los chips en UNA consulta con `count(*) FILTER` (antes eran 9 en serie: 302–438 ms
+ * con 60.000 pacientes, 99 ms así). Mismo WHERE que la lista sin el chip, así cada chip se cuenta con los demás filtros.
+ */
+export function conteoChips(f: FiltrosPacientes): Promise<ConteoChips> {
+  // Sin recontar al pasar de página ni al cambiar el orden: 15 s en la memoria del servidor (lib/cacheCorta.ts)
+  const { page: _p, orden: _o, chip: _c, ...filtros } = f;
+  return cacheCorta(`pacientes:conteo:${JSON.stringify(filtros)}`, 15_000, () => contar(f));
+}
+
+async function contar(f: FiltrosPacientes): Promise<ConteoChips> {
   const w = await where(f, true);
-  const n = async (extra: string) => Number((await uno<{ n: number }>(`SELECT count(*) AS n ${FROM} ${w.sql}${extra}`, w.r))?.n ?? 0);
-  const out = { todos: await n('') } as ConteoChips;
-  for (const c of CHIPS_PACIENTES) out[c] = await n(` AND ${condChip(c) || 'true'}`);
+  const cols = CHIPS_PACIENTES.map((c) => `count(*) FILTER (WHERE ${condChip(c) || 'true'}) AS ${c}`).join(', ');
+  const fila = await uno<Record<string, number>>(`SELECT count(*) AS todos, ${cols} ${FROM} ${w.sql}`, w.r);
+  const out = { todos: Number(fila?.todos ?? 0) } as ConteoChips;
+  for (const c of CHIPS_PACIENTES) out[c] = Number(fila?.[c] ?? 0);
   return out;
 }
 
+/** Alertas de la página (10 pacientes) en una sola consulta (antes cuatro en serie). */
 async function alertas(ids: number[]): Promise<Map<number, AlertasPaciente>> {
   const m = new Map(ids.map((i) => [i, { saldo: 0, estudios: 0, cert: false, alergia: 0 } as AlertasPaciente]));
   if (!ids.length) return m;
-  const r = { ids };
-  for (const x of await sel<{ id: number; s: number }>("SELECT paciente_id AS id, sum(total - acreditado - pagado) AS s FROM ventas.documentos WHERE paciente_id IN (:ids) AND tipo = 'factura' AND estado IN ('emitida','parcial') AND total > pagado AND deleted_at IS NULL GROUP BY paciente_id", r)) {
-    m.get(Number(x.id))!.saldo = Number(x.s);
-  }
-  for (const x of await sel<{ id: number; c: number }>("SELECT paciente_id AS id, count(*) AS c FROM pacs.estudios WHERE paciente_id IN (:ids) AND estado IN ('solicitado','en_proceso') AND deleted_at IS NULL GROUP BY paciente_id", r)) {
-    m.get(Number(x.id))!.estudios = Number(x.c);
-  }
-  for (const x of await sel<{ id: number }>("SELECT DISTINCT paciente_id AS id FROM documentos.certificados WHERE paciente_id IN (:ids) AND estado = 'activo' AND deleted_at IS NULL AND (fecha_vencimiento IS NULL OR fecha_vencimiento >= current_date)", r)) {
-    m.get(Number(x.id))!.cert = true;
-  }
-  for (const x of await sel<{ id: number; c: number }>(
-    `SELECT hc.paciente_id AS id, count(*) AS c FROM clinico.hc_alergias a JOIN clinico.historias_clinicas hc ON hc.id = a.historia_clinica_id
-      WHERE hc.paciente_id IN (:ids) AND a.severidad IN ('severa','anafilaxia') AND a.deleted_at IS NULL GROUP BY hc.paciente_id`, r,
-  )) m.get(Number(x.id))!.alergia = Number(x.c);
+  const filas = await sel<{ id: number; saldo: number | null; estudios: number; cert: boolean; alergia: number }>(
+    `SELECT i.id,
+            (SELECT sum(total - acreditado - pagado) FROM ventas.documentos WHERE paciente_id = i.id AND tipo = 'factura' AND estado IN ('emitida','parcial') AND total > pagado AND deleted_at IS NULL) AS saldo,
+            (SELECT count(*) FROM pacs.estudios WHERE paciente_id = i.id AND estado IN ('solicitado','en_proceso') AND deleted_at IS NULL) AS estudios,
+            EXISTS (SELECT 1 FROM documentos.certificados WHERE paciente_id = i.id AND estado = 'activo' AND deleted_at IS NULL AND (fecha_vencimiento IS NULL OR fecha_vencimiento >= current_date)) AS cert,
+            (SELECT count(*) FROM clinico.hc_alergias a JOIN clinico.historias_clinicas hc ON hc.id = a.historia_clinica_id
+              WHERE hc.paciente_id = i.id AND a.severidad IN ('severa','anafilaxia') AND a.deleted_at IS NULL) AS alergia
+       FROM unnest(:ids::bigint[]) AS i(id)`, { ids });
+  for (const x of filas) m.set(Number(x.id), { saldo: Number(x.saldo ?? 0), estudios: Number(x.estudios), cert: !!x.cert, alergia: Number(x.alergia) });
   return m;
 }
 
 export async function listarPacientes(f: FiltrosPacientes): Promise<ListaPacientes> {
-  const w = await where(f);
-  const total = Number((await uno<{ n: number }>(`SELECT count(*) AS n ${FROM} ${w.sql}`, w.r))?.n ?? 0);
+  // El total de la lista sale del mismo conteo de los chips (con el chip elegido, o «todos»): una consulta menos
+  const [w, conteo] = await Promise.all([where(f), conteoChips(f)]);
+  const total = f.chip && (CHIPS_PACIENTES as readonly string[]).includes(f.chip) ? conteo[f.chip as keyof ConteoChips] : conteo.todos;
   const pages = Math.max(1, Math.ceil(total / POR_PAGINA_PACIENTES));
   const page = Math.min(f.page, pages);
   const off = (page - 1) * POR_PAGINA_PACIENTES;
@@ -76,5 +85,5 @@ export async function listarPacientes(f: FiltrosPacientes): Promise<ListaPacient
       diasVisita: visita ? Math.floor((Date.now() - visita.getTime()) / 86400_000) : null,
     };
   });
-  return { pacientes, total, page, pages, desde: total ? off + 1 : 0, hasta: Math.min(total, off + POR_PAGINA_PACIENTES), conteo: await conteoChips(f) };
+  return { pacientes, total, page, pages, desde: total ? off + 1 : 0, hasta: Math.min(total, off + POR_PAGINA_PACIENTES), conteo };
 }

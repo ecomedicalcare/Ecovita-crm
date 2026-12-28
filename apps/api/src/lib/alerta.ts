@@ -1,5 +1,6 @@
 import { env } from './env';
 import { permitir } from './limites';
+import { UMBRAL_LENTA_MS } from './medicion';
 
 /**
  * Aviso de errores (auditoría 2026-11, punto 9): un error no controlado de la API manda un correo a ALERTA_ERRORES_A,
@@ -22,7 +23,18 @@ export function avisarError(donde: string, resumen: Record<string, unknown>) {
   })();
 }
 
-/** Peticiones lentas (punto 6): todo lo que pase de 800 ms queda en el log para saber qué optimizar con datos reales. */
-export function anotarLenta(metodo: string, ruta: string, ms: number) {
-  if (ms > 800) console.warn(`[lenta] ${metodo} ${ruta} ${ms} ms`);
+/**
+ * Peticiones lentas (punto 6; cap-1 baja el umbral a la meta de 500 ms y dice en qué se fue el tiempo). Con el servidor
+ * saturado serían miles de líneas: como mucho 30 por minuto y, al pasar el minuto, cuántas se callaron.
+ */
+let minuto = 0, escritas = 0, calladas = 0;
+export function anotarLenta(ruta: string, ms: number, m?: { db: number; n: number }) {
+  if (ms <= UMBRAL_LENTA_MS) return;
+  const ahora = Math.floor(Date.now() / 60_000);
+  if (ahora !== minuto) {
+    if (calladas) console.warn(`[lenta] ${calladas} peticiones lentas más en el último minuto (sin detalle)`);
+    (minuto = ahora), (escritas = 0), (calladas = 0);
+  }
+  if (++escritas > 30) { calladas++; return; }
+  console.warn(`[lenta] ${ruta} ${Math.round(ms)} ms${m ? ` (base ${Math.round(m.db)} ms en ${m.n} consultas)` : ''}`);
 }

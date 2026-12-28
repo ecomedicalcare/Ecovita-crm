@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { BandejaTareas, EstadoBandeja, Tarea } from '@ecovita/shared';
 import { Cargando, FalloLinea, Icono, PestanasGoo, Tarjeta, Vacio, toast } from '@/kit';
 import { cn } from '@/lib/utils';
-import { enviar } from './api';
+import { marcarTarea } from './api';
 import type { Motor } from './semana/Calendario';
 import { CIRCULO_OK } from './clases';
 
@@ -27,7 +27,7 @@ export function Bandeja({ d, tab, setTab, abrir, motor, mover, error, reintentar
   const [ocupado, setOcupado] = useState(0);
   const marcar = async (t: Tarea) => {
     setOcupado(t.id);
-    try { const x = await enviar('completar', { id: t.id, completada: !t.completada }); toast('ok', x.msg, { ms: 6000, accion: { txt: 'Deshacer', fn: () => void enviar('completar', { id: t.id, completada: t.completada }).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } }); }
+    try { const x = await marcarTarea(t, !t.completada); toast('ok', x.msg, { ms: 6000, accion: { txt: 'Deshacer', fn: () => void marcarTarea({ id: t.id, completada: !t.completada }, t.completada).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } }); }
     catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo marcar la tarea. Vuelve a intentarlo.'); } finally { setOcupado(0); }
   };
   // arrastrar una tarea de la bandeja al calendario

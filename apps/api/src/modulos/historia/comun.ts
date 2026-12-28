@@ -2,6 +2,7 @@ import { esSuperAdmin, tienePermiso, type AccessClaims, type MedicoHc, type Opci
 import type { Contexto } from '@/lib/auth/guard';
 import { HttpError } from '@/lib/http';
 import { num, sel, uno, type Cliente } from '@/lib/pg';
+import { cacheCorta } from '../../lib/cacheCorta';
 import { cfg, cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -25,7 +26,8 @@ const MED = `SELECT m.id, m.nombre, m.apellido, e.nombre AS especialidad FROM cl
 export const medicoDe = async (uid: number) =>
   (await uno<MedicoHc & Record<string, unknown>>(`${MED} WHERE m.usuario_id = :uid AND m.activo AND m.deleted_at IS NULL ORDER BY m.id LIMIT 1`, { uid })) ?? null;
 export const medicoPorId = async (id: number) => (id > 0 ? ((await uno<MedicoHc & Record<string, unknown>>(`${MED} WHERE m.id = :id`, { id })) ?? null) : null);
-export const medicosActivos = () => sel<MedicoHc & Record<string, unknown>>(`${MED} WHERE m.activo AND m.deleted_at IS NULL ORDER BY m.nombre, m.apellido`);
+/** LAT-011 (cap-2): la lista de médicos es la misma para todos y una pantalla de Historia la pedía varias veces: 60 s en memoria. */
+export const medicosActivos = () => cacheCorta('historia:medicos', 60_000, () => sel<MedicoHc & Record<string, unknown>>(`${MED} WHERE m.activo AND m.deleted_at IS NULL ORDER BY m.nombre, m.apellido`));
 export const nombreMed = (m: { nombre?: unknown; apellido?: unknown } | null) => (m ? `${String(m.nombre ?? '')} ${String(m.apellido ?? '')}`.trim() : '');
 
 export async function quien(ctx: Contexto): Promise<Quien> {

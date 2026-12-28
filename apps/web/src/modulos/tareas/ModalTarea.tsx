@@ -5,7 +5,7 @@ import { Campo, CampoArea, Seleccion } from '@/components/ecognia/Campos';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { cn } from '@/lib/utils';
 import { useConsulta } from '@/lib/consulta';
-import { CLAVE_USUARIOS, enviar, pacientes, usuarios, type PacienteBusca } from './api';
+import { CLAVE_USUARIOS, marcarTarea, enviar, pacientes, usuarios, type PacienteBusca } from './api';
 
 /**
  * Nueva tarea / editar tarea (modal de agenda-tareas.js): título, fecha, hora (o sin hora) y duración, prioridad,
@@ -48,7 +48,7 @@ export function ModalTarea({ pedido, onCerrar }: Props) {
       toast('ok', r.msg); onCerrar();
     } catch (x) { toast('error', x instanceof Error ? x.message : 'No se pudo guardar la tarea. Revisa tu conexión y vuelve a intentarlo.'); } finally { setOcupado(false); }
   };
-  const completar = async () => { try { const r = await enviar('completar', { id: t!.id, completada: !t!.completada }); toast('ok', r.msg); onCerrar(); } catch (e) { toast('error', (e as Error).message); } };
+  const completar = async () => { try { const r = await marcarTarea(t!, !t!.completada); toast('ok', r.msg); onCerrar(); } catch (e) { toast('error', (e as Error).message); } };
   const papelera = async () => {
     if (!(await confirmar({ title: '¿Mandar la tarea a la papelera?', icon: 'warning', confirmButtonText: 'Mandar a la papelera', confirmButtonColor: 'danger', text: t!.titulo })).isConfirmed) return;
     try {

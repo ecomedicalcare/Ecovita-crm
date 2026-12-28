@@ -58,7 +58,6 @@ export async function emitirSesion(
   const accessToken = await firmarAccess({
     sub: String(user.id),
     rol: user.rol,
-    permisos,
     cpw: pasos.cambiarPassword !== null,
     f2fa: pasos.configurar2fa,
     fam: familia,
