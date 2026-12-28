@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import type { DatosDash, Estados } from '@ecovita/shared';
 import { Alternar, Icono, PestanasGoo, moneyCorto, nf, Tarjeta } from '@/kit';
 import { BarrasSeries } from '@/kit/graficas';
+import { Columnas } from './Columnas';
 import { FalloBloque } from './Estados';
 import { useAlVer, useTrasTelon } from './useAlVer';
 import { ESTADO_CITA } from './estadosCita';
@@ -36,13 +37,47 @@ function Barras({ clave, titulo, sub, icono, filas, dinero, privado, extra }: {
 
 export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
   const [area, setArea] = useState<Area>('todo'), [servRd, setServRd] = useState(true);
-  // Las ~10 gráficas de Explorar (en columnas, que el navegador acomoda caro) se arman cuando el telón ya se abrió y el
+  // Las ~10 gráficas de Explorar se arman cuando el telón ya se abrió y el
   // navegador quedó libre, o antes si se baja hasta ahí: así lo de arriba aparece antes (28-dic-2026). Al imprimir, igual.
   const [caja, cerca] = useAlVer<HTMLDivElement>('25% 0px'), libre = useTrasTelon(), visto = cerca || libre;
   const fi = d.finanzas, ag = d.agenda?.ok ? d.agenda.d : null, x = fi?.ok ? fi.d.explora : null;
   if (!fi && !ag) return null;
   const verFi = area !== 'agenda' && !!fi, verAg = area !== 'finanzas' && !!ag;
   const est = ag?.citas.estados;
+  // Cada tarjeta que tiene algo que mostrar, en orden (una gráfica sin filas no aporta y no ocupa lugar en la columna)
+  const tarjetas = () => {
+    const t: React.ReactElement[] = [];
+    const barras = (p: React.ComponentProps<typeof Barras>) => { if (p.filas.length) t.push(<Barras key={p.clave} {...p} />); };
+    if (verFi && fi && !fi.ok) t.push(<FalloBloque key="fallo-fi" titulo="Dinero" error={fi.error} />);
+    if (verFi && fi?.ok) {
+      barras({ clave: 'metodos', titulo: 'Métodos de pago', sub: 'Lo cobrado en el período', icono: 'credit-card', filas: fi.d.metodos.map((m) => ({ k: m.k, v: m.t })), dinero: true, privado });
+      barras({ clave: 'servicios', titulo: 'Servicios estrella', sub: servRd ? 'Lo cobrado por servicio' : 'Veces que se cobró cada servicio', icono: 'star',
+        filas: fi.d.servicios.map((m) => ({ k: m.k, v: servRd ? m.t : m.n })).sort((a, b) => b.v - a.v), dinero: servRd, privado,
+        extra: <Alternar etiqueta="Servicios estrella en" valor={servRd ? 'rd' : 'n'} onCambiar={(v) => setServRd(v === 'rd')}
+          opciones={[{ valor: 'rd', etiqueta: 'RD$' }, { valor: 'n', etiqueta: 'Citas' }]} /> });
+      if (x) barras({ clave: 'medicos', titulo: 'Ingresos por médico', sub: 'Lo cobrado · los 6 primeros', icono: 'stethoscope', filas: x.medicos.map((m) => ({ k: m.k, v: m.t })), dinero: true, privado });
+      if (x) barras({ clave: 'origen', titulo: 'Origen de los ingresos', sub: 'Cobrado de citas por la web o en la clínica', icono: 'globe', filas: x.origen.map((o) => ({ k: ORIGEN[o.k] ?? o.k, v: o.t })), dinero: true, privado });
+      barras({ clave: 'gastos', titulo: 'Gastos por concepto', sub: 'Gastos vigentes del período', icono: 'receipt', filas: fi.d.por_concepto.map((m) => ({ k: m.k, v: m.t })), dinero: true, privado });
+      if (x) barras({ clave: 'movs', titulo: 'Movimientos de cuentas', sub: 'Cajas chicas y bancos, por tipo', icono: 'arrow-left-right',
+        filas: x.movimientos.map((m) => ({ k: `${m.entrada ? '↑' : '↓'} ${etqMov(m.tipo)} · ${m.origen}`, v: m.t })), dinero: true, privado });
+      if (x && x.cuentas.length) t.push(<Cuentas key="cuentas" x={x} privado={privado} />);
+    }
+    if (verAg && ag && est) {
+      t.push(
+        <GraficaPanel key="estados-serie" clave="dash:x:estados-serie" titulo="Citas por estado" sub="Cada día (o semana) por estado" icono="chart-column">
+          {(vista, giro) => (
+            <BarrasSeries apilado vista={vista} giro={giro} etiqueta="Citas por estado" etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
+              series={(['completada', 'confirmada', 'pendiente', 'cancelada'] as const).map((k) => ({ nombre: ESTADO_CITA[k]![0], color: `var(${ESTADO_CITA[k]![1]})`, valores: ag.citas.serie[k] }))}
+              formato={(v) => `${nf(v)} citas`} etiquetaPico="Día con más citas" />
+          )}
+        </GraficaPanel>,
+      );
+      if (est.total > 0) t.push(<HuecoDona key="dona" est={est} />);
+      barras({ clave: 'estudios', titulo: 'Estudios más pedidos', sub: 'Citas del período', icono: 'microscope', filas: ag.citas.estudios.map((e) => ({ k: e.k, v: e.n })), dinero: false, privado });
+      barras({ clave: 'agendan', titulo: 'Cómo agendan', sub: 'Citas por canal', icono: 'calendar-plus', filas: ag.citas.origen.map((o) => ({ k: ORIGEN[o.k] ?? o.k, v: o.n })), dinero: false, privado });
+    }
+    return t;
+  };
   return (
     <section aria-label="Explorar">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -50,35 +85,8 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
         {fi && ag && <PestanasGoo etiqueta="Área de Explorar" activa={area} onCambiar={(v) => setArea(v as Area)}
           pestanas={[{ valor: 'todo', etiqueta: 'Todo' }, { valor: 'finanzas', etiqueta: 'Finanzas' }, { valor: 'agenda', etiqueta: 'Agenda' }]} />}
       </div>
-      {/* Columnas de 20 rem que se llenan de arriba abajo: tarjetas de alto distinto sin huecos (Carlos aprobó, 24-dic-2026) */}
-      {!visto ? <div ref={caja} className="min-h-96" aria-busy="true" /> : <div className="columns-xs gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
-        {verFi && fi && !fi.ok && <FalloBloque titulo="Dinero" error={fi.error} />}
-        {verFi && fi?.ok && <>
-          <Barras clave="metodos" titulo="Métodos de pago" sub="Lo cobrado en el período" icono="credit-card" filas={fi.d.metodos.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />
-          <Barras clave="servicios" titulo="Servicios estrella" sub={servRd ? 'Lo cobrado por servicio' : 'Veces que se cobró cada servicio'} icono="star"
-            filas={fi.d.servicios.map((m) => ({ k: m.k, v: servRd ? m.t : m.n })).sort((a, b) => b.v - a.v)} dinero={servRd} privado={privado}
-            extra={<Alternar etiqueta="Servicios estrella en" valor={servRd ? 'rd' : 'n'} onCambiar={(v) => setServRd(v === 'rd')}
-              opciones={[{ valor: 'rd', etiqueta: 'RD$' }, { valor: 'n', etiqueta: 'Citas' }]} />} />
-          {x && <Barras clave="medicos" titulo="Ingresos por médico" sub="Lo cobrado · los 6 primeros" icono="stethoscope" filas={x.medicos.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />}
-          {x && <Barras clave="origen" titulo="Origen de los ingresos" sub="Cobrado de citas por la web o en la clínica" icono="globe" filas={x.origen.map((o) => ({ k: ORIGEN[o.k] ?? o.k, v: o.t }))} dinero privado={privado} />}
-          <Barras clave="gastos" titulo="Gastos por concepto" sub="Gastos vigentes del período" icono="receipt" filas={fi.d.por_concepto.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />
-          {x && <Barras clave="movs" titulo="Movimientos de cuentas" sub="Cajas chicas y bancos, por tipo" icono="arrow-left-right"
-            filas={x.movimientos.map((m) => ({ k: `${m.entrada ? '↑' : '↓'} ${etqMov(m.tipo)} · ${m.origen}`, v: m.t }))} dinero privado={privado} />}
-          {x && !!x.cuentas.length && <Cuentas x={x} privado={privado} />}
-        </>}
-        {verAg && ag && est && <>
-          <GraficaPanel clave="dash:x:estados-serie" titulo="Citas por estado" sub="Cada día (o semana) por estado" icono="chart-column">
-            {(vista, giro) => (
-              <BarrasSeries apilado vista={vista} giro={giro} etiqueta="Citas por estado" etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
-                series={(['completada', 'confirmada', 'pendiente', 'cancelada'] as const).map((k) => ({ nombre: ESTADO_CITA[k]![0], color: `var(${ESTADO_CITA[k]![1]})`, valores: ag.citas.serie[k] }))}
-                formato={(v) => `${nf(v)} citas`} etiquetaPico="Día con más citas" />
-            )}
-          </GraficaPanel>
-          {est.total > 0 && <HuecoDona est={est} />}
-          <Barras clave="estudios" titulo="Estudios más pedidos" sub="Citas del período" icono="microscope" filas={ag.citas.estudios.map((e) => ({ k: e.k, v: e.n }))} dinero={false} privado={privado} />
-          <Barras clave="agendan" titulo="Cómo agendan" sub="Citas por canal" icono="calendar-plus" filas={ag.citas.origen.map((o) => ({ k: ORIGEN[o.k] ?? o.k, v: o.n }))} dinero={false} privado={privado} />
-        </>}
-      </div>}
+      {/* Columnas de 20 rem: tarjetas de alto distinto sin huecos (Carlos aprobó, 24-dic-2026), armadas con flex (Columnas.tsx) */}
+      {!visto ? <div ref={caja} className="min-h-96" aria-busy="true" /> : <Columnas tarjetas={tarjetas()} />}
     </section>
   );
 }

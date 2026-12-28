@@ -1,6 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PERFILES_DASH, type DatosDash, type PermisoPedido } from '@ecovita/shared';
-import { Boton, Dock, Icono, nf, moneyCorto } from '@/kit';
+import { Boton, Dock, Icono, nf, moneyCorto, useScrollHint } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { moduloPorClave, rutaDe } from '@/marco/catalogo';
 import { oculto } from './usePanel';
@@ -48,13 +49,18 @@ export function FraseEstado({ d, privado }: { d: DatosDash; privado: boolean }) 
   );
 }
 
+/** Con las flechas del kit (useScrollHint) a los lados cuando no caben todas: en pantallas chicas se veían cortadas. */
 export function ColaUrgente({ d }: { d: DatosDash }) {
   const ir = useNavigate();
+  const host = useRef<HTMLDivElement>(null), fila = useRef<HTMLUListElement>(null);
+  const pista = useScrollHint(fila, host, { empujon: false });
+  useEffect(() => { pista.current?.actualizar(); }, [d.alertas.length, pista]);
   if (!d.alertas.length) return null;
   return (
     <section aria-label="Lo urgente">
       <h2 className={SEC_T}><Icono n="bell" />Lo urgente <small>{d.alertas.length}</small></h2>
-      <ul className={COLA}>
+      <div ref={host} className="relative">
+      <ul ref={fila} className={COLA}>
         {d.alertas.map((a) => (
           <li key={a.titulo}>
             <button type="button" className={urgente(a.nivel)} onClick={() => ir(a.url)}>
@@ -63,6 +69,7 @@ export function ColaUrgente({ d }: { d: DatosDash }) {
           </li>
         ))}
       </ul>
+      </div>
     </section>
   );
 }
