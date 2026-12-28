@@ -110,11 +110,6 @@
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__check .crm-ico {
       transition: none !important;
     }
-    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__stamp circle,
-    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__stamp path {
-      animation: none;
-      stroke-dashoffset: 0;
-    }
     &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__sellado {
       animation: none;
     }

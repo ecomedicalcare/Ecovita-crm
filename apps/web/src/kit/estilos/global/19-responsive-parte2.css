@@ -16,66 +16,14 @@
 
    @media (max-width: 768px) {
     /* Solo aplicar a tablas generales, no al calendario */
-    .citas-table-container table,
-    .citas-table-container thead,
-    .citas-table-container tbody,
-    .citas-table-container th,
-    .citas-table-container td,
-    .citas-table-container tr {
-        display: block;
-    }
 
     /* Ocultar cabecera visualmente (accesible para screen readers) */
-    .citas-table-container thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        border: 0;
-    }
 
     /* Cada fila = card */
-    .citas-table-container tbody tr {
-        margin-bottom: 15px;
-        border: 1px solid var(--gray-200);
-        border-radius: var(--border-radius-lg);
-        padding: 15px;
-        background: var(--white);
-        box-shadow: var(--shadow-sm);
-        display: block;
-    }
 
     /* Cada celda: VERTICAL con etiqueta arriba */
-    .citas-table-container td {
-        text-align: left !important;
-        padding: 10px 0;
-        position: relative;
-        border-bottom: 1px solid var(--gray-100);
-        font-size: 0.92rem;
-        display: block;
-        width: 100% !important;
-    }
-
-    .citas-table-container td:last-child {
-        border-bottom: none;
-    }
 
     /* Etiqueta del campo ARRIBA del valor */
-    .citas-table-container td::before {
-        content: attr(data-label);
-        display: block;
-        font-weight: 700;
-        color: var(--gray-600);
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 5px;
-        position: static !important;
-        width: auto !important;
-    }
 
     /* Acciones: apilan verticalmente */
     
@@ -101,15 +49,10 @@
     .filtros > div { min-width: unset; }
 
     /* Modal */
-    .modal-body   { padding: 20px; }
 
     /* Editor y calendario compactos */
 
     /* Calendario: celdas más pequeñas */
-    .calendar-day {
-        min-height: 50px;
-        padding: 3px;
-    }
 
 
     /* Tabla dentro del contenedor */
@@ -145,15 +88,6 @@
     .filtros h3 { font-size: 1.1rem; }
 
     /* Tabla */
-    .citas-table-container table {
-        min-width: 550px;
-        font-size: 0.85rem;
-    }
-    .citas-table-container th,
-    .citas-table-container td {
-        font-size: 0.8rem;
-        padding: 8px 6px;
-    }
 }
 
 /* ========================================

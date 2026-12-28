@@ -69,9 +69,6 @@
 .ckfx-fn__i { font-size: .74rem; color: var(--ckfx-muted); }
 .ckfx-fr.is-err .ckfx-fn__i { color: var(--ckfx-bad); font-weight: 600; }
 .ckfx-fr.is-ok .ckfx-fn__i { color: var(--ckfx-ok); font-weight: 600; }
-.ckfx-bar { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--ckfx-acc) 14%, transparent); overflow: hidden; margin-top: .35rem; }
-.ckfx-bar[hidden] { display: none; }
-.ckfx-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--ckfx-acc) 60%, #fff), var(--ckfx-acc)); transform-origin: left; transform: scaleX(0); transition: transform .25s var(--ckfx-out); }
 .ckfx-x { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; border: 0; background: transparent; color: var(--ckfx-muted); cursor: pointer; }
 .ckfx-x:hover { background: color-mix(in srgb, var(--ckfx-bad) 10%, transparent); color: var(--ckfx-bad); }
 .ckfx-x[hidden] { display: none; }
@@ -81,6 +78,6 @@
 /* ── 3 · Carrusel 3D infinito ─────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-    .ckfx-fc, .ckfx-arr, .ckfx-dz, .ckfx-bar i { transition: none; }
+    .ckfx-fc, .ckfx-arr, .ckfx-dz { transition: none; }
     .ckfx-fr { animation: none; }
 }

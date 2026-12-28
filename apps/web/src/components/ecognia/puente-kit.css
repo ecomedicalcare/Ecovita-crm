@@ -196,12 +196,10 @@
 .ck-drawer__body > * {
   @apply shrink-0;
 }
-.ck-drawer__body section,
-.ck-box {
+.ck-drawer__body section {
   @apply rounded-2xl border border-border bg-background p-4;
 }
-.ck-drawer__body h4,
-.ck-box h4 {
+.ck-drawer__body h4 {
   @apply m-0 mb-2.5 flex items-center gap-2 text-xs font-extrabold tracking-widest text-muted-foreground uppercase;
 }
 .ck-drawer__foot {

@@ -11,7 +11,6 @@
 .ck-page :is(img, video, canvas) { max-width: 100%; }
 .ck-page :is(.ck-lbl, .ck-label, .ck-hint) { overflow-wrap: anywhere; }
 .ck-page :is(.ck-sub, p) { overflow-wrap: break-word; }
-.ck-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 10rem)), 1fr)); gap: .9rem; }
 
 @media (max-width: 640px) {
   .ck-header > div:first-child { flex: 1 1 100%; min-width: 0; }

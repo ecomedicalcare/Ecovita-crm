@@ -26,38 +26,7 @@
    NOTIFICACIONES (TOAST)
    ======================================== */
 
-.notification {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: var(--success);
-    color: white;
-    padding: 14px 22px;
-    border-radius: var(--border-radius-md);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    z-index: var(--z-notification);
-    animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    max-width: 380px;
-    font-size: 0.9rem;
-    line-height: 1.4;
-}
-
-.notification a {
-    color: white;
-    text-decoration: underline;
-    display: block;
-    margin-top: 6px;
-    font-size: 0.85rem;
-    opacity: 0.85;
-    transition: opacity 0.2s;
-}
-
 /* S8 (MOT-011): también con teclado, y el hover solo donde hay mouse */
-.notification a:focus-visible { opacity: 1; }
-@media (hover: hover) { .notification a:hover { opacity: 1; } }
 
 /* Variantes de notificación */
-.notification.error {
-    background: var(--danger);
-}
 

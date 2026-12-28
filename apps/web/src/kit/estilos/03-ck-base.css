@@ -61,7 +61,7 @@
 .ck-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
 
 /* .ck-btn y sus variantes: components/ecognia/puente-kit-4.css (ui-2, mismo aspecto que <Boton>) */
-.ck-iconbtn:focus-visible, .ck-chip:focus-visible, .ck-pg:focus-visible, .ck-tab:focus-visible, .ck-seg__btn:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.ck-iconbtn:focus-visible, .ck-chip:focus-visible, .ck-pg:focus-visible, .ck-seg__btn:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 .ck-btn[hidden], .ck-iconbtn[hidden] { display: none; }
 
 
@@ -104,8 +104,6 @@
 .ck-legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .ck-legend span::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--k); }
 .ck-legend b { color: var(--ck-text); font-variant-numeric: tabular-nums; }
-.ck-note { margin-top: auto; padding-top: .35rem; font-size: .78rem; color: var(--ck-muted); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
-.ck-note b { color: var(--ck-text); }
 .ck-chartbox { position: relative; flex: 1; min-height: 120px; }
 .ck-chartbox canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .ck-chartbox__empty { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: .78rem; color: var(--ck-muted); text-align: center; }

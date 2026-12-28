@@ -26,15 +26,6 @@ html.crm-sin-anim .crm-main-content { transition: none !important; }
 .crm-nav-thumb.is-on { opacity: 1; }
 
 /* Panel de atajos: los bordes del scroll se desvanecen (las variables las mueve useScrollSutil) */
-.crm-atajos__cuerpo {
-    min-height: 0;
-    --sg-ft: 0px; --sg-fb: 0px;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sg-ft), #000 calc(100% - var(--sg-fb)), transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sg-ft), #000 calc(100% - var(--sg-fb)), transparent 100%);
-}
-.crm-atajos__cuerpo::-webkit-scrollbar { display: none; width: 0; }
-.crm-atajos .crm-nav-thumb { right: 5px; background: currentColor; }
-.crm-atajos .crm-nav-thumb.is-on { opacity: .35; }
 
 /* RONDA 60b · utilidad: scroll vertical sutil en cualquier caja (CrmNav.scrollSutil la activa): sin barra nativa,
    solo la rayita fina que aparece al moverse */
