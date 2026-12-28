@@ -1,4 +1,5 @@
 import { telonCerrar } from '@/lib/telon';
+import { adelantarEntrada } from '@/marco/precarga';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { cn } from '@/lib/utils';
@@ -101,9 +102,11 @@ export function PaginaLogin() {
   };
   const entrar = (r: LoginResponse, ir: string) => {
     // La E sale del logo del login y queda al centro; el sistema la recibe en su menú (lib/telon.ts)
+    const destino = ir === '/' && volver ? volver : ir; // pos-5: volver a donde estaba (p. ej. el POS para subir lo vendido)
+    adelantarEntrada(destino, r.accessToken); // LAT-007: lo que pide la pantalla baja mientras corre el telón
     void telonCerrar(LOGO_ACCESO).then(() => {
       iniciarSesion(r);
-      navegar(ir === '/' && volver ? volver : ir, { replace: true }); // pos-5: volver a donde estaba (p. ej. el POS para subir lo vendido)
+      navegar(destino, { replace: true });
     });
   };
 

@@ -2,7 +2,7 @@ import { CATEGORIAS_INV, catInfo, subtipoLabel, type FiltrosInv, type KardexInv,
 import { sel, uno } from '@/lib/pg';
 import { almacenesInv, existenciaEn, lotesInv } from './almacenes';
 import { catalogoProveedores } from './proveedores';
-import { COLS, CONSUMO, HOY, ORDEN_SQL, REG, SUBQ, VAL, ajustesInv, err, filaArt, n, puede, s, whereLista, type Quien } from './comun';
+import { COLS, CONSUMO, HOY, ORDEN_SQL, REG, SUBQ, VAL, ajustesInv, err, filaArt, n, puede, s, whereBase, condVista, whereLista, type Quien } from './comun';
 
 /** Lecturas de Inventario (resumen, listar, articulo, kardex, buscar y conteo de inventario-actions.php). */
 const POR = 15;
@@ -69,14 +69,13 @@ export async function listarInv(f: FiltrosInv, page: number): Promise<PaginaArtI
   return { items: rows.map((r) => filaArt(r, aj)), total, valor: Math.round(n(t?.v) * 100) / 100, page: pg, pages, desde_n: total ? off + 1 : 0, hasta_n: Math.min(total, off + POR) };
 }
 
-/** Conteo de cada vista (para las pestañas). */
+/** Conteo de cada vista (para las pestañas). LAT-010: una sola consulta con FILTER en vez de 6 en serie. */
 export async function vistasInv(f: FiltrosInv) {
-  const aj = await ajustesInv(), out: Record<string, number> = {};
-  for (const v of ['todos', 'reponer', 'agotados', 'vencer', 'sin_registro', 'inactivos'] as const) {
-    const { where, p } = whereLista({ ...f, vista: v }, aj);
-    out[v] = n((await uno(`SELECT count(*) AS c FROM inventario.articulos a WHERE ${where}`, p))?.c);
-  }
-  return out;
+  const aj = await ajustesInv(), { where, p } = whereBase(f, aj);
+  const VISTAS = ['todos', 'reponer', 'agotados', 'vencer', 'sin_registro', 'inactivos'] as const;
+  const cols = VISTAS.map((v) => `count(*) FILTER (WHERE ${condVista(v)}) AS ${v}`).join(', ');
+  const r = await uno(`SELECT ${cols} FROM inventario.articulos a WHERE ${where}`, p);
+  return Object.fromEntries(VISTAS.map((v) => [v, n(r?.[v])])) as Record<string, number>;
 }
 
 export async function articuloInv(id: number) {

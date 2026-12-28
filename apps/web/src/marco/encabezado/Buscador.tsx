@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icono } from '@/kit';
 import { moduloPorClave, rutaDe, type ModuloCrm } from '../catalogo';
@@ -65,8 +65,10 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
     return palabras.every((p) => hay.includes(p));
   };
 
+  // REN-310: el filtro trabaja con el texto diferido, así escribir nunca espera a que se rehaga la lista
+  const textoDif = useDeferredValue(texto);
   const { secciones, q } = useMemo(() => {
-    const q = norm(texto.trim());
+    const q = norm(textoDif.trim());
     const palabras = q.split(/\s+/).filter(Boolean);
     const mod = (m: ModuloCrm): Opcion => ({ tipo: 'mod', m });
     const acc = (a: Accion): Opcion => ({ tipo: 'accion', a });
@@ -89,10 +91,10 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
       ],
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [texto, modulos, acciones, actual, abierto]);
+  }, [textoDif, modulos, acciones, actual, abierto]);
   const items = secciones.flatMap(([, ops]) => ops);
 
-  useEffect(() => setActivo(0), [texto]);
+  useEffect(() => setActivo(0), [textoDif]);
   useEffect(() => {
     if (!abierto) return; // cerrado no hay lista que mover (y medir al montar retrasaba el primer pintado)
     lista.current?.querySelector('.hsr-item.active')?.scrollIntoView({ block: 'nearest' });
@@ -102,7 +104,7 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
   const rutaResaltada = resaltado && resaltado.tipo !== 'accion' && !resaltado.m.soon && resaltado.m.u ? rutaDe(resaltado.m) : '';
   useEffect(() => {
     if (!rutaResaltada) return;
-    const t = window.setTimeout(() => precargarRuta(rutaResaltada), 120);
+    const t = window.setTimeout(() => precargarRuta(rutaResaltada), 250); // tras una pausa al escribir, no en cada tecla
     return () => window.clearTimeout(t);
   }, [rutaResaltada]);
 
