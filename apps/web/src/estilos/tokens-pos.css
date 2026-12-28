@@ -33,17 +33,17 @@
 
 /* Línea del recibo que se desliza a la izquierda para quitarla: el dedo pone --dx (estado de React). */
 @utility pos-deslizar {
-  transform: translateX(var(--dx, 0));
+  @apply [transform:translateX(var(--dx,0))];
 }
 
 /* El recibo pegado a la derecha: cabe en la pantalla con su propio scroll. */
 @utility pos-recibo-alto {
-  max-height: calc(100dvh - 6rem);
+  @apply max-h-[calc(100dvh_-_6rem)];
 }
 
 /* Cifra que rueda: la tira 0–9 se desliza con un resorte (sin animación con movimiento reducido). */
 @utility pos-tira {
-  transition: transform 0.55s var(--ck-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  @apply [transition:transform_0.55s_var(--ck-spring,cubic-bezier(0.34,1.56,0.64,1))];
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
@@ -51,29 +51,25 @@
 
 /* Tarjeta del catálogo: sin selección ni menú del sistema al mantenerla pulsada. */
 @utility pos-tactil {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: manipulation;
+  @apply touch-manipulation select-none [-webkit-touch-callout:none] [-webkit-user-select:none];
 }
 
 /* Barra del celular: sobre el borde seguro de abajo. */
 @utility pos-abajo {
-  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  @apply bottom-[max(0.75rem,env(safe-area-inset-bottom))];
 }
 
 /* PIN: los puntos separados para leerlos de un vistazo. */
 @utility pos-pin {
-  letter-spacing: 0.4em;
+  @apply [letter-spacing:0.4em];
 }
 
 /* Alto de cada cifra que rueda: la tira 0–9 se mueve de 10 % en 10 %, así que cada dígito mide lo mismo que su caja. */
 @utility pos-cifra {
-  height: 1.2em;
-  line-height: 1.2em;
+  @apply h-[1.2em] [line-height:1.2em];
 }
 
 /* «RD$» delante del importe: un poco más chico que la cifra, sea cual sea su tamaño. */
 @utility pos-prefijo {
-  font-size: 0.7em;
+  @apply text-[length:0.7em];
 }

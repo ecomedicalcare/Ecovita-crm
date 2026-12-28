@@ -190,14 +190,14 @@
 }
 /* S8 (OSC-001): controles nativos (select, fecha, autocompletado) en el tema de Ecognia */
 :root {
-  color-scheme: light;
+  @apply [color-scheme:light];
   --peligro-texto: color-mix(in oklab, var(--ck-danger) 80%, black);
   --ok-texto: color-mix(in oklab, var(--ck-ok) 80%, black);
   --aviso-texto: color-mix(in oklab, var(--ck-warn) 70%, black);
   --info-texto: color-mix(in oklab, var(--ck-info) 85%, black);
 }
 [data-theme='dark'] {
-  color-scheme: dark;
+  @apply [color-scheme:dark];
   --peligro-texto: color-mix(in oklab, var(--ck-danger) 55%, white);
   --ok-texto: color-mix(in oklab, var(--ck-ok) 55%, white);
   --aviso-texto: color-mix(in oklab, var(--ck-warn) 60%, white);
@@ -206,57 +206,57 @@
 }
 /* Plantilla de dos columnas: contenido que se estira + acción a su medida (encabezado de Card). */
 @utility grid-cols-contenido-accion {
-  grid-template-columns: 1fr auto;
+  @apply grid-cols-[1fr_auto];
 }
 /* Ventana de confirmación de shadcn (alert-dialog): cabecera + cuerpo, o con imagen arriba. */
 @utility grid-rows-cabecera {
-  grid-template-rows: auto 1fr;
+  @apply grid-rows-[auto_1fr];
 }
 @utility grid-rows-cabecera-media {
-  grid-template-rows: auto auto 1fr;
+  @apply grid-rows-[auto_auto_1fr];
 }
 /* El mismo radio que el contenedor (área con scroll de shadcn). */
 /* Relleno inferior de la zona segura del teléfono (barra de inicio del iPhone) para barras fijas abajo (res-3); la -4 suma 16 px (pie de la hoja). */
 @utility pb-zona-segura {
-  padding-bottom: env(safe-area-inset-bottom);
+  @apply pb-[env(safe-area-inset-bottom)];
 }
 @utility pb-4-zona-segura {
-  padding-bottom: calc(var(--spacing) * 4 + env(safe-area-inset-bottom));
+  @apply pb-[calc(var(--spacing)_*_4_+_env(safe-area-inset-bottom))];
 }
 @utility rounded-heredado {
-  border-radius: inherit;
+  @apply rounded-[inherit];
 }
 
 /* Lista de atajos: la tecla a su medida + la descripción que se estira (fase B4). */
 @utility grid-cols-tecla-texto {
-  grid-template-columns: auto 1fr;
+  @apply grid-cols-[auto_1fr];
 }
 
 /* Ítem del menú lateral (fase B3): caja del ícono + texto + contador (+ flecha del submenú). Táctil y con mouse. */
 @utility grid-cols-item {
-  grid-template-columns: 2.125rem minmax(0, 1fr) auto;
+  @apply grid-cols-[2.125rem_minmax(0,1fr)_auto];
 }
 @utility grid-cols-item-fino {
-  grid-template-columns: 1.625rem minmax(0, 1fr) auto;
+  @apply grid-cols-[1.625rem_minmax(0,1fr)_auto];
 }
 @utility grid-cols-item-padre {
-  grid-template-columns: 2.125rem minmax(0, 1fr) auto auto;
+  @apply grid-cols-[2.125rem_minmax(0,1fr)_auto_auto];
 }
 @utility grid-cols-item-padre-fino {
-  grid-template-columns: 1.625rem minmax(0, 1fr) auto auto;
+  @apply grid-cols-[1.625rem_minmax(0,1fr)_auto_auto];
 }
 
 /* Tarjetas de opción (Personalizar: modo, paleta, densidad, corriente, fondos): tantas columnas de 8.5rem como quepan. */
 @utility grid-cols-opciones {
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  @apply grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))];
 }
 /* Muestra de un color «transparent»: cuadritos grises como en los editores de imagen. */
 @utility bg-cuadros {
-  background: repeating-conic-gradient(var(--ck-line) 0 25%, var(--ck-card) 0 50%) 0 0 / 10px 10px;
+  @apply [background:repeating-conic-gradient(var(--ck-line)_0_25%,var(--ck-card)_0_50%)_0_0_/_10px_10px];
 }
 /* Figuras SVG que se transforman desde su propia caja (crecer desde abajo). */
 @utility transform-caja {
-  transform-box: fill-box;
+  @apply [transform-box:fill-box];
 }
 
 /* Avisos de Sonner (components/ui/sonner.tsx): mismos colores que un popover. Con :root le gana al tema propio de
@@ -269,7 +269,7 @@
 }
 /* Personalizar sin movimiento: los avisos aparecen y se van sin animar. */
 html[data-motion='off'] [data-sonner-toaster] [data-sonner-toast] {
-  transition-duration: 0.01ms;
+  @apply [transition-duration:0.01ms];
 }
 
 /* Base de shadcn, limitada a las primitivas (todas llevan data-slot) para no tocar las hojas viejas: borde y anillo con
@@ -278,8 +278,7 @@ html[data-motion='off'] [data-sonner-toaster] [data-sonner-toast] {
 @layer components {
   [data-slot],
   [data-slot] * {
-    border-color: var(--ck-line);
-    outline-color: color-mix(in oklab, var(--ck-acc) 50%, transparent);
+    @apply border-border outline-[color:color-mix(in_oklab,var(--ck-acc)_50%,transparent)];
   }
 }
 

@@ -6,20 +6,7 @@
 /* Iniciales del paciente en el buscador de la cita; el color sigue el sexo de la ficha (rosa F, azul M, acento sin dato). */
 @utility avatar-pac {
   --k: var(--ck-acc);
-  position: relative;
-  display: inline-grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 2.625rem;
-  height: 2.625rem;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--k) 25%, transparent);
-  border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%;
-  background: color-mix(in srgb, var(--k) 13%, transparent);
-  color: var(--k);
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  @apply relative inline-grid h-[2.625rem] w-[2.625rem] shrink-0 place-items-center overflow-hidden rounded-[55%_45%_52%_48%_/_48%_54%_46%_52%] text-[length:0.82rem] [font-weight:800] [letter-spacing:0.02em] text-[color:var(--k)] [background:color-mix(in_srgb,var(--k)_13%,transparent)] [border:1px_solid_color-mix(in_srgb,var(--k)_25%,transparent)];
   &[data-sexo='F'] {
     --k: #db2777;
   }

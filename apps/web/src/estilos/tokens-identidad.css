@@ -11,29 +11,23 @@
 }
 /* Papel: blanco aun en modo oscuro (así sale impreso), con la sombra de una hoja sobre la mesa. */
 @utility papel-hoja {
-  background: var(--papel-fondo);
-  color: var(--papel-tinta);
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.12),
-    0 8px 20px -6px var(--papel-sombra);
+  @apply text-[color:var(--papel-tinta)] [box-shadow:0_1px_2px_rgb(15_23_42_/_0.12),0_8px_20px_-6px_var(--papel-sombra)] [background:var(--papel-fondo)];
 }
 /* Logo a la medida del papel: el ancho manda y el alto, si se fijó, lo limita. */
 @utility logo-papel {
-  width: calc(var(--lw, 10) * 1cqw);
-  max-height: calc(var(--lh, 100) * 1cqw);
-  object-fit: contain;
+  @apply max-h-[calc(var(--lh,100)_*_1cqw)] w-[calc(var(--lw,10)_*_1cqw)] object-contain;
 }
 /* Proporción de cada papel en la miniatura. */
 @utility aspecto-carta {
-  aspect-ratio: 216 / 279;
+  @apply aspect-[216_/_279];
 }
 @utility aspecto-ticket {
-  aspect-ratio: 72 / 110;
+  @apply aspect-[72_/_110];
 }
 @utility aspecto-celular {
-  aspect-ratio: 9 / 16;
+  @apply aspect-[9_/_16];
 }
 /* Placa del logo principal cuando falta el de fondos oscuros (propuesta §2.2.2). */
 @utility placa-clara {
-  background: color-mix(in srgb, var(--papel-fondo) 92%, transparent);
+  @apply [background:color-mix(in_srgb,var(--papel-fondo)_92%,transparent)];
 }

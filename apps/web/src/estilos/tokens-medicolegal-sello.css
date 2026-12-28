@@ -10,18 +10,10 @@
       var(--animate-dlsTag), var(--animate-dlsTraza);
   }
   & .dl-sello-img {
-    object-fit: contain;
-    border-radius: 50%;
-    display: block;
+    @apply block rounded-[50%] object-contain;
   }
   & .dl-sello-vacio {
-    border: 2px dashed #cbd5e1;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    color: #94a3b8;
+    @apply flex items-center justify-center rounded-[50%] text-[length:11px] text-[color:#94a3b8] [border:2px_dashed_#cbd5e1];
   }
   & {
     --dls-ok: #059669;
@@ -60,33 +52,24 @@
     --dls-soft: rgba(148, 163, 184, 0.08);
   }
   & :where(.dls-sello) {
-    position: relative;
+    @apply relative;
   }
   & .dls-sello img,
   & .dls-sello .dls-sello__svg {
-    transform-origin: 50% 50%;
-    -webkit-mask: var(--dls-grano);
-    mask: var(--dls-grano);
-    -webkit-mask-size: 160px;
-    mask-size: 160px;
+    @apply [transform-origin:50%_50%] [mask-size:160px] [-webkit-mask-size:160px] [-webkit-mask:var(--dls-grano)] [mask:var(--dls-grano)];
   }
   & .dls-sello__svg {
-    width: 100%;
-    aspect-ratio: 1;
-    color: var(--dls-tinta);
+    @apply aspect-[1] w-full text-[color:var(--dls-tinta)];
   }
   & .dls-sello__svg svg {
-    display: block;
-    width: 100%;
-    height: 100%;
+    @apply block h-full w-full;
   }
   & .dls-sello__hint {
-    display: none;
+    @apply hidden;
   }
   & .dls-sello.is-espera img,
   & .dls-sello.is-espera .dls-sello__svg {
-    opacity: 0;
-    transform: scale(1.4) rotate(-14deg);
+    @apply [transform:scale(1.4)_rotate(-14deg)] opacity-0;
   }
   & .dls-sello.is-espera::before {
     content: '';
@@ -98,23 +81,11 @@
     animation: dlsLate 2.6s ease-in-out infinite;
   }
   & .dls-sello.is-espera .dls-sello__hint {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    inset: 16%;
-    text-align: center;
-    font:
-      700 0.56rem/1.25 system-ui,
-      sans-serif;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--dls-acc);
-    opacity: 0.75;
-    rotate: 9deg;
+    @apply absolute inset-[16%] grid [rotate:9deg] place-items-center text-center [letter-spacing:0.06em] text-[color:var(--dls-acc)] uppercase opacity-75 [font:700_0.56rem/1.25_system-ui,sans-serif];
   }
   & .dls-sello.is-puesto img,
   & .dls-sello.is-puesto .dls-sello__svg {
-    animation: dlsSella 0.62s var(--dls-spring) both;
+    @apply [animation:dlsSella_0.62s_var(--dls-spring)_both];
   }
   & .dls-sello.is-tinta::after {
     content: '';
@@ -127,128 +98,58 @@
   }
   & .dls-sello.is-quita img,
   & .dls-sello.is-quita .dls-sello__svg {
-    animation: dlsQuita 0.32s var(--dls-out) forwards;
+    @apply [animation:dlsQuita_0.32s_var(--dls-out)_forwards];
   }
   & .dls-esq {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 14px;
-    height: 14px;
-    z-index: 3;
-    pointer-events: none;
-    border: 0 solid var(--dls-ok);
-    opacity: 0.9;
-    transition:
-      transform 0.5s var(--dls-spring),
-      opacity 0.45s ease;
+    @apply pointer-events-none absolute top-0 left-0 z-[3] h-[14px] w-[14px] opacity-90 [border:0_solid_var(--dls-ok)] [transition:transform_0.5s_var(--dls-spring),opacity_0.45s_ease];
   }
   & .dls-e0 {
-    border-top-width: 2.5px;
-    border-left-width: 2.5px;
-    border-top-left-radius: 4px;
+    @apply [border-top-left-radius:4px] [border-top-width:2.5px] [border-left-width:2.5px];
   }
   & .dls-e1 {
-    border-top-width: 2.5px;
-    border-right-width: 2.5px;
-    border-top-right-radius: 4px;
+    @apply [border-top-right-radius:4px] [border-top-width:2.5px] [border-right-width:2.5px];
   }
   & .dls-e2 {
-    border-bottom-width: 2.5px;
-    border-left-width: 2.5px;
-    border-bottom-left-radius: 4px;
+    @apply [border-bottom-left-radius:4px] [border-bottom-width:2.5px] [border-left-width:2.5px];
   }
   & .dls-e3 {
-    border-bottom-width: 2.5px;
-    border-right-width: 2.5px;
-    border-bottom-right-radius: 4px;
+    @apply [border-bottom-right-radius:4px] [border-right-width:2.5px] [border-bottom-width:2.5px];
   }
   & .dls-esq.is-va {
-    opacity: 0;
+    @apply opacity-0;
   }
   & .dls-firmado {
-    position: absolute;
-    top: 0.45rem;
-    right: 0.5rem;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.16rem 0.5rem 0.16rem 0.36rem;
-    border-radius: 7px;
-    border: 1.5px solid var(--dls-ok);
-    color: var(--dls-ok);
-    background: color-mix(in srgb, var(--dls-ok-bg) 85%, transparent);
-    font:
-      800 0.6rem/1 system-ui,
-      sans-serif;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    pointer-events: none;
-    -webkit-mask: var(--dls-grano);
-    mask: var(--dls-grano);
-    -webkit-mask-size: 120px;
-    mask-size: 120px;
-    opacity: 0;
-    transform: rotate(-6deg) scale(1.5);
+    @apply pointer-events-none absolute top-[0.45rem] right-[0.5rem] z-[2] inline-flex [transform:rotate(-6deg)_scale(1.5)] items-center gap-[0.25rem] rounded-[7px] [mask-size:120px] [padding:0.16rem_0.5rem_0.16rem_0.36rem] [letter-spacing:0.1em] text-[color:var(--dls-ok)] uppercase opacity-0 [-webkit-mask-size:120px] [-webkit-mask:var(--dls-grano)] [background:color-mix(in_srgb,var(--dls-ok-bg)_85%,transparent)] [border:1.5px_solid_var(--dls-ok)] [font:800_0.6rem/1_system-ui,sans-serif] [mask:var(--dls-grano)];
   }
   & .dls-firmado svg {
-    width: 12px;
-    height: 12px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 24;
-    stroke-dashoffset: 24;
+    @apply h-[12px] w-[12px] fill-[color:none] stroke-current [stroke-width:3] [stroke-dasharray:24] [stroke-dashoffset:24] [stroke-linecap:round] [stroke-linejoin:round];
   }
   & .dls-firmado.is-on {
-    animation: dlsTag 0.5s var(--dls-spring) forwards;
+    @apply [animation:dlsTag_0.5s_var(--dls-spring)_forwards];
   }
   & .dls-firmado.is-on svg {
-    animation: dlsTraza 0.35s 0.25s var(--dls-out) forwards;
+    @apply [animation:dlsTraza_0.35s_0.25s_var(--dls-out)_forwards];
   }
   & .dls-firmado.is-quieto {
-    animation: none;
-    opacity: 1;
-    transform: rotate(-6deg);
+    @apply [transform:rotate(-6deg)] [animation:none] opacity-[1];
   }
   & .dlp-firma__trazo {
-    position: relative;
+    @apply relative;
   }
   & .dls-verif .dls-timbre {
-    margin-top: 0.5rem;
+    @apply mt-[0.5rem];
   }
   & .dlp-firma__trazo .dls-firmado {
-    top: 0.3rem;
-    right: 0.35rem;
+    @apply top-[0.3rem] right-[0.35rem];
     --dls-ok: #059669;
     --dls-ok-bg: #ecfdf5;
   }
   & .dls-firmado.is-quieto svg {
-    animation: none;
-    stroke-dashoffset: 0;
+    @apply [animation:none] [stroke-dashoffset:0];
   }
   & .dls-timbre {
     --c: var(--dls-ok);
-    display: inline-grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 0.4rem 0.8rem 0.35rem;
-    border-radius: 10px;
-    color: var(--c);
-    border: 2.5px solid var(--c);
-    box-shadow:
-      inset 0 0 0 2px var(--dls-card),
-      inset 0 0 0 3.5px var(--c);
-    -webkit-mask: var(--dls-grano);
-    mask: var(--dls-grano);
-    -webkit-mask-size: 140px;
-    mask-size: 140px;
-    opacity: 0;
-    transform: rotate(-8deg) scale(1.5);
-    pointer-events: none;
+    @apply pointer-events-none inline-grid [transform:rotate(-8deg)_scale(1.5)] justify-items-center gap-[2px] rounded-[10px] [mask-size:140px] [padding:0.4rem_0.8rem_0.35rem] text-[color:var(--c)] opacity-0 [box-shadow:inset_0_0_0_2px_var(--dls-card),inset_0_0_0_3.5px_var(--c)] [-webkit-mask-size:140px] [-webkit-mask:var(--dls-grano)] [border:2.5px_solid_var(--c)] [mask:var(--dls-grano)];
   }
   & .dls-timbre--alt {
     --c: var(--dls-alt);
@@ -266,24 +167,9 @@
     --c: var(--dls-acc);
   }
   & .dls-timbre__sup {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font:
-      900 0.95rem/1 system-ui,
-      sans-serif;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    @apply inline-flex items-center gap-[0.3rem] [letter-spacing:0.14em] uppercase [font:900_0.95rem/1_system-ui,sans-serif];
   }
   & .dls-timbre__sup svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 24;
-    stroke-dashoffset: 24;
+    @apply h-[16px] w-[16px] fill-[color:none] stroke-current [stroke-width:3] [stroke-dasharray:24] [stroke-dashoffset:24] [stroke-linecap:round] [stroke-linejoin:round];
   }
 }

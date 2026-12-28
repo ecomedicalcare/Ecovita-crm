@@ -22,11 +22,10 @@
     --k: var(--ck-warn);
   }
   &.is-off::before {
-    background: var(--ck-muted);
+    @apply bg-muted-foreground;
   }
   &.is-listo {
-    scale: 1.03;
-    transition: scale 0.25s var(--ck-spring);
+    @apply [scale:1.03] [transition:scale_0.25s_var(--ck-spring)];
   }
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -41,85 +40,57 @@
 
 /* Lo que queda en el sitio de la tarjeta (o del estudio) que se arrastra. */
 @utility arrastre-hueco {
-  opacity: 0.38;
-  pointer-events: none;
-  animation: none;
-  outline: 2px dashed var(--ck-acc);
-  outline-offset: -2px;
+  @apply pointer-events-none [animation:none] opacity-38 [outline:2px_dashed_var(--ck-acc)] outline-offset-[-2px];
 }
 
 /* Clon que sigue al dedo o al ratón; se alza al tomarlo y cae con resorte al soltarlo. */
 @utility arrastre-clon {
-  position: fixed;
-  z-index: 9750;
-  margin: 0;
-  pointer-events: none;
-  box-sizing: border-box;
-  transform-origin: 0 0;
-  animation: none;
-  color: var(--ck-text);
-  background-color: var(--ck-card);
-  box-shadow:
-    0 28px 48px -16px rgb(15 23 42 / 0.5),
-    0 0 0 1px var(--ck-line);
-  transition:
-    scale 0.28s var(--ck-spring),
-    rotate 0.12s linear;
+  @apply pointer-events-none fixed z-[9750] m-0 box-border [transform-origin:0_0] [animation:none] bg-card text-foreground [box-shadow:0_28px_48px_-16px_rgb(15_23_42_/_0.5),0_0_0_1px_var(--ck-line)] [transition:scale_0.28s_var(--ck-spring),rotate_0.12s_linear];
   &.is-alzada {
-    scale: 1.035;
+    @apply [scale:1.035];
   }
   &.is-aterriza {
-    scale: 1;
-    rotate: 0deg !important;
-    transition:
-      scale 0.28s var(--ck-spring),
-      rotate 0.28s var(--ck-spring);
+    @apply [scale:1] [rotate:0deg]! [transition:scale_0.28s_var(--ck-spring),rotate_0.28s_var(--ck-spring)];
   }
 }
 
 /* Destello donde cae lo arrastrado. */
 @utility arrastre-destello {
-  position: fixed;
-  z-index: 9740;
-  pointer-events: none;
-  border-radius: var(--ck-r, 14px);
-  border: 2px solid var(--ck-acc);
+  @apply pointer-events-none fixed z-[9740] rounded-[var(--ck-r,14px)] [border:2px_solid_var(--ck-acc)];
 }
 
 /* En <html> mientras se arrastra: la mano cerrada en todo y sin seleccionar texto. */
 @utility arrastre-agarra {
   &,
   & * {
-    cursor: grabbing !important;
+    @apply cursor-grabbing!;
   }
   & body {
-    user-select: none;
+    @apply select-none;
   }
 }
 
 /* Color de la categoría (--cc): el punto, el borde izquierdo del grupo y el conteo de la columna. */
 @utility punto-categoria {
-  background: var(--cc, var(--ck-muted));
+  @apply [background:var(--cc,var(--ck-muted))];
 }
 @utility borde-categoria {
-  border-left: 3px solid var(--cc, transparent);
+  @apply [border-left:3px_solid_var(--cc,transparent)];
 }
 /* Píldora de categoría elegida (barra de categorías): borde y fondo suave de su color. */
 @utility chip-categoria {
   &[aria-checked='true'] {
-    border-color: var(--cc, var(--ck-acc));
-    background: color-mix(in srgb, var(--cc, var(--ck-acc)) 12%, var(--ck-card));
+    @apply border-[color:var(--cc,var(--ck-acc))] [background:color-mix(in_srgb,var(--cc,var(--ck-acc))_12%,var(--ck-card))];
   }
 }
 /* Columna del tablero sobre la que se suelta un estudio. */
 @utility columna-sobre {
-  border-color: var(--cc, var(--ck-acc));
-  background: color-mix(in srgb, var(--cc, var(--ck-acc)) 9%, var(--ck-soft));
+  @apply border-[color:var(--cc,var(--ck-acc))] [background:color-mix(in_srgb,var(--cc,var(--ck-acc))_9%,var(--ck-soft))];
 }
 
 /* Fila deslizable de categorías: se desvanece a la derecha cuando hay más. */
 @utility desliza-desvanece {
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  @apply [mask-image:linear-gradient(90deg,#000_calc(100%_-_28px),transparent)];
 }
 
 /* Vista Tabla de plantillas (Tabla del kit): sus columnas, más angostas si no caben. La Tabla las lee de --cols-pl. */
@@ -128,7 +99,7 @@
   @container ckfilas (max-width: 62rem) {
     --cols-pl: minmax(11rem, 2fr) 7.6rem 17rem 5rem 4.6rem 8.4rem;
     & .ck-fila {
-      gap: 0.5rem;
+      @apply gap-[0.5rem];
     }
   }
 }

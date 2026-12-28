@@ -74,11 +74,10 @@
     touch-action: manipulation;
   }
   &.dlf-k[hidden] {
-    display: none;
+    @apply hidden;
   }
   &.dlf-k.is-in {
-    opacity: 1;
-    transform: none;
+    @apply [transform:none] opacity-[1];
   }
   [data-theme='dark'] &.dlf-k {
     --k-bg: #0b1020;
@@ -89,201 +88,88 @@
     --k-soft: rgba(129, 140, 248, 0.12);
   }
   &.dlf-k input {
-    -webkit-user-select: text;
-    user-select: text;
+    @apply select-text [-webkit-user-select:text];
   }
   & .dlf-k__top {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.7rem 1.1rem;
-    background: color-mix(in srgb, var(--k-card) 85%, transparent);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--k-line);
+    @apply relative grid grid-cols-[auto_1fr_auto] items-center gap-[1rem] [padding:0.7rem_1.1rem] [backdrop-filter:blur(10px)] [background:color-mix(in_srgb,var(--k-card)_85%,transparent)] [border-bottom:1px_solid_var(--k-line)];
   }
   & .dlf-k__marca {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-weight: 800;
-    font-size: 0.9rem;
+    @apply flex items-center gap-[0.55rem] text-[length:0.9rem] [font-weight:800];
   }
   & .dlf-k__marca img {
-    height: 34px;
-    width: auto;
-    max-width: 110px;
-    object-fit: contain;
+    @apply h-[34px] w-auto max-w-[110px] object-contain;
   }
   & .dlf-k__tit {
-    min-width: 0;
-    text-align: center;
+    @apply min-w-0 text-center;
   }
   & .dlf-k__tit b {
-    display: block;
-    font-size: 1rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    @apply block overflow-hidden text-[length:1rem] text-ellipsis whitespace-nowrap;
   }
   & .dlf-k__tit small {
-    display: block;
-    font-size: 0.8rem;
-    color: var(--k-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    @apply block overflow-hidden text-[length:0.8rem] text-ellipsis whitespace-nowrap text-[color:var(--k-muted)];
   }
   & .dlf-k__tools {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
+    @apply flex items-center gap-[0.4rem];
   }
   & .dlf-k__tool,
   & .dlf-k__fs {
-    min-width: 44px;
-    height: 44px;
-    padding: 0 0.7rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    border-radius: 12px;
-    border: 1px solid var(--k-line);
-    background: var(--k-card);
-    color: var(--k-text);
-    font: 800 0.95rem/1 inherit;
-    cursor: pointer;
-    transition:
-      background 0.2s,
-      border-color 0.2s,
-      transform 0.12s;
+    @apply inline-flex h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-[0.35rem] rounded-[12px] [padding:0_0.7rem] text-[color:var(--k-text)] [background:var(--k-card)] [border:1px_solid_var(--k-line)] [font:800_0.95rem/1_inherit] [transition:background_0.2s,border-color_0.2s,transform_0.12s];
   }
   & .dlf-k__fs {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--ck-acc);
+    @apply text-[length:0.8rem] [font-weight:700] text-marca;
   }
   @media (hover: hover) {
     & .dlf-k__tool:hover,
     & .dlf-k__fs:hover {
-      border-color: var(--ck-acc);
+      @apply border-marca;
     }
   }
   & .dlf-k__tool:active {
-    transform: scale(0.94);
+    @apply [transform:scale(0.94)];
   }
   & .dlf-k__tool:disabled {
-    opacity: 0.4;
-    cursor: default;
+    @apply cursor-default opacity-40;
   }
   & .dlf-k__tool.is-on {
-    color: #fff;
-    background: var(--ck-acc);
-    border-color: var(--ck-acc);
-    animation: dlfOnda 1.6s ease-out infinite;
+    @apply [animation:dlfOnda_1.6s_ease-out_infinite] border-marca bg-marca text-[color:#fff];
   }
   & .dlf-k__salir {
-    position: relative;
-    width: 44px;
-    height: 44px;
-    margin-left: 0.3rem;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    border: 0;
-    background: transparent;
-    color: var(--k-muted);
-    cursor: pointer;
-    -webkit-touch-callout: none;
+    @apply relative ml-[0.3rem] grid h-[44px] w-[44px] cursor-pointer place-items-center rounded-[50%] bg-transparent text-[color:var(--k-muted)] [-webkit-touch-callout:none] [border:0];
   }
   & .dlf-k__salir svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
+    @apply absolute inset-0 h-full w-full [transform:rotate(-90deg)];
   }
   & .dlf-k__salir circle {
-    fill: none;
-    stroke: var(--k-line);
-    stroke-width: 2.5;
-    stroke-dasharray: 106.8;
-    stroke-dashoffset: 0;
+    @apply fill-[color:none] stroke-[color:var(--k-line)] [stroke-width:2.5] [stroke-dasharray:106.8] [stroke-dashoffset:0];
   }
   & .dlf-k__salir .crm-ico {
-    width: 18px;
-    height: 18px;
-    position: relative;
+    @apply relative h-[18px] w-[18px];
   }
   & .dlf-k__salir.is-hold {
-    color: var(--dlf-anu);
+    @apply text-[color:var(--dlf-anu)];
   }
   & .dlf-k__salir.is-hold circle {
-    stroke: var(--dlf-anu);
-    stroke-dashoffset: 106.8;
-    animation: dlfAnillo 2s linear forwards;
+    @apply [animation:dlfAnillo_2s_linear_forwards] stroke-[color:var(--dlf-anu)] [stroke-dashoffset:106.8];
   }
   & .dlf-k__salir.is-pista {
-    animation: dlfTiembla 0.4s;
+    @apply [animation:dlfTiembla_0.4s];
   }
   & .dlf-k__prog {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 3px;
-    background: transparent;
-    overflow: hidden;
+    @apply absolute right-0 bottom-[-1px] left-0 h-[3px] overflow-hidden bg-transparent;
   }
   & .dlf-k__prog i {
-    display: block;
-    height: 100%;
-    transform-origin: left;
-    transform: scaleX(0);
-    transition: transform 0.25s var(--dlf-out);
-    background: linear-gradient(90deg, var(--ck-acc2), var(--ck-acc));
-    border-radius: 0 3px 3px 0;
+    @apply block h-full [transform-origin:left] [transform:scaleX(0)] rounded-[0_3px_3px_0] [background:linear-gradient(90deg,var(--ck-acc2),var(--ck-acc))] [transition:transform_0.25s_var(--dlf-out)];
   }
   & .dlf-k__pasos {
-    display: flex;
-    justify-content: center;
-    gap: 0.4rem;
-    margin: 0.9rem auto 0;
-    padding: 0 1rem;
-    list-style: none;
-    transition: opacity 0.25s;
+    @apply [margin:0.9rem_auto_0] flex list-none justify-center gap-[0.4rem] [padding:0_1rem] [transition:opacity_0.25s];
   }
   & .dlf-k__pasos.is-oculto {
-    opacity: 0;
-    pointer-events: none;
-    height: 0;
-    margin: 0;
-    overflow: hidden;
+    @apply pointer-events-none m-0 h-[0] overflow-hidden opacity-0;
   }
   & .dlf-k__pasos li {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.35rem 0.8rem 0.35rem 0.4rem;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--k-muted);
-    background: color-mix(in srgb, var(--k-card) 70%, transparent);
-    border: 1px solid var(--k-line);
-    transition: all 0.3s var(--dlf-out);
+    @apply flex items-center gap-[0.4rem] rounded-[999px] [padding:0.35rem_0.8rem_0.35rem_0.4rem] text-[length:0.85rem] [font-weight:700] text-[color:var(--k-muted)] [background:color-mix(in_srgb,var(--k-card)_70%,transparent)] [border:1px_solid_var(--k-line)] [transition:all_0.3s_var(--dlf-out)];
   }
   & .dlf-k__pasos li span {
-    display: grid;
-    place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 50%;
-    font-size: 0.78rem;
-    background: var(--k-line);
-    color: var(--k-text);
-    transition: all 0.3s;
+    @apply grid h-[1.5rem] w-[1.5rem] place-items-center rounded-[50%] text-[length:0.78rem] text-[color:var(--k-text)] [background:var(--k-line)] [transition:all_0.3s];
   }
 }

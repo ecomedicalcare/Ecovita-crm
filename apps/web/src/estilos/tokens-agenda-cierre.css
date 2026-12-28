@@ -4,73 +4,49 @@
  * --papel, --alto y --esc: ancho y alto del papel y su escala (los pone Previa.tsx).
  */
 @utility cierre-grid {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  @apply grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)];
   /* El cuerpo del modal no se desliza de lado (las entradas animadas no lo ensanchan). */
   .ck-modal__body:has(> &) {
-    overflow-x: hidden;
+    @apply overflow-x-hidden;
   }
   @media (width < 53.75rem) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @utility grid-cols-metodo {
-  grid-template-columns: 0.65rem 1fr auto 5.2rem;
+  @apply grid-cols-[0.65rem_1fr_auto_5.2rem];
   @media (width < 32.5rem) {
     grid-template-columns: 0.65rem 1fr auto;
   }
 }
 @utility grid-cols-cobro {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  @apply grid-cols-[auto_minmax(0,1fr)_auto];
 }
 @utility w-parte {
-  width: calc(var(--w, 0) * 100%);
+  @apply w-[calc(var(--w,0)_*_100%)];
 }
 @utility h-parte {
-  height: calc(var(--h, 0) * 100% + 3px);
+  @apply h-[calc(var(--h,0)_*_100%_+_3px)];
 }
 /* Lista con scroll: arriba y abajo se desvanece en vez de cortarse. */
 @utility mascara-bordes {
-  mask-image: linear-gradient(transparent, #000 0.6rem, #000 calc(100% - 0.6rem), transparent);
+  @apply [mask-image:linear-gradient(transparent,#000_0.6rem,#000_calc(100%_-_0.6rem),transparent)];
 }
 /* Mesa de la vista previa: rayas finas sobre el fondo suave. */
 @utility fondo-mesa {
-  background:
-    repeating-linear-gradient(
-      135deg,
-      transparent 0 10px,
-      color-mix(in srgb, var(--ck-line) 45%, transparent) 10px 11px
-    ),
-    var(--ck-soft);
+  @apply [background:repeating-linear-gradient(_135deg,transparent_0_10px,color-mix(in_srgb,var(--ck-line)_45%,transparent)_10px_11px_),var(--ck-soft)];
 }
 /* Papel del recibo: blanco, con su sombra y el borde de abajo dentado (como un ticket cortado). */
 @utility papel-recibo {
-  position: relative;
-  width: calc(var(--papel) * var(--esc, 1));
-  max-width: 100%;
-  height: min(64vh, 660px);
-  margin: 0.35rem auto 0.7rem;
-  overflow: hidden;
-  padding-bottom: 7px;
-  border-radius: 4px 4px 0 0;
-  background: #fff;
-  filter: drop-shadow(0 18px 22px rgb(15 23 42 / 0.35)) drop-shadow(0 2px 4px rgb(15 23 42 / 0.18));
-  mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x;
+  @apply relative [margin:0.35rem_auto_0.7rem] h-[min(64vh,660px)] w-[calc(var(--papel)_*_var(--esc,1))] max-w-full overflow-hidden rounded-[4px_4px_0_0] pb-[7px] [filter:drop-shadow(0_18px_22px_rgb(15_23_42_/_0.35))_drop-shadow(0_2px_4px_rgb(15_23_42_/_0.18))] [background:#fff] [mask:linear-gradient(#000_0_0)_top_/_100%_calc(100%_-_7px)_no-repeat,conic-gradient(from_-45deg_at_bottom,#0000,#000_1deg_89deg,#0000_90deg)_bottom_/_14px_7px_repeat-x];
   &:is(.is-media, .is-carta) {
-    height: min(calc(var(--alto) * var(--esc, 1)), 72vh);
+    @apply h-[min(calc(var(--alto)_*_var(--esc,1)),72vh)];
   }
   & iframe {
-    display: block;
-    width: var(--papel);
-    height: calc((100% - 7px) / var(--esc, 1));
-    border: 0;
-    background: #fff;
-    transform: scale(var(--esc, 1));
-    transform-origin: 0 0;
+    @apply block h-[calc((100%_-_7px)_/_var(--esc,1))] w-[var(--papel)] [transform-origin:0_0] [transform:scale(var(--esc,1))] [background:#fff] [border:0];
   }
   &:where([data-theme='dark'] *) {
-    filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.7)) drop-shadow(0 2px 4px rgb(0 0 0 / 0.4));
+    @apply [filter:drop-shadow(0_22px_26px_rgb(0_0_0_/_0.7))_drop-shadow(0_2px_4px_rgb(0_0_0_/_0.4))];
   }
 }
 /* Flecha de los desplegables (details > summary). */
@@ -87,12 +63,12 @@
     opacity: 0.55;
   }
   details[open] > &::after {
-    transform: rotate(-135deg);
+    @apply [transform:rotate(-135deg)];
   }
 }
 /* Barra de cada día: degradado del acento (vacía, gris). */
 @utility barra-dia {
-  background: linear-gradient(180deg, var(--ck-acc), color-mix(in srgb, var(--ck-acc) 55%, transparent));
+  @apply [background:linear-gradient(180deg,var(--ck-acc),color-mix(in_srgb,var(--ck-acc)_55%,transparent))];
 }
 /* Botón «Imprimir» mientras valida: una franja clara lo recorre. */
 @utility cargando-franja {
@@ -108,7 +84,7 @@
   }
 }
 @utility animate-etiqueta {
-  animation: agCzEtq 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  @apply [animation:agCzEtq_0.35s_cubic-bezier(0.22,1,0.36,1)];
 }
 @utility animate-crece {
   transform-origin: left;
@@ -125,7 +101,7 @@
   animation-delay: calc(var(--i, 0) * 20ms);
 }
 @utility animate-asienta {
-  animation: agCzAsienta 0.36s 0.17s ease-out;
+  @apply [animation:agCzAsienta_0.36s_0.17s_ease-out];
 }
 @keyframes agCzEtq {
   from {
@@ -156,21 +132,16 @@
 
 /* ── Resumen de la vista (clasesResumen.ts) ── */
 @utility sombra-panel {
-  box-shadow:
-    0 28px 64px -26px rgb(15 23 42 / 0.6),
-    0 2px 8px rgb(15 23 42 / 0.08);
+  @apply [box-shadow:0_28px_64px_-26px_rgb(15_23_42_/_0.6),0_2px_8px_rgb(15_23_42_/_0.08)];
 }
 @utility cara-tarjeta {
-  background: var(--ck-card);
-  box-shadow: 0 10px 24px -18px rgb(15 23 42 / 0.5);
+  @apply bg-card [box-shadow:0_10px_24px_-18px_rgb(15_23_42_/_0.5)];
 }
 @utility cara-reverso {
-  background: var(--ck-soft);
-  box-shadow: 0 10px 24px -18px rgb(15 23 42 / 0.5);
+  @apply bg-muted [box-shadow:0_10px_24px_-18px_rgb(15_23_42_/_0.5)];
 }
 @utility animate-panel {
-  transform-origin: top right;
-  animation: agRvEntra6b 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  @apply [transform-origin:top_right] [animation:agRvEntra6b_0.5s_cubic-bezier(0.34,1.4,0.64,1)_both];
 }
 @utility animate-carta {
   animation: agRvCarta 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) both;
@@ -189,23 +160,14 @@
   }
 }
 @utility tam-panel-resumen {
-  width: min(46rem, calc(100vw - 24px));
-  max-height: calc(100vh - 24px);
-  border-radius: 20px;
+  @apply max-h-[calc(100vh_-_24px)] w-[min(46rem,calc(100vw_-_24px))] rounded-[20px];
 }
 
 /* ── Tarjeta rápida de la cita (clasesTarjeta.ts) ── */
 @utility tarjeta-flotante {
-  width: 360px;
-  max-height: calc(100vh - 24px);
-  border-radius: 20px;
-  box-shadow:
-    0 28px 60px -22px rgb(15 23 42 / 0.5),
-    0 2px 6px rgb(15 23 42 / 0.08);
-  animation: agTarEntra 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  @apply max-h-[calc(100vh_-_24px)] w-[360px] [animation:agTarEntra_0.22s_cubic-bezier(0.22,1,0.36,1)] rounded-[20px] [box-shadow:0_28px_60px_-22px_rgb(15_23_42_/_0.5),0_2px_6px_rgb(15_23_42_/_0.08)];
   &.is-moviendo {
-    box-shadow: 0 36px 70px -20px rgb(15 23 42 / 0.6);
-    user-select: none;
+    @apply [box-shadow:0_36px_70px_-20px_rgb(15_23_42_/_0.6)] select-none;
   }
   @media (width < 40rem) {
     left: 0 !important;
@@ -223,7 +185,7 @@
 }
 /* Cabecera con el color del estado de la cita (--k) que se oscurece hacia la esquina. */
 @utility cabeza-estado {
-  background: linear-gradient(135deg, oklch(from var(--k) min(l, 0.48) c h), color-mix(in srgb, var(--k) 55%, #0f172a));
+  @apply [background:linear-gradient(135deg,oklch(from_var(--k)_min(l,0.48)_c_h),color-mix(in_srgb,var(--k)_55%,#0f172a))];
 }
 @keyframes agTarEntra {
   from {

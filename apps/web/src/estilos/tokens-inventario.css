@@ -40,16 +40,12 @@
 
 /* Marco de la cámara al leer un código de barras: la franja clara al centro y lo demás oscurecido. */
 @utility iv-marco-camara {
-  position: absolute;
-  inset: 34% 12%;
-  border: 2px solid rgb(255 255 255 / 85%);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 0 0 999px rgb(15 23 42 / 35%);
+  @apply absolute inset-[34%_12%] rounded-[var(--radius-lg)] [box-shadow:0_0_0_999px_rgb(15_23_42_/_35%)] [border:2px_solid_rgb(255_255_255_/_85%)];
 }
 
 /* Lista del conteo físico: alta, pero sin pasar de la mitad de la pantalla (el pie del modal queda a la vista). */
 @utility max-h-conteo {
-  max-height: min(52vh, 32rem);
+  @apply max-h-[min(52vh,32rem)];
 }
 
 @theme {

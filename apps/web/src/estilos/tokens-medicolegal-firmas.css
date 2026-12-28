@@ -4,213 +4,119 @@
  */
 @utility hoja-dl-firmas {
   & .tplg-papel__puntos {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    margin: 0.8rem 0;
-    padding: 0.6rem 0.7rem;
-    border-radius: 10px;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
+    @apply [margin:0.8rem_0] flex flex-col gap-[0.3rem] rounded-[10px] [padding:0.6rem_0.7rem] [background:#ecfdf5] [border:1px_solid_#a7f3d0];
   }
   & .tplg-papel__puntos small {
-    font-size: 0.68rem;
-    color: #065f46;
-    font-weight: 700;
+    @apply text-[length:0.68rem] [font-weight:700] text-[color:#065f46];
   }
   & .tplg-papel__puntos span {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.35rem;
-    font-size: 0.76rem;
-    color: #064e3b;
+    @apply flex items-start gap-[0.35rem] text-[length:0.76rem] text-[color:#064e3b];
   }
   & .tplg-papel__puntos .crm-ico,
   & .tplg-papel__puntos svg {
-    width: 14px;
-    height: 14px;
-    flex: none;
-    margin-top: 0.1rem;
-    color: #059669;
+    @apply mt-[0.1rem] h-[14px] w-[14px] flex-none text-[color:#059669];
   }
   & .tplg-papel__g {
-    display: block;
-    margin: 0.9rem 0 0.35rem;
-    font-size: 0.6rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #0891b2;
+    @apply [margin:0.9rem_0_0.35rem] block text-[length:0.6rem] [font-weight:800] [letter-spacing:0.08em] text-[color:#0891b2] uppercase;
   }
   & .tplg-papel__firmas {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    @apply grid grid-cols-[1fr_1fr] gap-[0.5rem];
   }
   & .tplg-papel__firmas.is-solo {
-    grid-template-columns: minmax(0, 60%);
-    justify-content: center;
+    @apply grid-cols-[minmax(0,60%)] justify-center;
   }
   & .tplg-papel__f {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.1rem;
-    padding: 0.45rem 0.45rem 0.55rem;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-    text-align: center;
-    min-width: 0;
-    background: #fff;
+    @apply relative flex min-w-0 flex-col items-center gap-[0.1rem] rounded-[10px] [padding:0.45rem_0.45rem_0.55rem] text-center [background:#fff] [border:1px_solid_#e2e8f0];
   }
   & .tplg-papel__rol {
-    align-self: stretch;
-    font-size: 0.54rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #0891b2;
-    overflow-wrap: anywhere;
+    @apply self-stretch text-[length:0.54rem] [font-weight:800] [letter-spacing:0.08em] [overflow-wrap:anywhere] text-[color:#0891b2] uppercase;
   }
   & .tplg-papel__trazo {
-    position: relative;
-    display: grid;
-    place-items: end center;
-    width: 100%;
-    height: 40px;
-    margin-top: 0.15rem;
-    border-radius: 7px;
-    background: #f8fafc;
+    @apply relative mt-[0.15rem] grid h-[40px] w-full [place-items:end_center] rounded-[7px] [background:#f8fafc];
   }
   & .tplg-tinta {
-    width: 78%;
-    height: 34px;
-    opacity: 0;
+    @apply h-[34px] w-[78%] opacity-0;
   }
   & .tplg-tinta path {
-    fill: none;
-    stroke: #1e293b;
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
+    @apply fill-[color:none] stroke-[color:#1e293b] [stroke-width:2.2] [stroke-dasharray:1] [stroke-dashoffset:1] [stroke-linecap:round] [stroke-linejoin:round];
   }
   & .tplg-tinta--img {
-    width: auto;
-    max-width: 86%;
-    height: 36px;
-    object-fit: contain;
+    @apply h-[36px] w-auto max-w-[86%] object-contain;
   }
   & .tplg-papel__f.is-firmada .tplg-tinta {
-    opacity: 1;
+    @apply opacity-[1];
   }
   & .tplg-papel__f.is-firmada .tplg-tinta path {
-    animation: var(--animate-tinta-dl);
+    @apply [animation:var(--animate-tinta-dl)];
   }
   & .tplg-papel__f.is-firmada .tplg-tinta--img {
-    animation: var(--animate-tinta-img-dl);
+    @apply [animation:var(--animate-tinta-img-dl)];
   }
   & to {
-    stroke-dashoffset: 0;
+    @apply [stroke-dashoffset:0];
   }
   & from {
-    clip-path: inset(0 100% 0 0);
+    @apply [clip-path:inset(0_100%_0_0)];
   }
   & to {
-    clip-path: inset(0 0 0 0);
+    @apply [clip-path:inset(0_0_0_0)];
   }
   & .tplg-papel__linea {
-    width: 86%;
-    border-top: 1.3px solid #334155;
-    margin: 0.1rem 0 0.2rem;
+    @apply [margin:0.1rem_0_0.2rem] w-[86%] [border-top:1.3px_solid_#334155];
   }
   & .tplg-papel__f b {
-    font-size: 0.68rem;
-    overflow-wrap: anywhere;
+    @apply text-[length:0.68rem] [overflow-wrap:anywhere];
   }
   & .tplg-papel__f small {
-    font-size: 0.58rem;
-    color: #64748b;
-    overflow-wrap: anywhere;
+    @apply text-[length:0.58rem] [overflow-wrap:anywhere] text-[color:#64748b];
   }
   & .tplg-papel__f[data-f='dir'] {
-    padding-right: 30%;
+    @apply pr-[30%];
   }
   & .tplg-sello {
-    position: absolute;
-    right: 3%;
-    top: 50%;
-    translate: 0 -50%;
-    width: 27%;
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
+    @apply pointer-events-none absolute top-[50%] right-[3%] grid aspect-[1] w-[27%] [translate:0_-50%] place-items-center;
   }
   & .tplg-sello img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-    rotate: -9deg;
+    @apply h-full w-full [rotate:-9deg] object-contain [mix-blend-mode:multiply];
   }
   & .tplg-sello .dls-sello__svg {
-    rotate: -9deg;
+    @apply [rotate:-9deg];
     --dls-tinta: #1d4ed8;
   }
   & .tplg-sello .dls-sello__hint {
-    font-size: 0.4rem;
+    @apply text-[length:0.4rem];
   }
   & .dls-firmado {
-    top: 0.15rem;
-    right: 0.2rem;
-    padding: 0.1rem 0.35rem 0.1rem 0.25rem;
-    font-size: 0.48rem;
+    @apply top-[0.15rem] right-[0.2rem] [padding:0.1rem_0.35rem_0.1rem_0.25rem] text-[length:0.48rem];
     --dls-ok: #059669;
     --dls-ok-bg: #ecfdf5;
   }
   & .dls-firmado svg {
-    width: 9px;
-    height: 9px;
+    @apply h-[9px] w-[9px];
   }
   & .tplg-papel__pie {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin-top: 1rem;
-    padding: 0.6rem 0.75rem;
-    border-radius: 10px;
-    background: #f1f5f9;
-    font-size: 0.72rem;
-    color: #475569;
+    @apply mt-[1rem] flex items-center gap-[0.45rem] rounded-[10px] [padding:0.6rem_0.75rem] text-[length:0.72rem] text-[color:#475569] [background:#f1f5f9];
   }
   & .tplg-papel__pie .crm-ico,
   & .tplg-papel__pie svg {
-    width: 16px;
-    height: 16px;
-    flex: none;
-    color: #0891b2;
+    @apply h-[16px] w-[16px] flex-none text-[color:#0891b2];
   }
   &:not(.hoja-dl-grande) .dls-firmado {
-    padding: 0.12rem;
-    border-radius: 50%;
+    @apply rounded-[50%] p-[0.12rem];
   }
   &:not(.hoja-dl-grande) .dls-firmado b {
-    display: none;
+    @apply hidden;
   }
   @media (max-width: 640px) {
     & .tplg-papel__firmas,
     & .tplg-papel__firmas.is-solo {
-      grid-template-columns: 1fr;
+      @apply grid-cols-[1fr];
     }
   }
   @media (prefers-reduced-motion: reduce) {
     & .tplg-papel__f.is-firmada .tplg-tinta path,
     & .tplg-papel__f.is-firmada .tplg-tinta--img {
-      animation: none;
-      stroke-dashoffset: 0;
+      @apply [animation:none] [stroke-dashoffset:0];
     }
   }
 }

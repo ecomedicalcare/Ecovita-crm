@@ -78,40 +78,29 @@
 /* Curva del pulso: la línea se dibuja, el área y el punto aparecen y el punto final late. */
 @utility pac-curva {
   & [data-parte='linea'] {
-    fill: none;
-    stroke: var(--ck-acc);
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
+    @apply fill-[color:none] stroke-marca [stroke-width:2.2] [stroke-linecap:round] [stroke-linejoin:round] [vector-effect:non-scaling-stroke];
   }
   & [data-parte='punto'],
   & [data-parte='latido'] {
-    fill: var(--ck-acc);
+    @apply fill-marca;
   }
   & [data-parte='latido'] {
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
+    @apply [transform-origin:center] opacity-0 [transform-box:fill-box];
   }
   @media (prefers-reduced-motion: no-preference) {
     &:where(html:not([data-motion='off']) *) {
       & [data-parte='linea'] {
-        stroke-dasharray: 1;
-        stroke-dashoffset: 1;
-        animation: pac-dibuja 1.4s 0.3s var(--ck-ease) forwards;
+        @apply [animation:pac-dibuja_1.4s_0.3s_var(--ck-ease)_forwards] [stroke-dasharray:1] [stroke-dashoffset:1];
       }
       & [data-parte='area'],
       & [data-parte='punto'] {
-        opacity: 0;
-        animation: pac-funde 0.9s 1s forwards;
+        @apply [animation:pac-funde_0.9s_1s_forwards] opacity-0;
       }
       & [data-parte='punto'] {
-        animation-duration: 0.4s;
-        animation-delay: 1.4s;
+        @apply [animation-delay:1.4s] [animation-duration:0.4s];
       }
       & [data-parte='latido'] {
-        animation: pac-late 2.4s 1.6s ease-out infinite;
+        @apply [animation:pac-late_2.4s_1.6s_ease-out_infinite];
       }
     }
   }
@@ -120,12 +109,7 @@
 /* Anillo de completitud: degradado del acento al índigo hasta --p y, adentro, el fondo de la tarjeta. */
 @utility pac-anillo {
   --p: 0;
-  background: conic-gradient(
-    from 0deg,
-    color-mix(in srgb, var(--ck-acc) 72%, #fff),
-    var(--eco-acc2, #6366f1) calc(var(--p) * 1%),
-    rgb(100 116 139 / 0.16) 0
-  );
+  @apply [background:conic-gradient(_from_0deg,color-mix(in_srgb,var(--ck-acc)_72%,#fff),var(--eco-acc2,#6366f1)_calc(var(--p)_*_1%),rgb(100_116_139_/_0.16)_0_)];
   &::before {
     content: '';
     position: absolute;
@@ -137,11 +121,11 @@
 }
 @utility pac-anillo-chico {
   &::before {
-    inset: 6px;
+    @apply inset-[6px];
   }
 }
 @utility pac-barra-hc {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ck-acc) 72%, #fff), var(--eco-acc2, #6366f1));
+  @apply [background:linear-gradient(90deg,color-mix(in_srgb,var(--ck-acc)_72%,#fff),var(--eco-acc2,#6366f1))];
 }
 
 /* Cada punto de «Requieren atención» y su ícono, con el color de su tono (data-tono). */
@@ -167,16 +151,16 @@
   }
 }
 @utility bg-tono-suave {
-  background: color-mix(in srgb, var(--t) 9%, transparent);
+  @apply [background:color-mix(in_srgb,var(--t)_9%,transparent)];
 }
 @utility bg-tono-medio {
-  background: color-mix(in srgb, var(--t) 16%, transparent);
+  @apply [background:color-mix(in_srgb,var(--t)_16%,transparent)];
 }
 @utility text-tono {
-  color: var(--t);
+  @apply text-[color:var(--t)];
 }
 @utility borde-tono {
-  border-color: color-mix(in srgb, var(--t) 45%, transparent);
+  @apply border-[color:color-mix(in_srgb,var(--t)_45%,transparent)];
 }
 
 /* Avatar de la lista: anillo de completitud (--p) con el color del sexo y las iniciales sobre su degradado. */
@@ -185,7 +169,7 @@
   --avc: color-mix(in srgb, var(--ck-acc) 72%, #fff);
   --av1: color-mix(in srgb, var(--ck-acc) 72%, #fff);
   --av2: #0891b2;
-  background: conic-gradient(var(--avc) calc(var(--p) * 1%), rgb(100 116 139 / 0.2) 0);
+  @apply [background:conic-gradient(var(--avc)_calc(var(--p)_*_1%),rgb(100_116_139_/_0.2)_0)];
   &::before {
     content: '';
     position: absolute;
@@ -204,29 +188,29 @@
     --av2: #6366f1;
   }
   & > span {
-    background: linear-gradient(135deg, var(--av1), var(--av2));
+    @apply [background:linear-gradient(135deg,var(--av1),var(--av2))];
   }
 }
 
 /* Barra de completitud del expediente: verde, ámbar o rojo (data-tono). */
 @utility pac-progreso {
-  background: linear-gradient(90deg, #fb7185, #dc2626);
+  @apply [background:linear-gradient(90deg,#fb7185,#dc2626)];
   &[data-tono='mid'] {
-    background: linear-gradient(90deg, #fbbf24, #d97706);
+    @apply [background:linear-gradient(90deg,#fbbf24,#d97706)];
   }
   &[data-tono='ok'] {
-    background: linear-gradient(90deg, #34d399, #059669);
+    @apply [background:linear-gradient(90deg,#34d399,#059669)];
   }
 }
 
 /* Etiqueta del paciente: su color sale de --c (ETIQUETAS_PACIENTE), un dato del registro. */
 @utility bg-etiqueta {
-  background: var(--c);
+  @apply [background:var(--c)];
 }
 
 /* Tarjetas de la lista: tantas de 250 px como quepan; en el celular, una por fila. */
 @utility grid-cols-auto-tarjeta {
-  grid-template-columns: 1fr;
+  @apply grid-cols-[1fr];
   @media (width >= 40rem) {
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   }
@@ -234,12 +218,12 @@
 
 /* Cifra en el centro de la dona de seguros: sube lo que ocupa la leyenda de abajo. */
 @utility pac-centro-dona {
-  top: calc(50% - 22px);
+  @apply top-[calc(50%_-_22px)];
 }
 
 /* Filtros de la lista: tantas columnas de 150 px como quepan; en el celular, de 9,5 rem o el ancho completo. */
 @utility grid-cols-auto-filtro {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  @apply grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))];
   @media (width >= 44rem) {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }

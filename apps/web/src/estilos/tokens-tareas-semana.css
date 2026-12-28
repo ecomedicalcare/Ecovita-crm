@@ -49,34 +49,15 @@
     --barra: var(--tr-c-compras);
   }
   & .sm-oculto {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    @apply absolute m-[-1px] h-[1px] w-[1px] overflow-hidden whitespace-nowrap [clip-path:inset(50%)];
   }
 }
 
 /* La tarjeta del calendario, la columna de horas con la esquina «Sin hora» y la línea de «ahora» */
 @utility sm-cal {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--sm-horas-w) minmax(0, 1fr);
-  border-radius: var(--ck-r, 18px);
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--ck-card);
-  box-shadow:
-    0 0 0 1px var(--ck-line),
-    var(--ck-sh, 0 10px 24px -18px rgba(15, 23, 42, 0.35));
+  @apply relative isolate grid grid-cols-[var(--sm-horas-w)_minmax(0,1fr)] overflow-hidden rounded-[var(--ck-r,18px)] bg-card [box-shadow:0_0_0_1px_var(--ck-line),var(--ck-sh,0_10px_24px_-18px_rgba(15,23,42,0.35))];
   & .sm-horas {
-    position: relative;
-    padding-top: calc(var(--sm-dias-h) + var(--sm-sinhora-h, 0px));
-    box-shadow: 1px 0 0 var(--ck-line);
-    z-index: 2;
-    background: var(--sm-lienzo);
+    @apply relative z-[2] pt-[calc(var(--sm-dias-h)_+_var(--sm-sinhora-h,0px))] [box-shadow:1px_0_0_var(--ck-line)] [background:var(--sm-lienzo)];
   }
   & .sm-horas::before {
     content: 'Sin hora';
@@ -100,119 +81,67 @@
     border-bottom: 1px solid var(--ck-line);
   }
   & .sm-horas-lista {
-    position: relative;
-    height: calc(var(--sm-hora) * var(--sm-n-horas, 14));
-    margin-bottom: 14px;
+    @apply relative mb-[14px] h-[calc(var(--sm-hora)_*_var(--sm-n-horas,14))];
   }
   & .sm-hora-txt {
-    transition: opacity 0.2s;
-    position: absolute;
-    right: 8px;
-    transform: translateY(-50%);
-    font-size: 10.5px;
-    font-weight: 500;
+    @apply absolute right-[8px] [transform:translateY(-50%)] text-[length:10.5px] [font-weight:500] whitespace-nowrap text-[color:var(--sm-tenue)] tabular-nums [transition:opacity_0.2s];
     /* M6: el gris completo (con el tenue no llegaba al contraste AA) */
-    color: var(--sm-tenue);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
   & .sm-hora-txt:first-child {
-    transform: translateY(-12%);
+    @apply [transform:translateY(-12%)];
   }
   & .sm-ahora-hora {
-    position: absolute;
-    right: 4px;
-    top: 0;
-    z-index: 3;
-    display: none;
-    padding: 1px 5px;
-    border-radius: 6px;
-    font-size: 10px;
-    font-weight: 700;
-    color: #fff;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    background: var(--tr-danger);
-    will-change: transform;
+    @apply absolute top-0 right-[4px] z-[3] hidden rounded-[6px] [padding:1px_5px] text-[length:10px] [font-weight:700] whitespace-nowrap text-[color:#fff] tabular-nums [will-change:transform] [background:var(--tr-danger)];
   }
   & .sm-ahora-hora.is-visible {
-    display: block;
+    @apply block;
   }
   & .sm-viewport {
-    position: relative;
-    display: grid;
-    min-width: 0;
-    overflow: hidden;
-    touch-action: pan-x pan-y;
-    user-select: none;
+    @apply relative grid min-w-0 [touch-action:pan-x_pan-y] overflow-hidden select-none;
   }
   & .sm-pagina {
-    grid-area: 1 / 1;
-    min-width: 0;
-    width: 100%;
-    will-change: transform;
+    @apply w-full min-w-0 [will-change:transform] [grid-area:1_/_1];
   }
   & .sm-pagina.is-saliendo {
-    pointer-events: none;
+    @apply pointer-events-none;
   }
   /* pantallas estrechas: las columnas de la semana se desplazan de lado */
   @media (width < 40rem) {
     & .sm-viewport {
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x proximity;
-      scrollbar-width: none;
-      overscroll-behavior-x: contain;
+      @apply [scroll-snap-type:x_proximity] [scrollbar-width:none] overflow-x-auto overflow-y-hidden [overscroll-behavior-x:contain];
     }
     & .sm-viewport::-webkit-scrollbar {
-      display: none;
+      @apply hidden;
     }
     & .sm-viewport.is-trans {
-      overflow: hidden;
+      @apply overflow-hidden;
     }
     &[data-n='7'] .sm-pagina {
-      min-width: 760px;
+      @apply min-w-[760px];
     }
   }
   /* la línea de «ahora»: roja, solo en la columna de hoy, con su latido */
   & .sm-ahora {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 0;
-    z-index: 1;
-    pointer-events: none;
-    will-change: transform;
+    @apply pointer-events-none absolute top-0 left-0 z-[1] h-[0] w-full [will-change:transform];
   }
   & .sm-ahora-sobre {
-    z-index: 10;
+    @apply z-[10];
   }
   & .sm-ahora-tenue {
-    display: none;
+    @apply hidden;
   }
   & .sm-ahora-hoy {
-    position: absolute;
-    top: -1px;
-    height: 2px;
-    background: var(--tr-danger);
+    @apply absolute top-[-1px] h-[2px] [background:var(--tr-danger)];
   }
   & .sm-ahora-sobre .sm-ahora-hoy {
-    opacity: 0;
+    @apply opacity-0;
   }
   & .sm-ahora-punto {
-    position: absolute;
-    top: 0;
-    width: 10px;
-    height: 10px;
-    margin: -5px 0 0 -5px;
-    border-radius: 50%;
-    background: var(--tr-danger);
-    animation: sm-latido 2s ease-out infinite;
+    @apply absolute top-0 [margin:-5px_0_0_-5px] h-[10px] w-[10px] [animation:sm-latido_2s_ease-out_infinite] rounded-[50%] [background:var(--tr-danger)];
   }
   @media (prefers-reduced-motion: reduce) {
     & .sm-ev.is-entra {
-      animation: none;
+      @apply [animation:none];
     }
   }
 }

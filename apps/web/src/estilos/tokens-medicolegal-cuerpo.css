@@ -11,46 +11,43 @@
   &.doc-body h2.doc-num,
   &.doc-body h3.doc-num,
   &.doc-body h4.doc-num {
-    border-left: var(--doc-num-bar-w) solid var(--doc-num-bar);
-    padding-left: 0.6rem;
-    line-height: 1.25;
+    @apply pl-[0.6rem] [line-height:1.25] [border-left:var(--doc-num-bar-w)_solid_var(--doc-num-bar)];
   }
   &.doc-body h1:not(.doc-num),
   &.doc-body h2:not(.doc-num),
   &.doc-body h3:not(.doc-num),
   &.doc-body h4:not(.doc-num) {
-    border-left: 0;
-    padding-left: 0;
+    @apply pl-0 [border-left:0];
   }
   &.doc-body h1:not(.doc-num)::before,
   &.doc-body h2:not(.doc-num)::before,
   &.doc-body h3:not(.doc-num)::before,
   &.doc-body h4:not(.doc-num)::before {
-    content: none;
+    @apply [content:none];
   }
   &.doc-body .ql-align-center {
-    text-align: center;
+    @apply text-center;
   }
   &.doc-body .ql-align-right {
-    text-align: right;
+    @apply text-right;
   }
   &.doc-body .ql-align-justify {
-    text-align: justify;
+    @apply text-justify;
   }
   &.doc-body .ql-indent-1 {
-    padding-left: 3em;
+    @apply pl-[3em];
   }
   &.doc-body .ql-indent-2 {
-    padding-left: 6em;
+    @apply pl-[6em];
   }
   &.doc-body .ql-indent-3 {
-    padding-left: 9em;
+    @apply pl-[9em];
   }
   &.doc-body .ql-indent-4 {
-    padding-left: 12em;
+    @apply pl-[12em];
   }
   &.doc-body .ql-font-arial {
-    font-family: Arial, Helvetica, sans-serif;
+    @apply [font-family:Arial,Helvetica,sans-serif];
   }
   &.doc-body .ql-font-calibri {
     font-family: Calibri, Carlito, 'Segoe UI', sans-serif;
@@ -65,41 +62,29 @@
     font-family: Monaco, Consolas, 'Courier New', monospace;
   }
   &.doc-body .ql-font-sans-serif {
-    font-family: Helvetica, Arial, sans-serif;
+    @apply [font-family:Helvetica,Arial,sans-serif];
   }
   &.doc-body blockquote {
-    border-left: 3px solid var(--ck-line);
-    margin: 0.5rem 0;
-    padding: 0.1rem 0 0.1rem 0.9rem;
-    opacity: 0.92;
+    @apply [margin:0.5rem_0] [padding:0.1rem_0_0.1rem_0.9rem] opacity-92 [border-left:3px_solid_var(--ck-line)];
   }
   &.doc-body sub,
   &.doc-body sup {
-    font-size: 0.75em;
-    line-height: 0;
+    @apply text-[length:0.75em] [line-height:0];
   }
   &.doc-body table:not(.consent-table):not(.consent-header) {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0.5rem 0;
+    @apply [margin:0.5rem_0] w-full [border-collapse:collapse];
   }
   &.doc-body table:not(.consent-table):not(.consent-header) td,
   &.doc-body table:not(.consent-table):not(.consent-header) th {
-    border: 1px solid var(--ck-muted);
-    padding: 5px 8px;
-    min-width: 40px;
+    @apply min-w-[40px] [padding:5px_8px] [border:1px_solid_var(--ck-muted)];
   }
   &.doc-body ul {
-    list-style: disc;
-    padding-left: 1.6rem;
-    margin: 0.3rem 0 0.5rem;
+    @apply [margin:0.3rem_0_0.5rem] pl-[1.6rem] [list-style:disc];
   }
   &.doc-body ol {
-    list-style: decimal;
-    padding-left: 1.6rem;
-    margin: 0.3rem 0 0.5rem;
+    @apply [margin:0.3rem_0_0.5rem] pl-[1.6rem] [list-style:decimal];
   }
   &.doc-body li {
-    margin-bottom: 0.15rem;
+    @apply mb-[0.15rem];
   }
 }

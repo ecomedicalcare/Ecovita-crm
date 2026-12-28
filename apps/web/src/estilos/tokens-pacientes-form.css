@@ -15,7 +15,7 @@
 
 /* Formulario a la izquierda y el carnet (360 px) a la derecha; abajo de 1024 px, una sola columna. */
 @utility grid-cols-form-carnet {
-  grid-template-columns: minmax(0, 1fr) 360px;
+  @apply grid-cols-[minmax(0,1fr)_360px];
   @media (width < 64rem) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -26,12 +26,7 @@
   --c1: var(--ck-acc);
   --c2: color-mix(in srgb, var(--ck-acc) 78%, #000);
   --c3: #6366f1;
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--c3) 75%, transparent), transparent 60%),
-    linear-gradient(140deg, var(--c1), var(--c2));
-  box-shadow:
-    0 24px 44px -24px color-mix(in srgb, var(--c2) 85%, black),
-    inset 0 1px 0 rgb(255 255 255 / 0.25);
+  @apply [box-shadow:0_24px_44px_-24px_color-mix(in_srgb,var(--c2)_85%,black),inset_0_1px_0_rgb(255_255_255_/_0.25)] [background:radial-gradient(120%_90%_at_100%_0%,color-mix(in_srgb,var(--c3)_75%,transparent),transparent_60%),linear-gradient(140deg,var(--c1),var(--c2))];
   &[data-sexo='f'] {
     --c1: #ec4899;
     --c2: #9d174d;
@@ -55,5 +50,5 @@
 }
 /* Reflejo que cruza el carnet. */
 @utility pac-reflejo {
-  background: linear-gradient(115deg, transparent 42%, rgb(255 255 255 / 0.22) 50%, transparent 58%);
+  @apply [background:linear-gradient(115deg,transparent_42%,rgb(255_255_255_/_0.22)_50%,transparent_58%)];
 }

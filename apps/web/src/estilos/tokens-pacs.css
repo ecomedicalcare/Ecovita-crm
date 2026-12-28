@@ -38,74 +38,61 @@
 /* Medida del visor sobre la imagen: línea y puntos ámbar, texto con trazo oscuro para leerse sobre cualquier imagen. */
 @utility visor-medida {
   & line {
-    stroke: var(--color-visor-marca);
-    stroke-width: 2;
+    @apply stroke-[color:var(--color-visor-marca)] [stroke-width:2];
   }
   & circle {
-    fill: var(--color-visor-marca);
-    stroke: var(--color-visor);
-    stroke-width: 1.5;
+    @apply fill-[color:var(--color-visor-marca)] stroke-[color:var(--color-visor)] [stroke-width:1.5];
   }
   & text {
-    fill: var(--color-visor-marca-texto);
-    font-size: 12px;
-    font-weight: 700;
-    paint-order: stroke;
-    stroke: rgb(2 6 23 / 0.85);
-    stroke-width: 3px;
-    stroke-linejoin: round;
+    @apply fill-[color:var(--color-visor-marca-texto)] stroke-[color:rgb(2_6_23_/_0.85)] [stroke-width:3px] text-[length:12px] [font-weight:700] [paint-order:stroke] [stroke-linejoin:round];
   }
 }
 
 /* Escena del visor: alto según la pantalla; a pantalla completa ocupa casi todo el alto. */
 @utility visor-escena {
-  height: clamp(15rem, 48vh, 26rem);
+  @apply h-[clamp(15rem,48vh,26rem)];
   @media (width >= 40rem) {
     height: clamp(18rem, 58vh, 38rem);
   }
   :fullscreen & {
-    height: calc(100vh - 9rem);
+    @apply h-[calc(100vh_-_9rem)];
   }
 }
 
 /* Zona de subida (abanico del kit, 23-crm-fx.css): el acento como tinte suave del borde y del fondo. */
 @utility zona-subida {
-  overflow: hidden;
+  @apply overflow-hidden border-[color:color-mix(in_srgb,var(--ck-acc)_35%,var(--ck-line))] [background:color-mix(in_srgb,var(--ck-acc)_4%,transparent)];
   --ckfx-acc: var(--ck-acc);
-  background: color-mix(in srgb, var(--ck-acc) 4%, transparent);
-  border-color: color-mix(in srgb, var(--ck-acc) 35%, var(--ck-line));
   & .ckfx-fc .crm-ico {
-    width: 18px;
-    height: 18px;
+    @apply h-[18px] w-[18px];
   }
   & .ckfx-arr {
-    width: 22px;
-    height: 22px;
+    @apply h-[22px] w-[22px];
   }
   & .ckfx-arr--l {
-    transform: translateX(10px) rotate(-20deg);
+    @apply [transform:translateX(10px)_rotate(-20deg)];
   }
   & .ckfx-arr--r {
-    transform: translateX(-10px) scaleX(-1) rotate(-20deg);
+    @apply [transform:translateX(-10px)_scaleX(-1)_rotate(-20deg)];
   }
   &.is-drag .ckfx-arr--l {
-    transform: rotate(-20deg);
+    @apply [transform:rotate(-20deg)];
   }
   &.is-drag .ckfx-arr--r {
-    transform: scaleX(-1) rotate(-20deg);
+    @apply [transform:scaleX(-1)_rotate(-20deg)];
   }
   & .ckfx-fan.is-traga .ckfx-fc--b {
-    animation: pacs-traga 0.28s var(--ck-spring) 0.2s both;
+    @apply [animation:pacs-traga_0.28s_var(--ck-spring)_0.2s_both];
   }
   & .ckfx-fan.is-traga .ckfx-fc--a {
-    animation: pacs-lado-a 0.28s var(--ck-spring) 0.2s both;
+    @apply [animation:pacs-lado-a_0.28s_var(--ck-spring)_0.2s_both];
   }
   & .ckfx-fan.is-traga .ckfx-fc--c {
-    animation: pacs-lado-c 0.28s var(--ck-spring) 0.2s both;
+    @apply [animation:pacs-lado-c_0.28s_var(--ck-spring)_0.2s_both];
   }
   @media (prefers-reduced-motion: reduce) {
     & .ckfx-fan.is-traga .ckfx-fc {
-      animation: none;
+      @apply [animation:none];
     }
   }
 }
@@ -115,27 +102,7 @@
  * el giro (--r), el color del tipo (--c) y el retraso (--d) los pone ZonaDrop por CSSOM, sin estilo en línea.
  */
 @utility archivo-cae {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  z-index: 5;
-  width: 34px;
-  height: 42px;
-  margin: -21px 0 0 -17px;
-  display: grid;
-  place-items: end center;
-  padding-bottom: 5px;
-  pointer-events: none;
-  border-radius: 6px 12px 6px 6px;
-  background: var(--ck-card);
-  border: 1.5px solid var(--c);
-  color: var(--c);
-  font:
-    800 0.5rem/1 system-ui,
-    sans-serif;
-  letter-spacing: 0.03em;
-  box-shadow: 0 10px 18px -8px color-mix(in srgb, var(--c) 70%, rgb(15 23 42 / 0.5));
-  animation: pacs-cae 0.28s cubic-bezier(0.3, 0.1, 0.3, 1) var(--d, 0ms) both;
+  @apply pointer-events-none absolute top-[var(--y)] left-[var(--x)] z-[5] [margin:-21px_0_0_-17px] grid h-[42px] w-[34px] [animation:pacs-cae_0.28s_cubic-bezier(0.3,0.1,0.3,1)_var(--d,0ms)_both] [place-items:end_center] rounded-[6px_12px_6px_6px] bg-card pb-[5px] [letter-spacing:0.03em] text-[color:var(--c)] [box-shadow:0_10px_18px_-8px_color-mix(in_srgb,var(--c)_70%,rgb(15_23_42_/_0.5))] [border:1.5px_solid_var(--c)] [font:800_0.5rem/1_system-ui,sans-serif];
   &::before {
     content: '';
     position: absolute;
@@ -148,7 +115,7 @@
     display: none;
   }
   html[data-motion='off'] & {
-    display: none;
+    @apply hidden;
   }
 }
 
@@ -211,14 +178,13 @@
   --cols-pacs: minmax(12rem, 1.6fr) minmax(10rem, 1.3fr) 6rem minmax(8rem, 1fr) minmax(8rem, 0.9fr) minmax(7rem, 0.9fr)
     6.5rem;
   & .ck-fila.is-cab > span {
-    white-space: normal;
-    line-height: 1.25;
+    @apply [line-height:1.25] whitespace-normal;
   }
   @container ckfilas (max-width: 72rem) {
     --cols-pacs: minmax(10rem, 1.5fr) minmax(8.5rem, 1.2fr) 5.5rem minmax(7rem, 1fr) minmax(7rem, 0.9fr)
       minmax(6.5rem, 0.9fr) 6.5rem;
     & .ck-fila {
-      gap: 0.5rem;
+      @apply gap-[0.5rem];
     }
   }
 }

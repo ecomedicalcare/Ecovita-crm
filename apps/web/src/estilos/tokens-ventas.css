@@ -18,19 +18,15 @@
 
 /* Columna lateral del documento: el total y la vista previa quedan a la vista al bajar, sin barra (Carlos, 25-nov-2026). */
 @utility vt-pegado {
-  position: sticky;
-  top: calc(var(--ck-top, 4.5rem) + 0.5rem);
-  max-height: calc(100vh - var(--ck-top, 4.5rem) - 1rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  @apply sticky top-[calc(var(--ck-top,4.5rem)_+_0.5rem)] max-h-[calc(100vh_-_var(--ck-top,4.5rem)_-_1rem)] overflow-y-auto [overscroll-behavior:contain];
 }
 
 /* La hoja a tamaño real en «Ver en grande»: tres cuartos del alto de la pantalla, con su propio scroll. */
 @utility vt-hoja-grande {
-  max-height: 75vh;
+  @apply max-h-[75vh];
 }
 
 /* La vista previa del documento cambia de alto con suavidad al cambiar de papel o de escala. */
 @utility vt-crece {
-  transition: height 0.3s var(--ck-ease);
+  @apply [transition:height_0.3s_var(--ck-ease)];
 }

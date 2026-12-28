@@ -127,6 +127,5 @@
 /* Una caja de alto fijo (hecha para un canvas de Chart.js) crece con las barras del kit (GraficaBarras): nada se sale ni
    se corta. Está en más de 15 pantallas, por eso va aquí y no en cada padre. */
 :has(> .ck-grafbarras) {
-  height: auto !important;
-  max-height: none !important;
+  @apply h-auto! max-h-none!;
 }

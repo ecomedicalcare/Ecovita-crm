@@ -53,7 +53,7 @@
 /* Con transform (no con la utilidad translate-x, que usa la propiedad translate): varios módulos ajustan este
    desplazamiento con su propio transform y, si fueran propiedades distintas, se sumarían. */
 .ck-switch input:checked + .ck-switch__track::after {
-  transform: translateX(1rem);
+  @apply [transform:translateX(1rem)];
 }
 .ck-switch input:focus-visible + .ck-switch__track {
   @apply ring-3 ring-ring/50;
@@ -89,12 +89,10 @@
 /* Entrada con transform (no translate/scale): el arrastre de la hoja del celular mueve el transform en línea. */
 .ck-modal {
   @apply relative flex w-full max-w-205 flex-col rounded-xl border border-border bg-card text-card-foreground shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:max-w-none max-md:rounded-t-xl max-md:rounded-b-none;
-  max-height: min(92vh, 980px);
-  transform: translateY(18px) scale(0.97);
-  transition: transform 0.35s var(--ck-spring);
+  @apply max-h-[min(92vh,980px)] [transform:translateY(18px)_scale(0.97)] [transition:transform_0.35s_var(--ck-spring)];
 }
 .ck-modal-ov.is-open .ck-modal {
-  transform: none;
+  @apply [transform:none];
 }
 .ck-modal--sm {
   @apply max-w-130;
@@ -135,17 +133,16 @@
 }
 @media (width < 48rem) {
   .ck-modal-ov .ck-modal {
-    transform: translateY(100%);
-    transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+    @apply [transform:translateY(100%)] [transition:transform_0.38s_cubic-bezier(0.32,0.72,0,1)];
   }
   .ck-modal-ov.is-open .ck-modal {
-    transform: none;
+    @apply [transform:none];
   }
   .ck-modal {
-    max-height: 94vh;
+    @apply max-h-[94vh];
   }
   .ck-modal.is-arrastre {
-    transition: none;
+    @apply [transition:none];
   }
   .ck-modal__foot .ck-btn {
     @apply flex-auto;
@@ -165,12 +162,11 @@
 .ck-drawer {
   --k: var(--ck-acc);
   @apply invisible fixed inset-y-0 right-0 z-9650 flex w-full max-w-150 flex-col rounded-l-2xl border-l border-border bg-card text-card-foreground shadow-lg;
-  transform: translateX(105%);
-  transition: transform 0.38s var(--ck-ease);
+  @apply [transform:translateX(105%)] [transition:transform_0.38s_var(--ck-ease)];
 }
 .ck-drawer.is-open {
   @apply visible;
-  transform: none;
+  @apply [transform:none];
 }
 .ck-drawer--wide {
   @apply max-w-190;

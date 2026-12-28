@@ -9,18 +9,18 @@
 @utility arrastre-html {
   &.ag-arr-agarra,
   &.ag-arr-agarra * {
-    cursor: grabbing !important;
+    @apply cursor-grabbing!;
   }
   &.ag-arr-estira,
   &.ag-arr-estira * {
-    cursor: ns-resize !important;
+    @apply cursor-ns-resize!;
   }
   &.ag-arr-crea,
   &.ag-arr-crea * {
-    cursor: crosshair !important;
+    @apply cursor-crosshair!;
   }
   &:is(.ag-arr-agarra, .ag-arr-estira, .ag-arr-crea) body {
-    user-select: none;
+    @apply select-none;
   }
 }
 
@@ -28,67 +28,34 @@
 @utility arr-clon {
   /* .arr-clon.ag-arr-clon pesa más que las clases que el clon conserva de la cita (absolute, z-2, su fondo) */
   &.ag-arr-clon {
-    position: fixed;
-    z-index: 5601;
-    background-color: var(--ck-card);
+    @apply fixed z-[5601] bg-card;
   }
-  pointer-events: none;
-  margin: 0;
-  transform-origin: 30% 20%;
-  box-shadow:
-    0 22px 40px -14px rgb(15 23 42 / 0.5),
-    0 0 0 1px color-mix(in srgb, var(--k) 35%, transparent) !important;
-  transition:
-    scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-    rotate 0.12s linear,
-    box-shadow 0.3s;
+  @apply pointer-events-none m-0 [transform-origin:30%_20%] [box-shadow:0_22px_40px_-14px_rgb(15_23_42_/_0.5),0_0_0_1px_color-mix(in_srgb,var(--k)_35%,transparent)]! [transition:scale_0.3s_cubic-bezier(0.34,1.56,0.64,1),rotate_0.12s_linear,box-shadow_0.3s];
   & .ag-arr-asa {
-    display: none;
+    @apply hidden;
   }
   &.is-alzada {
-    scale: 1.035;
+    @apply [scale:1.035];
   }
   &.is-aterriza {
-    scale: 1;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 0.08) !important;
-    transition:
-      left 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
-      top 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
-      width 0.3s,
-      height 0.3s,
-      scale 0.32s,
-      rotate 0.32s,
-      box-shadow 0.4s;
+    @apply [scale:1] [box-shadow:0_1px_2px_rgb(15_23_42_/_0.08)]! [transition:left_0.32s_cubic-bezier(0.34,1.56,0.64,1),top_0.32s_cubic-bezier(0.34,1.56,0.64,1),width_0.3s,height_0.3s,scale_0.32s,rotate_0.32s,box-shadow_0.4s];
   }
   &.is-zafa {
-    opacity: 0.75;
-    filter: saturate(0.6);
+    @apply opacity-75 [filter:saturate(0.6)];
   }
   @media (prefers-reduced-motion: reduce) {
     &.ag-arr-clon {
-      transition: none;
+      @apply [transition:none];
     }
     &.is-alzada {
-      scale: 1;
+      @apply [scale:1];
     }
   }
 }
 
 /* Globo con la nueva hora (rojo si el hueco está ocupado o va a la papelera). */
 @utility arr-globo {
-  position: fixed;
-  z-index: 5650;
-  pointer-events: none;
-  padding: 5px 9px;
-  border-radius: 8px;
-  white-space: nowrap;
-  font-size: 0.72rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  background: #0f172a;
-  color: #f8fafc;
-  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.45);
-  translate: -50% calc(-100% - 10px);
+  @apply pointer-events-none fixed z-[5650] [translate:-50%_calc(-100%_-_10px)] rounded-[8px] [padding:5px_9px] text-[length:0.72rem] [font-weight:650] whitespace-nowrap text-[color:#f8fafc] tabular-nums [box-shadow:0_10px_24px_-8px_rgb(0_0_0_/_0.45)] [background:#0f172a];
   &::after {
     content: '';
     position: absolute;
@@ -101,41 +68,25 @@
     translate: -50% 0;
   }
   &:where([data-theme='dark'] *):not(.is-bloq) {
-    background: #f1f5f9;
-    color: #0f172a;
+    @apply text-[color:#0f172a] [background:#f1f5f9];
   }
   &.is-bloq {
-    background: #ef4444;
-    color: #fff;
+    @apply text-[color:#fff] [background:#ef4444];
   }
   &[hidden] {
-    display: none;
+    @apply hidden;
   }
 }
 
 /* Destello donde cae la cita: un anillo que se abre y seis chispas. */
 @utility arr-destello {
-  position: fixed;
-  z-index: 5640;
-  pointer-events: none;
+  @apply pointer-events-none fixed z-[5640];
 }
 @utility arr-anillo {
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-  border: 2px solid var(--c, var(--ck-acc));
-  animation: agArrAnillo 0.55s ease-out forwards;
+  @apply absolute inset-0 [animation:agArrAnillo_0.55s_ease-out_forwards] rounded-[10px] [border:2px_solid_var(--c,var(--ck-acc))];
 }
 @utility arr-chispa {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin: -3px;
-  border-radius: 50%;
-  background: var(--c, var(--ck-acc));
-  animation: agArrChispa 0.55s ease-out forwards;
+  @apply absolute top-[50%] left-[50%] m-[-3px] h-[6px] w-[6px] [animation:agArrChispa_0.55s_ease-out_forwards] rounded-[50%] [background:var(--c,var(--ck-acc))];
 }
 @keyframes agArrAnillo {
   from {
@@ -160,26 +111,16 @@
 
 /* Zafacón: botón redondo rojo; mientras se arrastra crece (html.ag-arr-zafa) y se pinta de rojo al pasar encima (is-blanco). */
 @utility zafacon {
-  box-shadow: 0 10px 24px -12px rgb(15 23 42 / 0.55);
-  transition:
-    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-    width 0.3s,
-    height 0.3s,
-    background-color 0.15s,
-    color 0.15s,
-    opacity 0.2s;
+  @apply [box-shadow:0_10px_24px_-12px_rgb(15_23_42_/_0.55)] [transition:transform_0.35s_cubic-bezier(0.34,1.56,0.64,1),width_0.3s,height_0.3s,background-color_0.15s,color_0.15s,opacity_0.2s];
   html.ag-arr-zafa & {
-    width: 3.6rem;
-    height: 3.6rem;
-    animation: agZafaSale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    @apply h-[3.6rem] w-[3.6rem] [animation:agZafaSale_0.35s_cubic-bezier(0.34,1.56,0.64,1)];
     @media (prefers-reduced-motion: reduce) {
       animation: none;
     }
   }
 }
 @utility animate-zafa-pop {
-  transform-origin: bottom center;
-  animation: agZafaPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  @apply [transform-origin:bottom_center] [animation:agZafaPop_0.3s_cubic-bezier(0.22,1,0.36,1)];
 }
 @keyframes agZafaSale {
   from {
@@ -194,11 +135,7 @@
 }
 /* Abajo al centro: la esquina de abajo a la derecha es de Eco Jarvis (Carlos, 13-dic-2026) */
 @utility zafa-caja {
-  position: fixed;
-  left: 50%;
-  translate: -50% 0;
-  bottom: 1.25rem;
-  z-index: 5500;
+  @apply fixed bottom-[1.25rem] left-[50%] z-[5500] [translate:-50%_0];
   @media (width < 43.75rem) {
     bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
@@ -212,40 +149,28 @@
       transform 0.2s 0.7s,
       visibility 0s 0.9s;
     html.ag-arr-zafa & {
-      opacity: 1;
-      visibility: visible;
-      transform: none;
-      transition:
-        opacity 0.2s,
-        transform 0.2s,
-        visibility 0s;
+      @apply visible [transform:none] opacity-[1] [transition:opacity_0.2s,transform_0.2s,visibility_0s];
     }
   }
 }
 @utility tam-zafa-pop {
-  width: min(22rem, calc(100vw - 2rem));
-  max-height: min(26rem, 70vh);
+  @apply max-h-[min(26rem,70vh)] w-[min(22rem,calc(100vw_-_2rem))];
 }
 /* Tapa del zafacón (svg): gira sobre su bisagra al pasar o al soltar una cita encima. */
 @utility tapa-zafa {
-  transform-origin: 5px 6px;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  @apply [transform-origin:5px_6px] [transition:transform_0.25s_cubic-bezier(0.22,1,0.36,1)];
   .is-blanco > svg > & {
-    transform: rotate(-28deg);
+    @apply [transform:rotate(-28deg)];
   }
   @media (hover: hover) {
     :hover > svg > & {
-      transform: rotate(-28deg);
+      @apply [transform:rotate(-28deg)];
     }
   }
   & rect {
-    fill: currentColor;
+    @apply fill-current;
   }
   & path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    @apply fill-[color:none] stroke-current [stroke-width:1.6] [stroke-linecap:round] [stroke-linejoin:round];
   }
 }
