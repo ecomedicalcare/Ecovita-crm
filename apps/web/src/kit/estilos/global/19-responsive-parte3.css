@@ -5,15 +5,10 @@
     /* Papelera: ancho completo */
 
     /* Modal: pantalla completa */
-    .modal-body   { padding: 15px; }
 
     /* Editor */
 
     /* Calendario */
-    .calendar-day {
-        min-height: 45px;
-        padding: 2px;
-    }
 
     /* Filtros */
     .filtros {
@@ -49,9 +44,6 @@
 @media print {
 
     /* Ocultar cromo, mostrar solo contenido */
-    .modal-overlay {
-        display: none !important;
-    }
 
     /* Tabla en blanco y negro */
     table {

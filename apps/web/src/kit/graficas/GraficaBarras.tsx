@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react';
+import * as C from './clases';
 import { BarrasSeries, type SerieBarras } from './BarrasSeries';
 import { ConmutadorVista } from './ConmutadorVista';
 import { useVista3D } from './useVista3D';
@@ -24,8 +25,8 @@ export const GraficaBarras = memo(function GraficaBarras({ cfg, clave, etiqueta,
   });
   const sc = c.options?.scales ?? {}, apilado = !!(sc.x?.stacked || sc.y?.stacked), horizontal = c.options?.indexAxis === 'y';
   return (
-    <div className="ck-grafbarras" style={alto ? { minHeight: alto } : undefined}>
-      <div className="ck-grafbarras__her"><ConmutadorVista vista={vista} onVista={setVista} onGirar={girar} /></div>
+    <div className={C.GRAFBARRAS} style={alto ? { minHeight: alto } : undefined}>
+      <div className={C.GRAFBARRAS_HER}><ConmutadorVista vista={vista} onVista={setVista} onGirar={girar} /></div>
       <BarrasSeries etiquetas={etiquetas} series={series} vista={vista} giro={giro} apilado={apilado} horizontal={horizontal} etiqueta={etiqueta}
         formato={formato} etiquetaPico={etiquetaPico} />
     </div>

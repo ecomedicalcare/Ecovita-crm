@@ -1,13 +1,4 @@
 /* Copia literal de assets/css/components/content.css (CRM PHP, repo carcopilator), parte 3 de 4. No editar reglas aquí sin cambiar también el origen. */
-
-.notification.warning {
-    background: var(--warning);
-    color: var(--gray-800);
-}
-
-.notification.info {
-    background: var(--info);
-}
 /* === ESTADÍSTICAS AVANZADAS === */
 
 /* === REPORTES PERSONALIZADOS === */

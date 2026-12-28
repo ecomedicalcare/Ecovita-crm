@@ -2,6 +2,8 @@ import { useAncho } from './useAncho';
 import { lazy, Suspense, useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { BurbujaEstado, type DatosBurbuja } from './BurbujaEstado';
 import type { Vista } from './useVista3D';
+import * as C from './clases';
+import { cn } from '@/lib/utils';
 
 /**
  * Barras de VARIAS series con 2D · 3D y burbuja (dash-7 · regla de Carlos §1i): apiladas (citas por estado) o agrupadas
@@ -58,7 +60,7 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
     accion: accion?.(i),
   });
   const tabla = (
-    <div className="ck-sr"><table><caption>{etiqueta}</caption>
+    <div className={C.SR}><table><caption>{etiqueta}</caption>
       <thead><tr><th />{series.map((s) => <th key={s.nombre}>{s.nombre}</th>)}</tr></thead>
       <tbody>{etiquetas.map((l, i) => <tr key={`${l}${i}`}><th>{l}</th>{series.map((s) => <td key={s.nombre}>{formato(s.valores[i] ?? 0)}</td>)}</tr>)}</tbody>
     </table></div>
@@ -66,8 +68,8 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
 
   // Leyenda: con más de una serie, qué es cada color (como la de Chart.js que reemplaza)
   const leyenda = series.length > 1 && (
-    <ul className="ck-leyenda" aria-hidden="true">
-      {series.map((s, j) => <li key={s.nombre}><i className={s.tipo === 'linea' ? 'is-linea' : ''} style={{ background: color(s, s.tipo === 'linea' ? barras.length + lineas.indexOf(s) : barras.indexOf(s)) }} />{s.nombre}</li>)}
+    <ul className={C.LEYENDA} aria-hidden="true">
+      {series.map((s, j) => <li key={s.nombre}><i className={C.leyendaMarca(s.tipo === 'linea')} style={{ background: color(s, s.tipo === 'linea' ? barras.length + lineas.indexOf(s) : barras.indexOf(s)) }} />{s.nombre}</li>)}
     </ul>
   );
 
@@ -75,11 +77,11 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
   if (horizontal && !tres) {
     const max = Math.max(1, ...etiquetas.map((_, i) => (apilado ? total(i) : Math.max(...barras.map((s) => s.valores[i] ?? 0)))));
     return (
-      <div ref={caja} className="ck-hbarras" role="group" tabIndex={0} onKeyDown={tecla} aria-label={`${etiqueta}. Flechas para recorrer, Esc para cerrar.`}>
+      <div ref={caja} className={C.HBARRAS} role="group" tabIndex={0} onKeyDown={tecla} aria-label={`${etiqueta}. Flechas para recorrer, Esc para cerrar.`}>
         {etiquetas.map((l, i) => (
-          <div key={`${l}${i}`} className={`ck-hbarras__f ${act === i ? 'is-on' : ''}`} onPointerEnter={() => setAct(i)} onClick={() => setAct(i)}>
-            <span className="ck-hbarras__l" title={l}>{l}</span>
-            <span className={`ck-hbarras__p ${apilado ? 'is-apilada' : ''}`}>
+          <div key={`${l}${i}`} className={C.hbarrasFila(act === i)} onPointerEnter={() => setAct(i)} onClick={() => setAct(i)}>
+            <span className={C.HBARRAS_L} title={l}>{l}</span>
+            <span className={C.hbarrasPista(!!apilado)}>
               {barras.map((s, j) => <i key={s.nombre} style={{ ['--w' as string]: ((s.valores[i] ?? 0) / max).toFixed(3), background: color(s, j) } as CSSProperties} />)}
             </span>
             <b>{formato(total(i))}</b>
@@ -104,19 +106,19 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
   const paso = Math.max(1, Math.ceil(n / (ancho && ancho < 560 ? 5 : 9)));
   const topAct = act != null ? PISO - (apilado ? alto(total(act)) : Math.max(...barras.map((s) => alto(s.valores[act] ?? 0)))) : 0;
   return (
-    <div ref={caja} className={`ck-barras ${tres ? 'is-3d' : ''}`}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="ck-graf__svg" role="group" tabIndex={0} onKeyDown={tecla} aria-label={`${etiqueta}. Flechas para recorrer, Enter para ver el detalle, Esc para cerrar.`}>
-        {tres && <path className="ck-graf__piso" d={`M8 ${PISO} L${W - 8} ${PISO} L${W - 8 + DX} ${PISO - DY} L${8 + DX} ${PISO - DY} Z`} />}
+    <div ref={caja} className={cn('ck-barras', C.CAJA)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className={C.SVG} role="group" tabIndex={0} onKeyDown={tecla} aria-label={`${etiqueta}. Flechas para recorrer, Enter para ver el detalle, Esc para cerrar.`}>
+        {tres && <path className={C.PISO} d={`M8 ${PISO} L${W - 8} ${PISO} L${W - 8 + DX} ${PISO - DY} L${8 + DX} ${PISO - DY} Z`} />}
         {[0.25, 0.5, 0.75, 1].map((f) => (
           <g key={f}>
-            <line className="ck-graf__guia" x1="8" x2={W - 8} y1={PISO - ALTO * f} y2={PISO - ALTO * f} />
-            <text className="ck-graf__rot is-escala" x="10" y={PISO - ALTO * f - 3}>{formatoEje(max * f)}</text>
+            <line className={C.guia(tres)} x1="8" x2={W - 8} y1={PISO - ALTO * f} y2={PISO - ALTO * f} />
+            <text className={C.ROT_ESCALA} x="10" y={PISO - ALTO * f - 3}>{formatoEje(max * f)}</text>
           </g>
         ))}
         {etiquetas.map((l, i) => {
           let base = PISO;
           return (
-            <g key={`${l}${i}`} className={`ck-barra ${act === i ? 'is-on' : ''} ${i === pico ? 'is-pico' : ''}`} onPointerEnter={() => setAct(i)} onClick={() => setAct(i)}>
+            <g key={`${l}${i}`} className={C.BARRA} data-marcada={act === i || i === pico ? '' : undefined} onPointerEnter={() => setAct(i)} onClick={() => setAct(i)}>
               {barras.map((s, j) => {
                 const h = alto(s.valores[i] ?? 0), x = apilado ? x0(i) : x0(i) + j * AN, y = base;
                 if (apilado) base -= h;
@@ -124,17 +126,17 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
                 return (
                   <g key={s.nombre} style={{ ['--ck-acc' as string]: color(s, j) } as CSSProperties}>
                     {tres ? <Suspense fallback={null}><Prisma3D x={x} y={y} h={h} giro={giro} w={AN} dx={DX} dy={DY} /></Suspense>
-                      : <rect className="ck-barra__r" x={x} y={y - h} width={Math.max(1, AN - (apilado ? 0 : 2))} height={h} rx={apilado ? 2 : Math.min(5, AN / 3)} />}
+                      : <rect className={C.BARRA_R} x={x} y={y - h} width={Math.max(1, AN - (apilado ? 0 : 2))} height={h} rx={apilado ? 2 : Math.min(5, AN / 3)} />}
                   </g>
                 );
               })}
-              {i % paso === 0 && <text className="ck-graf__eje" x={x0(i) + (AN * grupos) / 2} y={PISO + 18} textAnchor="middle">{l.length > 12 ? `${l.slice(0, 11)}…` : l}</text>}
-              <rect className="ck-graf__hit" x={12 + i * SLOT} y="0" width={SLOT} height={PISO} />
+              {i % paso === 0 && <text className={C.EJE} x={x0(i) + (AN * grupos) / 2} y={PISO + 18} textAnchor="middle">{l.length > 12 ? `${l.slice(0, 11)}…` : l}</text>}
+              <rect className={C.HIT} x={12 + i * SLOT} y="0" width={SLOT} height={PISO} />
             </g>
           );
         })}
         {!tres && lineas.map((s, j) => (
-          <path key={s.nombre} className="ck-linea" style={{ stroke: color(s, barras.length + j) }}
+          <path key={s.nombre} className={C.LINEA} style={{ stroke: color(s, barras.length + j) }}
             d={s.valores.map((v, i) => `${i ? 'L' : 'M'}${x0(i) + (AN * grupos) / 2} ${PISO - alto(v)}`).join(' ')} />
         ))}
       </svg>

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import * as C from './clases';
 import type { PropsCalor } from './MapaCalor';
 
 /**
@@ -26,15 +27,15 @@ export default function Calor3D({ filas, columnas, valores, giro = false, max, a
   // La burbuja se ubica en % del lienzo: la caja envuelve solo el SVG centrado.
   return (
     <div className="relative mx-auto w-fit max-w-full">
-      <svg viewBox={`0 0 ${W} ${H}`} width={W} className="ck-graf__svg" aria-hidden="true">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} className={C.SVG} aria-hidden="true">
         {celdas.map(({ f, c, v }) => {
           const { cx, cy } = pos(f, c), z = (v / max) * ZMAX, on = act?.[0] === f && act?.[1] === c;
           return (
-            <g key={`${f}-${c}`} className={`ck-iso ${on ? 'is-on' : ''} ${v ? '' : 'is-cero'}`} style={{ ['--i' as string]: (v / max).toFixed(2) } as CSSProperties}
+            <g key={`${f}-${c}`} className={C.ISO} style={{ ['--i' as string]: (v / max).toFixed(2) } as CSSProperties}
               onPointerEnter={() => onAct([f, c])} onClick={() => onAct([f, c])}>
-              <path className="ck-iso__izq" d={P([[cx - CW, cy - z], [cx, cy - z + CH], [cx, cy + CH], [cx - CW, cy]])} />
-              <path className="ck-iso__der" d={P([[cx, cy - z + CH], [cx + CW, cy - z], [cx + CW, cy], [cx, cy + CH]])} />
-              <path className="ck-iso__tapa" d={P([[cx, cy - z - CH], [cx + CW, cy - z], [cx, cy - z + CH], [cx - CW, cy - z]])} />
+              <path className={C.ISO_IZQ} d={P([[cx - CW, cy - z], [cx, cy - z + CH], [cx, cy + CH], [cx - CW, cy]])} />
+              <path className={C.ISO_DER} d={P([[cx, cy - z + CH], [cx + CW, cy - z], [cx + CW, cy], [cx, cy + CH]])} />
+              <path className={C.isoTapa(!v, on)} d={P([[cx, cy - z - CH], [cx + CW, cy - z], [cx, cy - z + CH], [cx - CW, cy - z]])} />
             </g>
           );
         })}
@@ -42,11 +43,11 @@ export default function Calor3D({ filas, columnas, valores, giro = false, max, a
           if (CH < 9 && f % 2) return null; // en pantallas angostas, una fila sí y una no (no se pisan)
           // Los días van en el borde de adelante (junto a la última columna): ninguna columna alta los tapa.
           const p = pos(f, nc - 1);
-          return <text key={n} className="ck-graf__eje is-halo" x={p.cx + s * (CW * 0.75 + 4)} y={p.cy + CH * 0.75 + 4} textAnchor={giro ? 'end' : 'start'}>{n}</text>; })}
+          return <text key={n} className={C.EJE_HALO} x={p.cx + s * (CW * 0.75 + 4)} y={p.cy + CH * 0.75 + 4} textAnchor={giro ? 'end' : 'start'}>{n}</text>; })}
         {columnas.map((n, c) => {
           if (c % pasoColumnas) return null;
           const p = pos(nf + 0.7, c);
-          return <text key={n} className="ck-graf__eje is-halo" x={p.cx} y={p.cy + 4} textAnchor="middle">{n}</text>;
+          return <text key={n} className={C.EJE_HALO} x={p.cx} y={p.cy + 4} textAnchor="middle">{n}</text>;
         })}
       </svg>
       {a && burbuja((a.cx / W) * 100, ((a.cy - za - CH) / H) * 100)}

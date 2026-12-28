@@ -15,25 +15,6 @@
    OVERLAY (fondo oscuro)
    ======================================== */
 
-.modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: var(--z-modal-backdrop);
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    animation: fadeIn 0.25s ease;
-}
-
-.modal-overlay.active {
-    display: flex;
-}
-
 /* ========================================
    MODAL CONTENT (caja blanca)
    ======================================== */
@@ -46,47 +27,12 @@
    BOTÓN CIERRE (×)
    ======================================== */
 
-.modal-close {
-    background: var(--danger);
-    color: white;
-    border: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s ease,
-                transform 0.15s ease;
-    flex-shrink: 0;
-    line-height: 1;
-}
-
-.modal-close:hover {
-    background: var(--danger-dark);
-    transform: scale(1.08);
-}
-
-.modal-close:active {
-    transform: scale(0.95);
-}
-
 /* ========================================
    MODAL BODY
    ======================================== */
 
-.modal-body {
-    padding: 25px;
-}
-
 /* Botones dentro del body: resetear márgenes
    para que no acumularlos con los estilos base */
-.modal-body button {
-    margin-right: 8px;
-    margin-bottom: 8px;
-}
 
 /* ========================================
    VARIANTES DE ANCHO
@@ -136,8 +82,4 @@
 /* ========================================
    TEMA OSCURO — MODALES
    ======================================== */
-
-[data-theme="dark"] .modal-overlay {
-    background: rgba(0, 0, 0, 0.75);
-}
 

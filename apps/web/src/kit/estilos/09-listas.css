@@ -10,7 +10,6 @@
 
 .ck-lista { padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
 .ck-lista__tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; /* 8 px dentro del grupo (ESP-3) */ min-height: 2.2rem; padding-inline: .2rem; }
-.ck-lista__der { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .ck-lista .ck-pager { border: 0; border-radius: 16px; background: var(--ck-soft); }
 
 .ck-filas-cont { container: ckfilas / inline-size; }
@@ -25,13 +24,13 @@
 .ck-fila:not(.is-cab)::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--k, transparent); }
 /* Encabezado con su franja (como el CRM, pedido de Carlos 21-nov-2026): mismo tamaño de texto en todas las tablas. En claro
    lleva un tinte del acento y el texto más oscuro para que se distinga del fondo; en oscuro, el fondo hundido del kit. */
-.ck-fila.is-cab, .ck-cab-tabla, .dm-fila.is-cab, .vd-fila.is-cab {
+.ck-fila.is-cab {
   --cab-bg: color-mix(in srgb, var(--ck-acc) 9%, var(--ck-soft)); --cab-bd: color-mix(in srgb, var(--ck-acc) 22%, var(--ck-line));
   --cab-tx: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-text));
   background: var(--cab-bg); border: 1px solid var(--cab-bd); color: var(--cab-tx); box-shadow: var(--ck-hi);
   font-size: var(--text-etiqueta); line-height: var(--text-etiqueta--line-height); font-weight: 600; padding-block: .62rem; /* tamaño de etiqueta, sin mayúsculas (Carlos, 11-dic) */ animation: none;
 }
-[data-theme="dark"] .ck-fila.is-cab, [data-theme="dark"] .ck-cab-tabla, [data-theme="dark"] .dm-fila.is-cab, [data-theme="dark"] .vd-fila.is-cab {
+[data-theme="dark"] .ck-fila.is-cab {
   --cab-bg: var(--ck-soft); --cab-bd: var(--ck-line); --cab-tx: color-mix(in srgb, var(--ck-acc) 25%, var(--ck-muted));
 }
 .ck-fila.is-sel { border-color: color-mix(in srgb, var(--ck-acc) 40%, transparent); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); }
@@ -47,7 +46,7 @@
 .ck-fila__t small { font-size: .74rem; color: var(--ck-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ck-fila__lbl { display: none; }
 /* Hover visible en claro y en oscuro: tinte del acento, borde y sombra (antes solo el borde gris, que no se notaba) */
-@media (hover: hover) { .ck-fila:not(.is-cab):hover, .dm-fila:not(.is-cab):hover, .vd-fila:not(.is-cab):hover { transform: translateY(-1px); background: color-mix(in srgb, var(--ck-acc) 5%, var(--ck-card));
+@media (hover: hover) { .ck-fila:not(.is-cab):hover { transform: translateY(-1px); background: color-mix(in srgb, var(--ck-acc) 5%, var(--ck-card));
   border-color: color-mix(in srgb, var(--ck-acc) 32%, var(--ck-line)); box-shadow: 0 12px 26px -18px color-mix(in srgb, var(--ck-acc) 55%, rgba(15, 23, 42, .5)); } }
 
 /* Tarjetas cuando la lista no cabe en su ancho (con el menú lateral abierto o cerrado, celular o tablet) */

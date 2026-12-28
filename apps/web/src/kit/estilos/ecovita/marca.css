@@ -4,13 +4,8 @@
    ════════════════════════════════════════ */
 
 /* Mostrar una u otra imagen según el tema (login, pie) */
-.eco-solo-oscuro { display: none !important; }
-html[data-theme="dark"] .eco-solo-claro { display: none !important; }
-html[data-theme="dark"] .eco-solo-oscuro { display: inline-block !important; }
 
 /* Login: la E sola, sin el cuadro de vidrio */
-.au-brand__logo.eco-sin-caja { background: none !important; border: 0 !important; border-radius: 0; width: 40px; height: 40px; }
-.au-brand__logo.eco-sin-caja img { width: 100%; height: 100%; }
 
 /* Rayita flotante del menú lateral: no ocupa espacio (los íconos no se mueven) y se puede arrastrar. ui-marco-1 (S3, Carlos
    16-dic-2026): va en el borde de 8 px de la isla (a 2 px del borde, nunca encima de los ítems) y solo aparece al pasar el

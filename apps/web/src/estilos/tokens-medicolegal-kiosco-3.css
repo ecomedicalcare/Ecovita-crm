@@ -237,36 +237,6 @@
   &.kiosco-dl.kiosco-dl .dlf-k__huella .dls-huella__g b {
     font-size: calc(0.95rem * var(--dlf-k-fs));
   }
-  &.kiosco-dl.kiosco-dl .dlf-k__stamp {
-    width: 140px;
-    height: 140px;
-    margin-bottom: 0.6rem;
-  }
-  &.kiosco-dl.kiosco-dl .dlf-k__stamp svg {
-    width: 100%;
-    height: 100%;
-  }
-  &.kiosco-dl.kiosco-dl .dlf-k__stamp circle {
-    fill: var(--dlf-ok-bg);
-    stroke: var(--dlf-ok);
-    stroke-width: 5;
-    stroke-dasharray: 327;
-    stroke-dashoffset: 327;
-    animation: dlfTrazo 0.7s var(--dlf-out) forwards;
-  }
-  &.kiosco-dl.kiosco-dl .dlf-k__stamp path {
-    fill: none;
-    stroke: var(--dlf-ok);
-    stroke-width: 8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 80;
-    stroke-dashoffset: 80;
-    animation: dlfTrazo 0.45s 0.55s var(--dlf-out) forwards;
-  }
-  &.kiosco-dl.kiosco-dl.dlf-k.is-listo .dlf-k__stamp {
-    animation: dlfSello 0.7s var(--dlf-spring) both;
-  }
   &.kiosco-dl.kiosco-dl .dlf-k__codigo {
     display: grid;
     grid-template-columns: auto auto;

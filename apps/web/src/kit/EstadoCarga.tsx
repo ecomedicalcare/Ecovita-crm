@@ -27,12 +27,16 @@ export function EstadoCarga({ q, vacio, cargando, secundario, titulo = 'No se pu
   return <>{children}</>;
 }
 
-/** Línea discreta «No se pudo cargar · Reintentar» para bloques secundarios. */
+/** Línea discreta «No se pudo cargar · Reintentar» para bloques secundarios (antes kit/estilos/19-estado-carga.css). */
+const FALLO =
+  'my-1.25 flex min-w-0 flex-wrap items-center gap-1.25 text-pz-82 text-muted-foreground [overflow-wrap:anywhere] [&_svg]:size-3.75 [&_svg]:flex-none [&_svg]:text-destructive';
+const ENLACE =
+  'cursor-pointer rounded-graf-6 border-0 bg-transparent px-0.5 py-0.5 font-semibold text-foreground underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca';
 export function FalloLinea({ mensaje = 'No se pudo cargar', onReintentar }: { mensaje?: string; onReintentar?: () => unknown }) {
   return (
-    <p className="ck-fallo-linea" role="status">
+    <p className={FALLO} role="status">
       <Icono n="circle-alert" /> {mensaje}
-      {onReintentar && <> · <button type="button" className="ck-enlace" onClick={() => void onReintentar()}>Reintentar</button></>}
+      {onReintentar && <> · <button type="button" className={ENLACE} onClick={() => void onReintentar()}>Reintentar</button></>}
     </p>
   );
 }

@@ -35,3 +35,98 @@
   --graf-globo-texto: #cbd5e1;
   --graf-globo-borde: rgb(255 255 255 / 0.12);
 }
+
+/*
+ * Piezas de las gráficas del kit (BarrasEstado, BarrasSeries, MapaCalor, Calor3D, Burbuja, TarjetaGrafica), antes en
+ * kit/estilos/20-graficas.css (hilo «Pasar el CSS viejo a Tailwind», 28-dic-2026). Mismos valores: el acento sale de
+ * --ck-acc en el elemento (BarrasSeries lo cambia por serie) y --i es la intensidad de la celda del mapa de calor.
+ */
+@theme inline {
+  --color-graf-barra: color-mix(in srgb, var(--ck-acc) 86%, var(--ck-card));
+  --color-graf-fantasma: color-mix(in srgb, var(--ck-muted) 22%, transparent);
+  --color-graf-fantasma-borde: color-mix(in srgb, var(--ck-muted) 45%, transparent);
+  --color-graf-meta-claro: color-mix(in srgb, var(--ck-ok) 62%, var(--ck-text));
+  --color-prisma-frente: color-mix(in srgb, var(--ck-acc) 78%, var(--ck-card));
+  --color-prisma-lado: color-mix(in srgb, var(--ck-acc) 62%, #0b1220);
+  --color-prisma-tapa: color-mix(in srgb, var(--ck-acc) 55%, #fff);
+  --color-prisma-fantasma: color-mix(in srgb, var(--ck-muted) 26%, transparent);
+  --color-prisma-fantasma-tapa: color-mix(in srgb, var(--ck-muted) 40%, transparent);
+  --color-calor: color-mix(in srgb, var(--ck-acc) calc(12% + var(--i) * 88%), var(--ck-card));
+  --color-iso-tapa: color-mix(in srgb, var(--ck-acc) calc(18% + var(--i) * 82%), var(--ck-card));
+  --color-iso-izq: color-mix(in srgb, var(--ck-acc) calc(10% + var(--i) * 70%), #0b1220 30%);
+  --color-iso-der: color-mix(in srgb, var(--ck-acc) calc(10% + var(--i) * 60%), #0b1220 45%);
+  --color-grafcard-ico: color-mix(in srgb, var(--ck-acc) 12%, transparent);
+  /* Burbuja de estado: oscura de alto contraste en los dos temas */
+  --color-burb: #0f172a;
+  --color-burb-oscuro: #020617;
+  --color-burb-texto: #f8fafc;
+  --color-burb-tenue: #cbd5e1;
+  --color-burb-fila: #e2e8f0;
+  --color-burb-pico: oklch(from var(--ck-acc) min(l, 0.52) c h);
+  --color-burb-nota: #fde68a;
+  --color-burb-nota-fondo: rgb(217 119 6 / 0.16);
+  --color-burb-anot: #bfdbfe;
+  --color-burb-anot-fondo: rgb(37 99 235 / 0.2);
+  --color-burb-borde: rgb(255 255 255 / 0.08);
+  --color-burb-borde-oscuro: rgb(255 255 255 / 0.14);
+  --color-burb-linea: rgb(255 255 255 / 0.1);
+  --color-hbarras-pista: rgb(100 116 139 / 0.14);
+  --shadow-burb: 0 12px 28px -8px rgb(2 6 23 / 0.45), 0 2px 6px rgb(2 6 23 / 0.25);
+  --radius-burb: 14px;
+  --radius-graf-2: 2px;
+  --radius-graf-3: 3px;
+  --radius-graf-5: 5px;
+  --radius-graf-6: 6px;
+  --radius-graf-12: 12px;
+  --text-graf-eje: 10.5px;
+  --text-graf-2xs: 0.68rem;
+  --text-graf-xs: 0.7rem;
+  --text-graf-sm: 0.72rem;
+  --text-graf: 0.74rem;
+  --text-graf-md: 0.78rem;
+  --text-graf-lg: 0.8rem;
+  --text-graf-tabla: 0.82rem;
+  --text-graf-titulo: 0.98rem;
+  --text-graf-valor: 1.35rem;
+  /* En píxeles, como antes: no cambian con la letra base de Personalizar (14 o 16 px) */
+  --spacing-g3: 3px;
+  --spacing-g4: 4px;
+  --spacing-g6: 6px;
+  --spacing-g10: 10px;
+  --spacing-g12: 12px;
+  --spacing-g16: 16px;
+  --spacing-g28: 28px;
+  --spacing-g32: 32px;
+  --spacing-graf-celda: clamp(18px, 4vw, 30px);
+  --spacing-graf-tabla: 320px;
+  --grid-template-columns-burb-fila: 5.2rem minmax(0, 1fr) 1.8rem;
+  --grid-template-columns-hbarras: minmax(5rem, 9rem) minmax(0, 1fr) auto;
+  --grid-template-columns-calor: 2.6rem repeat(var(--cols, 12), minmax(0, 1fr));
+  --animate-graf-crece: graf-crece 0.5s var(--ck-ease) both;
+  --animate-burb: burb 0.22s var(--ck-ease) both;
+  @keyframes graf-crece {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes burb {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+
+/* Una caja de alto fijo (hecha para un canvas de Chart.js) crece con las barras del kit (GraficaBarras): nada se sale ni
+   se corta. Está en más de 15 pantallas, por eso va aquí y no en cada padre. */
+:has(> .ck-grafbarras) {
+  height: auto !important;
+  max-height: none !important;
+}

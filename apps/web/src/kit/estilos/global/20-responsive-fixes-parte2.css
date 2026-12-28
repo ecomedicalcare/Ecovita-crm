@@ -4,10 +4,6 @@
    DARK MODE SUPPORT
    ======================================== */
 
-[data-theme="dark"] .modal-body {
-    color: #e2e8f0;
-}
-
 [data-theme="dark"] .file-text {
     color: #a0aec0;
 }
@@ -17,7 +13,6 @@
    ======================================== */
 
 /* Focus visible para navegación por teclado */
-.modal-close:focus-visible,
 .btn:focus-visible {
     outline: 2px solid #667eea;
     outline-offset: 2px;
@@ -25,7 +20,6 @@
 
 /* Reducir movimiento para usuarios que lo prefieren */
 @media (prefers-reduced-motion: reduce) {
-    .modal-overlay,
     * {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;

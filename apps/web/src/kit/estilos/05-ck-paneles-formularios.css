@@ -12,14 +12,8 @@
 
 /* ── 9 · MODAL Y FORMULARIOS ─────────────────────────────────── */
 .ck-grid { display: grid; gap: .9rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.ck-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ck-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ck-grid--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.ck-span-2 { grid-column: span 2; } .ck-span-all { grid-column: 1 / -1; }
+.ck-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ck-span-all { grid-column: 1 / -1; }
 .ck-hint { font-size: .72rem; color: var(--ck-muted); line-height: 1.4; }
-.ck-fieldset { border: 1px dashed var(--ck-line); border-radius: 18px; padding: .9rem 1rem; margin: 0 0 1rem; }
-.ck-fieldset > legend { padding: 0 .4rem; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ck-muted); }
-.ck-divider { height: 1px; background: var(--ck-line); margin: 1rem 0; border: 0; }
-.ck-selected { display: flex; align-items: center; gap: .7rem; padding: .55rem .7rem; border-radius: 14px; background: color-mix(in srgb, var(--ck-acc) 8%, transparent); border: 1px solid color-mix(in srgb, var(--ck-acc) 25%, transparent); }
-.ck-selected__t { flex: 1; min-width: 0; } .ck-selected__t b { display: block; font-size: .86rem; } .ck-selected__t small { display: block; font-size: .72rem; color: var(--ck-muted); }
 
 
 /* Selector segmentado (dos o tres modos grandes) */
