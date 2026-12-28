@@ -10,12 +10,13 @@ import { cn } from '@/lib/utils';
  * una con sus datos en pastillas y un enlace a donde se ve el detalle. La usan Contabilidad, Tesorería y Ventas; la API
  * arma las celdas (`CeldaPulso`). Se adapta sola: 4 → 2 → 1 columnas.
  */
-/* Clases con Tailwind (antes kit/estilos/18-pulso-dinero.css). `ck-pulsod is-N` quedan: el panel de Eco las busca. */
+/* Clases con Tailwind (antes kit/estilos/18-pulso-dinero.css). `ck-pulsod is-N` quedan (el panel de Eco las busca) y
+   `ck-pulsod__big` también (la prueba de los recorridos mide que la cifra no se corte). */
 const caja = (n: number) => cn('ck-card ck-pulse ck-pulsod grid max-[1100px]:grid-cols-2 max-[560px]:grid-cols-1', `is-${n}`, n === 3 ? 'grid-cols-3' : 'grid-cols-4');
 const CELDA =
   'ck-pulse__cell gap-[.55rem] text-inherit no-underline hover:bg-[color-mix(in_srgb,var(--ck-acc)_6%,transparent)] focus-visible:rounded-pulso focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-marca animable:animate-pz-sube animable:transition-colors animable:duration-200 animable:ease-suave [animation-delay:calc(var(--i,0)*60ms)] [&_.ck-fact_.crm-ico]:size-3.25 [&_.ck-lbl]:inline-flex [&_.ck-lbl]:items-center [&_.ck-lbl]:gap-[.4rem] [&_.ck-lbl_.crm-ico]:size-4 [&_.ck-lbl_.crm-ico]:text-foreground max-[1100px]:nth-4:border-l-0 max-[1100px]:nth-[n+4]:border-t max-[1100px]:nth-[n+4]:border-dashed max-[1100px]:nth-[n+4]:border-border max-[560px]:px-[1.1rem] max-[560px]:py-[.95rem] max-[560px]:not-first:border-t max-[560px]:not-first:border-l-0 max-[560px]:not-first:border-dashed max-[560px]:not-first:border-border';
 const GRANDE =
-  'overflow-hidden bg-linear-135/srgb from-foreground from-30% to-marca bg-clip-text text-pulso leading-[1.05] font-extrabold tracking-[-.03em] text-ellipsis whitespace-nowrap text-transparent tabular-nums [&>small]:mr-0.5 [&>small]:text-[.5em] [&>small]:tracking-normal [&>small]:[-webkit-text-fill-color:var(--ck-muted)]';
+  'ck-pulsod__big overflow-hidden bg-linear-135/srgb from-foreground from-30% to-marca bg-clip-text text-pulso leading-[1.05] font-extrabold tracking-[-.03em] text-ellipsis whitespace-nowrap text-transparent tabular-nums [&>small]:mr-0.5 [&>small]:text-[.5em] [&>small]:tracking-normal [&>small]:[-webkit-text-fill-color:var(--ck-muted)]';
 const NEGATIVO = 'bg-none text-tl-danger [-webkit-text-fill-color:var(--color-tl-danger)]';
 
 const num = (v: number) => Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
