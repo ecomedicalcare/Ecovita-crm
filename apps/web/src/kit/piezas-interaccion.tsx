@@ -4,6 +4,18 @@ import { Icono } from './Icono';
 import { abrirMenu } from './Menu';
 import { usePad } from './usePad';
 
+/* Clases con Tailwind (antes kit/estilos/14-piezas-galeria.css). `ck-dock` queda como nombre: Inicio lo busca. */
+const DOCK = 'ck-dock inline-flex max-w-full flex-wrap items-end gap-[.45rem] rounded-pz-20 bg-hondo px-[.65rem] py-2 shadow-hondo pointer-coarse:items-start';
+const DOCK_B =
+  'group/dk relative grid size-[calc(2.6rem*var(--dk,1))] flex-none cursor-pointer place-items-center rounded-pz-14 border border-border bg-card text-foreground animable:transition-[width,height,scale] animable:duration-150 active:scale-94 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca [&_.crm-ico]:size-[calc(1.1rem*var(--dk,1))] pointer-coarse:h-auto pointer-coarse:min-h-[2.9rem] pointer-coarse:w-[4.2rem] pointer-coarse:grid-rows-[auto_auto] pointer-coarse:gap-1 pointer-coarse:px-0.75 pointer-coarse:pt-1.75 pointer-coarse:pb-1.5 pointer-coarse:[&_.crm-ico]:size-[1.1rem]';
+const DOCK_N = 'absolute -top-[.35rem] -right-[.35rem] grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full bg-tl-danger px-1 text-pz-62 font-extrabold text-white';
+const DOCK_T =
+  'pointer-events-none absolute bottom-[calc(100%+.45rem)] left-1/2 -translate-x-1/2 rounded-md bg-foreground px-2 py-0.75 text-pz-68 font-bold whitespace-nowrap text-card opacity-0 animable:transition-opacity animable:duration-150 pointer-fine:group-hover/dk:opacity-100 pointer-coarse:static pointer-coarse:translate-none pointer-coarse:bg-transparent pointer-coarse:p-0 pointer-coarse:text-center pointer-coarse:text-pz-64 pointer-coarse:leading-[1.2] pointer-coarse:font-semibold pointer-coarse:whitespace-normal pointer-coarse:text-muted-foreground pointer-coarse:opacity-100 pointer-coarse:hyphens-auto pointer-coarse:[overflow-wrap:anywhere] pointer-coarse:line-clamp-2';
+const FIRMA_CAB =
+  'flex min-h-8 items-center justify-between gap-2 text-pz-80 font-bold text-foreground [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5';
+const FIRMA_LIENZO =
+  'relative touch-none overflow-hidden rounded-pz-14 border-[1.5px] border-dashed border-[color-mix(in_srgb,var(--ck-acc)_40%,var(--ck-line))] bg-white [&.is-signed]:border-solid [&_canvas]:block [&_canvas]:w-full [&_canvas]:cursor-crosshair';
+
 /**
  * Piezas de interacción elegidas por Carlos en la galería (22-nov-2026): Dock (accesos rápidos), PadFirma (la firma de
  * Médico-legales hecha pieza del kit) y columnas a elegir para las tablas (useColumnas + SelectorColumnas).
@@ -15,16 +27,16 @@ export function Dock({ accesos, etiqueta = 'Accesos rápidos' }: { accesos: Acce
   const [x, setX] = useState<number | null>(null);
   const mover = (e: MouseEvent<HTMLElement>) => { if (window.matchMedia?.('(pointer: fine)').matches) setX(e.clientX); };
   return (
-    <nav className="ck-dock" aria-label={etiqueta} onMouseMove={mover} onMouseLeave={() => setX(null)}>
+    <nav className={DOCK} aria-label={etiqueta} onMouseMove={mover} onMouseLeave={() => setX(null)}>
       {accesos.map((a) => (
-        <button key={a.id} type="button" className="ck-dock__b" aria-label={a.etiqueta} title={a.etiqueta} onClick={a.onClick}
+        <button key={a.id} type="button" className={DOCK_B} aria-label={a.etiqueta} title={a.etiqueta} onClick={a.onClick}
           ref={(el) => {
             if (!el) return;
             const r = el.getBoundingClientRect(), d = x === null ? 999 : Math.abs(x - (r.left + r.width / 2));
             el.style.setProperty('--dk', String(Math.max(1, 1.45 - d / 160)));
           }}>
-          <Icono n={a.icono} />{!!a.aviso && <span className="ck-dock__n">{a.aviso > 99 ? '99+' : a.aviso}</span>}
-          <span className="ck-dock__t" aria-hidden="true">{a.etiqueta}</span>
+          <Icono n={a.icono} />{!!a.aviso && <span className={DOCK_N}>{a.aviso > 99 ? '99+' : a.aviso}</span>}
+          <span className={DOCK_T} aria-hidden="true">{a.etiqueta}</span>
         </button>))}
     </nav>
   );
@@ -37,11 +49,11 @@ export function PadFirma({ titulo, nombre, activo = true, onCambio, alto = 130 }
   const altura = useCallback(() => alto, [alto]);
   const pad = usePad(activo, { min: 0.7, max: 2.4, color: '#0f172a', alto: altura, alTerminar: onCambio });
   return (
-    <div className="ck-firma">
-      <div className="ck-firma__cab"><span><Icono n="signature" /> {titulo}</span>
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <div className={FIRMA_CAB}><span><Icono n="signature" /> {titulo}</span>
         {!pad.vacio && <Boton variante="ghost" tamano="sm" icono="eraser" onClick={() => { pad.limpiar(); onCambio?.(''); }}>Borrar</Boton>}</div>
-      <div className="ck-firma__lienzo"><canvas ref={pad.ref} aria-label={`Firma: ${titulo}`} />{pad.vacio && <span className="ck-firma__ph">Firme aquí</span>}</div>
-      {nombre !== undefined && <small className="ck-firma__n">{nombre || '—'}</small>}
+      <div className={FIRMA_LIENZO}><canvas ref={pad.ref} aria-label={`Firma: ${titulo}`} />{pad.vacio && <span className="pointer-events-none absolute inset-0 grid place-items-center text-pz-85 text-firma-ph">Firme aquí</span>}</div>
+      {nombre !== undefined && <small className="border-t border-border pt-1.25 text-center text-pz-76 text-muted-foreground">{nombre || '—'}</small>}
     </div>
   );
 }

@@ -1,0 +1,199 @@
+/*
+ * Piezas pequeñas del kit pasadas a Tailwind (hilo «Pasar el CSS viejo a Tailwind», 28-dic-2026): Bandera, FalloLinea,
+ * PulsoDinero, piezas de la galería (BordeVivo, LineaTiempo, Acordeon, Dock, PadFirma), piezas de acción y de movimiento. Antes eran
+ * kit/estilos/13, 14, 15, 17, 18 y 19. Los valores son los mismos de esas hojas: nada cambia a la vista.
+ */
+@theme inline {
+  /* Tamaños de letra de las piezas (rem de la hoja vieja; la letra base es la de Personalizar) */
+  --text-pz-62: 0.62rem;
+  --text-pz-64: 0.64rem;
+  --text-pz-68: 0.68rem;
+  --text-pz-72: 0.72rem;
+  --text-pz-74: 0.74rem;
+  --text-pz-76: 0.76rem;
+  --text-pz-78: 0.78rem;
+  --text-pz-80: 0.8rem;
+  --text-pz-82: 0.82rem;
+  --text-pz-84: 0.84rem;
+  --text-pz-85: 0.85rem;
+  --text-pz-86: 0.86rem;
+  --text-pulso: clamp(1.55rem, 2.3vw, 2.2rem);
+  --radius-pz-14: 14px;
+  --radius-pz-20: 20px;
+  --radius-pulso: 1.4rem;
+  --shadow-bandera: 0 0 0 1px rgb(15 23 42 / 0.14), 0 1px 2px rgb(15 23 42 / 0.12);
+  --shadow-bandera-osc: 0 0 0 1px rgb(255 255 255 / 0.14);
+  --shadow-avatar: 0 2px 6px -2px rgb(15 23 42 / 0.25);
+  --shadow-vuela: 0 4px 12px -2px rgb(15 23 42 / 0.35);
+  --color-hondo: var(--ck-hondo-bg);
+  --color-firma-ph: #94a3b8;
+  --color-tl-ok: #059669;
+  --color-tl-warn: #d97706;
+  --color-tl-danger: #dc2626;
+  --color-tl-info: #2563eb;
+  --color-tl-ambar: #ca8a04;
+  --color-vivo: #10b981;
+  --spacing-tl: 1.6rem;
+  --spacing-g14: 14px;
+  --grid-template-columns-tl: 1.6rem minmax(0, 1fr);
+  --animate-pz-sube: pz-sube 0.5s var(--ck-ease) both;
+  --animate-beam: beam 3.6s linear infinite;
+  --animate-av-entra: av-entra 0.35s var(--ck-ease, ease) both;
+  --animate-antic: antic 0.65s cubic-bezier(0.5, -0.6, 0.3, 1.4) both;
+  --animate-pz-pop: pz-pop 0.35s var(--ck-spring, ease) both;
+  --animate-recibe: recibe 0.4s var(--ck-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  --animate-cursor: cursor 1s steps(1) infinite;
+  --animate-mece: mece 0.9s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  --animate-giro: giro 0.7s linear infinite;
+  --animate-sello-cae: sello-cae 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-sello-f: sello-f 0.4s 0.4s ease-out both;
+  --animate-corre: corre 1.8s linear infinite;
+  --animate-late: late 1.5s infinite;
+  --animate-onda: onda 2s infinite;
+  --animate-late-v: late-v 1.6s infinite;
+  @keyframes giro {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes sello-cae {
+    0% {
+      opacity: 0;
+      transform: rotate(-14deg) scale(2);
+    }
+    55% {
+      opacity: 1;
+      transform: rotate(-4deg) scale(0.94);
+    }
+    100% {
+      transform: rotate(-4deg) scale(1);
+    }
+  }
+  @keyframes sello-f {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes corre {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes late {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ck-acc) 40%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+  @keyframes onda {
+    0% {
+      transform: scale(0.7);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+  /* MOT-003: transform y opacidad, no box-shadow */
+  @keyframes late-v {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(3);
+      opacity: 0;
+    }
+  }
+  @keyframes pz-sube {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes beam {
+    to {
+      --beam-a: 360deg;
+    }
+  }
+  @keyframes av-entra {
+    from {
+      opacity: 0;
+      transform: translateX(-6px) scale(0.85);
+    }
+  }
+  @keyframes antic {
+    0% {
+      transform: none;
+    }
+    30% {
+      transform: translateX(-4px) rotate(-14deg);
+    }
+    70% {
+      transform: translate(22px, -14px) rotate(8deg);
+      opacity: 0;
+    }
+    71% {
+      transform: translate(-12px, 8px);
+      opacity: 0;
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  /* Igual que el ckPop que manda en la hoja vieja (el de 15-piezas-accion, que pisa al de 06) */
+  @keyframes pz-pop {
+    from {
+      transform: scale(0.4);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes recibe {
+    45% {
+      transform: scale(1.18);
+    }
+  }
+  @keyframes cursor {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes mece {
+    15% {
+      transform: rotate(16deg);
+    }
+    30% {
+      transform: rotate(-13deg);
+    }
+    45% {
+      transform: rotate(9deg);
+    }
+    60% {
+      transform: rotate(-5deg);
+    }
+    75% {
+      transform: rotate(2deg);
+    }
+  }
+}
+
+/* Ángulo del destello de BordeVivo: tiene que ser una propiedad registrada para poder animarse */
+@property --beam-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}

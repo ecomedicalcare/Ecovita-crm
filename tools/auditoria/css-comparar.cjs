@@ -9,6 +9,7 @@
  *   node tools/auditoria/css-comparar.cjs --guardar /tmp/despues.json inicio agenda (con la versión nueva)
  *   node tools/auditoria/css-comparar.cjs --comparar /tmp/antes.json /tmp/despues.json
  *   ANCHOS=390,1440 TEMAS=claro,oscuro …   (por omisión 390 y 1440, claro y oscuro)
+ *   "kit#Movimiento" abre la ruta y toca esa pestaña (secciones que no van en la URL)
  * Cada versión se sirve en :5173 (la API solo acepta ese origen): npx vite preview --outDir <dist> --port 5173.
  */
 const { chromium } = require('playwright');
@@ -63,7 +64,9 @@ async function abrir(nav, base, tema, ancho) {
   return { ctx, p };
 }
 
-async function ir(p, base, ruta) {
+/** «kit#Movimiento»: abre la ruta y toca la pestaña con ese nombre (las secciones que no están en la URL). */
+async function ir(p, base, rutaYPestana) {
+  const [ruta, pestana] = rutaYPestana.split('#');
   const url = `${base}/${ruta === 'inicio' ? '' : ruta}`;
   await p.goto(url, { waitUntil: 'domcontentloaded' });
   if (await p.locator('button[data-empresa]').first().waitFor({ state: 'visible', timeout: 4_000 }).then(() => true, () => false)) {
@@ -74,6 +77,7 @@ async function ir(p, base, ruta) {
   const acepto = p.getByRole('button', { name: 'Acepto los términos' });
   if (await acepto.waitFor({ state: 'visible', timeout: 2_000 }).then(() => true, () => false)) await acepto.click();
   await p.waitForLoadState('networkidle').catch(() => {});
+  if (pestana) { await p.getByRole('tab', { name: pestana }).first().click(); await p.waitForLoadState('networkidle').catch(() => {}); }
   await p.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}' });
   await p.waitForTimeout(1200);
   return p.evaluate(huella, PROPS);
