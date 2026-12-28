@@ -20,8 +20,7 @@
    ======================================== */
 
 .file-text {
-    color: var(--gray-600);
-    font-size: 0.9rem;
+    @apply text-[color:var(--gray-600)] text-[length:0.9rem];
 }
 
 /* ========================================
@@ -29,9 +28,7 @@
    ======================================== */
 
 .required {
-    color: var(--danger);
-    font-weight: bold;
-    margin-left: 2px;
+    @apply text-[color:var(--danger)] [font-weight:bold] ml-[2px];
 }
 /* ========================================
    FIN DE MODALS.CSS

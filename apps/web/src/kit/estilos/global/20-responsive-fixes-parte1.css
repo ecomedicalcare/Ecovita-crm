@@ -57,8 +57,7 @@
     
     /* Botones más grandes en móvil */
     .btn {
-        padding: 12px 20px;
-        font-size: 1rem;
+        @apply [padding:12px_20px] text-[length:1rem];
     }
 }
 

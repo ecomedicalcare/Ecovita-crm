@@ -12,4 +12,4 @@ html[data-shell]:not([data-theme="dark"]) { --glass-bg: rgba(245, 247, 250, .8);
 html:not([data-theme="dark"]) :is(.crm-sidebar, .crm-content-header, .crm-atajos, .crm-navbar) {
   --sg-glass: rgba(246, 248, 251, .8); --sg-glass-2: rgba(234, 239, 246, .66); --sg-bd: rgba(255, 255, 255, .7);
 }
-html:not([data-theme="dark"]) .ck-input, html:not([data-theme="dark"]) .ck-select { background-color: #f9fafb; }
+html:not([data-theme="dark"]) .ck-input, html:not([data-theme="dark"]) .ck-select { @apply bg-[color:#f9fafb]; }

@@ -15,35 +15,35 @@
 
 /* ── 13 · RESPONSIVE ─────────────────────────────────────────── */
 @media (max-width: 1100px) {
-    .ck-page { padding: 1.25rem 1rem 2rem; }
-    .ck-pulse { grid-template-columns: 1fr 1fr; }
-    .ck-pulse__cell:nth-child(n+3):last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px dashed var(--ck-line); }
+    .ck-page { @apply [padding:1.25rem_1rem_2rem]; }
+    .ck-pulse { @apply grid-cols-[1fr_1fr]; }
+    .ck-pulse__cell:nth-child(n+3):last-child { @apply col-[1_/_-1] [border-left:0] [border-top:1px_dashed_var(--ck-line)]; }
 }
 @media (max-width: 700px) {
-    .ck-page { padding: 1rem .75rem 1.5rem; }
-    .ck-pulse { grid-template-columns: 1fr; }
-    .ck-pulse__cell + .ck-pulse__cell { border-left: 0; border-top: 1px dashed var(--ck-line); }
-    .ck-actions { width: 100%; } .ck-actions > .ck-btn { flex: 1 1 auto; }
-    .ck-filters { padding: .75rem; } .ck-select { flex: 1 1 140px; width: 100%; }
+    .ck-page { @apply [padding:1rem_.75rem_1.5rem]; }
+    .ck-pulse { @apply grid-cols-[1fr]; }
+    .ck-pulse__cell + .ck-pulse__cell { @apply [border-left:0] [border-top:1px_dashed_var(--ck-line)]; }
+    .ck-actions { @apply w-full; } .ck-actions > .ck-btn { @apply [flex:1_1_auto]; }
+    .ck-filters { @apply p-[.75rem]; } .ck-select { @apply [flex:1_1_140px] w-full; }
     /* En un campo apilado (.ck-field es columna) esa base de 140 px se volvía alto: el select medía 140 px (pacientes-5) */
-    .ck-field > .ck-select { flex: 0 0 auto; }
-    .ck-chips { overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: .2rem; scrollbar-width: none; } .ck-chips::-webkit-scrollbar { display: none; } .ck-chip { flex-shrink: 0; }
-    .ck-kvgrid { grid-template-columns: 1fr; }
-    .ck-grid, .ck-grid--3 { grid-template-columns: 1fr; }
-    .ck-seg { grid-auto-flow: row; grid-auto-columns: auto; }
+    .ck-field > .ck-select { @apply [flex:0_0_auto]; }
+    .ck-chips { @apply overflow-x-auto flex-nowrap w-full pb-[.2rem] [scrollbar-width:none]; } .ck-chips::-webkit-scrollbar { @apply hidden; } .ck-chip { @apply shrink-0; }
+    .ck-kvgrid { @apply grid-cols-[1fr]; }
+    .ck-grid, .ck-grid--3 { @apply grid-cols-[1fr]; }
+    .ck-seg { @apply [grid-auto-flow:row] [grid-auto-columns:auto]; }
 }
 
 /* ── 14 · Pestañas «elásticas» (gooey): su CSS pasó a components/ecognia/puente-kit-3.css (plan CSS propio, fase A4) */
 
-@media print { .ck-actions, .ck-filters, .ck-pager, .ck-tools, .ck-drawer, .ck-drawer-ov, .ck-modal-ov { display: none !important; } }
+@media print { .ck-actions, .ck-filters, .ck-pager, .ck-tools, .ck-drawer, .ck-drawer-ov, .ck-modal-ov { @apply hidden!; } }
 @media (prefers-reduced-motion: reduce) {
-    .ck-page *, .ck-page *::before, .ck-page *::after, .ck-drawer, .ck-drawer *, .ck-modal-ov, .ck-modal { animation: none !important; transition-duration: .01ms !important; }
-    .ck-row, .ck-pulse { opacity: 1 !important; transform: none !important; }
+    .ck-page *, .ck-page *::before, .ck-page *::after, .ck-drawer, .ck-drawer *, .ck-modal-ov, .ck-modal { @apply [animation:none]! [transition-duration:.01ms]!; }
+    .ck-row, .ck-pulse { @apply opacity-[1]! [transform:none]!; }
 }
 
 /* Íconos con micro-movimiento: el ícono de botones y botones de ícono hace un pequeño gesto al pasar o enfocar (antes en 15-piezas-accion) */
-.ck-btn .crm-ico, .ck-iconbtn .crm-ico { transition: transform .35s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)); }
-@media (hover: hover) and (pointer: fine) { .ck-btn:not(:disabled):hover .crm-ico, .ck-iconbtn:not(:disabled):hover .crm-ico { transform: rotate(-10deg) scale(1.14); } }
-.ck-btn:focus-visible .crm-ico, .ck-iconbtn:focus-visible .crm-ico { transform: rotate(-10deg) scale(1.14); }
-html[data-motion="off"] :is(.ck-btn, .ck-iconbtn) .crm-ico { transition: none; transform: none !important; }
-@media (prefers-reduced-motion: reduce) { :is(.ck-btn, .ck-iconbtn) .crm-ico { transition: none; transform: none !important; } }
+.ck-btn .crm-ico, .ck-iconbtn .crm-ico { @apply [transition:transform_.35s_var(--ck-spring,cubic-bezier(.34,1.56,.64,1))]; }
+@media (hover: hover) and (pointer: fine) { .ck-btn:not(:disabled):hover .crm-ico, .ck-iconbtn:not(:disabled):hover .crm-ico { @apply [transform:rotate(-10deg)_scale(1.14)]; } }
+.ck-btn:focus-visible .crm-ico, .ck-iconbtn:focus-visible .crm-ico { @apply [transform:rotate(-10deg)_scale(1.14)]; }
+html[data-motion="off"] :is(.ck-btn, .ck-iconbtn) .crm-ico { @apply [transition:none] [transform:none]!; }
+@media (prefers-reduced-motion: reduce) { :is(.ck-btn, .ck-iconbtn) .crm-ico { @apply [transition:none] [transform:none]!; } }

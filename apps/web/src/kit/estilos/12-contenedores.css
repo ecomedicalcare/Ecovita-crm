@@ -20,41 +20,37 @@
 /* ── 1 · Hondo ─────────────────────────────────────────────────────────────────────────────── */
 .ck-alt, .ck-seg, .ck-pager__nav, .ck-filters, .ck-card[role="search"],
 html[data-shell="v2"] :is(.ck-goo, .ck-card[role="search"], .ck-filters) {
-  background: var(--ck-hondo-bg);
-  border-color: var(--ck-hondo-bd);
-  box-shadow: var(--ck-hondo-sh);
+  @apply [background:var(--ck-hondo-bg)] border-[color:var(--ck-hondo-bd)] [box-shadow:var(--ck-hondo-sh)];
 }
 html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
-  background: color-mix(in srgb, var(--ck-hondo-bg) 93%, transparent);
+  @apply [background:color-mix(in_srgb,var(--ck-hondo-bg)_93%,transparent)];
 }
 /* lo que va dentro de un contenedor hondo queda encima */
 :is(.ck-card[role="search"], .ck-filters) :is(.ck-input, .ck-select, .ck-textarea),
-:is(.ck-card[role="search"], .ck-filters) .ck-search .ck-input { background: var(--ck-card); }
-.ck-card[role="search"] :is(.ck-input, .ck-select):focus { background: var(--ck-card); }
+:is(.ck-card[role="search"], .ck-filters) .ck-search .ck-input { @apply bg-card; }
+.ck-card[role="search"] :is(.ck-input, .ck-select):focus { @apply bg-card; }
 
 /* ── 2 · Tabla con el aspecto del CRM (ck-tablecard) ─────────────────────────────────────────── */
-.ck-lista { padding: 0; gap: 0; overflow: hidden; border-radius: var(--radius-lg); /* 16 px (Carlos, 11-dic) */ container: cklista / inline-size; }
+.ck-lista { @apply p-0 gap-0 overflow-hidden rounded-[var(--radius-lg)] [container:cklista_/_inline-size]; /* 16 px (Carlos, 11-dic) */ }
 .ck-lista > .ck-lista__tools {
-  min-height: 0; padding: 1rem; /* igual en los 4 lados (ESP-3, Carlos 15-dic-2026) */ border-bottom: 1px solid var(--ck-line);
-  background: linear-gradient(180deg, var(--ck-soft), transparent);
+  @apply min-h-0 p-[1rem] [border-bottom:1px_solid_var(--ck-line)] [background:linear-gradient(180deg,var(--ck-soft),transparent)]; /* igual en los 4 lados (ESP-3, Carlos 15-dic-2026) */
 }
-.ck-lista > .ck-empty, .ck-lista > [data-esqueleto] { margin: 1rem; }
-.ck-filas-cont { overflow-x: auto; scrollbar-width: none; }
-.ck-filas-cont::-webkit-scrollbar { display: none; }
-.ck-filas { gap: 0; }
+.ck-lista > .ck-empty, .ck-lista > [data-esqueleto] { @apply m-[1rem]; }
+.ck-filas-cont { @apply overflow-x-auto [scrollbar-width:none]; }
+.ck-filas-cont::-webkit-scrollbar { @apply hidden; }
+.ck-filas { @apply gap-0; }
 .ck-fila {
   border-radius: 0; border: 0; border-bottom: 1px solid var(--ck-line); background: transparent;
   padding: 0 1rem; gap: 1rem; min-height: 2.5rem; /* fila de 40 px (ui-3 D1); 48 en táctil (08-impecable §2) */
 }
-.ck-fila:not(.is-cab)::before { left: 0; top: 24%; bottom: 24%; width: 3px; border-radius: 0 3px 3px 0; }
+.ck-fila:not(.is-cab)::before { @apply left-0 top-[24%] bottom-[24%] w-[3px] rounded-[0_3px_3px_0]; }
 .ck-fila.is-cab {
-  padding-block: .7rem; background: var(--ck-soft);
-  border-bottom: 1px solid var(--ck-line);
+  @apply [padding-block:.7rem] bg-muted [border-bottom:1px_solid_var(--ck-line)];
 }
-.ck-filas > .ck-fila:last-child { border-bottom: 0; }
-.ck-fila.is-sel { border-color: var(--ck-line); background: color-mix(in srgb, var(--ck-acc) 9%, transparent); }
+.ck-filas > .ck-fila:last-child { @apply [border-bottom:0]; }
+.ck-fila.is-sel { @apply border-border [background:color-mix(in_srgb,var(--ck-acc)_9%,transparent)]; }
 @media (hover: hover) {
-  .ck-fila:not(.is-cab):hover { transform: none; box-shadow: none; border-color: var(--ck-line); background: rgba(100, 116, 139, .07); }
+  .ck-fila:not(.is-cab):hover { @apply [transform:none] [box-shadow:none] border-border [background:rgba(100,116,139,.07)]; }
 }
 .ck-lista > .ck-pager {
   border: 0; border-radius: 0; border-top: 1px solid var(--ck-line);
@@ -62,28 +58,28 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 }
 /* Tarjetas cuando la lista no cabe en su ancho: separadas y con aire dentro de la tarjeta grande */
 @container ckfilas (max-width: 56rem) {
-  .ck-filas { padding: 1rem; gap: .5rem; }
-  .ck-fila.is-cab { border-radius: var(--radius-md); border: 1px solid var(--ck-line); }
-  .ck-fila:not(.is-cab) { border-radius: var(--radius-md); border: 1px solid var(--ck-line); background: var(--ck-card); }
-  .ck-fila:not(.is-cab)::before { top: 18%; bottom: 18%; border-radius: 3px; }
-  .ck-filas > .ck-fila:last-child { border-bottom: 1px solid var(--ck-line); }
+  .ck-filas { @apply p-[1rem] gap-[.5rem]; }
+  .ck-fila.is-cab { @apply rounded-[var(--radius-md)] [border:1px_solid_var(--ck-line)]; }
+  .ck-fila:not(.is-cab) { @apply rounded-[var(--radius-md)] [border:1px_solid_var(--ck-line)] bg-card; }
+  .ck-fila:not(.is-cab)::before { @apply top-[18%] bottom-[18%] rounded-[3px]; }
+  .ck-filas > .ck-fila:last-child { @apply [border-bottom:1px_solid_var(--ck-line)]; }
 }
-@media print { .ck-lista { overflow: visible; } }
+@media print { .ck-lista { @apply overflow-visible; } }
 
 /* ── 5 · Corriente de fondo en modo claro: más tenue y limpia (en oscuro se queda igual) ─────────────────────────
    Paleta «Cielo»: azul cielo rgba(125,185,250), aguamarina rgba(0,170,180), azul lavanda rgba(170,200,255) y una banda
    diagonal azul. En claro se veían como una bruma gris azulada sobre todo: bajan a menos de la mitad. */
 /* (Carlos, 22-nov-2026: a .42 no se veía) Visible pero limpia: las manchas casi completas y la banda con más color. */
-html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow i { opacity: .9; }
-html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b { opacity: .8; background: linear-gradient(115deg, transparent 44%, color-mix(in srgb, var(--cur-a) 9%, transparent) 49%, color-mix(in srgb, var(--cur-b) 14%, transparent) 51%, transparent 56%); }
-html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { opacity: .7; }
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow i { @apply opacity-90; }
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b { @apply opacity-80 [background:linear-gradient(115deg,transparent_44%,color-mix(in_srgb,var(--cur-a)_9%,transparent)_49%,color-mix(in_srgb,var(--cur-b)_14%,transparent)_51%,transparent_56%)]; }
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { @apply opacity-70; }
 
 /* ── 6 · Atenuación de cabecera (pedido de Carlos, 22-nov-2026) — SOLO EN MODO OSCURO ─────────────────────────── */
 /* Tarjetas con título (cada módulo tiene la suya): el desvanecido arranca arriba, a la altura del título, y se apaga
    a los ~70 px; el resto de la tarjeta queda limpio. */
 [data-theme="dark"] .ck-vidrio {
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ck-soft) 85%, transparent), transparent 70px);
+  @apply [background-image:linear-gradient(180deg,color-mix(in_srgb,var(--ck-soft)_85%,transparent),transparent_70px)];
 }
 
 /* ── 7 · Casillas de las tablas en modo oscuro: blancas (no grises), como en el CRM ───────────────────────────────── */
-[data-theme="dark"] :is(.ck-fila__chk, .ck-check-all) input[type="checkbox"]:not(:checked) { color-scheme: light; }
+[data-theme="dark"] :is(.ck-fila__chk, .ck-check-all) input[type="checkbox"]:not(:checked) { @apply [color-scheme:light]; }

@@ -12,6 +12,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import postcss from 'postcss';
 import { RAIZ, SRC, archivos } from './css-escaneo.mjs';
+import { valoresExactos } from './css-a-mano.mjs';
 
 const arg = new Set(process.argv.slice(2));
 
@@ -249,6 +250,7 @@ else if (arg.has('--muertas')) {
 } else {
   const { hojas: _h, modales: md, piezasKit: pk, modulos: mo, ...corto } = resumen;
   console.log(JSON.stringify(corto, null, 1));
+  console.log('\nValores exactos [..] en @apply, por normalizar:', valoresExactos());
   console.log('\nMódulos que usan CSS escrito a mano:', mo.length);
   for (const m of mo)
     console.log(

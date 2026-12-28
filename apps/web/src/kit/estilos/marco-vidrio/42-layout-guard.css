@@ -18,10 +18,9 @@
    ============================================================ */
 
 html body div.crm-main-content {
-    overflow-x: visible !important;
-    overflow-y: visible !important;
+    @apply overflow-x-visible! overflow-y-visible!;
 }
 
 html body div.crm-layout {
-    overflow: visible !important;
+    @apply overflow-visible!;
 }

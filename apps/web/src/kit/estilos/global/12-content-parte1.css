@@ -32,87 +32,49 @@
    ======================================== */
 
 .filtros {
-    background: var(--white);
-    padding: 25px;
-    border-radius: var(--border-radius-xl);
-    box-shadow: var(--shadow-sm);
-    margin-bottom: 25px;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    transition: all var(--transition-base);
+    @apply [background:var(--white)] p-[25px] rounded-[var(--border-radius-xl)] [box-shadow:var(--shadow-sm)] mb-[25px] w-full max-w-full box-border [transition:all_var(--transition-base)];
 }
 
 .filtros h3 {
-    margin: 0 0 20px 0;
-    font-size: 1.3rem;
-    color: var(--gray-800);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 600;
+    @apply [margin:0_0_20px_0] text-[length:1.3rem] text-[color:var(--gray-800)] flex items-center gap-[10px] [font-weight:600];
 }
 
 /* Grid de campos de filtro */
 
 .filtros form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    align-items: end;
+    @apply flex flex-wrap gap-[15px] [align-items:end];
 }
 
 .filtros > div {
-    flex: 1;
-    min-width: 200px;
+    @apply flex-1 min-w-[200px];
 }
 
 .filtros label {
-    font-weight: 600;
-    margin-bottom: 5px;
-    display: block;
-    font-size: 0.9rem;
-    color: var(--gray-600);
+    @apply [font-weight:600] mb-[5px] block text-[length:0.9rem] text-[color:var(--gray-600)];
 }
 
 /* Inputs de filtro */
 .filtros select,
 .filtros input[type="text"],
 .filtros textarea {
-    width: 100%;
-    padding: 8px 12px;
-    border: 1px solid var(--gray-200);
-    border-radius: var(--border-radius-sm);
-    font-size: 0.95rem;
-    transition: all var(--transition-base);
-    background: var(--white);
-    color: var(--gray-800);
+    @apply w-full [padding:8px_12px] [border:1px_solid_var(--gray-200)] rounded-[var(--border-radius-sm)] text-[length:0.95rem] [transition:all_var(--transition-base)] [background:var(--white)] text-[color:var(--gray-800)];
 }
 
 .filtros select:focus,
 .filtros input[type="text"]:focus,
 .filtros textarea:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    @apply [outline:none] border-[color:var(--primary)] [box-shadow:0_0_0_3px_rgba(102,126,234,0.15)];
 }
 
 /* Botones dentro de filtros */
 .filtros button:not(.ck-btn),
 button[type="submit"]:not([class]) {
-    background: var(--primary);
-    color: white;
-    border: none;
-    padding: 8px 15px;
-    border-radius: var(--border-radius-sm);
-    cursor: pointer;
-    font-size: 0.95rem;
-    transition: background 0.2s;
+    @apply [background:var(--primary)] text-[color:white] [border:none] [padding:8px_15px] rounded-[var(--border-radius-sm)] cursor-pointer text-[length:0.95rem] [transition:background_0.2s];
 }
 
 .filtros button:not(.ck-btn):hover,
 button[type="submit"]:not([class]):hover {
-    background: #0062cc;
+    @apply [background:#0062cc];
 }
 
 /* Acciones de filtro (filtrar / limpiar) */

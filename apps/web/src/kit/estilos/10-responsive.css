@@ -7,17 +7,17 @@
    4. Textos largos se parten o se cortan con «…», nunca empujan el contenedor.
    5. Imágenes, lienzos y videos nunca más anchos que su caja.
    6. Lo que depende del ancho de un contenedor (listas, barras) usa container queries, no el ancho de la ventana. */
-.ck-title > :not(.ck-title__ico) { min-width: 0; overflow-wrap: anywhere; }
-.ck-page :is(img, video, canvas) { max-width: 100%; }
-.ck-page :is(.ck-lbl, .ck-label, .ck-hint) { overflow-wrap: anywhere; }
-.ck-page :is(.ck-sub, p) { overflow-wrap: break-word; }
+.ck-title > :not(.ck-title__ico) { @apply min-w-0 [overflow-wrap:anywhere]; }
+.ck-page :is(img, video, canvas) { @apply max-w-full; }
+.ck-page :is(.ck-lbl, .ck-label, .ck-hint) { @apply [overflow-wrap:anywhere]; }
+.ck-page :is(.ck-sub, p) { @apply [overflow-wrap:break-word]; }
 
 @media (max-width: 640px) {
-  .ck-header > div:first-child { flex: 1 1 100%; min-width: 0; }
-  .ck-header .ck-actions { width: 100%; flex-wrap: wrap; gap: .5rem; }
-  .ck-header .ck-actions > :is(.ck-btn, a.ck-btn) { flex: 1 1 auto; justify-content: center; }
-  .ck-header .ck-actions > :is(.ck-btn--primary) { flex: 1 1 100%; order: 2; }
-  .ck-header .ck-actions > .ck-iconbtn { flex: 0 0 auto; order: 1; }
+  .ck-header > div:first-child { @apply [flex:1_1_100%] min-w-0; }
+  .ck-header .ck-actions { @apply w-full flex-wrap gap-[.5rem]; }
+  .ck-header .ck-actions > :is(.ck-btn, a.ck-btn) { @apply [flex:1_1_auto] justify-center; }
+  .ck-header .ck-actions > :is(.ck-btn--primary) { @apply [flex:1_1_100%] order-[2]; }
+  .ck-header .ck-actions > .ck-iconbtn { @apply [flex:0_0_auto] order-[1]; }
 }
 
 /* ── Equipos ultra pequeños, menos de 300 px (Carlos, 20-nov-2026) ─────────────────────────────────────────────
@@ -26,17 +26,17 @@
    pasan a una columna, los campos nunca son más anchos que su caja y los códigos o textos largos se parten.
    tools/qa-responsive.cjs revisa 240 y 280 px. */
 @media (max-width: 299.98px) {
-  .ck-page { padding-inline: .45rem !important; }
-  .ck-card, .ck-lista, .ck-vidrio { padding-inline: .6rem; }
-  .ck-page :is(input, select, textarea, .ck-input, .ck-select, .ck-search) { min-width: 0; max-width: 100%; }
-  .ck-page :is(.ck-code, code, .ck-tag) { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
-  .ck-page :is(.ck-btn, button) { max-width: 100%; }
-  .ck-page .ck-btn { white-space: normal; text-align: center; }
-  .ck-header .ck-actions > * { flex: 1 1 100%; }
-  .ck-page :is([class$="__kpis"], [class*="-kpis"], .ck-cifras, .ck-filters__more) { grid-template-columns: minmax(0, 1fr) !important; }
-  .ck-page :is(small, b, strong, span) { overflow-wrap: anywhere; }
+  .ck-page { @apply [padding-inline:.45rem]!; }
+  .ck-card, .ck-lista, .ck-vidrio { @apply [padding-inline:.6rem]; }
+  .ck-page :is(input, select, textarea, .ck-input, .ck-select, .ck-search) { @apply min-w-0 max-w-full; }
+  .ck-page :is(.ck-code, code, .ck-tag) { @apply whitespace-normal [overflow-wrap:anywhere] max-w-full; }
+  .ck-page :is(.ck-btn, button) { @apply max-w-full; }
+  .ck-page .ck-btn { @apply whitespace-normal text-center; }
+  .ck-header .ck-actions > * { @apply [flex:1_1_100%]; }
+  .ck-page :is([class$="__kpis"], [class*="-kpis"], .ck-cifras, .ck-filters__more) { @apply grid-cols-[minmax(0,1fr)]!; }
+  .ck-page :is(small, b, strong, span) { @apply [overflow-wrap:anywhere]; }
 }
 @media (max-width: 299.98px) {
-  .ag-franja { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .ck-page .ck-header > * { min-width: 0; max-width: 100%; }
+  .ag-franja { @apply grid grid-cols-[minmax(0,1fr)]; }
+  .ck-page .ck-header > * { @apply min-w-0 max-w-full; }
 }
