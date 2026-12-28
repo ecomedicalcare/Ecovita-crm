@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import * as C from './clases';
 import { createPortal } from 'react-dom';
 import { Icono } from '../Icono';
 import { GrupoAvatares } from '../piezas-movimiento';
@@ -102,38 +103,38 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
   const desglose = (d.desglose ?? []).slice(0, 4);
   const max = Math.max(1, ...desglose.map((r) => r.v));
   const burbuja = (
-    <div ref={ref} className={`ck-burb ${pos?.abajo ? 'is-abajo' : ''}`}
+    <div ref={ref} className={C.burbuja(!!pos?.abajo)}
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? 0, ['--flecha' as string]: `${pos?.flecha ?? 0}px`, visibility: pos && !pos.fuera ? undefined : 'hidden' }}>
-      <div className="ck-burb__cab">
-        <span className="ck-burb__etq">{d.etiqueta}</span>
-        {d.pico && <span className="ck-burb__pico"><Icono n="flame" /> {typeof d.pico === 'string' ? d.pico : 'Pico'}</span>}
-        {onCerrar && <button type="button" className="ck-burb__x" aria-label="Cerrar la burbuja" onClick={() => {
+      <div className={C.BURB_CAB}>
+        <span className={C.BURB_ETQ}>{d.etiqueta}</span>
+        {d.pico && <span className={C.BURB_PICO}><Icono n="flame" /> {typeof d.pico === 'string' ? d.pico : 'Pico'}</span>}
+        {onCerrar && <button type="button" className={C.BURB_X} aria-label="Cerrar la burbuja" onClick={() => {
           // Al cerrar con la ×, el foco vuelve a la gráfica (no se pierde en la página · WCAG 2.4.3)
           ancla.current?.parentElement?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
           onCerrar();
         }}><Icono n="x" /></button>}
       </div>
-      <div className="ck-burb__val">
+      <div className={C.BURB_VAL}>
         <b>{d.valor}</b>
         {d.comparacion && <span>{d.comparacion}</span>}
       </div>
-      {d.nota && <p className="ck-burb__nota"><Icono n="sparkles" /> {d.nota}</p>}
-      {d.anotacion && <p className="ck-burb__nota is-anot"><Icono n="calendar" /> {d.anotacion}</p>}
+      {d.nota && <p className={C.burbNota(false)}><Icono n="sparkles" /> {d.nota}</p>}
+      {d.anotacion && <p className={C.burbNota(true)}><Icono n="calendar" /> {d.anotacion}</p>}
       {!!desglose.length && (
-        <ul className="ck-burb__des">
+        <ul className={C.BURB_DES}>
           {desglose.map((r) => (
             <li key={r.n}><span>{r.n}</span><i style={{ ['--w' as string]: (r.v / max).toFixed(2) }} aria-hidden="true" /><b>{r.t ?? r.v}</b></li>
           ))}
         </ul>
       )}
       {(!!d.personas?.length || d.accion) && (
-        <div className="ck-burb__pie">
+        <div className={C.BURB_PIE}>
           {!!d.personas?.length && <GrupoAvatares personas={d.personas.map((nombre) => ({ nombre }))} max={3} tamano={24} />}
-          {d.accion && <button type="button" className="ck-burb__acc" onClick={d.accion.onClick}>{d.accion.texto} <Icono n="arrow-right" /></button>}
+          {d.accion && <button type="button" className={C.BURB_ACC} onClick={d.accion.onClick}>{d.accion.texto} <Icono n="arrow-right" /></button>}
         </div>
       )}
     </div>
   );
   // Lector de pantalla: un aviso corto (no toda la burbuja) cada vez que cambia la barra elegida
-  return <><span ref={ancla} className="ck-sr" role="status">{`${d.etiqueta}: ${d.valor}${d.pico ? `, ${typeof d.pico === 'string' ? d.pico.toLowerCase() : 'pico'}` : ''}`}</span>{createPortal(burbuja, contenedor ?? document.body)}</>;
+  return <><span ref={ancla} className={C.SR} role="status">{`${d.etiqueta}: ${d.valor}${d.pico ? `, ${typeof d.pico === 'string' ? d.pico.toLowerCase() : 'pico'}` : ''}`}</span>{createPortal(burbuja, contenedor ?? document.body)}</>;
 }

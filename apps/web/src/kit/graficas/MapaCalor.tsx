@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import * as C from './clases';
 import { BurbujaEstado, type DatosBurbuja } from './BurbujaEstado';
 import type { Vista } from './useVista3D';
 
@@ -77,8 +78,8 @@ export function MapaCalor(p: PropsCalor) {
 
   if (vista === '3d') {
     return (
-      <div ref={caja} className="ck-calor3d" role="group" {...comun}>
-        <Suspense fallback={<div className="ck-calor3d__carga" />}>
+      <div ref={caja} className={C.CALOR3D} role="group" {...comun}>
+        <Suspense fallback={<div className={C.CALOR3D_CARGA} />}>
           <Calor3D {...p} max={max} act={act} onAct={setAct} burbuja={burbuja} ancho={ancho} />
         </Suspense>
         <Leyenda />
@@ -87,16 +88,16 @@ export function MapaCalor(p: PropsCalor) {
     );
   }
   return (
-    <div className="ck-calor" role="group" {...comun}>
-      <div className="ck-calor__fila is-cab" style={{ ['--cols' as string]: columnas.length } as CSSProperties} aria-hidden="true">
+    <div className={C.CALOR} role="group" {...comun}>
+      <div className={C.calorFila(true)} style={{ ['--cols' as string]: columnas.length } as CSSProperties} aria-hidden="true">
         <span />
         {columnas.map((c, j) => <span key={c}>{j % pasoColumnas === 0 ? (p.ejeColumnas?.[j] ?? c) : ''}</span>)}
       </div>
       {valores.map((fila, f) => (
-        <div key={filas[f]} className="ck-calor__fila" style={{ ['--cols' as string]: columnas.length } as CSSProperties}>
+        <div key={filas[f]} className={C.calorFila(false)} style={{ ['--cols' as string]: columnas.length } as CSSProperties}>
           <span aria-hidden="true">{filas[f]}</span>
           {fila.map((v, c) => (
-            <span key={c} aria-hidden="true" className={`ck-celda ${v ? '' : 'is-cero'} ${act?.[0] === f && act?.[1] === c ? 'is-on' : ''} ${v / max > 0.55 ? 'is-fuerte' : ''}`}
+            <span key={c} aria-hidden="true" className={C.celda(!v, act?.[0] === f && act?.[1] === c, v / max > 0.55)}
               style={{ ['--i' as string]: (v / max).toFixed(2) } as CSSProperties}
               onPointerEnter={() => setAct([f, c])} onClick={() => setAct([f, c])}>{p.cifras && v ? v : null}</span>
           ))}
@@ -111,7 +112,7 @@ export function MapaCalor(p: PropsCalor) {
 
 function TablaCalor({ filas, columnas, valores, etiqueta, formato }: PropsCalor & { formato: (v: number) => string }) {
   return (
-    <div className="ck-sr"><table>
+    <div className={C.SR}><table>
       <caption>{etiqueta}</caption>
       <thead><tr><th />{columnas.map((c) => <th key={c}>{c}</th>)}</tr></thead>
       <tbody>{filas.map((f, i) => <tr key={f}><th>{f}</th>{columnas.map((c, j) => <td key={c}>{formato(val(valores, i, j))}</td>)}</tr>)}</tbody>
@@ -121,7 +122,7 @@ function TablaCalor({ filas, columnas, valores, etiqueta, formato }: PropsCalor 
 
 export function Leyenda() {
   return (
-    <div className="ck-calor__ley" aria-hidden="true">
+    <div className={C.CALOR_LEY} aria-hidden="true">
       <span>Menos</span>{[0, 0.25, 0.5, 0.75, 1].map((x) => <i key={x} style={{ ['--i' as string]: x } as CSSProperties} />)}<span>Más</span>
     </div>
   );

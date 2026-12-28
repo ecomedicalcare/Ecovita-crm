@@ -1,9 +1,10 @@
 /**
  * Columnas isométricas de BarrasEstado (se carga solo cuando alguien elige 3D). SVG puro, sin WebGL: frente = acento,
- * lado más oscuro y tapa más clara con color-mix (ver 20-graficas.css), así sirve con cualquier paleta de Personalizar,
+ * lado más oscuro y tapa más clara con color-mix (tokens de estilos/tokens-graficas.css), así sirve con cualquier paleta de Personalizar,
  * se imprime y se exporta. Detrás, la columna fantasma del período anterior.
  */
 import { GEO } from './BarrasEstado';
+import * as C from './clases';
 
 export function Prisma({ x, y, h, giro, fantasma, w = GEO.ANCHO, dx = GEO.DX, dy = GEO.DY }:
   { x: number; y: number; h: number; giro: boolean; fantasma?: boolean; w?: number; dx?: number; dy?: number }) {
@@ -11,10 +12,10 @@ export function Prisma({ x, y, h, giro, fantasma, w = GEO.ANCHO, dx = GEO.DX, dy
   const tapa = `M${x} ${y - h} L${x + w} ${y - h} L${x + w + dx * s} ${y - h - dy} L${x + dx * s} ${y - h - dy} Z`;
   const lado = `M${lx} ${y - h} L${lx + dx * s} ${y - h - dy} L${lx + dx * s} ${y - dy} L${lx} ${y} Z`;
   return (
-    <g className={`ck-prisma ${fantasma ? 'is-fantasma' : ''}`}>
-      <path className="ck-prisma__lado" d={lado} />
-      <rect className="ck-prisma__frente" x={x} y={y - h} width={w} height={h} />
-      <path className="ck-prisma__tapa" d={tapa} />
+    <g className={C.PRISMA}>
+      <path className={C.prismaLado(!!fantasma)} d={lado} />
+      <rect className={C.prismaFrente(!!fantasma)} x={x} y={y - h} width={w} height={h} />
+      <path className={C.prismaTapa(!!fantasma)} d={tapa} />
     </g>
   );
 }

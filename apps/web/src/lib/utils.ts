@@ -24,6 +24,7 @@ const twMerge = extendTailwindMerge({
         'shadow-elev-1',
         'shadow-elev-2',
         'shadow-elev-3',
+        'shadow-burb',
       ],
       // Tamaños de letra propios (tokens.css y tokens-agenda.css): sin esto se toman por colores y `text-foreground` los borra
       'font-size': [
@@ -33,6 +34,17 @@ const twMerge = extendTailwindMerge({
             'micro',
             // Escala de la línea gráfica (tokens-linea.css)
             'display',
+            // Gráficas del kit (tokens-graficas.css)
+            'graf-eje',
+            'graf-2xs',
+            'graf-xs',
+            'graf-sm',
+            'graf',
+            'graf-md',
+            'graf-lg',
+            'graf-tabla',
+            'graf-titulo',
+            'graf-valor',
             'titulo',
             'seccion',
             'cuerpo',

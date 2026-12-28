@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import * as C from './clases';
+import { cn } from '@/lib/utils';
 import { Icono } from '../Icono';
 import { ConmutadorVista } from './ConmutadorVista';
 import { useVista3D, type Vista } from './useVista3D';
@@ -15,11 +17,11 @@ export function TarjetaGrafica({ clave, titulo, sub, icono, acciones, sinVista =
 }) {
   const [vista, setVista, giro, girar] = useVista3D(clave);
   return (
-    <article className={`ck-card ck-grafcard ${className}`}>
-      <header className="ck-grafcard__cab">
-        {icono && <span className="ck-grafcard__ico" aria-hidden="true"><Icono n={icono} /></span>}
-        <div className="ck-grafcard__tit"><h3>{titulo}</h3>{sub && <p>{sub}</p>}</div>
-        <div className="ck-grafcard__her">{!sinVista && <ConmutadorVista vista={vista} onVista={setVista} onGirar={girar} />}{acciones}</div>
+    <article className={cn('ck-card', C.GRAFCARD, className)}>
+      <header className={C.GRAFCARD_CAB}>
+        {icono && <span className={C.GRAFCARD_ICO} aria-hidden="true"><Icono n={icono} /></span>}
+        <div className={C.GRAFCARD_TIT}><h3>{titulo}</h3>{sub && <p>{sub}</p>}</div>
+        <div className={C.GRAFCARD_HER}>{!sinVista && <ConmutadorVista vista={vista} onVista={setVista} onGirar={girar} />}{acciones}</div>
       </header>
       {children(vista, giro)}
     </article>

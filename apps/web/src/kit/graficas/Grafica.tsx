@@ -1,4 +1,5 @@
 import { memo, useCallback } from 'react';
+import * as C from './clases';
 import type { ChartConfiguration } from 'chart.js';
 import { sinMovimiento, chartTxt } from '../formato';
 import { Lienzo } from './Lienzo';
@@ -23,5 +24,5 @@ export const Grafica = memo(function Grafica({ cfg, alto = 260, etiqueta }: { cf
     if (esc) for (const k of Object.keys(esc)) esc[k]!.ticks = { color: tc, font: { size: 11 }, precision: 0, ...esc[k]!.ticks };
     return c as ChartConfiguration;
   }, [cfg]);
-  return <div className="ck-chart" style={{ height: alto }}><Lienzo cfg={completa} etiqueta={etiqueta} /></div>;
+  return <div className={C.CHART} style={{ height: alto }}><Lienzo cfg={completa} etiqueta={etiqueta} /></div>;
 });
