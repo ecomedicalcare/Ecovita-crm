@@ -16,8 +16,8 @@ opción B.** La opción A queda registrada para cuando se decida vender.
 ## 2. Opción B: hoy, uso interno en un subdominio de ecomedicc.do (elegida)
 
 - Ecognia sigue en un subdominio de `ecomedicc.do`, solo para el centro.
-- **Nombre confirmado (Carlos, 28-dic-2026): `ecognia.ecomedicc.do`.** `medicrm.ecomedicc.do` queda solo para redirigir
-  (301) al nuevo con `DOMINIOS_VIEJOS` (§5).
+- **Nombre confirmado (Carlos, 28-dic-2026): `ecognia.ecomedicc.do`.** El cambio es de raíz y **sin redirección**: la
+  dirección anterior se quita del sitio y nada la sigue usando (QR, reservas, turnos, ponche, correos). Ver §5.
 - **Conviene decidir el nombre antes de cargar las claves de Google y Microsoft y antes de registrar huellas**, porque
   las tres cosas quedan atadas a la dirección.
 - Privado: `robots.txt` con `Disallow: /`, la cabecera `X-Robots-Tag: noindex` y la etiqueta `meta robots`.
@@ -26,7 +26,7 @@ opción B.** La opción A queda registrada para cuando se decida vender.
 Pasos para Carlos en el panel de SmarterASP, con el nombre elegido `<sub>`:
 
 1. Agregar el subdominio y apuntarlo a la carpeta del sitio (`/Eco-crm`). Si se cambia el nombre, se agrega el nuevo y se
-   deja el viejo redirigiendo (ver §4).
+   quita el viejo cuando el nuevo funcione (§5, sin redirección).
 2. Certificado SSL gratis (Let's Encrypt) para `<sub>`.
 3. `.env.production`:
    - `APP_URL=https://<sub>`;
@@ -84,19 +84,16 @@ Lo hace Carlos en los paneles; Claude lo guía por capturas. Ninguna clave se ma
 1. **DNS:** ver dónde se manejan los DNS de `ecomedicc.do` (SmarterASP, NIC.do, Cloudflare u otro). Si no son de
    SmarterASP, crear un registro para `ecognia` igual al que hoy tiene `medicrm` (mismo CNAME o la misma IP).
 2. **SmarterASP › Sitio › Dominios:** agregar `ecognia.ecomedicc.do` al **mismo sitio** que `medicrm` (la misma carpeta).
-   No se borra `medicrm`: tiene que seguir llegando al sitio para redirigir.
-3. **Certificado SSL** (Let's Encrypt, gratis) para `ecognia.ecomedicc.do`. Si deja, también para `medicrm`, así la
-   redirección funciona con `https://` sin aviso del navegador.
+   Cuando la nueva funcione (paso 4), se quita la dirección anterior del sitio: no se redirige (Carlos, 28-dic-2026).
+3. **Certificado SSL** (Let's Encrypt, gratis) para `ecognia.ecomedicc.do`.
 4. **`.env.production`** (por FTP, en la carpeta del sitio, nunca en el repo):
    ```
    APP_URL=https://ecognia.ecomedicc.do
    CORS_ORIGINS=https://ecognia.ecomedicc.do
-   DOMINIOS_VIEJOS=medicrm.ecomedicc.do
    FORZAR_HTTPS=true
    COOKIE_SECURE=true
    ```
-   Se reinicia el sitio (o se sube `reinicio.txt`). Comprobar `https://ecognia.ecomedicc.do/api/health` y que
-   `http://medicrm.ecomedicc.do/login` salte solo a `https://ecognia.ecomedicc.do/login`.
+   Se reinicia el sitio (o se sube `reinicio.txt`). Comprobar `https://ecognia.ecomedicc.do/api/health`.
 5. **Claves que faltan** en el mismo archivo, cada una larga y al azar (`openssl rand -base64 48`): `DOSFA_CLAVE` (una vez
    puesta no se cambia), `CRON_SECRET`, `ECF_CLAVE_CIFRADO` y `ALERTA_ERRORES_A`. Los `JWT_*` se cambian por unos nuevos
    aprovechando la mudanza (todos vuelven a entrar una vez, que igual pasa por el cambio de dominio).
@@ -105,5 +102,12 @@ Lo hace Carlos en los paneles; Claude lo guía por capturas. Ninguna clave se ma
 7. **Google y Microsoft:** `docs/guia-google-microsoft.md` con `https://ecognia.ecomedicc.do`. Si ya existían clientes con
    `medicrm`, se agrega la dirección nueva y se deja la vieja hasta terminar.
 8. **Captcha** (Turnstile o reCAPTCHA): agregar `ecognia.ecomedicc.do` a los dominios permitidos de la clave.
-9. **Después:** avisar que las huellas o Face ID se vuelven a registrar en Mi perfil › Seguridad; cambiar UptimeRobot a la
+9. **QR y enlaces:** en el código no hay ninguna dirección fija. Los QR de los impresos (facturas, certificados, PACS,
+   recetas, notas, evaluaciones, reporte de salud, carnet) y los enlaces de turnos (TV), ponche (tableta) y reservas salen
+   de la página abierta (`location.origin`) o de `APP_URL`, así que todo lo nuevo sale con `ecognia`. Lo que vive fuera
+   del CRM se cambia a mano: el código de reservas pegado en la página web de la clínica (Configuraciones › Horarios ›
+   Reserva en línea, copiar de nuevo), el enlace de la TV de turnos y el de la tableta de ponche (abrirlos otra vez desde
+   su pantalla), y el webhook de WhatsApp/Instagram en Meta si está activo. Lo impreso antes del vaciado del 30-dic no se
+   conserva (plan limpio).
+10. **Después:** avisar que las huellas o Face ID se vuelven a registrar en Mi perfil › Seguridad; cambiar UptimeRobot a la
    dirección nueva; si una página web externa manda reservas, revisar `WEB_RESERVA_ORIGENES` y `WEB_RESERVA_EXITO`.
