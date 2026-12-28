@@ -115,8 +115,8 @@ test('en el celular: la tarjeta con las partes, paso a paso', async ({ page }) =
   await expect(eco.getByRole('button', { name: /^Agenda.*Ya lo viste/ })).toBeVisible();
 });
 
-// Los 37 en grupos independientes, para poder correrlos a la vez
-const GRUPOS = 4;
+// Los 56 en grupos independientes, para poder correrlos a la vez
+const GRUPOS = 6;
 for (let g = 1; g <= GRUPOS; g++) {
   test(`cada recorrido abre su pantalla y encuentra qué enseñar (grupo ${g} de ${GRUPOS})`, async ({ page }) => {
     test.setTimeout(150_000);

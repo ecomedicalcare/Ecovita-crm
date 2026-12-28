@@ -1,5 +1,6 @@
 import type { AccionEco, TemaEco } from '@ecovita/shared';
 import { Boton } from '@/kit';
+import { Escrito, iconoAccion } from './Dicho';
 import { nombreEco } from './identidad';
 import { Elegir, Propuesta } from './Propuesta';
 import { RespuestaIa } from './RespuestaIa';
@@ -9,15 +10,12 @@ const BURBUJA = 'min-w-0 rounded-lg text-sm break-words';
 /** Botón de tema: puede ocupar varias líneas (nada se corta) y crece a 48 px en táctil. */
 const TEMA = 'h-auto min-h-10 max-w-full py-2 text-left whitespace-normal pointer-coarse:min-h-12';
 
-/** Texto de la guía: solo entiende **negrita**; lo demás se escribe tal cual (nunca HTML). */
-function Texto({ t }: { t: string }) {
-  return <>{t.split('**').map((x, i) => (i % 2 ? <b key={i} className="font-semibold">{x}</b> : x))}</>;
-}
 
 /** `enLinea`: en una sola fila que se desliza en el celular, para no quitarle alto a la esfera. */
-export function Temas({ temas, etiqueta, enLinea, onTocar }: { temas: TemaEco[]; etiqueta: string; enLinea?: boolean; onTocar: (t: TemaEco) => void }) {
+export function Temas({ temas, etiqueta, enLinea, onTocar, onTodas }: { temas: TemaEco[]; etiqueta: string; enLinea?: boolean; onTocar: (t: TemaEco) => void; /** eco-17 · Un botón más, el primero: la lista completa. */ onTodas?: () => void }) {
   return (
     <ul aria-label={etiqueta} className={`m-0 flex list-none gap-2 p-0 ${enLinea ? 'overflow-x-auto scroll-oculto md:flex-wrap md:justify-center' : 'flex-wrap'}`}>
+      {onTodas && <li className="flex-none"><Boton tamano="sm" variante="soft" icono="list-checks" className={TEMA} onClick={onTodas}>Todas las preguntas</Boton></li>}
       {temas.map((t) => (
         <li key={t.id} className={enLinea ? 'flex-none' : 'max-w-full'}>
           <Boton tamano="sm" className={TEMA} onClick={() => onTocar(t)}>{t.titulo}</Boton>
@@ -46,10 +44,10 @@ function Opinion({ t, onOpinar }: { t: Turno; onOpinar: (s: boolean) => void }) 
   );
 }
 
-interface P { t: Turno; eco: ReturnType<typeof useEco>; onTocar: (x: TemaEco) => void; onAccion: (a: AccionEco) => void; onOpinar: (s: boolean) => void; onReintentar: () => void; /** Esta persona puede usar la IA de pago. */ ia: boolean }
+interface P { t: Turno; eco: ReturnType<typeof useEco>; onTocar: (x: TemaEco) => void; onAccion: (a: AccionEco) => void; onOpinar: (s: boolean) => void; onReintentar: () => void; /** Esta persona puede usar la IA de pago. */ ia: boolean; /** eco-17 · Cuántas palabras lleva dichas, mientras la lee. */ dichas?: number }
 
 /** Un turno: la pregunta a la derecha y la respuesta a lo ancho, con sus pasos, a dónde ir y lo que se parece. */
-export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar }: P) {
+export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar, dichas }: P) {
   const r = t.respuesta, ofrecerIa = ia && !!r && !r.ia && !t.aIa && !!t.escrita && !r.propuesta && !r.elegir?.length && (r.resultado === 'no_entendida' || r.resultado === 'opciones' || t.opinion === false);
   return (
     <li className="flex min-w-0 scroll-mt-4 flex-col gap-4" data-turno={t.id}>
@@ -65,7 +63,7 @@ export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar 
         <div className={`${BURBUJA} flex flex-col gap-6 border border-border bg-card p-4 text-foreground`}>
           <div className={r.ia === 'texto' ? 'sr-only' : 'flex flex-col gap-2'}>
             <h3 className="m-0 text-base font-semibold">{t.hecho ? (t.hecho.deshacer ? 'Hecho' : 'Sin cambios') : r.titulo}</h3>
-            {r.texto && !t.hecho && r.ia !== 'texto' && <p className="m-0 whitespace-pre-line"><Texto t={r.texto} /></p>}
+            {r.texto && !t.hecho && r.ia !== 'texto' && <p className="m-0 whitespace-pre-line"><Escrito t={r.texto} hasta={dichas} /></p>}
           </div>
           {r.ia === 'texto' && <RespuestaIa t={t} r={r} eco={eco} />}
           {r.propuesta && <Propuesta t={t} p={r.propuesta} eco={eco} onAccion={onAccion} />}
@@ -75,14 +73,14 @@ export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar 
               {r.pasos.map((p, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-muted text-xs font-semibold tabular-nums">{i + 1}</span>
-                  <span className="min-w-0 leading-6"><Texto t={p} /></span>
+                  <span className="min-w-0 leading-6"><Escrito t={p} /></span>
                 </li>
               ))}
             </ol>
           )}
           {r.acciones.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {r.acciones.map((a, i) => <Boton key={a.txt} variante={i ? 'ghost' : 'soft'} tamano="sm" icono={a.tipo === 'cita' ? 'calendar-plus' : a.tipo === 'recorrido' ? 'route' : 'arrow-right'} className="pointer-coarse:min-h-12" onClick={() => onAccion(a)}>{a.txt}</Boton>)}
+              {r.acciones.map((a, i) => <Boton key={a.txt} variante={i ? 'ghost' : 'soft'} tamano="sm" icono={iconoAccion(a)} className="pointer-coarse:min-h-12" onClick={() => onAccion(a)}>{a.txt}</Boton>)}
             </div>
           )}
           {r.opciones.length > 0 && <Temas etiqueta="Elige una" temas={r.opciones} onTocar={onTocar} />}

@@ -5,28 +5,30 @@ const eva = { modulo: 'evaluacion_medica', permiso: 'puede_ver_evaluaciones' } a
 const emp = { modulo: 'empresas', permiso: 'puede_ver_empresas' } as const;
 const rep = { modulo: 'reporte_salud', permiso: 'puede_ver_reporte_salud' } as const;
 const PAC = { tipo: 'ir', ruta: '/pacs', txt: 'Abrir PACS' } as const;
+const NUEVO = { tipo: 'ir', ruta: '/pacs/nuevo', txt: 'Nuevo estudio' } as const;
+const VER = { tipo: 'recorrido', clave: 'estudio_nuevo', txt: 'Enséñame cómo' } as const;
 const EVA = { tipo: 'ir', ruta: '/evaluacion_medica', txt: 'Abrir Evaluación médica' } as const;
 const EMP = { tipo: 'ir', ruta: '/empresas', txt: 'Abrir Empresas' } as const;
 const REP = { tipo: 'ir', ruta: '/reporte-salud', txt: 'Abrir Reporte de salud' } as const;
 
 /** eco-4 · Guía de imágenes (PACS) y salud ocupacional. */
 export const IMAGENES: Tema[] = [
-  { ...pac, id: 'pacs.crear', titulo: 'Registrar un estudio de imagen', permiso: 'puede_crear_pacs',
-    frases: ['registrar un estudio de imagen', 'nuevo estudio', 'subir una sonografia', 'subir imagenes de un estudio', 'subir las fotos de una sonografia', 'cargar imagenes de sonografia', 'cargar una radiografia', 'subir una mamografia', 'subir una tomografia', 'agregar placas de un paciente'],
+  { ...pac, id: 'pacs.crear', titulo: 'Hacer un estudio de imagen', permiso: 'puede_crear_pacs',
+    frases: ['registrar un estudio de imagen', 'nuevo estudio', 'subir una sonografia', 'subir imagenes de un estudio', 'subir las fotos de una sonografia', 'cargar imagenes de sonografia', 'cargar una radiografia', 'subir una mamografia', 'subir una tomografia', 'agregar placas de un paciente', 'hacer una sonografia', 'hacer una radiografia', 'hacer una tomografia', 'hacer una resonancia', 'hacer un doppler', 'hacer un estudio', 'registrar una sonografia', 'subir un estudio', 'estudio de un paciente'],
     texto: 'Primero el estudio, después su informe.',
     pasos: ['En PACS pulsa **Nuevo estudio** y elige al paciente y el tipo de estudio.', 'Arrastra las imágenes, o usa **Capturar desde el equipo** si el ecógrafo está conectado.', 'El estudio queda listo para su informe.'],
-    acciones: [PAC], relacionadas: ['pacs.informe', 'pacs.collage', 'pacs.sin_asignar'] },
-  { ...pac, id: 'pacs.informe', titulo: 'Hacer el informe de un estudio', permiso: 'puede_informar_pacs',
-    frases: ['hacer el informe de una sonografia', 'informe medico de un estudio', 'escribir el informe de una radiografia', 'redactar un informe de sonografia', 'firmar un informe', 'informar un estudio', 'usar una plantilla de informe'],
-    texto: 'Se escribe viendo las imágenes y queda firmado con tu nombre.',
-    pasos: ['Abre el estudio y pulsa **Informe médico**.', 'Elige una plantilla o escribe. Con **Abrir visor** ves las imágenes al lado.', 'Pulsa **Firmar y finalizar**. Si no has terminado, **Guardar borrador**.'],
-    acciones: [PAC], relacionadas: ['pacs.enviar', 'pacs.corregir', 'pacs.plantillas'] },
+    acciones: [NUEVO, PAC, VER], relacionadas: ['pacs.informe', 'pacs.collage', 'pacs.sin_asignar'] },
+  { ...pac, id: 'pacs.informe', titulo: 'Hacer un informe médico', permiso: 'puede_informar_pacs',
+    frases: ['hacer el informe de una sonografia', 'informe medico de un estudio', 'escribir el informe de una radiografia', 'redactar un informe de sonografia', 'firmar un informe', 'informar un estudio', 'usar una plantilla de informe', 'informe medico', 'hacer un informe medico', 'reporte medico', 'hacer el reporte de una sonografia', 'informe de un paciente', 'informe de una sonografia', 'informe de rayos x', 'escribir un reporte medico', 'resultado escrito de un estudio'],
+    texto: 'El informe (o reporte) médico se hace en PACS, dentro del estudio del paciente. Primero va el estudio y luego su informe, que queda firmado con tu nombre.',
+    pasos: ['En PACS pulsa **Nuevo estudio**, elige al paciente y sube sus imágenes. Si el estudio ya está en la lista, solo ábrelo.', 'Dentro del estudio pulsa **Informe médico**.', 'Elige una plantilla o escribe. Con **Abrir visor** ves las imágenes al lado.', 'Pulsa **Firmar y finalizar**. Si no has terminado, **Guardar borrador**.'],
+    acciones: [NUEVO, PAC, VER], relacionadas: ['pacs.enviar', 'pacs.corregir', 'pacs.plantillas', 'reportes.ver'] },
   { ...pac, id: 'pacs.pendientes', titulo: 'Estudios sin informe',
-    frases: ['estudios sin informe', 'informes pendientes', 'sonografias por informar', 'que estudios faltan por informar', 'estudios atrasados', 'ver las sonografias de hoy', 'donde veo las sonografias'],
+    frases: ['estudios sin informe', 'informes pendientes', 'sonografias por informar', 'que estudios faltan por informar', 'estudios atrasados', 'ver las sonografias de hoy', 'donde veo las sonografias', 'sonografias sin informe', 'ver los estudios de hoy'],
     texto: 'En PACS, las pestañas de arriba siguen cada estudio desde que se solicita hasta que se entrega, y **De un vistazo** cuenta los que esperan informe. Toca el número para verlos.',
     acciones: [PAC], relacionadas: ['pacs.informe'] },
   { ...pac, id: 'pacs.enviar', titulo: 'Entregar un estudio al paciente', permiso: 'puede_informar_pacs',
-    frases: ['enviar el estudio al paciente', 'entregar un informe', 'mandar la sonografia por whatsapp', 'enviar resultados de imagenes', 'enviar los resultados al paciente', 'imprimir un informe de sonografia', 'dar las imagenes al paciente'],
+    frases: ['enviar el estudio al paciente', 'entregar un informe', 'mandar la sonografia por whatsapp', 'enviar resultados de imagenes', 'enviar los resultados al paciente', 'imprimir un informe de sonografia', 'dar las imagenes al paciente', 'entregar resultados', 'entregar los resultados al paciente', 'imprimir el informe', 'imprimir un informe de estudio', 'mandar el informe al paciente', 'enviar el informe por correo', 'imprimir los resultados'],
     texto: 'En el estudio usa **Enviar al paciente**: eliges correo, WhatsApp o ambos, y si van las imágenes. Para darle un papel con el QR de sus resultados, usa **Ticket de acceso al portal**. Impreso, desde **Imprimir**.',
     acciones: [PAC], relacionadas: ['pacs.informe'] },
   { ...pac, id: 'pacs.corregir', titulo: 'Corregir un informe firmado', permiso: 'puede_informar_pacs',
@@ -51,7 +53,7 @@ export const IMAGENES: Tema[] = [
     acciones: [PAC], relacionadas: ['pacs.crear'] },
 
   { ...eva, id: 'evaluacion.crear', titulo: 'Hacer una evaluación médica', permiso: 'puede_crear_evaluaciones',
-    frases: ['hacer una evaluacion medica', 'nueva evaluacion', 'evaluacion ocupacional', 'examen preempleo', 'evaluacion de preempleo', 'chequeo de un empleado', 'evaluacion periodica'],
+    frases: ['hacer una evaluacion medica', 'nueva evaluacion', 'evaluacion ocupacional', 'examen preempleo', 'evaluacion de preempleo', 'chequeo de un empleado', 'evaluacion periodica', 'informe de evaluacion medica', 'reporte medico ocupacional', 'informe medico ocupacional', 'examen fisico para un trabajo'],
     texto: 'Sirve para un chequeo normal o para salud ocupacional.',
     pasos: ['Pulsa **Nueva evaluación** y elige al paciente, la empresa y el motivo.', 'Llena las secciones; los chips de arriba dicen cuáles faltan.', 'Adjunta los laboratorios o estudios si los hay.', 'Pon la aptitud, elige quién firma y finalízala. Puedes dejarla en borrador.'],
     acciones: [EVA], relacionadas: ['evaluacion.solicitadas', 'evaluacion.aptitud', 'evaluacion.corregir'] },

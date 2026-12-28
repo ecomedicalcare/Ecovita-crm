@@ -30,7 +30,7 @@ export const PERSONAL: Tema[] = [
     texto: 'En Nómina › **Novedades** pulsa **Nueva novedad**: el empleado, el concepto, el monto y si es de una quincena o de todas. Otra persona tiene que aprobarla para que entre en el cálculo.',
     acciones: [en('novedades', 'Ver las novedades')], relacionadas: ['nomina.prestamo', 'nomina.calcular'] },
   { ...nom, id: 'nomina.ausencia', titulo: 'Vacaciones, permisos y licencias', permiso: 'puede_calcular_nomina',
-    frases: ['vacaciones de un empleado', 'registrar una ausencia de un empleado', 'dar un permiso a un empleado', 'licencia de un empleado', 'cuantos dias de vacaciones le quedan', 'licencia de maternidad'],
+    frases: ['vacaciones de un empleado', 'registrar una ausencia de un empleado', 'dar un permiso a un empleado', 'licencia de un empleado', 'cuantos dias de vacaciones le quedan', 'licencia de maternidad', 'dar vacaciones'],
     texto: 'En Nómina › **Ausencias** pulsa **Nueva ausencia**: el tipo, las fechas y si es con goce de sueldo. Los días que le quedan a cada quien están en su ficha, pestaña **Vacaciones**.',
     acciones: [en('ausencias', 'Ver las ausencias')], relacionadas: ['nomina.novedad'] },
   { ...nom, id: 'nomina.prestamo', titulo: 'Préstamo o avance a un empleado', permiso: 'puede_calcular_nomina',
@@ -97,7 +97,7 @@ export const PERSONAL: Tema[] = [
     acciones: [MED], relacionadas: ['medicos.crear'] },
 
   { ...tar, id: 'tareas.crear', titulo: 'Crear una tarea',
-    frases: ['crear una tarea', 'nueva tarea', 'anotar un pendiente', 'recordarme llamar a alguien', 'asignar una tarea a alguien', 'poner una tarea a otra persona', 'ponerle una tarea a un compañero', 'tarea que se repite'],
+    frases: ['crear una tarea', 'nueva tarea', 'anotar un pendiente', 'recordarme llamar a alguien', 'asignar una tarea a alguien', 'poner una tarea a otra persona', 'ponerle una tarea a un compañero', 'tarea que se repite', 'hacer una tarea'],
     texto: 'Sirve para ti o para dejársela a otra persona. Para una tuya, dímelo y la anoto: «recuérdame llamar al laboratorio mañana a las 9».',
     pasos: ['En Tareas pulsa **Nueva tarea** y escribe qué hay que hacer y para cuándo.', 'En **Asignar a** elige a la persona, o marca que es para todo el equipo.', 'Si se repite, elige cada cuánto. Guarda y a esa persona le sale en su lista.'],
     acciones: [TAR], relacionadas: ['tareas.hecha', 'tareas.ver'] },

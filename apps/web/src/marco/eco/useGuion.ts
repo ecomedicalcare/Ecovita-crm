@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sinMovimiento } from './escena';
 import type { ModoEsfera } from './esfera';
+import { avance } from './voz/avance';
 import { callar, leer, prepararVoz, type Dicho } from './voz';
 
 const PASO = 110;
+/** Lo que se espera a que empiece la voz antes de escribir sin ella. */
+const ESPERA_VOZ = 1500;
 /**
- * Lo que Eco dice: la frase aparece palabra por palabra mientras la esfera habla y, salvo que la persona apague la voz, se lee
+ * Lo que Eco dice: la frase se escribe palabra por palabra al paso de la voz (eco-17) y, salvo que la persona apague la voz, se lee
  * con la elegida en Configuraciones. `modo` mueve la esfera y da el estado escrito («Hablando», «Buscando», «Escuchando», «Listo»).
  */
 export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVoz: (v: boolean) => void) {
@@ -21,20 +24,30 @@ export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVo
   const antes = useRef(voz);
   useEffect(() => { if (antes.current && !voz) { callar(); poner('reposo'); } antes.current = voz; }, [voz, poner]);
 
-  const decir = useCallback((que: string | Dicho, conVoz: boolean, enPantalla = true) => {
-    if (oyendo.current) { if (enPantalla) { setFrase(typeof que === 'string' ? que : que.texto); setDichas(Infinity); } return; }
+  /** `escrito`: lo que se escribe mientras habla; si no es lo mismo que dice (o `false`, nada). */
+  const decir = useCallback((que: string | Dicho, conVoz: boolean, escrito: boolean | string = true) => {
+    const enPantalla = escrito !== false, letrero = typeof escrito === 'string' ? escrito : typeof que === 'string' ? que : que.texto;
+    if (oyendo.current) { if (enPantalla) { setFrase(letrero); setDichas(Infinity); } return; }
     parar();
-    const d = typeof que === 'string' ? { texto: que } : que, { texto } = d, id = turno.current, palabras = texto.split(' ').length;
-    const acabar = () => { if (id === turno.current) poner('reposo'); };
+    const d = typeof que === 'string' ? { texto: que } : que, id = turno.current, palabras = letrero.split(' ').length;
+    let suena = conVoz;
+    const acabar = () => { if (id === turno.current) { setDichas(Infinity); poner('reposo'); } };
     poner('habla');
-    if (enPantalla) { setFrase(texto); setDichas(sinMovimiento() ? palabras : 0); }
-    if (conVoz) { void leer(d, acabar, pidio.current); pidio.current = false; }
-    let van = 0;
+    if (enPantalla) { setFrase(letrero); setDichas(sinMovimiento() ? palabras : 0); }
+    const t0 = performance.now();
+    let van = 0, solo = false;
+    if (conVoz) {
+      // Si ninguna voz pudo, se sigue escribiendo a su propio paso
+      void leer(d, (leido) => { suena = false; if (leido) { clearInterval(reloj.current); acabar(); } else if (van >= palabras) acabar(); }, pidio.current); pidio.current = false; }
     reloj.current = window.setInterval(() => {
-      if (enPantalla) setDichas((x) => Math.max(x, van + 1));
-      if (++van < palabras) return;
+      const va = suena ? avance() : null;
+      if (va !== null && !solo) van = Math.max(van, Math.ceil(va * palabras));
+      else if (suena && !solo && performance.now() - t0 < ESPERA_VOZ) return;
+      else { solo = true; van++; }
+      if (enPantalla) setDichas((x) => Math.max(x, van));
+      if (van < palabras) return;
       clearInterval(reloj.current);
-      if (!conVoz) acabar();
+      if (!suena) acabar();
     }, PASO);
   }, [parar, poner]);
 

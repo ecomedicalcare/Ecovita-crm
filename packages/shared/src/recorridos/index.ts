@@ -1,4 +1,5 @@
 import type { ClaveRecorrido } from '../eco.js';
+import { ACCIONES, AJUSTES } from './acciones.js';
 import { CLINICO } from './clinico.js';
 import { DIARIO } from './diario.js';
 import { DOCUMENTOS } from './documentos.js';
@@ -12,7 +13,7 @@ import type { Paso } from './tipos.js';
  * quien le pide a ElevenLabs que los lea, y solo acepta textos que ya conoce. El tipo obliga a que estén todos.
  */
 export type { Paso } from './tipos.js';
-export const PASOS_RECORRIDO: Readonly<Record<ClaveRecorrido, readonly Paso[]>> = { ...DIARIO, ...CLINICO, ...DOCUMENTOS, ...FINANZAS, ...SISTEMA };
+export const PASOS_RECORRIDO: Readonly<Record<ClaveRecorrido, readonly Paso[]>> = { ...DIARIO, ...CLINICO, ...DOCUMENTOS, ...FINANZAS, ...SISTEMA, ...ACCIONES, ...AJUSTES };
 
 export const introRecorrido = (k: ClaveRecorrido): string => INTROS[k];
 export const FIN_RECORRIDO = 'Listo. ¿Te sirvió?';

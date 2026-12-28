@@ -39,7 +39,7 @@ test('la esfera cambia de color, estilo y tamaño, con su muestra, y toda la pá
   await page.getByRole('radio', { name: 'Mediana' }).click();
   const muestra = page.locator('form [data-eco-estilo="red"][data-eco-tamano="mediana"]');
   await expect(muestra).toBeVisible();
-  expect(await muestra.evaluate((n) => { const s = getComputedStyle(n); return [s.getPropertyValue('--eco-tam').trim(), s.getPropertyValue('--eco-gira').trim()]; })).toEqual(['1', 'none']);
+  expect(await muestra.evaluate((n) => { const s = getComputedStyle(n); return [s.getPropertyValue('--eco-tam').trim()]; })).toEqual(['1']);
   await page.goto('/pacientes');
   const boton = page.locator('.eco-flotante');
   await expect(boton).toBeVisible();

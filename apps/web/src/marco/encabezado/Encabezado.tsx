@@ -6,6 +6,7 @@ import { alternarTemaGota, Boton, Icono, IconoLucide, useTema } from '@/kit';
 import { moduloDeRuta, tituloDeRuta, MODULOS_MENU, puedeVer } from '../catalogo';
 import { useBarra } from '../estado';
 import { abrirEco } from '../eco/abrir';
+import { IconoEco } from '../eco/IconoEco';
 import { useNombreEco, useViveEn } from '../eco/identidad';
 import { abrirCrear, accionesCrear, ejecutarCrear } from '../crear';
 import { useMarco } from '../useDatosMarco';
@@ -211,7 +212,7 @@ export function Encabezado() {
         </button>
         {/* En el celular, dentro de un módulo (y en pantallas de menos de 360 px) no cabe junto al título: ahí Eco está en el menú de la cuenta */}
         <button className={cn(BOTON_CAB, 'eco-boton max-xs:hidden', !ecoArriba && 'hidden', !PRINCIPALES.has(pathname.replace(/(.)\/+$/, '$1')) && 'max-md:hidden')} type="button" title={`Preguntarle a ${nombreEco}`} aria-label={`Preguntarle a ${nombreEco}`} aria-haspopup="dialog" onClick={abrirEco}>
-          <span aria-hidden="true" className="eco-orbe eco-vuela-poco relative block size-6.5 animable:animate-eco-flota"><i className="eco-orbe-luz absolute inset-0 animable:animate-eco-orbe" /></span>
+          <IconoEco className="eco-vuela-poco relative size-7 animable:animate-eco-flota" />
         </button>
         <Notificaciones
           contadores={datos?.contadores ?? null}

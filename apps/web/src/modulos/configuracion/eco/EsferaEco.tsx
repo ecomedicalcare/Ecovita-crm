@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import { useNombreEco } from '@/marco/eco/identidad';
+import { IconoEco } from '@/marco/eco/IconoEco';
 import { OrbeEco } from '@/marco/eco/OrbeEco';
 import type { ModoEsfera } from '@/marco/eco/esfera';
 import { ponerTraje } from '@/marco/eco/traje';
@@ -23,7 +24,7 @@ const redondo = (v: number) => Math.round(v * 100) / 100;
 function Muestra({ e }: { e: Esfera }) {
   const caja = useRef<HTMLDivElement>(null), [modo, setModo] = useState<ModoEsfera>('reposo'), [traje, setTraje] = useState('');
   useEffect(() => { if (caja.current) { ponerTraje(caja.current, e); setTraje(JSON.stringify(e)); } }, [e]);
-  const boton = <span aria-hidden="true" className="eco-orbe eco-lado-orbe relative block flex-none"><i className="eco-orbe-luz absolute inset-0 animable:animate-eco-orbe" /></span>;
+  const boton = <IconoEco className="eco-lado-orbe relative flex-none" clave={traje} />;
   return (
     <div className="flex flex-col gap-4">
       <div ref={caja} aria-hidden="true" className="grid grid-cols-3 gap-4 max-sm:gap-2">
@@ -65,7 +66,7 @@ function Formulario({ d }: { d: PanelAspecto }) {
               const tono = esferaDe({ ...e, color: c }, d.personaje).color;
               return (
                 <Opcion key={c} seleccionado={e.color === c} detalle={c === 'personalidad' ? `Ahora, ${NOMBRE_COLOR[tono]}` : undefined} onClick={() => vestir({ color: c })}>
-                  <span className="flex items-center gap-2"><span aria-hidden="true" data-eco-color={tono} className="eco-orbe block size-4 flex-none" /><span className="min-w-0">{c === 'personalidad' ? 'El de su personalidad' : NOMBRE_COLOR[c]}</span></span>
+                  <span className="flex items-center gap-2"><IconoEco quieta color={tono} clave={`${tono}${e.estilo}`} className="relative size-6 flex-none" /><span className="min-w-0">{c === 'personalidad' ? 'El de su personalidad' : NOMBRE_COLOR[c]}</span></span>
                 </Opcion>
               );
             })}

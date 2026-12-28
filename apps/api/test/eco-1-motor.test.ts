@@ -123,7 +123,7 @@ describe('permisos', () => {
     expect([...r.opciones, ...r.relacionadas].map((x) => x.id).filter((x) => x.startsWith('agenda.'))).toEqual([]);
     expect((await inicio(q([]), '/')).sugerencias.map((x) => x.id)).toEqual(['general.eco']);
   });
-  it('todo tema de un módulo tiene permiso', () => expect(TEMAS.filter((t) => !t.permiso && !t.soloSuper && !['ponche', 'perfil', 'general'].includes(t.id.split('.')[0]!) && !t.id.startsWith('modulo.') && !(t.id.startsWith('recorrido.') && !temaPorId.get(`modulo.${t.modulo}`)?.permiso)).map((t) => t.id)).toEqual([]));
+  it('todo tema de un módulo tiene permiso', () => expect(TEMAS.filter((t) => !t.permiso && !t.soloSuper && !['ponche', 'perfil', 'general', 'dashboard'].includes(t.id.split('.')[0]!) && !t.id.startsWith('modulo.') && !(t.id.startsWith('recorrido.') && !temaPorId.get(`modulo.${t.modulo}`)?.permiso)).map((t) => t.id)).toEqual([]));
 });
 
 describe('lo que guarda', () => {

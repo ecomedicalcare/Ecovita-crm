@@ -51,7 +51,7 @@ export async function leerGratis(texto: string, { voz, velocidad, vigente, unica
   if (!puedeEnVivo() || (demora > LENTO && !unica)) return false;
   if (listo !== voz && !unica) { void calentar(voz); return false; }
 
-  const frases = partirFrases(texto), hacer = (i: number) => (frases[i] ? encargar(voz, frases[i]) : null);
+  const frases = partirFrases(texto), largo = Math.max(1, frases.join('').length), antes = (i: number) => frases.slice(0, i).join('').length / largo, hacer = (i: number) => (frases[i] ? encargar(voz, frases[i]) : null);
   const tope = new Promise<Entrega>((r) => setTimeout(() => r({ id: 0, error: 'tarda' }), unica ? SIN_OTRA_MS : PRIMERA_MS));
   preparando?.(true);
   let va = hacer(0);
@@ -62,7 +62,7 @@ export async function leerGratis(texto: string, { voz, velocidad, vigente, unica
     if (!e.wav) { olvidar(); return i > 0; }
     listo = voz;
     demora = e.ms! / 1000 / e.segundos!;
-    if (!(await sonar(new Blob([e.wav], { type: 'audio/wav' }), velocidad))) { olvidar(); return i > 0; }
+    if (!(await sonar(new Blob([e.wav], { type: 'audio/wav' }), velocidad, [antes(i), antes(i + 1)]))) { olvidar(); return i > 0; }
     if (!vigente()) return true;
     va = sigue;
   }

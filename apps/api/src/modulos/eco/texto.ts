@@ -22,11 +22,22 @@ const CANON = new Map<string, string>();
 for (const g of GRUPOS) for (const p of g) if (!CANON.has(raiz(p))) CANON.set(raiz(p), raiz(g[0]!));
 export const RAICES_CONOCIDAS: ReadonlySet<string> = new Set(CANON.keys());
 
+/**
+ * eco-17 (Carlos, 28-dic-2026) · Las mismas palabras que dicen cosas distintas se separan antes de comparar: un «reporte
+ * médico» es el informe de un estudio (PACS), un «reporte de ventas» es de Finanzas, y los «resultados» de un paciente
+ * no son el «estado de resultados». Se aplica igual a la pregunta y a las frases de la guía. Recibe el texto normalizado.
+ */
+const DE_IMAGEN = '(?:imagen|imagenes|estudio|sonografia|sono|ecografia|ultrasonido|radiografia|rayos x|rx|placa|tomografia|mamografia|resonancia|doppler|paciente)';
+const REPORTE_MEDICO = new RegExp(`\\breportes? (?:(medicos?|clinicos?|radiologicos?)|(?=(?:de|del|para) (?:(?:un|una|la|el|mi) )?${DE_IMAGEN}\\b))`, 'g');
+export const distinguir = (t: string) => (/\b(ocupacional|salud|empresas?|visita)\b/.test(t) ? t : t.replace(REPORTE_MEDICO, 'informe medico ')).replace(/ {2,}/g, ' ').trim()
+  .replace(/\bestados? de resultados?\b/g, 'estadoresultado').replace(/\bbase de datos\b/g, 'basededatos').replace(/\b(copias? de seguridad|backup)\b/g, 'respaldo')
+  .replace(/\b(rayos x|rx|placas?)\b/g, 'radiografia');
+
 /** Palabras con peso de una frase, ya en su forma común y sin repetir. */
 export function palabrasDe(texto: string): string[] {
   const out = new Set<string>();
   // «Cuánto debo» y «a quién le debo» hablan de deudas de la clínica; «qué debo hacer», no
-  for (const p of normalizar(texto).replace(/\b(cuanto|quien)( les?)? (?:debo|debemos)\b(?! \w+[aei]r\b)/g, '$1 pordeber').split(' ')) {
+  for (const p of distinguir(normalizar(texto)).replace(/\b(cuanto|quien)( les?)? (?:debo|debemos)\b(?! \w+[aei]r\b)/g, '$1 pordeber').split(' ')) {
     if (!p || VACIAS.has(p)) continue;
     const r = raiz(p);
     out.add(CANON.get(r) ?? r);

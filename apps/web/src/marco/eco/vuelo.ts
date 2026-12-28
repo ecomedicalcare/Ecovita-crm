@@ -1,5 +1,8 @@
 import type { Lugar } from './esfera';
 
+/** eco-17 · La red llena esta parte de su icono; el resto es el cristal oscuro que la rodea. */
+export const DE_ORBE = 0.86;
+
 /** eco-15 · Las cuentas del vuelo de la esfera, aparte del lienzo para poder probarlas. */
 export interface Caja { left: number; top: number; right: number; bottom: number; width: number; height: number }
 const suave = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);

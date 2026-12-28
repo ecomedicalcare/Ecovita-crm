@@ -13,9 +13,9 @@ const base = { modulo: 'general' } as const;
 /** eco-1 · Lo que vale para todo el sistema. */
 export const GENERAL: Tema[] = [
   { ...base, id: 'general.eco', titulo: 'Qué puede hacer Eco',
-    frases: ['que puedes hacer', 'que sabes hacer', 'quien eres', 'que eres', 'como funcionas', 'para que sirves', 'ayuda', 'en que me ayudas', 'que preguntas contestas', 'eres una ia'],
+    frases: ['que puedes hacer', 'que sabes hacer', 'quien eres', 'que eres', 'como funcionas', 'para que sirves', 'ayuda', 'en que me ayudas', 'eres una ia'],
     texto: 'Soy Eco. Te digo cómo se hace cada cosa y dónde está, y te doy algunas cifras del día. Conozco todos los módulos: **Agenda**, **Pacientes**, la consulta, los documentos, las imágenes, las finanzas, el inventario, la nómina y la configuración. También te enseño cualquier módulo con un **recorrido** en su propia pantalla. También anoto tareas, creo, muevo y cancelo citas y registro pacientes, siempre que me digas **Sí, hazlo**. Nunca cobro ni toco la historia clínica.',
-    relacionadas: ['general.acciones', 'agenda.crear', 'consultorio.atender', 'ventas.crear', 'general.buscar'] },
+    acciones: [{ tipo: 'preguntas', txt: 'Ver todas las preguntas' }], relacionadas: ['general.acciones', 'agenda.crear', 'consultorio.atender', 'ventas.crear', 'general.buscar'] },
   { ...base, id: 'general.acciones', titulo: 'Lo que Eco hace por ti',
     frases: ['que puedes hacer por mi', 'que acciones haces', 'eco hazlo tu', 'puedes crear tareas', 'dar ordenes a eco', 'puedes confirmar una cita', 'que te puedo pedir que hagas', 'eco crea citas', 'eco registra pacientes'],
     texto: 'Pídemelo como se lo dirías a un compañero. Te enseño lo que voy a hacer y solo lo hago si tocas **Sí, hazlo**. Casi todo se puede deshacer después, si tu usuario tiene el permiso. Si falta un dato, te lo pregunto.',

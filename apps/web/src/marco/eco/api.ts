@@ -1,4 +1,4 @@
-import type { AnotarRecorrido, CentroDoc, GloboEco, HacerEco, HechoEco, ImagenEco, InicioEco, MiEco, MisRecorridos, NovedadesEco, PersonalEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
+import type { AnotarRecorrido, CatalogoEco, CentroDoc, GloboEco, HacerEco, HechoEco, ImagenEco, InicioEco, MiEco, MisRecorridos, NovedadesEco, PersonalEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -8,6 +8,9 @@ const enviar = <T>(accion: string, datos: unknown) => api<T>(`${B}${accion}`, { 
 export const bajarAudio = (accion: string, datos: unknown) => apiBlob(`${B}${accion}`, true, datos);
 export const claveInicio = (pagina: string) => `${B}inicio?pagina=${encodeURIComponent(pagina)}`;
 export const inicio = (clave: string) => api<InicioEco>(clave);
+/** eco-17 · Todo lo que esta persona le puede preguntar. */
+export const CLAVE_PREGUNTAS = `${B}preguntas`;
+export const preguntas = () => api<CatalogoEco>(CLAVE_PREGUNTAS);
 export const CLAVE_RESUMEN = `${B}resumen`;
 export const resumen = () => api<ResumenEco>(CLAVE_RESUMEN);
 export const preguntar = (p: PreguntarEco) => enviar<RespuestaEco>('preguntar', p);

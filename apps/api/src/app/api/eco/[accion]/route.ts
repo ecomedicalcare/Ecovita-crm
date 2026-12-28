@@ -4,6 +4,7 @@ import { permitir } from '@/lib/limites';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { guardarMio, leerMio } from '@/modulos/eco/aspecto-ajustes';
 import { hacer } from '@/modulos/eco/acciones';
+import { preguntas } from '@/modulos/eco/catalogo';
 import { disponible, preguntarIa } from '@/modulos/eco/ia';
 import { crearImagen } from '@/modulos/eco/ia-imagen';
 import { globo } from '@/modulos/eco/globo';
@@ -19,7 +20,7 @@ export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/eco/inicio?pagina=… — lo que Eco ofrece al abrir; GET /api/eco/resumen — el resultado de cada módulo que puede ver; GET /api/eco/novedades — lo que Eco dice por su cuenta; GET /api/eco/membrete — el logo y los datos de la clínica para el PDF que escribe la IA; GET /api/eco/identidad — el nombre, la voz y el lugar elegidos; GET /api/eco/mio — lo que esta persona cambió de Eco para sí; GET /api/eco/globo — los mensajes de su globito; GET /api/eco/recorridos — los que terminó, los obligatorios que le faltan y los textos de la clínica. Cualquier usuario con sesión; cada tema revisa su permiso. */
+/** GET /api/eco/inicio?pagina=… — lo que Eco ofrece al abrir; GET /api/eco/resumen — el resultado de cada módulo que puede ver; GET /api/eco/novedades — lo que Eco dice por su cuenta; GET /api/eco/preguntas — todo lo que esta persona le puede preguntar; GET /api/eco/membrete — el logo y los datos de la clínica para el PDF que escribe la IA; GET /api/eco/identidad — el nombre, la voz y el lugar elegidos; GET /api/eco/mio — lo que esta persona cambió de Eco para sí; GET /api/eco/globo — los mensajes de su globito; GET /api/eco/recorridos — los que terminó, los obligatorios que le faltan y los textos de la clínica. Cualquier usuario con sesión; cada tema revisa su permiso. */
 export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
   if (accion === 'resumen') return json(await resumenEco({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
   if (accion === 'novedades') return json(await novedades({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
@@ -27,6 +28,7 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
   if (accion === 'mio') return json(await leerMio({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
   if (accion === 'globo') return json(await globo({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
   if (accion === 'recorridos') return json(await misRecorridos({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
+  if (accion === 'preguntas') return json(await preguntas({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
   if (accion === 'membrete') return json(await centroDoc(), SIN_CACHE);
   if (accion !== 'inicio') throw new HttpError(404, 'Acción no reconocida.', 'accion');
   const q = { uid: ctx.usuarioId, claims: ctx.claims };

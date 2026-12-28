@@ -14,7 +14,7 @@ export const SISTEMA: Tema[] = [
     pasos: ['En Usuarios pulsa **Nuevo usuario** y pon su nombre, correo y rol.', 'Elige si le llega una invitación por correo o le das una contraseña temporal.', 'Guarda. Empieza con los permisos de su rol; ajústalos en **Permisos**.'],
     acciones: [USU], relacionadas: ['usuarios.permisos', 'usuarios.clave', 'medicos.usuario'] },
   { ...usu, id: 'usuarios.permisos', titulo: 'Cambiar los permisos de alguien',
-    frases: ['cambiar los permisos de un usuario', 'quitarle permisos a alguien', 'quitar un permiso a un usuario', 'que un usuario no vea las finanzas', 'permisos de una persona', 'permisos por defecto de un rol', 'darle permiso a la recepcionista'],
+    frases: ['cambiar los permisos de un usuario', 'quitarle permisos a alguien', 'quitar un permiso a un usuario', 'que un usuario no vea las finanzas', 'permisos de una persona', 'permisos por defecto de un rol', 'darle permiso a la recepcionista', 'darle permiso a alguien', 'darle permisos a un usuario'],
     texto: 'En Usuarios pulsa **Permisos** en la fila de esa persona, marca lo que puede ver y hacer, y guarda. Con **Aplicar plantilla** vuelve a los de su rol. Lo que trae cada rol se cambia en la pestaña **Permisos por defecto**.',
     acciones: [USU], relacionadas: ['usuarios.crear', 'usuarios.panel'] },
   { ...usu, id: 'usuarios.cifras', titulo: 'Elegir a quién le da cifras Eco',
@@ -53,7 +53,7 @@ export const SISTEMA: Tema[] = [
     acciones: [PER], relacionadas: ['general.2fa'] },
 
   { modulo: 'cfg_empresa', permiso: 'puede_cfg_clinica', id: 'cfg.datos', titulo: 'Cambiar los datos de la clínica',
-    frases: ['cambiar los datos de la clinica', 'cambiar la direccion del centro', 'cambiar el telefono de la clinica', 'rnc de la clinica', 'nombre de la clinica en los documentos'],
+    frases: ['cambiar los datos de la clinica', 'cambiar la direccion del centro', 'cambiar el telefono de la clinica', 'rnc de la clinica', 'nombre de la clinica en los documentos', 'direccion de la clinica', 'telefono de la clinica', 'cambiar el nombre de la clinica'],
     texto: 'En Configuraciones › Mi empresa › **Datos y contacto**. Salen en los membretes, las facturas y los correos.',
     acciones: [en('empresa', 'datos', 'Datos de la clínica')], relacionadas: ['cfg.logo', 'cfg.horario'] },
   { modulo: 'cfg_empresa', permiso: 'puede_cfg_clinica', id: 'cfg.logo', titulo: 'Cambiar el logo, la firma o el sello de la clínica',

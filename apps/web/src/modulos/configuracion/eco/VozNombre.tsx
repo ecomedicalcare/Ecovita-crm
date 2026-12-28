@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import { callar, probar } from '@/marco/eco/voz';
+import { IconoEco } from '@/marco/eco/IconoEco';
 import * as api from './api';
 import { Pronunciacion } from './Pronunciacion';
 import { VozEleven } from './VozEleven';
@@ -62,7 +63,7 @@ function Formulario({ d }: { d: PanelVozEco }) {
   return (
     <form className="flex flex-col gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
       <Card className="flex-row flex-wrap items-center gap-4 p-6 max-sm:p-4">
-        <span aria-hidden="true" className="eco-orbe block size-12 flex-none" />
+        <IconoEco className="relative size-12 flex-none" />
         <div className="min-w-0 flex-1 basis-48">
           <p className="m-0 text-lg leading-tight font-semibold break-words">{nombre}</p>
           <p className={APAGADO}>{preparando ? 'Preparando la voz. La primera vez tarda un poco más.' : fraseDePrueba(nombre)}</p>

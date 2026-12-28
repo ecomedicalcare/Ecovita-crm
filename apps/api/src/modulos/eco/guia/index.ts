@@ -1,4 +1,4 @@
-import { DESCRIPCION_MODULO, MODULOS_MENU_ECOGNIA, tieneRecorrido, type AccionEco, type ClaveRecorrido, type PermisoPedido } from '@ecovita/shared';
+import { DESCRIPCION_MODULO, MODULOS_MENU_ECOGNIA, PANTALLAS_RECORRIDO, tieneRecorrido, type AccionEco, type ClaveRecorrido, type PermisoPedido } from '@ecovita/shared';
 import type { Tema } from '../motor';
 import { normalizar, palabrasDe } from '../texto';
 import { AGENDA } from './agenda';
@@ -10,6 +10,7 @@ import { DOCUMENTOS } from './documentos';
 import { FINANZAS } from './finanzas';
 import { GENERAL } from './general';
 import { IMAGENES } from './imagenes';
+import { MAS } from './mas';
 import { PACIENTES } from './pacientes';
 import { PERSONAL } from './personal';
 import { SISTEMA } from './sistema';
@@ -17,7 +18,7 @@ import { VENTAS } from './ventas';
 
 /** eco-1 · Toda la guía de Eco. Un módulo nuevo se enseña con su archivo aquí al lado y una línea en GUIA. */
 const GUIA: readonly Tema[] = [...GENERAL, ...AGENDA, ...PACIENTES, ...VENTAS, ...FINANZAS,
-  ...CONSULTA, ...DOCUMENTOS, ...IMAGENES, ...CATALOGOS, ...CONTABLE, ...PERSONAL, ...SISTEMA, ...CONVERSACIONES];
+  ...CONSULTA, ...DOCUMENTOS, ...IMAGENES, ...CATALOGOS, ...CONTABLE, ...PERSONAL, ...SISTEMA, ...CONVERSACIONES, ...MAS];
 /** Módulos con guía propia: de esos ya se explica cada cosa. */
 export const CON_GUIA: ReadonlySet<string> = new Set(GUIA.map((t) => t.modulo));
 
@@ -30,9 +31,17 @@ const verRecorrido = (k: string): AccionEco[] => (tieneRecorrido(k) ? [{ tipo: '
 /** eco-3 · «Enséñame la Agenda», «recorrido de Pacientes»: el recorrido de ese módulo, con su mismo permiso. */
 const RECORRIDOS: Tema[] = MODULOS_MENU_ECOGNIA.filter((m) => !m.oculto && !m.soon && tieneRecorrido(m.k)).map((m) => ({
   id: `recorrido.${m.k}`, modulo: m.k, titulo: `Recorrido de ${m.l}`, permiso: (m.p ?? undefined) as PermisoPedido | PermisoPedido[] | undefined,
-  frases: [`recorrido de ${m.l}`, `ensename el modulo ${m.l}`, `tour de ${m.l}`, `como funciona el modulo ${m.l}`], peso: 1.12, exige: /recorr|tour|ensen|funcion|explic/,
+  frases: m.k.startsWith('cfg_') ? [`recorrido de la configuracion de ${m.l}`, `ensename a configurar ${m.l}`, `recorrido de configurar ${m.l}`] : [`recorrido de ${m.l}`, `ensename el modulo ${m.l}`, `tour de ${m.l}`, `como funciona el modulo ${m.l}`], peso: 1.12, exige: /recorr|tour|ensen|funcion|explic/,
   texto: 'Te enseño la pantalla paso a paso: ilumino cada parte y te digo para qué sirve. No cambia nada.',
   acciones: [{ tipo: 'recorrido', clave: m.k as ClaveRecorrido, txt: 'Empezar el recorrido' }],
+}));
+
+/** eco-17 · Los de una pantalla que no es un módulo («hacer un estudio», «abrir la caja»). Solo salen si se pide verlos. */
+const PANTALLAS: Tema[] = Object.entries(PANTALLAS_RECORRIDO).map(([k, p]) => ({
+  id: `recorrido.${k}`, modulo: p.modulo, titulo: `Recorrido: ${p.titulo}`, permiso: (p.permiso ?? undefined) as PermisoPedido | undefined, soloSuper: p.soloSuper,
+  frases: [`recorrido de ${p.titulo}`, `ensename a ${p.titulo}`, `muestrame como ${p.titulo}`], peso: 1.02, exige: /recorr|tour|ensen|muestr/,
+  texto: 'Te llevo a la pantalla y te enseño cada parte. No cambia nada.',
+  acciones: [{ tipo: 'recorrido', clave: k as ClaveRecorrido, txt: 'Empezar el recorrido' }],
 }));
 
 /**
@@ -52,7 +61,7 @@ const MODULOS: Tema[] = MODULOS_MENU_ECOGNIA.filter((m) => !m.oculto && !m.soon 
   };
 });
 
-export const TEMAS: readonly Tema[] = [...GUIA, ...MODULOS, ...RECORRIDOS];
+export const TEMAS: readonly Tema[] = [...GUIA, ...MODULOS, ...RECORRIDOS, ...PANTALLAS];
 export const temaPorId: ReadonlyMap<string, Tema> = new Map(TEMAS.map((t) => [t.id, t]));
 
 /** Lo que se ofrece al abrir, según la pantalla en la que está la persona. */

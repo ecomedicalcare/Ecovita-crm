@@ -9,6 +9,7 @@ import { abrirEco, pedirEco } from './abrir';
 import * as api from './api';
 import { encender } from './Campana';
 import { useNombreEco } from './identidad';
+import { IconoEco } from './IconoEco';
 import { OndasBoton } from './OndasBoton';
 import { botonDe } from './useGlobo';
 import { sumarDeEquipo } from './recorridos/mios';
@@ -56,7 +57,7 @@ export function AvisosEco() {
       {n && (
         <aside className="eco-aviso fixed flex flex-col gap-4 overflow-y-auto scroll-oculto rounded-lg border border-border bg-popover p-4 md:gap-6 md:p-6 text-popover-foreground shadow-lg animable:animate-tarea-aviso" aria-label={`Aviso de ${nombre}`}>
           <header className="flex items-center gap-2">
-            <span aria-hidden="true" className="eco-orbe block size-6 flex-none" />
+            <IconoEco className="relative size-8 flex-none" />
             <b className="min-w-0 flex-1 text-base">{n.titulo}</b>
             <BotonIcono icono="x" etiqueta="Cerrar el aviso" className="pointer-coarse:size-12" onClick={() => visto(n)} />
           </header>
