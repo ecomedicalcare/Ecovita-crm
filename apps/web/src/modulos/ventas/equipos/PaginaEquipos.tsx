@@ -7,7 +7,6 @@ import { api } from '@/lib/api';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { dinero } from '../api';
 import { SUB } from '../clases';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Ventas › Equipos sin conexión (pos-4, docs/plan-pos.md §3). Muestra:

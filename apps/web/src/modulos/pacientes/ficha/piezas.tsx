@@ -4,7 +4,6 @@ import { BotonEnlace, Boton, Icono, money } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import type { Tono } from '@/components/ecognia/tonos';
 import { FOCO } from '../clases';
-import '@/estilos/modulos-propios.css';
 
 /** Piezas de la ficha (pac-components.php § 1): fechas, insignias de estado, vacío, cabecera, botón, fila y acción. */
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];

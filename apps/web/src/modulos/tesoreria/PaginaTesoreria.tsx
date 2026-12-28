@@ -7,7 +7,6 @@ import { Cuentas } from './Cuentas';
 import { CuentasPorCobrar, CuentasPorPagar } from './CxP';
 import { Gastos } from './Gastos';
 import { Tasas } from './Tasas';
-import '@/estilos/modulos-propios.css';
 
 /** Finanzas › Tesorería (fin-7): Cuentas (bancos y cajas chicas) · Gastos · Por pagar · Por cobrar (fin-7c2) · Conciliación (fin-7d1) · Tasas de cambio (fin-7d2). Pestaña en ?tab=. */
 const TABS = [['cuentas', 'Cuentas', 'landmark'], ['gastos', 'Gastos', 'receipt'], ['cxp', 'Por pagar', 'hourglass'], ['cxc', 'Por cobrar', 'hand-coins'], ['conciliacion', 'Conciliación', 'scale'], ['tasas', 'Tasas de cambio', 'trending-up']] as const;

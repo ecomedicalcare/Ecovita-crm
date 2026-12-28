@@ -17,7 +17,6 @@ import { Destino } from './Destino';
 import { textoFinal } from './texto';
 import { infoIdioma } from '../pdf/otros';
 import { abrirEspera } from '@/lib/ventanaDoc';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Nuevo / Editar / Renovar certificado (_swalCert): mismas secciones y validaciones; si la evaluación dice NO APTO pide la

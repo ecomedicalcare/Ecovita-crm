@@ -18,7 +18,6 @@ import { DIAS_POR_VENCER, ESTADOS, TIPOS, cedulaRD, dmy, dmyHm, dr, pctVig } fro
 import { Actividad } from './Actividad';
 import { TarjetaApostilla } from './Apostilla';
 import { FirmaSello } from './FirmaSello';
-import '@/estilos/modulos-propios.css';
 import { escribirDoc } from '@/lib/ventanaDoc';
 
 /** Detalle de un certificado (modo ver): ruta, hero con acciones, datos, signos, actividad, vigencia y verificación. */

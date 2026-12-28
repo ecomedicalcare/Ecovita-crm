@@ -14,7 +14,6 @@ import { PulsoVad, cifrasVad } from './Pulso';
 import { TablaVad } from './Tabla';
 import { VISTAS } from './util';
 import { excelVad } from './xlsx';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Vademécum (Parte B de Documentos clínicos, 26-dic-2026, con las piezas del kit): el catálogo de medicamentos que alimenta las recetas. Pulso del catálogo, vistas (todos,

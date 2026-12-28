@@ -1,7 +1,7 @@
 /*
  * Inventario e Ítems (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa. Reemplaza las hojas viejas
  * modulos/inventario/inventario.css, inventario-2.css, compras/compras.css y modulos/items/items.css, clasif/clasif.css,
- * masivos/masivos.css y arrastre/arrastre.css. Lo genera modulos-propios.css (los dos módulos están fuera del CSS inicial).
+ * masivos/masivos.css y arrastre/arrastre.css. Lo genera la hoja única (index.css).
  */
 
 @theme {

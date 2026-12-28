@@ -2,7 +2,6 @@ import { useSearchParams } from 'react-router-dom';
 import { CabeceraPagina, Pagina, PestanasGoo } from '@/kit';
 import { Facturas } from './Facturas';
 import { Reporte606 } from './Reporte606';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Finanzas › Compras (fin-7c1): facturas de proveedor (con retenciones y pagos parciales desde caja o banco) y el Formato

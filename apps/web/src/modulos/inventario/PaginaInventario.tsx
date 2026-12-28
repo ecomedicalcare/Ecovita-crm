@@ -27,7 +27,6 @@ import { PanelOrden } from './compras/PanelOrden';
 import { ModalInsumos } from './estudios/ModalInsumos';
 import { err, rd } from './util';
 import { MAS, MENOS, SUB } from './clases';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Inventario médico: cifras con su «Resumen», requiere atención, vistas con conteo, filtros en la URL, existencias

@@ -4,7 +4,6 @@ import type { FilaHc } from '@ecovita/shared';
 import { AccionesCabecera, Boton, CabeceraPagina, Pagina, Seccion, toast } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { EnVivo } from '@/kit/Seccion';
-import '@/estilos/modulos-propios.css';
 import * as api from './api';
 import { Lista, SeccionesHc } from './Lista';
 import { Datalists } from './listas';

@@ -10,7 +10,6 @@ import { enviar } from '../api';
 import { GOTA, PIE_DER, REJILLA, ROTULO, TARJETA } from '../clases';
 import { CabezaPane, conK, errorDe, sevI } from '../util';
 // ModalAlergia también se abre desde el Consultorio, que no carga las utilidades de Historia (index.css las excluye)
-import '@/estilos/modulos-propios.css';
 
 /**
  * Alergias: tarjetas con el color de la severidad, «Niega alergias» (queda constancia), agregar / editar en un modal y

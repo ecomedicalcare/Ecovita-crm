@@ -23,7 +23,6 @@ import { CitaMedico } from './CitaMedico';
 import { useVenta } from './useVenta';
 import { useMenuPos } from './menu/useMenuPos';
 import { AVISO, Saldo } from './piezas';
-import '@/estilos/modulos-propios.css';
 
 /**
  * POS (pos-1, docs/plan-pos.md): pantalla aparte para la 2 en 1 de recepción, solo en modo claro y pensada para el dedo.

@@ -17,7 +17,6 @@ import { ModalCorreo } from './ModalCorreo';
 import { ModalZip } from './ModalZip';
 import { PulsoDl, cifrasDl } from './Pulso';
 import { PESTANAS } from './util';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Documentos médico-legales · bandeja: pulso, pestañas por estado con conteo,

@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { Cargando, Pagina, Vacio, useYaAbierto, Reintentar } from '@/kit';
-import '@/estilos/modulos-propios.css';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPCIONES, opciones } from './api';
 import { Directorio } from './Directorio';

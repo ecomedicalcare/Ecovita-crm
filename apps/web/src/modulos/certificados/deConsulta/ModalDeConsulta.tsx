@@ -7,7 +7,6 @@ import { claveDetalle, detalle, enviar } from '../api';
 import { desarmar, textoFinal } from '../modal/texto';
 import { TIPOS, dmy, dr } from '../util';
 import { VACIO, actualizar, diferencias, escribir, formDe, hastaReposo, leer, redactar, revisar, type FormDeConsulta, type Redaccion } from './texto';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Licencia médica y constancia de asistencia (con-4): salen de la consulta con el paciente, el médico, el diagnóstico y la

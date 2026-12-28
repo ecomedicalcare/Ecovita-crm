@@ -5,7 +5,6 @@ import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { useAuth } from '@/auth/AuthContext';
 import { Resumen } from './Resumen';
-import '@/estilos/modulos-propios.css';
 
 // M4 (Parte B): cada pestaña que no es la de entrada baja sola al abrirla
 const Asientos = lazy(() => import('./Asientos').then((x) => ({ default: x.Asientos })));

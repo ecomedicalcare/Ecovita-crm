@@ -11,7 +11,6 @@ import { PorFacturar } from './PorFacturar';
 import { TurnoVivo } from './TurnoVivo';
 import { SUB, TITULO } from '../clases';
 import { colsCaja } from './columnas';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Ventas › Caja (fin-4c): abrir el turno con el fondo, ver en vivo lo cobrado por método y los cobros del turno,
