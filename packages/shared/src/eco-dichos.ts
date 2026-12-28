@@ -11,6 +11,9 @@ export const FRASES_ECO = {
   vuelve_2: 'Dime, {n}. ¿En qué te ayudo?',
   vuelve_3: 'Hola de nuevo, {n}. ¿Qué necesitas?',
   vuelve_4: 'Cuéntame, {n}. ¿Qué buscamos?',
+  toque_1: 'Dime, {n}. ¿En qué puedo ayudarte?',
+  toque_2: '¿Qué quieres saber, {n}?',
+  toque_3: 'Pregúntame lo que necesites, {n}.',
   sirvio: '¡Gracias! Cuando quieras repetirlo, está en Recorridos.',
   no_sirvio: 'Gracias por decírmelo. Ya le avisé al administrador para que lo mejoremos.',
   elegir: 'Elige un módulo y te lo enseño.',
@@ -27,4 +30,7 @@ const VUELVE = ['vuelve_1', 'vuelve_2', 'vuelve_3', 'vuelve_4'] as const;
 /** La primera vez saluda según la hora; después varía, para no sonar a grabación. `vez` cuenta desde 0. */
 export const saludoEco = (hora: number, vez: number): DichoEco =>
   (vez > 0 ? VUELVE[(vez - 1) % VUELVE.length]! : hora >= 5 && hora < 12 ? 'dia' : hora >= 12 && hora < 19 ? 'tarde' : 'noche');
+const TOQUE = ['toque_1', 'toque_2', 'toque_3'] as const;
+/** eco-16 (Carlos, 28-dic-2026) · Al tocar la esfera pregunta en qué ayuda; nunca dice cifras. */
+export const alTocarEco = (vez: number): DichoEco => TOQUE[vez % TOQUE.length]!;
 export const respuestaOpinion = (sirvio: boolean): DichoEco => (sirvio ? 'sirvio' : 'no_sirvio');

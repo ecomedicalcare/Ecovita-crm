@@ -64,6 +64,10 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 - **Citas y pacientes (eco-13):** «agéndale una sonografía a Juan Pérez el jueves a las 3», «mueve la cita de Rosa Pérez para el viernes»,
   «cancela la cita de las 4», «registra un paciente nuevo…». Lo que falta se pregunta de uno en uno, nunca agenda encima de otra cita y
   enseña si al paciente le llega un aviso. Todo se puede deshacer, con los mismos permisos y validaciones de Agenda y Pacientes.
+- **Esfera de ida y vuelta (eco-16, Carlos, 28-dic-2026):** al tocarla pregunta en qué ayuda (`alTocarEco`), ya no cuenta el día; las tarjetas
+  de dinero se leen en la pantalla y nunca en voz alta. Al abrir, la esfera sale de su botón y cruza al centro mientras se abre el telón, y al
+  cerrar regresa a él (`escena.ts` con `curva` y `estela.ts`). Mientras hay un globito o un aviso, las ondas de la voz salen alrededor de su
+  botón (`OndasBoton.tsx`). Con movimiento reducido o la esfera quieta, nada de esto se mueve.
 - **Saludo, voz y esfera guía (eco-15, Carlos, 27-dic-2026):** al abrirse saluda (`useSaludo.ts`, frases en `shared/eco-dichos.ts`) y cómo va el
   día lo cuenta al tocar la esfera. La voz viene encendida; apagarla se recuerda por equipo y persona (`voz/encendida.ts`). Al
   terminar un recorrido pregunta «¿Te sirvió?»; un «No» sale en la campanita del superadministrador (`avisosRecorridos`,

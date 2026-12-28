@@ -14,7 +14,7 @@ Fuentes: [Conversation Design de Google](https://developers.google.com/assistant
 4. **Palabras de todos los días.** Nada de «módulo de gestión», «parámetros» ni «funcionalidad». Lo que se oye no es un rótulo.
 5. **De tú, amable y sereno.** Sin exclamaciones de más, sin chistes, sin disculpas largas.
 6. **Variar.** El saludo no se repite igual al volver a abrirlo (`FRASES_ECO.vuelve_*`).
-7. **Al abrirse, saluda y pregunta.** El estado del día solo si se lo piden (se toca la esfera).
+7. **Al abrirse, saluda y pregunta.** Al tocar la esfera, pregunta en qué ayuda. El estado del día solo si se lo preguntan; los montos, nunca en voz alta sin que los pidan.
 8. **Solo promete lo que ya pasó.** «Ya le avisé al administrador» se dice cuando el servidor contestó.
 9. **En voz alta, solo cuentas:** nunca nombres de pacientes, ni el de quien usa el CRM (se escribe, no se dice).
 10. **Se prueba oyéndola.** Los números, las siglas y las comas cambian cómo suena.

@@ -106,6 +106,13 @@ test('el globito nunca se sale de la pantalla y se va aunque el mouse haya estad
       await page.setViewportSize({ width, height });
       await page.goto('/pacientes');
       await expect(globito(page)).toBeVisible({ timeout: 20_000 });
+      // eco-16: sus ondas salen alrededor de la esfera junto a la que habla
+      const o = page.locator('[data-eco-ondas]');
+      await expect(o).toHaveCount(1);
+      await expect.poll(async () => {
+        const w = (await o.boundingBox())!, e = await page.locator('.eco-orbe').evaluateAll((l) => l.map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.x + r.width / 2, r.y + r.height / 2] as const));
+        return Math.min(...e.map(([x, y]) => Math.hypot(w.x + w.width / 2 - x, w.y + w.height / 2 - y)));
+      }, { message: `ondas a ${width}` }).toBeLessThan(8);
       const c = (await globito(page).boundingBox())!;
       expect(c.x, `a ${width}`).toBeGreaterThanOrEqual(0);
       expect(c.y, `a ${width}`).toBeGreaterThanOrEqual(0);
@@ -120,5 +127,6 @@ test('el globito nunca se sale de la pantalla y se va aunque el mouse haya estad
     await page.mouse.move(400, 300);
     await expect(globito(page)).toBeVisible({ timeout: 20_000 });
     await expect(globito(page)).toBeHidden({ timeout: 15_000 });
+    await expect(page.locator('[data-eco-ondas]')).toHaveCount(0);
   } finally { await s.enviar('eco/admin/globo', GLOBO_DE_FABRICA); }
 });

@@ -3,6 +3,7 @@ import type { DichoGlobo } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { abrirEco, pedirEco } from './abrir';
 import { useNombreEco } from './identidad';
+import { OndasBoton } from './OndasBoton';
 import { botonDe, useGlobo } from './useGlobo';
 
 const TEXTO = 'm-0 min-w-0 flex-1 py-4 pl-4 text-left text-sm leading-snug font-medium text-pretty break-words';
@@ -57,6 +58,7 @@ export function Globo() {
   };
   const cerrar = () => { const b = botonDe(dicho.ancla); callar(); b?.focus({ preventScroll: true }); };
   return (<>{voz}
+    <OndasBoton boton={() => botonDe(dicho.ancla)} />
     <aside key={d.id} ref={caja} aria-label={`Mensaje de ${nombre}`} data-ancla={dicho.ancla}
       className="eco-globo fixed flex items-start gap-2 rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg animable:animate-eco-globo print:hidden">
       {d.accion.tipo === 'nada' ? <p className={TEXTO}>{d.texto}</p> : <button type="button" onClick={() => tocar(d)} className={`${TEXTO} cursor-pointer rounded-l-2xl bg-transparent hover:text-primary focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-12`}>{d.texto}</button>}

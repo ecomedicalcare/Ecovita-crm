@@ -26,18 +26,19 @@ export class Espigas {
   }
 
   /** En la que acompaña un recorrido solo cabe la corona, con menos puntas. `tinta` lleva el color y el brillo de su traje. */
-  pintar(ctx: CanvasRenderingContext2D, x: number, y: number, R: number, t: number, dt: number, tinta: (a: number) => string | CanvasGradient) {
-    const chica = R < 20, en = (i: number, r: number): Punto => { const a = Math.PI / 2 + (i / PUNTAS) * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; };
+  pintar(ctx: CanvasRenderingContext2D, x: number, y: number, R: number, t: number, dt: number, tinta: (a: number) => string | CanvasGradient, enBoton = false) {
+    // En su botón van menos y más altas (todas juntas parecían un aro), y con sus ecos aunque sea la de la cabecera
+    const chica = R < 20, media = enBoton || (!chica && R < 34), alto = media ? ALTO_CORONA * 1.7 : ALTO_CORONA, en = (i: number, r: number): Punto => { const a = Math.PI / 2 + (i / PUNTAS) * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; };
     ctx.save();
     ctx.lineJoin = ctx.lineCap = 'round';
-    if (!chica) this.pintarEcos(ctx, R, t, dt, en, tinta);
+    if (!chica || enBoton) this.pintarEcos(ctx, R, t, dt, en, tinta);
     if (this.nivel > 0.01) {
       const v0 = Math.min(1, this.nivel * 6);
       ctx.lineWidth = chica ? 1 : Math.max(1.5, R * 0.018); ctx.strokeStyle = tinta(1);
-      for (let i = 0; i < PUNTAS; i += chica ? 3 : 1) {
+      for (let i = 0; i < PUNTAS; i += chica ? 3 : media ? 2 : 1) {
         const v = this.banda(i);
         ctx.globalAlpha = (0.18 + Math.min(0.8, v)) * v0;
-        ctx.beginPath(); ctx.moveTo(...en(i, R * 1.1)); ctx.lineTo(...en(i, R * (1.115 + v * ALTO_CORONA))); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(...en(i, R * 1.1)); ctx.lineTo(...en(i, R * (1.115 + v * alto))); ctx.stroke();
       }
     }
     ctx.restore();

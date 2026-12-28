@@ -1,5 +1,6 @@
 import { Esfera, type Lugar, type ModoEsfera } from './esfera';
 import { origenEco, sinMovimiento } from './escena';
+import { Estela, pintarCuerpo } from './estela';
 import { curva, juntoA, type Caja } from './vuelo';
 import { leerTraje, type Traje } from './traje';
 
@@ -10,8 +11,7 @@ import { leerTraje, type Traje } from './traje';
  * toques. Sin movimiento no vuela: se queda en la ventana.
  */
 interface Destino { clave: string; lugar: Lugar }
-interface Punto { x: number; y: number; r: number; t: number }
-const VISITA_MS = 1300, ESTELA_MS = 260, DESTELLO_MS = 2600;
+const VISITA_MS = 1300, DESTELLO_MS = 2600;
 
 let viaje: { fin: () => void; volver: () => void; vuelve: () => boolean; esfera: Esfera } | null = null;
 const cajaDe = (e: Element | null): Caja | null => { const r = e?.getBoundingClientRect(); return r && r.width > 1 && r.height > 1 ? r : null; };
@@ -35,8 +35,9 @@ function armar(origen: Lugar) {
   document.body.append(cv);
   document.documentElement.dataset.ecoFuera = '';
   const traje: Traje = leerTraje(cv), esfera = new Esfera(ctx, sinMovimiento, traje), quieto = () => esfera.quieto();
-  let W = 0, H = 0, raf = 0, sucio = true, a: Destino = { clave: 'origen', lugar: origen }, de: Lugar = origen, t0 = 0, dura = 0, llego = true, casa = false, brillo = 0, foco: Element | null = null, focoEn = 0, estela: Punto[] = [];
-  let ultima: Punto = { ...origen, t: 0 };
+  let W = 0, H = 0, raf = 0, sucio = true, a: Destino = { clave: 'origen', lugar: origen }, de: Lugar = origen, t0 = 0, dura = 0, llego = true, casa = false, brillo = 0, foco: Element | null = null, focoEn = 0;
+  const estela = new Estela();
+  let ultima = origen;
   esfera.modo = 'piensa';
   esfera.ir(origen, true);
 
@@ -76,35 +77,18 @@ function armar(origen: Lugar) {
       if (casa) return fin();
       if (d.clave !== 'espera') { esfera.destello(); brillo = t; }
     }
-    if (!va && k < 1) estela.push({ ...lugar, t });
-    pintarEstela(t);
-    pintarCuerpo(lugar);
+    if (!va && k < 1) estela.dejar(lugar, t);
+    estela.pintar(ctx, traje, t);
+    pintarCuerpo(ctx, traje, lugar);
     esfera.ir(lugar, true);
     esfera.cuadro(t);
-    ultima = { ...lugar, t };
+    ultima = lugar;
   };
   /** En reposo borra solo su alrededor: el lienzo mide toda la pantalla. */
   const limpiar = (t: number, l: Lugar, todo: boolean) => {
     if (todo || !llego || t - brillo < DESTELLO_MS || t - t0 < dura + 400) return ctx.clearRect(0, 0, W, H);
     const m = l.r * 4 + 12;
     ctx.clearRect(l.x - m, l.y - m, m * 2, m * 2);
-  };
-  const tinta = (c: readonly number[], alfa: number) => `rgba(${c.map(Math.round).join(',')},${Math.max(0, Math.min(1, alfa)).toFixed(3)})`;
-  const pintarEstela = (t: number) => {
-    estela = estela.filter((p) => t - p.t < ESTELA_MS);
-    for (const p of estela) {
-      const v = 1 - (t - p.t) / ESTELA_MS, r = p.r * (0.25 + v * 0.55), g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-      g.addColorStop(0, tinta(traje.luz, v * 0.3)); g.addColorStop(1, tinta(traje.luz2, 0));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
-    }
-  };
-  /** Chica va sobre la página, que puede ser blanca: lleva cuerpo, como la de su botón. */
-  const pintarCuerpo = ({ x, y, r }: Lugar) => {
-    const alfa = Math.max(0, Math.min(1, (90 - r) / 40));
-    if (!alfa) return;
-    const g = ctx.createRadialGradient(x - r * 0.28, y - r * 0.4, r * 0.1, x, y, r * 0.95);
-    g.addColorStop(0, tinta(traje.luz, alfa)); g.addColorStop(0.55, tinta(traje.hondo, alfa)); g.addColorStop(1, tinta(traje.hondo2, alfa));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 0.95, 0, 7); ctx.fill();
   };
   const este = {
     esfera,

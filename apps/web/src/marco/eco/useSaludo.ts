@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { fraseEscrita, saludoEco, type ResumenEco } from '@ecovita/shared';
+import { alTocarEco, fraseEscrita, saludoEco, type DichoEco } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import type { Dicho } from './voz';
 
@@ -9,12 +9,14 @@ const horaRd = () => Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', 
 
 /**
  * eco-15 (Carlos, 27-dic-2026: «cada vez que abro el chat me da el estado del CRM; quiero que salude») · Al abrirse, Eco saluda y pregunta.
- * Cómo va el día lo cuenta solo si se lo piden, tocando la esfera; las cifras de cada módulo siguen a la vista.
+ * eco-16 (28-dic-2026) · Al tocar la esfera pregunta en qué ayuda. Las cifras se ven en las tarjetas; nunca se dicen solas.
  */
-export function useSaludo(res: ResumenEco | undefined) {
-  const { usuario } = useAuth(), uid = usuario?.id ?? 0, nombre = (usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0], contado = useRef(false);
-  const [frase] = useState(() => saludoEco(horaRd(), veces.get(uid) ?? 0)), [contar, setContar] = useState(false);
+export function useSaludo() {
+  const { usuario } = useAuth(), uid = usuario?.id ?? 0, nombre = (usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0], contado = useRef(false), toques = useRef(0);
+  const de = (frase: DichoEco): Dicho => ({ texto: fraseEscrita(frase, nombre), frase });
+  const [que, setQue] = useState(() => de(saludoEco(horaRd(), veces.get(uid) ?? 0)));
   if (!contado.current) { contado.current = true; veces.set(uid, (veces.get(uid) ?? 0) + 1); }
-  const saludo: Dicho = { texto: fraseEscrita(frase, nombre), frase }, dia: Dicho = { texto: res?.frase ?? '', firma: res?.firma };
-  return { saludo, contar, setContar, que: contar ? dia : saludo };
+  /** La próxima pregunta, para decirla al tocar la esfera. */
+  const otra = () => { const d = de(alTocarEco(toques.current++)); setQue(d); return d; };
+  return { que, otra };
 }
