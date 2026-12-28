@@ -122,7 +122,7 @@ export const opinarEcoSchema = z.object({ turno: z.number().int().positive(), si
   pregunta: z.string().max(300).default('') });
 
 export const vistoEcoSchema = z.union([
-  z.object({ tipo: z.enum(['bienvenida', 'dia', 'cierre', 'semana']) }),
+  z.object({ tipo: z.enum(['bienvenida', 'dia', 'cierre', 'semana', 'opiniones']) }),
   z.object({ tipo: z.literal('nuevo'), clave: z.string().min(1).max(40), valor: z.number().int().min(0).max(1_000_000) }),
 ]);
 export type VistoEco = z.input<typeof vistoEcoSchema>;

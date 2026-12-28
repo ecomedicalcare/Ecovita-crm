@@ -40,7 +40,7 @@ test('en pantalla grande: el panel con el desglose, tocar una parte y pasar a ot
   const luz = (await page.locator('.eco-foco').boundingBox())!, orilla = (await panel.boundingBox())!.x;
   expect(luz.x + luz.width).toBeLessThanOrEqual(orilla);
   for (let i = 4; i <= 8; i++) await panel.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
-  await expect(panel.getByText('Eso es todo')).toBeVisible();
+  await expect(panel.getByText('Listo. ¿Te sirvió?')).toBeVisible();
   // Otro módulo, sin salir del panel
   await panel.getByRole('button', { name: 'Todos los recorridos' }).click();
   await expect(panel.getByRole('button', { name: /^Agenda.*Ya lo viste/ })).toBeVisible();
@@ -110,7 +110,7 @@ test('en el celular: la tarjeta con las partes, paso a paso', async ({ page }) =
   // Terminado es verlas todas: desde la primera
   for (let i = 6; i > 1; i--) await paso.getByRole('button', { name: 'Atrás' }).click();
   for (let i = 1; i <= 8; i++) await paso.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
-  await expect(paso.getByRole('heading', { name: 'Eso es todo' })).toBeVisible();
+  await expect(paso.getByRole('heading', { name: 'Listo. ¿Te sirvió?' })).toBeVisible();
   await paso.getByRole('button', { name: 'Otro recorrido' }).click();
   await expect(eco.getByRole('button', { name: /^Agenda.*Ya lo viste/ })).toBeVisible();
 });
@@ -161,7 +161,7 @@ test('señala lo del módulo, espera a que cargue y se cierra si la persona se v
   await paso.getByRole('list', { name: 'Partes de Inventario' }).getByRole('button', { name: /Buscar/ }).click();
   // La cabecera también tiene un «Buscar…»: la luz va en el del módulo
   await expect.poll(async () => (await paso.locator('.eco-foco').boundingBox())!.y).toBeGreaterThan(60);
-  // Encender la voz no mueve de paso, y la rueda no se lleva la pantalla
+  // Apagar la voz (viene encendida, eco-15) no mueve de paso, y la rueda no se lleva la pantalla
   await paso.getByRole('button', { name: 'Leer en voz alta' }).click();
   await expect(paso.locator('[aria-current="step"]')).toContainText('Buscar');
   const y = await page.evaluate(() => scrollY);

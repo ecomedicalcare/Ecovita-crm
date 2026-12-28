@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { AdminEco, PendienteEco } from '@ecovita/shared';
 import { PestanasGoo, Boton, BotonIcono, Celda, abrirMenu, TarjetasCifra, Tabla, confirmar } from '@/kit';
 import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
@@ -74,7 +75,7 @@ function Ensenadas({ d }: { d: AdminEco }) {
 
 export function AsistenteEco() {
   const nombre = useNombreEco(), { datos: d, error, recargar } = useConsulta(api.CLAVE_PANEL, api.panel);
-  const [ver, setVer] = useState('pendientes'), [p, setP] = useState<PendienteEco | null>(null);
+  const [sp, setSp] = useSearchParams(), pedida = sp.get('ver'), [ver, setVer] = useState('pendientes'), [p, setP] = useState<PendienteEco | null>(null);
   const zona = useRef<HTMLDivElement>(null);
   // La fila enseñada desaparece con su botón: el foco pasa a la lista
   const cerrar = () => { setP(null); setTimeout(() => { if (document.activeElement === document.body) zona.current?.focus(); }, 350); };
@@ -83,6 +84,12 @@ export function AsistenteEco() {
     if (document.querySelector('[data-cfg-sucio]') && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Si cambias de pestaña, los cambios se pierden.', confirmButtonText: 'Salir sin guardar' })).isConfirmed) return;
     setVer(v);
   };
+  // eco-15: el aviso de la campanita trae a su pestaña, también si esta pantalla ya estaba abierta. Se usa una vez y sale de la dirección
+  useEffect(() => {
+    if (!pedida) return;
+    setSp((x) => { x.delete('ver'); return x; }, { replace: true });
+    if (pedida === 'recorridos') void cambiar(pedida);
+  }, [pedida]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!d) return error ? <Vacio caso="error" titulo="No se pudo cargar el asistente" detalle={error} onReintentar={recargar} />
     : <div className="flex flex-col gap-6" aria-busy="true"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>;
   const r = d.resumen, pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : 'Sin datos');

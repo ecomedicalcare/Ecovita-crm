@@ -211,7 +211,7 @@ export function Encabezado() {
         </button>
         {/* En el celular, dentro de un módulo (y en pantallas de menos de 360 px) no cabe junto al título: ahí Eco está en el menú de la cuenta */}
         <button className={cn(BOTON_CAB, 'eco-boton max-xs:hidden', !ecoArriba && 'hidden', !PRINCIPALES.has(pathname.replace(/(.)\/+$/, '$1')) && 'max-md:hidden')} type="button" title={`Preguntarle a ${nombreEco}`} aria-label={`Preguntarle a ${nombreEco}`} aria-haspopup="dialog" onClick={abrirEco}>
-          <span aria-hidden="true" className="eco-orbe relative block size-6.5"><i className="eco-orbe-luz absolute inset-0 animable:animate-eco-orbe" /></span>
+          <span aria-hidden="true" className="eco-orbe eco-vuela-poco relative block size-6.5 animable:animate-eco-flota"><i className="eco-orbe-luz absolute inset-0 animable:animate-eco-orbe" /></span>
         </button>
         <Notificaciones
           contadores={datos?.contadores ?? null}
@@ -221,6 +221,7 @@ export function Encabezado() {
           avisosPos={datos?.avisosPos}
           avisosPonche={datos?.avisosPonche}
           avisosHonorarios={datos?.avisosHonorarios}
+          avisosRecorridos={datos?.avisosRecorridos}
         />
         <Personalizar />
         <InterruptorTema oscuro={tema === 'dark'} />

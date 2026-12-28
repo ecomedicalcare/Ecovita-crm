@@ -33,7 +33,7 @@ async function guardar(q: Quien, que: string, p: Peticion, cambiar: (a: AjustesR
 export async function guardarGeneral(q: Quien, cuerpo: unknown, p: Peticion) {
   soloSuper(q);
   const x = generalRecorridosSchema.parse(cuerpo);
-  await guardar(q, 'Eco: bienvenida y recorridos', p, (a) => ({ ...a, ...x }), ({ bienvenida, narrar, sugerir }) => ({ bienvenida, narrar, sugerir }));
+  await guardar(q, 'Eco: bienvenida y recorridos', p, (a) => ({ ...a, ...x }), ({ bienvenida, sugerir }) => ({ bienvenida, sugerir }));
   return { ok: true, mensaje: 'Guardado.' };
 }
 

@@ -7,9 +7,10 @@ import { entrar, sesion } from './api';
 
 /** Cuánto hay pintado en un aro alrededor de la esfera, donde solo llega lo que sale de ella al hablar. */
 const alrededor = (page: Page) => page.evaluate(() => {
-  const c = document.querySelector<HTMLCanvasElement>('[data-eco-panel] canvas')!, d = c.width / 40, { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
+  // Desde eco-15 la esfera va suelta en su propio lienzo, posada en la cabecera del panel
+  const c = document.querySelector<HTMLCanvasElement>('[data-eco-viajera]')!, d = c.width / innerWidth, b = document.querySelector('[data-eco-ancla]')!.getBoundingClientRect(), { data } = c.getContext('2d')!.getImageData(Math.round((b.x + b.width / 2 - 40) * d), Math.round((b.y + b.height / 2 - 40) * d), 80 * d, 80 * d);
   let suma = 0;
-  for (let a = 0; a < 360; a++) for (const r of [15.5, 16.5]) suma += data[(Math.round((20 + Math.sin((a * Math.PI) / 180) * r) * d) * c.width + Math.round((20 + Math.cos((a * Math.PI) / 180) * r) * d)) * 4 + 3]!;
+  for (let a = 0; a < 360; a++) for (const r of [20, 21]) suma += data[(Math.round((40 + Math.sin((a * Math.PI) / 180) * r) * d) * 80 * d + Math.round((40 + Math.cos((a * Math.PI) / 180) * r) * d)) * 4 + 3]!;
   return suma / 720;
 });
 const mayor = async (page: Page, veces: number) => { let m = 0; for (let i = 0; i < veces; i++) { m = Math.max(m, await alrededor(page)); await page.waitForTimeout(60); } return m; };
@@ -34,7 +35,8 @@ test('la esfera suelta sus puntas mientras suena la voz y se apagan al callar', 
   const audio = page.waitForResponse((r) => r.url().includes('/dichos/') && r.ok());
   await voz.click();
   await audio;
-  expect(await mayor(page, 30)).toBeGreaterThan(callada + 12);
+  const suena = await mayor(page, 30);
+  expect(suena).toBeGreaterThan(callada + 12);
   await voz.click();
   await page.waitForTimeout(1200);
   expect(await mayor(page, 8)).toBeLessThan(callada + 6);

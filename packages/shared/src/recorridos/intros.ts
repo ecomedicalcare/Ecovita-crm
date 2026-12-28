@@ -1,0 +1,45 @@
+import type { ClaveRecorrido } from '../eco.js';
+
+/**
+ * eco-15 (Carlos, 27-dic-2026: «que sea más fino») · Con qué abre Eco cada recorrido. Van aparte de `DESCRIPCION_MODULO`, que es una
+ * línea de la Ayuda: esto se oye, así que son frases completas, dichas a una persona. La forma de hablar está en docs/voz-eco.md.
+ */
+export const INTROS: Readonly<Record<ClaveRecorrido, string>> = {
+  general: 'Te enseño en un minuto dónde está cada cosa. Puedes salir cuando quieras.',
+  dashboard: 'Este es tu panel. De un vistazo sabes cómo va el día y qué te necesita primero.',
+  agenda: 'Esta es la Agenda. Desde aquí llevas las citas, de la primera llamada al cobro.',
+  tareas: 'Aquí viven tus pendientes: los tuyos, los que delegas y los del equipo.',
+  apps: 'Aquí tienes todos tus módulos juntos, con lo que cada uno tiene pendiente.',
+  consultorio: 'Este es tu consultorio. Aquí ves quién te espera y atiendes a cada paciente.',
+  pacientes: 'Aquí está cada paciente con su historial, sus documentos y sus estudios.',
+  medicos: 'Aquí está el equipo médico: sus especialidades, sus horarios, su firma y su sello.',
+  mis_honorarios: 'Este espacio es solo tuyo. Aquí sigues lo que has ganado y lo que ya te pagaron.',
+  historia_clinica: 'Aquí se guarda la historia de cada paciente, consulta por consulta.',
+  evaluacion_medica: 'Aquí haces las evaluaciones médicas y ocupacionales, hasta entregar el certificado de aptitud.',
+  notas_evolucion: 'Aquí escribes cómo va evolucionando cada paciente, y firmas cuando la nota está lista.',
+  pacs: 'Aquí están los estudios de imagen: los ves, los informas y los entregas al paciente.',
+  empresas: 'Aquí llevas las empresas a las que les das salud ocupacional.',
+  reporte_salud: 'Aquí preparas el reporte de salud de cada empresa, con sus tendencias y sus prioridades.',
+  recetas: 'Aquí haces las recetas y las indicaciones, listas para imprimir o enviar al paciente.',
+  ordenes: 'Aquí pides los estudios, los análisis y los referimientos de tus pacientes.',
+  certificados: 'Aquí emites certificados que cualquiera puede comprobar con su código QR.',
+  documentos_legales: 'Aquí preparas los consentimientos y el paciente los firma en la misma pantalla.',
+  plantillas: 'Aquí preparas los modelos que el centro usa todos los días, para no empezar de cero.',
+  vademecum: 'Este es el catálogo de medicamentos. Mientras más completo esté, más rápido salen las recetas.',
+  facturacion: 'Aquí están tus ventas. Facturas, cobras y sabes en todo momento lo que falta por cobrar.',
+  certificacion_ecf: 'Esta es la ruta para certificarte con la DGII y emitir facturas electrónicas. Vamos paso a paso.',
+  compras: 'Aquí registras lo que le compras a tus proveedores y preparas el reporte para la DGII.',
+  gasto_express: 'Aquí registras un gasto en segundos: con una foto, con tu voz o con una sola línea.',
+  nomina: 'Aquí está tu equipo: sus datos, sus pagos, sus ausencias y su ponche.',
+  tesoreria: 'Aquí ves dónde está el dinero: en qué banco, en qué caja y qué se ha movido.',
+  contabilidad: 'Aquí se ordenan las cuentas del centro, asiento por asiento.',
+  reportes: 'Aquí conviertes el trabajo de cada mes en cifras que te ayudan a decidir.',
+  ars: 'Aquí llevas las aseguradoras: sus tarifas, sus reclamaciones y lo que te deben.',
+  contactos: 'Aquí están tus clientes y tus proveedores, con lo que hace falta para facturarles.',
+  item: 'Este es tu catálogo de servicios y productos, cada uno con su precio.',
+  inventario: 'Aquí sabes qué hay en el almacén, qué falta y qué está por vencer.',
+  configuracion: 'Desde aquí ajustas el centro a tu manera. Te muestro por dónde empezar.',
+  usuarios: 'Aquí decides quién entra al sistema y qué puede hacer cada persona.',
+  perfil: 'Este es tu perfil. Aquí cuidas tus datos y la seguridad de tu cuenta.',
+  ayuda: 'Aquí encuentras respuestas cuando algo no te quede claro.',
+};

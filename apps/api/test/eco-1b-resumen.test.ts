@@ -47,7 +47,7 @@ describe('qué ve cada quien', () => {
     m.sql = [];
     const r = await resumenEco(q([]));
     expect(r.tarjetas).toEqual([]);
-    expect(r.frase).toContain('¿En qué te ayudo?');
+    expect(r.frase).toContain('¿Qué quieres saber?');
     expect(m.sql).toEqual([]);
   });
   it('cada tarjeta pide también su permiso de Eco: sin «cifras del negocio» no sale el dinero', async () => {

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, stat, unlink, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { ECO_VOZ, conNombre, dichoRecorrido, esSuperAdmin, fraseDePrueba, paraDecir, pedirVozSchema, probarVozSchema, verVocesSchema, type VozEleven } from '@ecovita/shared';
+import { ECO_VOZ, conNombre, dichoRecorrido, esSuperAdmin, fraseDePrueba, fraseDicha, paraDecir, pedirVozSchema, probarVozSchema, verVocesSchema, type VozEleven } from '@ecovita/shared';
 import { carpetaArchivos } from '@/lib/archivos';
 import { env } from '@/lib/env';
 import { HttpError } from '@/lib/http';
@@ -88,6 +88,7 @@ export async function leerEnVoz(q: Quien, cuerpo: unknown): Promise<Buffer> {
   if (!e) throw new HttpError(409, 'La voz de ElevenLabs está apagada.', 'voz_apagada');
   let crudo: string | null;
   if ('recorrido' in i) { const d = dichoRecorrido(i.recorrido, i.paso, (await ajustesRecorridos()).textos[i.recorrido]); crudo = d && conNombre(d, e.a.nombre); }
+  else if ('frase' in i) crudo = fraseDicha(i.frase);
   else crudo = firmaValida(i.texto, i.firma, e.a.montos) ? i.texto : null;
   if (!crudo) throw new HttpError(403, 'Ese texto no se puede leer con ElevenLabs.', 'voz_texto');
   const texto = paraDecir(crudo, e.a.pronunciacion);

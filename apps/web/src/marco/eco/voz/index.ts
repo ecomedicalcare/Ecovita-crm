@@ -1,4 +1,4 @@
-import { IDENTIDAD_DE_FABRICA, fraseDePrueba, introRecorrido, paraDecir, type ClaveRecorrido, type IdentidadEco, type MotorVoz, type PasoDicho, type PedirVozEco } from '@ecovita/shared';
+import { IDENTIDAD_DE_FABRICA, fraseDePrueba, fraseDicha, introRecorrido, paraDecir, type ClaveRecorrido, type DichoEco, type IdentidadEco, type MotorVoz, type PasoDicho, type PedirVozEco } from '@ecovita/shared';
 import { toast } from '@/kit';
 import { bajarAudio } from '../api';
 import { CLAVE_IDENTIDAD, pedirIdentidad } from '../identidad';
@@ -18,6 +18,8 @@ export interface Dicho {
   firma?: string;
   /** Es un paso de un recorrido: ElevenLabs también puede. */
   recorrido?: { clave: ClaveRecorrido; paso: PasoDicho };
+  /** eco-15 · Una frase de memoria: se dice sin el nombre de la persona, aunque en `texto` vaya escrito. */
+  frase?: DichoEco;
 }
 const ORDEN: Record<MotorVoz, readonly MotorVoz[]> = { elevenlabs: ['elevenlabs', 'gratis', 'equipo'], gratis: ['gratis', 'equipo'], equipo: ['equipo', 'gratis'] };
 const quien = (): IdentidadEco => leerConsulta<IdentidadEco>(CLAVE_IDENTIDAD) ?? IDENTIDAD_DE_FABRICA;
@@ -27,19 +29,22 @@ export function callar() {
   turno++;
   pararAudio(); callarEquipo(); olvidar(); soltarVoz();
 }
+let luego: ReturnType<typeof setTimeout> | undefined;
 /** Al encender la voz, dentro del toque: Safari solo deja sonar lo que empezó con un toque. */
 export function prepararVoz() {
   desbloquear();
   precargar(CLAVE_IDENTIDAD, pedirIdentidad, 5 * 60_000);
-  const q = quien();
-  if (q.motor !== 'equipo' || !vozLocal()) void calentar(q.gratis);
+  // El modelo pesa: se baja por adelantado solo si el equipo no trae voz. Si la trae, cuando haya algo que no esté grabado (leerGratis)
+  // Chrome tarda en decir qué voces trae: se decide un momento después
+  clearTimeout(luego);
+  if (!vozLocal()) luego = setTimeout(() => { if (!vozLocal()) void calentar(quien().gratis); }, 2500);
 }
 
 /** Lo ya leído por ElevenLabs se repite sin volver a pedirlo. Solo en memoria. */
 const oidos = new Map<string, Blob>();
 export const olvidarOidos = () => oidos.clear();
 async function leerEleven(d: Dicho, velocidad: number, vigente: () => boolean): Promise<boolean> {
-  const p: PedirVozEco | null = d.recorrido ? { recorrido: d.recorrido.clave, paso: d.recorrido.paso } : d.firma ? { texto: d.texto, firma: d.firma } : null;
+  const p: PedirVozEco | null = d.frase ? { frase: d.frase } : d.recorrido ? { recorrido: d.recorrido.clave, paso: d.recorrido.paso } : d.firma ? { texto: d.texto, firma: d.firma } : null;
   if (!p) return false;
   const k = `${quien().serie}|${JSON.stringify(p)}|${d.texto}`, b = oidos.get(k) ?? (await bajarAudio('voz', p));
   if (oidos.size > 40) oidos.clear();
@@ -47,11 +52,11 @@ async function leerEleven(d: Dicho, velocidad: number, vigente: () => boolean): 
   return !vigente() || sonar(b, velocidad);
 }
 
-/** Lee un texto; `alAcabar` se llama siempre, también si ninguna voz pudo. */
-export async function leer(d: Dicho, alAcabar: () => void) {
+/** Lee un texto; `alAcabar` se llama siempre, también si ninguna voz pudo. Eso solo se `avisa` a quien acaba de pedir la voz (eco-15: ahora viene encendida). */
+export async function leer(d: Dicho, alAcabar: () => void, avisar = false) {
   callar();
   esperarVoz();
-  const id = turno, vigente = () => id === turno, q = quien(), dicho = paraDecir(d.texto, q.pronunciacion);
+  const id = turno, vigente = () => id === turno, q = quien(), dicho = paraDecir(d.frase ? fraseDicha(d.frase) : d.texto, q.pronunciacion);
   let leido = false;
   for (const m of ORDEN[q.motor]) {
     if (leido || !vigente()) break;
@@ -60,7 +65,7 @@ export async function leer(d: Dicho, alAcabar: () => void) {
   }
   if (!vigente()) return;
   soltarVoz();
-  if (!leido) toast('error', puedeEnVivo() ? 'No pude leer eso en voz alta. Queda por escrito.' : 'Este equipo no tiene una voz en español instalada. Eso queda por escrito.');
+  if (!leido && avisar) toast('error', puedeEnVivo() ? 'No pude leer eso en voz alta. Queda por escrito.' : 'Este equipo no tiene una voz en español instalada. Eso queda por escrito.');
   alAcabar();
 }
 

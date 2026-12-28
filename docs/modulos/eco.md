@@ -21,7 +21,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz/` (lo que dice). Colores en `estilos/tokens-eco.css` |
 | Globito y ubicación | Tipos, turnos y ajustes en `shared/eco-globo.ts`. API: `globo.ts` (qué le dice a cada quien) y `globo-ajustes.ts` (`eco_globo` en configuración y tabla `sistema.eco_mensajes`, migración 163). Web: `marco/eco/{Flotante,Globo,useGlobo}`; panel en `configuracion/eco/{Globito,UbicacionEco,ModalMensaje}.tsx` |
 | Esfera, saludo y lo de cada quien | `shared/eco-esfera.ts` (opciones, horario del saludo). API: `aspecto-ajustes.ts` (`eco_aspecto` en configuración; lo personal, en `sistema.eco_avisos`, migración 166); rutas `/api/eco/mio` y `/api/eco/admin/aspecto`. Web: `marco/eco/traje.ts` (viste la página y el lienzo), `ModalMio.tsx`, tonos en `estilos/tokens-eco-esfera.css`; panel en `configuracion/eco/{EsferaEco,SaludoEco}.tsx` |
-| Pruebas | `eco-14-espigas.test.ts`, `70-eco-ondas.spec.ts`, `eco-13-citas.test.ts`, `apps/web/test/eco-13-oido.test.ts`, `68-eco-citas.spec.ts`, `69-eco-microfono.spec.ts` (con grabaciones de `e2e/audios/`), `apps/api/test/eco-12-aspecto.test.ts`, `apps/web/test/eco-esfera.test.ts`, `67-eco-esfera.spec.ts`, `eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `eco-11-recorridos.test.ts`, `e2e/flujos/66-eco-recorridos.spec.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
+| Pruebas | `shared/test/eco-15.test.ts`, `apps/web/test/eco-vuelo.test.ts`, `71-eco-guia.spec.ts`, `eco-14-espigas.test.ts`, `70-eco-ondas.spec.ts`, `eco-13-citas.test.ts`, `apps/web/test/eco-13-oido.test.ts`, `68-eco-citas.spec.ts`, `69-eco-microfono.spec.ts` (con grabaciones de `e2e/audios/`), `apps/api/test/eco-12-aspecto.test.ts`, `apps/web/test/eco-esfera.test.ts`, `67-eco-esfera.spec.ts`, `eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `eco-11-recorridos.test.ts`, `e2e/flujos/66-eco-recorridos.spec.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
@@ -64,6 +64,11 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 - **Citas y pacientes (eco-13):** «agéndale una sonografía a Juan Pérez el jueves a las 3», «mueve la cita de Rosa Pérez para el viernes»,
   «cancela la cita de las 4», «registra un paciente nuevo…». Lo que falta se pregunta de uno en uno, nunca agenda encima de otra cita y
   enseña si al paciente le llega un aviso. Todo se puede deshacer, con los mismos permisos y validaciones de Agenda y Pacientes.
+- **Saludo, voz y esfera guía (eco-15, Carlos, 27-dic-2026):** al abrirse saluda (`useSaludo.ts`, frases en `shared/eco-dichos.ts`) y cómo va el
+  día lo cuenta al tocar la esfera. La voz viene encendida; apagarla se recuerda por equipo y persona (`voz/encendida.ts`). Al
+  terminar un recorrido pregunta «¿Te sirvió?»; un «No» sale en la campanita del superadministrador (`avisosRecorridos`,
+  migración 172) hasta que abre Configuraciones › Inteligencia › Asistente IA › Recorridos. La esfera flota en su sitio y, al elegir un recorrido, vuela de su centro
+  a la ventana y a cada parte iluminada (`viajera.ts`, `vuelo.ts`); con movimiento reducido no vuela.
 - **Puntas y ecos al hablar (eco-14, Carlos, 27-dic-2026, eligió «Los dos juntos» en la muestra):** `espigas.ts` dibuja la corona y las
   ondas espigadas; `voz/medidor.ts` mide lo que suena en una copia del audio, sin tocar por dónde sale la voz. Con la voz del equipo,
   que no se deja medir, y cuando solo escribe, el movimiento es inventado. Los ecos se apagan antes de tapar cifras y texto.
@@ -82,7 +87,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   a CSV (queda en la bitácora). Por recorrido: obligatorio para todos o por panel, apagado, y el texto de cada paso, que se guarda
   por su título (**si se cambia el título de un paso en el código, su texto propio se pierde**). Terminado es haber
   visto todas las partes: si salta al final, Eco dice cuántas faltan y lleva a la primera. Tres interruptores: bienvenida (una
-  vez por persona, `eco_avisos.bienvenida`), sugerirlos en el globito y leerlos en voz alta. Los obligatorios pendientes salen en el
+  vez por persona, `eco_avisos.bienvenida`) y sugerirlos en el globito. Los obligatorios pendientes salen en el
   globito y arriba de la lista. Tabla `sistema.eco_recorridos` (migración 164), ajustes en `sistema.configuracion`
   (`eco_recorridos`). Lo que no se pudo anotar queda en el equipo con el
   número del usuario. Lo de antes de esta ronda, que no decía de quién era, se suma a la cuenta de quien entre primero en él, marcado `de_equipo`.
@@ -139,7 +144,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   `resumen.ts`; la prueba `eco-4-guia` falla si un tema nuevo da un dato sin declararlo. De fábrica lo tienen el superadministrador
   y el administrador; el personal y los visores, no. La guía y los recorridos son de todos. Evaluaciones y Certificados tienen su
   interruptor, pero Eco todavía no da esos datos.
-- **Voz:** apagada al abrir. Usa solo voces instaladas en el equipo, sin costo y sin mandar nada fuera, y nunca dice nombres:
+- **Voz:** encendida al abrir (eco-15); se apaga con el icono del sonido. Usa solo voces instaladas en el equipo, sin costo y sin mandar nada fuera, y nunca dice nombres:
   un tema cuya respuesta nombra a un paciente lleva `reservado: true`.
 - **Contesta** con pasos, un botón que lleva a la pantalla y preguntas parecidas. Entiende faltas, sinónimos y fechas.
 - **Datos en vivo:** cuántas citas hay, quién sigue, primer espacio libre y cuántos pacientes, según el permiso.

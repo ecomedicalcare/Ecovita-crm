@@ -107,14 +107,14 @@ describe('el tablero', () => {
   });
   it('exportar y cambiar, solo el superadministrador y con rastro en la bitácora', async () => {
     const editar = { clave: 'agenda', encendido: false, obligatorio: ['medico'], textos: { intro: 'Hola.' } };
-    for (const f of [() => exportarRecorridos(q([], 'admin'), P), () => guardarRecorrido(q([], 'admin'), editar, P), () => guardarGeneral(q([], 'admin'), { bienvenida: false, narrar: true, sugerir: false }, P)]) await expect(Promise.resolve().then(f)).rejects.toMatchObject({ status: 403 });
+    for (const f of [() => exportarRecorridos(q([], 'admin'), P), () => guardarRecorrido(q([], 'admin'), editar, P), () => guardarGeneral(q([], 'admin'), { bienvenida: false, sugerir: false }, P)]) await expect(Promise.resolve().then(f)).rejects.toMatchObject({ status: 403 });
     expect(registrarLog).not.toHaveBeenCalled();
     await exportarRecorridos(SUPER, P);
     await guardarRecorrido(SUPER, editar, P);
-    await guardarGeneral(SUPER, { bienvenida: false, narrar: true, sugerir: false }, P);
+    await guardarGeneral(SUPER, { bienvenida: false, sugerir: false }, P);
     expect(registrarLog).toHaveBeenCalledTimes(3);
     expect(vi.mocked(registrarLog).mock.calls[0]![1]).toBe('exportar');
-    expect(await ajustesRecorridos()).toEqual({ bienvenida: false, narrar: true, sugerir: false, apagados: ['agenda'], obligatorios: { agenda: ['medico'] }, textos: { agenda: { intro: 'Hola.' } } });
+    expect(await ajustesRecorridos()).toEqual({ bienvenida: false, sugerir: false, apagados: ['agenda'], obligatorios: { agenda: ['medico'] }, textos: { agenda: { intro: 'Hola.' } } });
     await guardarRecorrido(SUPER, { ...editar, encendido: true, obligatorio: [], textos: {} }, P);
     expect(await ajustesRecorridos()).toMatchObject({ apagados: [], obligatorios: {}, textos: {} });
     await expect(guardarRecorrido(SUPER, { ...editar, textos: { 'Un paso que no existe': 'x' } }, P)).rejects.toThrow();

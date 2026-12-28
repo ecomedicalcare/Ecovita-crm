@@ -4,7 +4,6 @@ import { Boton, BotonIcono } from '@/kit';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { OpinionRecorrido } from './OpinionRecorrido';
-import { OrbeEco } from './OrbeEco';
 import type { VistaRecorrido } from './Recorrido';
 
 /** eco-3 · En celular y tablet: una tarjeta chica al lado de lo que se ilumina. Al empezar lista las partes, para ir a una. */
@@ -14,9 +13,9 @@ export function TarjetaRecorrido({ v, caja, onOtro }: { v: VistaRecorrido; caja:
   return (
     <div ref={caja} data-theme="dark" className={cn('eco-noche fixed top-0 left-0 flex max-h-11/12 w-sm max-w-11/12 flex-col gap-4 overflow-y-auto scroll-oculto rounded-2xl border border-menta/40 p-4 text-foreground shadow-2xl animable:transition-transform animable:duration-300', !fin && 'max-xs:gap-2')}>
       <div className="flex flex-none items-center gap-2">
-        <span className="flex-none max-xs:hidden"><OrbeEco modo={v.modo} /></span>
+        <span data-eco-ancla="" aria-hidden="true" className="size-10 flex-none max-xs:size-6" />
         <p className="m-0 mr-auto min-w-0 text-xs break-words text-muted-foreground">{paso ? <><span className="max-xs:sr-only">{r.titulo}</span> <span className="block">Paso {n} de {total}</span></> : 'Recorrido'}</p>
-        {v.alternarVoz && <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={v.voz} className={cn('pointer-coarse:size-12', v.voz && 'border-menta text-menta')} onClick={v.alternarVoz} />}
+        {v.alternarVoz && <BotonIcono icono={v.voz ? 'volume-2' : 'volume-x'} etiqueta="Leer en voz alta" aria-pressed={v.voz} className={cn('pointer-coarse:size-12', v.voz && 'border-menta text-menta')} onClick={v.alternarVoz} />}
         <BotonIcono icono="x" etiqueta="Salir del recorrido" className="pointer-coarse:size-12" onClick={v.salir} />
       </div>
       <div className="flex flex-none flex-col gap-2" aria-live="polite">
@@ -29,7 +28,7 @@ export function TarjetaRecorrido({ v, caja, onOtro }: { v: VistaRecorrido; caja:
         </ol>
       )}
       {paso && <Progress aria-hidden="true" className="h-1 flex-none" value={(n / total) * 100} />}
-      {v.opinar && <OpinionRecorrido valor={v.opinion} onOpinar={v.opinar} />}
+      {v.opinar && <OpinionRecorrido ocupado={v.opinando} onOpinar={v.opinar} />}
       {pasos && (
         <div className="flex flex-none flex-wrap justify-end gap-2">
           {fin || !total ? <><Boton className={ALTO} onClick={v.salir}>{falta ? 'Salir' : 'Terminar'}</Boton>{falta ? <Boton variante="primary" className={ALTO} onClick={() => v.irA(falta)}>Ver lo que falta</Boton> : <Boton variante="primary" icono="compass" className={ALTO} onClick={onOtro}>Otro recorrido</Boton>}</>

@@ -1,10 +1,9 @@
-import { CLAVES_RECORRIDO, anotarRecorridoSchema, leToca, tieneRecorrido, type ClaveRecorrido, type MisRecorridos, type PerfilDash, type PublicoGlobo } from '@ecovita/shared';
+import { CLAVES_RECORRIDO, anotarRecorridoSchema, leToca, tieneRecorrido, type AvisoRecorrido, type ClaveRecorrido, type MisRecorridos, type PerfilDash, type PublicoGlobo } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel } from '@/lib/pg';
 import type { Quien } from '../agenda/comun';
 import { panelDe } from '../tablero/panel';
 import { temaPorId } from './guia';
-import { personalDe } from './aspecto-ajustes';
 import { ajustesRecorridos } from './recorridos-ajustes';
 import { puedeTema } from './responder';
 
@@ -29,10 +28,16 @@ export const hechosDe = async (uid: number): Promise<Set<ClaveRecorrido>> =>
   new Set((await sel<{ clave: ClaveRecorrido }>('SELECT clave FROM sistema.eco_recorridos WHERE usuario_id = :uid AND terminado_en IS NOT NULL', { uid })).map((f) => f.clave));
 
 export async function misRecorridos(q: Quien): Promise<MisRecorridos> {
-  const [a, hechos, suyos, mio] = await Promise.all([ajustesRecorridos(), hechosDe(q.uid), publicosDe(q.uid, q.claims.rol), personalDe(q.uid)]);
+  const [a, hechos, suyos] = await Promise.all([ajustesRecorridos(), hechosDe(q.uid), publicosDe(q.uid, q.claims.rol)]);
   const pendientes = CLAVES_RECORRIDO.filter((k) => leToca(a.obligatorios[k], suyos) && !a.apagados.includes(k) && !hechos.has(k) && veRecorrido(q, k));
-  return { hechos: [...hechos], pendientes, apagados: a.apagados, narrar: a.narrar && !mio.sin_voz, textos: a.textos };
+  return { hechos: [...hechos], pendientes, apagados: a.apagados, textos: a.textos };
 }
+
+/** eco-15 (Carlos, 27-dic-2026) · A quién no le sirvió un recorrido, desde la última vez que este superadministrador abrió la pestaña Recorridos. */
+export const avisosRecorridos = async (uid: number): Promise<AvisoRecorrido[]> => (await sel<{ usuario_id: string; nombre: string; clave: ClaveRecorrido; en: Date }>(
+  `SELECT r.usuario_id, coalesce(nullif(u.nombre, ''), u.usuario) AS nombre, r.clave, r.opinado_en AS en FROM sistema.eco_recorridos r JOIN seguridad.usuarios u ON u.id = r.usuario_id AND u.deleted_at IS NULL
+    WHERE r.sirvio = false AND r.opinado_en > greatest(now() - interval '30 days', (SELECT a.opiniones_vistas FROM sistema.eco_avisos a WHERE a.usuario_id = :uid)) ORDER BY r.opinado_en DESC LIMIT 5`, { uid }))
+  .filter((f) => tieneRecorrido(f.clave)).map((f) => { const en = new Date(f.en).toISOString(); return { id: `rec_${f.usuario_id}_${f.clave}_${en}`, nombre: f.nombre, recorrido: tituloRecorrido(f.clave), en }; });
 
 /** Solo sobre lo suyo. */
 export async function anotarRecorrido(q: Quien, cuerpo: unknown) {
@@ -45,7 +50,7 @@ export async function anotarRecorrido(q: Quien, cuerpo: unknown) {
   }
   if (!veRecorrido(q, i.clave)) throw new HttpError(403, 'Tu usuario no puede hacer ese recorrido.', 'sin_permiso');
   if ('sirvio' in i) {
-    if (!(await ej('UPDATE sistema.eco_recorridos SET sirvio = :s, actualizado_en = now() WHERE usuario_id = :uid AND clave = :k AND terminado_en IS NOT NULL', { uid: q.uid, k: i.clave, s: i.sirvio })))
+    if (!(await ej('UPDATE sistema.eco_recorridos SET sirvio = :s, opinado_en = now(), actualizado_en = now() WHERE usuario_id = :uid AND clave = :k AND terminado_en IS NOT NULL', { uid: q.uid, k: i.clave, s: i.sirvio })))
       throw new HttpError(409, 'Todavía no queda anotado que lo terminaste. Intenta de nuevo.', 'sin_terminar');
     return { ok: true };
   }

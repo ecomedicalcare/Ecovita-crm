@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CLAVES_FRASE } from './eco-dichos.js';
 import { PRONUNCIACION, type Pronunciacion } from './eco-habla.js';
 import { SITIOS_DE_FABRICA, type SitiosEco } from './eco-globo.js';
 import { ASPECTO_DE_FABRICA, esferaDe, type EsferaEco } from './eco-esfera.js';
@@ -99,9 +100,10 @@ export const IDENTIDAD_DE_FABRICA: IdentidadEco = { nombre: 'Eco', motor: 'grati
  */
 export const conNombre = (texto: string, nombre: string): string => (nombre === 'Eco' ? texto : texto.replace(/(?<!\p{L})Eco(?!\p{L})/gu, () => nombre));
 
-/** Lo que se le puede pedir a ElevenLabs: un paso de un recorrido o un texto que la propia API firmó. Nunca un texto libre. */
+/** Lo que se le puede pedir a ElevenLabs: un paso de un recorrido, una frase de memoria (eco-15) o un texto que la propia API firmó. Nunca un texto libre. */
 export const pedirVozSchema = z.union([
   z.object({ recorrido: z.enum(CLAVES_RECORRIDO), paso: z.union([z.number().int().min(0).max(60), z.enum(['intro', 'fin'])]) }),
+  z.object({ frase: z.enum(CLAVES_FRASE) }),
   z.object({ texto: z.string().min(1).max(4000), firma: z.string().min(10).max(80) }),
 ]);
 export type PedirVozEco = z.infer<typeof pedirVozSchema>;

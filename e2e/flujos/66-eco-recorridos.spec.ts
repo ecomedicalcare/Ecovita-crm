@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PASOS_RECORRIDO, RECORRIDOS_DE_FABRICA } from '@ecovita/shared';
 import { entrar, sesion } from './api';
 
-const { bienvenida, narrar, sugerir } = RECORRIDOS_DE_FABRICA;
+const { bienvenida, sugerir } = RECORRIDOS_DE_FABRICA;
 const preparar = async (page: Page, usuario?: string) => {
   await entrar(page, usuario);
   const b = page.getByRole('button', { name: 'Acepto los términos' });
@@ -49,9 +49,9 @@ test('obligatorio con texto propio: la persona lo termina y el tablero lo cuenta
     const panel = p.locator('[data-eco-recorrido="consultorio"]');
     await panel.getByRole('button', { name: 'Empezar', exact: true }).click();
     await expect(panel.getByRole('list', { name: 'Partes de Consultorio' }).getByText(texto)).toBeVisible();
-    for (let i = 0; i < 20 && !(await panel.getByText('Eso es todo').count()); i++) await panel.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
+    for (let i = 0; i < 20 && !(await panel.getByText('Listo. ¿Te sirvió?').count()); i++) await panel.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
     await panel.getByRole('group', { name: '¿Te sirvió este recorrido?' }).getByRole('button', { name: 'Sí' }).click();
-    await expect(panel.getByText('Gracias por avisar.')).toBeVisible();
+    await expect(panel.getByText('¡Gracias!')).toBeVisible();
     await panel.getByRole('button', { name: 'Todos los recorridos' }).click();
     await expect(panel.getByRole('list', { name: 'Tu clínica te pide ver' })).toHaveCount(0);
     await otra.close();
@@ -92,9 +92,9 @@ test('apagado no se ofrece, y lo que terminó antes en el equipo se suma a su cu
   }
 });
 
-test('la bienvenida ofrece el primer recorrido, leído en voz alta si la clínica lo pidió', async ({ page, request }) => {
+test('la bienvenida ofrece el primer recorrido, con la voz encendida', async ({ page, request }) => {
   const s = await sesion(request);
-  await s.enviar('eco/admin/recorridos', { bienvenida, sugerir, narrar: true });
+  await s.enviar('eco/admin/recorridos', { bienvenida, sugerir });
   try {
     let visto = false;
     await page.route('**/api/eco/novedades', (r) => r.fulfill({ json: { encendidos: true, novedades: visto ? [] : [{ tipo: 'bienvenida', titulo: 'Hola, soy Eco', frase: '¿Empezamos?', filas: [], tapada: false, accion: { tipo: 'recorrido', clave: 'general', txt: 'Enséñame' } }] } }));
@@ -106,13 +106,13 @@ test('la bienvenida ofrece el primer recorrido, leído en voz alta si la clínic
     expect(visto).toBe(true);
     await expect(paso.getByRole('button', { name: 'Leer en voz alta' })).toHaveAttribute('aria-pressed', 'true');
   } finally {
-    await s.enviar('eco/admin/recorridos', { bienvenida, narrar, sugerir });
+    await s.enviar('eco/admin/recorridos', { bienvenida, sugerir });
   }
 });
 
 test('saltar a la última parte no lo da por terminado: dice cuántas faltan y lleva a la primera', async ({ page }) => {
   const mandado: { paso?: number; total?: number; fin?: boolean }[] = [];
-  await page.route('**/api/eco/recorridos', (r) => r.fulfill({ json: { hechos: [], pendientes: [], apagados: [], narrar: false, textos: {} } }));
+  await page.route('**/api/eco/recorridos', (r) => r.fulfill({ json: { hechos: [], pendientes: [], apagados: [], textos: {} } }));
   await page.route('**/api/eco/recorrido', (r) => { mandado.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true } }); });
   await preparar(page);
   await page.getByRole('button', { name: 'Preguntarle a Eco' }).click();
@@ -127,6 +127,6 @@ test('saltar a la última parte no lo da por terminado: dice cuántas faltan y l
   await panel.getByRole('button', { name: 'Ver lo que falta' }).click();
   await expect(partes.first().getByRole('button')).toHaveAttribute('aria-current', 'step');
   for (let i = 1; i <= total; i++) await panel.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
-  await expect(panel.getByText('Eso es todo')).toBeVisible();
+  await expect(panel.getByText('Listo. ¿Te sirvió?')).toBeVisible();
   await expect.poll(() => mandado.filter((x) => x.fin)).toEqual([{ clave: 'agenda', paso: total, total, fin: true }]);
 });
