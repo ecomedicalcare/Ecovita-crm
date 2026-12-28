@@ -2,7 +2,7 @@
   "fecha": "2026-12-28",
   "totales": {
     "hojas": 49,
-    "lineas": 3277,
+    "lineas": 3257,
     "hex": 277,
     "important": 92,
     "medias": 168,
@@ -68,14 +68,14 @@
     },
     "otra": {
       "hojas": 2,
-      "lineas": 79,
+      "lineas": 59,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 76,
-      "lineas": 11478,
+      "hojas": 75,
+      "lineas": 11461,
       "hex": 657,
       "important": 33,
       "medias": 113
@@ -84,122 +84,14 @@
   "hojasModulos": [],
   "porModulo": {
     "notas": {
-      "hojas": 2,
-      "lineasCss": 24,
+      "hojas": 1,
+      "lineasCss": 7,
       "hex": 0,
       "important": 0
     },
     "agenda": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "certificados": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "compras": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "contabilidad": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "docmed": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "gastoexpress": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "historia": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "inventario": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "items": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "medicolegal": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "medicos": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "pacientes": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "plantillas": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "pos": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "reporte-salud": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "tareas": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "tesoreria": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "vademecum": {
-      "hojas": 1,
-      "lineasCss": 17,
-      "hex": 0,
-      "important": 0
-    },
-    "ventas": {
-      "hojas": 1,
-      "lineasCss": 17,
+      "hojas": 0,
+      "lineasCss": 0,
       "hex": 0,
       "important": 0
     },
@@ -227,6 +119,18 @@
       "hex": 0,
       "important": 0
     },
+    "certificados": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "compras": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "configuracion": {
       "hojas": 0,
       "lineasCss": 0,
@@ -234,6 +138,12 @@
       "important": 0
     },
     "consultorio": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "contabilidad": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,
@@ -251,6 +161,12 @@
       "hex": 0,
       "important": 0
     },
+    "docmed": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "empresas": {
       "hojas": 0,
       "lineasCss": 0,
@@ -263,7 +179,31 @@
       "hex": 0,
       "important": 0
     },
+    "gastoexpress": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "historia": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "inicio": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "inventario": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "items": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,
@@ -287,6 +227,18 @@
       "hex": 0,
       "important": 0
     },
+    "medicolegal": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "medicos": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "migracion": {
       "hojas": 0,
       "lineasCss": 0,
@@ -305,6 +257,12 @@
       "hex": 0,
       "important": 0
     },
+    "pacientes": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "pacs": {
       "hojas": 0,
       "lineasCss": 0,
@@ -317,6 +275,12 @@
       "hex": 0,
       "important": 0
     },
+    "plantillas": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "ponchar": {
       "hojas": 0,
       "lineasCss": 0,
@@ -324,6 +288,18 @@
       "important": 0
     },
     "portal": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "pos": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "reporte-salud": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,
@@ -347,13 +323,37 @@
       "hex": 0,
       "important": 0
     },
+    "tareas": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "tesoreria": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "usuarios": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,
       "important": 0
     },
+    "vademecum": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "validar": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "ventas": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,

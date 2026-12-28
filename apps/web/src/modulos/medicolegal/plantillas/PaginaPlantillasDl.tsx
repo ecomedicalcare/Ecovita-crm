@@ -11,7 +11,6 @@ import { Formulario, type Previa } from './Formulario';
 import { hojaHtml, probar } from './hoja';
 import { CLAVE_PL, listaPl, unaPl, type PlCompleta, type PlDl } from './tipos';
 import { SELLO } from '../firma/clases';
-import '@/estilos/modulos-propios.css';
 import { sinMovimiento } from '@/kit/formato';
 
 /**

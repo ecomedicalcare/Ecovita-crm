@@ -5,7 +5,6 @@ import { Boton, Icono } from '@/kit';
 import { api } from '@/lib/api';
 import { telonAbrir } from '@/lib/telon';
 import { Carnet } from './Carnet';
-import '@/estilos/modulos-propios.css';
 
 /**
  * /pacientes/carnet?ids=1,2,3 — página para imprimir, fuera del marco del CRM.

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { Especialidad } from '@ecovita/shared';
 import { Apilado, Boton, BotonIcono, Buscador, Campo, Celda, CeldaAcciones, CeldaTitulo, Fila, Interruptor, Modal, Tabla, Vacio, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import '@/estilos/modulos-propios.css';
 import { eliminarEspecialidad, especialidades, guardarEspecialidad, refrescar } from './api';
 
 /**

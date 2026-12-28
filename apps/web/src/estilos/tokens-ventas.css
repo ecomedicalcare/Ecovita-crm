@@ -1,7 +1,7 @@
 /*
  * Ventas, POS y Caja (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa. Reemplaza las hojas viejas
  * modulos/ventas/ventas.css, ecf.css, caja/caja.css, modulos/pos/pos.css y pos/offline/offline.css. Lo generan
- * modulos-propios.css (el módulo) y el CSS inicial (ChipCobro lo usan otros módulos).
+ * la hoja única (index.css) (ChipCobro lo usan otros módulos).
  */
 
 /* Columnas de las rejillas propias: pares dato/valor, líneas del documento, detalle, billetes del cierre. */

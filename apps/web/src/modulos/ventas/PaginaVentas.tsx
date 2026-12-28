@@ -9,7 +9,6 @@ import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { SUB, tono } from './clases';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Ventas y facturación (fin-4a, docs/plan-finanzas.md), hecho desde cero (Carlos, 24-nov-2026: la Facturación del CRM no

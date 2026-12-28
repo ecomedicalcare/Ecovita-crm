@@ -1,7 +1,7 @@
 /*
  * Historia clínica (Parte B, M1 de Historia clínica, 25-dic-2026): lo que no tiene una clase de Tailwind directa. Antes
  * vivía en kit/estilos/ecovita/historia*.css (hc-* del CRM). El resto de las pantallas usa clases de Tailwind y piezas
- * del kit. Las genera modulos-propios.css, que se carga con las páginas de Historia clínica.
+ * del kit. Las genera la hoja única (index.css).
  * El color propio de cada pieza (tipo de consulta, severidad de una alergia) llega en --k, como en la Agenda.
  */
 @theme {

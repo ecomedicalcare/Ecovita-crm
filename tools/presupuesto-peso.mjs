@@ -8,7 +8,9 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
-const DIST = 'apps/web/dist', TOPE = { js: 300, css: 90 }; // KB gzip
+// CSS: una sola hoja para todo el CRM (Carlos, 28-dic-2026): ≈ 130 KB que el navegador guarda y no vuelve a pedir al
+// cambiar de módulo. Antes eran 85 KB al entrar y 96 KB más en cada módulo grande, con 218 KB repetidos.
+const DIST = 'apps/web/dist', TOPE = { js: 300, css: 140 }; // KB gzip
 const html = readFileSync(join(DIST, 'index.html'), 'utf8');
 const pesos = { js: 0, css: 0 };
 for (const [, ruta] of html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.(?:js|css))"/g)) {

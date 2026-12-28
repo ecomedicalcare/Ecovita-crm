@@ -11,7 +11,6 @@ import { err } from '../util';
 import { AplicarPagina, type AccionMasiva } from './Aplicar';
 import { ModalImportar } from './ModalImportar';
 import { exportarExcel } from './excel';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Cambios masivos: tabla editable de nombre, categoría, subcategoría, unidad, precio y estatus; lo cambiado

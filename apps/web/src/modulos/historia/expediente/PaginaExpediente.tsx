@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { resumenAlergias, type ExpedienteHc, type OpcionesHc } from '@ecovita/shared';
 import { BotonEnlace, Icono, Pagina, PestanasGoo, Vacio, confirmar, fechaHora, toast, type PestanaGoo } from '@/kit';
-import '@/estilos/modulos-propios.css';
 import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPCIONES, claveExp, expediente, opciones } from '../api';

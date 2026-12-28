@@ -12,7 +12,6 @@ import { CapaEscaneo, ModalTexto, ModalVoz } from './Capturas';
 import { HojaGasto } from './HojaGasto';
 import { Reglas } from './Reglas';
 import { useFlujo } from './useFlujo';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Gasto Express (fin-7b2): lo gastado este mes contra el anterior, tres formas de registrar un

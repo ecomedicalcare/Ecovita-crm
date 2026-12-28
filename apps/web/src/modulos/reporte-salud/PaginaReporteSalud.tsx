@@ -17,7 +17,6 @@ import { PrioritariosRs } from './Prioritarios';
 import { PulsoRs } from './Pulso';
 import { ResumenRs } from './Resumen';
 import { descargarPdfRs } from './pdf/descargar';
-import '@/estilos/modulos-propios.css';
 
 // M4: las gráficas (Chart.js) y los modales se bajan aparte: la página pinta sus cifras sin esperarlos
 const GraficasRs = lazy(() => import('./Graficas').then((m) => ({ default: m.GraficasRs })));

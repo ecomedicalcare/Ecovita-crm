@@ -12,7 +12,6 @@ import { Certificados, Facturacion, Hc } from './Otras';
 import { Resumen } from './Resumen';
 import { Revision } from './Revision';
 import { diasA } from './piezas';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Ficha del paciente = pacientes.php?modo=ver: cabecera, «Completa el expediente» y las pestañas (?tab=) con sus conteos y

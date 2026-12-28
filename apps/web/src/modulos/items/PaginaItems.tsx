@@ -16,7 +16,6 @@ import { err } from './util';
 import { DockCategorias } from './arrastre/Dock';
 import { ModalCodigo } from './arrastre/ModalCodigo';
 import { useArrastre } from './arrastre/useArrastre';
-import '@/estilos/modulos-propios.css';
 
 /**
  * Ítems · catálogo de servicios y productos (item.php del CRM, ficha en docs/modulos/item.md): pulso, pestañas con contador,

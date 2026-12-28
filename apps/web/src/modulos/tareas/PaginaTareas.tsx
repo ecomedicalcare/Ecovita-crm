@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CATEGORIAS_TAREA, NOMBRES_CATEGORIA, type EstadoBandeja, type Tarea, type VistaTareas } from '@ecovita/shared';
 import { AccionesCabecera, Alternar, Boton, CabeceraPagina, confirmar, FalloLinea, Icono, Pagina, Tarjeta, toast, hayCapaAbierta, useYaAbierto } from '@/kit';
 import { Spinner } from '@/components/ui/spinner';
-import '@/estilos/modulos-propios.css';
 import { estadoVista, guardarVista, useConsulta } from '@/lib/consulta';
 import { bandeja, claveBandeja, claveLista, marcarTarea, enviar, listar } from './api';
 import { Bandeja, TABS } from './Bandeja';
