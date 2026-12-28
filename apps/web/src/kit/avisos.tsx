@@ -19,6 +19,9 @@ export function toast(
   const o = {
     duration: opt.ms ?? (tipo === 'error' ? 7000 : 4200),
     action: opt.accion && { label: opt.accion.txt, onClick: opt.accion.fn },
+    // CMP-007 (28-dic-2026): el mismo aviso no se apila (4 clics = 1 aviso, que se renueva). Con «Deshacer» u otra
+    // acción sí va aparte: cada uno deshace una cosa distinta.
+    id: opt.accion ? undefined : `${tipo}:${msg}`,
   };
   // Sin red ya lo dice la barra «Sin conexión»: el mismo aviso en un toast sobraba (EST-003)
   if (tipo === 'error' && typeof navigator !== 'undefined' && !navigator.onLine && msg.startsWith('No hay conexión')) return;

@@ -1,17 +1,19 @@
 {
-  "fecha": "2026-12-26",
+  "fecha": "2026-12-28",
   "totales": {
-    "hojas": 56,
-    "lineas": 4022,
-    "hex": 366,
-    "important": 108,
-    "medias": 179,
-    "lineasPhp": 2443,
+    "hojas": 49,
+    "lineas": 3277,
+    "hex": 277,
+    "important": 92,
+    "medias": 168,
+    "lineasPhp": 2158,
     "hojasEnModulos": 0,
-    "variablesUnicas": 892,
-    "clasesPisadas": 71,
+    "variablesUnicas": 1012,
+    "clasesPisadas": 64,
+    "reglasAMano": 5677,
+    "hexAMano": 219,
     "estiloEnLinea": 197,
-    "hexEnTsxModulos": 177,
+    "hexEnTsxModulos": 175,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -24,30 +26,30 @@
     },
     "php-global": {
       "hojas": 20,
-      "lineas": 1895,
-      "hex": 36,
-      "important": 37,
-      "medias": 19
+      "lineas": 1633,
+      "hex": 21,
+      "important": 29,
+      "medias": 17
     },
     "php-marco": {
       "hojas": 6,
-      "lineas": 333,
-      "hex": 63,
+      "lineas": 310,
+      "hex": 59,
       "important": 10,
       "medias": 8
     },
     "kit": {
-      "hojas": 20,
-      "lineas": 1245,
-      "hex": 141,
-      "important": 18,
-      "medias": 41
+      "hojas": 13,
+      "lineas": 801,
+      "hex": 72,
+      "important": 13,
+      "medias": 27
     },
     "ecovita": {
       "hojas": 7,
-      "lineas": 255,
-      "hex": 70,
-      "important": 12,
+      "lineas": 239,
+      "hex": 69,
+      "important": 7,
       "medias": 2
     },
     "kit-modulos": {
@@ -72,11 +74,11 @@
       "medias": 1
     },
     "nuevo": {
-      "hojas": 74,
-      "lineas": 10975,
-      "hex": 601,
-      "important": 31,
-      "medias": 108
+      "hojas": 76,
+      "lineas": 11478,
+      "hex": 657,
+      "important": 33,
+      "medias": 113
     }
   },
   "hojasModulos": [],
@@ -238,6 +240,12 @@
       "important": 0
     },
     "contactos": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "conversaciones": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,

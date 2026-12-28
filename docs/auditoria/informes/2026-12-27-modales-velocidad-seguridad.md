@@ -67,7 +67,7 @@ Todas entran en la aprobación permanente salvo las decisiones de abajo. Primero
 
 - **S1 (seguridad y servidor, todo S):** SEG-L-002, SEG-L-001, SEG-L-003, SEG-L-005, SEG-C-001, SEG-C-002 (+SEG-L-015, SEG-C-007), SEG-C-003 y SEG-C-004 (antes de abrir el túnel del visor), SEG-C-008, SEG-C-012/SEG-L-014, LAT-001, LAT-002, LAT-003, LAT-006, LAT-009, FRM-006, SEG-C-014.
 - **S2 (kit de modales y formularios):** CMP-001 y CMP-003 (protección de lo escrito en el kit), CMP-004, CMP-006, CMP-007, CMP-008, ACC-001, ACC-002, ACC-003, ACC-006, ACC-008, FRM-009, FRM-010 (en `Campo`), FRM-011, FRM-012, FRM-016.
-- **S3 (velocidad en la web, S):** LAT-007, LAT-008, LAT-017, REN-305, REN-308, REN-310, LAT-010, LAT-011, LAT-012, LAT-015, LAT-016.
+- **S3 (velocidad en la web, S):** LAT-007, LAT-008, LAT-017, REN-305, REN-308, REN-310, LAT-010, LAT-011, LAT-012, LAT-015, LAT-016. **Hecha el 28-dic** (LAT-011, LAT-012 y LAT-015 los cerró antes cap-2; LAT-019 sale con REN-305).
 - **M1 (formularios por módulo):** FRM-001, FRM-003/ACC-004, FRM-004, FRM-005, FRM-007, FRM-013, FRM-015, ACC-010, CMP-005.
 - **M2 (sesión):** SEG-L-004, SEG-L-007, SEG-L-008, SEG-L-009, SEG-L-010, SEG-L-012, SEG-L-013, SEG-L-016, SEG-L-017/REN-309, SEG-L-018, SEG-L-020, SEG-C-005, SEG-C-006, SEG-C-009, SEG-C-011, SEG-C-013, SEG-C-015.
 - **M3 (velocidad en servidor y pantallas):** LAT-004/REN-307, LAT-005, LAT-013, LAT-014, LAT-018, REN-302, REN-312.

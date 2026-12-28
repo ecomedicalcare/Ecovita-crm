@@ -17,6 +17,7 @@ export const moduloDe = (pathname: string) => MODULOS.find((m) => matchPath(m.ru
 export function adelantarArranque() {
   const m = moduloDe(location.pathname);
   if (m) traerPantalla(m.Pagina);
+  m?.datos?.prep?.(); // REN-308: el código del api del módulo baja junto con la pantalla, no después de la sesión
   void refrescoInicial(); // la sesión, sin esperar a que React monte la app
   tokens.alEntrar(() => {
     precargarMarco();

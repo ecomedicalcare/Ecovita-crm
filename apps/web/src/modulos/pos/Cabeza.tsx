@@ -19,7 +19,7 @@ const ORIGEN = { contacto: 'Cliente', paciente: 'Paciente', final: 'Consumidor f
 function ModalCliente({ valor, onElegir, onCerrar }: { valor: ClienteVenta; onElegir: (c: ClienteVenta) => void; onCerrar: () => void }) {
   const [rnc, setRnc] = useState(valor.tipo === 'final' ? valor.rnc : ''), [nombre, setNombre] = useState(valor.tipo === 'final' && valor.nombre !== FINAL.nombre ? valor.nombre : '');
   return (
-    <Modal abierto onCerrar={onCerrar} titulo="Cliente de la venta" subtitulo="Busca un paciente o una empresa, o factura a consumidor final." icono="user-round"
+    <Modal sinAvisoCambios abierto onCerrar={onCerrar} titulo="Cliente de la venta" subtitulo="Busca un paciente o una empresa, o factura a consumidor final." icono="user-round"
       pie={<><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="primary" icono="user-round" onClick={() => onElegir({ ...FINAL, nombre: nombre.trim() || FINAL.nombre, rnc: rnc.trim() })}>Usar consumidor final</Boton></>}>
       <Apilado>

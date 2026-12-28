@@ -1,10 +1,11 @@
 import { useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { MENSAJES_VALIDACION, validarEmail, validarTelefono } from '@ecovita/shared';
+import { MENSAJES_VALIDACION } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useIntentoFormulario } from './Formulario';
+import { alSalir, revisar, tecladoDe, validadorDe } from './reglasCampo';
 import {
   Select,
   SelectContent,
@@ -60,30 +61,6 @@ export function Envoltura({
 
 export const descrita = (id: string, m: Marco) => (m.error ? `${id}-error` : m.ayuda ? `${id}-ayuda` : undefined);
 
-function validadorDe(type?: string, name?: string): [(v: string) => boolean, string] | null {
-  if (type === 'email' || name === 'email') return [validarEmail, MENSAJES_VALIDACION.email];
-  if (type === 'tel' || name === 'telefono') return [validarTelefono, MENSAJES_VALIDACION.telefono];
-  return null;
-}
-
-/** Mensaje del campo: vacío y obligatorio, o con un formato que no cumple su regla; null si está bien. */
-function revisar(v: string, obligatorio?: boolean, regla?: [(v: string) => boolean, string] | null) {
-  if (!v.trim()) return obligatorio ? MENSAJES_VALIDACION.requerido : null;
-  return regla && !regla[0](v) ? regla[1] : null;
-}
-
-/** Al salir: lo vacío solo se marca si ya se escribió en el campo o si su Formulario intentó guardar (no al solo pasar). */
-function alSalir(
-  el: HTMLInputElement | HTMLTextAreaElement,
-  tocado: boolean,
-  obligatorio?: boolean,
-  regla?: [(v: string) => boolean, string] | null,
-) {
-  const forzar = tocado || el.form?.dataset.intento === '1';
-  if (!el.value.trim() && !forzar) return null;
-  return revisar(el.value, obligatorio, regla);
-}
-
 type PropsCampo = Marco & ComponentProps<'input'> & { claseEntrada?: string };
 
 /** Campo de texto con etiqueta, ayuda y error; correo y teléfono se revisan solos al salir. */
@@ -109,6 +86,7 @@ export function Campo({
     <Envoltura id={i} {...m} className={className}>
       <Input
         id={i}
+        {...tecladoDe(resto.type, resto.name)}
         aria-invalid={m.error ? true : undefined}
         aria-describedby={descrita(i, m)}
         required={obligatorio}

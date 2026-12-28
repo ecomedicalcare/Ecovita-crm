@@ -11,6 +11,7 @@ import { BotonAcceso, Campo, useAviso, useBoton } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
 import { LOGO_ACCESO } from '@/marco/hojaPublica';
 import { telonCerrar } from '@/lib/telon';
+import { adelantarEntrada } from '@/marco/precarga';
 import { crearEmpresa, estadoEmpresa, marcarEmpresa, padronEmpresa } from './empresaSesion';
 
 /**
@@ -41,7 +42,7 @@ export function PaginaEmpresa() {
   }, [dig, largo]);
   if (!usuario?.pasos.elegirEmpresa) return <Navigate to="/" replace />;
   // Como al iniciar sesión: el telón se cierra sobre el logo de Ecognia y el sistema lo abre en su menú (lib/telon.ts)
-  const entrar = () => { marcarEmpresa(); void telonCerrar(LOGO_ACCESO, true).then(() => ir(desde, { replace: true })); };
+  const entrar = () => { marcarEmpresa(); adelantarEntrada(desde); void telonCerrar(LOGO_ACCESO, true).then(() => ir(desde, { replace: true })); };
   const poner = (k: keyof typeof VACIO, v: string) => { setF((x) => ({ ...x, [k]: v })); setMalo(''); };
   const enviar = async (e: FormEvent) => {
     e.preventDefault();

@@ -3,6 +3,8 @@ import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
 import { BotonIcono } from '../Boton';
 import { BurbujaEstado, type DatosBurbuja } from './BurbujaEstado';
 import type { Vista } from './useVista3D';
+import * as C from './clases';
+import { cn } from '@/lib/utils';
 
 /**
  * Gráfica de barras con su vista 3D y la burbuja de estado (regla de Carlos, 28-nov-2026 · §1i). Un solo SVG:
@@ -98,55 +100,55 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
   const filasTabla = todos.map((x) => <tr key={x.clave}><td>{x.etiqueta}</td><td>{formato(x.valor)}</td><td>{x.previo != null ? formato(x.previo) : '—'}</td></tr>);
   if (tabla) {
     return (
-      <div ref={caja} className="ck-graf__tabla">
-        <table><caption className="ck-sr">{etiqueta}</caption>
+      <div ref={caja} className={C.TABLA}>
+        <table><caption className={C.SR}>{etiqueta}</caption>
           <thead><tr><th>Período</th><th>Valor</th><th>Período anterior</th></tr></thead><tbody>{filasTabla}</tbody></table>
       </div>
     );
   }
   return (
-    <div ref={caja} className={`ck-barras ${tres ? 'is-3d' : ''}`}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="ck-graf__svg" role="group" tabIndex={0} onKeyDown={tecla}
+    <div ref={caja} className={cn('ck-barras', C.CAJA)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className={C.SVG} role="group" tabIndex={0} onKeyDown={tecla}
         aria-label={`${etiqueta}. Flechas para recorrer, Enter para ver el detalle, Esc para cerrar.`}>
-        {tres && <path className="ck-graf__piso" d={`M8 ${PISO} L${W - 8} ${PISO} L${W - 8 + DX} ${PISO - DY} L${8 + DX} ${PISO - DY} Z`} />}
-        {[0.25, 0.5, 0.75, 1].map((f) => <line key={f} className="ck-graf__guia" x1="8" x2={W - 8} y1={PISO - ALTO * f} y2={PISO - ALTO * f} />)}
+        {tres && <path className={C.PISO} d={`M8 ${PISO} L${W - 8} ${PISO} L${W - 8 + DX} ${PISO - DY} L${8 + DX} ${PISO - DY} Z`} />}
+        {[0.25, 0.5, 0.75, 1].map((f) => <line key={f} className={C.guia(tres)} x1="8" x2={W - 8} y1={PISO - ALTO * f} y2={PISO - ALTO * f} />)}
         {linea && !tres && (
           <>
-            {datos.some((x) => x.previo != null) && <path className="ck-linea__prev" d={datos.map((x, i) => `${i ? 'L' : 'M'}${xb(i) + ANCHO / 2} ${PISO - alto(x.previo ?? 0)}`).join(' ')} />}
-            <path className="ck-linea" d={datos.map((x, i) => `${i ? 'L' : 'M'}${xb(i) + ANCHO / 2} ${PISO - alto(x.valor)}`).join(' ')} />
+            {datos.some((x) => x.previo != null) && <path className={C.LINEA_PREV} d={datos.map((x, i) => `${i ? 'L' : 'M'}${xb(i) + ANCHO / 2} ${PISO - alto(x.previo ?? 0)}`).join(' ')} />}
+            <path className={C.LINEA} d={datos.map((x, i) => `${i ? 'L' : 'M'}${xb(i) + ANCHO / 2} ${PISO - alto(x.valor)}`).join(' ')} />
           </>
         )}
-        <g key={ronda} className={ronda ? 'is-crece' : ''}>
+        <g key={ronda} className={C.RONDA} data-crece={ronda ? '' : undefined}>
           {datos.map((x, i) => {
             const h = alto(x.valor), hp = alto(x.previo ?? 0), bx = xb(i);
             return (
-              <g key={x.clave} className={`ck-barra ${act === i ? 'is-on' : ''} ${i === pico ? 'is-pico' : ''}`} style={{ ['--k' as string]: i }}
+              <g key={x.clave} className={C.BARRA} data-marcada={act === i || i === pico ? '' : undefined} style={{ ['--k' as string]: i }}
                 onPointerEnter={() => setAct(i)} onClick={() => setAct(i)}>
                 {tres ? (
                   <Suspense fallback={null}><Columnas3D x={bx} piso={PISO} h={h} hp={hp} giro={giro} w={ANCHO} dx={DX} dy={DY} /></Suspense>
                 ) : linea ? (
-                  <circle className="ck-linea__p" cx={bx + ANCHO / 2} cy={PISO - h} r={act === i || i === pico ? 4.5 : 3} />
+                  <circle className={C.LINEA_P} cx={bx + ANCHO / 2} cy={PISO - h} r={act === i || i === pico ? 4.5 : 3} />
                 ) : (
                   <>
-                    {hp > 0 && <rect className="ck-barra__fantasma" x={bx - 3} y={PISO - hp} width={ANCHO + 6} height={hp} rx={Math.min(5, ANCHO / 3)} />}
-                    {h > 0 && <rect className="ck-barra__r" x={bx} y={PISO - h} width={ANCHO} height={h} rx={Math.min(5, ANCHO / 3)} />}
+                    {hp > 0 && <rect className={C.FANTASMA} x={bx - 3} y={PISO - hp} width={ANCHO + 6} height={hp} rx={Math.min(5, ANCHO / 3)} />}
+                    {h > 0 && <rect className={C.BARRA_R} x={bx} y={PISO - h} width={ANCHO} height={h} rx={Math.min(5, ANCHO / 3)} />}
                   </>
                 )}
-                {x.nota && <circle className="ck-barra__nota" cx={bx + ANCHO / 2 + (tres ? DX / 2 : 0)} cy={PISO - h - (tres ? DY : 0) - 9} r="3.5" />}
-                {x.anotacion && <path className="ck-barra__marca" d={`M${bx + ANCHO / 2 - 4} ${PISO + 7} l4 -5 l4 5 Z`}><title>{x.anotacion}</title></path>}
-                {i % paso === 0 && <text className="ck-graf__eje" x={bx + ANCHO / 2} y={PISO + 18} textAnchor="middle">{x.etiqueta}</text>}
-                <rect className="ck-graf__hit" x={bx - (SLOT - ANCHO) / 2} y="0" width={SLOT} height={PISO} />
+                {x.nota && <circle className={C.NOTA} cx={bx + ANCHO / 2 + (tres ? DX / 2 : 0)} cy={PISO - h - (tres ? DY : 0) - 9} r="3.5" />}
+                {x.anotacion && <path className={C.MARCA} d={`M${bx + ANCHO / 2 - 4} ${PISO + 7} l4 -5 l4 5 Z`}><title>{x.anotacion}</title></path>}
+                {i % paso === 0 && <text className={C.EJE} x={bx + ANCHO / 2} y={PISO + 18} textAnchor="middle">{x.etiqueta}</text>}
+                <rect className={C.HIT} x={bx - (SLOT - ANCHO) / 2} y="0" width={SLOT} height={PISO} />
               </g>
             );
           })}
         </g>
-        <line className="ck-graf__prom" x1="8" x2={W - 8} y1={PISO - alto(prom)} y2={PISO - alto(prom)} />
+        <line className={C.PROM} x1="8" x2={W - 8} y1={PISO - alto(prom)} y2={PISO - alto(prom)} />
         {/* A la izquierda: a la derecha lo tapaba el botón ▷. La meta va bajo su línea, así no se pisan si están cerca. */}
-        <text className="ck-graf__rot" x="12" y={PISO - alto(prom) - 5}>Promedio {formato(prom)}</text>
+        <text className={C.ROT_PROM} x="12" y={PISO - alto(prom) - 5}>Promedio {formato(prom)}</text>
         {meta != null && (
           <>
-            <line className="ck-graf__meta" x1="8" x2={W - 8} y1={PISO - alto(meta)} y2={PISO - alto(meta)} />
-            <text className="ck-graf__rot is-meta" x="12" y={PISO - alto(meta) + 14}>Meta {formato(meta)}</text>
+            <line className={C.META} x1="8" x2={W - 8} y1={PISO - alto(meta)} y2={PISO - alto(meta)} />
+            <text className={C.ROT_META} x="12" y={PISO - alto(meta) + 14}>Meta {formato(meta)}</text>
           </>
         )}
       </svg>
@@ -154,8 +156,8 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
         <BurbujaEstado d={burbuja(d, act)} x={((xb(act) + ANCHO / 2) / W) * 100} y={((PISO - alto(d.valor) - (tres ? DY : 0)) / H) * 100}
           onCerrar={() => setAct(null)} />
       )}
-      <BotonIcono icono="play" etiqueta="Repetir el período" className="ck-barras__rep print:hidden" onClick={() => setRonda((r) => r + 1)} />
-      <div className="ck-sr"><table>
+      <BotonIcono icono="play" etiqueta="Repetir el período" className={cn(C.REPETIR, 'print:hidden')} onClick={() => setRonda((r) => r + 1)} />
+      <div className={C.SR}><table>
         <caption>{etiqueta}</caption>
         <thead><tr><th>Período</th><th>Valor</th><th>Período anterior</th></tr></thead>
         <tbody>{filasTabla}</tbody>

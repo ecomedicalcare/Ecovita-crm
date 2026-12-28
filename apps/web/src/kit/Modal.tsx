@@ -3,6 +3,7 @@ import { Dialog as D } from 'radix-ui';
 import { useTransicionCapa } from './capas';
 import { Icono } from './Icono';
 import { ContenedorFlotante } from './contenedorFlotante';
+import { useProteccion } from './proteccion';
 
 /**
  * Modal del kit = CK.Modal(id) del CRM. Mismo HTML (.ck-modal-ov > .ck-modal > head/body/foot) y mismo comportamiento:
@@ -15,8 +16,13 @@ import { ContenedorFlotante } from './contenedorFlotante';
 interface Props {
   abierto: boolean;
   onCerrar: () => void;
-  /** Si devuelve false (o una promesa que resuelve false), no se cierra (p. ej. «¿Descartar cambios?»). */
+  /** Si devuelve false (o una promesa que resuelve false), no se cierra (p. ej. «¿Descartar cambios?»). Sin él, el kit
+   *  pregunta solo si la persona escribió algo dentro (ver proteccion.ts). */
   antesDeCerrar?: () => boolean | Promise<boolean>;
+  /** Buscadores y ventanas de solo filtrar o mirar: cerrar nunca pregunta, aunque se haya escrito. */
+  sinAvisoCambios?: boolean;
+  /** id de un texto del cuerpo que describe la ventana (lo lee el lector de pantalla); el subtítulo ya lo hace solo. */
+  idDescripcion?: string;
   titulo: ReactNode;
   subtitulo?: ReactNode;
   icono?: string;
@@ -37,6 +43,8 @@ export function Modal({
   abierto,
   onCerrar,
   antesDeCerrar,
+  sinAvisoCambios,
+  idDescripcion,
   titulo,
   subtitulo,
   icono,
@@ -58,6 +66,7 @@ export function Modal({
     arrastre = useRef<{ y: number; dy: number } | null>(null);
   // Los desplegables de Radix se dibujan dentro del diálogo (ver contenedorFlotante.ts)
   const [caja, setCaja] = useState<HTMLDivElement | null>(null);
+  const puedeCerrar = useProteccion(caja, abierto, antesDeCerrar, sinAvisoCambios);
   const esHoja = () => window.matchMedia?.('(width < 48rem)').matches; // mismo corte que la hoja en el puente (max-md)
   const bajar = (e: React.PointerEvent) => {
     if (!esHoja() || (e.target as HTMLElement).closest('button, a, input, select, textarea')) return;
@@ -84,7 +93,7 @@ export function Modal({
 
   const intentarCerrar = async () => {
     if (!abierto) return; // durante la animación de salida, Esc no vuelve a preguntar (SIS-5)
-    if (antesDeCerrar && !(await antesDeCerrar())) return;
+    if (!(await puedeCerrar())) return;
     onCerrar();
   };
 
@@ -106,9 +115,12 @@ export function Modal({
   );
 
   return (
-    <D.Root open modal onOpenChange={(o) => !o && void intentarCerrar()}>
-      <D.Portal>
+    // Mientras sale (animación), Radix ya la ve cerrada: suelta el foco atrapado y lo que se toca después no rebota a la
+    // ventana que se va (28-dic-2026, «Seguir editando» y enseguida un campo). forceMount la deja dibujada hasta el final.
+    <D.Root open={abierto} modal onOpenChange={(o) => !o && void intentarCerrar()}>
+      <D.Portal forceMount>
         <D.Overlay
+          forceMount
           className={`ck-modal-ov ${visible ? 'is-open' : ''}`}
           style={estilo}
           onMouseDown={(e) => (fuera.current = e.target === e.currentTarget)}
@@ -117,20 +129,27 @@ export function Modal({
           }}
         >
           <D.Content
+            forceMount
             ref={(n) => {
               hoja.current = n;
               setCaja(n);
             }}
             className={`ck-modal ${tamano ? `ck-modal--${tamano}` : ''} ${altoFijo ? 'ck-modal--fijo' : ''}`}
             role={alerta ? 'alertdialog' : 'dialog'}
-            aria-describedby={undefined}
+            // ACC-001/ACC-003 (28-dic-2026): el subtítulo (o el texto de la confirmación) se anuncia con el título
+            // (con subtítulo, Radix pone solo el id de D.Description; sin nada, se apaga su aviso de consola)
+            {...(subtitulo && !idDescripcion ? {} : { 'aria-describedby': idDescripcion })}
+            aria-modal="true"
             // El clic fuera lo decide el fondo (solo si el mousedown también fue fuera); un aviso o un menú de la
             // página no cierran la ventana.
             onPointerDownOutside={(e) => e.preventDefault()}
             onInteractOutside={(e) => e.preventDefault()}
-            // Sin campo con autoFocus, el foco va al diálogo (no abre el teclado del celular)
+            // Sin campo con autoFocus, el foco va al diálogo (no abre el teclado del celular). Si React ya enfocó un
+            // control con autoFocus (no deja el atributo en el HTML), se respeta: así «Cancelar» de la confirmación
+            // queda con el foco (ACC-002, 28-dic-2026).
             onOpenAutoFocus={(e) => {
               e.preventDefault();
+              if (hoja.current?.contains(document.activeElement) && document.activeElement !== hoja.current) return;
               const campo = hoja.current?.querySelector<HTMLElement>('[autofocus], [data-autofocus]');
               (campo ?? hoja.current)?.focus({ preventScroll: true });
             }}
@@ -171,7 +190,11 @@ export function Modal({
                   <D.Title asChild>
                     <span>{titulo}</span>
                   </D.Title>
-                  {subtitulo && <p className="ck-modal__sub">{subtitulo}</p>}
+                  {subtitulo && (
+                    <D.Description asChild>
+                      <p className="ck-modal__sub">{subtitulo}</p>
+                    </D.Description>
+                  )}
                 </div>
               </div>
               <button type="button" className="ck-iconbtn" aria-label="Cerrar" onClick={() => void intentarCerrar()}>

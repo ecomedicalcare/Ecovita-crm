@@ -43,13 +43,19 @@ export const SUBQ = `LEFT JOIN (SELECT m.articulo_id, sum(CASE WHEN ${CONSUMO} A
     max(m.creado_en) AS ult_mov FROM inventario.movimientos m WHERE m.deleted_at IS NULL GROUP BY m.articulo_id) mv ON mv.articulo_id = a.id`;
 
 /** WHERE de la lista y del Excel (filtroLista del CRM). */
-export function whereLista(f: FiltrosInv, aj: AjustesInv) {
+/** Condición de cada vista (pestaña) de la lista. */
+export function condVista(v: FiltrosInv['vista']) {
+  if (v === 'inactivos') return "coalesce(a.estatus, 'activo') <> 'activo'";
+  const act = "coalesce(a.estatus, 'activo') = 'activo'";
+  if (v === 'reponer') return `${act} AND ${REG} AND a.stock_minimo > 0 AND a.stock_actual <= a.stock_minimo * :fr`;
+  if (v === 'agotados') return `${act} AND ${REG} AND a.stock_actual <= 0`;
+  if (v === 'vencer') return `${act} AND a.stock_actual > 0 AND a.fecha_vencimiento IS NOT NULL AND a.fecha_vencimiento <= ${HOY} + :dv::int`;
+  if (v === 'sin_registro') return `${act} AND NOT ${REG}`;
+  return act;
+}
+/** Filtros de búsqueda, categoría, área y almacén (sin la vista). */
+export function whereBase(f: FiltrosInv, aj: AjustesInv) {
   const w = ['a.deleted_at IS NULL'], p: Record<string, unknown> = { fr: aj.factor, dv: aj.dias_vencer };
-  w.push(f.vista === 'inactivos' ? "coalesce(a.estatus, 'activo') <> 'activo'" : "coalesce(a.estatus, 'activo') = 'activo'");
-  if (f.vista === 'reponer') w.push(`${REG} AND a.stock_minimo > 0 AND a.stock_actual <= a.stock_minimo * :fr`);
-  if (f.vista === 'agotados') w.push(`${REG} AND a.stock_actual <= 0`);
-  if (f.vista === 'vencer') w.push(`a.stock_actual > 0 AND a.fecha_vencimiento IS NOT NULL AND a.fecha_vencimiento <= ${HOY} + :dv::int`);
-  if (f.vista === 'sin_registro') w.push(`NOT ${REG}`);
   if (f.q) {
     w.push(`(sistema.sin_tildes(a.nombre) LIKE :q OR a.codigo ILIKE :qd OR a.proveedor ILIKE :qd OR a.marca ILIKE :qd OR a.ubicacion ILIKE :qd OR a.codigo_barras = :qx)`);
     p.q = `%${sinTildes(f.q)}%`; p.qd = `%${f.q}%`; p.qx = f.q;
@@ -58,6 +64,10 @@ export function whereLista(f: FiltrosInv, aj: AjustesInv) {
   if (f.area) { w.push('lower(a.area) = lower(:area)'); p.area = f.area; }
   if (f.almacen) { w.push('EXISTS (SELECT 1 FROM inventario.lotes l WHERE l.articulo_id = a.id AND l.almacen_id = :alm AND l.cantidad > 0)'); p.alm = f.almacen; }
   return { where: w.join(' AND '), p };
+}
+export function whereLista(f: FiltrosInv, aj: AjustesInv) {
+  const b = whereBase(f, aj);
+  return { where: `${b.where} AND ${condVista(f.vista)}`, p: b.p };
 }
 export const ORDEN_SQL: Record<string, string> = {
   nombre: 'a.nombre ASC', codigo: 'a.codigo ASC', stock: `(${REG}) DESC, (a.stock_actual / greatest(a.stock_minimo, 0.01)) ASC, a.nombre`,

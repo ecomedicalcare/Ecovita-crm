@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { esDeConsulta, type IdiomaCert, type OpcionesCert, type TipoCert } from '@ecovita/shared';
-import { Boton, Cargando, Modal, confirmar, toast } from '@/kit';
+import { Boton, Cargando, Modal, confirmar, preguntarDescartar, toast } from '@/kit';
 import { Aviso, SeccionPanel } from '@/components/ecognia/Bloques';
 import { ErrorApi } from '@/lib/api';
 import { claveDetalle, detalle, enviar, pdfDatos } from '../api';
@@ -84,7 +84,7 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
       confirmButtonText: 'Reemplazar', cancelButtonText: 'Dejar como está' })).isConfirmed) return;
     regenerar(c, true);
   };
-  const antesDeCerrar = async () => !sucio || (await confirmar({ title: '¿Cerrar sin guardar?', text: 'Se perderá lo que escribiste en este certificado.', confirmButtonText: 'Cerrar sin guardar', cancelButtonText: 'Seguir editando', confirmButtonColor: 'danger' })).isConfirmed;
+  const antesDeCerrar = async () => !sucio || (await preguntarDescartar('Se perderá lo que escribiste en este certificado.'));
   const cambiarTipo = (t: TipoCert) => void reemplazar('Cambiar el tipo', { tipo: t, empresa: t === 'laboral' ? f?.empresa ?? 0 : 0 });
   const cambiarIdioma = async (i: IdiomaCert) => {
     if (!f || f.idioma === i) return;

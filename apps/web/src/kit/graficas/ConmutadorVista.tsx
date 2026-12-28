@@ -1,4 +1,5 @@
 import { Alternar } from '../Alternar';
+import * as C from './clases';
 import { BotonIcono } from '../Boton';
 import type { Vista } from './useVista3D';
 
@@ -8,7 +9,7 @@ import type { Vista } from './useVista3D';
  */
 export function ConmutadorVista({ vista, onVista, onGirar }: { vista: Vista; onVista: (v: Vista) => void; onGirar?: () => void }) {
   return (
-    <span className="ck-conm">
+    <span className={C.CONM}>
       <Alternar etiqueta="Vista de la gráfica" valor={vista} onCambiar={(v) => onVista(v as Vista)}
         opciones={[{ valor: '2d', etiqueta: '2D' }, { valor: '3d', etiqueta: '3D' }]} />
       {vista === '3d' && onGirar && <BotonIcono icono="rotate-cw" etiqueta="Girar la vista 3D" onClick={onGirar} />}

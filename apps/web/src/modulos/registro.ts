@@ -17,16 +17,19 @@ export interface Modulo {
   /** Solo para superadmin (herramientas internas como la muestra del kit, que no está en el menú: se abre en /kit). */
   soloSuperadmin?: boolean;
   /** Trae por adelantado los datos de la pantalla (al pasar el cursor, enfocar o tocar un enlace que lleva a ella). */
-  datos?: () => void;
+  datos?: Datos;
   Pagina: ComponentType;
 }
 /**
  * Precarga de datos con el código del módulo descargado aparte: así el código de cada módulo no entra en la carga inicial
  * (plan de rendimiento, fase 1). El módulo suele estar ya en camino con su pantalla, así que el salto extra es mínimo.
  */
-const conApi = <M,>(importar: () => Promise<M>, usar: (m: M) => void) => () => void importar().then(usar).catch(() => undefined);
+/** `prep` baja solo el código del `api` (sin pedir datos): el arranque lo empieza mientras se recupera la sesión (REN-308). */
+export type Datos = (() => void) & { prep?: () => void };
+const conApi = <M,>(importar: () => Promise<M>, usar: (m: M) => void): Datos =>
+  Object.assign(() => void importar().then(usar).catch(() => undefined), { prep: () => void importar().catch(() => undefined) });
 export const MODULOS: Modulo[] = [
-  { clave: 'dashboard', ruta: '/', Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
+  { clave: 'dashboard', ruta: '/', datos: conApi(() => import('./inicio/datos'), (d) => { const k = d.clavePanel(estadoVista('dashboard', d.FILTRO_PANEL0)); precargar(k, () => d.traerPanel(k), d.FRESCO_PANEL_MS); }), Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
   { clave: 'apps', ruta: '/apps', Pagina: cargar(() => import('./apps/PaginaApps'), 'PaginaApps') }, // vista aplicaciones (app-4)
   ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...[...AREAS_CFG, AREA_HUB].map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, Pagina: P,
     // cfg-nom (C4/C5): a Configuraciones › Nómina y personal entra también quien ve Nómina (desde su botón «Configurar»)

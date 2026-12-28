@@ -62,7 +62,7 @@ export function ModalPersonalizar({ abierto, onCerrar, prefs, cambiar, restablec
     </>
   );
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} tamano="lg" altoFijo icono="palette" titulo="Personalizar apariencia"
+    <Modal sinAvisoCambios abierto={abierto} onCerrar={onCerrar} tamano="lg" altoFijo icono="palette" titulo="Personalizar apariencia"
       subtitulo="Los cambios se ven al momento y se guardan en tu usuario." pie={pie}>
       <div className="ck-apilado"><PestanasGoo pegajosa className={BARRA_FIJA} etiqueta="Secciones de Personalizar" activa={tab} onCambiar={(v) => setTab(v as Tab)}
         pestanas={TABS.filter(([k]) => k !== 'prefijo' || conCfg).map(([valor, etiqueta, icono]) => ({ valor, etiqueta, icono }))} paneles={paneles} /></div>

@@ -208,7 +208,25 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (27-dic-2026)
+## 6. Dónde quedamos (28-dic-2026)
+
+> **`seg-s3` · Tanda S3 de la auditoría: velocidad en la web (28-dic).** Al entrar, el telón ya no se espera: mientras corre
+> (sin acortarlo) se deja el token listo y bajan marco, preferencias, pantalla y datos del destino (`adelantarEntrada` en
+> `marco/precarga.ts`; LAT-007). Inicio precarga sus datos (`modulos/inicio/datos.ts`; LAT-008); el código del `api` de cada
+> módulo baja junto con la pantalla (`Datos.prep` en `registro.ts`; REN-308). La precarga en segundo plano solo baja la
+> página principal de los módulos que el usuario puede abrir y solo en red 4g (`modulos/precargables.ts`; REN-305/LAT-019).
+> Buscador con texto diferido y precarga tras pausa (REN-310); Caja y Contabilidad piden en paralelo (LAT-017); pestañas de
+> Inventario en una consulta (LAT-010); el pool espera 45 s antes de soltar conexiones (LAT-016). LAT-011, LAT-012 y LAT-015 ya
+> los había cerrado cap-2. No toca CSS (lo lleva el hilo «Pasar el CSS viejo a Tailwind»). Siguen M1, M2 y M3.
+
+> **`seg-s2` · Tanda S2 de la auditoría: kit de modales y formularios (28-dic).** El `Modal` y el `Panel` del kit protegen lo
+> escrito solos: si la persona escribió algo y cierra con Esc, el fondo o la ✕, preguntan «¿Descartar los cambios?»
+> (`kit/proteccion.ts`); el `antesDeCerrar` del módulo sigue mandando y `sinAvisoCambios` lo apaga en buscadores, Personalizar,
+> PIN y contraseña. Una sola pregunta de descarte (`preguntarDescartar`), `aria-modal`, subtítulo anunciado, «Cancelar» con el
+> foco en las confirmaciones (`data-autofocus`), Atajos y Vista previa en el `Modal`, avisos iguales sin apilarse, categorías
+> de Tareas con flechas, teléfono contado por dígitos y mensajes con ejemplo, teclado del celular en `Campo`
+> (`components/ecognia/reglasCampo.ts`), API de usuarios con 400 en español e Inventario que rechaza negativos. Queda para M1:
+> el botón «Cancelar» del pie de los modales sin `useCambios` sigue cerrando sin preguntar. Sigue la tanda S3 (velocidad en la web).
 
 > **`cap-1` y `cap-2` · Capacidad para 1.000 usuarios (28-dic).** `docs/plan-capacidad.md`: Server-Timing en toda ruta
 > (`lib/medicion.ts`, resumen en `/api/health` con detalle), JSON comprimido en el servidor propio de iisnode, token de
@@ -1230,6 +1248,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **CSS viejo a Tailwind (28-dic, hilo «Pasar el CSS viejo a Tailwind»):** rama `claude/project-thread-iyc9rj`.
+  Medición en `docs/auditoria/informes/2026-12-28-css-viejo.md` (`tools/auditoria/css-viejo-medir.mjs`): ≈ 7.000 reglas
+  escritas a mano, muchas movidas a `estilos/tokens-*.css` como `@utility` (el contador `css-tope` no las veía). Tandas
+  T1–T6. Toca `kit/estilos/`, `components/ecognia/*.css`, `estilos/*.css`, `index.css` y los `.tsx` que usan esas clases.
+  El hilo «Acelerar el CRM en el navegador» (S3) no toca CSS. Hecho: T1, T2a (gráficas) y T2b (piezas chicas), 6.995 → 5.677 reglas a mano (PR #627).
 - **pon-5 · Enlace de la tableta de ponche y ubicación del teléfono (27-dic, hilo «ponche»):** rama
   `claude/project-thread-a0zep1`, migración 169. PR #614, espera el sí de Carlos.
 - **PACS · visor avanzado en la nube (pacs-d6a, 26-dic, hilo «Construir el visor PACS avanzado»):** rama

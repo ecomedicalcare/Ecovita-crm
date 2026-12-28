@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { RAIZ, SRC, archivos, escanearHoja, escanearCodigo } from './css-escaneo.mjs';
+import { reglasAMano } from './css-a-mano.mjs';
 
 const BASE = join(RAIZ, 'docs/auditoria/css-base.json');
 const arg = new Set(process.argv.slice(2));
@@ -70,6 +71,7 @@ const totales = {
   hojas: viejas.length, lineas: suma(viejas, 'lineas'), hex: suma(viejas, 'hex'), important: suma(hojas, 'important'),
   medias: suma(hojas, 'medias'), lineasPhp: ['php-variables', 'php-global', 'php-marco'].reduce((a, c) => a + porCapa[c].lineas, 0),
   hojasEnModulos: porCapa.modulo.hojas, variablesUnicas: nombres.size, clasesPisadas: pisadas.length,
+  ...reglasAMano(),
   estiloEnLinea: enCodigo.estiloEnLinea, hexEnTsxModulos: enCodigo.hexEnTsx, claseArbitraria: enCodigo.claseArbitraria,
 };
 
@@ -92,7 +94,7 @@ if (arg.has('--base')) {
     for (const f of fallas) console.error('  ' + f);
     process.exit(1);
   }
-  const bajo = ['lineas', 'hex', 'important'].filter((k) => totales[k] < base.totales[k]);
+  const bajo = ['lineas', 'hex', 'important', 'reglasAMano', 'hexAMano'].filter((k) => totales[k] < base.totales[k]);
   console.log(`✓ CSS sin subir.${bajo.length ? ' Bajó: ' + bajo.map((k) => `${k} ${base.totales[k]}→${totales[k]}`).join(', ') + '. Actualiza la base con --base.' : ''}`);
 } else if (arg.has('--md')) {
   const fila = (xs) => `| ${xs.join(' | ')} |`;

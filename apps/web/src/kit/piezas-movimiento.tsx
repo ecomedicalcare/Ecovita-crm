@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefO
 import { clasesBoton, type VarianteBoton } from './Boton';
 import { sinMovimiento, iniciales } from './formato';
 import { Icono } from './Icono';
+import { cn } from '@/lib/utils';
 
 /**
  * Piezas de movimiento elegidas por Carlos en la galería (22-nov-2026): GrupoAvatares, BotonEnviar (anticipación), volarA
@@ -11,17 +12,24 @@ import { Icono } from './Icono';
 const EASE = 'cubic-bezier(.22,1,.36,1)';
 const quieto = sinMovimiento;
 
+/* Clases con Tailwind (antes kit/estilos/17-piezas-movimiento.css) */
+const AV =
+  'grid size-[var(--av)] -ml-[calc(var(--av)*.3)] place-items-center overflow-hidden rounded-full border-2 border-card bg-[color-mix(in_srgb,var(--ck-acc)_16%,var(--ck-card))] text-[length:calc(var(--av)*.32)] font-extrabold tracking-[-.02em] text-foreground shadow-avatar first:ml-0 hover:z-1 hover:-translate-y-[3px] animable:animate-av-entra animable:transition-transform animable:duration-200 animable:ease-suave [animation-delay:calc(var(--i,0)*50ms)] [&_img]:size-full [&_img]:object-cover';
+const VUELA = 'pointer-events-none fixed top-0 left-0 z-10060 size-g14 rounded-full shadow-vuela';
+const RECIBE = 'animable:animate-recibe';
+const CONFETI = 'pointer-events-none fixed z-10060 h-[11px] w-[7px] rounded-graf-2';
+
 /** Grupo de avatares: caras o iniciales superpuestas y «+N» con el resto (equipo de una cita, firmantes, usuarios en línea). */
 export interface PersonaAvatar { nombre: string; foto?: string | null }
 export function GrupoAvatares({ personas, max = 4, tamano = 34, etiqueta }: { personas: PersonaAvatar[]; max?: number; tamano?: number; etiqueta?: string }) {
   const vis = personas.slice(0, max), resto = personas.length - vis.length;
   return (
-    <span className="ck-avs" role="group" aria-label={etiqueta ?? personas.map((p) => p.nombre).join(', ')} style={{ ['--av' as string]: `${tamano}px` }}>
+    <span className="inline-flex items-center" role="group" aria-label={etiqueta ?? personas.map((p) => p.nombre).join(', ')} style={{ ['--av' as string]: `${tamano}px` }}>
       {vis.map((p, i) => (
-        <span key={`${p.nombre}-${i}`} className="ck-avs__i" title={p.nombre} style={{ ['--i' as string]: i }}>
+        <span key={`${p.nombre}-${i}`} className={AV} title={p.nombre} style={{ ['--i' as string]: i }}>
           {p.foto ? <img src={p.foto} alt="" loading="lazy" /> : iniciales(p.nombre)}
         </span>))}
-      {resto > 0 && <span className="ck-avs__i is-mas" title={personas.slice(max).map((p) => p.nombre).join(', ')}>+{resto}</span>}
+      {resto > 0 && <span className={cn(AV, 'bg-muted text-muted-foreground')} title={personas.slice(max).map((p) => p.nombre).join(', ')}>+{resto}</span>}
     </span>
   );
 }
@@ -42,9 +50,9 @@ export function BotonEnviar({ onClick, children, variante = 'primary', tamano, e
     } catch { if (vivo.current) setFase('quieto'); }
   };
   return (
-    <button type="button" className={`${clasesBoton(fase === 'listo' ? 'ok' : variante, tamano)} ck-envia is-${fase}`} disabled={disabled}
+    <button type="button" className={cn(clasesBoton(fase === 'listo' ? 'ok' : variante, tamano), 'min-w-32 justify-center')} disabled={disabled}
       aria-busy={fase === 'sale' || undefined} aria-live="polite" onClick={() => void tocar()}>
-      {fase === 'listo' ? <><Icono n="check" />{enviadoTexto}</> : <><span className="ck-envia__ico"><Icono n="send" /></span>{children}</>}
+      {fase === 'listo' ? <><Icono n="check" className="animable:animate-pz-pop" />{enviadoTexto}</> : <><span className={cn('inline-flex', fase === 'sale' && 'animable:animate-antic')}><Icono n="send" /></span>{children}</>}
     </button>
   );
 }
@@ -53,12 +61,12 @@ export function BotonEnviar({ onClick, children, variante = 'primary', tamano, e
 export function volarA(origen: Element | null, destino: Element | null, color = 'var(--ck-acc)') {
   if (!origen || !destino) return;
   const a = origen.getBoundingClientRect(), b = destino.getBoundingClientRect();
-  const late = () => { destino.classList.remove('ck-recibe'); void (destino as HTMLElement).offsetWidth; destino.classList.add('ck-recibe'); };
+  const late = () => { destino.classList.remove(RECIBE); void (destino as HTMLElement).offsetWidth; destino.classList.add(RECIBE); };
   if (quieto()) { late(); return; }
   const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
   const cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - Math.max(60, Math.abs(x1 - x0) * 0.35);
   const p = document.createElement('span');
-  p.className = 'ck-vuela'; p.style.background = color;
+  p.className = VUELA; p.style.background = color;
   document.body.appendChild(p);
   const pasos = Array.from({ length: 13 }, (_, i) => { const t = i / 12, u = 1 - t;
     const x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
@@ -96,7 +104,7 @@ export function TextoEscribe({ texto, ms = 18, onFin }: { texto: string; ms?: nu
     const t = window.setInterval(() => { i += Math.max(1, Math.round(texto.length / 400)); setN(Math.min(i, texto.length)); if (i >= texto.length) { window.clearInterval(t); fin.current?.(); } }, ms);
     return () => window.clearInterval(t);
   }, [texto, ms]);
-  return <span className={`ck-escribe${n < texto.length ? ' is-vivo' : ''}`} aria-label={texto}><span aria-hidden="true">{texto.slice(0, n)}</span></span>;
+  return <span aria-label={texto}><span aria-hidden="true" className={n < texto.length ? "after:ml-px after:text-marca after:content-['▍'] animable:after:animate-cursor" : undefined}>{texto.slice(0, n)}</span></span>;
 }
 
 /** Campana que se mece cuando sube el número (avisos nuevos): devuelve la clase para el ícono. */
@@ -104,7 +112,7 @@ export function useMecer(valor: number): string {
   const [k, setK] = useState(0), prev = useRef(valor);
   useEffect(() => { if (valor > prev.current && !quieto()) setK((x) => x + 1); prev.current = valor; }, [valor]);
   useEffect(() => { if (!k) return; const t = window.setTimeout(() => setK(0), 950); return () => window.clearTimeout(t); }, [k]);
-  return k ? 'ck-mece' : '';
+  return k ? 'origin-[50%_8%] animable:animate-mece' : '';
 }
 
 /** Confeti suave: solo para logros grandes (caja cuadrada, día terminado). Sale del elemento dado o del centro. */
@@ -114,7 +122,7 @@ export function confeti(desde?: Element | null, cantidad = 36) {
   const cols = ['var(--ck-acc)', 'var(--ck-acc2)', '#059669', '#f59e0b', '#e11d48', '#0ea5e9'];
   for (let i = 0; i < cantidad; i++) {
     const p = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 130;
-    p.className = 'ck-confeti'; p.style.background = cols[i % cols.length]!; p.style.left = `${x}px`; p.style.top = `${y}px`;
+    p.className = CONFETI; p.style.background = cols[i % cols.length]!; p.style.left = `${x}px`; p.style.top = `${y}px`;
     document.body.appendChild(p);
     p.animate([{ transform: 'translate(-50%, -50%) rotate(0)', opacity: 1 },
       { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d - 40}px)) rotate(${Math.random() * 600}deg)`, opacity: 1, offset: 0.7 },

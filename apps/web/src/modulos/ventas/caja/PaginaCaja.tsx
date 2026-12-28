@@ -1,10 +1,10 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { AccionesCabecera, BarraHerramientas, Boton, BotonEnlace, BotonIcono, CabeceraPagina, Campo, CampoNumero, Cargando, Celda, CeldaAcciones, CeldaTitulo, confirmar, Fila, Icono, Lista, Pagina, Seleccion, Tabla, Tarjeta, toast } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { imprimirCierreCaja } from './ticketCierre';
 import { useAuth } from '@/auth/AuthContext';
-import { useConsulta } from '@/lib/consulta';
+import { precargar, useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { Pendientes } from './Pendientes';
 import { PorFacturar } from './PorFacturar';
@@ -24,6 +24,7 @@ const ModalCierre = lazy(() => import('./ModalCierre').then((x) => ({ default: x
 
 export default function PaginaCaja() {
   const { puede } = useAuth(), { datos: d, error: eD, recargar } = useConsulta(api.claveCaja, api.caja, { mantener: true, cadaMs: 30_000 });
+  useEffect(() => { const k = api.clavePorFacturar('pendientes'); precargar(k, () => api.porFacturar(k)); }, []); // LAT-017: «Por facturar» junto con la caja, no después
   const [cajaF, setCajaF] = useState(0), [fondo, setFondo] = useState(''), [notas, setNotas] = useState(''), [oc, setOc] = useState(false), [cerrar, setCerrar] = useState(false);
   const [contar, setContar] = useState<{ id: number; numero: string; fondo: number } | null>(null);
   const abrir = async () => { setOc(true); try { toast('ok', (await api.abrirCaja(Number(fondo || d?.ajustes.fondo_sugerido || 0), notas, cajaF || (d?.cajas?.length === 1 ? d.cajas[0]!.id : null))).mensaje); setNotas(''); recargar(); } catch (e) { toast('error', (e as Error).message); } finally { setOc(false); } };

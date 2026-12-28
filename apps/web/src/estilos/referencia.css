@@ -9,6 +9,7 @@
 @import './tokens-campos.css';
 /* Gráficas (ui-5): ejes, cuadrícula, globo y series de apoyo que lee Chart.js. */
 @import './tokens-graficas.css';
+@import './tokens-kit-piezas.css';
 @import './tokens-agenda.css';
 @import './tokens-agenda-anio.css';
 @import './tokens-agenda-cierre.css';
