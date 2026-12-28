@@ -5,7 +5,7 @@ import { AccionesCabecera, Alternar, Boton, CabeceraPagina, confirmar, FalloLine
 import { Spinner } from '@/components/ui/spinner';
 import '@/estilos/modulos-propios.css';
 import { estadoVista, guardarVista, useConsulta } from '@/lib/consulta';
-import { bandeja, claveBandeja, claveLista, enviar, listar } from './api';
+import { bandeja, claveBandeja, claveLista, marcarTarea, enviar, listar } from './api';
 import { Bandeja, TABS } from './Bandeja';
 import { Calendario, type Motor } from './semana/Calendario';
 import type { PedidoTarea } from './ModalTarea';
@@ -58,7 +58,7 @@ export function PaginaTareas() {
   }, []);
   const accion = useCallback(async (t: Tarea, a: 'hecha' | 'eliminar') => {
     try {
-      if (a === 'hecha') { if (!t.puede_completar) return toast('warn', 'Esta tarea no es tuya.'); const x = await enviar('completar', { id: t.id, completada: !t.completada }); return toast('ok', x.msg); }
+      if (a === 'hecha') { if (!t.puede_completar) return toast('warn', 'Esta tarea no es tuya.'); const x = await marcarTarea(t, !t.completada); return toast('ok', x.msg); }
       if (!t.puede_editar) return toast('warn', 'Solo quien la creó puede eliminarla.');
       if (!(await confirmar({ title: '¿Mandar la tarea a la papelera?', confirmButtonText: 'Mandar a la papelera', confirmButtonColor: 'danger', text: t.titulo })).isConfirmed) return;
       const x = await enviar('eliminar', { id: t.id });

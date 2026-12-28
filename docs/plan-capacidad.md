@@ -8,7 +8,8 @@ la aprobación permanente; lo que cambia el hospedaje o cuesta dinero espera la 
 
 - **Herramienta:** `tools/carga/usuarios.mjs` (solo localhost, datos ficticios). Cada usuario virtual abre una pantalla
   al azar (Agenda ×2, Pacientes ×2, Inicio, buscar paciente), espera entre 0,5 y 1,5 veces la pausa y repite. La Agenda
-  son 8 peticiones; Pacientes e Inicio, 4; buscar, 1.
+  son 8 peticiones (2 desde cap-2; `ANTES=1` repite las 8); Pacientes e Inicio, 4; buscar, 1. Volumen ficticio:
+  `psql -f tools/carga/sembrar.sql` sobre la base de `e2e/preparar-base.sh`.
 - **Escenarios:** «trabajo normal» (una pantalla cada ~15 s por persona), «las 8:00» (300 personas trabajando y 100
   logins en un minuto) y «extremo» (1.000 personas tocando sin parar, cada 0,2 s).
 - **Máquina:** 4 núcleos compartidos con el generador de carga y PostgreSQL, sin GPU. Las cifras absolutas no son las de
@@ -54,16 +55,47 @@ Errores: 0 en todos salvo el extremo después (7 de 2.643, tiempo agotado a 30 s
 bcrypt en hilos aparte (LAT-001), pool de 10 conexiones (LAT-002), tope de 30 s por consulta (LAT-003), Inventario sin
 escribir al leer (LAT-009).
 
-### cap-1 · Medir y comprimir (talla S, sin cambiar nada visible)
+### Resultado de cap-1 y cap-2 (28-dic-2026)
+
+Misma máquina (4 núcleos compartidos), ahora con volumen: **20.000 pacientes, 10.000 historias y 200 citas por día**
+ficticios (`tools/carga/sembrar.sql`). Antes = `main` con la S1 (PR 622); después = cap-1 + cap-2. Tiempo de una pantalla
+completa en ms, dos corridas por escenario.
+
+| Escenario | Antes p95 por pantalla | Después p95 (todas) | Después p95 por pantalla | > 5 s (antes → después) |
+|---|---|---|---|---|
+| **1.000 personas, trabajo normal** | Agenda 2.042–3.507 · Pacientes 4.797–7.572 · Inicio 2.551–4.100 · Buscar 415–811 | **84–121** | Agenda 71–73 · Pacientes 181–336 · Inicio 85–126 · Buscar 48–55 | **46–266 → 0** |
+| Las 8:00 (300 + 100 logins) | — | **42** | Agenda 27 · Pacientes 84; login p95 328 | 0 |
+| Extremo (1.000 sin parar, 30 s) | ~75–85 pantallas/s | 125 pantallas/s | p50 4,6 s; 255 de 4.220 pasaron de 30 s | — |
+
+**Meta de 1.000 personas trabajando normal (p95 < 500 ms, 0 errores, 0 pantallas > 5 s): cumplida.** El extremo sigue
+siendo cosa de cap-3 (más núcleos) y cap-4 (responder «muy ocupado» antes de los 30 s): con un solo proceso de Node rinde
+un 50 % más que antes, pero sin tope de espera algunas peticiones pasan de 30 s.
+
+Qué se hizo (y qué no):
+- **cap-1:** `Server-Timing` en toda ruta con `conAuth` (`lib/medicion.ts`: auth, suma del tiempo en la base con el número
+  de consultas, total) y resumen por ruta en `/api/health` con detalle (servidor o `X-Cron-Key`: p50, p95, lentas y el
+  pool). `[lenta]` a partir de 500 ms, con su desglose, como mucho 30 líneas por minuto. **JSON comprimido** en el servidor
+  propio (`tools/iisnode-server.js`; la Agenda de un día pasó de 209 KB a 6 KB): Next quitaba el `Content-Encoding` de
+  las rutas y no comprimía con servidor propio. **Token de 5.031 a 280 bytes** (sin la lista de permisos).
+- **cap-2:** `GET /api/agenda/pantalla` (8 peticiones → 2; la web reparte cada parte en su clave con `sembrar`),
+  conteos de Pacientes en una consulta con `FILTER` y alertas de la página en una (15 consultas en serie → 3), caché corta
+  (`lib/cacheCorta.ts`: catálogo de la Agenda, conteos, estadísticas y opciones de Pacientes, médicos de Historia; se
+  borra con cualquier escritura), sesión en una consulta (LAT-015), índice trigram del expediente (migración 171).
+  Después de guardar: mover una cita, «Llegó», «En atención» y marcar una tarea se ven al instante y vuelven si el
+  servidor dice que no; la Agenda ya no vuelve a pedir sus catálogos tras cada acción.
+- **No se hizo LAT-013** (`LATERAL … LIMIT 1` para la historia): medido con 20.000 pacientes, el conteo pasaba de 11 ms a
+  134 ms. Se queda la tabla agrupada.
+
+### cap-1 · Medir y comprimir (talla S, sin cambiar nada visible) · hecho 28-dic
 - **Server-Timing en todas las rutas** (LAT-014): `auth`, `pool`, `db` (número y ms) y `total` en `conAuth`; umbral de
   «lenta» a ~300 ms. Así se ve en producción lo que hoy solo se ve en local.
 - **Comprimir el JSON** (LAT-006/REN-306): gzip o br en el servidor propio para `application/json` > 1 KB, o
   `urlCompression doDynamicCompression` en IIS. Primero confirmar con `curl --compressed` si IIS ya lo hace.
 - **Token corto** (SEG-L-017/REN-309): el JWT sin la lista de 142 permisos (5 KB menos en cada petición).
-- **Prueba de carga en el CI** (no bloquea al principio): `tools/carga/usuarios.mjs 300 30 15 50` contra el entorno e2e,
+- **Prueba de carga en el CI** (pendiente; no bloquea al principio): `tools/carga/usuarios.mjs 300 30 15 50` contra el entorno e2e,
   guardando p50/p95; avisa si empeora más de un 30 %.
 
-### cap-2 · Menos trabajo por pantalla (talla M)
+### cap-2 · Menos trabajo por pantalla (talla M) · hecho 28-dic, salvo LAT-013 (medido: empeora)
 - **Agenda en una sola petición** (LAT-005): `GET /api/agenda/pantalla` que junte las 8 lecturas en paralelo dentro del
   servidor. De 10 peticiones a 1–2: menos autenticación, menos turnos de la base y menos trabajo de Next.
 - **Conteos de Pacientes en una consulta** (LAT-004/REN-307): `count(*) FILTER` con uniones (99 ms frente a 438 con

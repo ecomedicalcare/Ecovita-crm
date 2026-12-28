@@ -1,6 +1,7 @@
 import { Pool, types, type PoolClient, type QueryResultRow } from 'pg';
 import { readFileSync } from 'node:fs';
 import { env } from './env';
+import { anotarConsulta } from './medicion';
 
 /**
  * Conexión a PostgreSQL (docs/postgres/plan.md). El servidor de SmarterASP está detrás de PgBouncer (puerto 6432):
@@ -36,8 +37,14 @@ export function pg(): Pool {
   return globalThis.__pgPool;
 }
 
+/** cap-1: toda consulta pasa por aquí y suma su tiempo a la petición (Server-Timing, lib/medicion.ts). */
+async function medida<T extends QueryResultRow>(c: Cliente, texto: string, valores: unknown[]) {
+  const t = performance.now();
+  try { return await c.query<T>(texto, valores); } finally { anotarConsulta(performance.now() - t); }
+}
+
 export async function q<T extends QueryResultRow = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
-  return (await pg().query<T>(sql, params)).rows;
+  return (await medida<T>(pg(), sql, params)).rows;
 }
 
 /** Transacción: todo o nada, en una sola conexión. */
@@ -81,7 +88,7 @@ export type Cliente = Pick<Pool, 'query'> | PoolClient;
 /** Filas de un SELECT. */
 export async function sel<T extends QueryResultRow = Record<string, unknown>>(sql: string, r: Params = {}, c: Cliente = pg()): Promise<T[]> {
   const [t, v] = nombrados(sql, r);
-  return (await c.query<T>(t, v)).rows;
+  return (await medida<T>(c, t, v)).rows;
 }
 /** Primera fila (o undefined). */
 export const uno = async <T extends QueryResultRow = Record<string, unknown>>(sql: string, r: Params = {}, c?: Cliente) =>
@@ -89,7 +96,7 @@ export const uno = async <T extends QueryResultRow = Record<string, unknown>>(sq
 /** INSERT/UPDATE/DELETE: filas afectadas. */
 export async function ej(sql: string, r: Params = {}, c: Cliente = pg()): Promise<number> {
   const [t, v] = nombrados(sql, r);
-  return (await c.query(t, v)).rowCount ?? 0;
+  return (await medida(c, t, v)).rowCount ?? 0;
 }
 /** Un número (COUNT, SUM…): primera columna de la primera fila. */
 export async function num(sql: string, r: Params = {}, c?: Cliente): Promise<number> {
