@@ -53,21 +53,29 @@ const pos = (f: number, alto = 0.42) => {
   return { left: `${((x - VB.x) / VB.w) * 100}cqw`, top: `calc(50cqh + ${((y - (VB.y + VB.h / 2)) / VB.w) * 100}cqw - ${sube}cqh)` };
 };
 
+/**
+ * Las animaciones del último viaje, para cancelarlas sin `getAnimations()`: esa llamada obliga al navegador a recalcular
+ * los estilos de toda la página justo cuando el menú cambia de ancho (en el Dashboard costaba ~90 ms; 28-dic-2026).
+ */
+const viajes = new WeakMap<HTMLElement, Animation[]>();
+
 function lanzar(c: HTMLElement, primera: boolean, entrada = false) {
   const punto = c.querySelector<HTMLElement>('.eco-luz__punto')!;
   const estela = c.querySelector<HTMLElement>('.eco-luz__estela')!;
   const destello = c.querySelector<HTMLElement>('.eco-luz__destello')!;
-  [punto, estela, destello].forEach((e) => e.getAnimations().forEach((x) => x.cancel()));
+  viajes.get(c)?.forEach((x) => x.cancel());
+  viajes.delete(c);
   const fin = pos(1);
   punto.style.left = fin.left; punto.style.top = fin.top; destello.style.left = fin.left; destello.style.top = fin.top;
   if (quieto()) { punto.style.opacity = '1'; return; }
   const espera = primera ? 900 : entrada ? 120 : 180; // sin aviso del telón, se espera a que se abra
   const pasos = [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1];
   const ease = 'cubic-bezier(.55, 0, .25, 1)';
-  punto.animate(pasos.map((f) => ({ ...pos(f), opacity: f === 0 ? 0 : 1, transform: `scale(${f < 1 ? 1.35 - f * 0.35 : 1})`, offset: f })), { duration: 640, delay: espera, easing: ease, fill: 'both' });
-  estela.animate(pasos.map((f) => ({ ...pos(Math.max(0, f - 0.14)), opacity: f === 0 || f === 1 ? 0 : 0.95 - f * 0.5, offset: f })), { duration: 640, delay: espera, easing: ease, fill: 'both' });
-  destello.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.7)', offset: 0.35 }, { opacity: 0, transform: 'scale(2.8)' }],
+  const a1 = punto.animate(pasos.map((f) => ({ ...pos(f), opacity: f === 0 ? 0 : 1, transform: `scale(${f < 1 ? 1.35 - f * 0.35 : 1})`, offset: f })), { duration: 640, delay: espera, easing: ease, fill: 'both' });
+  const a2 = estela.animate(pasos.map((f) => ({ ...pos(Math.max(0, f - 0.14)), opacity: f === 0 || f === 1 ? 0 : 0.95 - f * 0.5, offset: f })), { duration: 640, delay: espera, easing: ease, fill: 'both' });
+  const a3 = destello.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.7)', offset: 0.35 }, { opacity: 0, transform: 'scale(2.8)' }],
     { duration: 520, delay: espera + 580, easing: 'ease-out', fill: 'both' });
+  viajes.set(c, [a1, a2, a3]);
   // Al entrar al sistema, la llegada a la «i» del menú dispara el pulso neuronal
   if (entrada && c.closest('.crm-sidebar')) window.setTimeout(() => { const r = destello.getBoundingClientRect(); window.dispatchEvent(new CustomEvent(EVENTO_LUZ, { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })); }, espera + 620);
 }

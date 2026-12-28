@@ -13,11 +13,19 @@ export const sinMovimiento = () =>
 /** «1 estudio», «3 estudios»: sin «(s)» (TXT-012). Con `varios` para plurales irregulares. */
 export const plural = (n: number, uno: string, varios = `${uno}s`) => `${nf(n)} ${n === 1 ? uno : varios}`;
 
-export const nf = (n: number | string | null | undefined, dec?: number) =>
-  Number(n || 0).toLocaleString(
-    'es-DO',
-    dec == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: dec, maximumFractionDigits: dec },
-  );
+/**
+ * Un Intl.NumberFormat por cantidad de decimales, guardado: `toLocaleString` con opciones arma uno nuevo en cada
+ * llamada, y las gráficas del panel formatean cientos de cifras al redibujarse (28-dic-2026). Mismo texto que antes.
+ */
+const formatos = new Map<number, Intl.NumberFormat>();
+const formatoNum = (dec?: number) => {
+  const k = dec ?? -1;
+  let f = formatos.get(k);
+  if (!f) formatos.set(k, (f = new Intl.NumberFormat('es-DO', dec == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: dec, maximumFractionDigits: dec })));
+  return f;
+};
+
+export const nf = (n: number | string | null | undefined, dec?: number) => formatoNum(dec).format(Number(n || 0));
 
 /** Dinero sin centavos para indicadores y resúmenes del panel: «RD$ 1,235». */
 export const moneyCorto = (n: number | string | null | undefined) => 'RD$ ' + nf(Math.round(Number(n || 0)), 0);
@@ -27,7 +35,7 @@ export const horaCorta = (h: number) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p
 export const money = (n: number | string | null | undefined) =>
   n == null || n === ''
     ? '—'
-    : 'RD$ ' + Number(n).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    : 'RD$ ' + formatoNum(2).format(Number(n));
 
 /** 'AAAA-MM-DD' o 'AAAA-MM-DD HH:MM:SS' → Date (hora local), o null. */
 export function parseDT(s: string | null | undefined): Date | null {
