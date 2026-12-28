@@ -134,6 +134,8 @@ for (let g = 1; g <= GRUPOS; g++) {
       } else mal.push(`${clave}: no encontró nada`);
       await page.keyboard.press('Escape');
       await expect(paso).toHaveCount(0);
+      // El punto de venta no lleva el botón de Eco: el recorrido se da ahí y se sigue desde otra pantalla
+      if (clave === 'pos') { await expect(page).toHaveURL(/\/pos$/); await page.goto('/agenda'); }
     }
     expect(mal).toEqual([]);
   });

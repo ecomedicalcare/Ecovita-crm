@@ -158,3 +158,17 @@ describe('los recorridos de una pantalla', () => {
     expect(r.acciones.map((a) => a.txt)).toEqual(['Abrir PACS']);
   });
 });
+
+describe('abrir un módulo o hacer algo en él', () => {
+  it('quien solo puede ver recibe el módulo, nunca un «no tienes permiso»', async () => {
+    for (const [permiso, texto, titulo] of [['puede_ver_facturas', 'donde esta las ventas', 'Ventas y facturación'], ['puede_ver_nomina', 'entrar a Nómina', 'Nómina'], ['puede_ver_facturas', 'ventas', 'Ventas y facturación']] as const) {
+      const r = await preguntar(q([permiso]), { texto });
+      expect(r.resultado, texto).not.toBe('sin_permiso');
+      if (r.resultado === 'respuesta') expect(r.titulo, texto).toBe(titulo);
+    }
+  });
+  it('quien puede todo y pide entrar, entra', async () => {
+    const r = await preguntar(q([], 'superadmin'), { texto: 'entrar a Nómina' });
+    expect([r.resultado, r.titulo]).toEqual(['respuesta', 'Nómina']);
+  });
+});

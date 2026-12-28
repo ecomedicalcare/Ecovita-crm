@@ -75,6 +75,17 @@ test('tocar un espacio vacío cierra a Eco; tocar un dato o con algo escrito, no
   await expect(eco).toBeVisible();
   await vacio();
   await expect(eco).toBeHidden();
+  // Entre la pregunta y la respuesta tampoco hay un vacío
+  eco = await abrir(page);
+  await escribir(page, 'como leo el panel');
+  const dicho = eco.locator('[data-eco-dicho]');
+  await expect(dicho).toContainText('Arriba eliges el período');
+  await page.waitForTimeout(800);
+  const c = (await dicho.locator('p').last().boundingBox())!;
+  await page.mouse.click(c.x + c.width / 2, c.y - 3);
+  await expect(eco).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(eco).toBeHidden();
   // En el chat, el texto de una respuesta no es un vacío; lo que la rodea, sí
   eco = await abrir(page);
   await escribir(page, 'como creo una cita');

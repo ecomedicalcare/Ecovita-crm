@@ -31,6 +31,8 @@ export async function indiceActual(): Promise<Indice> {
 const SALUDO = /^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos|que tal)( eco)?$/;
 const GRACIAS = /^(muchas |mil )?(gracias|ok|okey|listo|perfecto|entendido|excelente)( eco| gracias)?$/;
 
+/** «¿Dónde están las ventas?», «entrar a Nómina»: quiere llegar a la pantalla. */
+const IR = /^(eco )?(donde (esta|estan|queda|quedan)|entrar|entra|abrir|abre|abreme|ir|llevame|quiero (entrar|ir|abrir))\b/;
 const CORTESIAS = new Set(['general.saludo', 'general.gracias']);
 
 export type Cuerpo = Omit<RespuestaEco, 'turno' | 'voz'>;
@@ -68,7 +70,7 @@ export async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 
       texto = 'No pude leer ese dato ahora mismo. Inténtalo de nuevo en un momento.';
     }
   }
-  return { resultado: 'respuesta', titulo: t.titulo, texto, pasos: (t.pasos ?? []).map((p) => conNombre(p, nombre)), acciones, opciones: [], relacionadas: visibles(q, t.relacionadas) };
+  return { resultado: 'respuesta', titulo: t.titulo, texto, pasos: (t.pasos ?? []).map((p) => conNombre(p, nombre)), acciones, opciones: [], relacionadas: visibles(q, t.relacionadas), ...(t.cifra === 'puede_eco_finanzas' && { dinero: true }) };
 }
 
 /** «Oye Aura, ¿cuántas citas hay?» y «gracias, Aura»: el nombre elegido se lee como «Eco». Sin saludo ni coma puede ser un paciente. */
@@ -88,7 +90,7 @@ async function entender(q: Quien, pregunta: string, modulo: string | null): Prom
   if (tf) return { cuerpo: await contestar(q, tf, leer(texto, ix, hoyRd())), tema: tf.id };
   const l = leer(texto, ix, hoyRd()), puntos = puntuar(l, ix, modulo);
   // Lo que no puede ver no compite con lo que sí: solo se dice «sin permiso» si era claramente eso
-  const d = decidir(puntos);
+  const d = decidir(puntos, (t) => puedeTema(q, t), IR.test(norm));
   if (d.tipo === 'respuesta') return { cuerpo: await contestar(q, d.tema, l), tema: d.tema.id };
   const opciones = d.tipo === 'opciones' ? d.temas.filter((t) => puedeTema(q, t)) : [];
   if (opciones.length) {

@@ -64,6 +64,8 @@ export interface RespuestaEco {
   voz: string;
   /** eco-9 · Permiso para que ElevenLabs lea `voz` tal cual; falta si no puede salir de Ecognia o si esa voz está apagada. */
   firma?: string;
+  /** eco-17 · Lleva montos del negocio: al encender la voz no se lee lo que ya estaba en la pantalla. */
+  dinero?: boolean;
   pasos: string[];
   acciones: AccionEco[];
   opciones: TemaEco[];

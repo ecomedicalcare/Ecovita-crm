@@ -18,7 +18,7 @@ export function Preguntas({ modulo, onTocar }: { /** El de la pantalla abierta: 
       .map((x) => ({ ...x, preguntas: x.preguntas.filter((p) => en(llano(`${x.titulo} ${p.titulo}`)) || p.ejemplos.some((f) => en(llano(f)))) })).filter((x) => x.preguntas.length);
   }, [datos, q, modulo]);
   return (
-    <section aria-labelledby="eco-preguntas" className="min-h-0 flex-1 overflow-y-auto scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible">
+    <section aria-labelledby="eco-preguntas" className="-mx-1 min-h-0 flex-1 overflow-y-auto max-xs:mx-0 apaisado:mx-0 scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-1">
         <div className="flex flex-col gap-2 text-center lg:text-left">
           <h3 id="eco-preguntas" tabIndex={-1} data-eco-foco className="m-0 text-xl font-semibold text-balance text-foreground outline-none">Todo lo que me puedes preguntar</h3>
@@ -34,7 +34,7 @@ export function Preguntas({ modulo, onTocar }: { /** El de la pantalla abierta: 
             <ul aria-label={`Preguntas de ${g.titulo}`} className="m-0 grid list-none grid-cols-1 gap-2 p-0 md:max-lg:grid-cols-2">
               {g.preguntas.map((p) => (
                 <li key={p.id} className="flex min-w-0">
-                  <button type="button" data-pregunta={p.id} onClick={() => onTocar(p)} className="min-h-12 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-card p-2 text-left text-sm break-words text-foreground transition-colors duration-150 hover:border-menta focus-visible:outline-2 focus-visible:outline-ring">{p.titulo}</button>
+                  <button type="button" data-pregunta={p.id} onClick={() => onTocar(p)} className="min-h-12 w-full min-w-0 cursor-pointer rounded-md border border-border bg-card p-2 text-left text-sm break-words text-foreground transition-colors duration-150 hover:border-menta focus-visible:outline-2 focus-visible:outline-ring">{p.titulo}</button>
                 </li>
               ))}
             </ul>

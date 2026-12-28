@@ -14,8 +14,8 @@ const TEMA = 'h-auto min-h-10 max-w-full py-2 text-left whitespace-normal pointe
 /** `enLinea`: en una sola fila que se desliza en el celular, para no quitarle alto a la esfera. */
 export function Temas({ temas, etiqueta, enLinea, onTocar, onTodas }: { temas: TemaEco[]; etiqueta: string; enLinea?: boolean; onTocar: (t: TemaEco) => void; /** eco-17 · Un botón más, el primero: la lista completa. */ onTodas?: () => void }) {
   return (
-    <ul aria-label={etiqueta} className={`m-0 flex list-none gap-2 p-0 ${enLinea ? 'overflow-x-auto scroll-oculto md:flex-wrap md:justify-center' : 'flex-wrap'}`}>
-      {onTodas && <li className="flex-none"><Boton tamano="sm" variante="soft" icono="list-checks" className={TEMA} onClick={onTodas}>Todas las preguntas</Boton></li>}
+    <ul aria-label={etiqueta} className={`flex list-none gap-2 ${enLinea ? '-m-1 overflow-x-auto p-1 scroll-oculto md:flex-wrap md:justify-center' : 'm-0 flex-wrap p-0'}`}>
+      {onTodas && <li className="flex-none"><Boton tamano="sm" icono="list-checks" className={TEMA} onClick={onTodas}>Todas las preguntas</Boton></li>}
       {temas.map((t) => (
         <li key={t.id} className={enLinea ? 'flex-none' : 'max-w-full'}>
           <Boton tamano="sm" className={TEMA} onClick={() => onTocar(t)}>{t.titulo}</Boton>
@@ -63,7 +63,7 @@ export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar,
         <div className={`${BURBUJA} flex flex-col gap-6 border border-border bg-card p-4 text-foreground`}>
           <div className={r.ia === 'texto' ? 'sr-only' : 'flex flex-col gap-2'}>
             <h3 className="m-0 text-base font-semibold">{t.hecho ? (t.hecho.deshacer ? 'Hecho' : 'Sin cambios') : r.titulo}</h3>
-            {r.texto && !t.hecho && r.ia !== 'texto' && <p className="m-0 whitespace-pre-line"><Escrito t={r.texto} hasta={dichas} /></p>}
+            {r.texto && !t.hecho && r.ia !== 'texto' && <p className="m-0 whitespace-pre-line"><Escrito t={r.texto} hasta={dichas ?? Infinity} /></p>}
           </div>
           {r.ia === 'texto' && <RespuestaIa t={t} r={r} eco={eco} />}
           {r.propuesta && <Propuesta t={t} p={r.propuesta} eco={eco} onAccion={onAccion} />}
