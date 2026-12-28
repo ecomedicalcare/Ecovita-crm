@@ -22,7 +22,8 @@ function varianteDe(color?: string): VarianteBoton {
   return 'primary';
 }
 
-/** Ventana de confirmación del kit, sobre Modal (foco atrapado, Escape, capas y hoja en el celular). */
+/** Ventana de confirmación del kit, sobre Modal (foco atrapado, Escape, capas y hoja en el celular). El foco inicial va con
+ * data-autofocus, que el Modal busca al abrir: «Cancelar» en lo destructivo (ACC-002, 28-dic-2026). */
 export function Confirmacion({ opciones: o, onFin }: { opciones: OpcionesConfirmar; onFin: (r: ResultadoConfirmar) => void }) {
   const [abierto, setAbierto] = useState(true);
   const [valor, setValor] = useState(o.input === 'checkbox' ? String(Number(o.inputValue ?? 0) ? 1 : 0) : String(o.inputValue ?? ''));
@@ -93,7 +94,7 @@ export function Confirmacion({ opciones: o, onFin }: { opciones: OpcionesConfirm
 
   const botones = [
     o.showCancelButton && (
-      <Boton key="no" variante="ghost" autoFocus={o.focusCancel && !conCampo} onClick={() => descartar('cancel')}>
+      <Boton key="no" variante="ghost" data-autofocus={o.focusCancel && !conCampo ? '' : undefined} onClick={() => descartar('cancel')}>
         {o.cancelButtonText}
       </Boton>
     ),
@@ -103,7 +104,7 @@ export function Confirmacion({ opciones: o, onFin }: { opciones: OpcionesConfirm
       </Boton>
     ),
     o.showConfirmButton !== false && (
-      <Boton key="si" variante={varianteDe(o.confirmButtonColor)} ocupado={ocupado} autoFocus={!o.focusCancel && !conCampo} onClick={() => void confirmarla()}>
+      <Boton key="si" variante={varianteDe(o.confirmButtonColor)} ocupado={ocupado} data-autofocus={!o.focusCancel && !conCampo ? '' : undefined} onClick={() => void confirmarla()}>
         {o.confirmButtonText ?? 'Aceptar'}
       </Boton>
     ),
@@ -133,9 +134,9 @@ export function Confirmacion({ opciones: o, onFin }: { opciones: OpcionesConfirm
                 {o.inputPlaceholder}
               </label>
             ) : o.input === 'textarea' ? (
-              <textarea className="ck-textarea" autoFocus {...campoProps} value={valor} onChange={(e) => cambiar(e.target.value)} />
+              <textarea className="ck-textarea" data-autofocus="" {...campoProps} value={valor} onChange={(e) => cambiar(e.target.value)} />
             ) : o.input === 'select' ? (
-              <select className="ck-select w-full" autoFocus {...campoProps} value={valor} onChange={(e) => cambiar(e.target.value)} onKeyDown={enter}>
+              <select className="ck-select w-full" data-autofocus="" {...campoProps} value={valor} onChange={(e) => cambiar(e.target.value)} onKeyDown={enter}>
                 {o.inputPlaceholder && <option value="">{o.inputPlaceholder}</option>}
                 {Object.entries(o.inputOptions ?? {}).map(([k, t]) => (
                   <option key={k} value={k}>
@@ -144,7 +145,7 @@ export function Confirmacion({ opciones: o, onFin }: { opciones: OpcionesConfirm
                 ))}
               </select>
             ) : (
-              <input className="ck-input" type={o.input} autoFocus {...campoProps} value={valor} onChange={(e) => cambiar(e.target.value)} onKeyDown={enter} />
+              <input className="ck-input" type={o.input} data-autofocus="" {...campoProps} value={valor} onChange={(e) => cambiar(e.target.value)} onKeyDown={enter} />
             )}
             {error && (
               <p id={idError} role="alert" className="m-0 text-xs font-semibold text-destructive-texto">

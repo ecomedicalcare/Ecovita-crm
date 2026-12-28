@@ -208,7 +208,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (27-dic-2026)
+## 6. Dónde quedamos (28-dic-2026)
+
+> **`seg-s2` · Tanda S2 de la auditoría: kit de modales y formularios (28-dic).** El `Modal` y el `Panel` del kit protegen lo
+> escrito solos: si la persona escribió algo y cierra con Esc, el fondo o la ✕, preguntan «¿Descartar los cambios?»
+> (`kit/proteccion.ts`); el `antesDeCerrar` del módulo sigue mandando y `sinAvisoCambios` lo apaga en buscadores, Personalizar,
+> PIN y contraseña. Una sola pregunta de descarte (`preguntarDescartar`), `aria-modal`, subtítulo anunciado, «Cancelar» con el
+> foco en las confirmaciones (`data-autofocus`), Atajos y Vista previa en el `Modal`, avisos iguales sin apilarse, categorías
+> de Tareas con flechas, teléfono contado por dígitos y mensajes con ejemplo, teclado del celular en `Campo`
+> (`components/ecognia/reglasCampo.ts`), API de usuarios con 400 en español e Inventario que rechaza negativos. Queda para M1:
+> el botón «Cancelar» del pie de los modales sin `useCambios` sigue cerrando sin preguntar. Sigue la tanda S3 (velocidad en la web).
 
 > **`seg-s1` · Tanda S1 de la auditoría de modales, velocidad y seguridad (27-dic).** Login CSRF cerrado, IP real, cierre de sesión que
 > avisa si falla, «Recuperar» sin delatar usuarios, 2FA también con Google o Microsoft para todo el que lo tenga (Carlos, reemplaza A3),
@@ -1223,11 +1232,6 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **seg-s2 · Tanda S2 de la auditoría: kit de modales y formularios (28-dic, hilo «Mejorar modales y formularios del CRM»):**
-  rama `claude/project-thread-g05q8l`. Toca `kit/Modal.tsx`, `kit/Panel.tsx`, `kit/confirmar/`, `kit/avisos.tsx`,
-  `kit/useCambios.ts`, `components/ecognia/Campos.tsx`, `marco/barra/Atajos.tsx` y `VistaPrevia.tsx`,
-  `packages/shared/src/validaciones.ts`, la API de usuarios e inventario (artículos) y retoques en `tareas/ModalTarea`,
-  `agenda/cita/` y `certificados/modal/`. Sin migraciones. No toca la caché de catálogos ni el refresco de filas (hilo de 1.000 usuarios).
 - **pon-5 · Enlace de la tableta de ponche y ubicación del teléfono (27-dic, hilo «ponche»):** rama
   `claude/project-thread-a0zep1`, migración 169. PR #614, espera el sí de Carlos.
 - **PACS · visor avanzado en la nube (pacs-d6a, 26-dic, hilo «Construir el visor PACS avanzado»):** rama
