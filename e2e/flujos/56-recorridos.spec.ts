@@ -86,7 +86,7 @@ test('girar la tablet, la lista abierta y las cifras: nada queda fuera ni cortad
   await expect.poll(() => page.locator('.ck-pulsod__big').evaluateAll((l) => l.length > 0 && l.every((e) => e.scrollWidth <= e.clientWidth))).toBe(true);
 });
 
-test('las preguntas del módulo, al pie del desglose, siguen en el chat', async ({ page }) => {
+test('las preguntas del módulo, al pie del desglose, se contestan al abrir a Eco', async ({ page }) => {
   await preparar(page);
   await (await elegir(page)).locator('[data-recorrido="agenda"]').click();
   await page.getByRole('list', { name: 'Preguntas de Agenda' }).getByRole('button', { name: 'Crear una cita' }).click();

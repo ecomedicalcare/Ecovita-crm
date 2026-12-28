@@ -42,7 +42,7 @@ export const INTROS: Readonly<Record<ClaveRecorrido, string>> = {
   usuarios: 'Aquí decides quién entra al sistema y qué puede hacer cada persona.',
   perfil: 'Este es tu perfil. Aquí cuidas tus datos y la seguridad de tu cuenta.',
   ayuda: 'Aquí encuentras respuestas cuando algo no te quede claro.',
-  estudio_nuevo: 'Así empieza un estudio de imagen, y de él sale el informe médico. Son tres pasos.',
+  estudio_nuevo: 'Así empieza un estudio de imagen, y de él sale el informe médico. Son cuatro pasos.',
   paciente_nuevo: 'Aquí registras a un paciente con todos sus datos. Lo que lleva asterisco es obligatorio.',
   factura_nueva: 'Vamos a hacer una factura. Te enseño qué va en cada parte.',
   caja: 'Aquí abres y cierras tu turno de caja, para que el efectivo cuadre.',

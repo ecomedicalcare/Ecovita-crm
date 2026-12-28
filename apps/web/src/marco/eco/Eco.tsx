@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import type { PedidoEco } from './abrir';
+import { tomarSeguimiento, type PedidoEco } from './abrir';
 
 const PantallaEco = lazy(() => import('./PantallaEco').then((m) => ({ default: m.PantallaEco })));
 const Flotante = lazy(() => import('./Flotante').then((m) => ({ default: m.Flotante })));
@@ -8,8 +8,9 @@ const AvisosEco = lazy(() => import('./AvisosEco').then((m) => ({ default: m.Avi
 /**
  * Eco en el marco (eco-1): escucha `eco:asistente` y baja su pantalla la primera vez que se abre. Queda montado, así la
  * conversación sigue al cambiar de pantalla; vive solo en memoria y se va al recargar o al cerrar la sesión.
+ * `soloPantalla`: sin su botón ni sus avisos, para el punto de venta (eco-17), donde taparían «Cobrar».
  */
-export function Eco() {
+export function Eco({ soloPantalla = false }: { soloPantalla?: boolean }) {
   const [abierto, setAbierto] = useState(false),
     [usado, setUsado] = useState(false),
     [listo, setListo] = useState(false),
@@ -28,14 +29,16 @@ export function Eco() {
       setAbierto(!p?.recorrido);
     };
     window.addEventListener('eco:asistente', al);
+    const sigue = tomarSeguimiento();
+    if (sigue) { setPedido(sigue); setUsado(true); }
     return () => window.removeEventListener('eco:asistente', al);
   }, []);
   return (
     <>
       {/* Cada parte espera por su cuenta: si bajan juntas, la esfera se borra y suelta el foco mientras llega otra */}
       <Suspense fallback={null}>{usado && <PantallaEco abierto={abierto} onCerrar={() => setAbierto(false)} pedido={pedido} />}</Suspense>
-      <Suspense fallback={null}><Flotante conGlobo={listo && !abierto} /></Suspense>
-      <Suspense fallback={null}>{listo && !abierto && <AvisosEco />}</Suspense>
+      <Suspense fallback={null}>{!soloPantalla && <Flotante conGlobo={listo && !abierto} />}</Suspense>
+      <Suspense fallback={null}>{listo && !abierto && !soloPantalla && <AvisosEco />}</Suspense>
     </>
   );
 }

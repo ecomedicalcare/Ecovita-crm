@@ -48,6 +48,8 @@ export function PantallaEco({ abierto, onCerrar, pedido }: { abierto: boolean; o
   const [encendida, setVoz] = useVozEncendida(), { callada } = useMio(), voz = encendida && !callada;
   const [recorrido, setRecorrido] = useState<string | null>(null), [vista0, setVista0] = useState<Vista>('esfera');
   const volver = useRef<() => void>(() => undefined), soltar = useRef<() => Lugar | null>(() => null);
+  // Hasta qué respuesta ya contó: la que llegue antes de que Eco termine de abrirse también se dice
+  const contada = useRef(0);
   // eco-16: la esfera emprende el regreso a su botón y el telón se cierra detrás de ella
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
   const cerrar = () => { clearTimeout(espera.current); volver.current(); setTimeout(onCerrar, sinMovimiento() ? 0 : 300); };
@@ -68,7 +70,7 @@ export function PantallaEco({ abierto, onCerrar, pedido }: { abierto: boolean; o
       <D.Portal>
         <D.Content data-theme="dark" aria-describedby="eco-saludo" onOpenAutoFocus={(e) => e.preventDefault()} onCloseAutoFocus={alCerrar}
           className="eco-noche fixed inset-0 text-foreground outline-none animable:data-[state=closed]:animate-eco-cierra animable:data-[state=open]:animate-eco-abre">
-          <Interior eco={eco} pagina={pagina} onCerrar={cerrar} onIrse={onCerrar} volver={volver} soltar={soltar} abierto={abierto} voz={voz} setVoz={setVoz} vista0={pedido?.pregunta ? 'esfera' : vista0} onRecorrer={recorrer} />
+          <Interior eco={eco} pagina={pagina} onCerrar={cerrar} onIrse={onCerrar} volver={volver} soltar={soltar} contada={contada} abierto={abierto} voz={voz} setVoz={setVoz} vista0={pedido?.pregunta ? 'esfera' : vista0} onRecorrer={recorrer} />
         </D.Content>
       </D.Portal>
     </D.Root>
@@ -81,11 +83,11 @@ function alCerrar(e: Event) {
   botonEco()?.focus({ preventScroll: true });
 }
 
-interface P { eco: ReturnType<typeof useEco>; pagina: string; onCerrar: () => void; onIrse: () => void; volver: { current: () => void }; soltar: { current: () => Lugar | null }; abierto: boolean; voz: boolean; setVoz: (v: boolean) => void; vista0: Vista; onRecorrer: (clave: string) => void }
+interface P { eco: ReturnType<typeof useEco>; pagina: string; onCerrar: () => void; onIrse: () => void; volver: { current: () => void }; soltar: { current: () => Lugar | null }; contada: { current: number }; abierto: boolean; voz: boolean; setVoz: (v: boolean) => void; vista0: Vista; onRecorrer: (clave: string) => void }
 
-function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, abierto, voz, setVoz, vista0, onRecorrer }: P) {
+function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abierto, voz, setVoz, vista0, onRecorrer }: P) {
   const nombre = useNombreEco(), { callada, ajusta, esfera: traje } = useMio(), [ajustes, setAjustes] = useState(false), navegar = useNavigate(), raiz = useRef<HTMLDivElement>(null), nacio = useRef(Date.now()), lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null);
-  const [vista, setVista] = useState<Vista>(vista0), [desde, setDesde] = useState(() => eco.turnos.filter((t) => t.respuesta || t.error).at(-1)?.id ?? 0), [leyendo, setLeyendo] = useState(0), [elegida, setElegida] = useState<string | null>(null), [salidas, setSalidas] = useState(0);
+  const [vista, setVista] = useState<Vista>(vista0), [desde, setDesde] = useState(() => Math.max(contada.current, eco.turnos.filter((t) => t.error).at(-1)?.id ?? 0)), [leyendo, setLeyendo] = useState(0), [elegida, setElegida] = useState<string | null>(null), [salidas, setSalidas] = useState(0);
   const [raton] = useState(() => matchMedia('(pointer: fine)').matches);
   const guion = useGuion(useCallback((m) => { if (escena.current) escena.current.esfera.modo = m; }, []), voz, setVoz);
   const { decir, pensar, reposar, escuchar } = guion;
@@ -136,10 +138,10 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, abierto, voz,
   const contar = (id: number, r: RespuestaEco, con = voz) => { setLeyendo(id); decir({ texto: r.voz, firma: r.firma }, con, (r.texto || r.titulo).replaceAll('**', '')); };
   // La respuesta: se escribe a medida que la dice, en la esfera o, si trae pasos u opciones, en el chat
   const ultimo = eco.turnos.at(-1), resp = ultimo?.respuesta;
-  const visto = useRef(ultimo?.respuesta ? ultimo.id : 0);
   useEffect(() => {
-    if (!ultimo || visto.current === ultimo.id) return;
-    if (resp) visto.current = ultimo.id;
+    if (!ultimo || contada.current === ultimo.id) return;
+    if (!ultimo.error) clearTimeout(hola.current);
+    if (resp) contada.current = ultimo.id;
     // Fuera del chat no interrumpe lo que Eco está diciendo
     if (vista !== 'chat' && vista !== 'esfera') return;
     if (ultimo.error) return reposar();
