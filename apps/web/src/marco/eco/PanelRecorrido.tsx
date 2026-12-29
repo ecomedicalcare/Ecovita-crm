@@ -44,9 +44,10 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
       ) : (
         <>
           <div ref={cuerpo} className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto scroll-oculto p-4">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-6">
               <Boton tamano="sm" icono="arrow-left" className={cn('self-start', ALTO)} onClick={() => onLista(true)}>Todos los recorridos</Boton>
-              <div className="flex items-center gap-2 pt-2">
+              <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
                 <span className="grid size-10 flex-none place-items-center rounded-lg bg-muted text-menta"><Icono n={r.icono} className="size-5" /></span>
                 <div className="min-w-0">
                   <D.Title ref={v.titulo} tabIndex={-1} className="m-0 text-lg leading-tight font-semibold text-balance outline-none">{r.titulo}</D.Title>
@@ -54,6 +55,7 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
                 </div>
               </div>
               <p id="eco-paso" className="m-0 text-sm text-foreground">{pasos && total ? r.intro : dice.texto}</p>
+              </div>
               {fin && <p role="status" className="m-0 rounded-lg border border-menta/40 bg-card p-2 text-sm"><b className="block">{dice.titulo}</b>{dice.texto}</p>}
               {v.opinar && <OpinionRecorrido ocupado={v.opinando} onOpinar={v.opinar} />}
             </div>

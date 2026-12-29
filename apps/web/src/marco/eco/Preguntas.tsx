@@ -20,7 +20,7 @@ export function Preguntas({ modulo, onTocar }: { /** El de la pantalla abierta: 
       .map((x) => ({ ...x, preguntas: x.preguntas.filter((p) => en(llano(`${x.titulo} ${p.titulo}`)) || p.ejemplos.some((f) => en(llano(f)))) })).filter((x) => x.preguntas.length);
   }, [datos, q, modulo]);
   return (
-    <section ref={caja} aria-labelledby="eco-preguntas" className="-mx-1 min-h-0 flex-1 overflow-y-auto max-xs:mx-0 apaisado:mx-0 scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible">
+    <section ref={caja} aria-labelledby="eco-preguntas" className="-m-1 min-h-0 flex-1 overflow-y-auto scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-1">
         <div className="flex flex-col gap-2 text-center lg:text-left">
           <h3 id="eco-preguntas" tabIndex={-1} data-eco-foco className="m-0 text-xl font-semibold text-balance text-foreground outline-none">Todo lo que me puedes preguntar</h3>

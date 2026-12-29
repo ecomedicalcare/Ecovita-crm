@@ -240,7 +240,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abie
         {(vista === 'recorridos' || vista === 'preguntas') && (
           <div className="flex min-h-0 flex-1 flex-col gap-4 max-xs:flex-none lg:flex-row lg:gap-6 apaisado:flex-none">
             {hueco('h-16 flex-none lg:h-auto lg:flex-1', 'Volver a la esfera')}
-            <div className="flex min-h-0 flex-1 flex-col max-xs:flex-none lg:w-sm lg:flex-none lg:rounded-xl lg:border lg:border-menta/40 lg:bg-noche-2/80 lg:p-4 apaisado:flex-none">{vista === 'preguntas' ? <Preguntas modulo={ini?.modulo ?? null} onTocar={(t) => tocar(t)} /> : <Recorridos onElegir={onRecorrer} />}</div>
+            <div className="flex min-h-0 flex-1 flex-col max-xs:flex-none lg:w-sm lg:flex-none lg:rounded-xl lg:border lg:border-menta/40 lg:bg-noche-2/80 lg:p-6 apaisado:flex-none">{vista === 'preguntas' ? <Preguntas modulo={ini?.modulo ?? null} onTocar={(t) => tocar(t)} /> : <Recorridos onElegir={onRecorrer} />}</div>
           </div>
         )}
         {vista === 'chat' && <>{hueco('h-16 flex-none', 'Volver a la esfera')}<Conversacion leyendo={leyendo ? { id: leyendo, dichas: guion.dichas } : null} eco={eco} ia={ini?.ia ?? null} onAccion={ir} onTocar={tocar} /></>}
