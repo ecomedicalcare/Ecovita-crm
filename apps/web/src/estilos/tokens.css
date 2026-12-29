@@ -259,7 +259,6 @@
 @utility transform-caja {
   @apply [transform-box:fill-box];
 }
-
 /* Avisos de Sonner: colores de popover (:root le gana a su tema), 250 ms (mov-4; traía 400) y quietos sin Movimiento */
 :root [data-sonner-toaster][data-sonner-theme] {
   --normal-bg: var(--ck-card);
