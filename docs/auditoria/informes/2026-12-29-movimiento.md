@@ -37,6 +37,27 @@ Lo bueno: con Movimiento apagado, ninguna ruta sigue con animaciones de CSS ni d
 `41-shell-v2.css` llega a todo); la entrada de la pantalla termina en ~1,7 s en todas (el aviso `crmShPulse` de los
 atajos es lo que termina a los ~9 s, a propósito); ningún salto salvo la Agenda.
 
+## Cierre (mov-6, 29-dic, rondas en #643–#648)
+
+Medido con `tools/auditoria/movimiento-inventario.mjs` y `movimiento-navegador.cjs` (45 rutas a 1366 px, datos
+ficticios), antes de la 1.ª ronda y después de la 6.ª:
+
+| Medida | Antes | Después |
+|---|---|---|
+| `@keyframes` en total / de módulo | 169 / 106 | 143 / 87 |
+| Animaciones infinitas escritas | 25 | 23 (las que quedan: carga, «en vivo», alertas, kiosco, TV) |
+| Duraciones escritas a mano (CSS) | 297 | 133, más 98 de pantallas a `dur-*` |
+| `transition-all` | 49 | 3 (submenú del marco y pie de Agenda, a propósito) |
+| Animaciones de JS sin «sin movimiento» | 3 | 0 |
+| Animaciones al entrar a una pantalla (promedio) | 16,9 | 14,3 (Médicos sigue con 56) |
+| Rutas con algo infinito en reposo | 45 de 45 | 4 (indicadores en vivo de Inicio, Agenda, Tareas e Historia) |
+| Cuadros por segundo en reposo (promedio) | 49 | 21 |
+| Cuadros por segundo con «sin movimiento» | 111 | 3 |
+| CLS peor / rutas sobre 0,05 | 0,179 (Agenda) / 1 | 0,019 / 0 |
+
+La «última animación» sube de 6,7 s a 9,1 s de media porque el botón de Eco ahora flota una sola vez (7 s) y termina;
+antes no terminaba nunca y no contaba. Queda para otra ronda: las 87 `@keyframes` únicas de módulo (MOV-H4), las 56
+entradas de Médicos (MOV-H9) y mov-2 (los auditores de movimiento con estas cifras como base).
 ## mov-2 (29-dic, tarde): auditores de movimiento (MOT) y carga visual (VIS)
 
 Medido con datos ficticios en 1366 y 390 px (táctil, CPU 4×), claro y oscuro; además `movimiento-navegador-390.json`.

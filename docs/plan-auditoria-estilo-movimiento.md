@@ -20,8 +20,9 @@ movimiento** en el kit, la **medición pantalla por pantalla** y una **regla en 
 tiempos a tokens (#645), barras de avance con la pieza `Relleno` del kit y 0 animaciones de JS sin guarda. Quedan a
 propósito: el submenú del marco (max-height) y los tramos del pie de Agenda (flex). 16 `@keyframes` de módulo
 que copiaban una del kit ya usan la del kit, más 12 iguales entre sí (169→143). Luego (6.ª ronda): utilidades `dur-control`/`dur-panel`/`dur-entrada` en lugar de
-`duration-100…300` (98 usos) y 4 adornos infinitos (ilustración, carnet, ficha, latido) con vueltas contadas. Sigue
-mov-2 y el resto de `@keyframes` de módulo.
+`duration-100…300` (98 usos) y 4 adornos infinitos (ilustración, carnet, ficha, latido) con vueltas contadas. Cierre
+(mov-6) con el antes/después en el informe. mov-2 hecho (MOT y VIS, sus S arreglados); quedan sus M y el resto de
+`@keyframes` de módulo.
 
 ## 1. Línea base (medida en `main`, 29-dic)
 
