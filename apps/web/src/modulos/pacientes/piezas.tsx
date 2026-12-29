@@ -76,7 +76,7 @@ export function Hc({ p, puede }: { p: FilaPaciente; puede: Permisos }) {
 
 export const Progreso = ({ p }: { p: FilaPaciente }) => (
   <div className="h-1.5 overflow-hidden rounded-full bg-muted-foreground/15" title={p.faltan.length ? `Falta: ${p.faltan.join(', ')}` : 'Expediente completo'}>
-    <i data-tono={tonoComp(p.completitud)} className="pac-progreso block h-full origin-left rounded-full animable:animate-pac-crece" style={{ width: `${p.completitud}%` }} />
+    <i data-tono={tonoComp(p.completitud)} className="pac-progreso block h-full origin-left rounded-full" style={{ width: `${p.completitud}%` }} />
   </div>
 );
 

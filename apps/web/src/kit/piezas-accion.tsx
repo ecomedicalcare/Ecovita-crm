@@ -137,7 +137,7 @@ export function InsigniaVerificado({ children = 'Verificado' }: { children?: Rea
   return <span className={C.VERIF}><i className={C.VERIF_I} aria-hidden="true"><Icono n="check" /></i>{children}</span>;
 }
 
-/** Indicador «en vivo»: punto que late (el dato se actualiza solo). */
+/** Indicador «en vivo»: punto verde quieto (el dato se actualiza solo; sin latido: un solo movimiento continuo por pantalla, HOM-010). */
 export function IndicadorVivo({ children = 'En vivo', apagado }: { children?: ReactNode; apagado?: boolean }) {
-  return <span className="inline-flex items-center gap-[.45rem] text-pz-76 font-bold text-foreground"><i className={cn(C.VIVO_I, apagado ? 'bg-muted-foreground' : 'bg-vivo animable:after:animate-late-v')} aria-hidden="true" />{children}</span>;
+  return <span className="inline-flex items-center gap-[.45rem] text-pz-76 font-bold text-foreground"><i className={cn(C.VIVO_I, apagado ? 'bg-muted-foreground' : 'bg-vivo')} aria-hidden="true" />{children}</span>;
 }

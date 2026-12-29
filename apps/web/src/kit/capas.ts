@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sinMovimiento } from './formato';
 
 /**
  * Pila de capas abiertas (paneles y modales), igual que crm-kit.js:
@@ -59,7 +60,7 @@ export function useTransicionCapa(abierta: boolean): [boolean, boolean] {
       return () => cancelAnimationFrame(raf);
     }
     setVisible(false);
-    const t = window.setTimeout(() => setMontado(false), 260);
+    const t = window.setTimeout(() => setMontado(false), sinMovimiento() ? 0 : 280); // lo que dura la hoja; sin movimiento, al instante (MOT-6)
     return () => window.clearTimeout(t);
   }, [abierta]);
 

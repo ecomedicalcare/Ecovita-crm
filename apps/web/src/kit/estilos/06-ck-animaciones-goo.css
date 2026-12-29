@@ -43,7 +43,7 @@
 }
 
 /* Íconos con micro-movimiento: el ícono de botones y botones de ícono hace un pequeño gesto al pasar o enfocar (antes en 15-piezas-accion) */
-.ck-btn .crm-ico, .ck-iconbtn .crm-ico { @apply [transition:transform_.35s_var(--ck-spring,cubic-bezier(.34,1.56,.64,1))]; }
+.ck-btn .crm-ico, .ck-iconbtn .crm-ico { @apply [transition:transform_var(--ck-dur-panel)_var(--ck-spring,cubic-bezier(.34,1.56,.64,1))]; }
 @media (hover: hover) and (pointer: fine) { .ck-btn:not(:disabled):hover .crm-ico, .ck-iconbtn:not(:disabled):hover .crm-ico { @apply [transform:rotate(-10deg)_scale(1.14)]; } }
 .ck-btn:focus-visible .crm-ico, .ck-iconbtn:focus-visible .crm-ico { @apply [transform:rotate(-10deg)_scale(1.14)]; }
 html[data-motion="off"] :is(.ck-btn, .ck-iconbtn) .crm-ico { @apply [transition:none] [transform:none]!; }

@@ -109,8 +109,10 @@ export function TextoEscribe({ texto, ms = 18, onFin }: { texto: string; ms?: nu
 
 /** Campana que se mece cuando sube el número (avisos nuevos): devuelve la clase para el ícono. */
 export function useMecer(valor: number): string {
-  const [k, setK] = useState(0), prev = useRef(valor);
-  useEffect(() => { if (valor > prev.current && !quieto()) setK((x) => x + 1); prev.current = valor; }, [valor]);
+  const [k, setK] = useState(0), prev = useRef(valor), desde = useRef(0);
+  useEffect(() => { desde.current = Date.now(); }, []);
+  // Lo que llega en los primeros 3 s es la carga, no un aviso nuevo: no se mece (mov-2, VIS-4).
+  useEffect(() => { if (valor > prev.current && Date.now() - desde.current > 3000 && !quieto()) setK((x) => x + 1); prev.current = valor; }, [valor]);
   useEffect(() => { if (!k) return; const t = window.setTimeout(() => setK(0), 950); return () => window.clearTimeout(t); }, [k]);
   return k ? 'origin-[50%_8%] animable:animate-mece' : '';
 }

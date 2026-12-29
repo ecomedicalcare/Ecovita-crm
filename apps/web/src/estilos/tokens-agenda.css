@@ -186,7 +186,7 @@
 }
 /* Punto «en vivo»: una onda que sale y se desvanece. */
 @utility animate-onda {
-  @apply [animation:agOnda_2s_ease-out_infinite];
+  @apply [animation:agOnda_2s_ease-out_3];
 }
 @keyframes agOnda {
   from {

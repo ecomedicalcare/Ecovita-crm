@@ -137,7 +137,7 @@
     @apply opacity-0;
   }
   & .sm-ahora-punto {
-    @apply absolute top-0 [margin:-5px_0_0_-5px] h-[10px] w-[10px] [animation:sm-latido_2s_ease-out_infinite] rounded-[50%] [background:var(--tr-danger)];
+    @apply absolute top-0 [margin:-5px_0_0_-5px] h-[10px] w-[10px] [animation:sm-latido_2s_ease-out_3] rounded-[50%] [background:var(--tr-danger)];
   }
   @media (prefers-reduced-motion: reduce) {
     & .sm-ev.is-entra {

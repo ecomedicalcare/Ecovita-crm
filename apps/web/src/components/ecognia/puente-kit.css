@@ -89,10 +89,10 @@
 /* Entrada con transform (no translate/scale): el arrastre de la hoja del celular mueve el transform en línea. */
 .ck-modal {
   @apply relative flex w-full max-w-205 flex-col rounded-xl border border-border bg-card text-card-foreground shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:max-w-none max-md:rounded-t-xl max-md:rounded-b-none;
-  @apply max-h-[min(92vh,980px)] [transform:translateY(18px)_scale(0.97)] [transition:transform_var(--ck-dur-panel)_var(--ck-spring)];
+  @apply max-h-[min(92vh,980px)] [transform:translateY(18px)_scale(0.97)] [transition:transform_var(--ck-dur-control)_var(--ck-ease)];
 }
 .ck-modal-ov.is-open .ck-modal {
-  @apply [transform:none];
+  @apply [transform:none] [transition:transform_var(--ck-dur-panel)_var(--ck-spring)];
 }
 .ck-modal--sm {
   @apply max-w-130;

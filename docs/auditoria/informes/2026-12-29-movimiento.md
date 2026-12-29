@@ -36,3 +36,18 @@ ficticios, 1366 px, tema claro, CPU normal y sin GPU (los milisegundos salen inf
 Lo bueno: con Movimiento apagado, ninguna ruta sigue con animaciones de CSS ni de Web Animations (la regla global de
 `41-shell-v2.css` llega a todo); la entrada de la pantalla termina en ~1,7 s en todas (el aviso `crmShPulse` de los
 atajos es lo que termina a los ~9 s, a propósito); ningún salto salvo la Agenda.
+
+## mov-2 (29-dic, tarde): auditores de movimiento (MOT) y carga visual (VIS)
+
+Medido con datos ficticios en 1366 y 390 px (táctil, CPU 4×), claro y oscuro; además `movimiento-navegador-390.json`.
+Hechos en el PR de esta ronda (S): VIS-1 sin `ckRise` doble en el pulso de dinero; VIS-2/3 punto «en vivo» quieto
+(`ck-live`, `IndicadorVivo`) y sin `pac-entra` en Historia; VIS-3 pista de desplazamiento 1 vuelta; VIS-4 la campana no se
+mece con lo que llega al cargar; VIS-5/MOT-11 barras de Pacientes sin crecer; VIS-7 relojes de «Por firmar» quietos;
+VIS-8 ondas de Agenda, verificado y línea de Tareas 3 vueltas; MOT-4 estrella de favoritos visible en táctil; MOT-5
+modal sale en 150 ms sin rebote; MOT-6 desmonte de capas a 280 ms y 0 sin movimiento; MOT-8 menú ⋯ y popover con la
+curva del kit; MOT-10 ícono de botón y Alternar a 250 ms. Infinitas 23→20, `@keyframes` 143→141.
+
+Para la ronda siguiente (M): MOT-1 Alternar de Pacientes 111 ms (1,2 s a 4×) por dibujar la lista antes que el
+indicador; MOT-2 abrir modal a 390 px 4× 0,8–1 s; MOT-3 PestanasGoo 209–653 ms; MOT-7 tiempos y curvas de `kit/goo`
+(se conserva el efecto líquido); MOT-9 punto de luz ~1,3 s por navegación; VIS-6 `ckTabIco` al montar; VIS-9 aviso de
+privacidad como tercera ola; MOT-12 avisos que salen igual que entran.

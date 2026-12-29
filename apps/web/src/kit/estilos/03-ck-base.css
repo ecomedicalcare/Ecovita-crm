@@ -75,13 +75,13 @@
 .ck-live { @apply inline-flex items-center gap-[.5rem] [padding:.32rem_.8rem] rounded-[99px] text-[length:.74rem] [font-weight:700] text-[color:#047857] [background:rgba(5,150,105,.10)] [border:1px_solid_rgba(5,150,105,.22)]; }
 [data-theme="dark"] .ck-live { @apply text-[color:#6ee7b7]; }
 .ck-live__dot { @apply relative w-[8px] h-[8px] rounded-[50%] [background:#10b981]; }
-.ck-live__dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #10b981; opacity: 0; animation: ckPing 2s ease-out infinite; }
+.ck-live__dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #10b981; opacity: 0; }
 .ck-live.is-stale { @apply text-[color:#b45309] [background:rgba(217,119,6,.10)] border-[color:rgba(217,119,6,.25)]; }
 .ck-live.is-stale .ck-live__dot { @apply [background:#d97706]; } .ck-live.is-stale .ck-live__dot::after { @apply border-[color:#d97706] [animation:none]; }
 
 /* ── 3 · PULSO: una sola tarjeta, tres lecturas ──────────────── */
 .ck-pulse {
-    @apply relative overflow-hidden isolate grid grid-cols-[.85fr_1.3fr_1fr] p-0 rounded-[34px_26px_38px_24px_/_26px_36px_26px_38px] [animation:ckRise_.6s_var(--ck-ease)_both];
+    @apply relative overflow-hidden isolate grid grid-cols-[.85fr_1.3fr_1fr] p-0 rounded-[34px_26px_38px_24px_/_26px_36px_26px_38px];
 }
 .ck-pulse__cell { @apply [padding:1.15rem_1.4rem_1.2rem] flex flex-col gap-[.4rem] min-w-0; }
 .ck-pulse__cell + .ck-pulse__cell { @apply [border-left:1px_dashed_var(--ck-line)]; }
