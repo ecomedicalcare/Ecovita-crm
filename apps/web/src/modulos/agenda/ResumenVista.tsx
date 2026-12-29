@@ -5,6 +5,7 @@ import { useConsulta } from '@/lib/consulta';
 import { claveResumen, resumen } from './api';
 import { etiquetaPeriodo } from './util';
 import { cifras } from './resumen/datos';
+import { PieResumen } from './resumen/PieResumen';
 
 /**
  * «Resumen» de lo que estás mirando (el día, la semana, el mes, el año o la lista). Auditoría de la Agenda (Carlos,
@@ -30,7 +31,8 @@ export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
     <>
       <Boton variante="ghost" icono="sparkles" aria-expanded={ab} aria-haspopup="dialog" onClick={() => setAb(true)}>Resumen</Boton>
       <Panel abierto={ab} onCerrar={() => setAb(false)} sinAvisoCambios ancho antetitulo="Resumen" iconoAntetitulo="sparkles" nombre={periodo}
-        meta={r ? `Comparado con ${comparado}${medico ? ' · filtrado por médico' : ''}` : undefined}>
+        meta={r ? `Comparado con ${comparado}${medico ? ' · filtrado por médico' : ''}` : undefined}
+        pie={r ? <PieResumen key={r.meta_dia} r={r} periodo={periodo} medico={medico} /> : undefined}>
         {!r && error ? <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={recargar} /> : !r ? <Cargando n={3} /> : (
           <div className="@container flex flex-col gap-4">
             <div role="group" className="grid gap-2 @lg:grid-cols-2 @3xl:grid-cols-3" aria-label="Cifras del período">

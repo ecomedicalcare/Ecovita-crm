@@ -35,7 +35,7 @@ export function celda(c: ColExport, r: Record<string, unknown>): string {
   }
 }
 
-async function logoDataUrl(ruta: string | null) {
+export async function logoDataUrl(ruta: string | null) {
   if (!ruta) return null;
   try {
     const b = await (await fetch(urlArchivo(ruta)!, { credentials: 'include' })).blob();

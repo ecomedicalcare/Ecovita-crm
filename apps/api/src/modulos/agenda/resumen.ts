@@ -2,6 +2,7 @@ import type { ResumenAgenda } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { esFecha, hoyRd, nombreMedico, puede, type Quien } from './comun';
 import { resumenSeries } from './resumenSeries';
+import { metaDia, ocupacion } from './resumenExtra';
 
 /**
  * Resumen de un rango (dashboard_agenda del CRM): citas por estado, lo facturado (confirmadas + completadas) con los
@@ -40,7 +41,7 @@ export async function resumen(desde: unknown, hasta: unknown, medico = 0, q?: Qu
   const frecuente = await uno<Record<string, unknown>>(`SELECT nombre, count(*)::int AS n FROM (${EST}) e WHERE coalesce(nombre, '') <> '' GROUP BY nombre ORDER BY n DESC, nombre LIMIT 1`, p);
   const medicoTop = await uno<Record<string, unknown>>(`SELECT m.nombre, m.apellido, m.sexo, count(*)::int AS n, sum(e.costo) AS ingreso FROM (${EST}) e
       JOIN clinico.medicos m ON m.id = e.medico_id GROUP BY m.id, m.nombre, m.apellido, m.sexo ORDER BY ingreso DESC NULLS LAST LIMIT 1`, p);
-  const series = await resumenSeries(d, h, wm, medico);
+  const [series, ocup, meta] = await Promise.all([resumenSeries(d, h, wm, medico), ocupacion(d, h, medico), metaDia()]);
   const N = (x: unknown) => Number(x ?? 0);
   const facturado = N(t.facturado), con = N(t.con_costo);
   const r: ResumenAgenda = {
@@ -53,6 +54,7 @@ export async function resumen(desde: unknown, hasta: unknown, medico = 0, q?: Qu
     estudios: estudios.map((e) => ({ nombre: String(e.nombre), n: N(e.n), ingreso: N(e.ingreso) })),
     estudio_frecuente: frecuente ? { nombre: String(frecuente.nombre), n: N(frecuente.n) } : null,
     ...series,
+    ocupacion: ocup, meta_dia: meta, puede_meta: !!q && puede(q, 'puede_configurar_sistema'),
     medico_top: medicoTop ? { nombre: nombreMedico(medicoTop) ?? '', n: N(medicoTop.n), ingreso: N(medicoTop.ingreso) } : null,
   };
   return !q || puede(q, 'puede_ver_facturas') ? r : sinMontos(r);

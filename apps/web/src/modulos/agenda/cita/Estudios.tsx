@@ -28,6 +28,8 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
     ...op.medicos.map((m) => ({ valor: String(m.id), etiqueta: `${m.titulo} ${m.nombre} ${m.apellido}` })),
   ];
   const conDesc = f.descuento_tipo !== 'ninguno';
+  // Carlos, 29-dic-2026: sin «Cambiar precios y descuentos» el costo es el del catálogo y no se da descuento
+  const pr = op.perm.precios;
   return (
     <SeccionPanel
       titulo="Estudios"
@@ -63,7 +65,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
                 set(i, {
                   estudio: x.target.value,
                   item_id: it?.id ?? null,
-                  ...(it && it.precio != null && !e.costo ? { costo: String(it.precio) } : {}),
+                  ...(it && it.precio != null && (!e.costo || !pr) ? { costo: String(it.precio) } : {}),
                 });
               }}
             />
@@ -72,6 +74,12 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
               inputMode="decimal"
               placeholder="0.00"
               aria-label="Costo"
+              readOnly={!pr && e.item_id != null}
+              title={
+                !pr && e.item_id != null
+                  ? 'Precio del catálogo (cambiarlo pide «Cambiar precios y descuentos»)'
+                  : undefined
+              }
               value={e.costo}
               onChange={(x) => set(i, { costo: solo(x.target.value) })}
             />
@@ -83,24 +91,27 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
               onCambiar={(v) => set(i, { medico_id: Number(v) || null })}
             />
             <span className="flex flex-none items-center gap-2">
-              <BotonIcono
-                icono="percent"
-                etiqueta={
-                  e.descuento_tipo === 'ninguno'
-                    ? 'Descuento solo para este estudio'
-                    : 'Quitar el descuento de este estudio'
-                }
-                className={cn(e.descuento_tipo !== 'ninguno' && 'bg-muted text-foreground')}
-                aria-pressed={e.descuento_tipo !== 'ninguno'}
-                onClick={() =>
-                  set(
-                    i,
+              {(pr || e.descuento_tipo !== 'ninguno') && (
+                <BotonIcono
+                  icono="percent"
+                  etiqueta={
                     e.descuento_tipo === 'ninguno'
-                      ? { descuento_tipo: 'porcentaje' }
-                      : { descuento_tipo: 'ninguno', descuento_valor: '' },
-                  )
-                }
-              />
+                      ? 'Descuento solo para este estudio'
+                      : 'Quitar el descuento de este estudio'
+                  }
+                  className={cn(e.descuento_tipo !== 'ninguno' && 'bg-muted text-foreground')}
+                  aria-pressed={e.descuento_tipo !== 'ninguno'}
+                  onClick={() =>
+                    set(
+                      i,
+                      e.descuento_tipo === 'ninguno'
+                        ? { descuento_tipo: 'porcentaje' }
+                        : { descuento_tipo: 'ninguno', descuento_valor: '' },
+                    )
+                  }
+                  disabled={!pr}
+                />
+              )}
               <BotonIcono
                 icono="x"
                 etiqueta="Quitar este estudio"
@@ -118,6 +129,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
                 <span className="text-muted-foreground">Descuento de este estudio</span>
                 <Alternar
                   etiqueta="Tipo de descuento"
+                  deshabilitado={!pr}
                   valor={e.descuento_tipo}
                   onCambiar={(v) => set(i, { descuento_tipo: v as Linea['descuento_tipo'] })}
                   opciones={TIPOS}
@@ -126,6 +138,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
                   className="w-24 flex-none"
                   inputMode="decimal"
                   aria-label="Valor del descuento de este estudio"
+                  readOnly={!pr}
                   placeholder={e.descuento_tipo === 'porcentaje' ? '10' : '500'}
                   value={e.descuento_valor}
                   onChange={(x) => set(i, { descuento_valor: solo(x.target.value) })}
@@ -150,6 +163,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Alternar
           etiqueta="Descuento de la cita"
+          deshabilitado={!pr}
           valor={f.descuento_tipo}
           onCambiar={(v) => poner('descuento_tipo', v as FormCita['descuento_tipo'])}
           opciones={[{ valor: 'ninguno', etiqueta: 'Sin descuento' }, ...TIPOS]}
@@ -160,6 +174,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
               className="w-24 flex-none"
               inputMode="decimal"
               aria-label="Valor del descuento"
+              readOnly={!pr}
               placeholder={f.descuento_tipo === 'porcentaje' ? '10' : '500'}
               value={f.descuento_valor}
               onChange={(x) => poner('descuento_valor', solo(x.target.value))}
@@ -167,6 +182,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
             <Campo
               className="min-w-0 flex-1 basis-40"
               aria-label="Motivo del descuento"
+              readOnly={!pr}
               placeholder="Motivo (opcional)"
               maxLength={150}
               value={f.descuento_motivo}

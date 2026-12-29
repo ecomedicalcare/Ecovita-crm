@@ -21,6 +21,10 @@ export const CLAVE_KPIS = `${B}kpis`;
 export const kpis = () => api<KpisAgenda>(CLAVE_KPIS);
 export const claveResumen = (desde: string, hasta: string, medico = 0) => `${B}resumen?${qs({ desde, hasta, medico })}`;
 export const resumen = (clave: string) => api<ResumenAgenda>(clave);
+/** Tanda L: meta de citas por día (0 la quita) y el registro en la bitácora del PDF del Resumen. */
+export const guardarMetaResumen = (meta: number) => enviar<{ ok: true; msg: string; meta: number }>('resumen_meta', { meta });
+export const exportarResumenPdf = (desde: string, hasta: string, medico: number) =>
+  api<{ nombre: string; direccion: string; telefono: string; logo: string | null }>(`${B}resumen_pdf`, { method: 'POST', body: JSON.stringify({ desde, hasta, medico }) });
 export const claveAnio = (y: number) => `${B}anio?year=${y}`;
 export const anio = (y: number) => api<AnioAgenda>(claveAnio(y));
 export const claveCita = (id: number) => `${B}cita?id=${id}`;

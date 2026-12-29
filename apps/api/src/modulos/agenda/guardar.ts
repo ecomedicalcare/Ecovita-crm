@@ -120,6 +120,10 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     // ag-2e (decisión 5): quién aplicó el descuento; si el descuento no cambió, se queda quien lo puso
     const conDesc = (dTipo !== 'ninguno' && dValor > 0) || est.filas.some((f) => Number(f.descuento_valor) > 0);
     const igual = prev && prev.descuento_tipo === dTipo && Number(prev.descuento_valor ?? 0) === dValor && Math.abs(Number(prev.costo_final ?? 0) - final) < 0.01;
+    // Carlos, 29-dic-2026 (tarjeta): cambiar el precio del catálogo o dar descuento pide «Cambiar precios y descuentos».
+    // Editar otra cosa de una cita que ya traía su precio o descuento no lo pide.
+    if (!puede(q, 'puede_cambiar_precios') && !(prev && igual) && (est.cambios.length || conDesc))
+      throw err('No tienes permiso para cambiar el precio ni dar descuento (pide «Cambiar precios y descuentos»).', 403, 'permiso');
     const v = {
       descuento_por: conDesc ? (igual && prev.descuento_por ? Number(prev.descuento_por) : q.uid) : null,
       nombre, paciente_nombre: nom, paciente_apellido: ape, email: nul(email), telefono, fecha: inicio, notas: nul(t(i.notas, 1000)), estudio: est.resumen,
