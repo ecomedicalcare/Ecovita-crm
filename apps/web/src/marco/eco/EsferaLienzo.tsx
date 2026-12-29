@@ -18,10 +18,14 @@ export function EsferaLienzo({ quieta = false, clave }: { quieta?: boolean; clav
     const parada = () => quieta || sinMovimiento(), e = new Esfera(ctx, parada, leerTraje(cv)), d = Math.min(3, Math.max(2, devicePixelRatio || 1));
     // El brillo se apaga antes del borde del lienzo (1 / DE_ORBE ≈ 1,16 radios): así no queda un disco detrás del icono
     e.halo = 1.1;
-    let ve = true, lado = 0, raf = 0, antes = 0, leido = 0, traje = leerTraje(cv), pintado = '';
+    let ve = true, lado = 0, raf = 0, espera = 0, antes = 0, leido = 0, traje = leerTraje(cv), pintado = '';
+    // mov-4 (MOV-7/8): quieta, oculta o fuera de la vista, la esfera revisa una vez por segundo en vez de en cada refresco
+    const descansa = () => (e.quieto() && !!pintado) || !ve || document.hidden;
+    const despierta = () => { if (!espera) return; window.clearTimeout(espera); espera = 0; pintado = ''; raf = requestAnimationFrame(cuadro); };
     const cuadro = (t: number) => {
-      raf = requestAnimationFrame(cuadro);
-      if (!ve || t - antes < (e.quieto() && pintado ? 500 : CADA_MS) || document.hidden || !lado || ('ecoFuera' in document.documentElement.dataset && cv.closest('.eco-boton'))) return;
+      if (descansa()) espera = window.setTimeout(() => { espera = 0; raf = requestAnimationFrame(cuadro); }, 1000);
+      else raf = requestAnimationFrame(cuadro);
+      if (!ve || t - antes < CADA_MS || document.hidden || !lado || ('ecoFuera' in document.documentElement.dataset && cv.closest('.eco-boton'))) return;
       antes = t;
       if (t - leido > 1000) { leido = t; traje = leerTraje(cv); e.vestir(traje); }
       // Quieta se pinta una vez, y otra si cambia de traje o de tamaño
@@ -34,15 +38,18 @@ export function EsferaLienzo({ quieta = false, clave }: { quieta?: boolean; clav
       e.cuadro(t);
     };
     const ro = new ResizeObserver(() => {
-      lado = cv.clientWidth; pintado = '';
+      lado = cv.clientWidth; pintado = ''; despierta();
       cv.width = cv.height = lado * d;
       ctx.setTransform(d, 0, 0, d, 0, 0);
     });
     ro.observe(cv);
-    const io = new IntersectionObserver(([x]) => { ve = !!x?.isIntersecting; });
+    const io = new IntersectionObserver(([x]) => { ve = !!x?.isIntersecting; if (ve) despierta(); });
     io.observe(cv);
+    const mo = new MutationObserver(despierta);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion', 'data-theme', 'data-pal'] });
+    document.addEventListener('visibilitychange', despierta);
     raf = requestAnimationFrame(cuadro);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(espera); ro.disconnect(); io.disconnect(); mo.disconnect(); document.removeEventListener('visibilitychange', despierta); };
   }, [quieta, clave]);
   return <canvas ref={lienzo} data-eco-red="" className="absolute inset-0 size-full rounded-full" />;
 }
