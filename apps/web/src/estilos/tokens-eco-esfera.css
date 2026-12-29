@@ -83,9 +83,10 @@
 @utility eco-vuela-poco {
   --eco-vuela: 0.5;
 }
-/* El icono de Eco (cabecera, abajo a la derecha, avisos, Configuraciones): un cristal con la noche dentro. La red la dibuja EsferaLienzo (eco-17) */
+/* El icono de Eco (cabecera, abajo a la derecha, avisos, Configuraciones). La red la dibuja EsferaLienzo (eco-17). eco-19 (Carlos,
+   29-dic-2026: «que el icono se vea libre, sin fondo atrás»): sin el cristal oscuro ni el aro; solo la esfera sobre la página. */
 @utility eco-orbe {
-  @apply rounded-[9999px] [box-shadow:0_0_0_1px_color-mix(in_srgb,var(--eco-luz)_55%,transparent),0_0_calc(12px_*_var(--eco-brillo,1))_color-mix(in_srgb,var(--eco-hondo2)_45%,transparent)] [background:radial-gradient(circle_at_36%_30%,var(--color-noche-1),var(--color-noche-2)_75%)];
+  @apply rounded-[9999px];
 }
 /* Muestras de Configuraciones: la noche donde vive Eco y la página en claro, con cualquier tema */
 @utility eco-muestra {

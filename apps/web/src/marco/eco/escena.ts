@@ -1,5 +1,5 @@
 import { Esfera, type Hilo, type Lugar } from './esfera';
-import { Estela, pintarCuerpo } from './estela';
+import { Estela } from './estela';
 import { leerTraje, type Traje } from './traje';
 import { DE_ORBE, curva } from './vuelo';
 
@@ -87,7 +87,6 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
       if (k >= 1 && !yendose) { vuelo = null; esfera.destello(); }
     }
     estela.pintar(ctx, traje, t);
-    if (vuelo) pintarCuerpo(ctx, traje, esfera);
     esfera.cuadro(t);
   };
   const mirar = (e: PointerEvent) => {

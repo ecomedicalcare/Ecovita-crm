@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { sinMovimiento } from './escena';
 import { Esfera } from './esfera';
-import { pintarCuerpo } from './estela';
 import { DE_ORBE } from './vuelo';
 import { leerTraje } from './traje';
 
@@ -17,6 +16,8 @@ export function EsferaLienzo({ quieta = false, clave }: { quieta?: boolean; clav
     const cv = lienzo.current, ctx = cv?.getContext('2d');
     if (!cv || !ctx) return;
     const parada = () => quieta || sinMovimiento(), e = new Esfera(ctx, parada, leerTraje(cv)), d = Math.min(3, Math.max(2, devicePixelRatio || 1));
+    // El brillo se apaga antes del borde del lienzo (1 / DE_ORBE ≈ 1,16 radios): así no queda un disco detrás del icono
+    e.halo = 1.1;
     let ve = true, lado = 0, raf = 0, antes = 0, leido = 0, traje = leerTraje(cv), pintado = '';
     const cuadro = (t: number) => {
       raf = requestAnimationFrame(cuadro);
@@ -29,7 +30,6 @@ export function EsferaLienzo({ quieta = false, clave }: { quieta?: boolean; clav
       pintado = como;
       const l = { x: lado / 2, y: lado / 2, r: (lado / 2) * DE_ORBE };
       ctx.clearRect(0, 0, lado, lado);
-      pintarCuerpo(ctx, traje, l);
       e.ir(l, true);
       e.cuadro(t);
     };

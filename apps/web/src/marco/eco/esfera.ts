@@ -31,6 +31,8 @@ function armarRed() {
 
 export class Esfera {
   x = 0; y = 0; r = 0;
+  /** eco-19 · Hasta dónde llega el brillo, en radios. En el icono no cabe 1,9: el lienzo lo cortaba en un disco que parecía un fondo. */
+  halo = 1.9;
   /** Hacia dónde mira: de −1 a 1, según el cursor. */
   mx = 0; my = 0;
   modo: ModoEsfera = 'reposo';
@@ -142,9 +144,9 @@ export class Esfera {
 
   private pintarNucleo(seg: number) {
     const { ctx, x: cx, y: cy, r: R, amp: a } = this, resp = 1 + Math.sin(seg * 1.5) * 0.025, N = { red: 0.74, ondas: 0.8, anillos: 0.56 }[this.t.estilo];
-    const halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.9);
+    const H = R * this.halo, halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, H);
     halo.addColorStop(0, this.tinta(this.t.luz, 0.26 + a * 0.22)); halo.addColorStop(0.5, this.tinta(this.t.luz2, 0.11 + a * 0.1)); halo.addColorStop(1, this.tinta(this.t.luz2, 0));
-    this.disco(cx, cy, R * 1.9, halo);
+    this.disco(cx, cy, H, halo);
     for (let l = 0; l < (R < 30 ? 2 : 4); l++) {
       ctx.beginPath();
       for (let i = 0; i <= 80; i++) {
