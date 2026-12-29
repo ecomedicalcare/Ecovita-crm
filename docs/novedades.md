@@ -1,0 +1,91 @@
+# Novedades de Ecognia
+
+> Lo que lee la gente de la clínica en **Novedades** (menú de la cuenta, campana y Centro de ayuda). Carlos, 29-dic-2026:
+> «que cada optimización o mejora que se haga se vea ahí registrada» y que se avise. **Cada PR que cambie algo que se
+> vea o se use agrega su línea aquí** en el día en que se fusiona (si el día no existe, se crea arriba, debajo de
+> «En camino»). Lo interno (planes, auditorías, pruebas, agentes) no va aquí: va en `docs/CHANGELOG.md`.
+>
+> Formato (lo revisa `packages/shared/test/novedades.test.ts`, el CI queda en rojo si una línea no lo sigue):
+> `## 29-dic-2026` para el día y `- Nuevo · Dónde: qué cambia`, con tipo `Nuevo`, `Mejora` o `Arreglo`. Una línea
+> larga sigue en la de abajo con dos espacios. Palabras de la clínica: sin códigos de ronda, números de PR ni migraciones.
+> «En camino» es lo que falta por mejorar o se está haciendo; se quita de ahí cuando se publica.
+
+## En camino
+- Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
+- Mejora · Agenda: los siguientes ajustes de la revisión completa (más rapidez y orden en filtros y ventanas).
+- Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
+
+## 29-dic-2026
+- Arreglo · Eco: el asistente habla siempre con la voz elegida en Configuración, desde que se abre hasta que se cierra.
+- Mejora · Agenda y Ventas: al elegir el servicio para facturar, si el nombre no cabe en el campo se ve completo debajo.
+- Nuevo · Novedades: esta pantalla. Aquí queda cada mejora que se publica, y la campana avisa cuando hay algo nuevo
+  desde tu última visita. En «En camino» se ve lo que se está preparando.
+- Mejora · Agenda: el resumen de la vista se abre en un panel lateral con gráficas 2D y 3D, mapa de calor, cobros,
+  estudios, médicos y tiempos, comparado con el período anterior.
+- Mejora · Agenda: los montos del resumen solo los ve quien tiene permiso de ver facturas, y el reporte anual queda en
+  la bitácora.
+- Mejora · Reservar en línea: si algo falla sale «Intentar de nuevo», el primer paso carga sin saltos y los botones son
+  más fáciles de tocar en el celular.
+- Mejora · Eco: el asistente se ve sin fondo detrás del icono, las listas se desvanecen suave en el borde y el campo
+  para escribir queda centrado bajo la esfera.
+- Mejora · Todo Ecognia: las animaciones duran lo mismo en todas las pantallas y los adornos dejan de girar sin fin.
+
+## 28-dic-2026
+- Nuevo · Todo Ecognia: la dirección nueva ecognia.ecomedicc.do, con conexión segura (candado https).
+- Nuevo · Inicio de sesión: se puede entrar con la cuenta de Google o de Microsoft.
+- Mejora · Inicio: el Dashboard abre y responde más rápido, también al abrir o cerrar el menú lateral.
+- Mejora · Todo Ecognia: una sola hoja de estilos para todo el CRM; el navegador la guarda una vez y las pantallas
+  cargan más rápido.
+- Mejora · Todo Ecognia: mientras se muestra el telón de entrada ya se van cargando la pantalla y sus datos.
+- Nuevo · Eco: el asistente saluda al abrirse, contesta desde la esfera y trae 19 recorridos guiados nuevos. Al
+  terminar un recorrido pregunta si sirvió.
+- Mejora · Inventario: sus pestañas cargan juntas en una sola consulta.
+
+## 27-dic-2026
+- Nuevo · Nómina: «Enlace para la tableta» en Ponche. Cada sede tiene su enlace con código QR; los empleados marcan con
+  PIN y foto sin iniciar sesión.
+- Arreglo · Ponchar: el teléfono ya puede leer la ubicación para marcar.
+- Mejora · Todo Ecognia: las ventanas protegen lo escrito: preguntan una sola vez antes de cerrar con cambios.
+- Mejora · Seguridad: el inicio de sesión y la recuperación de contraseña son más seguros, y quien tenga la verificación
+  en dos pasos puede usarla también al entrar con Google o Microsoft.
+- Mejora · Agenda: carga en una sola petición y responde más rápido con muchas personas conectadas.
+- Mejora · Pacientes: la lista carga sin saltos.
+
+## 25-dic-2026
+- Nuevo · Inicio: panel de Recepción con llegadas y sala, por cobrar antes de atender, citas de mañana por confirmar,
+  riesgo de no venir y tareas. Se marca la llegada sin salir de Inicio.
+- Nuevo · Gestión de usuarios: el superadministrador elige qué tarjetas del panel ve cada usuario y cada perfil.
+- Nuevo · Certificados: en el laboral con reposo, las fechas y el diagnóstico pasan solos al texto.
+- Arreglo · Consultorio: borrar la fecha ya no pierde lo escrito y «Atender siguiente» salta a quien no está registrado.
+- Arreglo · Certificados: un certificado «No apto» ya no puede salir con el texto «apto para viajar».
+- Mejora · Recetas, Órdenes y Certificados: sus ventanas usan el diseño del resto de Ecognia, marcan en rojo lo que
+  falta y avisan de los signos fuera de rango.
+- Mejora · Todo Ecognia: salir de una pantalla con algo sin guardar siempre pregunta.
+- Arreglo · Agenda: marcar la llegada solo vale para las citas de hoy.
+
+## 22-dic-2026
+- Nuevo · PACS: «Capturar desde el equipo» con una capturadora USB, para los equipos sin DICOM: imágenes y clips de
+  hasta 60 segundos.
+- Nuevo · PACS: las medidas del ecógrafo llegan al informe y llenan los campos de la plantilla con un toque.
+- Nuevo · PACS: los clips del ecógrafo se reproducen en el visor del estudio.
+- Nuevo · PACS: «Imágenes sin asignar», para unir al estudio correcto las imágenes que llegan sin número.
+- Nuevo · PACS: hallazgo crítico con aviso registrado: a quién se avisó, por qué medio y cuándo.
+- Nuevo · PACS: adenda firmada aparte, debajo del informe en el PDF, sin cambiar el informe.
+- Nuevo · PACS: frases rápidas con «/» en el informe y aviso de campos vacíos o fuera de rango antes de firmar.
+
+## 21-dic-2026
+- Nuevo · PACS: hoja única del informe con títulos fijos, campos que se recorren con Tab y cambio entre mm y cm.
+
+## 19-dic-2026
+- Nuevo · PACS: envío completo de imágenes al paciente (collages, todas o solo el informe) con enlace seguro.
+- Mejora · PACS: lo firmado queda fijo, con su QR por versión y el PDF marcado.
+
+## 18-dic-2026
+- Nuevo · Documentos médicos: certificados, recetas y órdenes con el mismo motor de documentos.
+- Nuevo · Plantillas: los correos al paciente se pueden editar en Plantillas › Correos.
+- Nuevo · Validar: cualquiera puede verificar un documento escaneando su QR, y el paciente tiene su portal.
+
+## 13-dic-2026
+- Nuevo · Nómina: nómina completa (conceptos, préstamos, quincenas, banco, declaraciones, regalía, vacaciones y salidas).
+- Nuevo · Ponche: horarios, zona permitida y kiosco con PIN.
+- Nuevo · Reservar en línea: nueva reserva de citas con el consentimiento de la Ley 172-13.

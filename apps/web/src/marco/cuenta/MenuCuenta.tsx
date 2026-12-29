@@ -12,6 +12,7 @@ import { useNombreEco } from '../eco/identidad';
 import { abrirAtajos } from '../barra/Atajos';
 import { abrirAvisoPrivacidad } from '../legal/AvisoPrivacidad';
 import { abrirPersonalizar } from '../encabezado/Personalizar';
+import { useNovedadesNuevas } from '../novedades';
 
 /**
  * Menú de la cuenta (nuevo, pedido de Carlos): quién eres (foto o iniciales, nombre, rol y clínica) y los accesos
@@ -38,6 +39,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
   const [pos, setPos] = useState<{ top: number; left: number; origen: string } | null>(null);
   const nombre = usuario?.nombreCompleto || 'Usuario';
   const oscuro = useTema().tema === 'dark';
+  const nuevas = useNovedadesNuevas();
 
   // Posición junto a quien lo abrió, sin salirse de la pantalla
   useLayoutEffect(() => {
@@ -129,6 +131,12 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
         <span>Preguntarle a {useNombreEco()}</span>
       </button>
       {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
+      {/* Novedades (Carlos, 29-dic-2026): con la cuenta de lo publicado desde la última visita */}
+      <Link to="/novedades" className={ITEM_CUENTA} role="menuitem" onClick={() => cerrar(false)}>
+        <Icono n="sparkles" />
+        <span>Novedades</span>
+        {nuevas > 0 && <span className="ml-auto rounded-full bg-info/10 px-2 py-0.5 text-xs font-semibold text-info">{nuevas} {nuevas === 1 ? 'nueva' : 'nuevas'}</span>}
+      </Link>
       {item('/privacidad', 'shield-check', 'Privacidad y legal')}
       <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAvisoPrivacidad(); }}>
         <Icono n="cookie" />

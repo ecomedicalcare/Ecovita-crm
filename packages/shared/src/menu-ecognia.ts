@@ -40,6 +40,11 @@ export const TIPO_INDICACION_A_RUTA: Readonly<Record<string, string>> = {
 
 const NUEVOS: ModuloMenu[] = [
   {
+    // Novedades (Carlos, 29-dic-2026): cada mejora publicada; se abre desde la cuenta, la campana, la ayuda y Ctrl+K
+    k: 'novedades', l: 'Novedades', i: 'sparkles', u: 'novedades', g: 'Soporte', p: null,
+    kw: 'novedades mejoras cambios nuevo actualizaciones que hay de nuevo arreglos version en camino',
+  },
+  {
     // Vista aplicaciones (app-4, Carlos 12-dic-2026): /apps, la rejilla de íconos; en el menú, al final de Configuración
     k: 'apps', l: 'Vista aplicaciones', i: 'layout-grid', u: 'apps', g: 'Configuración', p: null,
     kw: 'apps aplicaciones vista iconos lanzador modulos inicio celular',

@@ -180,3 +180,4 @@ export * from './recepcion.js';
 export * from './conversaciones.js';
 export * from './eco-esfera.js';
 export * from './id.js';
+export * from './novedades.js';

@@ -14,6 +14,7 @@ import { avisoHeader } from './avisoHeader';
 import { Buscador, registrarReciente, type Accion } from './Buscador';
 import { BotonCuenta } from '../cuenta/Cuenta';
 import { Notificaciones } from './Notificaciones';
+import { useNovedadesNuevas } from '../novedades';
 import { tituloPestana } from '../marca';
 import { abrirAtajos } from '../barra/Atajos';
 import { Personalizar } from './Personalizar';
@@ -34,6 +35,7 @@ export function Encabezado() {
   const { usuario, puede, salir } = useAuth();
   const { fijado, movil, alternarFijado } = useBarra();
   const datos = useMarco();
+  const novedades = useNovedadesNuevas();
   const { tema } = useTema();
   const { pathname } = useLocation();
   const navegar = useNavigate();
@@ -223,6 +225,7 @@ export function Encabezado() {
           avisosPonche={datos?.avisosPonche}
           avisosHonorarios={datos?.avisosHonorarios}
           avisosRecorridos={datos?.avisosRecorridos}
+          novedades={novedades}
         />
         <Personalizar />
         <InterruptorTema oscuro={tema === 'dark'} />
