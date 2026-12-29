@@ -11,14 +11,13 @@
 > «En camino» es lo que falta por mejorar o se está haciendo; se quita de ahí cuando se publica.
 
 ## En camino
-- Mejora · Eco: el asistente usará siempre la voz que se eligió en Configuración, desde que se abre hasta que se cierra.
-- Nuevo · Todo Ecognia: la dirección nueva ecognia.ecomedicc.do con conexión segura (candado https).
-- Nuevo · Inicio de sesión: entrar con la cuenta de Google o de Microsoft, cuando la dirección nueva tenga su candado.
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Agenda: los siguientes ajustes de la revisión completa (más rapidez y orden en filtros y ventanas).
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 29-dic-2026
+- Arreglo · Eco: el asistente habla siempre con la voz elegida en Configuración, desde que se abre hasta que se cierra.
+- Mejora · Agenda y Ventas: al elegir el servicio para facturar, si el nombre no cabe en el campo se ve completo debajo.
 - Nuevo · Novedades: esta pantalla. Aquí queda cada mejora que se publica, y la campana avisa cuando hay algo nuevo
   desde tu última visita. En «En camino» se ve lo que se está preparando.
 - Mejora · Agenda: el resumen de la vista se abre en un panel lateral con gráficas 2D y 3D, mapa de calor, cobros,
@@ -32,6 +31,8 @@
 - Mejora · Todo Ecognia: las animaciones duran lo mismo en todas las pantallas y los adornos dejan de girar sin fin.
 
 ## 28-dic-2026
+- Nuevo · Todo Ecognia: la dirección nueva ecognia.ecomedicc.do, con conexión segura (candado https).
+- Nuevo · Inicio de sesión: se puede entrar con la cuenta de Google o de Microsoft.
 - Mejora · Inicio: el Dashboard abre y responde más rápido, también al abrir o cerrar el menú lateral.
 - Mejora · Todo Ecognia: una sola hoja de estilos para todo el CRM; el navegador la guarda una vez y las pantallas
   cargan más rápido.
