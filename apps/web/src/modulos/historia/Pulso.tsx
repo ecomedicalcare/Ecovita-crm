@@ -65,7 +65,7 @@ export function Pulso({ d, medico }: { d: ResumenHc | undefined; medico: boolean
         {d.dx.length ? (
           <ol className="m-0 flex list-none flex-col gap-2 p-0">
             {d.dx.map((x) => (
-              <li key={`${x.c}${x.n}`} className="animable:animate-pac-entra">
+              <li key={`${x.c}${x.n}`}>
                 <div className="mb-1 flex min-w-0 items-center gap-2 text-xs">
                   <Codigo>{x.c || '—'}</Codigo><span className="min-w-0 flex-1 truncate font-semibold">{x.n}</span><b className="tabular-nums">{nf(x.v)}</b>
                 </div>

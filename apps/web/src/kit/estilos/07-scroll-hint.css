@@ -9,7 +9,7 @@
 @media (hover: hover) { .crm-sh__b:hover {@apply [transform:scale(1.14)] [box-shadow:0_5px_14px_rgba(15,23,42,.2)]} }
 .crm-sh__b:active{@apply [transform:scale(.94)]}
 .crm-sh__b svg{@apply w-[14px] h-[14px] block}
-.crm-sh--r .crm-sh__b{@apply [animation:crmShPulse_2.6s_ease-in-out_1.2s_3]}
+.crm-sh--r .crm-sh__b{@apply [animation:crmShPulse_2.6s_ease-in-out_1.2s_1]}
 .crm-sh--l .crm-sh__b{@apply [animation:none]}
 @keyframes crmShPulse{0%,100%{transform:translateX(0)}
 50%{transform:translateX(3px)}

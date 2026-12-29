@@ -6,6 +6,6 @@ import { REVOCADO, TONO } from './clases';
 export function PildoraDl({ c, ico, t }: { c: keyof typeof TONO; ico: string; t: string }) {
   return (
     <Insignia tono={TONO[c]} color={c === 'rev' ? REVOCADO : undefined} icono={ico}
-      className={cn(c === 'pend' && '[&>svg]:animable:animate-arena', c === 'rev' && 'text-revocado dark:text-revocado-oscuro')}>{t}</Insignia>
+      className={cn(c === 'rev' && 'text-revocado dark:text-revocado-oscuro')}>{t}</Insignia>
   );
 }

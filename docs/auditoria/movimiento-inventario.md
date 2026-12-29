@@ -8,17 +8,17 @@ en `docs/auditoria/movimiento-navegador.md`. No se edita a mano.
 
 | Contador | Hoy |
 |---|---|
-| `@keyframes` en total | 143 |
-| `@keyframes` en hojas de módulo (MOV-11) | 87 |
-| Animaciones infinitas (MOV-7) | 23 |
-| Duraciones escritas a mano (MOV-1) | 133 |
+| `@keyframes` en total | 141 |
+| `@keyframes` en hojas de módulo (MOV-11) | 85 |
+| Animaciones infinitas (MOV-7) | 20 |
+| Duraciones escritas a mano (MOV-1) | 128 |
 | Duraciones distintas | 43 |
 | `transition-all` / `transition: all` (MOV-3) | 3 |
 | Transiciones de tamaño o posición (MOV-3) | 8 |
 | Animaciones de JS que no miran `sinMovimiento()` (MOV-6) | 0 |
-| Usos de `--ck-dur-*` / `--ck-ease` (sube = bien) | 92 |
+| Usos de `--ck-dur-*` / `--ck-ease` (sube = bien) | 93 |
 
-Duraciones escritas a mano, de la más usada a la menos: 400 ms (15), 500 ms (15), 350 ms (11), 0.01 ms (10), 300 ms (6), 450 ms (6), 550 ms (6), 2000 ms (6), 280 ms (5), 600 ms (5), 1200 ms (5), 700 ms (4), 900 ms (4), 1600 ms (4), 200 ms (3), 220 ms (3), 250 ms (3), 380 ms (3), 650 ms (3), 1000 ms (3), 2400 ms (3), 2600 ms (3), 38000 ms (3), 320 ms (2), 800 ms (2), 46000 ms (2), 52000 ms (2), 80 ms (1), 140 ms (1), 170 ms (1), 360 ms (1), 520 ms (1), 620 ms (1), 640 ms (1), 1100 ms (1), 1400 ms (1), 2200 ms (1), 3200 ms (1), 4000 ms (1), 6000 ms (1), 26000 ms (1), 58000 ms (1), 64000 ms (1).
+Duraciones escritas a mano, de la más usada a la menos: 400 ms (15), 500 ms (14), 350 ms (10), 0.01 ms (10), 300 ms (6), 450 ms (6), 550 ms (6), 280 ms (5), 1200 ms (5), 2000 ms (5), 600 ms (4), 900 ms (4), 1600 ms (4), 200 ms (3), 220 ms (3), 250 ms (3), 380 ms (3), 650 ms (3), 700 ms (3), 1000 ms (3), 2400 ms (3), 2600 ms (3), 38000 ms (3), 320 ms (2), 800 ms (2), 46000 ms (2), 52000 ms (2), 80 ms (1), 140 ms (1), 170 ms (1), 360 ms (1), 520 ms (1), 620 ms (1), 640 ms (1), 1100 ms (1), 1400 ms (1), 2200 ms (1), 3200 ms (1), 4000 ms (1), 6000 ms (1), 26000 ms (1), 58000 ms (1), 64000 ms (1).
 
 ## Por dueño
 
@@ -28,10 +28,10 @@ apaga ninguna regla global.
 
 | Dueño | keyframes | infinitas | a mano | all | tamaño/posición | animate-* | JS sin guarda |
 |---|---|---|---|---|---|---|---|
-| kit | 52 | 8 | 36 | 0 | 4 | 65 | 0 |
+| kit | 52 | 7 | 34 | 0 | 4 | 63 | 0 |
 | marco | 4 | 0 | 5 | 1 | 0 | 16 | 0 |
 | modulo:acceso | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
-| modulo:agenda | 26 | 8 | 38 | 1 | 2 | 23 | 0 |
+| modulo:agenda | 24 | 7 | 35 | 1 | 2 | 20 | 0 |
 | modulo:apps | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:certificados | 2 | 0 | 0 | 0 | 0 | 3 | 0 |
 | modulo:configuracion | 1 | 0 | 0 | 1 | 0 | 3 | 0 |
@@ -41,22 +41,22 @@ apaga ninguna regla global.
 | modulo:evaluaciones | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
 | modulo:finanzas | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | modulo:gastoexpress | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
-| modulo:historia | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
+| modulo:historia | 0 | 0 | 0 | 0 | 0 | 15 | 0 |
 | modulo:inventario | 3 | 0 | 0 | 0 | 0 | 2 | 0 |
 | modulo:items | 0 | 0 | 2 | 0 | 0 | 5 | 0 |
 | modulo:kit | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:login | 0 | 0 | 1 | 0 | 0 | 10 | 0 |
-| modulo:medicolegal | 21 | 6 | 29 | 0 | 0 | 7 | 0 |
+| modulo:medicolegal | 21 | 6 | 29 | 0 | 0 | 6 | 0 |
 | modulo:medicos | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:nomina | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| modulo:pacientes | 13 | 0 | 6 | 0 | 0 | 26 | 0 |
+| modulo:pacientes | 13 | 0 | 6 | 0 | 0 | 25 | 0 |
 | modulo:pacs | 4 | 0 | 7 | 0 | 0 | 6 | 0 |
 | modulo:perfil | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | modulo:plantillas | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
 | modulo:pos | 1 | 0 | 1 | 0 | 0 | 5 | 0 |
 | modulo:reporte-salud | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | modulo:reservar | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
-| modulo:tareas | 6 | 1 | 6 | 0 | 1 | 3 | 0 |
+| modulo:tareas | 6 | 0 | 6 | 0 | 1 | 3 | 0 |
 | modulo:vademecum | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:ventas | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 
@@ -68,16 +68,13 @@ apaga ninguna regla global.
 - `estilos/tokens-agenda-tv-fila.css:152` `tv-campana 2.2s ease-in-out infinite`
 - `estilos/tokens-agenda-tv.css:58` `tv-deriva 38s ease-in-out infinite alternate`
 - `estilos/tokens-agenda-tv.css:133` `tv-parpadeo 2s steps(1) infinite`
-- `estilos/tokens-agenda.css:101` `agArrLate 1s ease-in-out infinite`
-- `estilos/tokens-agenda.css:178` `agOnda 2s ease-out infinite`
+- `estilos/tokens-agenda.css:112` `agArrLate 1s ease-in-out infinite`
 - `estilos/tokens-medicolegal-kiosco-2.css:41` `dlfFlota 4s ease-in-out infinite`
 - `estilos/tokens-medicolegal-kiosco-2.css:78` `spin 0.9s linear infinite`
 - `estilos/tokens-medicolegal-kiosco-4.css:12` `dlfLate 2.4s ease-in-out infinite`
 - `estilos/tokens-medicolegal-kiosco.css:134` `dlfOnda 1.6s ease-out infinite`
 - `estilos/tokens-medicolegal-papel-3.css:49` `dlfLate 2.6s ease-in-out infinite`
 - `estilos/tokens-medicolegal-sello.css:81` `dlsLate 2.6s ease-in-out infinite`
-- `estilos/tokens-tareas-semana.css:140` `sm-latido 2s ease-out infinite`
-- `kit/estilos/03-ck-base.css:78` `ckPing 2s ease-out infinite`
 - `kit/estilos/04-ck-pestanas-tabla.css:84` `ckShimmer 1.2s linear infinite`
 - `kit/estilos/ecovita/marca.css:26` `eco-luz-late 3.2s ease-in-out 2s infinite`
 - `kit/estilos/global/21-helpers.css:43` `spinner 0.55s linear infinite`
@@ -88,7 +85,7 @@ apaga ninguna regla global.
 
 ## Transiciones de tamaño o posición
 
-- `components/ecognia/puente-kit-2.css:32` `transform 0.35s var(--ck-spring),width 0.35s var(--ck-ease)`
+- `components/ecognia/puente-kit-2.css:32` `transform var(--ck-dur-panel) var(--ck-spring),width var(--ck-dur-panel) var(--ck-ease)`
 - `components/ecognia/puente-kit-3.css:107` `transform 0.35s var(--ck-ease),width 0.35s var(--ck-ease),height 0.35s var(--ck-ease)`
 - `estilos/tokens-agenda-arrastre.css:41` `left 0.32s cubic-bezier(0.34,1.56,0.64,1),top 0.32s cubic-bezier(0.34,1.56,0.64,1),width var(--ck-dur-entrada),height va`
 - `estilos/tokens-agenda-arrastre.css:114` `transform 0.35s cubic-bezier(0.34,1.56,0.64,1),width var(--ck-dur-entrada),height var(--ck-dur-entrada),background-color`
@@ -124,10 +121,8 @@ apaga ninguna regla global.
 - `estilos/tokens-agenda-cierre.css:106` `agCzEtq` (agenda)
 - `estilos/tokens-agenda-cierre.css:112` `agCzAsienta` (agenda)
 - `estilos/tokens-agenda-cierre.css:117` `agCzCarga` (agenda)
-- `estilos/tokens-agenda-cierre.css:140` `agRvEntra6b` (agenda)
-- `estilos/tokens-agenda-cierre.css:146` `agRvCarta` (agenda)
-- `estilos/tokens-agenda-cierre.css:180` `agTarEntra` (agenda)
-- `estilos/tokens-agenda-cierre.css:186` `agTarSube` (agenda)
+- `estilos/tokens-agenda-cierre.css:147` `agTarEntra` (agenda)
+- `estilos/tokens-agenda-cierre.css:153` `agTarSube` (agenda)
 - `estilos/tokens-agenda-tv-anim.css:2` `tv-entra` (agenda)
 - `estilos/tokens-agenda-tv-anim.css:8` `tv-pop` (agenda)
 - `estilos/tokens-agenda-tv-anim.css:21` `tv-latido` (agenda)
@@ -137,9 +132,9 @@ apaga ninguna regla global.
 - `estilos/tokens-agenda-tv-anim.css:51` `tv-campana` (agenda)
 - `estilos/tokens-agenda-tv.css:184` `tv-deriva` (agenda)
 - `estilos/tokens-agenda-tv.css:189` `tv-parpadeo` (agenda)
-- `estilos/tokens-agenda.css:103` `agArrLate` (agenda)
-- `estilos/tokens-agenda.css:130` `agEntra` (agenda)
-- `estilos/tokens-agenda.css:180` `agOnda` (agenda)
+- `estilos/tokens-agenda.css:114` `agArrLate` (agenda)
+- `estilos/tokens-agenda.css:141` `agEntra` (agenda)
+- `estilos/tokens-agenda.css:191` `agOnda` (agenda)
 - `estilos/tokens-certificados.css:18` `sellar` (certificados)
 - `estilos/tokens-certificados.css:35` `sellar-suave` (certificados)
 - `estilos/tokens-configuracion.css:93` `latido-cfg` (configuracion)
