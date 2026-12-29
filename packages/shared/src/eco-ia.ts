@@ -28,7 +28,7 @@ export interface DocumentoEco { titulo: string; contenido: string }
 export interface FuenteEco { titulo: string; url: string }
 
 /** Lo que esta persona puede pedirle a la IA de pago. */
-export interface PuedeIaEco { internet: boolean; imagenes: boolean }
+export interface PuedeIaEco { internet: boolean; imagenes: boolean; /** eco-18 · Ayuda sola cuando Eco no entiende. */ sola: boolean }
 
 export const ECO_IA_TOPES = { mes: { min: 1, max: 500, def: 10 }, dia: { min: 1, max: 200, def: 50 } } as const;
 export const ajustesIaEcoSchema = z.object({
@@ -42,6 +42,8 @@ export const ajustesIaEcoSchema = z.object({
   /** eco-7b · Puede buscar en internet y crear imágenes. */
   internet: z.boolean().default(true),
   imagenes: z.boolean().default(true),
+  /** eco-18 · Lo que Eco no entiende pasa solo a la IA; apagado, la persona toca «Preguntarle a la IA». */
+  sola: z.boolean().default(true),
 });
 export type AjustesIaEco = z.infer<typeof ajustesIaEcoSchema>;
 

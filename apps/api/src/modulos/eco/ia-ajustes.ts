@@ -14,12 +14,12 @@ export const INICIO_MES = `(date_trunc('month', now() AT TIME ZONE 'America/Sant
 export const INICIO_DIA = `(date_trunc('day', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')`;
 
 export async function ajustesIa(): Promise<{ a: AjustesIaEco; c: ConfigIa }> {
-  const [activa, tope_mes, tope_dia, modelo, internet, imagenes, c] = await Promise.all([
+  const [activa, tope_mes, tope_dia, modelo, internet, imagenes, sola, c] = await Promise.all([
     cfgBool('eco_ia_activa', false), cfgNum('eco_ia_tope_mes', mes.def, mes.min, mes.max), cfgNum('eco_ia_tope_dia', dia.def, dia.min, dia.max), cfgTexto('eco_ia_modelo', ''),
-    cfgBool('eco_ia_internet', true), cfgBool('eco_ia_imagenes', true), configIa()]);
+    cfgBool('eco_ia_internet', true), cfgBool('eco_ia_imagenes', true), cfgBool('eco_ia_sola', true), configIa()]);
   // Un modelo guardado para otro proveedor no sirve con el de ahora
   const propio = proveedorIa(c.proveedor).sugeridos.includes(modelo) ? modelo : '';
-  return { a: { activa, tope_mes, tope_dia, modelo: propio, internet, imagenes }, c: { ...c, modelo: propio || c.modelo } };
+  return { a: { activa, tope_mes, tope_dia, modelo: propio, internet, imagenes, sola }, c: { ...c, modelo: propio || c.modelo } };
 }
 
 export async function leerIa(): Promise<PanelIaEco> {
@@ -37,7 +37,7 @@ export async function guardarIa(q: Quien, cuerpo: unknown, p: Peticion) {
   if (i.activa && !antes.c.clave) throw new HttpError(422, `Falta la clave de ${prov.t}. Ponla en Configuraciones › IA y APIs y vuelve a encenderla.`, 'activa');
   if (i.modelo && !prov.sugeridos.includes(i.modelo)) throw new HttpError(422, 'Elige un modelo de la lista.', 'modelo');
   const v: Record<string, string> = { eco_ia_activa: i.activa ? '1' : '0', eco_ia_tope_mes: String(i.tope_mes), eco_ia_tope_dia: String(i.tope_dia), eco_ia_modelo: i.modelo,
-    eco_ia_internet: i.internet ? '1' : '0', eco_ia_imagenes: i.imagenes ? '1' : '0' };
+    eco_ia_internet: i.internet ? '1' : '0', eco_ia_imagenes: i.imagenes ? '1' : '0', eco_ia_sola: i.sola ? '1' : '0' };
   await tx(async (t) => {
     for (const [k, x] of Object.entries(v)) await ej(`INSERT INTO sistema.configuracion (clave, valor, tipo, categoria, actualizado_en) VALUES (:k, :x, 'string', 'eco', now())
       ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, actualizado_en = now()`, { k, x }, t);

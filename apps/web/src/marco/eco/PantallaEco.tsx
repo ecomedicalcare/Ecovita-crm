@@ -35,7 +35,7 @@ import { useVozEncendida } from './voz/encendida';
 type Vista = 'esfera' | 'detalle' | 'chat' | 'recorridos' | 'preguntas';
 /** eco-17 (Carlos, 28-dic-2026) · Eco contesta desde la esfera; el chat sale solo si hay pasos que seguir, algo que elegir o confirmar, o un texto largo. */
 const CABE = 420;
-const pideChat = (r: RespuestaEco) => !!(r.pasos.length || r.opciones.length || r.elegir?.length || r.propuesta || r.pendiente || r.ia || r.documento || r.imagen || r.fuentes?.length) || r.texto.length > CABE;
+const pideChat = (r: RespuestaEco) => !!(r.pasos.length || r.opciones.length || r.elegir?.length || r.propuesta || r.pendiente || r.ia === 'texto' || r.hice || r.documento || r.imagen || r.fuentes?.length) || r.texto.length > CABE;
 const ESTADO = { reposo: 'Listo', habla: 'Hablando', piensa: 'Buscando', escucha: 'Escuchando' } as const;
 
 /**

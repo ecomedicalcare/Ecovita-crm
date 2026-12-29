@@ -1,5 +1,5 @@
 import type { AccionEco, TemaEco } from '@ecovita/shared';
-import { Boton } from '@/kit';
+import { Boton, Icono } from '@/kit';
 import { Escrito, iconoAccion } from './Dicho';
 import { nombreEco } from './identidad';
 import { Elegir, Propuesta } from './Propuesta';
@@ -33,6 +33,15 @@ export function Pensando() {
   );
 }
 
+/** eco-18 · Lo que Eco fue haciendo para contestar: se ve que pensó, y qué buscó. */
+function Hice({ lista }: { lista: string[] }) {
+  return (
+    <ul aria-label="Lo que hice" className="m-0 flex list-none flex-col gap-2 p-0 text-muted-foreground">
+      {lista.map((x) => <li key={x} className="flex items-start gap-2"><Icono n="check" className="mt-1 size-4 flex-none text-menta" /><span className="min-w-0 leading-6">{x}</span></li>)}
+    </ul>
+  );
+}
+
 function Opinion({ t, onOpinar }: { t: Turno; onOpinar: (s: boolean) => void }) {
   if (t.opinion !== null) return <p role="status" className="m-0 text-xs text-muted-foreground">{t.opinion ? 'Gracias por avisar.' : 'Gracias. Lo revisará quien administra Ecognia.'}</p>;
   return (
@@ -49,6 +58,7 @@ interface P { t: Turno; eco: ReturnType<typeof useEco>; onTocar: (x: TemaEco) =>
 /** Un turno: la pregunta a la derecha y la respuesta a lo ancho, con sus pasos, a dónde ir y lo que se parece. */
 export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar, dichas }: P) {
   const r = t.respuesta, ofrecerIa = ia && !!r && !r.ia && !t.aIa && !!t.escrita && !r.propuesta && !r.elegir?.length && (r.resultado === 'no_entendida' || r.resultado === 'opciones' || t.opinion === false);
+  const texto = r?.texto && !t.hecho && r.ia !== 'texto' ? <p className="m-0 whitespace-pre-line"><Escrito t={r.texto} hasta={dichas ?? Infinity} /></p> : null;
   return (
     <li className="flex min-w-0 scroll-mt-4 flex-col gap-4" data-turno={t.id}>
       <p className={`${BURBUJA} m-0 max-w-11/12 self-end bg-primary px-4 py-2 whitespace-pre-line text-primary-foreground`}><span className="sr-only">Preguntaste: </span>{t.pregunta}</p>
@@ -63,8 +73,10 @@ export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar,
         <div className={`${BURBUJA} flex flex-col gap-6 border border-border bg-card p-4 text-foreground`}>
           <div className={r.ia === 'texto' ? 'sr-only' : 'flex flex-col gap-2'}>
             <h3 className="m-0 text-base font-semibold">{t.hecho ? (t.hecho.deshacer ? 'Hecho' : 'Sin cambios') : r.titulo}</h3>
-            {r.texto && !t.hecho && r.ia !== 'texto' && <p className="m-0 whitespace-pre-line"><Escrito t={r.texto} hasta={dichas ?? Infinity} /></p>}
+            {!!r.hice?.length && !t.hecho && <Hice lista={r.hice} />}
+            {!r.hice?.length && texto}
           </div>
+          {!!r.hice?.length && texto}
           {r.ia === 'texto' && <RespuestaIa t={t} r={r} eco={eco} />}
           {r.propuesta && <Propuesta t={t} p={r.propuesta} eco={eco} onAccion={onAccion} />}
           {!!r.elegir?.length && <Elegir lista={r.elegir} onElegir={eco.elegir} />}

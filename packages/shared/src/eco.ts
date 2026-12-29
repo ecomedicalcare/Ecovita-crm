@@ -78,6 +78,11 @@ export interface RespuestaEco {
   pendiente?: PedidoEco;
   /** eco-7 · `texto` = la contestó la IA de pago; `ecognia` = la IA la entendió y contestó Ecognia con sus datos (eso nunca vuelve a la IA). */
   ia?: 'texto' | 'ecognia';
+  /** eco-18 · Eco no lo entendió bien (o le piden varias cosas) y la IA puede ayudar: la pantalla se lo pasa sin que la persona toque nada. */
+  aIa?: boolean;
+  /** eco-18 · Lo que se fue haciendo para contestar, y los pasos que escribió la IA, para entender lo que se diga después. */
+  hice?: string[];
+  plan?: string;
   /** eco-7b · Lo que escribió, pidió o consultó la IA. */
   documento?: DocumentoEco;
   imagen?: { descripcion: string; forma: FormaImagen };

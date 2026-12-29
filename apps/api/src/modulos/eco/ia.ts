@@ -10,15 +10,18 @@ import { BUSCAN, costoBusqueda, costoUsd } from './ia-precio';
 import { apartar, cerrar, fallar } from './ia-uso';
 import { leer, puntuar, type Tema } from './motor';
 import { anotarTemaIa } from './registro';
+import { REGLAS_PLAN, correrPlan, leerPlan, pideVarias } from './plan';
 import { contestar, hablado, indiceActual, preguntar, puedeTema, vacia } from './responder';
 import { tapar } from './tapar';
+import { normalizar } from './texto';
 import { nombreEco } from './voz-ajustes';
 import { vestir } from './voz-firma';
 
 /**
  * eco-7 y eco-7b · La IA de pago: conversa de cualquier tema, busca en internet, escribe documentos y pide imágenes. Sale de
  * Ecognia lo que la persona escribe, sin nombres, correos, cédulas ni teléfonos, y los temas de la guía que puede ver; nunca
- * una cifra ni un dato del centro. Si lo que pide está en Ecognia, contesta Eco con su guía, sus datos y sus permisos.
+ * una cifra ni un dato del centro. Si lo que pide está en Ecognia, contesta Eco con su guía, sus datos y sus permisos. eco-18: la IA
+ * puede escribir varios pasos (plan.ts) y Eco los corre.
  */
 const MAX_SALIDA = 8000;
 /** Lo que pueden pesar las páginas que lee al buscar, para apartar de más y nunca de menos. */
@@ -32,7 +35,7 @@ Marcas especiales. Úsalas solo cuando toque; Ecognia las convierte en botones:
 - Documento: cuando te pidan un documento, carta, informe, comunicado, política, lista para imprimir, contrato o PDF, escríbelo completo dentro de <documento titulo="Título corto">…</documento>, en Markdown. Ecognia le pone el membrete, el logo, la fecha y las páginas, y lo descarga en PDF: no los escribas tú ni digas que no puedes crear archivos. Fuera de la marca, una sola frase. Si piden cambios, devuelve el documento entero ya cambiado.
 - Imagen: ${puedeIa.imagenes ? 'cuando te pidan una imagen, dibujo, logo, afiche o ilustración, pon <imagen forma="cuadrada|horizontal|vertical">descripción detallada de lo que se ve</imagen>. Ecognia la crea. Una por respuesta.' : 'aquí no se pueden crear. Si te piden una, di que hace falta que el superadministrador ponga la clave de ChatGPT o de Gemini en Configuraciones › IA y APIs, y ofrece ayudar con el texto.'}
 - Tema de Ecognia: si preguntan cómo se hace algo en Ecognia y un tema de la lista lo contesta, responde solo <tema>id exacto</tema>. Ecognia enseña los pasos.
-- Datos del centro: no los tienes. Si piden cifras, citas, ventas, pacientes o reportes del centro, o que Ecognia haga algo (anotar una tarea, confirmar una cita), responde solo <ecognia/>. Ecognia lo busca con el permiso de la persona.
+${REGLAS_PLAN}
 
 ${puedeIa.internet ? 'Busca en internet cuando la respuesta dependa de algo actual (precios, noticias, leyes, versiones) o no estés seguro. No busques lo que ya sabes.' : 'No puedes buscar en internet: si la respuesta depende de algo actual, dilo.'}
 
@@ -49,7 +52,7 @@ export async function disponible(q: Quien): Promise<PuedeIaEco | null> {
   if (!puede(q, 'puede_eco_ia')) return null;
   try {
     const { a, c } = await ajustesIa();
-    return a.activa && c.clave ? { internet: a.internet && BUSCAN.has(c.proveedor), imagenes: a.imagenes && !!(await pintor(c.proveedor)) } : null;
+    return a.activa && c.clave ? { internet: a.internet && BUSCAN.has(c.proveedor), imagenes: a.imagenes && !!(await pintor(c.proveedor)), sola: a.sola } : null;
   } catch { return null; }
 }
 
@@ -59,6 +62,17 @@ export function recortar<T extends { rol: string; texto: string }>(hilo: readonl
   while (desde > 0 && (letras += hilo[desde - 1]!.texto.length) <= ECO_IA_HILO.letras) desde--;
   while (desde < hilo.length && hilo[desde]!.rol !== 'user') desde++;
   return hilo.slice(desde);
+}
+
+const REGISTRA = /\b(?:registr(?:a|ar|ame|alo|ala|ale|en)|inscrib\w+)\b|\b(?:crea|agrega|anade|mete)\w* (?:a )?(?:al |el |la |un |una )?(?:nuev[oa] )?paciente\b|\bpaciente nuev[oa]\b/;
+/** eco-18 · Primero contesta Eco, sin costo. Si no lo entendió o le piden varias cosas, avisa que la IA puede ayudar. */
+export async function preguntarEco(q: Quien, cuerpo: unknown): Promise<RespuestaEco> {
+  const r = await preguntar(q, cuerpo), c = cuerpo as { texto?: unknown; contexto?: { pedido?: unknown } | null }, norm = typeof c?.texto === 'string' ? normalizar(c.texto) : '';
+  // Una o dos palabras no dan para que la IA adivine más que Eco; y a medio registro se está contestando a Eco
+  const duda = (r.resultado === 'no_entendida' || r.resultado === 'opciones') && norm.split(' ').length > 2;
+  // Registrar a alguien trae un nombre que Ecognia todavía no conoce y no puede tapar; y «muévela» se entiende por lo que se venía hablando
+  if (REGISTRA.test(norm) || (c.contexto && r.propuesta)) return r;
+  return norm && !c.contexto?.pedido && (duda || pideVarias(norm)) && (await disponible(q))?.sola ? { ...r, aIa: true } : r;
 }
 
 export async function preguntarIa(q: Quien, cuerpo: unknown): Promise<RespuestaEco> {
@@ -76,7 +90,7 @@ export async function preguntarIa(q: Quien, cuerpo: unknown): Promise<RespuestaE
   const ix = await indiceActual(), l = leer(i.texto, ix, hoyRd());
   const ven = TEMAS.filter((t) => t.frases.length && puedeTema(q, t));
   const cerca = puntuar(l, ix, moduloDePagina(i.pagina)).map((x) => x.tema).filter((t) => t.frases.length && puedeTema(q, t)).slice(0, 6);
-  const system = `${reglas(puedeIa, await nombreEco())}\n\nTemas de Ecognia:\n${ven.map((t) => `${t.id}: ${t.titulo}`).join('\n')}`;
+  const system = `${reglas(puedeIa, await nombreEco())}\n\nTemas de Ecognia:\n${ven.map((t) => `${t.id}: ${t.titulo}${t.dato ? ' (cifra)' : ''}`).join('\n')}`;
   turnos.push({ rol: 'user', texto: `${tapado.propios.at(-1)}\n\n(Nota de Ecognia. Hoy es ${hoyRd()}.${cerca.length ? ` Temas parecidos, por si pregunta por Ecognia:\n${cerca.map(detalle).join('\n')}` : ''})` });
 
   const largo = Math.ceil((system.length + turnos.reduce((n, t) => n + t.texto.length, 0)) / 2.5), web = puedeIa.internet;
@@ -97,6 +111,9 @@ export async function preguntarIa(q: Quien, cuerpo: unknown): Promise<RespuestaE
     const cu = await contestar(q, t, l);
     return vestir({ ...cu, voz: hablado(cu, t.id), turno: null, ia: 'ecognia' }, t.id);
   }
+  // eco-18: la IA escribió los pasos; los corre Ecognia, y lo que encuentra no vuelve a la IA
+  const plan = x.plan && !x.documento && !x.imagen ? leerPlan(x.plan, tapado.devolver) : null;
+  if (plan) return { ...(await correrPlan(q, plan, i.pagina)), plan: JSON.stringify(plan) };
   // Datos del centro o algo por hacer: lo contesta Eco, con la pregunta tal como se escribió
   if (x.ecognia && !x.documento && !x.imagen) return { ...(await preguntar(q, { texto: i.texto.slice(0, 300), pagina: i.pagina })), ia: 'ecognia' };
   const texto = tapado.devolver(x.texto), imagen = puedeIa.imagenes ? x.imagen : undefined;

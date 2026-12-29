@@ -16,6 +16,8 @@ const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Elige una hora váli
 /** Lo que se le puede pedir. */
 export const pedidoEcoSchema = z.discriminatedUnion('que', [
   z.object({ que: z.literal('tarea_crear'), titulo: z.string().trim().min(1, 'Escribe qué hay que hacer.').max(200), fecha, hora }),
+  /** eco-18 · Varias de una vez: «llama a cada uno de los que faltaron». */
+  z.object({ que: z.literal('tareas_crear'), tareas: z.array(z.object({ titulo: z.string().trim().min(1).max(200), fecha, hora, paciente: id.nullable() })).min(1).max(20) }),
   z.object({ que: z.literal('tarea_hecha'), id }),
   z.object({ que: z.literal('tarea_mover'), id, fecha, hora }),
   z.object({ que: z.literal('cita_confirmar'), id }),
@@ -31,6 +33,7 @@ export type PedidoEco = z.infer<typeof pedidoEcoSchema>;
 /** Volver atrás justo lo que Eco acaba de hacer. */
 export const deshacerEcoSchema = z.discriminatedUnion('que', [
   z.object({ que: z.literal('tarea_quitar'), id }),
+  z.object({ que: z.literal('tareas_quitar'), ids: z.array(id).min(1).max(20) }),
   /** `siguiente` = la que nació al completar una tarea que se repite. */
   z.object({ que: z.literal('tarea_reabrir'), id, siguiente: id.nullable() }),
   z.object({ que: z.literal('tarea_devolver'), id, fecha, hora }),
