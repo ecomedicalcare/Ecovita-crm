@@ -4,6 +4,7 @@ import { Alternar, Boton, BotonIcono } from '@/kit';
 import { Seleccion, Campo } from '@/components/ecognia/Campos';
 import { SeccionPanel } from '@/components/ecognia/Bloques';
 import { dinero } from '../util';
+import { NombreCompleto } from '@/components/ecognia/NombreCompleto';
 import { lineaVacia, neto, subtotal, total, type ErrorCampo, type FormCita, type Poner } from './estado';
 
 /**
@@ -50,9 +51,10 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
       </datalist>
       <ul className="m-0 flex list-none flex-col divide-y divide-border rounded-lg border border-border p-0">
         {f.estudios.map((e, i) => (
-          <li key={i} className="flex min-w-0 flex-wrap items-center gap-2 p-2">
+          <li key={i} className="flex min-w-0 flex-wrap items-start gap-2 p-2">
+            <NombreCompleto texto={e.estudio} className="flex-1 basis-48 self-start">
             <Campo
-              className="min-w-0 flex-1 basis-48"
+              className="min-w-0"
               list="agEstudiosList"
               placeholder="Estudio o servicio"
               aria-label="Estudio"
@@ -67,6 +69,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
                 });
               }}
             />
+            </NombreCompleto>
             <Campo
               className="w-28 flex-none"
               inputMode="decimal"
