@@ -102,16 +102,8 @@
   --grid-template-columns-burb-fila: 5.2rem minmax(0, 1fr) 1.8rem;
   --grid-template-columns-hbarras: minmax(5rem, 9rem) minmax(0, 1fr) auto;
   --grid-template-columns-calor: 2.6rem repeat(var(--cols, 12), minmax(0, 1fr));
-  --animate-graf-crece: graf-crece 0.5s var(--ck-ease) both;
+  --animate-graf-crece: ckCreceY 0.5s var(--ck-ease) both;
   --animate-burb: burb 0.22s var(--ck-ease) both;
-  @keyframes graf-crece {
-    from {
-      transform: scaleY(0);
-    }
-    to {
-      transform: scaleY(1);
-    }
-  }
   @keyframes burb {
     from {
       opacity: 0;

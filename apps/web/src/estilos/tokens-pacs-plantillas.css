@@ -9,7 +9,7 @@
   --k: var(--ck-ok);
   position: relative;
   container-type: inline-size;
-  animation: pacs-entra 0.28s var(--ck-ease) both;
+  animation: ckRowIn 0.28s var(--ck-ease) both;
   animation-delay: calc(var(--i, 0) * 30ms);
   &::before {
     content: '';
@@ -29,12 +29,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     animation: none;
-  }
-}
-@keyframes pacs-entra {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
   }
 }
 

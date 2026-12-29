@@ -88,12 +88,12 @@
 }
 @utility animate-crece {
   transform-origin: left;
-  animation: agCzCrece 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ckCreceX 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
 @utility animate-sube {
   transform-origin: bottom;
-  animation: agCzSube 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ckCreceY 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--i, 0) * 18ms);
 }
 @utility animate-fila {
@@ -107,16 +107,6 @@
   from {
     opacity: 0;
     transform: translateY(-6px);
-  }
-}
-@keyframes agCzCrece {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes agCzSube {
-  from {
-    transform: scaleY(0);
   }
 }
 @keyframes agCzAsienta {

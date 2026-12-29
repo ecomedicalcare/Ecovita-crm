@@ -143,7 +143,7 @@
 
 /* «Activar sonido»: velo, caja y botón con degradado violeta → acento */
 @utility velo-tv {
-  @apply [animation:tv-aparece_0.35s_ease_both] [backdrop-filter:blur(6px)] [background:rgb(5_8_18_/_0.78)];
+  @apply [animation:fadeIn_0.35s_ease_both] [backdrop-filter:blur(6px)] [background:rgb(5_8_18_/_0.78)];
 }
 @utility caja-tv {
   @apply [padding:3vw_4vw] [box-shadow:0_2rem_5rem_-2rem_rgb(0_0_0_/_0.8)] [background:rgb(17_24_42_/_0.9)] [border:1px_solid_rgb(148_163_184_/_0.2)];

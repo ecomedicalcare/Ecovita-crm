@@ -8,8 +8,8 @@ en `docs/auditoria/movimiento-navegador.md`. No se edita a mano.
 
 | Contador | Hoy |
 |---|---|
-| `@keyframes` en total | 153 |
-| `@keyframes` en hojas de módulo (MOV-11) | 96 |
+| `@keyframes` en total | 143 |
+| `@keyframes` en hojas de módulo (MOV-11) | 87 |
 | Animaciones infinitas (MOV-7) | 25 |
 | Duraciones escritas a mano (MOV-1) | 231 |
 | Duraciones distintas | 46 |
@@ -28,10 +28,10 @@ apaga ninguna regla global.
 
 | Dueño | keyframes | infinitas | a mano | all | tamaño/posición | animate-* | JS sin guarda |
 |---|---|---|---|---|---|---|---|
-| kit | 53 | 9 | 54 | 0 | 4 | 65 | 0 |
+| kit | 52 | 9 | 54 | 0 | 4 | 65 | 0 |
 | marco | 4 | 0 | 51 | 1 | 0 | 16 | 0 |
-| modulo:acceso | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-| modulo:agenda | 29 | 8 | 48 | 1 | 2 | 23 | 0 |
+| modulo:acceso | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| modulo:agenda | 26 | 8 | 48 | 1 | 2 | 23 | 0 |
 | modulo:apps | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | modulo:ayuda | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | modulo:certificados | 2 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -45,18 +45,18 @@ apaga ninguna regla global.
 | modulo:gastoexpress | 0 | 0 | 1 | 0 | 0 | 3 | 0 |
 | modulo:historia | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | modulo:inicio | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| modulo:inventario | 4 | 0 | 0 | 0 | 0 | 2 | 0 |
+| modulo:inventario | 3 | 0 | 0 | 0 | 0 | 2 | 0 |
 | modulo:items | 0 | 0 | 7 | 0 | 0 | 5 | 0 |
 | modulo:kit | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:login | 0 | 0 | 1 | 0 | 0 | 10 | 0 |
 | modulo:medicolegal | 21 | 6 | 29 | 0 | 0 | 7 | 0 |
 | modulo:medicos | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:nomina | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| modulo:pacientes | 15 | 1 | 6 | 0 | 0 | 26 | 0 |
-| modulo:pacs | 5 | 0 | 7 | 0 | 0 | 6 | 0 |
+| modulo:pacientes | 13 | 1 | 6 | 0 | 0 | 26 | 0 |
+| modulo:pacs | 4 | 0 | 7 | 0 | 0 | 6 | 0 |
 | modulo:perfil | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | modulo:plantillas | 0 | 0 | 1 | 0 | 0 | 2 | 0 |
-| modulo:pos | 2 | 0 | 3 | 0 | 0 | 5 | 0 |
+| modulo:pos | 1 | 0 | 3 | 0 | 0 | 5 | 0 |
 | modulo:reporte-salud | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | modulo:reservar | 0 | 0 | 2 | 0 | 0 | 3 | 0 |
 | modulo:tareas | 6 | 1 | 6 | 0 | 1 | 3 | 0 |
@@ -80,7 +80,7 @@ apaga ninguna regla global.
 - `estilos/tokens-medicolegal-kiosco.css:134` `dlfOnda 1.6s ease-out infinite`
 - `estilos/tokens-medicolegal-papel-3.css:49` `dlfLate 2.6s ease-in-out infinite`
 - `estilos/tokens-medicolegal-sello.css:81` `dlsLate 2.6s ease-in-out infinite`
-- `estilos/tokens-pacientes.css:93` `pac-late 2.4s 1.6s ease-out infinite`
+- `estilos/tokens-pacientes.css:82` `pac-late 2.4s 1.6s ease-out infinite`
 - `estilos/tokens-tareas-semana.css:140` `sm-latido 2s ease-out infinite`
 - `kit/estilos/03-ck-base.css:78` `ckPing 2s ease-out infinite`
 - `kit/estilos/04-ck-pestanas-tabla.css:84` `ckShimmer 1.2s linear infinite`
@@ -115,12 +115,11 @@ apaga ninguna regla global.
 ## `@keyframes` de módulo
 
 - `estilos/tokens-acceso.css:19` `entra` (acceso)
-- `estilos/tokens-acceso.css:27` `sube` (acceso)
-- `estilos/tokens-acceso.css:35` `carga` (acceso)
-- `estilos/tokens-acceso.css:50` `tiembla` (acceso)
-- `estilos/tokens-acceso.css:64` `hilo` (acceso)
-- `estilos/tokens-acceso.css:81` `respira` (acceso)
-- `estilos/tokens-acceso.css:92` `late` (acceso)
+- `estilos/tokens-acceso.css:29` `carga` (acceso)
+- `estilos/tokens-acceso.css:44` `tiembla` (acceso)
+- `estilos/tokens-acceso.css:58` `hilo` (acceso)
+- `estilos/tokens-acceso.css:75` `respira` (acceso)
+- `estilos/tokens-acceso.css:86` `late` (acceso)
 - `estilos/tokens-agenda-anio.css:59` `agMesSube` (agenda)
 - `estilos/tokens-agenda-anio.css:65` `agAnioPasa` (agenda)
 - `estilos/tokens-agenda-anio.css:71` `agLate` (agenda)
@@ -129,22 +128,19 @@ apaga ninguna regla global.
 - `estilos/tokens-agenda-arrastre.css:125` `agZafaSale` (agenda)
 - `estilos/tokens-agenda-arrastre.css:130` `agZafaPop` (agenda)
 - `estilos/tokens-agenda-cierre.css:106` `agCzEtq` (agenda)
-- `estilos/tokens-agenda-cierre.css:112` `agCzCrece` (agenda)
-- `estilos/tokens-agenda-cierre.css:117` `agCzSube` (agenda)
-- `estilos/tokens-agenda-cierre.css:122` `agCzAsienta` (agenda)
-- `estilos/tokens-agenda-cierre.css:127` `agCzCarga` (agenda)
-- `estilos/tokens-agenda-cierre.css:150` `agRvEntra6b` (agenda)
-- `estilos/tokens-agenda-cierre.css:156` `agRvCarta` (agenda)
-- `estilos/tokens-agenda-cierre.css:190` `agTarEntra` (agenda)
-- `estilos/tokens-agenda-cierre.css:196` `agTarSube` (agenda)
+- `estilos/tokens-agenda-cierre.css:112` `agCzAsienta` (agenda)
+- `estilos/tokens-agenda-cierre.css:117` `agCzCarga` (agenda)
+- `estilos/tokens-agenda-cierre.css:140` `agRvEntra6b` (agenda)
+- `estilos/tokens-agenda-cierre.css:146` `agRvCarta` (agenda)
+- `estilos/tokens-agenda-cierre.css:180` `agTarEntra` (agenda)
+- `estilos/tokens-agenda-cierre.css:186` `agTarSube` (agenda)
 - `estilos/tokens-agenda-tv-anim.css:2` `tv-entra` (agenda)
 - `estilos/tokens-agenda-tv-anim.css:8` `tv-pop` (agenda)
 - `estilos/tokens-agenda-tv-anim.css:21` `tv-latido` (agenda)
 - `estilos/tokens-agenda-tv-anim.css:29` `tv-onda` (agenda)
 - `estilos/tokens-agenda-tv-anim.css:39` `tv-sube` (agenda)
 - `estilos/tokens-agenda-tv-anim.css:46` `tv-crece` (agenda)
-- `estilos/tokens-agenda-tv-anim.css:51` `tv-aparece` (agenda)
-- `estilos/tokens-agenda-tv-anim.css:56` `tv-campana` (agenda)
+- `estilos/tokens-agenda-tv-anim.css:51` `tv-campana` (agenda)
 - `estilos/tokens-agenda-tv.css:184` `tv-deriva` (agenda)
 - `estilos/tokens-agenda-tv.css:189` `tv-parpadeo` (agenda)
 - `estilos/tokens-agenda.css:103` `agArrLate` (agenda)
@@ -160,7 +156,6 @@ apaga ninguna regla global.
 - `estilos/tokens-inventario.css:74` `it-etiqueta` (inventario)
 - `estilos/tokens-inventario.css:82` `it-codigo` (inventario)
 - `estilos/tokens-inventario.css:91` `it-recibe` (inventario)
-- `estilos/tokens-inventario.css:101` `it-barra` (inventario)
 - `estilos/tokens-medicolegal-anim.css:7` `dlfAbre` (medicolegal)
 - `estilos/tokens-medicolegal-anim.css:18` `dlfLate` (medicolegal)
 - `estilos/tokens-medicolegal-anim.css:28` `dlfTinta` (medicolegal)
@@ -191,19 +186,15 @@ apaga ninguna regla global.
 - `estilos/tokens-pacientes-lector.css:25` `lec-sello` (pacientes)
 - `estilos/tokens-pacientes-lector.css:38` `lec-tiembla` (pacientes)
 - `estilos/tokens-pacientes-lector.css:52` `lec-punto` (pacientes)
-- `estilos/tokens-pacientes.css:14` `pac-sube` (pacientes)
-- `estilos/tokens-pacientes.css:20` `pac-entra` (pacientes)
-- `estilos/tokens-pacientes.css:26` `pac-crece` (pacientes)
-- `estilos/tokens-pacientes.css:31` `pac-aparece` (pacientes)
-- `estilos/tokens-pacientes.css:37` `pac-funde` (pacientes)
-- `estilos/tokens-pacientes.css:42` `pac-late` (pacientes)
-- `estilos/tokens-pacs-plantillas.css:34` `pacs-entra` (pacs)
+- `estilos/tokens-pacientes.css:14` `pac-entra` (pacientes)
+- `estilos/tokens-pacientes.css:20` `pac-aparece` (pacientes)
+- `estilos/tokens-pacientes.css:26` `pac-funde` (pacientes)
+- `estilos/tokens-pacientes.css:31` `pac-late` (pacientes)
 - `estilos/tokens-pacs.css:122` `pacs-traga` (pacs)
 - `estilos/tokens-pacs.css:136` `pacs-lado-a` (pacs)
 - `estilos/tokens-pacs.css:145` `pacs-lado-c` (pacs)
 - `estilos/tokens-pacs.css:154` `pacs-cae` (pacs)
 - `estilos/tokens-pos.css:21` `pos-entra` (pos)
-- `estilos/tokens-pos.css:27` `pos-pop` (pos)
 - `estilos/tokens-tareas-anio.css:25` `sm-rango` (tareas)
 - `estilos/tokens-tareas-mes.css:192` `smEntra` (tareas)
 - `estilos/tokens-tareas-semana.css:148` `sm-latido` (tareas)

@@ -97,10 +97,5 @@
     }
   }
   /* Barra de existencia: crece desde la izquierda al aparecer. */
-  --animate-it-barra: it-barra 0.7s var(--ck-ease, ease) both;
-  @keyframes it-barra {
-    from {
-      transform: scaleX(0);
-    }
-  }
+  --animate-it-barra: ckCreceX 0.7s var(--ck-ease, ease) both;
 }

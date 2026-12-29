@@ -19,7 +19,7 @@ movimiento** en el kit, la **medición pantalla por pantalla** y una **regla en 
 `docs/auditoria/informes/2026-12-29-movimiento.md`. Hechos también: Eco en reposo (#644), `transition-all` 49→3 y
 tiempos a tokens (#645), barras de avance con la pieza `Relleno` del kit y 0 animaciones de JS sin guarda. Quedan a
 propósito: el submenú del marco (max-height) y los tramos del pie de Agenda (flex). 16 `@keyframes` de módulo
-que copiaban una del kit ya usan la del kit (169→153). Sigue mov-2 y el resto de `@keyframes` de módulo.
+que copiaban una del kit ya usan la del kit, más 12 iguales entre sí (169→143). Sigue mov-2 y el resto de `@keyframes` de módulo.
 
 ## 1. Línea base (medida en `main`, 29-dic)
 
