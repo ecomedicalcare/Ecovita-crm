@@ -43,7 +43,7 @@ const palabras = (t: string): Palabra[] => {
 
 /** Las palabras de estos textos que son parte del nombre de algún paciente. Si la base no contesta, falla: no sale nada. */
 async function dePacientes(textos: readonly string[]): Promise<ReadonlySet<string>> {
-  const p = [...new Set(textos.flatMap((t) => palabras(t).map((x) => x.n)))].filter((n) => n.length > 2 && !UNEN.has(n)).slice(0, 3000);
+  const p = [...new Set(textos.flatMap((t) => palabras(t).map((x) => x.n)))].filter((n) => n.length > 2 && !UNEN.has(n)).slice(0, 8000);
   if (!p.length) return new Set();
   const f = await sel<{ p: string }>(`SELECT DISTINCT w AS p FROM clinico.pacientes x,
       unnest(string_to_array(sistema.sin_tildes(x.nombre || ' ' || coalesce(x.apellido, '')), ' ')) AS w WHERE w = ANY (:p::text[])`, { p });
@@ -90,12 +90,14 @@ export async function tapar(propios: readonly string[], ajenos: readonly string[
     return marca.get(k)!;
   };
   const numeros = (t: string) => NUMEROS.reduce((s, [re, tipo]) => s.replace(re, (x) => poner(x, tipo)), t);
-  const sinNum = propios.map((t) => numeros(t.replace(/\[(nombre|número|correo) \d+\]/g, '[$1]')));
-  const pac = await dePacientes(sinNum), nombres: string[] = [];
-  for (const t of sinNum) nombres.push(...(await nombresDe(t, pac)));
+  const limpios = (l: readonly string[]) => l.map((t) => numeros(t.replace(/\[(nombre|número|correo) \d+\]/g, '[$1]')));
+  // Lo que contestó la IA vuelve con los nombres puestos: se buscan también ahí, que el mensaje que los trajo pudo quedar fuera del hilo
+  const sinNum = limpios(propios), suyos = limpios(ajenos), todos = [...sinNum, ...suyos];
+  const pac = await dePacientes(todos), nombres: string[] = [];
+  for (const t of todos) nombres.push(...(await nombresDe(t, pac)));
   // Los más largos primero: «Ana Pérez» antes que «Ana»
   const unicos = [...new Set(nombres)].sort((a, b) => b.length - a.length);
   for (const n of unicos) poner(n, 'nombre');
   const quitar = (t: string) => unicos.reduce((s, n) => s.replace(new RegExp(`(?<![\\p{L}\\p{M}])${escapar(n)}(?![\\p{L}\\p{M}])`, 'gu'), () => poner(n, 'nombre')), t);
-  return { propios: sinNum.map(quitar), ajenos: ajenos.map((t) => quitar(numeros(t))), devolver: (t) => t.replace(/\[(?:nombre|número|correo) \d+\]/g, (m) => real.get(m) ?? m) };
+  return { propios: sinNum.map(quitar), ajenos: suyos.map(quitar), devolver: (t) => t.replace(/\[(?:nombre|número|correo) \d+\]/g, (m) => real.get(m) ?? m) };
 }

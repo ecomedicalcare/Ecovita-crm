@@ -1,14 +1,15 @@
 import { hacerEcoSchema, type ContextoEco, type DeshacerEco, type HechoEco, type PedidoEco } from '@ecovita/shared';
-import { sel, uno } from '@/lib/pg';
+import { sel } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { ahoraRd, err, exigir, hoyRd, sumarDias, type Quien } from '../agenda/comun';
 import { cambiarEstado, flujo } from '../agenda/escribir';
 import { SQL_TAREA, fila, obtener, vistaSql } from '../tareas/comun';
-import { completar as completarTarea, eliminar, guardar, mover } from '../tareas/escribir';
+import { completar as completarTarea, eliminar, mover } from '../tareas/escribir';
 import { SQL_CITAS, TOPE, aEsaHora, citaPorId, cual, cuando, deEsaPersona, decir, filasCita, h12, irAgenda, permite, proponerla, vacio, type Cita, type Cuerpo } from './acciones-comun';
 import { deshacerCita, hacerCita, ordenCita, proponerCita } from './acciones-citas';
 import { hacerCrear, ordenCrear, proponerCrear } from './acciones-crear';
 import { hacerPaciente, proponerPaciente, quitarPaciente } from './acciones-pacientes';
+import { crearTarea, hacerTareas, proponerTareas, quitarTareas } from './acciones-tareas';
 import { completar, esCuerpo } from './completar';
 import { decirDia } from './fechas';
 import { claves, type Orden } from './ordenes';
@@ -77,6 +78,7 @@ async function ordenTarea(q: Quien, o: Extract<Orden, { que: 'tarea_crear' | 'ta
 /** Lo que se haría, leído de nuevo de la base: nunca se enseña lo que mandó el navegador. */
 export async function proponer(p: PedidoEco, q?: Quien): Promise<Cuerpo> {
   if (p.que === 'tarea_crear') return proponerla({ pedido: p, titulo: 'Crear esta tarea para ti', filas: [{ txt: 'Tarea', valor: p.titulo }, { txt: 'Cuándo', valor: cuando(p.fecha, p.hora) }] });
+  if (p.que === 'tareas_crear') return proponerTareas(p);
   if (p.que === 'tarea_hecha' || p.que === 'tarea_mover') {
     const t = fila(q!, await obtener(p.id, q));
     if (t.completada) return decir('Esa tarea ya está hecha', `**${t.titulo}** ya estaba marcada como hecha.`, { acciones: [VER_TAREAS] });
@@ -92,7 +94,7 @@ export async function proponer(p: PedidoEco, q?: Quien): Promise<Cuerpo> {
   return !c.llego && ['pendiente', 'confirmada'].includes(c.estado) ? proponerla({ pedido: p, titulo: 'Marcar que ya llegó', filas }) : decir('Esa llegada ya está marcada', 'O la cita cambió de estado. Ábrela en la Agenda para ver cómo quedó.', { acciones: [irAgenda(c.dia)] });
 }
 
-const TEMA: Record<PedidoEco['que'], string> = { tarea_crear: 'tareas.crear', tarea_hecha: 'tareas.hecha', tarea_mover: 'tareas.hecha', cita_confirmar: 'agenda.confirmar', cita_llegada: 'agenda.llegada',
+const TEMA: Record<PedidoEco['que'], string> = { tarea_crear: 'tareas.crear', tareas_crear: 'tareas.crear', tarea_hecha: 'tareas.hecha', tarea_mover: 'tareas.hecha', cita_confirmar: 'agenda.confirmar', cita_llegada: 'agenda.llegada',
   cita_crear: 'agenda.crear', cita_mover: 'agenda.mover', cita_cancelar: 'agenda.cancelar', paciente_crear: 'pacientes.crear' };
 const SIN_PERMISO: Cuerpo = { ...vacio, resultado: 'sin_permiso', titulo: 'No puedo hacer eso por ti', texto: 'Tu usuario no tiene permiso para esto. Si lo necesitas, pídelo a quien administra los usuarios.' };
 
@@ -121,6 +123,7 @@ async function volverAtras(q: Quien, d: DeshacerEco, p: Peticion): Promise<Hecho
   if (d.que === 'cita_quitar' || d.que === 'cita_devolver' || d.que === 'cita_reabrir') return { texto: await deshacerCita(q, d, p), accion: null, deshacer: null };
   if (d.que === 'paciente_quitar') return { texto: await quitarPaciente(q, d.id, p), accion: null, deshacer: null };
   if (d.que === 'tarea_quitar') await eliminar(q, { id: d.id }, p);
+  else if (d.que === 'tareas_quitar') await quitarTareas(q, d.ids, p);
   else if (d.que === 'tarea_reabrir') { await completarTarea(q, { id: d.id, completada: false }, p); if (d.siguiente) await eliminar(q, { id: d.siguiente }, p); }
   else if (d.que === 'tarea_devolver') await mover(q, { id: d.id, fecha: d.fecha, hora: d.hora }, p);
   else if (d.que === 'cita_pendiente') await cambiarEstado(q, { id: d.id, estado: 'pendiente', desde: 'confirmada' }, p);
@@ -135,10 +138,9 @@ async function ejecutar(q: Quien, cuerpo: unknown, p: Peticion): Promise<HechoEc
   exigir(permite(q, que), 'Tu usuario no tiene permiso para esto.');
   if ('deshacer' in i) return volverAtras(q, i.deshacer, p);
   const x = i.pedido;
+  if (x.que === 'tareas_crear') return hacerTareas(q, x, p);
   if (x.que === 'tarea_crear') {
-    // Un segundo toque o un reintento de la red no crea otra igual
-    const ya = await uno<{ id: number }>(`SELECT id FROM agenda.tareas WHERE creado_por = :u AND titulo = :t AND fecha = :f AND hora IS NOT DISTINCT FROM (:h)::time AND deleted_at IS NULL AND creado_en > now() - interval '1 minute' LIMIT 1`, { u: q.uid, t: x.titulo, f: x.fecha, h: x.hora });
-    const id = ya ? Number(ya.id) : (await guardar(q, { titulo: x.titulo, fecha: x.fecha, hora: x.hora }, p)).tarea.id;
+    const id = await crearTarea(q, { ...x, paciente: null }, p);
     return { texto: `Listo, la anoté en tus tareas. ${cuando(x.fecha, x.hora)}.`, accion: VER_TAREAS, deshacer: { que: 'tarea_quitar', id } };
   }
   if (x.que === 'tarea_hecha') {

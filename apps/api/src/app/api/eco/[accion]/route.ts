@@ -5,13 +5,13 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { guardarMio, leerMio } from '@/modulos/eco/aspecto-ajustes';
 import { hacer } from '@/modulos/eco/acciones';
 import { preguntas } from '@/modulos/eco/catalogo';
-import { disponible, preguntarIa } from '@/modulos/eco/ia';
+import { disponible, preguntarEco, preguntarIa } from '@/modulos/eco/ia';
 import { crearImagen } from '@/modulos/eco/ia-imagen';
 import { globo } from '@/modulos/eco/globo';
 import { anotarRecorrido, misRecorridos } from '@/modulos/eco/recorridos';
 import { ajustar, marcarVisto, novedades } from '@/modulos/eco/novedades';
 import { resumenEco } from '@/modulos/eco/resumen';
-import { inicio, opinar, preguntar } from '@/modulos/eco/responder';
+import { inicio, opinar } from '@/modulos/eco/responder';
 import { leerEnVoz, responderAudio } from '@/modulos/eco/voz';
 import { identidad } from '@/modulos/eco/voz-ajustes';
 import { centroDoc } from '@/modulos/pacientes/impresion/centro';
@@ -48,7 +48,7 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
     if (!(await permitir(`eco-recorrido:${ctx.usuarioId}`, 60, 60))) throw new HttpError(429, 'Vas muy rápido. Espera un momento.', 'limite');
     return json(await anotarRecorrido(q, i), SIN_CACHE);
   }
-  const w: Record<string, () => Promise<unknown>> = { preguntar: () => preguntar(q, i), opinar: () => opinar(q, i), visto: () => marcarVisto(q, i), ajustar: () => ajustar(q, i), mio: () => guardarMio(q, i), hacer: () => hacer(q, i, peticionDe(req)), ia: () => preguntarIa(q, i), imagen: () => crearImagen(q, i) };
+  const w: Record<string, () => Promise<unknown>> = { preguntar: () => preguntarEco(q, i), opinar: () => opinar(q, i), visto: () => marcarVisto(q, i), ajustar: () => ajustar(q, i), mio: () => guardarMio(q, i), hacer: () => hacer(q, i, peticionDe(req)), ia: () => preguntarIa(q, i), imagen: () => crearImagen(q, i) };
   if (!Object.hasOwn(w, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   // eco-13 · Hablando se pregunta más seguido, y contestar no cuesta: 60 por minuto. La IA de pago sigue en 30, aparte
   const pago = accion === 'ia' || accion === 'imagen';

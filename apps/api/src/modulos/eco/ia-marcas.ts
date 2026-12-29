@@ -1,7 +1,7 @@
 import { FORMAS_IMAGEN, type DocumentoEco, type FormaImagen } from '@ecovita/shared';
 
 /** eco-7b · Lee las marcas que pone la IA (documento, imagen, tema, Ecognia) y deja el texto limpio. Sirve igual con cualquier proveedor. */
-export interface Marcas { texto: string; tema?: string; ecognia?: boolean; documento?: DocumentoEco; imagen?: { descripcion: string; forma: FormaImagen } }
+export interface Marcas { texto: string; tema?: string; ecognia?: boolean; /** eco-18 · Los pasos, en JSON. */ plan?: string; documento?: DocumentoEco; imagen?: { descripcion: string; forma: FormaImagen } }
 
 const atributo = (a: string, n: string) => new RegExp(`${n}\\s*=\\s*["“”']([^"“”']*)`, 'i').exec(a)?.[1]?.trim() ?? '';
 
@@ -20,6 +20,7 @@ export function leerMarcas(crudo: string): Marcas {
     return '';
   });
   s = s.replace(/<tema>\s*([\w.]+)\s*(?:<\/tema>|$)/i, (_, t: string) => { r.tema = t; return ''; });
+  s = s.replace(/<ecognia>\s*((?:```\w*\s*)?\[[\s\S]*?\](?:\s*```)?)\s*(?:<\/ecognia>|$)/i, (_, p: string) => { r.ecognia = true; r.plan = p.trim(); return ''; });
   s = s.replace(/<ecognia\s*\/?>(?:\s*<\/ecognia>)?/gi, () => { r.ecognia = true; return ''; });
   r.texto = s.replace(/<\/?(?:documento|imagen|tema|ecognia)[^>]*>/gi, '').replace(/\n{3,}/g, '\n\n').trim();
   return r;

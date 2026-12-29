@@ -49,7 +49,7 @@ export function Redactar({ eco, ia, suave, onMandar, onOido, onNivel }: { eco: R
         </div>
       </form>
       {/* Lo que pasa con el micrófono ocupa el lugar de la nota: nada se mueve */}
-      <p id="eco-nota" className={cn('m-0 text-center text-xs text-muted-foreground', dice && 'sr-only')}>{conIa ? 'Ecognia tapa nombres, cédulas y teléfonos. No escribas otros datos de pacientes.' : 'Lo que escribes o dices no sale de Ecognia.'}</p>
+      <p id="eco-nota" className={cn('m-0 text-center text-xs text-muted-foreground', dice && 'sr-only')}>{conIa ? 'Ecognia tapa nombres, cédulas y teléfonos. No escribas otros datos de pacientes.' : ia?.sola ? `Lo que ${nombre} no resuelva lo lee la IA de pago. Ecognia tapa nombres, cédulas y teléfonos: no escribas otros datos de pacientes.` : 'Lo que escribes o dices no sale de Ecognia.'}</p>
       {conOido && <p role="status" className={cn('m-0 text-center text-xs font-medium text-menta', !dice && 'sr-only')}>{dice}</p>}
     </>
   );

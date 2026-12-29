@@ -18,13 +18,16 @@ test('la clínica escribe un mensaje, sale en el globito, Eco contesta y la X lo
   test.setTimeout(75_000);
   const s = await sesion(request), sufijo = String(Date.now()).slice(-6), texto = `¿Ya sabes usar la lista ${sufijo}?`;
   await s.enviar('eco/ajustar', { encendidos: true });
+  // El aviso del día sale cuando quiere y puede quedar detrás de la ventana, donde nadie lo cierra: aquí ya están vistos
+  const { novedades } = await s.leer<{ novedades: { tipo: string; clave?: string; valor?: number }[] }>('eco/novedades');
+  for (const n of novedades) await s.enviar('eco/visto', n.tipo === 'nuevo' ? { tipo: 'nuevo', clave: n.clave, valor: n.valor } : { tipo: n.tipo });
   try {
     await preparar(page);
     await page.goto('/configuracion/inteligencia?s=asistente');
     await page.getByRole('tab', { name: 'Globito' }).click();
     // Solo los mensajes de la clínica, para saber cuál toca
     await page.getByRole('radio', { name: 'Siempre' }).click();
-    for (const n of ['Preguntas que sabe contestar y recorridos', 'Lo que a cada quien le queda por atender']) await page.getByRole('checkbox', { name: n }).uncheck({ force: true });
+    for (const n of ['Preguntas que sabe contestar y recorridos', 'Lo que a cada quien le queda por atender']) { await page.getByText(n, { exact: true }).click(); await expect(page.getByRole('checkbox', { name: n })).not.toBeChecked(); }
     await page.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(page.getByText('Guardado. Los demás equipos lo ven en unos minutos.')).toBeVisible();
 

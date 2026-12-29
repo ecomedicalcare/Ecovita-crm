@@ -32,12 +32,13 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | eco-15 | Saluda en vez de recitar el estado, voz encendida de fábrica, «¿Te sirvió?» con aviso real al superadministrador, lenguaje más fino (`docs/voz-eco.md`) y la esfera que flota y guía los recorridos (migración 172) | Aprobada por Carlos con video el 28-dic, fusionada en el PR #626; falta oírla en un celular real |
 | eco-16 | Al tocar la esfera pregunta en qué ayuda, sin decir montos; al abrir sale de su botón al centro y al cerrar regresa, como un telón; ondas de la voz en el icono fijo mientras muestra un mensaje | Aprobada por Carlos con video el 28-dic, fusionada en el PR #630 |
 | eco-17 | La misma esfera de red en todos los iconos; contesta desde la esfera escribiendo a medida que habla y abre el chat solo con pasos u opciones; lista de todas las preguntas; 19 recorridos nuevos; distingue «informe médico», «reporte médico» y otras parecidas; el recorrido y el chat se cierran al tocar fuera | Aprobada por Carlos con video el 28-dic, PR #635; falta oírla en un celular real |
+| eco-18 | El cerebro (Carlos, 28-dic-2026: «Ok hazlo», después de ver los proyectos Jarvis): lo que Eco no entiende pasa solo a la IA, que escribe los pasos; Ecognia los hace con los permisos de la persona y pide el sí. Los datos no vuelven a la IA | Aprobada por Carlos con video (28-dic); falta probarla con una clave real de Claude |
 
 ## Reglas
 1. **No adivina.** Si dos temas se parecen, pregunta cuál; si no lo sabe, lo dice y lo anota.
 2. **Permisos.** Cada tema lleva su permiso `puede_*`, revisado en la API antes de leer un dato o contar los pasos.
-3. **Nada sale de Ecognia, salvo con la IA de pago.** Si está encendida y la persona le escribe a la IA, sale lo que ella
-   escribió, lo hablado antes con la IA y los temas de la guía que puede ver. Los nombres, correos, cédulas, teléfonos y
+3. **Nada sale de Ecognia, salvo con la IA de pago.** Si está encendida y la persona le escribe a la IA, o Eco le
+   pasa lo que no resolvió (eco-18, se apaga en el panel), sale lo que la persona escribió, lo hablado antes con la IA y los temas de la guía que puede ver. Los nombres, correos, cédulas, teléfonos y
    expedientes se tapan ([nombre 1]) y Ecognia los vuelve a poner en la respuesta. Nunca sale una cifra ni un dato del centro:
    si los pide, contesta Eco con el permiso de la persona, y eso no vuelve a la IA. Si no se pueden tapar los nombres, no sale nada.
    **Y con ElevenLabs (eco-9):** si se elige como voz, solo salen los recorridos y lo que Eco firmó como apto: la guía y los

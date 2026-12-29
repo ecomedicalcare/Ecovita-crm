@@ -13,7 +13,7 @@ export const TOPE = 5;
 const AGENDA = ['puede_ver_citas', 'puede_eco_agenda'], TAREAS = ['puede_ver_tareas', 'puede_eco_tareas'], ESTADO = [...AGENDA, 'puede_cambiar_estado'];
 /** Lo que pide la pantalla y, además, que Eco pueda hablarle de ese módulo. Crear una tarea no enseña nada: basta con Tareas. */
 const PERMISOS: Record<string, readonly string[]> = {
-  tarea_crear: ['puede_ver_tareas'], tarea_quitar: ['puede_ver_tareas'], tarea_hecha: TAREAS, tarea_mover: TAREAS, tarea_reabrir: TAREAS, tarea_devolver: TAREAS,
+  tarea_crear: ['puede_ver_tareas'], tareas_crear: ['puede_ver_tareas'], tarea_quitar: ['puede_ver_tareas'], tareas_quitar: ['puede_ver_tareas'], tarea_hecha: TAREAS, tarea_mover: TAREAS, tarea_reabrir: TAREAS, tarea_devolver: TAREAS,
   cita_confirmar: ESTADO, cita_llegada: ESTADO, cita_pendiente: ESTADO, cita_sin_llegada: ESTADO, cita_cancelar: ESTADO, cita_reabrir: ESTADO,
   cita_crear: [...AGENDA, 'puede_crear_citas', 'puede_ver_pacientes'], cita_quitar: [...AGENDA, 'puede_eliminar_citas'],
   paciente_crear: ['puede_ver_pacientes', 'puede_crear_pacientes'], paciente_quitar: ['puede_ver_pacientes', 'puede_eliminar_pacientes'],

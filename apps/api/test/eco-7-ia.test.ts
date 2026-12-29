@@ -42,7 +42,7 @@ describe('quién puede', () => {
     expect(normalizar({ puede_usar_eco: 0, puede_eco_ia: 1 }).puede_eco_ia).toBe(0);
   });
   it('pide el permiso, que esté encendida y que haya clave', async () => {
-    expect(await disponible(q(CON))).toEqual({ internet: true, imagenes: false });
+    expect(await disponible(q(CON))).toEqual({ internet: true, imagenes: false, sola: true });
     expect(await disponible(q(['puede_usar_eco']))).toBeNull();
     await expect(preguntarIa(q(['puede_usar_eco']), { texto: 'hola' })).rejects.toMatchObject({ status: 403 });
     m.clave = '';
@@ -145,7 +145,7 @@ describe('los ajustes', () => {
   it('solo el superadministrador los cambia, y queda en la bitácora', async () => {
     await expect(guardarIa(q(CON, 'admin'), A, {} as never)).rejects.toMatchObject({ status: 403 });
     expect(await guardarIa(q([], 'superadmin'), A, {} as never)).toMatchObject({ ok: true });
-    expect(Object.fromEntries(m.sql.filter(([s]) => s.includes('sistema.configuracion')).map(([, p]) => [p.k, p.x]))).toEqual({ eco_ia_activa: '1', eco_ia_tope_mes: '15', eco_ia_tope_dia: '5', eco_ia_modelo: 'claude-haiku-5-5', eco_ia_internet: '1', eco_ia_imagenes: '0' });
+    expect(Object.fromEntries(m.sql.filter(([s]) => s.includes('sistema.configuracion')).map(([, p]) => [p.k, p.x]))).toEqual({ eco_ia_activa: '1', eco_ia_tope_mes: '15', eco_ia_tope_dia: '5', eco_ia_modelo: 'claude-haiku-5-5', eco_ia_internet: '1', eco_ia_imagenes: '0', eco_ia_sola: '1' });
     expect(registrarLog).toHaveBeenCalledTimes(1);
   });
   it('no se enciende sin clave, ni con un modelo fuera de la lista, ni sin tope', async () => {

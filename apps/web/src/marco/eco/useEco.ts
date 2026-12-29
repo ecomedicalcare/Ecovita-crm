@@ -30,7 +30,7 @@ function hiloDe(turnos: readonly Turno[]): TurnoHiloEco[] {
   return turnos.flatMap((t): TurnoHiloEco[] => {
     const r = t.respuesta;
     if (!('ia' in t.pedido) || !r) return [];
-    const dijo = r.ia !== 'texto' ? '(Esto lo contestó Ecognia con sus propios datos.)'
+    const dijo = r.ia !== 'texto' ? (r.plan ? `<ecognia>${r.plan}</ecognia>` : '(Esto lo contestó Ecognia con sus propios datos.)')
       : [r.texto, r.documento && `<documento titulo="${r.documento.titulo}">\n${r.documento.contenido}\n</documento>`, r.imagen && `<imagen forma="${r.imagen.forma}">${r.imagen.descripcion}</imagen>`].filter(Boolean).join('\n\n');
     return [{ rol: 'user', texto: t.pedido.ia.texto }, { rol: 'assistant', texto: dijo.slice(0, 20_000) }];
   }).slice(-ECO_IA_HILO.turnos);
@@ -43,7 +43,8 @@ export function useEco(pagina: string) {
   const [turnos, setTurnos] = useState<Turno[]>([]);
   /** eco-7b · A quién se le escribe: a Eco (sin costo) o a la IA de pago. */
   const [modo, setModo] = useState<'eco' | 'ia'>('eco');
-  const sig = useRef(0);
+  const sig = useRef(0), previos = useRef(turnos);
+  previos.current = turnos;
   const poner = useCallback((id: number, c: Partial<Turno>) => setTurnos((x) => x.map((t) => (t.id === id ? { ...t, ...c } : t))), []);
 
   const pintar = useCallback(async (id: number, i: NonNullable<RespuestaEco['imagen']>) => {
@@ -55,14 +56,20 @@ export function useEco(pagina: string) {
   const pedir = useCallback(
     async (id: number, pedido: Turno['pedido']) => {
       try {
-        const respuesta = await ('ia' in pedido ? api.preguntarIa(pedido.ia) : api.preguntar(pedido));
+        let respuesta = await ('ia' in pedido ? api.preguntarIa(pedido.ia) : api.preguntar(pedido));
+        // eco-18: lo que Eco no entendió pasa a la IA; si ella no puede (tope, sin conexión), vale lo de Eco
+        if (respuesta.aIa && 'texto' in pedido) {
+          const ia: PreguntarIaEco = { texto: pedido.texto, pagina, turno: respuesta.turno, hilo: hiloDe(previos.current.filter((t) => t.id < id)) };
+          const r = await api.preguntarIa(ia).catch(() => null);
+          if (r) { respuesta = r; poner(id, { pedido: { ia }, aIa: true }); }
+        }
         poner(id, { respuesta });
         if (respuesta.imagen) void pintar(id, respuesta.imagen);
       } catch (e) {
         poner(id, { error: (e as Error).message || 'No se pudo preguntar.' });
       }
     },
-    [poner, pintar],
+    [poner, pintar, pagina],
   );
   const agregar = (pregunta: string, escrita: string, pedido: Turno['pedido']) => {
     const id = ++sig.current;

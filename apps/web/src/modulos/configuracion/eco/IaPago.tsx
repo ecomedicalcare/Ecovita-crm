@@ -17,7 +17,7 @@ const precio = (c: number) => (c < 0.01 ? 'menos de US$0.01' : usd(c));
 const alcanza = (costo: number, tope: number) => { const n = tope / costo; return (n >= 1000 ? Math.floor(n / 1000) * 1000 : n >= 50 ? Math.floor(n / 10) * 10 : Math.floor(n)).toLocaleString('es-DO'); };
 
 function Formulario({ d }: { d: PanelIaEco }) {
-  const [activa, setActiva] = useState(d.activa), [mes, setMes] = useState(String(d.tope_mes)), [dia, setDia] = useState(String(d.tope_dia)), [modelo, setModelo] = useState(d.modelo), [internet, setInternet] = useState(d.internet), [imagenes, setImagenes] = useState(d.imagenes);
+  const [activa, setActiva] = useState(d.activa), [mes, setMes] = useState(String(d.tope_mes)), [dia, setDia] = useState(String(d.tope_dia)), [modelo, setModelo] = useState(d.modelo), [internet, setInternet] = useState(d.internet), [imagenes, setImagenes] = useState(d.imagenes), [sola, setSola] = useState(d.sola);
   const [ocupado, setOcupado] = useState(false), [error, setError] = useState('');
   const nMes = Number(mes), nDia = Number(dia), { mes: M, dia: D } = ECO_IA_TOPES;
   const eMes = mes !== '' && nMes >= M.min && nMes <= M.max ? null : `De US$${M.min} a US$${M.max}.`, eDia = Number.isInteger(nDia) && nDia >= D.min && nDia <= D.max ? null : `De ${D.min} a ${D.max}.`;
@@ -25,7 +25,7 @@ function Formulario({ d }: { d: PanelIaEco }) {
   const guardar = async () => {
     if (eMes || eDia) return;
     setOcupado(true); setError('');
-    const a: AjustesIaEco = { activa, tope_mes: nMes, tope_dia: nDia, modelo, internet, imagenes };
+    const a: AjustesIaEco = { activa, tope_mes: nMes, tope_dia: nDia, modelo, internet, imagenes, sola };
     try { toast('ok', await api.guardarIa(a)); } catch (e) { setError((e as Error).message); } finally { setOcupado(false); }
   };
   return (
@@ -42,6 +42,10 @@ function Formulario({ d }: { d: PanelIaEco }) {
           <Seleccion className="col-span-full" etiqueta="Modelo" valor={modelo || d.modelo_general} onCambiar={(v) => setModelo(v === d.modelo_general ? '' : v)}
             ayuda={costo ? `Cada pregunta cuesta ${costo < 0.01 ? '' : 'unos '}${precio(costo)}. El tope alcanza para unas ${alcanza(costo, nMes || M.def)} al mes.` : 'Ecognia no conoce el precio de este modelo y lo cuenta como el más caro.'}
             opciones={d.modelos.map((m) => ({ valor: m.id, etiqueta: m.costo ? `${nombre(m.id)} · ${m.costo < 0.01 ? 'menos de 1' : Math.round(m.costo * 100)} ¢` : nombre(m.id) }))} />
+        </div>
+        <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
+          <Interruptor checked={sola} onChange={(e) => setSola(e.target.checked)} etiqueta={`Que ayude sola cuando ${nombreEco()} no entienda`} />
+          <p className="m-0 text-sm text-muted-foreground">{nombreEco()} contesta primero, sin costo. Si no entiende la pregunta o le piden varias cosas, la IA decide los pasos y Ecognia los hace. Apagado, la persona toca «Preguntarle a la IA».</p>
         </div>
         <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-2 pointer-coarse:*:min-h-12">

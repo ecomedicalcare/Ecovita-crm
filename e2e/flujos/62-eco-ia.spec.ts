@@ -8,7 +8,7 @@ import { entrar, sesion } from './api';
 
 const recibido: string[] = [];
 let contesta = '', proveedor: Server;
-const APAGADA = { activa: false, tope_mes: 10, tope_dia: 20, modelo: '', internet: true, imagenes: true };
+const APAGADA = { activa: false, tope_mes: 10, tope_dia: 20, modelo: '', internet: true, imagenes: true, sola: false };
 
 test.beforeAll(async () => {
   proveedor = createServer((req, res) => {

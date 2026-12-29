@@ -54,6 +54,16 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   - Tema o dato de Ecognia: contesta Eco, con sus permisos, y esa respuesta no vuelve a la IA.
   - Internet: con Claude o Gemini, y enseña las páginas que consultó. Internet e imágenes se apagan por separado en el panel.
   Lo que se tapa y cómo vuelve está en `eco/tapar.ts`. No escribe recetas, certificados, órdenes ni facturas: van en su módulo.
+- **El cerebro (eco-18, Carlos, 28-dic-2026: «lo más parecido a una inteligencia artificial»):** Eco contesta primero, sin costo. Lo
+  que no entiende o donde duda (tres palabras o más), y las frases que piden varias cosas («mira quién faltó ayer y créame una tarea
+  para llamarlos»), pasa solo a la IA si está encendida, la persona tiene `puede_eco_ia` y el interruptor «Que ayude sola» está puesto
+  (`eco_ia_sola`, de fábrica sí). Si la IA no puede (tope, clave, conexión), queda lo que contestó Eco.
+  - La IA solo escribe los pasos, hasta 6, en JSON (`eco/plan.ts`): un tema con cifra, la lista de citas, tareas por cada paciente de esa
+    lista, o una orden suelta. Ecognia los corre con los permisos de la persona. **Lo que sale de la base nunca vuelve a la IA**; para
+    entender lo que sigue solo recuerda los pasos, con los nombres tapados.
+  - Lo que cambia algo va de último y espera el «Sí, hazlo». Varias tareas (hasta 20) se crean y se deshacen de una vez.
+  - Registrar a un paciente nunca pasa solo a la IA: ese nombre todavía no está en la base y no se puede reconocer para taparlo.
+  - Un plan que no se entiende se descarta y contesta Eco. Los nombres de pacientes nunca se dicen en voz alta.
 - **Hablarle por voz (eco-13, Carlos, 26-dic-2026):** el botón del micrófono, junto a «Preguntar». Graba hasta 1.4 s de silencio (o un
   toque, o 25 s) y lo entiende el propio equipo: **el audio nunca sale de él ni se guarda**. No se usa el dictado del navegador porque
   manda la voz a Google o a Apple.

@@ -210,6 +210,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-dic-2026)
 
+> **`eco-18` · El cerebro de Eco (28-dic).** Lo que Eco no entiende pasa solo a la IA de pago; ella escribe los pasos y Ecognia los corre
+> (`eco/plan.ts`), con permisos y «Sí, hazlo». Aprobada por Carlos; falta probarla con su clave de Claude.
+>
 > **`eco-17` · Eco más orgánica (28-dic).** Un solo icono, la misma esfera de red, en el botón, la cabecera, los avisos y Configuraciones
 > (`IconoEco`). Contesta desde la esfera escribiendo al paso de su voz y pasa al chat solo con pasos u opciones. Lista de todas las
 > preguntas, 19 recorridos nuevos (56 en total) y cierre al tocar fuera. «Informe médico» y «reporte médico» llevan a PACS › Nuevo
