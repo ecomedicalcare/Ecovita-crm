@@ -5,6 +5,7 @@ import { Aviso } from '@/components/ecognia/Bloques';
 import { hora12 } from '@/components/ecognia/CamposTiempo';
 import { Button } from '@/components/ui/button';
 import { enlacesClinica, type ClinicaReserva } from '../clinica';
+import { BurbujaChat } from '@/components/ecognia/BurbujaChat';
 import { diaLargo } from '../fechas';
 
 /** UI-IA-002 (auditoría 29-dic-2026): un número de 10 dígitos lleva +1 (plan de numeración de RD); uno corto se marca tal cual. */
@@ -66,7 +67,7 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
     );
   return (
     <div className="grid min-w-0 gap-4">
-      <p className={`m-0 text-sm leading-relaxed break-words whitespace-pre-line ${error ? 'text-destructive-texto' : ''}`}>{r.texto}</p>
+      <BurbujaChat error={error} className="justify-self-start">{r.texto}</BurbujaChat>
       {ultima && !!r.servicios?.length && (
         <ul className="m-0 grid list-none gap-2 p-0" aria-label="Servicios">
           {r.servicios.map((s) => (

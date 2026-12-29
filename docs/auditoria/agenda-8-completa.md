@@ -99,7 +99,8 @@ Abiertos, por orden:
   tope por IP y el estudio sale apagado por defecto. SEG-AG-006: máximo 2 citas futuras activas por teléfono o documento en
   la reserva web. SEG-AG-008: `MI_CITA_SECRET` opcional y máximo 3 cambios por cita desde «Mi cita».
 - COL-AG-004 (primer paso): estados como tokens `--estado-*` (`colorDe` devuelve `var(…)`). COL-AG-006: médicos con las series
-  de Personalizar. UI-IA-003: botón flotante fijo de la recepcionista.
+  de Personalizar. UI-IA-003: botón flotante fijo de la recepcionista. UI-IA-001: una sola `BurbujaChat` (kit) en /reservar y
+  Conversaciones. UI-RS-008: «Mi cita» reprograma con la misma `Semana` y `GruposHoras` (solo horas libres).
 
 **M (lo que queda):**
 - Tokens de estado por tema (COL-AG-004/006) y pieza del kit «BarraApilada» para Pie, Cierre›Métodos y Producción (COL-AG-010).

@@ -6,6 +6,7 @@ import { InputGroup, InputGroupInput } from '@/components/ui/input-group';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { QueMeLlamen } from './QueMeLlamen';
 import { Respuesta } from './Respuesta';
+import { BurbujaChat } from '@/components/ecognia/BurbujaChat';
 import { useRecepcion } from './useRecepcion';
 
 interface Props {
@@ -75,8 +76,8 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
           <>
             <div role="log" aria-label="Conversación" aria-busy={c.ocupada} className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
               {c.turnos.map((t, i) => t.mio ? (
-                <div key={t.id} ref={i === ultimaPregunta ? fin : undefined} className="max-w-5/6 scroll-mt-4 self-end rounded-xl bg-primary px-4 py-2 text-sm break-words text-primary-foreground">
-                  <span className="sr-only">Usted: </span>{t.texto}
+                <div key={t.id} ref={i === ultimaPregunta ? fin : undefined} className="max-w-5/6 scroll-mt-4 self-end">
+                  <BurbujaChat propio><span className="sr-only">Usted: </span>{t.texto}</BurbujaChat>
                 </div>
               ) : (
                 <Respuesta key={t.id} r={t.r} error={t.error} cfg={cfg} ultima={i === c.turnos.length - 1} preguntar={preguntar} elegirTurno={tomar} llamada={() => setLlamar(true)} />

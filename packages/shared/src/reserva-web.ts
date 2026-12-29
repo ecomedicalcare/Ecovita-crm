@@ -125,6 +125,8 @@ export interface MiCita {
   motivo: string;
   dias: { min: number; max: number };
   clinica: ConfigReserva['clinica'];
+  /** Servicio (ítem) de la cita, 0 si no tiene: la semana del cambio cuenta los turnos con su duración. */
+  item: number;
 }
 
 export const MiCitaAccionSchema = z.discriminatedUnion('accion', [
