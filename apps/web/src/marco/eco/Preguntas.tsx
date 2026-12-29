@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { TemaEco } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
+import { Boton, Icono, useDesvanecer } from '@/kit';
 import { BuscarEn } from './BuscarEn';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
@@ -11,6 +11,8 @@ const llano = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').t
 
 /** eco-17 (Carlos, 28-dic-2026) · Todo lo que se le puede preguntar a Eco, por módulo y con buscador. Tocar una la contesta. */
 export function Preguntas({ modulo, onTocar }: { /** El de la pantalla abierta: sale primero. */ modulo: string | null; onTocar: (t: TemaEco) => void }) {
+  const caja = useRef<HTMLElement>(null);
+  useDesvanecer(caja, 'y');
   const { datos, error, recargar } = useConsulta(api.CLAVE_PREGUNTAS, api.preguntas, { frescoMs: 5 * 60_000 }), [q, setQ] = useState('');
   const salen = useMemo(() => {
     const busca = llano(q.trim()).split(/\s+/).filter(Boolean), g = datos?.grupos ?? [], en = (t: string) => busca.every((p) => t.includes(p));
@@ -18,7 +20,7 @@ export function Preguntas({ modulo, onTocar }: { /** El de la pantalla abierta: 
       .map((x) => ({ ...x, preguntas: x.preguntas.filter((p) => en(llano(`${x.titulo} ${p.titulo}`)) || p.ejemplos.some((f) => en(llano(f)))) })).filter((x) => x.preguntas.length);
   }, [datos, q, modulo]);
   return (
-    <section aria-labelledby="eco-preguntas" className="-mx-1 min-h-0 flex-1 overflow-y-auto max-xs:mx-0 apaisado:mx-0 scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible">
+    <section ref={caja} aria-labelledby="eco-preguntas" className="-mx-1 min-h-0 flex-1 overflow-y-auto max-xs:mx-0 apaisado:mx-0 scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-1">
         <div className="flex flex-col gap-2 text-center lg:text-left">
           <h3 id="eco-preguntas" tabIndex={-1} data-eco-foco className="m-0 text-xl font-semibold text-balance text-foreground outline-none">Todo lo que me puedes preguntar</h3>

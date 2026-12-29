@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Dialog as D } from 'radix-ui';
 import type { TemaEco } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono } from '@/kit';
+import { Boton, BotonIcono, Icono, useDesvanecer } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import * as api from './api';
@@ -19,6 +19,7 @@ const CON_GUIA = ['agenda', 'pacientes', 'facturacion'];
  */
 export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPreguntar }: { v: VistaRecorrido; lista: boolean; quieto: boolean; onLista: (x: boolean) => void; onElegir: (clave: string) => void; onPreguntar: (t: TemaEco) => void }) {
   const { r, pasos, n, total, fin, falta, dice } = v, activa = useRef<HTMLLIElement>(null), cuerpo = useRef<HTMLDivElement>(null);
+  useDesvanecer(cuerpo, 'y');
   const url = api.claveInicio(r.ruta ?? '/'), guia = CON_GUIA.includes(r.clave), { datos: ini } = useConsulta(url, () => api.inicio(url), { activa: guia });
   useEffect(() => {
     if (n === 0 || fin) cuerpo.current?.scrollTo({ top: 0 });

@@ -197,3 +197,18 @@
   inherits: false;
   initial-value: 0deg;
 }
+
+/* Deslizable de arriba abajo (kit/Deslizable.tsx con eje="y", eco-19): el borde se desvanece solo del lado donde queda
+   contenido; arriba del todo o abajo del todo no tapa nada. */
+@utility desliza-y {
+  --dt: 0px;
+  --db: 0px;
+  scroll-padding-block: 1.5rem;
+  mask-image: linear-gradient(transparent, #000 var(--dt), #000 calc(100% - var(--db)), transparent);
+  &.has-t {
+    --dt: 1.5rem;
+  }
+  &.has-b {
+    --db: 1.5rem;
+  }
+}
