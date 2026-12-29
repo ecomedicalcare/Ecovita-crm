@@ -34,6 +34,9 @@ export function olvidar() {
 export const puedeEnVivo = () => typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined' && matchMedia('(pointer: fine)').matches
   && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 4 && (navigator.hardwareConcurrency || 4) >= 4;
 
+/** eco-19 · Este equipo hace la voz elegida a buen paso: entonces se espera por ella y no se cambia a la del equipo. */
+export const rinde = () => puedeEnVivo() && demora <= LENTO;
+
 /** Deja el modelo listo por adelantado. Mientras baja, Eco habla con la voz del equipo. */
 export async function calentar(voz: VozGratis) {
   if (!puedeEnVivo() || listo === voz || demora > LENTO) return;

@@ -6,7 +6,7 @@ import { leerConsulta, precargar } from '@/lib/consulta';
 import { sinAvance } from './avance';
 import { desbloquear, pararAudio, sonar } from './audio';
 import { callarEquipo, leerEquipo, vozLocal } from './equipo';
-import { calentar, leerGratis, olvidar, puedeEnVivo } from './gratis';
+import { calentar, leerGratis, olvidar, puedeEnVivo, rinde } from './gratis';
 import { esperarVoz, soltarVoz } from './medidor';
 
 /**
@@ -35,10 +35,11 @@ let luego: ReturnType<typeof setTimeout> | undefined;
 export function prepararVoz() {
   desbloquear();
   precargar(CLAVE_IDENTIDAD, pedirIdentidad, 5 * 60_000);
-  // El modelo pesa: se baja por adelantado solo si el equipo no trae voz. Si la trae, cuando haya algo que no esté grabado (leerGratis)
-  // Chrome tarda en decir qué voces trae: se decide un momento después
+  // eco-19 (Carlos, 29-dic-2026: «al abrir usa una voz y luego otra»): en una computadora que puede, el modelo se baja al abrir,
+  // aunque el equipo traiga voz, para que lo que no está grabado suene con la misma voz elegida. Chrome tarda en decir qué voces
+  // trae: se decide un momento después
   clearTimeout(luego);
-  if (!vozLocal()) luego = setTimeout(() => { if (!vozLocal()) void calentar(quien().gratis); }, 2500);
+  luego = setTimeout(() => { if (rinde() || !vozLocal()) void calentar(quien().gratis); }, 2500);
 }
 
 /** Lo ya leído por ElevenLabs se repite sin volver a pedirlo. Solo en memoria. */
@@ -57,12 +58,16 @@ async function leerEleven(d: Dicho, velocidad: number, vigente: () => boolean): 
 export async function leer(d: Dicho, alAcabar: (leido: boolean) => void, avisar = false) {
   callar();
   esperarVoz();
-  const id = turno, vigente = () => id === turno, q = quien(), dicho = paraDecir(d.frase ? fraseDicha(d.frase) : d.texto, q.pronunciacion);
+  const id = turno, vigente = () => id === turno;
+  // eco-19 · Si la configuración todavía no llegó, se espera por ella: antes la primera frase salía con la voz de fábrica
+  const q = leerConsulta<IdentidadEco>(CLAVE_IDENTIDAD) ?? (await pedirIdentidad().catch(() => IDENTIDAD_DE_FABRICA));
+  if (!vigente()) return;
+  const dicho = paraDecir(d.frase ? fraseDicha(d.frase) : d.texto, q.pronunciacion);
   let leido = false;
   for (const m of ORDEN[q.motor]) {
     if (leido || !vigente()) break;
     leido = await (m === 'elevenlabs' ? leerEleven(d, q.velocidad, vigente) : m === 'equipo' ? leerEquipo(dicho, q.velocidad)
-      : leerGratis(dicho, { voz: q.gratis, velocidad: q.velocidad, vigente, unica: !vozLocal() })).catch(() => false);
+      : leerGratis(dicho, { voz: q.gratis, velocidad: q.velocidad, vigente, unica: !vozLocal() || rinde() })).catch(() => false);
   }
   if (!vigente()) return;
   soltarVoz();
