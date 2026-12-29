@@ -85,12 +85,7 @@
   /* doc-5a (18-dic-2026): vista previa del correo en un celular de 375 px (en px: 1rem = 14 px en el CRM) */
   --container-movil: 375px;
   /* Esqueleto de carga: aparece a los 150 ms; si los datos llegan antes no destella (auditoría SKE-004) */
-  --animate-esqueleto-entra: esqueleto-entra 0.2s ease-out 0.15s both;
-  @keyframes esqueleto-entra {
-    from {
-      opacity: 0;
-    }
-  }
+  --animate-esqueleto-entra: fadeIn 0.2s ease-out 0.15s both;
   /* Movimiento (MOT-007): las utilidades transition-* usan la duración de control y la curva del kit */
   --default-transition-duration: var(--ck-dur-control);
   --default-transition-timing-function: var(--ck-ease);

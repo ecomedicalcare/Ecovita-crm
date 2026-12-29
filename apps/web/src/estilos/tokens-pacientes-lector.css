@@ -62,7 +62,7 @@
     @apply [filter:saturate(0.85)_brightness(0.92)] [transition:filter_0.4s_var(--ck-ease)];
   }
   & [data-parte='esquina'] {
-    @apply absolute z-[2] h-[26px] w-[26px] [border:0_solid_var(--ck-acc)] [transition:transform_0.4s_var(--ck-ease),border-color_0.25s];
+    @apply absolute z-[2] h-[26px] w-[26px] [border:0_solid_var(--ck-acc)] [transition:transform_0.4s_var(--ck-ease),border-color_var(--ck-dur-panel)];
   }
   & [data-parte='linea'] {
     @apply [box-shadow:0_0_14px_3px_color-mix(in_srgb,var(--ck-acc)_70%,transparent)];

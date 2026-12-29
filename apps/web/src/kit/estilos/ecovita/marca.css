@@ -11,7 +11,7 @@
    16-dic-2026): va en el borde de 8 px de la isla (a 2 px del borde, nunca encima de los ítems) y solo aparece al pasar el
    mouse por el menú o al desplazarlo. */
 .crm-sidebar .crm-nav-thumb.is-fija {
-  @apply opacity-0 pointer-events-auto cursor-grab w-[4px] right-[2px] touch-none [transition:opacity_.2s_ease,background-color_.2s_ease];
+  @apply opacity-0 pointer-events-auto cursor-grab w-[4px] right-[2px] touch-none [transition:opacity_var(--ck-dur-panel)_ease,background-color_var(--ck-dur-panel)_ease];
 }
 .crm-sidebar .crm-nav-thumb.is-fija::before { content: ''; position: absolute; inset: 0 -2px; }
 .crm-sidebar .crm-sidebar-wrapper:hover .crm-nav-thumb.is-fija { @apply opacity-50; }

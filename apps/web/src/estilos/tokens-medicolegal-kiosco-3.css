@@ -26,10 +26,10 @@
     @apply [transform:scale(0.985)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__check {
-    @apply grid h-[2.2rem] w-[2.2rem] place-items-center rounded-[50%] [border:2px_solid_var(--k-line)] [transition:all_0.25s_var(--dlf-spring)];
+    @apply grid h-[2.2rem] w-[2.2rem] place-items-center rounded-[50%] transition [transition-duration:var(--ck-dur-panel)] [transition-timing-function:var(--dlf-spring)] [border:2px_solid_var(--k-line)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__check .crm-ico {
-    @apply h-[20px] w-[20px] [transform:scale(0)] text-[color:#fff] [transition:transform_0.3s_var(--dlf-spring)];
+    @apply h-[20px] w-[20px] [transform:scale(0)] text-[color:#fff] [transition:transform_var(--ck-dur-entrada)_var(--dlf-spring)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__punto.is-on {
     @apply border-[color:color-mix(in_srgb,var(--dlf-ok)_60%,transparent)] [background:var(--dlf-ok-bg)];
@@ -44,7 +44,7 @@
     @apply [margin:0.4rem_0_0.8rem] flex flex-wrap justify-center gap-[0.5rem];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__quien button {
-    @apply inline-flex min-h-[48px] cursor-pointer items-center gap-[0.45rem] rounded-[999px] [padding:0_1.1rem] text-[color:var(--k-muted)] [background:var(--k-card)] [border:2px_solid_var(--k-line)] [font:700_calc(0.95rem_*_var(--dlf-k-fs))/1_inherit] [transition:all_0.2s];
+    @apply inline-flex min-h-[48px] cursor-pointer items-center gap-[0.45rem] rounded-[999px] [padding:0_1.1rem] text-[color:var(--k-muted)] transition [transition-duration:var(--ck-dur-control)] [background:var(--k-card)] [border:2px_solid_var(--k-line)] [font:700_calc(0.95rem_*_var(--dlf-k-fs))/1_inherit];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__quien button.is-on {
     @apply border-marca text-marca [background:var(--k-soft)];
@@ -56,13 +56,13 @@
     @apply hidden;
   }
   &.kiosco-dl.kiosco-dl .dlf-k__rep input {
-    @apply min-h-[52px] rounded-[14px] [padding:0_0.9rem] text-[color:var(--k-text)] [outline:none] [background:var(--k-card)] [border:2px_solid_var(--k-line)] [font:600_calc(1rem_*_var(--dlf-k-fs))/1_inherit] [transition:border-color_0.2s];
+    @apply min-h-[52px] rounded-[14px] [padding:0_0.9rem] text-[color:var(--k-text)] [outline:none] [background:var(--k-card)] [border:2px_solid_var(--k-line)] [font:600_calc(1rem_*_var(--dlf-k-fs))/1_inherit] [transition:border-color_var(--ck-dur-panel)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__rep input:focus {
     @apply border-marca;
   }
   &.kiosco-dl.kiosco-dl .dlf-k__pad {
-    @apply relative max-h-[420px] min-h-[200px] flex-1 overflow-hidden rounded-[22px] [box-shadow:inset_0_2px_10px_rgba(15,23,42,0.05)] [background:#fff] [border:2px_dashed_color-mix(in_srgb,var(--ck-acc)_45%,transparent)] [transition:border-color_0.25s];
+    @apply relative max-h-[420px] min-h-[200px] flex-1 overflow-hidden rounded-[22px] [box-shadow:inset_0_2px_10px_rgba(15,23,42,0.05)] [background:#fff] [border:2px_dashed_color-mix(in_srgb,var(--ck-acc)_45%,transparent)] [transition:border-color_var(--ck-dur-panel)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__pad.is-signed {
     @apply [border-style:solid] border-[color:color-mix(in_srgb,var(--dlf-ok)_55%,transparent)];
@@ -77,10 +77,10 @@
     @apply absolute bottom-[calc(28%_+_6px)] left-[8%] text-muted-foreground [font:700_1.3rem/1_system-ui];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__pad.is-signed .dlf-k__x {
-    @apply opacity-0 [transition:opacity_0.3s];
+    @apply opacity-0 [transition:opacity_var(--ck-dur-entrada)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__sellado {
-    @apply relative [margin:0_auto_0.9rem] aspect-[1_/_0.8] w-[min(280px,72vw)] [animation:dlfSube_0.45s_var(--dlf-out)_both];
+    @apply relative [margin:0_auto_0.9rem] aspect-[1_/_0.8] w-[min(280px,72vw)] [animation:ecoAparece_0.45s_var(--dlf-out)_both];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__hojita {
     @apply absolute inset-0 rounded-[14px] [padding:1.1rem_1.2rem] [box-shadow:0_18px_36px_-20px_rgba(15,23,42,0.4)] [background:#fff] [border:1px_solid_var(--ck-line)];

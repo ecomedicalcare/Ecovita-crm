@@ -23,13 +23,7 @@
     }
   }
   /* Texto del botón que sube al cambiar */
-  --animate-sube: sube 0.35s var(--ck-ease) both;
-  @keyframes sube {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
+  --animate-sube: ckRowIn 0.35s var(--ck-ease) both;
   /* Barra fina del botón mientras entra */
   --animate-carga: carga 1.2s var(--ck-ease) infinite;
   @keyframes carga {

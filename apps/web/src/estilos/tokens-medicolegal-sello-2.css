@@ -12,7 +12,7 @@
     @apply [animation:dlsTimbre_0.55s_var(--dls-spring)_forwards];
   }
   &.sello-dl .dls-timbre.is-puesto .dls-timbre__sup svg {
-    @apply [animation:dlsTraza_0.4s_0.3s_var(--dls-out)_forwards];
+    @apply [animation:ckfxTrazo_0.4s_0.3s_var(--dls-out)_forwards];
   }
   &.sello-dl .dls-huella {
     @apply grid justify-items-center gap-[0.45rem];
@@ -47,7 +47,7 @@
     font-variant-numeric: tabular-nums;
   }
   &.sello-dl.dls-listo {
-    @apply fixed inset-0 z-[1070] grid place-items-center p-[1rem] opacity-0 [backdrop-filter:blur(6px)] [-webkit-backdrop-filter:blur(6px)] [background:rgba(15,23,42,0.55)] [transition:opacity_0.25s_ease];
+    @apply fixed inset-0 z-[1070] grid place-items-center p-[1rem] opacity-0 [backdrop-filter:blur(6px)] [-webkit-backdrop-filter:blur(6px)] [background:rgba(15,23,42,0.55)] [transition:opacity_var(--ck-dur-panel)_ease];
   }
   &.sello-dl.dls-listo.is-on {
     @apply opacity-[1];

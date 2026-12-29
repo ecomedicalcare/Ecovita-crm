@@ -37,7 +37,7 @@ export function Chequeo({ d }: { d: DatosPerfil }) {
       <div className="relative size-30 flex-none" role="img" aria-label={`Puntaje de seguridad ${puntaje} de 100`}>
         <svg viewBox="0 0 120 120" aria-hidden="true" className="size-full -rotate-90">
           <circle className="fill-none stroke-muted stroke-10" cx="60" cy="60" r="52" />
-          <circle className={cn('fill-none stroke-10 transition-all duration-1000 ease-out motion-reduce:transition-none', TRAZO[nivel[0]])} strokeLinecap="round" strokeDasharray={`${puntaje} 100`}
+          <circle className={cn('fill-none stroke-10 transition duration-1000 ease-out motion-reduce:transition-none', TRAZO[nivel[0]])} strokeLinecap="round" strokeDasharray={`${puntaje} 100`}
             cx="60" cy="60" r="52" pathLength={100} />
         </svg>
         <div className="absolute inset-0 grid place-content-center text-center">

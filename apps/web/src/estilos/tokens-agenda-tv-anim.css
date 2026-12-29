@@ -48,11 +48,6 @@
     transform: scale(1.06);
   }
 }
-@keyframes tv-aparece {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes tv-campana {
   0%,
   60%,

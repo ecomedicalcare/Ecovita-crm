@@ -24,7 +24,7 @@ function Medidor({ valor, color, nivel }: { valor: number | null; color: string;
       <svg viewBox="0 0 120 120" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
         <circle cx="60" cy="60" r={r} fill="none" strokeWidth="12" className="stroke-muted" />
         <circle cx="60" cy="60" r={r} fill="none" strokeWidth="12" strokeLinecap="round" stroke={color}
-          strokeDasharray={`${(v / 100) * largo} ${largo}`} className="transition-all duration-700 motion-reduce:transition-none" />
+          strokeDasharray={`${(v / 100) * largo} ${largo}`} className="transition duration-700 motion-reduce:transition-none" />
       </svg>
       <span className="relative grid place-items-center gap-1 text-center">
         <b className="text-4xl leading-none font-extrabold tabular-nums">{valor ?? '—'}</b>

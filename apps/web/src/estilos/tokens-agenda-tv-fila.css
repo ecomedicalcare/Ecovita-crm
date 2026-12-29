@@ -143,7 +143,7 @@
 
 /* «Activar sonido»: velo, caja y botón con degradado violeta → acento */
 @utility velo-tv {
-  @apply [animation:tv-aparece_0.35s_ease_both] [backdrop-filter:blur(6px)] [background:rgb(5_8_18_/_0.78)];
+  @apply [animation:fadeIn_0.35s_ease_both] [backdrop-filter:blur(6px)] [background:rgb(5_8_18_/_0.78)];
 }
 @utility caja-tv {
   @apply [padding:3vw_4vw] [box-shadow:0_2rem_5rem_-2rem_rgb(0_0_0_/_0.8)] [background:rgb(17_24_42_/_0.9)] [border:1px_solid_rgb(148_163_184_/_0.2)];
@@ -161,7 +161,7 @@
   @apply text-[length:clamp(1rem,1.6vw,1.7rem)];
 }
 @utility boton-tv {
-  @apply [padding:0.7em_1.6em] text-[length:clamp(1.1rem,2vw,2rem)] [box-shadow:0_0.8em_2em_-0.8em_var(--color-tv-vio)] [background:linear-gradient(135deg,var(--color-tv-vio),var(--color-tv-acento))] [transition:transform_0.2s,box-shadow_0.2s];
+  @apply [padding:0.7em_1.6em] text-[length:clamp(1.1rem,2vw,2rem)] [box-shadow:0_0.8em_2em_-0.8em_var(--color-tv-vio)] [background:linear-gradient(135deg,var(--color-tv-vio),var(--color-tv-acento))] [transition:transform_var(--ck-dur-panel),box-shadow_var(--ck-dur-panel)];
   &:focus-visible {
     @apply [transform:translateY(-2px)_scale(1.02)] [box-shadow:0_1em_2.4em_-0.8em_var(--color-tv-vio)] [outline:4px_solid_#fff] outline-offset-[4px];
   }

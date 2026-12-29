@@ -172,12 +172,7 @@
   --ease-suave: var(--ck-ease);
   --ease-rebote: var(--ck-spring);
   /* Barras de la vista previa de Gráficos (Personalizar): crecen desde abajo con un rebote corto */
-  --animate-crecer: crecer 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
-  @keyframes crecer {
-    from {
-      transform: scaleY(0);
-    }
-  }
+  --animate-crecer: ckCreceY 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
 
   /* ── Cortes (§2.6): xs para celulares de 360 px; xxs (< 300 px) es una variante aparte en index.css ── */
   --breakpoint-xs: 22.5rem;

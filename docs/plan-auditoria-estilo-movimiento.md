@@ -16,7 +16,10 @@ Lo que esta auditoría agrega: **el inventario completo de cada efecto que usa e
 movimiento** en el kit, la **medición pantalla por pantalla** y una **regla en el CI** para que no vuelva a crecer.
 
 **Estado (29-dic):** mov-0, mov-1 y mov-5 hechos y la 1.ª tanda S de mov-4 en el kit; informe en
-`docs/auditoria/informes/2026-12-29-movimiento.md`. Sigue mov-2 (los auditores) y las tandas por módulo.
+`docs/auditoria/informes/2026-12-29-movimiento.md`. Hechos también: Eco en reposo (#644), `transition-all` 49→3 y
+tiempos a tokens (#645), barras de avance con la pieza `Relleno` del kit y 0 animaciones de JS sin guarda. Quedan a
+propósito: el submenú del marco (max-height) y los tramos del pie de Agenda (flex). 16 `@keyframes` de módulo
+que copiaban una del kit ya usan la del kit, más 12 iguales entre sí (169→143). Sigue mov-2 y el resto de `@keyframes` de módulo.
 
 ## 1. Línea base (medida en `main`, 29-dic)
 

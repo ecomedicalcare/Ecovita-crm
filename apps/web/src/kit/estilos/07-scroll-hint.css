@@ -1,11 +1,11 @@
 /* Copia literal del CSS que inyecta crm-modern.js › inyectarCssHint() (indicador de scroll horizontal). */
 
-.crm-sh{@apply absolute top-[var(--crm-sh-t,0px)] bottom-[var(--crm-sh-b,0px)] w-[var(--crm-sh-w,56px)] z-[5] flex items-center pointer-events-none opacity-0 [transition:opacity_.25s_ease]}
+.crm-sh{@apply absolute top-[var(--crm-sh-t,0px)] bottom-[var(--crm-sh-b,0px)] w-[var(--crm-sh-w,56px)] z-[5] flex items-center pointer-events-none opacity-0 [transition:opacity_var(--ck-dur-panel)_ease]}
 .crm-sh--l{@apply left-[var(--crm-sh-x,0px)] justify-start [background:linear-gradient(90deg,var(--crm-sh-bg,var(--ck-card))_22%,transparent)] rounded-[var(--crm-sh-r,18px)_0_0_var(--crm-sh-r,18px)]}
 .crm-sh--r{@apply right-[var(--crm-sh-x,0px)] justify-end [background:linear-gradient(270deg,var(--crm-sh-bg,var(--ck-card))_22%,transparent)] rounded-[0_var(--crm-sh-r,18px)_var(--crm-sh-r,18px)_0]}
 .crm-sh-host.has-l>.crm-sh--l,.crm-sh-host.has-r>.crm-sh--r{@apply opacity-[1]}
 .crm-sh-host.has-l>.crm-sh--l .crm-sh__b,.crm-sh-host.has-r>.crm-sh--r .crm-sh__b{@apply pointer-events-auto}
-.crm-sh__b{@apply w-[26px] h-[26px] [margin:0_5px] p-0 [border:1px_solid_var(--crm-sh-line,var(--ck-line))] rounded-[50%] grid place-items-center cursor-pointer text-[color:var(--crm-sh-fg,var(--ck-muted))] [background:var(--crm-sh-btn,var(--ck-card))] [box-shadow:0_3px_10px_rgba(15,23,42,.14)] [transition:transform_.2s_cubic-bezier(.34,1.56,.64,1),box-shadow_.2s] [-webkit-tap-highlight-color:transparent]}
+.crm-sh__b{@apply w-[26px] h-[26px] [margin:0_5px] p-0 [border:1px_solid_var(--crm-sh-line,var(--ck-line))] rounded-[50%] grid place-items-center cursor-pointer text-[color:var(--crm-sh-fg,var(--ck-muted))] [background:var(--crm-sh-btn,var(--ck-card))] [box-shadow:0_3px_10px_rgba(15,23,42,.14)] [transition:transform_var(--ck-dur-panel)_cubic-bezier(.34,1.56,.64,1),box-shadow_var(--ck-dur-panel)] [-webkit-tap-highlight-color:transparent]}
 @media (hover: hover) { .crm-sh__b:hover {@apply [transform:scale(1.14)] [box-shadow:0_5px_14px_rgba(15,23,42,.2)]} }
 .crm-sh__b:active{@apply [transform:scale(.94)]}
 .crm-sh__b svg{@apply w-[14px] h-[14px] block}

@@ -130,3 +130,13 @@ export function confeti(desde?: Element | null, cantidad = 36) {
     { duration: 1100 + Math.random() * 500, easing: EASE, delay: i * 8 }).onfinish = () => p.remove();
   }
 }
+
+/**
+ * Relleno de una barra de avance (mov-4, MOV-3): crece con transform en vez de con el ancho, así el navegador no
+ * recalcula la pantalla en cada cuadro. Va dentro de una caja con `overflow-hidden` y redondeada; `pct` de 0 a 100.
+ */
+export function Relleno({ pct, className }: { pct: number; className?: string }) {
+  const p = Math.min(100, Math.max(0, pct));
+  return <i className={cn('block h-full w-full rounded-full animable:transition-transform animable:duration-(--ck-dur-entrada) animable:ease-suave', className)}
+    ref={(n) => n?.style.setProperty('transform', `translateX(${p - 100}%)`)} />;
+}

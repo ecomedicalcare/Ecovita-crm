@@ -88,7 +88,7 @@ export function LineaVida({ d }: { d: DatosFicha }) {
               {x.u && <Icono n="chevron-right" className="ml-1 text-muted-foreground" />}
             </>
           );
-          const cls = cn('ficha-hilo relative flex items-center gap-4 py-2 animable:animate-pac-entra max-sm:gap-2', x.u && `rounded-2xl text-inherit no-underline transition-all hover:bg-muted animable:hover:translate-x-1 ${FOCO}`, flash === n && 'animable:animate-ficha-destello');
+          const cls = cn('ficha-hilo relative flex items-center gap-4 py-2 animable:animate-pac-entra max-sm:gap-2', x.u && `rounded-2xl text-inherit no-underline transition hover:bg-muted animable:hover:translate-x-1 ${FOCO}`, flash === n && 'animable:animate-ficha-destello');
           return (
             <div key={n} className="contents">
               {cabMes}

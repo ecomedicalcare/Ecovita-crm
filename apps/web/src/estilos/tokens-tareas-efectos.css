@@ -4,7 +4,7 @@
  */
 @utility sm-efectos {
   & .sm-sitio {
-    @apply pointer-events-none absolute top-0 left-0 z-[1] flex items-center rounded-[6px] [padding:0_6px] text-[length:10px] [font-weight:700] text-[color:var(--sm-acc)] tabular-nums opacity-0 [background:color-mix(in_srgb,var(--sm-acc)_12%,transparent)] [transition:opacity_0.18s,transform_0.14s_var(--sm-curva)];
+    @apply pointer-events-none absolute top-0 left-0 z-[1] flex items-center rounded-[6px] [padding:0_6px] text-[length:10px] [font-weight:700] text-[color:var(--sm-acc)] tabular-nums opacity-0 [background:color-mix(in_srgb,var(--sm-acc)_12%,transparent)] [transition:opacity_var(--ck-dur-control),transform_0.14s_var(--sm-curva)];
   }
   & .sm-sitio.is-visible {
     @apply opacity-[1];
@@ -25,7 +25,7 @@
       transparent 5px 10px
     );
     transition:
-      opacity 0.18s,
+      opacity var(--ck-dur-control),
       transform 0.16s var(--sm-curva),
       width 0.16s var(--sm-curva),
       height 0.16s var(--sm-curva);
@@ -34,7 +34,7 @@
     @apply opacity-[1];
   }
   & .sm-globo {
-    @apply pointer-events-none absolute top-0 left-0 z-[30] flex items-center gap-[7px] rounded-[99px] [padding:6px_11px_6px_10px] text-[length:0.76rem] [font-weight:700] whitespace-nowrap text-[color:var(--sm-globo-tinta)] tabular-nums opacity-0 [box-shadow:0_14px_22px_-10px_rgba(15,23,42,0.6),0_2px_5px_rgba(15,23,42,0.25)] [background:var(--sm-globo)] [transition:opacity_0.2s];
+    @apply pointer-events-none absolute top-0 left-0 z-[30] flex items-center gap-[7px] rounded-[99px] [padding:6px_11px_6px_10px] text-[length:0.76rem] [font-weight:700] whitespace-nowrap text-[color:var(--sm-globo-tinta)] tabular-nums opacity-0 [box-shadow:0_14px_22px_-10px_rgba(15,23,42,0.6),0_2px_5px_rgba(15,23,42,0.25)] [background:var(--sm-globo)] [transition:opacity_var(--ck-dur-panel)];
   }
   & .sm-globo.is-visible {
     @apply opacity-[1];

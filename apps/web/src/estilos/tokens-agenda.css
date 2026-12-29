@@ -146,7 +146,7 @@
    estados se apagan y las del estado elegido se marcan con su color (--k). */
 @utility leyenda {
   & :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis] {
-    @apply [transition:opacity_0.18s,transform_0.18s,outline-color_0.18s];
+    @apply [transition:opacity_var(--ck-dur-control),transform_var(--ck-dur-control),outline-color_var(--ck-dur-control)];
   }
   &[data-lg]:where(:not([data-lg='festivo'], [data-lg='nolab'])) :where(.ag-bloque, .ag-chip, .ag-fila)[data-vis] {
     @apply opacity-22;

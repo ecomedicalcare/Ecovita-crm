@@ -91,35 +91,15 @@
       transform: scale(1.06);
     }
   }
-  --animate-dlfGira: dlfGira 1s;
-  @keyframes dlfGira {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  --animate-dlfSube: dlfSube 1s;
-  @keyframes dlfSube {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
+  --animate-dlfGira: spin 1s;
+  --animate-dlfSube: ecoAparece 1s;
   --animate-dlsDibuja: dlsDibuja 1s;
   @keyframes dlsDibuja {
     to {
       clip-path: inset(0 0 0 0);
     }
   }
-  --animate-dlfTrazo: dlfTrazo 1s;
-  @keyframes dlfTrazo {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
+  --animate-dlfTrazo: ckfxTrazo 1s;
   --animate-dlfSello: dlfSello 1s;
   @keyframes dlfSello {
     from {
@@ -194,12 +174,7 @@
       transform: rotate(-6deg) scale(1);
     }
   }
-  --animate-dlsTraza: dlsTraza 1s;
-  @keyframes dlsTraza {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
+  --animate-dlsTraza: ckfxTrazo 1s;
   --animate-dlsTimbre: dlsTimbre 1s;
   @keyframes dlsTimbre {
     0% {

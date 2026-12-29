@@ -11,7 +11,7 @@ import { AYUDA, CON_PREVIA } from '../clases';
  */
 /** El sello de muestra crece por escalones con los milímetros (sin medidas sueltas en línea). */
 const tamSello = (mm: number) => (mm <= 20 ? 'size-8' : mm <= 30 ? 'size-10' : mm <= 40 ? 'size-12' : mm <= 50 ? 'size-14' : 'size-16');
-const SELLO = 'grid -rotate-6 place-items-center rounded-full border-2 border-double text-center text-2xs leading-tight font-extrabold transition-all';
+const SELLO = 'grid -rotate-6 place-items-center rounded-full border-2 border-double text-center text-2xs leading-tight font-extrabold transition';
 
 export function FirmaSello({ s }: { s: Seccion }) {
   const t = s.b<string>('pacs_pdf_sello_tipo'), mm = s.b<number>('pacs_pdf_sello_mm'), firma = s.b<boolean>('pacs_pdf_firma');

@@ -5,17 +5,11 @@
  * Anillos y avatares leen su avance de --p (0–100), que pone el componente: es una medida calculada.
  */
 @theme {
-  --animate-pac-sube: pac-sube 0.6s var(--ck-ease) both;
+  --animate-pac-sube: ckRise 0.6s var(--ck-ease) both;
   --animate-pac-entra: pac-entra 0.45s var(--ck-ease) both;
-  --animate-pac-brilla: pac-brilla 1.2s linear infinite;
-  --animate-pac-crece: pac-crece 0.9s var(--ck-ease) both;
+  --animate-pac-brilla: ckShimmer 1.2s linear infinite;
+  --animate-pac-crece: ckCreceX 0.9s var(--ck-ease) both;
   --animate-pac-aparece: pac-aparece 0.25s var(--ck-ease);
-}
-@keyframes pac-sube {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.985);
-  }
 }
 @keyframes pac-entra {
   from {
@@ -23,25 +17,10 @@
     transform: translateY(10px) scale(0.98);
   }
 }
-@keyframes pac-brilla {
-  to {
-    background-position: -200% 0;
-  }
-}
-@keyframes pac-crece {
-  from {
-    transform: scaleX(0);
-  }
-}
 @keyframes pac-aparece {
   from {
     opacity: 0;
     transform: scale(0.88);
-  }
-}
-@keyframes pac-dibuja {
-  to {
-    stroke-dashoffset: 0;
   }
 }
 @keyframes pac-funde {
@@ -90,7 +69,7 @@
   @media (prefers-reduced-motion: no-preference) {
     &:where(html:not([data-motion='off']) *) {
       & [data-parte='linea'] {
-        @apply [animation:pac-dibuja_1.4s_0.3s_var(--ck-ease)_forwards] [stroke-dasharray:1] [stroke-dashoffset:1];
+        @apply [animation:ckfxTrazo_1.4s_0.3s_var(--ck-ease)_forwards] [stroke-dasharray:1] [stroke-dashoffset:1];
       }
       & [data-parte='area'],
       & [data-parte='punto'] {
