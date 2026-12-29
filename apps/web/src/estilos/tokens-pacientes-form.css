@@ -1,7 +1,7 @@
 /* Pacientes · formulario completo (Parte B, M1, 25-dic-2026): el carnet que se llena mientras se escribe y la rejilla
    de dos columnas. Lo demás del formulario son piezas del kit y clases de Tailwind. */
 @theme {
-  --animate-pac-brillo: pac-brillo 6s ease-in-out infinite;
+  --animate-pac-brillo: pac-brillo 6s ease-in-out 2 both;
 }
 @keyframes pac-brillo {
   0%,

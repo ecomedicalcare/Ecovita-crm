@@ -31,7 +31,7 @@ export const BARRA = 'ck-barra group/barra';
 /** Lo que crece al repetir el período; --k (índice de la barra) lo escalona. */
 const CRECE =
   'origin-bottom [transform-box:fill-box] animable:group-data-crece/ronda:animate-graf-crece animable:group-data-crece/ronda:[animation-delay:calc(var(--k,0)*45ms)]';
-export const BARRA_R = cn(CRECE, 'fill-graf-barra transition-[fill] duration-180 ease-suave group-data-marcada/barra:fill-marca');
+export const BARRA_R = cn(CRECE, 'fill-graf-barra transition-[fill] dur-control ease-suave group-data-marcada/barra:fill-marca');
 export const FANTASMA = 'fill-graf-fantasma stroke-graf-fantasma-borde stroke-1';
 export const NOTA = 'fill-card stroke-aviso stroke-[2.2]';
 export const MARCA = 'fill-info';
@@ -63,7 +63,7 @@ export const calorFila = (cab: boolean) =>
   );
 export const celda = (cero: boolean, on: boolean, fuerte: boolean) =>
   cn(
-    'grid h-graf-celda cursor-pointer place-items-center rounded-graf-5 text-graf-2xs font-bold text-foreground tabular-nums transition-transform duration-150 ease-suave motion-reduce:transition-none',
+    'grid h-graf-celda cursor-pointer place-items-center rounded-graf-5 text-graf-2xs font-bold text-foreground tabular-nums transition-transform dur-control ease-suave motion-reduce:transition-none',
     cero ? 'bg-muted shadow-[inset_0_0_0_1px_var(--ck-line)]' : 'bg-calor',
     on && 'scale-106 outline-2 outline-offset-1 outline-foreground',
     fuerte && 'dark:text-background',

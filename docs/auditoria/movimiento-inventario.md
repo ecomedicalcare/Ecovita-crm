@@ -10,15 +10,15 @@ en `docs/auditoria/movimiento-navegador.md`. No se edita a mano.
 |---|---|
 | `@keyframes` en total | 143 |
 | `@keyframes` en hojas de módulo (MOV-11) | 87 |
-| Animaciones infinitas (MOV-7) | 25 |
-| Duraciones escritas a mano (MOV-1) | 231 |
-| Duraciones distintas | 46 |
+| Animaciones infinitas (MOV-7) | 23 |
+| Duraciones escritas a mano (MOV-1) | 133 |
+| Duraciones distintas | 43 |
 | `transition-all` / `transition: all` (MOV-3) | 3 |
 | Transiciones de tamaño o posición (MOV-3) | 8 |
 | Animaciones de JS que no miran `sinMovimiento()` (MOV-6) | 0 |
-| Usos de `--ck-dur-*` / `--ck-ease` (sube = bien) | 89 |
+| Usos de `--ck-dur-*` / `--ck-ease` (sube = bien) | 92 |
 
-Duraciones escritas a mano, de la más usada a la menos: 200 ms (47), 300 ms (28), 150 ms (23), 400 ms (15), 500 ms (15), 350 ms (11), 0.01 ms (10), 280 ms (7), 250 ms (6), 450 ms (6), 550 ms (6), 2000 ms (6), 600 ms (5), 1200 ms (5), 700 ms (4), 900 ms (4), 1600 ms (4), 220 ms (3), 380 ms (3), 650 ms (3), 1000 ms (3), 2400 ms (3), 2600 ms (3), 38000 ms (3), 100 ms (2), 180 ms (2), 320 ms (2), 800 ms (2), 46000 ms (2), 52000 ms (2), 80 ms (1), 140 ms (1), 170 ms (1), 360 ms (1), 520 ms (1), 620 ms (1), 640 ms (1), 1100 ms (1), 1400 ms (1), 2200 ms (1), 3200 ms (1), 4000 ms (1), 6000 ms (1), 26000 ms (1), 58000 ms (1), 64000 ms (1).
+Duraciones escritas a mano, de la más usada a la menos: 400 ms (15), 500 ms (15), 350 ms (11), 0.01 ms (10), 300 ms (6), 450 ms (6), 550 ms (6), 2000 ms (6), 280 ms (5), 600 ms (5), 1200 ms (5), 700 ms (4), 900 ms (4), 1600 ms (4), 200 ms (3), 220 ms (3), 250 ms (3), 380 ms (3), 650 ms (3), 1000 ms (3), 2400 ms (3), 2600 ms (3), 38000 ms (3), 320 ms (2), 800 ms (2), 46000 ms (2), 52000 ms (2), 80 ms (1), 140 ms (1), 170 ms (1), 360 ms (1), 520 ms (1), 620 ms (1), 640 ms (1), 1100 ms (1), 1400 ms (1), 2200 ms (1), 3200 ms (1), 4000 ms (1), 6000 ms (1), 26000 ms (1), 58000 ms (1), 64000 ms (1).
 
 ## Por dueño
 
@@ -28,39 +28,35 @@ apaga ninguna regla global.
 
 | Dueño | keyframes | infinitas | a mano | all | tamaño/posición | animate-* | JS sin guarda |
 |---|---|---|---|---|---|---|---|
-| kit | 52 | 9 | 54 | 0 | 4 | 65 | 0 |
-| marco | 4 | 0 | 51 | 1 | 0 | 16 | 0 |
+| kit | 52 | 8 | 36 | 0 | 4 | 65 | 0 |
+| marco | 4 | 0 | 5 | 1 | 0 | 16 | 0 |
 | modulo:acceso | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
-| modulo:agenda | 26 | 8 | 48 | 1 | 2 | 23 | 0 |
-| modulo:apps | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| modulo:ayuda | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| modulo:agenda | 26 | 8 | 38 | 1 | 2 | 23 | 0 |
+| modulo:apps | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:certificados | 2 | 0 | 0 | 0 | 0 | 3 | 0 |
-| modulo:configuracion | 1 | 0 | 7 | 1 | 0 | 3 | 0 |
+| modulo:configuracion | 1 | 0 | 0 | 1 | 0 | 3 | 0 |
 | modulo:consultorio | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
 | modulo:dashboard | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | modulo:docmed | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
-| modulo:empresas | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | modulo:evaluaciones | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
 | modulo:finanzas | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
-| modulo:gastoexpress | 0 | 0 | 1 | 0 | 0 | 3 | 0 |
+| modulo:gastoexpress | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 | modulo:historia | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
-| modulo:inicio | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | modulo:inventario | 3 | 0 | 0 | 0 | 0 | 2 | 0 |
-| modulo:items | 0 | 0 | 7 | 0 | 0 | 5 | 0 |
+| modulo:items | 0 | 0 | 2 | 0 | 0 | 5 | 0 |
 | modulo:kit | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:login | 0 | 0 | 1 | 0 | 0 | 10 | 0 |
 | modulo:medicolegal | 21 | 6 | 29 | 0 | 0 | 7 | 0 |
 | modulo:medicos | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:nomina | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| modulo:pacientes | 13 | 1 | 6 | 0 | 0 | 26 | 0 |
+| modulo:pacientes | 13 | 0 | 6 | 0 | 0 | 26 | 0 |
 | modulo:pacs | 4 | 0 | 7 | 0 | 0 | 6 | 0 |
 | modulo:perfil | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| modulo:plantillas | 0 | 0 | 1 | 0 | 0 | 2 | 0 |
-| modulo:pos | 1 | 0 | 3 | 0 | 0 | 5 | 0 |
+| modulo:plantillas | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
+| modulo:pos | 1 | 0 | 1 | 0 | 0 | 5 | 0 |
 | modulo:reporte-salud | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| modulo:reservar | 0 | 0 | 2 | 0 | 0 | 3 | 0 |
+| modulo:reservar | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 | modulo:tareas | 6 | 1 | 6 | 0 | 1 | 3 | 0 |
-| modulo:tesoreria | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | modulo:vademecum | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:ventas | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 
@@ -80,13 +76,11 @@ apaga ninguna regla global.
 - `estilos/tokens-medicolegal-kiosco.css:134` `dlfOnda 1.6s ease-out infinite`
 - `estilos/tokens-medicolegal-papel-3.css:49` `dlfLate 2.6s ease-in-out infinite`
 - `estilos/tokens-medicolegal-sello.css:81` `dlsLate 2.6s ease-in-out infinite`
-- `estilos/tokens-pacientes.css:82` `pac-late 2.4s 1.6s ease-out infinite`
 - `estilos/tokens-tareas-semana.css:140` `sm-latido 2s ease-out infinite`
 - `kit/estilos/03-ck-base.css:78` `ckPing 2s ease-out infinite`
 - `kit/estilos/04-ck-pestanas-tabla.css:84` `ckShimmer 1.2s linear infinite`
 - `kit/estilos/ecovita/marca.css:26` `eco-luz-late 3.2s ease-in-out 2s infinite`
 - `kit/estilos/global/21-helpers.css:43` `spinner 0.55s linear infinite`
-- `kit/estilos/global/22-modern.css:30` `crmFloat 6s ease-in-out infinite`
 - `kit/estilos/marco-vidrio/41-shell-v2.css:66` `ecoLoop 46s linear infinite`
 - `kit/estilos/marco-vidrio/41-shell-v2.css:70` `ecoStream 26s linear infinite`
 - `kit/estilos/marco-vidrio/42-corriente.css:23` `ecoAurora 38s ease-in-out infinite alternate`

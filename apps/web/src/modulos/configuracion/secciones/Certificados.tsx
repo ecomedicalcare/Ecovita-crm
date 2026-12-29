@@ -22,7 +22,7 @@ const AUTH: [string, string, string, string][] = [
 /** Sello redondo de la hoja (el del médico en azul, el de la clínica en verde). */
 const SELLO = 'grid size-14 flex-none -rotate-12 place-items-center rounded-full border-2 p-1 text-center text-ficha-xs leading-tight font-extrabold';
 /** Lo que el certificado no lleva hoy se ve casi borrado, para que se note qué cambia al apagarlo. */
-const apagado = (on: boolean) => cn('transition duration-200', !on && 'opacity-15 grayscale');
+const apagado = (on: boolean) => cn('transition dur-panel', !on && 'opacity-15 grayscale');
 
 function Hoja({ s }: { s: Seccion }) {
   const x = numeroCert(s), e = s.d!.extra as Record<string, string | null>, on = (k: string) => s.b<boolean>(k);

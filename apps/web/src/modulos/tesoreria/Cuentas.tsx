@@ -43,7 +43,7 @@ export function Cuentas() {
         : (['banco', 'caja'] as const).map((t) => d.cuentas.some((c) => c.tipo === t) && <section key={t} className="grid gap-4" aria-label={t === 'banco' ? 'Bancos' : 'Cajas chicas'}>
           <h2 className={TITULO}><Icono n={t === 'banco' ? 'landmark' : 'coins'} /> {t === 'banco' ? 'Bancos' : 'Cajas chicas'}</h2>
           <div className="grid grid-cols-ts-cuentas gap-4">{d.cuentas.filter((c) => c.tipo === t).map((c) => (
-            <Tarjeta key={`${t}${c.id}`} como="article" clase={cn('relative grid content-start gap-2 transition-transform duration-200 animable:hover:-translate-y-0.5', c.estatus === 'inactivo' && 'opacity-60')}>
+            <Tarjeta key={`${t}${c.id}`} como="article" clase={cn('relative grid content-start gap-2 transition-transform dur-panel animable:hover:-translate-y-0.5', c.estatus === 'inactivo' && 'opacity-60')}>
               <Link to={`/tesoreria/${t}/${c.id}`} className="ts-cubre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" aria-label={`Ver movimientos de ${c.nombre}`} />
               <header className="flex min-w-0 items-center gap-2"><CajaIcono icono={t === 'banco' ? 'landmark' : 'coins'} tamano="lg" /><div className="grid min-w-0"><b className="truncate">{t === 'banco' ? c.detalle : c.nombre}</b>
                 <small className={SUB}>{t === 'banco' ? `${c.tipo_cuenta || 'Cuenta'} ···${c.numero.slice(-4)} · ${c.moneda}` : `Fondo ${api.dinero(c.fondo)}`}</small></div></header>

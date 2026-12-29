@@ -6,7 +6,7 @@
 
 /** Tarjeta de empresa en la cuadrícula de la lista. */
 export const TARJETA =
-  'relative flex min-w-0 flex-col gap-4 rounded-2xl border border-solid border-border/60 bg-card p-4 shadow-suave transition duration-200 ease-rebote animable:hover:-translate-y-0.5 hover:border-border';
+  'relative flex min-w-0 flex-col gap-4 rounded-2xl border border-solid border-border/60 bg-card p-4 shadow-suave transition dur-panel ease-rebote animable:hover:-translate-y-0.5 hover:border-border';
 /** Tarjeta elegida en la selección múltiple. */
 export const TARJETA_SEL = 'border-marca bg-marca/5';
 /** Cuadrícula de tarjetas: una columna en el celular y las que quepan desde 20 rem. */

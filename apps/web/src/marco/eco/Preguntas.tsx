@@ -36,7 +36,7 @@ export function Preguntas({ modulo, onTocar }: { /** El de la pantalla abierta: 
             <ul aria-label={`Preguntas de ${g.titulo}`} className="m-0 grid list-none grid-cols-1 gap-2 p-0 md:max-lg:grid-cols-2">
               {g.preguntas.map((p) => (
                 <li key={p.id} className="flex min-w-0">
-                  <button type="button" data-pregunta={p.id} onClick={() => onTocar(p)} className="min-h-12 w-full min-w-0 cursor-pointer rounded-md border border-border bg-card p-2 text-left text-sm break-words text-foreground transition-colors duration-150 hover:border-menta focus-visible:outline-2 focus-visible:outline-ring">{p.titulo}</button>
+                  <button type="button" data-pregunta={p.id} onClick={() => onTocar(p)} className="min-h-12 w-full min-w-0 cursor-pointer rounded-md border border-border bg-card p-2 text-left text-sm break-words text-foreground transition-colors dur-control hover:border-menta focus-visible:outline-2 focus-visible:outline-ring">{p.titulo}</button>
                 </li>
               ))}
             </ul>

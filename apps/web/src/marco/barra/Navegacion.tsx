@@ -146,7 +146,7 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
       {/* La píldora del hover la mueve JS (usePildoraIndicador): top, left, ancho, alto y opacidad */}
       <span
         ref={pildora}
-        className="crm-nav-hover pointer-events-none absolute z-0 rounded-md bg-barra-hover in-data-[sb=paleta]:bg-barra/7 in-data-[sb=boton]:bg-barra/7 opacity-0 transition-[top,left,width,height,opacity] duration-300 ease-suave print:hidden"
+        className="crm-nav-hover pointer-events-none absolute z-0 rounded-md bg-barra-hover in-data-[sb=paleta]:bg-barra/7 in-data-[sb=boton]:bg-barra/7 opacity-0 transition-[top,left,width,height,opacity] dur-entrada ease-suave print:hidden"
         aria-hidden="true"
       />
       {/* Liquid rail del ítem activo (ui-6b, ui-marco-1 S4): la pastilla y dos gotas que saltan, unidas por el filtro líquido

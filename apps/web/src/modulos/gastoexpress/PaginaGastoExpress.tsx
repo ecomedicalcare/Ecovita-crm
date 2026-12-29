@@ -29,7 +29,7 @@ export default function PaginaGastoExpress() {
   const dif = r && r.mes.ant > 0 ? Math.round(((r.mes.t - r.mes.ant) / r.mes.ant) * 100) : null;
   const ia = r ? (r.ia_foto || r.ia_texto ? `IA: ${r.ia_foto === 'gemini' || r.ia_texto === 'gemini' ? 'Gemini' : 'Claude'} · ${Math.max(0, r.tope - r.usadas_hoy)} lecturas hoy` : 'Sin IA: se lee en tu teléfono') : '';
   const { capa } = fl;
-  const CTA = 'flex min-h-12 cursor-pointer items-center gap-4 text-left transition duration-200 hover:border-primary active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:hover:-translate-y-0.5';
+  const CTA = 'flex min-h-12 cursor-pointer items-center gap-4 text-left transition dur-panel hover:border-primary active:scale-98 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:hover:-translate-y-0.5';
   return (
     <Pagina>
       <CabeceraPagina icono="zap" titulo="Gasto Express" sub="Registra un gasto con una foto, tu voz o una línea, y se clasifica solo."

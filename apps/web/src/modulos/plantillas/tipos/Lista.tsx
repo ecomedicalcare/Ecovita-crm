@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { conK } from '../clases';
 
 /** Cada plantilla de la lista: franja de su color a la izquierda, marcada al elegirla. */
-const ITEM = 'relative flex items-center gap-1 rounded-lg border border-transparent bg-card transition animable:duration-200 before:absolute before:inset-y-1/4 before:left-0 before:w-1 before:rounded-full before:bg-k';
+const ITEM = 'relative flex items-center gap-1 rounded-lg border border-transparent bg-card transition animable:dur-panel before:absolute before:inset-y-1/4 before:left-0 before:w-1 before:rounded-full before:bg-k';
 const ITEM_BTN = 'flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent py-2 pr-1 pl-2 text-left text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:min-h-12';
 const ITEMS = 'm-0 flex list-none flex-col gap-1 p-0';
 /** Símbolo (Lx, Rx…) en letra de imprenta sobre el color del tipo, suave. */
