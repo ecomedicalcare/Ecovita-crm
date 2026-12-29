@@ -8,6 +8,9 @@
   «En curso»: el límite de uso puede cortar la sesión, y solo sobrevive lo que está en GitHub.
 - **Ahorro de tokens (Carlos, 28-nov-2026): sigue `docs/traspaso.md` §4.3.** Un chat nuevo por ronda, PR con fusión
   automática, pocas capturas y decisiones agrupadas.
+- **Novedades (Carlos, 29-dic-2026):** cada PR que cambie algo que se vea o se use agrega su línea en `docs/novedades.md`
+  (formato en su cabecera, palabras de la clínica, sin códigos). Es lo que la clínica ve en `/novedades` y lo que avisa la
+  campana; lo que se publica sale de «En camino». Lo interno sigue en `docs/CHANGELOG.md`.
 - **Planes por tema:** `docs/planes.md`. Cada línea es una regla vigente; lee el plan del tema antes de trabajar en él.
 - **Interfaz por módulo (Carlos, 9-dic-2026):** `docs/plan-ui-por-modulo.md` manda en el orden de todo lo visual (línea
   gráfica, Tailwind, rendimiento, homogeneidad, textos). Primero la base común (ui-1 … ui-6); luego cada módulo pasa por
