@@ -52,7 +52,7 @@ export interface HorarioDia { dia_semana: number; activo: boolean; hora_inicio: 
 export interface OpcionesAgenda {
   hoy: string; duracion: number; slot: number; extraPorEstudio: number;
   medicos: MedicoAgenda[]; horarios: HorarioDia[]; ars: { id: number; nombre: string }[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null; recurso_id?: number | null }[];
-  perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; anularCobro: boolean; sobrecupo: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean; corregirCobro: boolean };
+  perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; anularCobro: boolean; sobrecupo: boolean; precios: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean; corregirCobro: boolean };
   medico: { id: number } | null;
 }
 export interface KpisAgenda {
@@ -75,6 +75,11 @@ export function estadoVisible(c: Pick<CitaAgenda, 'estado' | 'hora_llegada' | 'h
 
 /** Resumen de un rango (año, mes, semana o día): estados, facturado, cobros por método, pendiente y lo más rentable. */
 export interface ResumenAgenda extends ResumenAgendaSeries {
+  /** Tanda L: horas del horario de cada médico en el período frente a las de sus citas (sin canceladas ni «no vino»). */
+  ocupacion: { id: number; nombre: string; disponibles_min: number; agendadas_min: number }[];
+  /** Meta de citas por día (0 = sin meta) y si quien mira puede cambiarla. */
+  meta_dia: number;
+  puede_meta: boolean;
   desde: string; hasta: string;
   /** false sin «Ver facturas»: los montos llegan en 0 y la web no los muestra. */
   montos: boolean;

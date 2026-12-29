@@ -1,10 +1,10 @@
+import { Boton } from '@/kit';
 import { useRef, useState } from 'react';
 import { formatoTelefono, mensajeRecepcionSchema, type ConfigReserva } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Captcha, type CaptchaApi } from '@/components/ecognia/Captcha';
 import { Campo, CampoArea } from '@/components/ecognia/Campos';
 import { Casilla } from '@/components/ecognia/Chips';
-import { Button } from '@/components/ui/button';
 import { temaAcceso } from '@/marco/hojaPublica';
 import { enviarMensaje } from './useRecepcion';
 
@@ -55,8 +55,8 @@ export function QueMeLlamen({ cfg, listo, volver }: { cfg: ConfigReserva; listo:
       {cfg.captcha.tipo && <Captcha ref={captcha} tipo={cfg.captcha.tipo} sitekey={cfg.captcha.sitekey} accion="reserva" activo boton="Enviar" oscuro={temaAcceso() === 'dark'} />}
       {e.envio && <Aviso tono="peligro" titulo="No se pudo enviar">{e.envio}</Aviso>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" className="h-12 flex-1" disabled={enviando} aria-busy={enviando}>{enviando ? 'Enviando…' : 'Enviar'}</Button>
-        <Button type="button" variant="outline" className="h-12" disabled={enviando} onClick={volver}>Volver</Button>
+        <Boton variante="primary" type="submit" className="h-12 flex-1" disabled={enviando} aria-busy={enviando}>{enviando ? 'Enviando…' : 'Enviar'}</Boton>
+        <Boton type="button" variante="ghost" className="h-12" disabled={enviando} onClick={volver}>Volver</Boton>
       </div>
     </form>
   );

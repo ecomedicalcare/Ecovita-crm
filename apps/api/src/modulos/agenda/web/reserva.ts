@@ -119,6 +119,7 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
   const id = await tx(async (c) => {
     await candadoDia(c, fecha!); // ag-1a / A1: el mismo candado del día que la Agenda (el tope no se pasa entre las dos)
     await revisarTope(c, fecha!);
+    await revisarRepetidas(c, r.telefono, r.documento);
     if (r.hora && (await conflicto(`${fecha} ${hora}`, dur, null, null, c)))
       throw err('Esa hora se acaba de ocupar. Elija otra hora libre.');
     const nuevo = Number(
@@ -214,3 +215,19 @@ export const serviciosWeb = () =>
     coalesce(nullif(trim(i.web_categoria), ''), c.nombre, '') AS categoria, coalesce(i.web_preparacion, '') AS preparacion, i.web_destacado AS destacado
   FROM finanzas.items i LEFT JOIN finanzas.item_categorias c ON c.id = i.categoria_id
   WHERE ${enLinea('i.')} ORDER BY i.web_destacado DESC, i.nombre LIMIT 300`);
+
+/**
+ * SEG-AG-006 (auditoría 29-dic-2026): nadie agota los turnos con un mismo teléfono o documento. Como máximo
+ * MAX_WEB_ACTIVAS citas futuras activas por dato; para más, se llama a la clínica (recepción sí puede agendarlas).
+ */
+export const MAX_WEB_ACTIVAS = 2;
+async function revisarRepetidas(c: Cliente, telefono: string, documento: string | null | undefined) {
+  const tel = (telefono ?? '').replace(/\D/g, '').slice(-10), doc = (documento ?? '').replace(/[\s.-]/g, '').toUpperCase();
+  if (tel.length < 7 && doc.length < 5) return;
+  const n = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND estado IN ('pendiente', 'confirmada')
+      AND fecha >= current_date AND ((:tel <> '' AND right(regexp_replace(coalesce(telefono, ''), '\\D', '', 'g'), 10) = :tel)
+      OR (:doc <> '' AND upper(replace(replace(coalesce(cedula_pasaporte, ''), '-', ''), ' ', '')) = :doc))`,
+    { tel: tel.length >= 7 ? tel : '', doc: doc.length >= 5 ? doc : '' }, c);
+  if ((n?.n ?? 0) >= MAX_WEB_ACTIVAS)
+    throw err(`Ya tiene ${MAX_WEB_ACTIVAS} citas próximas con nosotros. Para agendar otra, llame a la clínica o cambie una desde el enlace «Mi cita».`);
+}

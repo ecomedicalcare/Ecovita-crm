@@ -1,7 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { HORA_OCUPADA } from '@ecovita/shared';
-import { Icono } from '@/kit';
-import { Button } from '@/components/ui/button';
+import { Icono, Boton } from '@/kit';
 import { Spinner } from '@/components/ui/spinner';
 import { Aviso, Pares } from '@/components/ecognia/Bloques';
 import { fechaLegible, hora12 } from '@/components/ecognia/CamposTiempo';
@@ -93,12 +92,12 @@ export default function PaginaMiCita() {
 
           {c.editable && m.modo === 'ver' && (
             <div className={PIE}>
-              <Button variant="outline" size="lg" className="h-12" onClick={() => m.abrir('cancelar')}>
+              <Boton variante="ghost" tamano="lg" className="h-12" onClick={() => m.abrir('cancelar')}>
                 <Icono n="calendar-x" /> Cancelar cita
-              </Button>
-              <Button size="lg" className="h-12" onClick={() => m.abrir('cambiar')}>
+              </Boton>
+              <Boton variante="primary" tamano="lg" className="h-12" onClick={() => m.abrir('cambiar')}>
                 <Icono n="calendar-clock" /> Cambiar día u hora
-              </Button>
+              </Boton>
             </div>
           )}
 
@@ -112,12 +111,12 @@ export default function PaginaMiCita() {
                 </Aviso>
               )}
               <div className={PIE}>
-                <Button variant="outline" size="lg" className="h-12" onClick={() => m.abrir('ver')} disabled={m.enviando}>
+                <Boton variante="ghost" tamano="lg" className="h-12" onClick={() => m.abrir('ver')} disabled={m.enviando}>
                   <Icono n="arrow-left" /> Volver
-                </Button>
-                <Button size="lg" className="h-12" onClick={() => void m.enviar('cambiar')} disabled={!m.fecha || !m.hora || m.enviando}>
+                </Boton>
+                <Boton variante="primary" tamano="lg" className="h-12" onClick={() => void m.enviar('cambiar')} disabled={!m.fecha || !m.hora || m.enviando}>
                   {m.enviando ? <Spinner /> : <Icono n="calendar-check" />} Guardar nuevo horario
-                </Button>
+                </Boton>
               </div>
             </>
           )}
@@ -129,12 +128,12 @@ export default function PaginaMiCita() {
               </Aviso>
               {m.aviso && <Aviso tono="peligro">{m.aviso}</Aviso>}
               <div className={PIE}>
-                <Button variant="outline" size="lg" className="h-12" onClick={() => m.abrir('ver')} disabled={m.enviando}>
+                <Boton variante="ghost" tamano="lg" className="h-12" onClick={() => m.abrir('ver')} disabled={m.enviando}>
                   <Icono n="arrow-left" /> No, volver
-                </Button>
-                <Button variant="destructive" size="lg" className="h-12" onClick={() => void m.enviar('cancelar')} disabled={m.enviando}>
+                </Boton>
+                <Boton variante="danger" tamano="lg" className="h-12" onClick={() => void m.enviar('cancelar')} disabled={m.enviando}>
                   {m.enviando ? <Spinner /> : <Icono n="calendar-x" />} Sí, cancelar cita
-                </Button>
+                </Boton>
               </div>
             </>
           )}

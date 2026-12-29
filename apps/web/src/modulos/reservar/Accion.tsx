@@ -1,5 +1,4 @@
-import { Icono } from '@/kit';
-import { Button } from '@/components/ui/button';
+import { Icono, Boton } from '@/kit';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import { PASOS, type Reserva } from './useReserva';
@@ -15,28 +14,28 @@ const FALTA = ['Elija un servicio para seguir.', 'Elija el día y la hora para s
 export function AccionPrincipal({ r, className, enBoton }: { r: Reserva; className?: string; enBoton?: boolean }) {
   if (r.paso === PASOS.length - 1)
     return (
-      <Button size="lg" className={className} onClick={() => void r.enviar()} disabled={r.enviando}>
+      <Boton variante="primary" tamano="lg" className={className} onClick={() => void r.enviar()} disabled={r.enviando}>
         {r.enviando ? <Spinner /> : <Icono n="calendar-check" />} Reservar cita
-      </Button>
+      </Boton>
     );
   const falta = r.puede ? '' : (FALTA[r.paso] ?? '');
   if (falta)
     return (
       <>
-        <Button
-          size="lg"
-          variant="secondary"
+        <Boton
+          tamano="lg"
+          variante="soft"
           disabled
           className={cn('disabled:text-muted-foreground disabled:opacity-100', className)}
         >
           {enBoton ? falta.replace(' para seguir.', '') : 'Continuar'}
-        </Button>
+        </Boton>
         {!enBoton && <p className="m-0 text-center text-sm text-muted-foreground">{falta}</p>}
       </>
     );
   return (
-    <Button size="lg" className={className} onClick={r.seguir}>
+    <Boton variante="primary" tamano="lg" className={className} onClick={r.seguir}>
       Continuar <Icono n="arrow-right" />
-    </Button>
+    </Boton>
   );
 }

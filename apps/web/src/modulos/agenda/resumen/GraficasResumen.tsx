@@ -12,6 +12,7 @@ import { etiquetaPunto, operacion, textoAnticipacion, textoEspera } from './dato
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const SUB = { hora: 'Hora a hora, con el mismo día de la semana anterior detrás', dia: 'Día a día, con el período anterior detrás', mes: 'Mes a mes, con el período anterior detrás' };
 const plural = (n: number, a: string, b: string) => `${nf(n)} ${n === 1 ? a : b}`;
+const enHoras = (min: number) => `${nf(Math.round(min / 6) / 10)} h`;
 
 function Bloque({ ico, titulo, ancho, children }: { ico: string; titulo: string; ancho?: boolean; children: React.ReactNode }) {
   return (
@@ -35,10 +36,10 @@ export default function GraficasResumen({ r, clave }: { r: ResumenAgenda; clave:
   const cuenta = (n: number) => plural(n, 'cita', 'citas');
   return (
     <>
-      <TarjetaGrafica clave={`${clave}:serie`} titulo="Citas en el período" sub={SUB[r.paso]} icono="chart-column">
+      <TarjetaGrafica clave={`${clave}:serie`} titulo="Citas en el período" sub={r.paso === 'dia' && r.meta_dia ? `${SUB.dia}. La línea es la meta: ${cuenta(r.meta_dia)} por día` : SUB[r.paso]} icono="chart-column">
         {(vista, giro) => (
           <BarrasEstado datos={puntos} vista={vista} giro={giro} etiqueta="Citas en el período" etiquetaPico={r.paso === 'hora' ? 'Hora pico' : 'Día pico'}
-            formato={cuenta} alto={160} />
+            formato={cuenta} alto={160} meta={r.paso === 'dia' && r.meta_dia ? r.meta_dia : undefined} />
         )}
       </TarjetaGrafica>
       {r.paso !== 'hora' && r.calor.length > 0 && (
@@ -79,6 +80,16 @@ export default function GraficasResumen({ r, clave }: { r: ResumenAgenda; clave:
             texto: r.montos ? dinero(m.ingreso) : nf(m.n), extra: r.montos ? <small className="flex-none text-muted-foreground tabular-nums">{nf(m.n)}</small> : undefined,
           }))} />
         </Bloque>
+        {r.ocupacion.length > 0 && (
+          <Bloque ancho ico="gauge" titulo="Ocupación por médico">
+            <ListaBarras completa etiqueta="Ocupación por médico" vacio="" filas={r.ocupacion.map((o) => {
+              const p = Math.min(100, Math.round((o.agendadas_min * 100) / o.disponibles_min));
+              return { clave: o.id, etiqueta: o.nombre, n: p, texto: `${p} %`, titulo: `${o.nombre}: ${enHoras(o.agendadas_min)} agendadas de ${enHoras(o.disponibles_min)} de horario`,
+                color: p >= 90 ? 'var(--color-aviso)' : undefined, extra: <small className="flex-none text-muted-foreground tabular-nums">{enHoras(o.agendadas_min)} de {enHoras(o.disponibles_min)}</small> };
+            })} />
+            <p className="m-0 text-xs text-muted-foreground">Horas de sus citas frente a las de su horario, sin feriados ni ausencias.</p>
+          </Bloque>
+        )}
         <Bloque ico="users" titulo="Pacientes y canal">
           <ListaBarras etiqueta="Pacientes y canal" vacio="Sin pacientes en este período." filas={operacion(r).filter((f) => f.n > 0)} />
         </Bloque>

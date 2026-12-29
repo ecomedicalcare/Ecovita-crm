@@ -1,7 +1,7 @@
 import { NotaCampo } from '@/components/ecognia/Bloques';
 import { cn } from '@/lib/utils';
 import { MET } from './clases';
-import { Icono, usePaleta } from '@/kit';
+import { BarraApilada, Icono, usePaleta } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveProduccion, produccion, type FiltroCierre } from '../api';
 import { dinero } from '../util';
@@ -19,9 +19,7 @@ export function Produccion({ f, filtrar }: { f: FiltroCierre; filtrar: (medico: 
   return (
     <section className={cn(MET.raiz, MET.produccion)} aria-label="Producción por médico">
       <h3 className={MET.produccionTitulo}><Icono n="stethoscope" /> Producción por médico <small>Ventas y Agenda · {dinero(d.total)}</small></h3>
-      <div className={MET.barra} aria-hidden="true">
-        {d.total ? d.medicos.map((m, i) => <i key={m.id ?? 0} style={{ flexGrow: Math.max(0, m.total), ['--c' as string]: series[i % series.length], ['--i' as string]: i }} />) : <i className="is-vacio" />}
-      </div>
+      <BarraApilada animar tramos={d.total ? d.medicos.map((m, i) => ({ clave: m.id ?? 0, valor: Math.max(0, m.total), color: series[i % series.length]! })) : []} />
       <ul className={MET.leyenda}>
         {!d.medicos.length && <li className={MET.vacio}><Icono n="stethoscope" /> Nada cobrado en este período</li>}
         {d.medicos.map((m, i) => (

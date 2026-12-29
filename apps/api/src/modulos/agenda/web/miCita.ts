@@ -89,6 +89,9 @@ export async function leerMiCita(token: string): Promise<MiCita> {
     motivo,
     dias: cfg.dias,
     clinica: cfg.clinica,
+    // UI-RS-008: el servicio de la cita, para contar los turnos libres de la semana con su duración
+    item: Number((await uno<{ i: number }>(`SELECT item_id::int AS i FROM agenda.cita_estudios WHERE cita_id = :id AND deleted_at IS NULL AND item_id IS NOT NULL
+        ORDER BY orden, id LIMIT 1`, { id: f.id }))?.i ?? 0),
   };
 }
 

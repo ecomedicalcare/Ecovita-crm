@@ -1,14 +1,14 @@
+import { Boton } from '@/kit';
 import { useEffect, useRef, useState } from 'react';
 import type { ConfigReserva } from '@ecovita/shared';
-import { Button } from '@/components/ui/button';
-import { Aviso, ANTETITULO } from '@/components/ecognia/Bloques';
-import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { hora12 } from '@/components/ecognia/CamposTiempo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import { claveHoras, claveSemana, pedirHoras, pedirSemana } from './api';
 import { diaLargo, hoyMas, sumarDias } from './fechas';
 import { Semana } from './Semana';
+import { GruposHoras } from './GruposHoras';
 import type { Reserva } from './useReserva';
 
 /**
@@ -25,10 +25,6 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   const h = useConsulta(ch, pedirHoras(ch), { activa: !!r.fecha, frescoMs: 0 });
   const libres = h.datos?.horas.filter((x) => x.libre) ?? [];
   const hueco = s.datos?.dias.find((d) => d.primera);
-  const grupos = [
-    ['Mañana', libres.filter((x) => x.hora < '12:00')],
-    ['Tarde', libres.filter((x) => x.hora >= '12:00')],
-  ] as const;
   const atras = sumarDias(desde, -7) >= primero ? sumarDias(desde, -7) : desde > primero ? primero : null;
   const adelante = sumarDias(desde, 7) <= ultimo ? sumarDias(desde, 7) : null;
   // res-7 (R8): el paso abre con el primer día que tiene turnos ya elegido y sus horas a la vista
@@ -58,9 +54,9 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
         <Aviso
           tono="peligro"
           accion={
-            <Button variant="soft" className="pointer-coarse:h-12" onClick={() => void s.recargar()}>
+            <Boton variante="soft" className="pointer-coarse:h-12" onClick={() => void s.recargar()}>
               Reintentar
-            </Button>
+            </Boton>
           }
         >
           {s.error}
@@ -71,8 +67,8 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
           tono="info"
           icono="zap"
           accion={
-            <Button
-              variant="soft"
+            <Boton
+              variante="soft"
               className="pointer-coarse:h-12"
               onClick={() => {
                 enfocar.current = true;
@@ -80,7 +76,7 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
               }}
             >
               Elegirlo
-            </Button>
+            </Boton>
           }
         >
           El primer turno libre es el {diaLargo(hueco.fecha)} a las {hora12(hueco.primera)}
@@ -100,26 +96,7 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
           {h.datos && !libres.length && (
             <Aviso tono="aviso">{h.datos.mensaje || 'No quedan turnos libres ese día. Elija otro día.'}</Aviso>
           )}
-          {grupos.map(
-            ([t, hs]) =>
-              hs.length > 0 && (
-                <section key={t} className="grid gap-2">
-                  <h2 className={`${ANTETITULO} m-0`}>{t}</h2>
-                  <GrupoOpciones etiqueta={`Horas de la ${t.toLowerCase()}`} columnas={4}>
-                    {hs.map((x) => (
-                      <Opcion
-                        key={x.hora}
-                        seleccionado={r.hora === x.hora}
-                        onClick={() => r.setHora(x.hora)}
-                        className="justify-center tabular-nums pointer-coarse:min-h-12"
-                      >
-                        {hora12(x.hora)}
-                      </Opcion>
-                    ))}
-                  </GrupoOpciones>
-                </section>
-              ),
-          )}
+          <GruposHoras horas={libres.map((x) => x.hora)} hora={r.hora} elegir={r.setHora} />
         </div>
       )}
     </div>

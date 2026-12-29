@@ -23,6 +23,7 @@ import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { reporteAnual } from '@/modulos/agenda/reporteAnual';
 import { exportarCitas } from '@/modulos/agenda/exportar';
 import { crearEnlaceTv, enlaceTv, llamadoPrueba } from '@/modulos/agenda/tv/enlace';
+import { exportarResumen, guardarMeta } from '@/modulos/agenda/resumenExtra';
 import { resumenDiarioPrueba } from '@/modulos/agenda/avisos/resumenDiario';
 import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/avisos/disparos';
 import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
@@ -124,6 +125,8 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     tv_enlace: () => crearEnlaceTv(q, p),
     llamar_prueba: () => llamadoPrueba(q, p),
     resumen_diario_prueba: () => resumenDiarioPrueba(q, p),
+    resumen_meta: () => guardarMeta(q, i, p), // tanda L: meta de citas por día del Resumen
+    resumen_pdf: () => exportarResumen(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await idempotente(req, ctx.usuarioId, `agenda.${accion}`, i, w[accion]), SIN_CACHE); // fin-14b

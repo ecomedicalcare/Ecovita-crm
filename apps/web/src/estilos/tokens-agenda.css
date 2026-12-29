@@ -1,3 +1,14 @@
+/* COL-AG-004 (auditoría 29-dic-2026): colores de los estados de la cita como tokens (antes, hex fijos en JS). La web los usa
+   con var(--estado-*), así cada tema o paleta los puede ajustar; los impresos y la API siguen con los hex de shared. */
+:root {
+  --estado-pendiente: #f59e0b;
+  --estado-confirmada: #3b82f6;
+  --estado-en-sala: #8b5cf6;
+  --estado-en-atencion: #06b6d4;
+  --estado-completada: #10b981;
+  --estado-cancelada: #94a3b8;
+  --estado-no_show: #ef4444;
+}
 /*
  * Tokens y utilidades de la Agenda (plan CSS propio, fase C, ronda C-ag2). Siguen las reglas de estilos/tokens.css;
  * van aparte para que cada archivo quede por debajo de 300 líneas.

@@ -1,4 +1,4 @@
-import { ESTADOS_VISIBLES, estadoVisible, type CitaAgenda, type HorarioDia } from '@ecovita/shared';
+import { ESTADOS_VISIBLES, estadoVisible, type CitaAgenda, type EstadoVisible, type HorarioDia } from '@ecovita/shared';
 
 /** Fechas de la Agenda (cadenas 'AAAA-MM-DD' en hora de Santo Domingo; sin depender de la zona del equipo). */
 export const d2s = (d: Date) => d.toISOString().slice(0, 10);
@@ -41,7 +41,9 @@ export const minutos = (hhmm: string) => { const [h = 0, m = 0] = hhmm.split(':'
 export const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 
 export const vis = (c: CitaAgenda) => estadoVisible(c);
-export const colorDe = (c: CitaAgenda) => ESTADOS_VISIBLES[vis(c)][1];
+/** Color del estado como token (COL-AG-004): `var(--estado-x)`, que sigue al tema; para Chart.js usar los hex de shared. */
+export const colorEstado = (k: EstadoVisible) => `var(--estado-${k})`;
+export const colorDe = (c: CitaAgenda) => colorEstado(vis(c));
 export const nombreEstado = (c: CitaAgenda) => ESTADOS_VISIBLES[vis(c)][0];
 export const estudiosTxt = (c: CitaAgenda) => (c.estudios.length ? c.estudios.map((e) => e.estudio).join(', ') : c.estudio ?? 'Cita');
 /**

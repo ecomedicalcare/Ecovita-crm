@@ -8,6 +8,8 @@ const esquema = z.object({
   DB_USER: z.string().default(''),
   DB_PASSWORD: z.string().default(''),
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET debe tener al menos 32 caracteres'),
+  /** SEG-AG-008: clave propia del enlace «Mi cita»; vacía = la de JWT_ACCESS_SECRET (los enlaces ya enviados siguen valiendo). */
+  MI_CITA_SECRET: z.string().default(''),
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET debe tener al menos 32 caracteres'),
   JWT_ACCESS_TTL: z.coerce.number().int().default(900),
   JWT_REFRESH_TTL: z.coerce.number().int().default(604800),

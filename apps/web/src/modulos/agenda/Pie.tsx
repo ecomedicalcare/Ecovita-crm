@@ -1,6 +1,7 @@
 import { ESTADOS_VISIBLES, type CitaAgenda, type EstadoVisible } from '@ecovita/shared';
-import { vis } from './util';
+import { colorEstado, vis } from './util';
 import { cn } from '@/lib/utils';
+import { BarraApilada } from '@/kit';
 
 /** Clases del pie (plan CSS propio, C-ag2): el color de cada estado llega en --c. */
 const PIE = {
@@ -8,8 +9,6 @@ const PIE = {
   cuenta: 'inline-flex items-center gap-1.5 whitespace-nowrap text-muted-foreground [&_b]:font-extrabold [&_b]:text-foreground',
   vivo: (carga: boolean) =>
     cn('relative size-2 rounded-full after:absolute after:-inset-0.75 after:rounded-full after:border-2 animable:after:animate-onda', carga ? 'bg-aviso after:border-aviso' : 'bg-ok after:border-ok'),
-  barra: 'flex h-1.75 min-w-24 flex-1 basis-32 gap-0.5 overflow-hidden rounded-full bg-foreground/7',
-  tramo: 'min-w-0.75 flex-1 basis-0 cursor-pointer bg-c transition-all dur-entrada',
   grupo: 'inline-flex flex-wrap items-center gap-0.5',
   chip: (o: { cero?: boolean; apagado?: boolean; dia?: boolean }) =>
     cn(
@@ -42,15 +41,12 @@ export function Pie({ citas, festivos, foco, fijo, setFoco, setFijo, cargando }:
   return (
     <footer className={PIE.raiz} role="group" aria-label="Estados de las citas en esta vista">
       <span className={PIE.cuenta}><i className={PIE.vivo(!!cargando)} aria-hidden="true" /><b>{tot}</b> cita{tot === 1 ? '' : 's'} en esta vista</span>
-      <span className={PIE.barra} aria-hidden="true">
-        {(Object.keys(ESTADOS_VISIBLES) as EstadoVisible[]).filter((k) => n.get(k)).map((k) => (
-          <i key={k} className={cn(PIE.tramo, activo && activo !== k && 'opacity-25')} style={{ flexGrow: n.get(k), ['--c' as string]: ESTADOS_VISIBLES[k][1] }} onClick={() => setFijo(fijo === k ? null : k)} />
-        ))}
-      </span>
+      <BarraApilada fina className="min-w-24 flex-1 basis-32"
+        tramos={(Object.keys(ESTADOS_VISIBLES) as EstadoVisible[]).map((k) => ({ clave: k, valor: n.get(k) ?? 0, color: colorEstado(k), apagado: !!activo && activo !== k, onClick: () => setFijo(fijo === k ? null : k) }))} />
       <span className={PIE.grupo}>
         {/* S7 (VIS-014): solo los estados que tienen citas en la vista (y el fijado, para poder soltarlo) */}
         {(Object.keys(ESTADOS_VISIBLES) as EstadoVisible[]).filter((k) => n.get(k) || fijo === k).map((k) => (
-          <button key={k} type="button" className={PIE.chip({ cero: !n.get(k), apagado: !!fijo && fijo !== k })} style={{ ['--c' as string]: ESTADOS_VISIBLES[k][1] }} {...chip(k)}>
+          <button key={k} type="button" className={PIE.chip({ cero: !n.get(k), apagado: !!fijo && fijo !== k })} style={{ ['--c' as string]: colorEstado(k) }} {...chip(k)}>
             <i className={PIE.punto} /><span className="max-md:hidden">{ESTADOS_VISIBLES[k][0]}</span><b>{n.get(k) ?? 0}</b>
           </button>
         ))}

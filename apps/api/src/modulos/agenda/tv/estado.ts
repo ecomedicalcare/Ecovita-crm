@@ -18,7 +18,7 @@ export async function opcionesTv(): Promise<OpcionesTv> {
     titulo: (await cfgTexto('tv_titulo', 'Turnos')).trim() || 'Turnos',
     mensaje: await cfgTexto('tv_mensaje', 'Le llamaremos por su nombre. Gracias por su paciencia.'),
     nombreModo: (['iniciales', 'nombre_apellido', 'completo'].includes(modo) ? modo : 'nombre_apellido') as ModoNombreTv,
-    estudio: await cfgBool('tv_mostrar_estudio', true), medico: await cfgBool('tv_mostrar_medico', true), turno: await cfgBool('tv_mostrar_turno', true),
+    estudio: await cfgBool('tv_mostrar_estudio', false), medico: await cfgBool('tv_mostrar_medico', true), turno: await cfgBool('tv_mostrar_turno', true),
     sonido: await cfgBool('tv_sonido', true), voz: await cfgBool('tv_voz', false), refresco: await cfgNum('tv_refresco', 5, 3, 60),
     vozTexto: voz ? voz.slice(0, 200) : 'Turno {turno}. {nombre}. Favor pasar con {medico}.',
     vozRepetir: await cfgNum('tv_voz_repetir', 2, 1, 3), vozVel: Math.max(0.7, Math.min(1.3, Number(await cfgTexto('tv_voz_velocidad', '0.9')) || 0.9)),
