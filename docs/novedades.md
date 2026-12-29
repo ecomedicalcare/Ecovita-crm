@@ -16,6 +16,13 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 29-dic-2026
+- Nuevo · Agenda: el resumen muestra la ocupación de cada médico (horas de citas frente a su horario), una meta de
+  citas por día en la gráfica y se descarga en PDF.
+- Mejora · Agenda: cobrar un precio distinto al del catálogo o dar descuento en una cita pide el permiso «Cambiar precios
+  y descuentos», que se da en Usuarios.
+- Mejora · Reservar en línea: botón fijo para hablar con la recepcionista, horarios en Mañana y Tarde, y menos reservas
+  repetidas desde un mismo teléfono o documento.
+- Mejora · Pantalla de turnos: el enlace de la televisión vence a los 180 días y ya no muestra el estudio por defecto.
 - Arreglo · Eco: el asistente habla siempre con la voz elegida en Configuración, desde que se abre hasta que se cierra.
 - Mejora · Agenda y Ventas: al elegir el servicio para facturar, si el nombre no cabe en el campo se ve completo debajo.
 - Nuevo · Novedades: esta pantalla. Aquí queda cada mejora que se publica, y la campana avisa cuando hay algo nuevo
