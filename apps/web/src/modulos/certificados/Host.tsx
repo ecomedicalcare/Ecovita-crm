@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Boton, Icono, Modal, toast } from '@/kit';
+import { Boton, Icono, Modal, Relleno, toast } from '@/kit';
 import { idsZip } from './api';
 import type { PedidoCert } from './eventos';
 import type { AccCert } from './menus';
@@ -61,7 +61,7 @@ export function HostCert({ a }: { a: AccCert }) {
         </div> : <div className="flex flex-col gap-4 text-sm" aria-live="polite">
           {zip?.paso === 'error' ? <p className="m-0 flex items-center gap-2 text-destructive-texto [&>svg]:size-4"><Icono n="circle-alert" /> {zip.msg}</p> : <>
             <div className="flex justify-between gap-2"><b>{zip?.paso === 'armando' ? `Generando PDF ${Math.min(zip.a.hechos + 1, zip.a.total)} de ${zip.a.total}` : '¡ZIP descargado!'}</b><span>{pct}%</span></div>
-            <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Avance del ZIP"><i className="block h-full rounded-full bg-primary animable:transition-all" style={{ width: `${Math.max(pct, 3)}%` }} /></div>
+            <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Avance del ZIP"><Relleno pct={Math.max(pct, 3)} className="bg-primary" /></div>
             {zip?.paso === 'armando' && zip.a.actual && <p className="m-0 truncate text-xs text-muted-foreground">{zip.a.actual}</p>}
             {zip?.paso === 'listo' && <ul className="m-0 grid list-none gap-2 p-0 [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4"><li><Icono n="file-check-2" /> {zip.ok} certificado{zip.ok === 1 ? '' : 's'} en PDF — el archivo comprimido está listo.</li>
               {zip.errores.length > 0 && <li className="text-destructive-texto"><Icono n="circle-alert" /> {zip.errores.length} con error (ver _errores.txt)</li>}</ul>}

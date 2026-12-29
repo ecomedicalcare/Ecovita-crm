@@ -59,7 +59,7 @@ function Tamanos({ s }: { s: Seccion }) {
           <Mm s={s} k="sello_medico_ancho_mm" l="Sello rectangular — ancho" min={10} max={60} /><Mm s={s} k="sello_medico_alto_mm" l="Sello rectangular — alto" min={10} max={60} />
         </div>
         <figure className="m-0 flex flex-col items-center gap-4 rounded-2xl bg-papel p-4 text-ficha-tinta shadow-hoja" aria-label="Tamaños a escala">
-          <span className="block border-b border-papel-tenue transition-all duration-200 [&_svg]:size-full" style={{ width: px(b('firma_medico_width_mm')), height: px(b('firma_medico_height_mm')) }}><svg viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M5 30 C 20 5, 30 35, 45 18 S 70 30, 80 12 S 105 28, 115 15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></span>
+          <span className="block border-b border-papel-tenue [&_svg]:size-full" style={{ width: px(b('firma_medico_width_mm')), height: px(b('firma_medico_height_mm')) }}><svg viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M5 30 C 20 5, 30 35, 45 18 S 70 30, 80 12 S 105 28, 115 15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></span>
           <span className="flex items-center gap-4 [&_i]:grid [&_i]:place-items-center [&_i]:border-2 [&_i]:border-double [&_i]:border-ficha-tinta [&_i]:text-ficha-sm [&_i]:font-extrabold [&_i]:not-italic [&_i]:transition [&_i]:duration-200">
             <i className="rounded-full" style={{ width: px(b('sello_medico_size_mm')), height: px(b('sello_medico_size_mm')) }}>Circular</i>
             <i className="rounded-sm" style={{ width: px(b('sello_medico_ancho_mm')), height: px(b('sello_medico_alto_mm')) }}>Rectangular</i></span>

@@ -63,6 +63,7 @@ export {
 export {
   BotonEnviar,
   GrupoAvatares,
+  Relleno,
   TextoEscribe,
   confeti,
   useFlip,

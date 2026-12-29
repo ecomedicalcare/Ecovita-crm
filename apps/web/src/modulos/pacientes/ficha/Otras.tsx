@@ -2,7 +2,7 @@ import { rutaValidar } from '@ecovita/shared';
 import { useEffect, useState } from 'react';
 import { SelloApostilla } from '../../certificados/SelloApostilla';
 import type { DatosFicha } from '@ecovita/shared';
-import { Icono, toast } from '@/kit';
+import { Icono, Relleno, toast } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { enCrm, rutaHistoria } from '../api';
 import { pdf as pdfHc } from '../../historia/api';
@@ -25,7 +25,7 @@ const DINERO_CIFRA = 'text-xl font-extrabold tabular-nums';
 function Barra({ pct }: { pct: number }) {
   const [w, setW] = useState(0);
   useEffect(() => { const t = window.setTimeout(() => setW(pct), 60); return () => window.clearTimeout(t); }, [pct]);
-  return <div className="h-1.75 overflow-hidden rounded-full bg-muted-foreground/15"><i className="block h-full rounded-full bg-tono transition-all duration-1000" style={{ width: `${w}%` }} /></div>;
+  return <div className="h-1.75 overflow-hidden rounded-full bg-muted-foreground/15"><Relleno pct={w} className="bg-tono" /></div>;
 }
 
 export function Hc({ d, id, crear }: P & { crear: boolean }) {

@@ -80,7 +80,7 @@ function clasesTw(texto, linea) {
 function escanearCodigo(ruta) {
   const rel = relative(SRC, ruta);
   const txt = readFileSync(ruta, 'utf8');
-  const guarda = /sinMovimiento|data-motion|prefers-reduced-motion|reducedMotion|usarMovimiento/.test(txt);
+  const guarda = /sinMovimiento|data-motion|prefers-reduced-motion|reducedMotion|usarMovimiento|calma\(\)|C\.reduce\b/.test(txt);
   const efectos = [];
   txt.split('\n').forEach((l, i) => {
     if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;

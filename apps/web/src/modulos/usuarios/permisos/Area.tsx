@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { CajaIcono } from '@/components/ecognia/Insignias';
-import { Icono, Interruptor } from '@/kit';
+import { Icono, Interruptor, Relleno } from '@/kit';
 import { cn } from '@/lib/utils';
 import { ETIQUETA, clavesDe, encendidos, type Area as TArea, type ModuloPerm, type Valores } from './catalogo';
 
@@ -81,7 +81,7 @@ export const Area = memo(function Area({ a, v, ini, q, onPoner }: Omit<Props, 'i
         <div className="grid min-w-20 gap-1 sm:min-w-30">
           <span className="flex items-baseline justify-end gap-1 text-xs whitespace-nowrap text-muted-foreground"><b className="text-lg text-foreground tabular-nums">{n}</b>/{a.n}{c > 0 && <em className="text-2xs font-bold text-aviso-texto not-italic">{c} sin guardar</em>}</span>
           <span className="block h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${a.l}: ${n} de ${a.n}`} aria-valuenow={pc} aria-valuemin={0} aria-valuemax={100}>
-            <i className="block h-full rounded-full bg-primary transition-all duration-500 motion-reduce:transition-none" style={{ width: `${pc}%` }} /></span>
+            <Relleno pct={pc} className="bg-primary" /></span>
         </div>
         <Sw on={n === a.n} medio={n > 0 && n < a.n} etiqueta={`Toda el área ${a.l}`} onCambiar={(si) => onPoner(ks, si)} />
       </header>

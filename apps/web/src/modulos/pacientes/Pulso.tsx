@@ -1,5 +1,5 @@
 import type { StatsPacientes } from '@ecovita/shared';
-import { Contador, Icono, hace, money, nf } from '@/kit';
+import { Contador, hace, Icono, money, nf, Relleno } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -85,7 +85,7 @@ export function Pulso({ s, irChip }: Props) {
           <ul className="m-0 flex min-w-0 flex-1 list-none flex-col gap-3 p-0">
             <li>
               <span className={MINI_K}>Con historia clínica</span><span className={MINI_V}>{nf(s.conHc)} de {nf(s.activos)} · {s.pctHc} %</span>
-              <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-muted-foreground/15"><i className="pac-barra-hc block h-full rounded-full transition-all duration-1000" style={{ width: `${s.pctHc}%` }} /></span>
+              <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-muted-foreground/15"><Relleno pct={s.pctHc} className="pac-barra-hc" /></span>
             </li>
             <li>
               <button type="button" className={cn('relative block min-h-12 w-full cursor-pointer rounded-2xl border border-dashed border-border bg-transparent py-2 pr-8 pl-3 text-left transition hover:border-aviso hover:bg-aviso/5 active:scale-98', FOCO)} onClick={() => irChip('incompletos')}>
