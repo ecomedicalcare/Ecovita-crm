@@ -121,8 +121,16 @@ for (const [equipo, width, height] of [['computadora', 1280, 768], ['celular', 3
 
 test('el icono es la esfera de red en todos lados', async ({ page }) => {
   await preparar(page);
-  const pintada = (s: string) => page.locator(s).first().evaluate((n) => { const c = n as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i]! > 200) k++; return k / (c.width * c.height); });
-  await expect.poll(() => pintada('.eco-flotante [data-eco-red]')).toBeGreaterThan(0.6);
+  // eco-19 (Carlos, 29-dic-2026: «que el icono se vea sin fondo atrás»): la red se dibuja, pero las esquinas del lienzo quedan
+  // transparentes; antes un cristal oscuro llenaba todo el círculo
+  const pintada = (s: string) => page.locator(s).first().evaluate((n) => {
+    const c = n as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i]! > 40) k++;
+    const borde = d[(Math.round(c.height * 0.02) * c.width + Math.round(c.width * 0.5)) * 4 + 3]!;
+    return { red: k / (c.width * c.height), borde };
+  });
+  await expect.poll(async () => (await pintada('.eco-flotante [data-eco-red]')).red).toBeGreaterThan(0.05);
+  expect((await pintada('.eco-flotante [data-eco-red]')).borde).toBeLessThan(20);
   await page.goto('/configuracion/inteligencia?s=asistente');
   await page.getByRole('tab', { name: 'Voz y nombre' }).click();
   await expect(page.locator('main .eco-orbe [data-eco-red]').first()).toBeAttached();
