@@ -5,8 +5,8 @@ opción B.** La opción A queda registrada para cuando se decida vender.
 
 ## 1. Lo que ya había en `main` (revisado el 9-dic)
 
-- Hoy Ecognia se publica en **`medicrm.ecomedicc.do`** (`.github/workflows/desplegar-smarterasp.yml`,
-  `docs/flujo-migracion.md`, `docs/pendientes-produccion.md`). Todavía va por `http://`, sin certificado.
+- El 9-dic Ecognia se publicaba en **`medicrm.ecomedicc.do`**, por `http://` y sin certificado. Desde el 28-dic vive en
+  **`https://ecognia.ecomedicc.do`** (§5 y §6).
 - El multiempresa ya se nombraba en varios documentos, pero ninguno era un plan de dominios:
   - `docs/marca-ecognia.md` y `docs/plan-identidad-ecognia.md` tratan de la marca, no de la dirección;
   - `docs/plan-escritorio-offline.md` §6 separa los datos por empresa (`empresa_id` o una base por empresa);
@@ -111,3 +111,28 @@ Lo hace Carlos en los paneles; Claude lo guía por capturas. Ninguna clave se ma
    conserva (plan limpio).
 10. **Después:** avisar que las huellas o Face ID se vuelven a registrar en Mi perfil › Seguridad; cambiar UptimeRobot a la
    dirección nueva; si una página web externa manda reservas, revisar `WEB_RESERVA_ORIGENES` y `WEB_RESERVA_EXITO`.
+
+## 6. Inventario de enlaces y QR que usaban `medicrm` (29-dic-2026)
+
+Revisado en `main` (commit `625bc85`). **En el código no queda ninguna dirección `medicrm`.** Cada QR y enlace sale de la
+página abierta (`location.origin`, en la web) o de `APP_URL` (en la API), así que todo lo que se genere desde
+`ecognia.ecomedicc.do` sale ya con la dirección nueva, sin tocar código. Los PDF no se guardan: se arman al pedirlos, y
+al reimprimir un documento su QR sale con `ecognia`. Las validaciones (`/validar/...`) van por la clave del documento,
+no por el dominio.
+
+| Qué | De dónde sale la dirección | Qué hacer |
+|---|---|---|
+| QR de facturas, cotizaciones, certificados, recetas e indicaciones, notas, evaluaciones, reporte de salud, PACS y médico-legales | `location.origin` (web) o `APP_URL` (API, `medicolegal/verificar`) | Nada. Lo impreso antes del 30-dic se borra con el vaciado (lim-2) |
+| **Carnet del paciente** (QR a `/pacientes/<id>`) | `location.origin` | **Reimprimir** los carnets que se hayan entregado: los pacientes quedan tras el vaciado y su QR viejo apunta a `medicrm` |
+| Correos (citas, avisos, nómina, honorarios, accesos, logo) | `APP_URL` | Nada si `APP_URL` ya es `https://ecognia…`. Los correos ya enviados con `medicrm` dejan de abrir; reenviar solo lo vigente |
+| TV de turnos (`/tv`, `/panel-tv`) | `location.origin` + clave | Abrir de nuevo el enlace desde Configuraciones › Turnos o Inicio › TV y cargarlo en la pantalla |
+| Tableta de ponche (`/tableta-ponche`) | `location.origin` + llave | Volver a abrirla desde Nómina › Ponche › Tableta |
+| Reservas en la web de la clínica (`reservar.js`) | `location.origin` | Copiar de nuevo el código de Configuraciones › Horarios › Reserva en línea y pegarlo en la web |
+| Webhook de WhatsApp/Instagram en Meta | `APP_URL` + `/api/publico/meta` | Cambiarlo en Meta si está activo |
+| Google y Microsoft (inicio de sesión) | `APP_URL` | Ya hechos con `ecognia` (28-dic). Quitar `medicrm` de los clientes viejos cuando ya no se use |
+| Huellas y Face ID (llaves de acceso) | dominio de `APP_URL` | Cada usuario las registra otra vez en Mi perfil › Seguridad |
+| POS sin conexión y app instalada | se guardan por dominio en cada equipo | Antes de quitar `medicrm`, subir las ventas pendientes del POS en cada caja; luego instalar la app desde `ecognia` y borrar la vieja |
+| Valores escritos a mano en la base (textos de configuración, plantillas) | lo que alguien haya escrito | Correr `tools/buscar-medicrm.sql` (solo lee) y corregir lo que salga desde su pantalla |
+| Favoritos, UptimeRobot, captcha | fuera del CRM | Cambiar a la dirección nueva |
+
+El código de 2FA (Google Authenticator) no depende del dominio y sigue igual.
