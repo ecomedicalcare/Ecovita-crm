@@ -226,12 +226,10 @@
 @utility rounded-heredado {
   @apply rounded-[inherit];
 }
-
 /* Lista de atajos: la tecla a su medida + la descripción que se estira (fase B4). */
 @utility grid-cols-tecla-texto {
   @apply grid-cols-[auto_1fr];
 }
-
 /* Ítem del menú lateral (fase B3): caja del ícono + texto + contador (+ flecha del submenú). Táctil y con mouse. */
 @utility grid-cols-item {
   @apply grid-cols-[2.125rem_minmax(0,1fr)_auto];
@@ -245,10 +243,13 @@
 @utility grid-cols-item-padre-fino {
   @apply grid-cols-[1.625rem_minmax(0,1fr)_auto_auto];
 }
-
 /* Tarjetas de opción (Personalizar: modo, paleta, densidad, corriente, fondos): tantas columnas de 8.5rem como quepan. */
 @utility grid-cols-opciones {
   @apply grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))];
+}
+/* Muestras del /kit: tantas columnas de 16rem como quepan, una sola en el celular. */
+@utility grid-cols-muestras {
+  @apply grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))];
 }
 /* Muestra de un color «transparent»: cuadritos grises como en los editores de imagen. */
 @utility bg-cuadros {

@@ -78,7 +78,7 @@
 
 /* ── Ventana (Modal: .ck-modal-ov > .ck-modal > __head / __body / __foot) ── */
 .ck-modal-ov {
-  @apply fixed inset-0 z-9700 flex items-center justify-center bg-black/55 p-5 opacity-0 backdrop-blur-sm transition-opacity duration-300 max-md:items-end max-md:p-0;
+  @apply fixed inset-0 z-9700 flex items-center justify-center bg-black/55 p-5 opacity-0 backdrop-blur-sm transition-opacity duration-250 max-md:items-end max-md:p-0;
 }
 .ck-modal-ov[hidden] {
   @apply hidden;
@@ -89,7 +89,7 @@
 /* Entrada con transform (no translate/scale): el arrastre de la hoja del celular mueve el transform en línea. */
 .ck-modal {
   @apply relative flex w-full max-w-205 flex-col rounded-xl border border-border bg-card text-card-foreground shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:max-w-none max-md:rounded-t-xl max-md:rounded-b-none;
-  @apply max-h-[min(92vh,980px)] [transform:translateY(18px)_scale(0.97)] [transition:transform_0.35s_var(--ck-spring)];
+  @apply max-h-[min(92vh,980px)] [transform:translateY(18px)_scale(0.97)] [transition:transform_var(--ck-dur-panel)_var(--ck-spring)];
 }
 .ck-modal-ov.is-open .ck-modal {
   @apply [transform:none];
@@ -133,7 +133,7 @@
 }
 @media (width < 48rem) {
   .ck-modal-ov .ck-modal {
-    @apply [transform:translateY(100%)] [transition:transform_0.38s_cubic-bezier(0.32,0.72,0,1)];
+    @apply [transform:translateY(100%)] [transition:transform_var(--ck-dur-entrada)_cubic-bezier(0.32,0.72,0,1)];
   }
   .ck-modal-ov.is-open .ck-modal {
     @apply [transform:none];
@@ -151,7 +151,7 @@
 
 /* ── Panel lateral (Panel: .ck-drawer-ov + aside.ck-drawer > __head / __body / __foot) ── */
 .ck-drawer-ov {
-  @apply fixed inset-0 z-9600 bg-black/45 opacity-0 backdrop-blur-xs transition-opacity duration-300;
+  @apply fixed inset-0 z-9600 bg-black/45 opacity-0 backdrop-blur-xs transition-opacity duration-250;
 }
 .ck-drawer-ov[hidden] {
   @apply hidden;
@@ -162,7 +162,7 @@
 .ck-drawer {
   --k: var(--ck-acc);
   @apply invisible fixed inset-y-0 right-0 z-9650 flex w-full max-w-150 flex-col rounded-l-2xl border-l border-border bg-card text-card-foreground shadow-lg;
-  @apply [transform:translateX(105%)] [transition:transform_0.38s_var(--ck-ease)];
+  @apply [transform:translateX(105%)] [transition:transform_var(--ck-dur-panel)_var(--ck-ease)];
 }
 .ck-drawer.is-open {
   @apply visible;

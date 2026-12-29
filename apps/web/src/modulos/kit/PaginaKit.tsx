@@ -8,6 +8,7 @@ import { MuestraTabla } from './MuestraTabla';
 import { MuestraGaleria } from './MuestraGaleria';
 import { MuestraAccion } from './MuestraAccion';
 import { MuestraMovimiento } from './MuestraMovimiento';
+import { MuestraCatalogoMov } from './MuestraCatalogoMov';
 import { MuestraGraficas } from './MuestraGraficas';
 
 // Las primitivas de shadcn (Radix) se cargan solo al abrir su pestaña.
@@ -84,7 +85,7 @@ export function PaginaKit() {
             modernos: <MuestraModernos />,
             galeria: <MuestraGaleria />,
             accion: <MuestraAccion />,
-            movimiento: <MuestraMovimiento />,
+            movimiento: <><MuestraCatalogoMov /><MuestraMovimiento /></>,
             graficas: <MuestraGraficas />,
             primitivas: (
               <Suspense fallback={null}>

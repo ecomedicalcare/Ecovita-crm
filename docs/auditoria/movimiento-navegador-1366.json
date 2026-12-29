@@ -1,0 +1,38 @@
+{
+  "fecha": "2026-12-29",
+  "ancho": 1366,
+  "filas": [
+    {
+      "ruta": "/",
+      "al_entrar": 28,
+      "animaciones": 20,
+      "transiciones": 8,
+      "ultima_ms": 1660,
+      "cls": 0.004,
+      "reposo": 6,
+      "reposo_infinitas": 2,
+      "reposo_nombres": "crmShPulse×4, late-v×1, eco-flota×1",
+      "raf_por_s": 52,
+      "apagado": 0,
+      "apagado_nombres": "",
+      "raf_apagado": 121,
+      "nombres": "ecoAparece×11, crmShPulse×4, mece×1, late-v×1, ckTabIco×1"
+    },
+    {
+      "ruta": "/pacientes",
+      "al_entrar": 30,
+      "animaciones": 28,
+      "transiciones": 2,
+      "ultima_ms": 1785,
+      "cls": 0.001,
+      "reposo": 1,
+      "reposo_infinitas": 1,
+      "reposo_nombres": "eco-flota×1",
+      "raf_por_s": 47,
+      "apagado": 0,
+      "apagado_nombres": "",
+      "raf_apagado": 116,
+      "nombres": "pac-crece×10, ckRise×10, ecoAparece×4, mece×1, ckPop×1"
+    }
+  ]
+}
