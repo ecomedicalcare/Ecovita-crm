@@ -29,7 +29,7 @@ export const ESP = {
   lista: 'm-0 flex list-none flex-col p-0',
   item: 'flex items-center gap-2 border-b border-border/80 py-4',
   texto: 'flex min-w-0 flex-1 flex-col gap-0.5 [&_small]:text-xs [&_small]:text-muted-foreground',
-  contactado: 'text-xs font-semibold text-info',
+  contactado: 'text-xs font-semibold text-info-texto',
   botones: 'flex items-center gap-2',
 };
 

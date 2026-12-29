@@ -17,6 +17,8 @@ import { produccion } from '@/modulos/agenda/produccion';
 import { completarFacturas, porRevisar } from '@/modulos/agenda/porRevisar';
 import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
+import { exigir, log, puede } from '@/modulos/agenda/comun';
+import { exigirCitaPropia, medicoPropio } from '@/modulos/agenda/propias';
 import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { reporteAnual } from '@/modulos/agenda/reporteAnual';
 import { exportarCitas } from '@/modulos/agenda/exportar';
@@ -34,6 +36,8 @@ export const runtime = 'nodejs';
 const recs = (v: string | null) => (v ?? '').split(',').map(Number).filter((x) => Number.isInteger(x) && x > 0).slice(0, 20);
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
+/** Lecturas que se limitan al médico propio con el parámetro `medico` (SEG-AG-013). */
+const LISTAS_PROPIAS = new Set(['eventos', 'pantalla', 'resumen', 'exportar', 'cierre']);
 const dur = (v: string | null) => Math.max(5, Math.min(480, Number(v) || 30));
 
 
@@ -41,20 +45,31 @@ const dur = (v: string | null) => Math.max(5, Math.min(480, Number(v) || 30));
 export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams;
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  // SEG-AG-013 (Carlos, 29-dic-2026): el médico ve solo sus citas; el filtro lo pone el servidor
+  const propio = await medicoPropio(q);
+  if (propio && LISTAS_PROPIAS.has(accion)) s.set('medico', String(propio));
+  if (propio && accion === 'cita') await exigirCitaPropia(Number(s.get('id')) || 0, propio);
+  if (propio && (accion === 'reporte_anual' || accion === 'produccion')) exigir(false, 'Esta vista reúne las citas de todos los médicos.');
   const r: Record<string, () => Promise<unknown>> = {
     opciones: () => opciones(q),
     eventos: () => eventosDe(s),
     cita: () => cita(Number(s.get('id')) || 0, q),
     kpis: () => kpisHoy(),
     pantalla: () => pantallaAgenda(q, s), // cap-2 (LAT-005): todo lo de la Agenda en una petición
-    anio: () => anio(Number(s.get('year')) || 0),
+    anio: () => anio(Number(s.get('year')) || 0, propio),
     papelera_hoy: () => papeleraHoy(q),
     tv_enlace: () => enlaceTv(q),
-    reporte_anual: () => reporteAnual(Number(s.get('anio')) || 0),
+    // SEG-AG-001 (auditoría 29-dic-2026): trae montos, cédulas y cuentas de todo el año: pide «Ver facturas» y queda en la bitácora
+    reporte_anual: async () => {
+      exigir(puede(q, 'puede_ver_facturas'), 'El reporte anual trae montos: pide el permiso «Ver facturas».');
+      const anio = Number(s.get('anio')) || 0, d = await reporteAnual(anio);
+      await log(q, 'exportar', `Reporte anual de citas ${anio || 'del año en curso'}`, peticionDe(req));
+      return d;
+    },
     exportar: () => exportarCitas(q, s, peticionDe(req)),
     cierre_auto_estado: () => autoCierre(q),
-    resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0),
-    buscar: async () => ({ rows: await buscar(s.get('q') ?? '') }),
+    resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0, q),
+    buscar: async () => ({ rows: await buscar(s.get('q') ?? '', propio) }),
     disponibilidad: () => disponibilidad(s.get('fecha') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null, recs(s.get('recursos'))),
     huecos: () => huecos(s.get('fecha') ?? '', Number(s.get('medico')) || null),
     primer_hueco: () => primerHueco(s.get('desde') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null, recs(s.get('recursos'))),

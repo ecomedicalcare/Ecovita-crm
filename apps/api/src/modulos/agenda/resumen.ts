@@ -1,6 +1,7 @@
 import type { ResumenAgenda } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
-import { esFecha, hoyRd, nombreMedico } from './comun';
+import { esFecha, hoyRd, nombreMedico, puede, type Quien } from './comun';
+import { resumenSeries } from './resumenSeries';
 
 /**
  * Resumen de un rango (dashboard_agenda del CRM): citas por estado, lo facturado (confirmadas + completadas) con los
@@ -10,7 +11,7 @@ import { esFecha, hoyRd, nombreMedico } from './comun';
 const V = 'c.deleted_at IS NULL AND c.fecha >= :d::date AND c.fecha < :h::date + 1';
 const VALIDAS = `c.estado IN ('confirmada','completada')`;
 
-export async function resumen(desde: unknown, hasta: unknown, medico = 0): Promise<ResumenAgenda> {
+export async function resumen(desde: unknown, hasta: unknown, medico = 0, q?: Quien): Promise<ResumenAgenda> {
   let d = esFecha(desde) ? desde : hoyRd(), h = esFecha(hasta) ? hasta : d;
   if (h < d) [d, h] = [h, d];
   if ((Date.parse(h) - Date.parse(d)) / 864e5 > 400) h = new Date(Date.parse(d) + 400 * 864e5).toISOString().slice(0, 10);
@@ -39,10 +40,11 @@ export async function resumen(desde: unknown, hasta: unknown, medico = 0): Promi
   const frecuente = await uno<Record<string, unknown>>(`SELECT nombre, count(*)::int AS n FROM (${EST}) e WHERE coalesce(nombre, '') <> '' GROUP BY nombre ORDER BY n DESC, nombre LIMIT 1`, p);
   const medicoTop = await uno<Record<string, unknown>>(`SELECT m.nombre, m.apellido, m.sexo, count(*)::int AS n, sum(e.costo) AS ingreso FROM (${EST}) e
       JOIN clinico.medicos m ON m.id = e.medico_id GROUP BY m.id, m.nombre, m.apellido, m.sexo ORDER BY ingreso DESC NULLS LAST LIMIT 1`, p);
+  const series = await resumenSeries(d, h, wm, medico);
   const N = (x: unknown) => Number(x ?? 0);
   const facturado = N(t.facturado), con = N(t.con_costo);
-  return {
-    desde: d, hasta: h,
+  const r: ResumenAgenda = {
+    desde: d, hasta: h, montos: true,
     por_origen: { web: N(t.web), admin: N(t.admin) },
     por_estado: { pendiente: N(t.pendiente), confirmada: N(t.confirmada), completada: N(t.completada), cancelada: N(t.cancelada), no_show: N(t.no_show) },
     facturado, citas_con_costo: con, promedio: con ? Math.round((facturado / con) * 100) / 100 : 0,
@@ -50,6 +52,24 @@ export async function resumen(desde: unknown, hasta: unknown, medico = 0): Promi
     por_metodo: metodos.map((m) => ({ metodo: String(m.metodo), n: N(m.n), total: N(m.total) })),
     estudios: estudios.map((e) => ({ nombre: String(e.nombre), n: N(e.n), ingreso: N(e.ingreso) })),
     estudio_frecuente: frecuente ? { nombre: String(frecuente.nombre), n: N(frecuente.n) } : null,
+    ...series,
     medico_top: medicoTop ? { nombre: nombreMedico(medicoTop) ?? '', n: N(medicoTop.n), ingreso: N(medicoTop.ingreso) } : null,
+  };
+  return !q || puede(q, 'puede_ver_facturas') ? r : sinMontos(r);
+}
+
+/**
+ * Sin «Ver facturas», el resumen cuenta citas pero no dice cuánto dinero entra (SEG-AG, auditoría 29-dic-2026; mismo
+ * criterio que los montos por médico del cierre, ag-2d). Se borran en el servidor: la web solo deja de pintarlos.
+ */
+function sinMontos(r: ResumenAgenda): ResumenAgenda {
+  return {
+    ...r, montos: false, facturado: 0, promedio: 0, cobrado: 0, pendiente_cobro: 0, perdido: 0, cobertura: 0,
+    por_metodo: r.por_metodo.map((m) => ({ ...m, total: 0 })),
+    estudios: r.estudios.map((e) => ({ ...e, ingreso: 0 })).sort((a, b) => b.n - a.n),
+    medico_top: r.medico_top && { ...r.medico_top, ingreso: 0 },
+    medicos: r.medicos.map((m) => ({ ...m, ingreso: 0 })).sort((a, b) => b.n - a.n),
+    serie: r.serie.map((x) => ({ ...x, ingreso: 0 })),
+    previo: { ...r.previo, facturado: 0, cobrado: 0 },
   };
 }

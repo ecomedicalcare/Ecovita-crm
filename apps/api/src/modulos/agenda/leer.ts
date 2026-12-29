@@ -137,23 +137,23 @@ export async function kpis(): Promise<KpisAgenda> {
   };
 }
 
-export async function anio(year: number): Promise<AnioAgenda> {
+export async function anio(year: number, medico = 0): Promise<AnioAgenda> {
   const y = year >= 2000 && year <= 2100 ? year : Number(hoyRd().slice(0, 4));
   const r = await sel<Record<string, unknown>>(`SELECT fecha::date::text AS dia, count(*) AS t, count(*) FILTER (WHERE estado='pendiente') AS p, count(*) FILTER (WHERE estado='confirmada') AS c,
-      count(*) FILTER (WHERE estado='completada') AS x, count(*) FILTER (WHERE estado='cancelada') AS k FROM agenda.citas
-      WHERE deleted_at IS NULL AND fecha >= :d::date AND fecha < :h::date + 1 GROUP BY 1`, { d: `${y}-01-01`, h: `${y}-12-31` });
+      count(*) FILTER (WHERE estado='completada') AS x, count(*) FILTER (WHERE estado='cancelada') AS k FROM agenda.citas c
+      WHERE deleted_at IS NULL AND fecha >= :d::date AND fecha < :h::date + 1${medico ? ' AND (c.medico_id = :m OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :m AND x.deleted_at IS NULL))' : ''} GROUP BY 1`, { d: `${y}-01-01`, h: `${y}-12-31`, m: medico });
   return {
     year: y, festivos: await festivos(`${y}-01-01`, `${y}-12-31`),
     dias: Object.fromEntries(r.map((x) => [String(x.dia), { total: Number(x.t), pendientes: Number(x.p), confirmadas: Number(x.c), completadas: Number(x.x), canceladas: Number(x.k) }])),
   };
 }
 
-export async function buscar(texto: string) {
+export async function buscar(texto: string, medico = 0) {
   const t = texto.trim();
   if ([...t].length < 2) return [];
   return (await sel<Record<string, unknown>>(`SELECT c.id, c.nombre, c.estudio, c.telefono, ${fechaSql('c.fecha')} AS fecha, c.estado, m.nombre, m.apellido, m.sexo
       FROM agenda.citas c LEFT JOIN clinico.medicos m ON m.id = c.medico_id
-     WHERE ${V} AND (sistema.sin_tildes(c.nombre) LIKE sistema.sin_tildes(:l) OR c.email ILIKE :l OR c.telefono ILIKE :l OR c.estudio ILIKE :l OR c.cedula_pasaporte ILIKE :l)
-     ORDER BY c.fecha DESC LIMIT 30`, { l: `%${t.replace(/[\\%_]/g, '\\$&')}%` }))
+     WHERE ${V} AND (sistema.sin_tildes(c.nombre) LIKE sistema.sin_tildes(:l) OR c.email ILIKE :l OR c.telefono ILIKE :l OR c.estudio ILIKE :l OR c.cedula_pasaporte ILIKE :l)${medico ? ' AND (c.medico_id = :m OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :m AND x.deleted_at IS NULL))' : ''}
+     ORDER BY c.fecha DESC LIMIT 30`, { l: `%${t.replace(/[\\%_]/g, '\\$&')}%`, m: medico }))
     .map((r) => ({ id: Number(r.id), nombre: String(r.nombre ?? ''), estudio: (r.estudio as string) ?? null, telefono: (r.telefono as string) ?? null, fecha: String(r.fecha), estado: String(r.estado), medico: nombreMedico(r) }));
 }

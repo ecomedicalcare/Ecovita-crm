@@ -143,7 +143,7 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
               title={x.motivo}
               className={cn(
                 'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold wrap-anywhere',
-                x.ok ? 'bg-ok/10 text-ok' : 'bg-aviso/12 text-aviso',
+                x.ok ? 'bg-ok/10 text-ok-texto' : 'bg-aviso/12 text-aviso-texto',
               )}
             >
               <Icono n={x.ok ? 'circle-check' : 'triangle-alert'} className="size-3.5 flex-none" />

@@ -83,7 +83,7 @@ export const MES = {
       fuera && '[&_b]:opacity-45',
     ),
   cuantas: 'text-2xs text-muted-foreground',
-  festivo: 'truncate text-2xs text-aviso',
+  festivo: 'truncate text-2xs text-aviso-texto',
   tareas:
     'ag-mes__tareas flex min-w-0 flex-col gap-0.5 empty:hidden max-md:flex-row max-md:flex-wrap max-md:gap-0.75 print:hidden',
   citas: 'flex min-w-0 flex-col gap-0.75',

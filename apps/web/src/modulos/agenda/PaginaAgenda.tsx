@@ -153,7 +153,7 @@ export function PaginaAgenda() {
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
     op?.perm.eliminar && sinFab && { ico: 'trash-2', txt: `Borradas hoy${nBorradas ? ` (${nBorradas})` : ''}`, fn: () => setBorradasAb(true) },
     '-',
-    { ico: 'calendar-range', txt: 'Reporte anual sin conexión', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
+    puede('puede_ver_facturas') && { ico: 'calendar-range', txt: 'Reporte anual sin conexión', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
     { ico: 'download', txt: 'Exportar o imprimir', fn: () => setExpAb(true) },
   ]);
 

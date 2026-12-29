@@ -68,7 +68,7 @@ function Tarjeta({ c, marcas, abrir }: { c: CitaAgenda; marcas?: Map<number, Mar
         <span className="min-w-0 truncate text-muted-foreground">{meds.length ? meds.map((m) => m.nombre).join(', ') : 'Sin médico asignado'}</span>
         <span className="flex flex-none flex-col items-end leading-tight">
           <b className="tabular-nums">{c.costo_final ? dinero(c.costo_final) : '—'}</b>
-          {!!c.costo_final && <small className={c.pagado ? 'text-ok' : 'text-aviso'}>{c.pagado ? (c.metodo_pago_nombre ?? 'Cobrada') : 'Por cobrar'}</small>}
+          {!!c.costo_final && <small className={c.pagado ? 'text-ok-texto' : 'text-aviso-texto'}>{c.pagado ? (c.metodo_pago_nombre ?? 'Cobrada') : 'Por cobrar'}</small>}
         </span>
       </span>
     </button>
