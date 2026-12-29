@@ -61,16 +61,16 @@ export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar,
   const texto = r?.texto && !t.hecho && r.ia !== 'texto' ? <p className="m-0 whitespace-pre-line"><Escrito t={r.texto} hasta={dichas ?? Infinity} /></p> : null;
   return (
     <li className="flex min-w-0 scroll-mt-4 flex-col gap-4" data-turno={t.id}>
-      <p className={`${BURBUJA} m-0 max-w-11/12 self-end bg-primary px-4 py-2 whitespace-pre-line text-primary-foreground`}><span className="sr-only">Preguntaste: </span>{t.pregunta}</p>
+      <p className={`${BURBUJA} m-0 max-w-11/12 self-end bg-primary p-4 whitespace-pre-line text-primary-foreground`}><span className="sr-only">Preguntaste: </span>{t.pregunta}</p>
       {!r && !t.error && <Pensando />}
       {t.error && (
-        <div role="alert" className={`${BURBUJA} flex flex-col items-start gap-4 border border-border bg-card p-4`}>
+        <div role="alert" className={`${BURBUJA} flex flex-col items-start gap-4 border border-border bg-card p-6 max-sm:p-4`}>
           <p className="m-0">{t.error}</p>
           <Boton tamano="sm" icono="rotate-ccw" className="pointer-coarse:min-h-12" onClick={onReintentar}>Reintentar</Boton>
         </div>
       )}
       {r && (
-        <div className={`${BURBUJA} flex flex-col gap-6 border border-border bg-card p-4 text-foreground`}>
+        <div className={`${BURBUJA} flex flex-col gap-6 border border-border bg-card p-6 max-sm:p-4 text-foreground`}>
           <div className={r.ia === 'texto' ? 'sr-only' : 'flex flex-col gap-2'}>
             <h3 className="m-0 text-base font-semibold">{t.hecho ? (t.hecho.deshacer ? 'Hecho' : 'Sin cambios') : r.titulo}</h3>
             {!!r.hice?.length && !t.hecho && <Hice lista={r.hice} />}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEv
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Dialog as D } from 'radix-ui';
 import type { AccionEco, RespuestaEco, TarjetaEco, TemaEco } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono } from '@/kit';
+import { Alternar, Boton, BotonIcono, useDesvanecer } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { rutaDeClave } from '../catalogo';
@@ -87,7 +87,8 @@ function alCerrar(e: Event) {
 interface P { eco: ReturnType<typeof useEco>; pagina: string; onCerrar: () => void; onIrse: () => void; volver: { current: () => void }; soltar: { current: () => Lugar | null }; contada: { current: number }; abierto: boolean; voz: boolean; setVoz: (v: boolean) => void; vista0: Vista; onRecorrer: (clave: string) => void }
 
 function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abierto, voz, setVoz, vista0, onRecorrer }: P) {
-  const nombre = useNombreEco(), { callada, ajusta, esfera: traje } = useMio(), [ajustes, setAjustes] = useState(false), navegar = useNavigate(), raiz = useRef<HTMLDivElement>(null), nacio = useRef(Date.now()), lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null);
+  const nombre = useNombreEco(), { callada, ajusta, esfera: traje } = useMio(), [ajustes, setAjustes] = useState(false), navegar = useNavigate(), raiz = useRef<HTMLDivElement>(null), nacio = useRef(Date.now()), lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null), ventana = useRef<HTMLElement>(null);
+  useDesvanecer(ventana, 'y');
   const [vista, setVista] = useState<Vista>(vista0), [desde, setDesde] = useState(() => Math.max(contada.current, eco.turnos.filter((t) => t.error).at(-1)?.id ?? 0)), [leyendo, setLeyendo] = useState(0), [elegida, setElegida] = useState<string | null>(null), [salidas, setSalidas] = useState(0);
   const [raton] = useState(() => matchMedia('(pointer: fine)').matches);
   const guion = useGuion(useCallback((m) => { if (escena.current) escena.current.esfera.modo = m; }, []), voz, setVoz);
@@ -219,7 +220,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abie
       {ajustes && <ModalMio onCerrar={() => setAjustes(false)} />}
 
       {/* En pantallas muy chicas todo se desliza junto: la esfera, los resultados y la frase */}
-      <main data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scroll-oculto max-md:scroll-pb-2 max-md:pb-2 max-xs:gap-2 md:gap-6 apaisado:gap-2">
+      <main ref={ventana} data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scroll-oculto max-md:scroll-pb-2 max-md:pb-2 max-xs:gap-2 md:gap-6 apaisado:gap-2">
         {vista === 'esfera' && (
           <>
             <Resultados tarjetas={tarjetas} salidas={salidas} onAbrir={abrir}>{hueco('absolute inset-0', '¿En qué me ayudas?', preguntar)}</Resultados>
@@ -239,7 +240,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abie
         {(vista === 'recorridos' || vista === 'preguntas') && (
           <div className="flex min-h-0 flex-1 flex-col gap-4 max-xs:flex-none lg:flex-row lg:gap-6 apaisado:flex-none">
             {hueco('h-16 flex-none lg:h-auto lg:flex-1', 'Volver a la esfera')}
-            <div className="flex min-h-0 flex-1 flex-col max-xs:flex-none lg:w-sm lg:flex-none lg:rounded-xl lg:border lg:border-menta/40 lg:bg-noche-2/80 lg:p-4 apaisado:flex-none">{vista === 'preguntas' ? <Preguntas modulo={ini?.modulo ?? null} onTocar={(t) => tocar(t)} /> : <Recorridos onElegir={onRecorrer} />}</div>
+            <div className="flex min-h-0 flex-1 flex-col max-xs:flex-none lg:w-sm lg:flex-none lg:rounded-xl lg:border lg:border-menta/40 lg:bg-noche-2/80 lg:p-6 apaisado:flex-none">{vista === 'preguntas' ? <Preguntas modulo={ini?.modulo ?? null} onTocar={(t) => tocar(t)} /> : <Recorridos onElegir={onRecorrer} />}</div>
           </div>
         )}
         {vista === 'chat' && <>{hueco('h-16 flex-none', 'Volver a la esfera')}<Conversacion leyendo={leyendo ? { id: leyendo, dichas: guion.dichas } : null} eco={eco} ia={ini?.ia ?? null} onAccion={ir} onTocar={tocar} /></>}
@@ -248,8 +249,11 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abie
       <footer className={cn('relative mx-auto flex w-full max-w-3xl flex-col gap-2', lista && 'max-xs:hidden lg:max-w-none lg:pr-102 apaisado:hidden')}>
         {/* Con el celular acostado no hay alto para las sugerencias: quedan en el chat */}
         {(eco.modo === 'eco' || !ini?.ia) && vista !== 'detalle' && !lista && <div className={cn(vista === 'esfera' && 'apaisado:hidden')}><Temas enLinea etiqueta="Preguntas para empezar" temas={ofrece} onTocar={(t) => tocar(t)} onTodas={() => guiar('preguntas')} /></div>}
-        <Redactar eco={eco} ia={ini?.ia ?? null} suave={vista === 'detalle' || lista || (vista === 'chat' && !!resp?.propuesta && !ultimo?.hecho)} onMandar={mandar}
-          onOido={(f) => { oido.current = f; if (f === 'escucha') escuchar(); else if (f === 'entiende') pensar(); else reposar(); }} onNivel={(n) => { if (escena.current) escena.current.esfera.nivel = n; }} />
+        {/* eco-19 · Con la lista abierta en escritorio, el campo queda centrado bajo la esfera y no de borde a borde */}
+        <div className={cn('contents', lista && 'lg:mx-auto lg:flex lg:w-full lg:max-w-3xl lg:flex-col lg:gap-2')}>
+          <Redactar eco={eco} ia={ini?.ia ?? null} suave={vista === 'detalle' || lista || (vista === 'chat' && !!resp?.propuesta && !ultimo?.hecho)} onMandar={mandar}
+            onOido={(f) => { oido.current = f; if (f === 'escucha') escuchar(); else if (f === 'entiende') pensar(); else reposar(); }} onNivel={(n) => { if (escena.current) escena.current.esfera.nivel = n; }} />
+        </div>
       </footer>
     </div>
   );
