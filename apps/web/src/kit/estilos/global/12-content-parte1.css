@@ -32,7 +32,7 @@
    ======================================== */
 
 .filtros {
-    @apply [background:var(--white)] p-[25px] rounded-[var(--border-radius-xl)] [box-shadow:var(--shadow-sm)] mb-[25px] w-full max-w-full box-border [transition:all_var(--transition-base)];
+    @apply [background:var(--white)] p-[25px] rounded-[var(--border-radius-xl)] [box-shadow:var(--shadow-sm)] mb-[25px] w-full max-w-full box-border [transition:box-shadow_var(--transition-base),background-color_var(--transition-base)];
 }
 
 .filtros h3 {
@@ -57,7 +57,7 @@
 .filtros select,
 .filtros input[type="text"],
 .filtros textarea {
-    @apply w-full [padding:8px_12px] [border:1px_solid_var(--gray-200)] rounded-[var(--border-radius-sm)] text-[length:0.95rem] [transition:all_var(--transition-base)] [background:var(--white)] text-[color:var(--gray-800)];
+    @apply w-full [padding:8px_12px] [border:1px_solid_var(--gray-200)] rounded-[var(--border-radius-sm)] text-[length:0.95rem] [transition:border-color_var(--transition-base),box-shadow_var(--transition-base),background-color_var(--transition-base)] [background:var(--white)] text-[color:var(--gray-800)];
 }
 
 .filtros select:focus,

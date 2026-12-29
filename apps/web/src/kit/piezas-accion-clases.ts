@@ -37,7 +37,7 @@ export const FLUJO_B =
 export const FLUJO_P =
   'grid w-[4.4rem] flex-none justify-items-center gap-1.25 text-center text-pz-68 font-bold text-muted-foreground group-data-[e=on]/fl:text-foreground max-[30rem]:w-[3.4rem] max-[30rem]:text-[.6rem]';
 export const FLUJO_I =
-  'grid size-8 place-items-center rounded-full border-2 border-border bg-hondo text-pz-78 not-italic animable:transition-all animable:duration-300 animable:ease-suave max-[30rem]:size-[1.7rem] group-data-[e=ok]/fl:border-transparent group-data-[e=ok]/fl:bg-primary group-data-[e=ok]/fl:text-primary-foreground group-data-[e=on]/fl:border-marca group-data-[e=on]/fl:bg-card group-data-[e=on]/fl:text-foreground animable:group-data-[e=on]/fl:animate-late';
+  'grid size-8 place-items-center rounded-full border-2 border-border bg-hondo text-pz-78 not-italic animable:transition-colors animable:duration-300 animable:ease-suave max-[30rem]:size-[1.7rem] group-data-[e=ok]/fl:border-transparent group-data-[e=ok]/fl:bg-primary group-data-[e=ok]/fl:text-primary-foreground group-data-[e=on]/fl:border-marca group-data-[e=on]/fl:bg-card group-data-[e=on]/fl:text-foreground animable:group-data-[e=on]/fl:animate-late';
 
 /** Campo que valida en vivo */
 export const VALIDA_I =

@@ -226,12 +226,10 @@
 @utility rounded-heredado {
   @apply rounded-[inherit];
 }
-
 /* Lista de atajos: la tecla a su medida + la descripción que se estira (fase B4). */
 @utility grid-cols-tecla-texto {
   @apply grid-cols-[auto_1fr];
 }
-
 /* Ítem del menú lateral (fase B3): caja del ícono + texto + contador (+ flecha del submenú). Táctil y con mouse. */
 @utility grid-cols-item {
   @apply grid-cols-[2.125rem_minmax(0,1fr)_auto];
@@ -245,10 +243,13 @@
 @utility grid-cols-item-padre-fino {
   @apply grid-cols-[1.625rem_minmax(0,1fr)_auto_auto];
 }
-
 /* Tarjetas de opción (Personalizar: modo, paleta, densidad, corriente, fondos): tantas columnas de 8.5rem como quepan. */
 @utility grid-cols-opciones {
   @apply grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))];
+}
+/* Muestras del /kit: tantas columnas de 16rem como quepan, una sola en el celular. */
+@utility grid-cols-muestras {
+  @apply grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))];
 }
 /* Muestra de un color «transparent»: cuadritos grises como en los editores de imagen. */
 @utility bg-cuadros {
@@ -258,17 +259,17 @@
 @utility transform-caja {
   @apply [transform-box:fill-box];
 }
-
-/* Avisos de Sonner (components/ui/sonner.tsx): mismos colores que un popover. Con :root le gana al tema propio de
-   Sonner ([data-sonner-theme=dark] pondría el fondo negro). */
+/* Avisos de Sonner: colores de popover (:root le gana a su tema), 250 ms (mov-4; traía 400) y quietos sin Movimiento */
 :root [data-sonner-toaster][data-sonner-theme] {
   --normal-bg: var(--ck-card);
   --normal-text: var(--ck-text);
   --normal-border: var(--ck-line);
   --border-radius: var(--radius);
+  & [data-sonner-toast] {
+    @apply [transition-duration:var(--ck-dur-panel)];
+  }
 }
-/* Personalizar sin movimiento: los avisos aparecen y se van sin animar. */
-html[data-motion='off'] [data-sonner-toaster] [data-sonner-toast] {
+:root[data-motion='off'] [data-sonner-toaster][data-sonner-theme] [data-sonner-toast] {
   @apply [transition-duration:0.01ms];
 }
 

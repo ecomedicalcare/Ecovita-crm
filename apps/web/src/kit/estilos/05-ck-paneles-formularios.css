@@ -21,7 +21,7 @@
 .ck-seg__btn {
     --k: var(--ck-acc); @apply relative z-[1] flex items-center gap-[.7rem] [padding:.7rem_.85rem] [border:1px_solid_transparent] rounded-[15px] bg-transparent text-muted-foreground [font-family:inherit] text-left cursor-pointer [transition:background_.25s,color_.25s,box-shadow_.25s,transform_.25s_var(--ck-spring)];
 }
-.ck-seg__btn .ck-seg__ico { @apply inline-grid place-items-center w-[2.3rem] h-[2.3rem] shrink-0 rounded-[55%_45%_52%_48%_/_48%_54%_46%_52%] text-[color:var(--k)] [background:color-mix(in_srgb,var(--k)_13%,transparent)] text-[length:1.05rem] [transition:all_.3s_var(--ck-spring)]; }
+.ck-seg__btn .ck-seg__ico { @apply inline-grid place-items-center w-[2.3rem] h-[2.3rem] shrink-0 rounded-[55%_45%_52%_48%_/_48%_54%_46%_52%] text-[color:var(--k)] [background:color-mix(in_srgb,var(--k)_13%,transparent)] text-[length:1.05rem] [transition:transform_var(--ck-dur-panel)_var(--ck-spring),background-color_var(--ck-dur-panel)_var(--ck-ease),color_var(--ck-dur-panel)_var(--ck-ease)]; }
 .ck-seg__btn b { @apply block text-[length:.9rem] text-foreground; }
 .ck-seg__btn small { @apply block text-[length:.72rem] mt-[.1rem]; }
 @media (hover: hover) { .ck-seg__btn:hover { @apply text-foreground; } }

@@ -13,7 +13,14 @@ import { FRANJA_CIFRAS, KPI, KPI_CIFRA, PANEL_FLOTA } from './clases';
  */
 export function Franja({ k, sigue }: { k: KpisAgenda | undefined; sigue: CitaAgenda | null }) {
   const franja = cn('ag-franja mt-2', FRANJA_CIFRAS);
-  if (!k) return <div className={franja} aria-busy="true" />;
+  // mov-4 (MOV-10): mientras llegan las cifras, la misma franja con «—»; antes medía 21 px y al llegar 39 (salto de 0,18)
+  if (!k) return (
+    <div className={franja} aria-busy="true">
+      {([['calendar-days', 'Citas de hoy'], ['arrow-right', 'Sigue'], ['user-x', 'Inasistencia del mes'], ['star', 'Más pedido']] as const).map(([ico, l]) => (
+        <span key={l} className={cn(KPI, 'text-muted-foreground')}><i><Icono n={ico} /></i><span><small>{l}</small><b>—</b></span></span>
+      ))}
+    </div>
+  );
   const retraso = !!sigue && tarde(sigue);
   return (
     <div className={franja}>
