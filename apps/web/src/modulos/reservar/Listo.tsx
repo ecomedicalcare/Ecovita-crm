@@ -11,7 +11,8 @@ import { paciente } from './datos';
 import type { Reserva } from './useReserva';
 
 const fmt = (o: Intl.DateTimeFormatOptions, f: string) => new Intl.DateTimeFormat('es-DO', o).format(deIso(f));
-const BOTON = 'pointer-coarse:min-h-12';
+/** E5: en las páginas públicas los botones miden 48 px siempre (UI-RS-005, auditoría 29-dic-2026). */
+const BOTON = 'h-12';
 
 /**
  * res-4: la cita quedó registrada. El ✓ entra con un pequeño zoom (sin movimiento si se pidió reducirlo); el boleto lleva el
@@ -48,7 +49,7 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinica.nombre}, ${clinica.direccion}`)}`
     : '';
   return (
-    <section role="status" className={cn(VIDRIO, 'grid gap-6 rounded-3xl p-6 max-sm:p-4')}>
+    <section role="status" className={cn(VIDRIO, 'grid gap-6 p-6 max-sm:p-4')}>
       <div className="grid justify-items-center gap-4 text-center">
         <span className="grid size-16 place-items-center rounded-full bg-ok/10 text-ok-texto animable:animate-in animable:dur-entrada animable:fade-in-0 animable:zoom-in-50">
           <Icono n="circle-check" className="size-8" />
@@ -65,7 +66,8 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
         </hgroup>
       </div>
 
-      <article aria-label="Su boleto" className="mx-auto grid w-full max-w-110 rounded-lg border border-border bg-card">
+      {/* UI-RS-007: el boleto va en la misma superficie (sin caja dentro de caja); la línea discontinua separa la fecha del detalle */}
+      <article aria-label="Su boleto" className="mx-auto grid w-full max-w-110 border-y border-dashed border-border">
         <div className="grid gap-2 p-6 text-center max-sm:p-4">
           <p className={cn(ANTETITULO, 'm-0')}>{fmt({ weekday: 'long' }, r.fecha)}</p>
           <p className="m-0 text-4xl leading-none font-bold tracking-tight tabular-nums">{deIso(r.fecha).getDate()}</p>

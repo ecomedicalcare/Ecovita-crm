@@ -9,7 +9,7 @@ export const TAR = {
   asa: '-mt-1 flex justify-center opacity-60',
   quien: 'flex min-w-0 items-center gap-2 [&_b]:truncate [&_b]:text-base [&_b]:leading-tight',
   avatar: 'grid size-9 flex-none place-items-center rounded-full bg-white/22 font-extrabold',
-  chips: 'flex flex-wrap gap-1 [&>span]:rounded-full! [&>span]:border! [&>span]:border-white/35! [&>span]:bg-white/20! [&>span]:px-2.25! [&>span]:py-0.5! [&>span]:text-xs! [&>span]:leading-normal! [&>span]:font-bold!',
+  chips: 'flex flex-wrap gap-1 [&>span]:rounded-full! [&>span]:border! [&>span]:border-white/35! [&>span]:bg-black/20! [&>span]:px-2.25! [&>span]:py-0.5! [&>span]:text-xs! [&>span]:leading-normal! [&>span]:font-bold!',
   urgente: 'border-destructive! bg-destructive!',
   cerrar: 'absolute top-2 right-2 bg-white/16 text-primary-foreground!',
   cuerpo: 'flex flex-col gap-2 overflow-y-auto p-4 scroll-fino',

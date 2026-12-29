@@ -6,12 +6,16 @@
 /* Iniciales del paciente en el buscador de la cita; el color sigue el sexo de la ficha (rosa F, azul M, acento sin dato). */
 @utility avatar-pac {
   --k: var(--ck-acc);
-  @apply relative inline-grid h-[2.625rem] w-[2.625rem] shrink-0 place-items-center overflow-hidden rounded-[55%_45%_52%_48%_/_48%_54%_46%_52%] text-[length:0.82rem] [font-weight:800] [letter-spacing:0.02em] text-[color:var(--k)] [background:color-mix(in_srgb,var(--k)_13%,transparent)] [border:1px_solid_color-mix(in_srgb,var(--k)_25%,transparent)];
+  @apply relative inline-grid h-[2.625rem] w-[2.625rem] shrink-0 place-items-center overflow-hidden rounded-[55%_45%_52%_48%_/_48%_54%_46%_52%] text-[length:0.82rem] [font-weight:800] [letter-spacing:0.02em] text-[color:color-mix(in_oklab,var(--k)_78%,black)] [background:color-mix(in_srgb,var(--k)_13%,transparent)] [border:1px_solid_color-mix(in_srgb,var(--k)_25%,transparent)];
   &[data-sexo='F'] {
     --k: #db2777;
   }
   &[data-sexo='M'] {
-    --k: #2563eb;
+    --k: var(--ck-info);
+  }
+  /* COL-AG-007 (auditoría 29-dic-2026): la inicial con su variante legible; M con el info del kit, no el azul «Antes» */
+  &:where([data-theme='dark'] *) {
+    color: color-mix(in oklab, var(--k) 55%, white);
   }
 }
 

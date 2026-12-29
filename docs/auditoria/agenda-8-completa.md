@@ -71,7 +71,7 @@ Abiertos, por orden:
    hasta confirmar por WhatsApp o correo.
 3. **SEG-AG-005** enlace de la Pantalla TV sin vencimiento ni bitácora, con nombre y estudio: vencimiento, rotar y
    «solo iniciales» por defecto.
-4. **SEG-AG-002** `pacientes?id=N` y `seguros?paciente=N` con solo «Ver citas»: limitar a los campos de la cita.
+4. **SEG-AG-002** `pacientes?id=N` y `seguros?paciente=N` con solo «Ver citas»: hecho en la tanda S (ver §5).
 5. Mejoras: correo a cualquier dirección desde la reserva (007), código de «Mi cita» sin vencimiento y con la clave del JWT
    (008), cuerpos sin tope propio (009), límite por IPv6 /64 (010), filtros en la bitácora de exportar (011), carga de la
    recepcionista (012).
@@ -81,12 +81,17 @@ Abiertos, por orden:
 
 ## 5. Funciones y tandas
 
-**S (siguiente ronda, sin decisión):**
-- Reservas: error con «Reintentar» y «Llamar» en lugar de «Error 500» (UI-RS-002), esqueleto del paso (003), botones de
-  48 px en /mi-cita y la confirmación (005), boleto sin caja dentro de caja (007).
-- Recepcionista: avisos con `Aviso` en Configuración (UI-IA-014), prefijo y número de emergencia de la empresa (UI-IA-002).
-- Color: COL-AG-005, 007, 008.
-- SEG-AG-002 y 011.
+**S (hecha el 29-dic, segundo PR):**
+- Reservas: si la configuración no carga, el paciente ve «No pudimos abrir la reserva» con «Intentar de nuevo» (sin código
+  de error; sin datos no hay teléfono que ofrecer) (UI-RS-002). Esqueleto con la forma del paso 1 (003). Botones de 48 px
+  en /mi-cita y la confirmación (005). Boleto sin caja dentro de caja, con el radio de la superficie (007).
+- Recepcionista: «Faltan las claves del captcha» y el error al guardar con `Aviso` (UI-IA-014). Las líneas de ayuda de 10
+  dígitos llevan +1 y las cortas se marcan tal cual (UI-IA-002, parcial: el 911 queda fijo, es el número nacional de RD).
+- Color: pastillas de la tarjeta rápida sobre negro al 20 % (005); avatar M con el info del kit e inicial legible en claro
+  y oscuro (007); tarea alta y hecha con `--ck-danger`/`--ck-ok` y su variante `-texto` (008).
+- SEG-AG-002: la ficha y los seguros de un paciente por id salen a quien ve pacientes o agenda citas; los demás, solo si el
+  paciente tiene una cita que pueden ver (al médico con «solo las suyas», una de las suyas). SEG-AG-011: la bitácora de
+  «Exportar citas» guarda estado, médico, origen y la búsqueda enmascarada.
 
 **M:**
 - Tokens de estado por tema (COL-AG-004/006) y pieza del kit «BarraApilada» para Pie, Cierre›Métodos y Producción (COL-AG-010).

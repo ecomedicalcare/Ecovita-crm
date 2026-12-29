@@ -8,8 +8,9 @@
   --tc: var(--ck-muted);
   @apply [background:color-mix(in_srgb,var(--ck-card)_88%,var(--tc)_12%)] [border:1px_dashed_color-mix(in_srgb,var(--tc)_45%,transparent)] [transition:background_var(--ck-dur-control)_var(--ck-ease),opacity_var(--ck-dur-panel)_var(--ck-ease),transform_var(--ck-dur-control)_var(--ck-ease)];
   &.p-alta {
-    --tc: #dc2626;
-    --tc-texto: #dc2626;
+    /* COL-AG-008: rojo del kit y su variante legible en claro y oscuro */
+    --tc: var(--ck-danger);
+    --tc-texto: var(--peligro-texto);
   }
   &.p-baja {
     --tc: var(--ck-muted);
@@ -53,7 +54,7 @@
     }
   }
   .is-hecha > & {
-    @apply border-[color:#059669] [background:#059669];
+    @apply border-[color:var(--ck-ok)] [background:var(--ck-ok)];
     & svg {
       @apply [transform:none] opacity-[1];
     }

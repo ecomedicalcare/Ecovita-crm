@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button';
 import { enlacesClinica, type ClinicaReserva } from '../clinica';
 import { diaLargo } from '../fechas';
 
+/** UI-IA-002 (auditoría 29-dic-2026): un número de 10 dígitos lleva +1 (plan de numeración de RD); uno corto se marca tal cual. */
+const telLinea = (n: string) => { const d = n.replace(/\D/g, ''); return d.length === 10 ? `tel:+1${d}` : `tel:${d}`; };
+
 const OPCION = 'h-auto min-h-12 max-w-full px-4 py-2 text-left whitespace-normal';
 
 /** Las formas de hablar con la clínica, juntas; «Que me llamen» solo si la clínica eligió quién llama. */
@@ -54,7 +57,7 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
             <Button asChild variant="destructive" className="h-12"><a href="tel:911"><Icono n="phone" /> Llamar al 911</a></Button>
             {r.linea && (
               <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal">
-                <a href={`tel:+1${r.linea.numero.replace(/\D/g, '')}`}><Icono n="phone" /> {r.linea.nombre}: {r.linea.numero}</a>
+                <a href={telLinea(r.linea.numero)}><Icono n="phone" /> {r.linea.nombre}: {r.linea.numero}</a>
               </Button>
             )}
           </div>

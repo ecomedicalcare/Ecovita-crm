@@ -17,8 +17,8 @@ import { produccion } from '@/modulos/agenda/produccion';
 import { completarFacturas, porRevisar } from '@/modulos/agenda/porRevisar';
 import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
-import { exigir, log, puede } from '@/modulos/agenda/comun';
-import { exigirCitaPropia, medicoPropio } from '@/modulos/agenda/propias';
+import { exigir, log, puede, type Quien } from '@/modulos/agenda/comun';
+import { exigirCitaPropia, exigirPacienteVisible, medicoPropio } from '@/modulos/agenda/propias';
 import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { reporteAnual } from '@/modulos/agenda/reporteAnual';
 import { exportarCitas } from '@/modulos/agenda/exportar';
@@ -37,6 +37,8 @@ const recs = (v: string | null) => (v ?? '').split(',').map(Number).filter((x) =
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 /** Lecturas que se limitan al médico propio con el parámetro `medico` (SEG-AG-013). */
+/** SEG-AG-002: abre la ficha de cualquier paciente quien ve pacientes o agenda citas (necesita elegirlo); el resto, solo con cita visible. */
+const fichaLibre = (q: Quien) => puede(q, 'puede_ver_pacientes') || puede(q, 'puede_crear_citas') || puede(q, 'puede_editar_citas');
 const LISTAS_PROPIAS = new Set(['eventos', 'pantalla', 'resumen', 'exportar', 'cierre']);
 const dur = (v: string | null) => Math.max(5, Math.min(480, Number(v) || 30));
 
@@ -74,8 +76,12 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     huecos: () => huecos(s.get('fecha') ?? '', Number(s.get('medico')) || null),
     primer_hueco: () => primerHueco(s.get('desde') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null, recs(s.get('recursos'))),
     lista_espera: async () => ({ rows: await listaEspera() }),
-    pacientes: async () => ({ rows: await pacientesCita(s.get('q') ?? '', Number(s.get('id')) || 0) }),
-    seguros: () => segurosDe(Number(s.get('paciente')) || 0), // fin-9a: los seguros del paciente para la cita
+    pacientes: async () => ({ rows: await pacientesCita(s.get('q') ?? '', Number(s.get('id')) || 0, { libre: fichaLibre(q), medico: propio }) }),
+    seguros: async () => { // fin-9a: los seguros del paciente para la cita (SEG-AG-002: solo de un paciente con cita visible)
+      const pac = Number(s.get('paciente')) || 0;
+      await exigirPacienteVisible(pac, fichaLibre(q), propio);
+      return segurosDe(pac);
+    },
     cobertura: () => coberturaSugerida(Number(s.get('ars')) || 0, recs(s.get('items')), s.get('plan') ?? ''), // fin-9b: tarifario de la ARS para llenar la cita
     metodos_pago: () => metodosPago(),
     recibo: () => recibo(q, Number(s.get('id')) || 0, peticionDe(req)),

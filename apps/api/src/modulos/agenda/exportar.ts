@@ -34,7 +34,9 @@ export async function exportarCitas(q: Quien, s: URLSearchParams, p: Peticion) {
   const wt = w.filter((x) => !x.startsWith('c.estado'));
   const t = await uno<{ total: number; n: number }>(`SELECT coalesce(sum(c.costo_final), 0)::float8 AS total, count(*)::int AS n FROM agenda.citas c
       WHERE ${wt.join(' AND ')} AND c.estado IN ('confirmada', 'completada')`, pr);
-  await log(q, 'exportar_citas', `Exportación de ${citas.length} citas (${desde} a ${hasta})`, p);
+  // SEG-AG-011: la bitácora guarda con qué filtros se exportó; la búsqueda (puede ser una cédula) va enmascarada
+  const filtros = [estado && `estado ${estado}`, b && `búsqueda «${b.length > 3 ? `${b.slice(0, 2)}…${b.slice(-1)}` : '…'}»`, med && `médico #${med}`, origen && `origen ${origen}`].filter(Boolean);
+  await log(q, 'exportar_citas', `Exportación de ${citas.length} citas (${desde} a ${hasta})${filtros.length ? `; filtros: ${filtros.join(', ')}` : ''}`, p);
   return {
     citas, total: t?.total ?? 0, n_total: t?.n ?? 0, desde, hasta,
     clinica: { nombre: await cfgTexto('clinic_name', 'Ecognia'), especialidad: await cfgTexto('clinic_specialty', ''), direccion: await cfgTexto('clinic_address', ''),

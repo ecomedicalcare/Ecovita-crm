@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  CargandoValidacion,
   ErrorValidacion,
   PaginaValidacion,
   VIDRIO,
   type CentroPublico,
 } from '@/components/ecognia/Validacion';
 import { BarraTramos } from '@/components/ecognia/BarraTramos';
+import { Button } from '@/components/ui/button';
+import { Icono } from '@/kit';
+import { EsqueletoReserva } from './EsqueletoReserva';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { B, pedirConfig } from './api';
@@ -90,13 +92,20 @@ export default function PaginaReservar() {
       abajo={cfg?.disponible && !c.error && !r.hecho ? <BotonFijoReserva r={r} /> : null}
     >
       {c.error ? (
+        // UI-RS-002 (auditoría 29-dic-2026): al paciente no se le muestra el código del error, y tiene salida
         <ErrorValidacion
-          titulo="No se pudo abrir la reserva"
-          mensaje={c.error}
-          ayuda="Vuelva a intentarlo en unos minutos o llame a la clínica."
-        />
+          titulo="No pudimos abrir la reserva"
+          mensaje="No pudimos cargar los servicios y horarios en este momento."
+          ayuda="Inténtelo de nuevo. Si sigue igual, llame a la clínica."
+        >
+          <div className="flex justify-center px-6 pb-8">
+            <Button type="button" size="lg" className="h-12 px-6" onClick={() => c.recargar()}>
+              <Icono n="rotate-cw" /> Intentar de nuevo
+            </Button>
+          </div>
+        </ErrorValidacion>
       ) : !cfg ? (
-        <CargandoValidacion texto="Cargando…" />
+        <EsqueletoReserva />
       ) : r.hecho ? (
         <Listo r={r} clinica={k} />
       ) : (
