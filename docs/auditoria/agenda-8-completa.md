@@ -93,7 +93,15 @@ Abiertos, por orden:
   paciente tiene una cita que pueden ver (al médico con «solo las suyas», una de las suyas). SEG-AG-011: la bitácora de
   «Exportar citas» guarda estado, médico, origen y la búsqueda enmascarada.
 
-**M:**
+**M (primera parte, hecha el 29-dic):**
+- SEG-AG-004 parcial: el historial de la cita guarda el precio de catálogo y el cobrado cuando difieren (el permiso para
+  cambiar precios y descuentos espera la decisión de Carlos). SEG-AG-005: el enlace de la pantalla vence a los 180 días, tiene
+  tope por IP y el estudio sale apagado por defecto. SEG-AG-006: máximo 2 citas futuras activas por teléfono o documento en
+  la reserva web. SEG-AG-008: `MI_CITA_SECRET` opcional y máximo 3 cambios por cita desde «Mi cita».
+- COL-AG-004 (primer paso): estados como tokens `--estado-*` (`colorDe` devuelve `var(…)`). COL-AG-006: médicos con las series
+  de Personalizar. UI-IA-003: botón flotante fijo de la recepcionista.
+
+**M (lo que queda):**
 - Tokens de estado por tema (COL-AG-004/006) y pieza del kit «BarraApilada» para Pie, Cierre›Métodos y Producción (COL-AG-010).
 - Reservas: `Boton` del kit en vez de `Button` (UI-RS-001), reprogramar con la misma `Semana` (UI-RS-008).
 - Recepcionista: una sola `BurbujaChat` para /reservar y Conversaciones (UI-IA-001), botón flotante fijo (UI-IA-003).
