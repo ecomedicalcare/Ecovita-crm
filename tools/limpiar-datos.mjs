@@ -24,6 +24,9 @@ const fallar = (m) => { console.error(`\n✗ ${m}`); process.exit(1); };
 const db = new pg.Client(process.env.DATABASE_URL ? { connectionString: process.env.DATABASE_URL } : {});
 await db.connect();
 const base = (await db.query('SELECT current_database() AS d')).rows[0].d;
+// Corte del 30-dic (docs/guia-corte-30dic.md): se vacía la COPIA (…_ecognia); la base de prueba original (…_ecotest)
+// queda intacta como respaldo para volver atrás, así que el vaciado se niega a correr sobre ella.
+const RESPALDO_DEL_CORTE = /_ecotest$/i;
 
 // 1. Cada tabla de la base, clasificada una sola vez
 const enBase = (await db.query(`SELECT table_schema || '.' || table_name AS t FROM information_schema.tables
@@ -58,9 +61,11 @@ console.log('\nSE REINICIAN:'); for (const [t, set, por] of REINICIAR) console.l
 console.log(`\nARCHIVOS (${carpeta}): ${carpetas.length ? carpetas.map((c) => path.basename(c)).join(', ') : 'ninguna carpeta que borrar'}`);
 console.log('\nPOR CONFIRMAR CON CARLOS:'); for (const [t, d] of Object.entries(DUDOSAS)) console.log(`  ? ${t}: ${d}`);
 
-if (!ejecutar) { console.log('\nSolo el plan: no se cambió nada. Para ejecutar: --ejecutar --respaldo RUTA --confirmo "VACIAR ' + base + '"'); await db.end(); process.exit(0); }
+if (RESPALDO_DEL_CORTE.test(base)) console.log(`\n⚠ OJO: «${base}» es la base de respaldo del corte. El vaciado se va a negar a correr aquí.`);
+if (!ejecutar) { console.log(RESPALDO_DEL_CORTE.test(base) ? '\nSolo el plan: no se cambió nada.' : '\nSolo el plan: no se cambió nada. Para ejecutar: --ejecutar --respaldo RUTA --confirmo "VACIAR ' + base + '"'); await db.end(); process.exit(0); }
 
-// 4. Las tres llaves para ejecutar
+// 4. Las llaves para ejecutar
+if (RESPALDO_DEL_CORTE.test(base)) fallar(`«${base}» es la base de respaldo del corte: no se vacía. Apunta PGDATABASE a la copia (…_ecognia).`);
 const respaldo = arg('--respaldo');
 if (!respaldo || !fs.existsSync(respaldo) || fs.statSync(respaldo).size === 0) fallar('Falta el respaldo: --respaldo con la ruta del archivo de respaldo de la base (no vacío).');
 if (Date.now() - fs.statSync(respaldo).mtimeMs > 24 * 3600_000) fallar('El respaldo tiene más de 24 horas: haz uno nuevo antes de vaciar.');
