@@ -3,6 +3,12 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 29-dic-2026
+- Nuevo: Novedades (`/novedades`), pedido de Carlos. Fuente única `docs/novedades.md`, empaquetada con `?raw` en su
+  propio trozo; aviso en la campana y en el menú de la cuenta con lo publicado desde la última visita (fecha por usuario
+  en localStorage). La pestaña Novedades de la ayuda usa la misma fuente y se quita `NOVEDADES_AYUDA`. Sin migración.
+  Regla nueva en CLAUDE.md: cada PR visible agrega su línea en `docs/novedades.md`.
+
 ## 27-dic-2026
 - Nuevo en Nómina › Ponche: «Enlace para la tableta». Cada sede tiene su enlace con código QR; la tableta lo abre a pantalla
   completa, sin iniciar sesión, y los empleados marcan con PIN y foto. Se puede cambiar o quitar, y el anterior deja de servir.

@@ -1,8 +1,9 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { DESCRIPCION_MODULO, NOVEDADES_AYUDA, PREGUNTAS_AYUDA } from '@ecovita/shared';
+import { DESCRIPCION_MODULO, PREGUNTAS_AYUDA } from '@ecovita/shared';
 import { Boton, BotonEnlace, CampoArea, Icono, Tarjeta, toast } from '@/kit';
-import { Insignia } from '@/components/ecognia/Insignias';
+import { NOVEDADES } from '../novedades/datos';
+import { DiaNovedades } from '../novedades/DiaNovedades';
 import { ENLACE, ICONO_ACENTO, PARTE, REJILLA, TECLA } from './clases';
 import { rutaDe, type Atajo, type ModuloCrm } from '@/marco/catalogo';
 
@@ -69,17 +70,13 @@ export function Atajos({ atajos, q }: { atajos: Atajo[]; q: string }) {
   );
 }
 
+/** Las dos últimas publicaciones de Novedades (misma fuente que /novedades) y el enlace al historial completo. */
 export function Novedades() {
   return (
-    <ol className="m-0 grid list-none gap-2 p-0">
-      {NOVEDADES_AYUDA.map(([v, f, ic, items], i) => (
-        <li key={v}><Tarjeta libre como="article" clase="flex gap-3 p-4">
-          <span className={ICONO_ACENTO}><Icono n={ic} /></span>
-          <div className="min-w-0"><h3 className="m-0 flex flex-wrap items-center gap-2 text-base">{v} {i === 0 && <Insignia tono="info">Lo último</Insignia>}</h3><small className="text-muted-foreground">{f}</small>
-            <ul className="mt-2 mb-0 list-disc pl-4 leading-normal text-foreground">{items.map((x) => <li key={x}>{x}</li>)}</ul></div>
-        </Tarjeta></li>
-      ))}
-    </ol>
+    <div className="grid gap-2">
+      {NOVEDADES.dias.slice(0, 2).map((d) => <DiaNovedades key={d.fecha} titulo={d.titulo} items={d.items} nivel={3} />)}
+      <p className="m-0 text-sm text-muted-foreground"><Link className={ENLACE} to="/novedades">Ver todas las novedades</Link> y lo que está en camino.</p>
+    </div>
   );
 }
 

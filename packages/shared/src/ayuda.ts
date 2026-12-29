@@ -61,20 +61,4 @@ export const PREGUNTAS_AYUDA: readonly [string, string, string][] = [
   ['¿Dónde veo qué datos guarda la clínica y mis derechos?', 'En **Privacidad y términos** (enlace del pie): qué datos tratamos, con quién los compartimos, cuánto tiempo y cómo pedir acceso, corrección o baja.', 'shield'],
 ];
 
-/** [versión, fecha, ícono, novedades] (más reciente primero) */
-export const NOVEDADES_AYUDA: readonly [string, string, string, string[]][] = [
-  ['Noviembre 2026 (3)', '29 nov 2026', 'sparkles', [
-    'Centro de ayuda y Centro legal propios de Ecognia, con búsqueda y textos actualizados.',
-    'Fotos, logos, firmas y sellos se sirven desde Ecognia, sin depender del sistema anterior.',
-    'Herramienta para copiar los archivos del sistema anterior a la carpeta propia.',
-  ]],
-  ['Noviembre 2026 (2)', '28 nov 2026', 'layout-dashboard', [
-    'Panel principal según tu función, con gráficas 2D y 3D, metas y modo TV.',
-    'Agenda: pantalla TV, cierre de caja con supervisor y cobros corregibles con permiso.',
-    'Seguros (ARS): antigüedad por ARS, envío del lote por correo y tarifas por plan.',
-  ]],
-  ['Noviembre 2026 (1)', '26 nov 2026', 'receipt', [
-    'Facturación electrónica (e-CF), Ventas, Compras, Tesorería y Contabilidad.',
-    'Punto de venta táctil con impresoras térmicas de 58 y 80 mm.',
-  ]],
-];
+/** Las novedades ya no viven aquí: salen de docs/novedades.md (packages/shared/src/novedades.ts, 29-dic-2026). */
