@@ -15,7 +15,7 @@ export function ConteoMenu({ b }: { b: Insignia | null }) {
   return (
     <span
       className={cn(
-        `badge-count badge-count--${b[1]} inline-flex h-4.75 min-w-5 items-center justify-center justify-self-end rounded-full px-1.5 text-2xs font-bold tabular-nums transition-opacity duration-150 pointer-fine:h-4 pointer-fine:min-w-4.5 pointer-fine:px-1.25`,
+        `badge-count badge-count--${b[1]} inline-flex h-4.75 min-w-5 items-center justify-center justify-self-end rounded-full px-1.5 text-2xs font-bold tabular-nums transition-opacity dur-control pointer-fine:h-4 pointer-fine:min-w-4.5 pointer-fine:px-1.25`,
         CONTADOR[b[1]] ?? CONTADOR.muted,
         // Colapsado: los urgentes quedan como un punto redondo en la esquina del ícono (el tamaño con ! gana al de pointer-fine); los demás se esconden
         b[1] === 'danger' || b[1] === 'warn'
@@ -119,7 +119,7 @@ export function ItemEnlace({ m, sub, activo, rail, insignia, estrella, claseCopi
       {estrella && (
         <span
           className={cn(
-            'crm-fav-btn pointer-events-none absolute top-1/2 right-1.75 z-2 grid size-6.5 -translate-y-1/2 place-items-center rounded-md text-barra/38 opacity-0 transition duration-150 group-hover/item:pointer-events-auto group-hover/item:opacity-100 group-focus-visible/item:opacity-100 hover:bg-barra-acento/14 hover:text-barra-acento md:in-[.collapsed]:hidden [&_svg]:size-3.75',
+            'crm-fav-btn pointer-events-none absolute top-1/2 right-1.75 z-2 grid size-6.5 -translate-y-1/2 place-items-center rounded-md text-barra/38 opacity-0 transition dur-control group-hover/item:pointer-events-auto group-hover/item:opacity-100 group-focus-visible/item:opacity-100 hover:bg-barra-acento/14 hover:text-barra-acento md:in-[.collapsed]:hidden [&_svg]:size-3.75',
             estrella.esFav && 'text-barra-acento max-md:pointer-events-auto max-md:opacity-90 [&_svg]:fill-current',
           )}
           role="button"

@@ -233,7 +233,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos, avi
             </span>
           </div>
           <button
-            className="shrink-0 cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-xs font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:bg-accent "
+            className="shrink-0 cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-xs font-semibold whitespace-nowrap text-muted-foreground transition-colors dur-control hover:bg-accent "
             id="crmNotifMarkAll"
             type="button" onClick={() => marcar(todas.map((x) => x.id))}>
             Marcar todas como leídas
@@ -255,7 +255,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos, avi
               <div
                 key={x.id}
                 className={cn(
-                  'crm-notif-item relative mx-1.5 my-0.5 flex cursor-pointer gap-2.5 rounded-lg py-2.5 pr-3 pl-4 transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:py-3.25',
+                  'crm-notif-item relative mx-1.5 my-0.5 flex cursor-pointer gap-2.5 rounded-lg py-2.5 pr-3 pl-4 transition-colors dur-control hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:py-3.25',
                   TONO[x.tono],
                   !x.leida && 'unread bg-current/6 before:absolute before:top-1/2 before:left-1.25 before:size-1.5 before:-translate-y-1/2 before:rounded-full before:bg-current',
                 )}

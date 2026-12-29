@@ -26,7 +26,7 @@ export const DESTINO = 'relative bg-primary/8 outline-2 outline-primary -outline
 export const ETIQUETA = 'mt-1 inline-flex self-start rounded-full bg-primary px-2 py-0.5 text-2xs font-extrabold text-primary-foreground animable:animate-it-etiqueta';
 
 /** El clon que sigue al dedo o al mouse: va en <body>, flota con sombra y se inclina según la velocidad. */
-export const CLON = 'pointer-events-none fixed z-9750 m-0 box-border origin-top-left rounded-2xl bg-card text-foreground shadow-lg ring-1 ring-primary/35 transition-transform duration-300';
+export const CLON = 'pointer-events-none fixed z-9750 m-0 box-border origin-top-left rounded-2xl bg-card text-foreground shadow-lg ring-1 ring-primary/35 transition-transform dur-entrada';
 
 /** Clon levantado: un poco más grande. */
 export const ALZADA = 'scale-103';

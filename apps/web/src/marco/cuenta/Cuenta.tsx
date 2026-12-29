@@ -26,7 +26,7 @@ export function BotonCuenta() {
       <button
         ref={m.ancla}
         type="button"
-        className="eco-cuenta-btn group/cta relative m-0 cursor-pointer rounded-full border-0 bg-transparent p-0.75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:transition-transform animable:duration-200 animable:ease-rebote animable:hover:scale-105 animable:active:scale-96 xxs:size-8.5 aria-expanded:[&_.eco-burbuja]:ring-primary/45"
+        className="eco-cuenta-btn group/cta relative m-0 cursor-pointer rounded-full border-0 bg-transparent p-0.75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:transition-transform animable:dur-panel animable:ease-rebote animable:hover:scale-105 animable:active:scale-96 xxs:size-8.5 aria-expanded:[&_.eco-burbuja]:ring-primary/45"
         aria-haspopup="menu" aria-expanded={m.abierto} aria-label={`Tu cuenta: ${nombre}`} title={nombre} onClick={m.alternar}>
         <Burbuja nombre={nombre} foto={foto} />
       </button>

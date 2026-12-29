@@ -79,7 +79,7 @@
         @apply [animation-delay:1.4s] [animation-duration:0.4s];
       }
       & [data-parte='latido'] {
-        @apply [animation:pac-late_2.4s_1.6s_ease-out_infinite];
+        @apply [animation:pac-late_2.4s_1.6s_ease-out_3_both];
       }
     }
   }

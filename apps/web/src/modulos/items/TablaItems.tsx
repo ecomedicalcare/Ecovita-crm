@@ -104,7 +104,7 @@ function Tile({ it, op, acc, arr, marcada, alternar }: { it: ItemCat; op: Opcion
   const activo = it.estatus === 'activo', prod = it.tipo_item === 'producto', clasif = [it.categoria, it.subcategoria].filter(Boolean).join(' › ');
   return (
     <Tarjeta libre como="article" data-flip={it.id} data-arr={arr ? it.id : undefined} data-tile=""
-      clase={cn('relative flex cursor-pointer flex-col gap-4 overflow-hidden p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg', marcada && 'outline-2 outline-primary -outline-offset-2', !activo && 'opacity-70', arr && ARRASTRABLE)}
+      clase={cn('relative flex cursor-pointer flex-col gap-4 overflow-hidden p-4 transition dur-panel hover:-translate-y-0.5 hover:shadow-lg', marcada && 'outline-2 outline-primary -outline-offset-2', !activo && 'opacity-70', arr && ARRASTRABLE)}
       onClick={(ev) => { if (!(ev.target as HTMLElement).closest('a, button, input, label')) acc.ver(it.id); }}>
       <div className="flex min-w-0 items-start gap-2">{arr && <Asa it={it} />}
         <label className="grid h-12 w-5 flex-none place-items-center"><input type="checkbox" className={CASILLA} checked={marcada} onChange={alternar} aria-label={`Seleccionar ${it.codigo}`} /></label>

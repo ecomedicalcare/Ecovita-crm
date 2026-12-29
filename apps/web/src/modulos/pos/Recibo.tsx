@@ -27,7 +27,7 @@ function Linea({ l, total, bloqueado, onCantidad, onQuitar, onEditar }: { l: Lin
       }}
       onPointerUp={fin} onPointerCancel={() => { ini.current = null; setDx(0); }}>
       <span className="absolute inset-0 flex items-center justify-end gap-2 bg-destructive pr-4 font-bold text-white" aria-hidden="true"><Icono n="trash-2" /> Quitar</span>
-      <div className={cn('relative grid grid-cols-pos-linea items-center gap-2 bg-card py-2 pos-deslizar max-xs:grid-cols-vt-par', !dx && 'transition-transform duration-300 ease-suave motion-reduce:transition-none')}>
+      <div className={cn('relative grid grid-cols-pos-linea items-center gap-2 bg-card py-2 pos-deslizar max-xs:grid-cols-vt-par', !dx && 'transition-transform dur-entrada ease-suave motion-reduce:transition-none')}>
         <button type="button" className={cn('flex min-w-0 cursor-pointer flex-col gap-1 rounded-sm disabled:cursor-default border-0 bg-transparent p-2 text-left text-inherit', FOCO)} onClick={onEditar} disabled={bloqueado} aria-label={`Editar ${l.item.nombre}`}>
           <b className="wrap-anywhere">{l.item.nombre}</b>
           <small className="text-muted-foreground tabular-nums">{l.cantidad % 1 ? l.cantidad.toFixed(2) : l.cantidad} × RD$ {fmt(l.precio)}{l.descuento_pct > 0 ? ` · −${l.descuento_pct}%` : ''}{l.item.itbis > 0 ? ` · ITBIS ${l.item.itbis}%` : ''}</small>

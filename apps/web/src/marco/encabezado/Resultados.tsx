@@ -77,7 +77,7 @@ export function Resultados({ abierto, movil, texto, q, secciones, activo, setAct
                 >
                   <div
                     className={cn(
-                      'grid size-8.5 shrink-0 place-items-center rounded-md bg-muted transition-colors duration-150 [&_svg]:size-4.25',
+                      'grid size-8.5 shrink-0 place-items-center rounded-md bg-muted transition-colors dur-control [&_svg]:size-4.25',
                       peligro ? 'text-destructive-texto' : 'text-muted-foreground ',
                       activa && (peligro ? 'bg-destructive text-destructive-foreground' : 'bg-primary text-primary-foreground dark:text-primary-foreground'),
                     )}
@@ -93,7 +93,7 @@ export function Resultados({ abierto, movil, texto, q, secciones, activo, setAct
                   {soon ? (
                     <span className="shrink-0 rounded-full border border-aviso/40 bg-aviso/15 px-2 py-0.5 text-xs font-semibold text-foreground">Próximamente</span>
                   ) : o.tipo === 'mod' ? (
-                    <span className={cn('inline-flex text-muted-foreground opacity-0 transition-opacity duration-150 [&_svg]:size-4', activa && 'opacity-100')}>
+                    <span className={cn('inline-flex text-muted-foreground opacity-0 transition-opacity dur-control [&_svg]:size-4', activa && 'opacity-100')}>
                       <Icono n="corner-down-left" />
                     </span>
                   ) : null}

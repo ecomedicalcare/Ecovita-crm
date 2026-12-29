@@ -11,7 +11,7 @@ export function TarjetaRecorrido({ v, caja, onOtro }: { v: VistaRecorrido; caja:
   const { r, pasos, n, total, fin, falta, dice } = v, paso = n > 0 && !fin && !!total;
   const ALTO = 'h-auto min-h-10 py-2 whitespace-normal pointer-coarse:min-h-12';
   return (
-    <div ref={caja} data-theme="dark" className={cn('eco-noche fixed top-0 left-0 flex max-h-11/12 w-sm max-w-11/12 flex-col gap-4 overflow-y-auto scroll-oculto rounded-2xl border border-menta/40 p-4 text-foreground shadow-2xl animable:transition-transform animable:duration-300', !fin && 'max-xs:gap-2')}>
+    <div ref={caja} data-theme="dark" className={cn('eco-noche fixed top-0 left-0 flex max-h-11/12 w-sm max-w-11/12 flex-col gap-4 overflow-y-auto scroll-oculto rounded-2xl border border-menta/40 p-4 text-foreground shadow-2xl animable:transition-transform animable:dur-entrada', !fin && 'max-xs:gap-2')}>
       <div className="flex flex-none items-center gap-2">
         <span data-eco-ancla="" aria-hidden="true" className="size-10 flex-none max-xs:size-6" />
         <p className="m-0 mr-auto min-w-0 text-xs break-words text-muted-foreground">{paso ? <><span className="max-xs:sr-only">{r.titulo}</span> <span className="block">Paso {n} de {total}</span></> : 'Recorrido'}</p>

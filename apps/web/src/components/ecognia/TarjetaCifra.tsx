@@ -21,7 +21,7 @@ const TONO = {
 } as const;
 
 const TARJETA =
-  '@container flex min-w-0 flex-1 basis-44 flex-col gap-2 rounded-2xl border border-solid border-border/60 bg-card p-4 text-left shadow-elev-1 transition-transform duration-180 ease-rebote';
+  '@container flex min-w-0 flex-1 basis-44 flex-col gap-2 rounded-2xl border border-solid border-border/60 bg-card p-4 text-left shadow-elev-1 transition-transform dur-control ease-rebote';
 const BOTON =
   'cursor-pointer hover:border-border animable:hover:-translate-y-px outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 const NEUTRO = 'neutro' as const;

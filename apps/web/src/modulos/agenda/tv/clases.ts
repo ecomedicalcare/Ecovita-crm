@@ -81,7 +81,7 @@ export const COMP = {
   txt: 'm-0 leading-relaxed text-muted-foreground',
   acc: 'flex flex-wrap gap-2',
   fila: 'grid grid-cols-qr items-start gap-5.5 max-sm:grid-cols-1 max-sm:justify-items-center',
-  qr: 'm-0 flex flex-col items-center gap-2 rounded-2xl bg-white p-3.5 shadow-md ring-1 ring-border transition duration-200 ease-rebote animable:hover:-translate-y-0.5',
+  qr: 'm-0 flex flex-col items-center gap-2 rounded-2xl bg-white p-3.5 shadow-md ring-1 ring-border transition dur-panel ease-rebote animable:hover:-translate-y-0.5',
   qrImagen: 'block aspect-square w-42 [&_svg]:block [&_svg]:size-full',
   qrPie: 'max-w-42 text-center text-xs text-black/70',
   col: 'flex min-w-0 flex-col gap-3 max-sm:w-full',

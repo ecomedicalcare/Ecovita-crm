@@ -27,7 +27,7 @@ button > .crm-ico:only-child,
 a > .crm-ico:only-child { @apply [vertical-align:middle]; }
 
 /* Solo la ilustración flota; la sombra del suelo se queda quieta (da sensación de altura) */
-.crm-illus__float { @apply [animation:crmFloat_6s_ease-in-out_infinite]; }
+.crm-illus__float { @apply [animation:crmFloat_6s_ease-in-out_2]; }
 @keyframes crmFloat {
     0%, 100% { transform: translateY(0); }
     50%      { transform: translateY(-5px); }

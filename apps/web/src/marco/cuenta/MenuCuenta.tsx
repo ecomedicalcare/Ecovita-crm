@@ -21,7 +21,7 @@ import { abrirPersonalizar } from '../encabezado/Personalizar';
  */
 /** Opción del menú de la cuenta (estilos con Tailwind, fase B3). `eco-cuenta-menu__item` queda para las flechas. */
 const ITEM_CUENTA =
-  'eco-cuenta-menu__item flex w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 py-2 text-left text-sm leading-tight font-medium pointer-coarse:min-h-12 text-inherit no-underline outline-none transition-colors duration-150 hover:bg-primary/9 focus-visible:bg-primary/9 [&_svg]:size-4.25 [&_svg]:text-muted-foreground [&_svg]:transition-colors hover:[&_svg]:text-foreground focus-visible:[&_svg]:text-foreground ';
+  'eco-cuenta-menu__item flex w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 py-2 text-left text-sm leading-tight font-medium pointer-coarse:min-h-12 text-inherit no-underline outline-none transition-colors dur-control hover:bg-primary/9 focus-visible:bg-primary/9 [&_svg]:size-4.25 [&_svg]:text-muted-foreground [&_svg]:transition-colors hover:[&_svg]:text-foreground focus-visible:[&_svg]:text-foreground ';
 
 export type Lado = 'abajo' | 'derecha' | 'arriba';
 
@@ -89,7 +89,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
   return createPortal(
     <div
       ref={caja}
-      className="eco-cuenta-menu fixed z-1200 w-68 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-97 slide-in-from-top-1 duration-200 motion-reduce:animate-none in-data-[motion=off]:animate-none [&>hr]:mx-1.5 [&>hr]:my-1 [&>hr]:h-px [&>hr]:border-0 [&>hr]:bg-border"
+      className="eco-cuenta-menu fixed z-1200 w-68 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-97 slide-in-from-top-1 dur-panel motion-reduce:animate-none in-data-[motion=off]:animate-none [&>hr]:mx-1.5 [&>hr]:my-1 [&>hr]:h-px [&>hr]:border-0 [&>hr]:bg-border"
       role="menu"
       aria-label="Tu cuenta"
       onKeyDown={flechas}

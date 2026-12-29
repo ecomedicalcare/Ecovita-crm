@@ -9,11 +9,11 @@ const PIE = {
   vivo: (carga: boolean) =>
     cn('relative size-2 rounded-full after:absolute after:-inset-0.75 after:rounded-full after:border-2 animable:after:animate-onda', carga ? 'bg-aviso after:border-aviso' : 'bg-ok after:border-ok'),
   barra: 'flex h-1.75 min-w-24 flex-1 basis-32 gap-0.5 overflow-hidden rounded-full bg-foreground/7',
-  tramo: 'min-w-0.75 flex-1 basis-0 cursor-pointer bg-c transition-all duration-300',
+  tramo: 'min-w-0.75 flex-1 basis-0 cursor-pointer bg-c transition-all dur-entrada',
   grupo: 'inline-flex flex-wrap items-center gap-0.5',
   chip: (o: { cero?: boolean; apagado?: boolean; dia?: boolean }) =>
     cn(
-      'inline-flex h-6.5 cursor-pointer items-center gap-1 rounded-full border border-transparent bg-transparent px-2 font-bold text-foreground transition duration-150 hover:border-c/55 hover:bg-c/11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 aria-pressed:border-c/55 aria-pressed:bg-c/16 [&_b]:text-muted-foreground [&_b]:tabular-nums',
+      'inline-flex h-6.5 cursor-pointer items-center gap-1 rounded-full border border-transparent bg-transparent px-2 font-bold text-foreground transition dur-control hover:border-c/55 hover:bg-c/11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 aria-pressed:border-c/55 aria-pressed:bg-c/16 [&_b]:text-muted-foreground [&_b]:tabular-nums',
       o.cero && 'font-semibold text-muted-foreground [&_b]:font-semibold [&_b]:opacity-70',
       o.dia && 'font-semibold text-muted-foreground',
       o.apagado && 'opacity-60',

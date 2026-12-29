@@ -134,7 +134,7 @@ export function Encabezado() {
 
   return (
     <header
-      className="crm-content-header @container sticky top-2 z-100 mt-2 mb-6 flex flex-nowrap items-center justify-between gap-4 rounded-2xl border border-border/70 bg-card/60 px-5 py-2.5 transition-[background-color,box-shadow,border-color] duration-300 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 in-[.crm-hdr-stuck]:bg-fondo-pagina/80 in-[.crm-hdr-stuck]:shadow-sm in-[.crm-hdr-stuck]:backdrop-blur-lg in-[.crm-hdr-stuck]:backdrop-saturate-150 in-[[data-glass=off].crm-hdr-stuck]:bg-fondo-pagina in-[[data-glass=off].crm-hdr-stuck]:backdrop-blur-none max-md:gap-2 max-md:px-3 max-sm:top-1 max-sm:mt-1 max-sm:rounded-lg max-sm:py-2 lg:mb-2 lg:px-4 lg:py-1.5 lg:in-data-[density=amplia]:mb-4 lg:in-data-[density=compacta]:mb-1 lg:in-data-[density=compacta]:py-1 print:mb-4 print:shadow-none apaisado:static"
+      className="crm-content-header @container sticky top-2 z-100 mt-2 mb-6 flex flex-nowrap items-center justify-between gap-4 rounded-2xl border border-border/70 bg-card/60 px-5 py-2.5 transition-[background-color,box-shadow,border-color] dur-entrada in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 in-[.crm-hdr-stuck]:bg-fondo-pagina/80 in-[.crm-hdr-stuck]:shadow-sm in-[.crm-hdr-stuck]:backdrop-blur-lg in-[.crm-hdr-stuck]:backdrop-saturate-150 in-[[data-glass=off].crm-hdr-stuck]:bg-fondo-pagina in-[[data-glass=off].crm-hdr-stuck]:backdrop-blur-none max-md:gap-2 max-md:px-3 max-sm:top-1 max-sm:mt-1 max-sm:rounded-lg max-sm:py-2 lg:mb-2 lg:px-4 lg:py-1.5 lg:in-data-[density=amplia]:mb-4 lg:in-data-[density=compacta]:mb-1 lg:in-data-[density=compacta]:py-1 print:mb-4 print:shadow-none apaisado:static"
       id="crmHeader"
     >
       <div className="header-title-section flex min-w-0 flex-1 basis-0 items-center gap-4 @max-lg:gap-3">
@@ -142,7 +142,7 @@ export function Encabezado() {
           <button
             className={cn(
               BOTON_CAB,
-              'header-menu-toggle aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-foreground max-md:hidden! dark:aria-pressed:border-primary-claro/40 animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:duration-300 aria-pressed:[&_svg]:-scale-x-100',
+              'header-menu-toggle aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-foreground max-md:hidden! dark:aria-pressed:border-primary-claro/40 animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:dur-entrada aria-pressed:[&_svg]:-scale-x-100',
             )}
             id="sidebarPin"
             title={fijo ? 'Soltar menú lateral' : 'Fijar menú lateral'}

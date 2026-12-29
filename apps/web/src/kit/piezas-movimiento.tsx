@@ -14,7 +14,7 @@ const quieto = sinMovimiento;
 
 /* Clases con Tailwind (antes kit/estilos/17-piezas-movimiento.css) */
 const AV =
-  'grid size-[var(--av)] -ml-[calc(var(--av)*.3)] place-items-center overflow-hidden rounded-full border-2 border-card bg-[color-mix(in_srgb,var(--ck-acc)_16%,var(--ck-card))] text-[length:calc(var(--av)*.32)] font-extrabold tracking-[-.02em] text-foreground shadow-avatar first:ml-0 hover:z-1 hover:-translate-y-[3px] animable:animate-av-entra animable:transition-transform animable:duration-200 animable:ease-suave [animation-delay:calc(var(--i,0)*50ms)] [&_img]:size-full [&_img]:object-cover';
+  'grid size-[var(--av)] -ml-[calc(var(--av)*.3)] place-items-center overflow-hidden rounded-full border-2 border-card bg-[color-mix(in_srgb,var(--ck-acc)_16%,var(--ck-card))] text-[length:calc(var(--av)*.32)] font-extrabold tracking-[-.02em] text-foreground shadow-avatar first:ml-0 hover:z-1 hover:-translate-y-[3px] animable:animate-av-entra animable:transition-transform animable:dur-panel animable:ease-suave [animation-delay:calc(var(--i,0)*50ms)] [&_img]:size-full [&_img]:object-cover';
 const VUELA = 'pointer-events-none fixed top-0 left-0 z-10060 size-g14 rounded-full shadow-vuela';
 const RECIBE = 'animable:animate-recibe';
 const CONFETI = 'pointer-events-none fixed z-10060 h-[11px] w-[7px] rounded-graf-2';
@@ -137,6 +137,6 @@ export function confeti(desde?: Element | null, cantidad = 36) {
  */
 export function Relleno({ pct, className }: { pct: number; className?: string }) {
   const p = Math.min(100, Math.max(0, pct));
-  return <i className={cn('block h-full w-full rounded-full animable:transition-transform animable:duration-(--ck-dur-entrada) animable:ease-suave', className)}
+  return <i className={cn('block h-full w-full rounded-full animable:transition-transform animable:dur-entrada animable:ease-suave', className)}
     ref={(n) => n?.style.setProperty('transform', `translateX(${p - 100}%)`)} />;
 }

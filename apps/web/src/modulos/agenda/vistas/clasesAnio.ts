@@ -30,7 +30,7 @@ export const ANIO = {
   dias: 'grid flex-1 translate-z-2.5 auto-rows-dia grid-cols-7 gap-0.5 [&>i]:self-end [&>i]:text-center [&>i]:text-2xs [&>i]:font-bold [&>i]:text-muted-foreground [&>i]:not-italic',
   dia: (o: { hoy: boolean; citas: boolean; festivo: boolean; nolab: boolean }) =>
     cn(
-      'relative flex cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-xs text-muted-foreground transition duration-200 ease-rebote hover:z-1 hover:-translate-y-0.75 hover:scale-112 hover:bg-card hover:text-foreground hover:shadow-md active:scale-92',
+      'relative flex cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-xs text-muted-foreground transition dur-panel ease-rebote hover:z-1 hover:-translate-y-0.75 hover:scale-112 hover:bg-card hover:text-foreground hover:shadow-md active:scale-92',
       o.citas && 'font-extrabold text-foreground',
       o.festivo && 'bg-festivo/14 font-bold text-festivo',
       o.nolab && 'bg-rayado-dia text-muted-foreground/70',

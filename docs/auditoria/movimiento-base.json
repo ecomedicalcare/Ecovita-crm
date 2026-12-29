@@ -3,12 +3,12 @@
   "contadores": {
     "keyframes": 143,
     "keyframesModulo": 87,
-    "infinitas": 25,
-    "duracionesLiterales": 231,
-    "duracionesDistintas": 46,
+    "infinitas": 23,
+    "duracionesLiterales": 133,
+    "duracionesDistintas": 43,
     "transitionAll": 3,
     "transicionLayout": 8,
     "animacionesSinGuarda": 0,
-    "usosToken": 89
+    "usosToken": 92
   }
 }

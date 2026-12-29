@@ -60,7 +60,7 @@ export function Seccion(p: PropsSeccion) {
           <span className="text">{sec.t}</span>
           <span
             className={cn(
-              'sep-chevron inline-flex opacity-45 transition-transform duration-300 group-hover/sep:opacity-85 max-md:hidden md:in-[.collapsed]:hidden [&_svg]:size-3.25',
+              'sep-chevron inline-flex opacity-45 transition-transform dur-entrada group-hover/sep:opacity-85 max-md:hidden md:in-[.collapsed]:hidden [&_svg]:size-3.25',
               oculto && '-rotate-90',
             )}
             aria-hidden="true"
@@ -112,7 +112,7 @@ function Submenu({ s, acceso, pathname, contadores, favs, alternarFav, subAbiert
         <ConteoMenu b={insigniaDe(s.sub, contadores)} />
         <span
           className={cn(
-            'crm-nav-toggle inline-flex justify-self-end text-barra/35 transition duration-300 md:in-[.collapsed]:hidden [&_svg]:size-3.75',
+            'crm-nav-toggle inline-flex justify-self-end text-barra/35 transition dur-entrada md:in-[.collapsed]:hidden [&_svg]:size-3.75',
             abierto && 'open rotate-180 text-barra/65',
           )}
           aria-hidden="true"

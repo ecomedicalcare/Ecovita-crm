@@ -27,7 +27,7 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
   }, [n, lista, fin]);
   const ALTO = 'min-h-10 pointer-coarse:min-h-12';
   return (
-    <aside data-theme="dark" data-eco-panel="" aria-label="Recorridos" className={cn('eco-noche eco-panel fixed inset-y-0 right-0 flex flex-col border-l border-menta/40 text-foreground shadow-2xl', !quieto && 'animable:animate-in animable:slide-in-from-right animable:duration-300')}>
+    <aside data-theme="dark" data-eco-panel="" aria-label="Recorridos" className={cn('eco-noche eco-panel fixed inset-y-0 right-0 flex flex-col border-l border-menta/40 text-foreground shadow-2xl', !quieto && 'animable:animate-in animable:slide-in-from-right animable:dur-entrada')}>
       <div className="flex items-center gap-2 border-b border-border p-4">
         <span data-eco-ancla="" aria-hidden="true" className="size-10 flex-none" />
         <p className="m-0 mr-auto min-w-0 text-sm font-semibold break-words">Recorridos</p>
@@ -67,7 +67,7 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
                   return (
                     <li key={p[0]} ref={esta ? activa : undefined}>
                       <button type="button" aria-current={esta ? 'step' : undefined} onClick={() => v.irA(i + 1)}
-                        className={cn('flex min-h-12 w-full cursor-pointer items-start gap-2 rounded-lg border p-2 text-left text-foreground transition-colors duration-150 hover:border-menta focus-visible:outline-2 focus-visible:outline-ring', esta ? 'border-menta bg-muted' : 'border-border bg-card')}>
+                        className={cn('flex min-h-12 w-full cursor-pointer items-start gap-2 rounded-lg border p-2 text-left text-foreground transition-colors dur-control hover:border-menta focus-visible:outline-2 focus-visible:outline-ring', esta ? 'border-menta bg-muted' : 'border-border bg-card')}>
                         <span className={cn('grid size-6 flex-none place-items-center rounded-full text-xs font-semibold tabular-nums', esta ? 'bg-menta text-noche-2' : 'bg-muted text-menta')}>{i + 1}</span>
                         <span className="min-w-0 flex-1 break-words"><span className="block text-sm font-semibold">{p[1]}</span><span className="block text-sm text-muted-foreground">{p[2]}</span></span>
                       </button>
