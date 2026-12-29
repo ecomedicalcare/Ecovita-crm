@@ -1,0 +1,38 @@
+# Movimiento y estilo · 1.ª ronda (29-dic-2026)
+
+Rondas mov-0, mov-1, mov-5 y la primera tanda S de mov-4 de `docs/plan-auditoria-estilo-movimiento.md`. Datos
+ficticios, 1366 px, tema claro, CPU normal y sin GPU (los milisegundos salen inflados; valen las comparaciones).
+
+- Inventario del código: `docs/auditoria/movimiento-inventario.md` (`node tools/auditoria/movimiento-inventario.mjs --md`).
+- Medición en el navegador: `docs/auditoria/movimiento-navegador.md` (`MD=1 node tools/auditoria/movimiento-navegador.cjs`), 45 rutas.
+- Catálogo oficial: `apps/web/src/kit/movimiento.ts`, con su muestra viva en /kit › Movimiento.
+- Candado: `npm run movimiento-tope` en `verificar` y en el CI: los contadores del inventario solo pueden bajar.
+
+## Lo que se arregló en esta ronda (kit)
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Filas de lista (`.ck-fila`): cada una subía 0,3 s con 22 ms de escalón, además de la entrada de la pantalla (MOV-4) | Contactos 41 animaciones al entrar, ARS 30, Inventario 33 | 13, 13 y 16 |
+| Modal: entraba en 350 ms y se desmontaba a los 260 ms (la salida se cortaba) | 350 ms, fondo 300 ms | 250 ms (`--ck-dur-panel`), fondo 250 ms; hoja del celular 280 ms |
+| Panel lateral (`.ck-drawer`) | 380 ms, fondo 300 ms | 250 ms |
+| Hoja de shadcn (`sheet`) | entra 500 ms, sale 300 ms | entra 250 ms, sale 200 ms |
+| `transition-all` en chips, segmentos, filtros, acordeón, interruptor, pestañas, barra de progreso y pasos | 49 | 40 (solo las propiedades que cambian) |
+| Duraciones escritas a mano | 297 | 294 |
+
+## Hallazgos para las próximas tandas
+
+| ID | Regla | Dónde | Qué pasa | Tanda |
+|---|---|---|---|---|
+| MOV-H1 | MOV-7, MOV-8 | `marco/eco/EsferaLienzo.tsx` | El orbe de Eco pide un cuadro en cada refresco aunque esté quieto o con Movimiento apagado: ~50 cuadros por segundo en reposo en todas las rutas, ~110 con Movimiento apagado. Pinta una sola vez, pero el bucle no se detiene. | S (Eco lo lleva su hilo) |
+| MOV-H2 | MOV-7 | botón de Eco (`animate-eco-f`) | `eco-flota` corre sin fin en las 45 rutas: es lo único que se mueve en reposo en 40 de ellas. | Decide Carlos (identidad) |
+| MOV-H3 | MOV-10 | /agenda | Salto de diseño 0,179 al cargar (el resto de las rutas, menos de 0,02). | M |
+| MOV-H4 | MOV-11 | 23 módulos | 106 de los 169 `@keyframes` están en hojas de módulo (Agenda 29, Médico-legales 26, Pacientes 17). | L |
+| MOV-H5 | MOV-1 | todo el CRM | 294 duraciones escritas a mano, 48 valores distintos; solo 31 usos de los tokens. | M, módulo por módulo |
+| MOV-H6 | MOV-3 | 40 lugares | `transition-all` que quedan, casi todos en módulos (Pacientes 15, Configuración 6). | S al pasar por cada módulo |
+| MOV-H7 | MOV-3 | kit | 8 transiciones de ancho o alto: barras `ck-meter` / `ck-bar` (1 s y 0,9 s), indicador de `Alternar` y de la pastilla goo, submenú del menú lateral (`max-height`). | M |
+| MOV-H8 | MOV-1 | avisos (Sonner) | El aviso usa la animación propia de Sonner (≈ 400 ms) en vez del token de panel. | S |
+| MOV-H9 | MOV-4 | Médicos | 56 animaciones al entrar (44 `pulse` del esqueleto). | M |
+
+Lo bueno: con Movimiento apagado, ninguna ruta sigue con animaciones de CSS ni de Web Animations (la regla global de
+`41-shell-v2.css` llega a todo); la entrada de la pantalla termina en ~1,7 s en todas (el aviso `crmShPulse` de los
+atajos es lo que termina a los ~9 s, a propósito); ningún salto salvo la Agenda.

@@ -11,14 +11,14 @@ en `docs/auditoria/movimiento-navegador.md`. No se edita a mano.
 | `@keyframes` en total | 169 |
 | `@keyframes` en hojas de módulo (MOV-11) | 106 |
 | Animaciones infinitas (MOV-7) | 25 |
-| Duraciones escritas a mano (MOV-1) | 294 |
+| Duraciones escritas a mano (MOV-1) | 293 |
 | Duraciones distintas | 48 |
 | `transition-all` / `transition: all` (MOV-3) | 40 |
 | Transiciones de tamaño o posición (MOV-3) | 8 |
 | Animaciones de JS que no miran `sinMovimiento()` (MOV-6) | 3 |
 | Usos de `--ck-dur-*` / `--ck-ease` (sube = bien) | 31 |
 
-Duraciones escritas a mano, de la más usada a la menos: 200 ms (81), 300 ms (52), 250 ms (34), 150 ms (31), 400 ms (17), 500 ms (17), 350 ms (15), 280 ms (10), 0.01 ms (10), 180 ms (7), 320 ms (6), 450 ms (6), 550 ms (6), 700 ms (6), 2000 ms (6), 220 ms (5), 600 ms (5), 900 ms (5), 1000 ms (5), 1200 ms (5), 120 ms (4), 1600 ms (4), 160 ms (3), 380 ms (3), 650 ms (3), 2400 ms (3), 2600 ms (3), 38000 ms (3), 100 ms (2), 140 ms (2), 800 ms (2), 46000 ms (2), 52000 ms (2), 80 ms (1), 170 ms (1), 360 ms (1), 520 ms (1), 620 ms (1), 640 ms (1), 1100 ms (1), 1400 ms (1), 2200 ms (1), 3200 ms (1), 4000 ms (1), 6000 ms (1), 26000 ms (1), 58000 ms (1), 64000 ms (1).
+Duraciones escritas a mano, de la más usada a la menos: 200 ms (77), 300 ms (52), 250 ms (34), 150 ms (31), 400 ms (17), 500 ms (17), 350 ms (15), 280 ms (10), 0.01 ms (10), 180 ms (7), 320 ms (6), 450 ms (6), 550 ms (6), 700 ms (6), 2000 ms (6), 220 ms (5), 600 ms (5), 900 ms (5), 1000 ms (5), 1200 ms (5), 120 ms (4), 1600 ms (4), 160 ms (3), 380 ms (3), 650 ms (3), 2400 ms (3), 2600 ms (3), 38000 ms (3), 100 ms (2), 140 ms (2), 800 ms (2), 46000 ms (2), 52000 ms (2), 80 ms (1), 170 ms (1), 360 ms (1), 520 ms (1), 620 ms (1), 640 ms (1), 1100 ms (1), 1400 ms (1), 2200 ms (1), 3200 ms (1), 4000 ms (1), 6000 ms (1), 26000 ms (1), 58000 ms (1), 64000 ms (1).
 
 ## Por dueño
 
@@ -28,7 +28,7 @@ apaga ninguna regla global.
 
 | Dueño | keyframes | infinitas | a mano | all | tamaño/posición | animate-* | JS sin guarda |
 |---|---|---|---|---|---|---|---|
-| kit | 59 | 9 | 64 | 0 | 4 | 65 | 0 |
+| kit | 59 | 9 | 63 | 0 | 4 | 65 | 0 |
 | marco | 4 | 0 | 51 | 1 | 0 | 16 | 0 |
 | modulo:acceso | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | modulo:agenda | 29 | 8 | 60 | 4 | 2 | 23 | 0 |
