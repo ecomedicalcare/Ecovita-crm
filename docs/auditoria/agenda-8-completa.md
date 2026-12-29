@@ -75,7 +75,9 @@ Abiertos, por orden:
 5. Mejoras: correo a cualquier dirección desde la reserva (007), código de «Mi cita» sin vencimiento y con la clave del JWT
    (008), cuerpos sin tope propio (009), límite por IPv6 /64 (010), filtros en la bitácora de exportar (011), carga de la
    recepcionista (012).
-6. **Decisión de Carlos (SEG-AG-013):** ¿el médico con cuenta ve solo sus citas o las de todos?
+6. **SEG-AG-013 hecho (Carlos, 29-dic: «Solo las suyas»):** el rol «medico» unido a una ficha ve solo sus citas en el
+   calendario, la búsqueda, el detalle, el Resumen, el Año, el cierre y la exportación (`propias.ts`, filtro en el servidor).
+   El reporte anual y la producción de todos los médicos le responden 403. Superadmin y los demás roles ven todo.
 
 ## 5. Funciones y tandas
 
