@@ -28,9 +28,9 @@ export const KPIS = {
   raiz: 'cz-dato grid grid-cols-3 gap-2.5 max-sm:gap-2 max-sm:[&>div]:px-2.5 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.5 [&>div]:rounded-lg [&>div]:bg-foreground/4 [&>div]:px-3 [&>div]:py-2.75 [&_span]:text-xs [&_span]:font-bold [&_span]:tracking-wide [&_span]:text-muted-foreground [&_span]:uppercase [&>div>b]:overflow-hidden [&>div>b]:text-lg [&>div>b]:font-extrabold [&>div>b]:wrap-anywhere [&>div>b]:tabular-nums',
   total:
     'col-span-full bg-muted! [&>b]:text-2xl! [&>b]:text-foreground [&_em]:text-xs [&_em]:text-muted-foreground [&_em]:not-italic [&_small]:inline-flex [&_small]:items-center [&_small]:gap-1 [&_small]:text-xs [&_small]:font-bold',
-  sube: 'text-ok',
+  sube: 'text-ok-texto',
   baja: 'text-destructive-texto',
-  porCobrar: 'block! text-aviso [&_.crm-ico]:mr-1 [&_.crm-ico]:align-text-bottom',
+  porCobrar: 'block! text-aviso-texto [&_.crm-ico]:mr-1 [&_.crm-ico]:align-text-bottom',
 };
 
 /** Barra por método (o por médico) con su leyenda, y los bancos (o estudios) de cada uno. */
@@ -67,7 +67,7 @@ export const MAS = {
   titulo:
     'flex cursor-pointer list-none items-center gap-2 text-sm font-bold flecha-desplegable [&::-webkit-details-marker]:hidden',
   campos: 'grid grid-cols-2 items-center gap-x-3.5 gap-y-2.5 pt-3 pb-1 max-sm:grid-cols-1',
-  estado: (on: boolean) => cn('text-xs font-semibold', on ? 'text-ok' : 'text-muted-foreground'),
+  estado: (on: boolean) => cn('text-xs font-semibold', on ? 'text-ok-texto' : 'text-muted-foreground'),
 };
 
 /** Elegir qué cobros salen en el recibo. */

@@ -74,8 +74,10 @@ export function estadoVisible(c: Pick<CitaAgenda, 'estado' | 'hora_llegada' | 'h
 }
 
 /** Resumen de un rango (año, mes, semana o día): estados, facturado, cobros por método, pendiente y lo más rentable. */
-export interface ResumenAgenda {
+export interface ResumenAgenda extends ResumenAgendaSeries {
   desde: string; hasta: string;
+  /** false sin «Ver facturas»: los montos llegan en 0 y la web no los muestra. */
+  montos: boolean;
   /** Citas agendadas desde la página web y creadas por el personal (CRM), como el dashboard del CRM. */
   por_origen: { web: number; admin: number };
   por_estado: { pendiente: number; confirmada: number; completada: number; cancelada: number; no_show: number };
@@ -84,6 +86,19 @@ export interface ResumenAgenda {
   estudios: { nombre: string; n: number; ingreso: number }[];
   estudio_frecuente: { nombre: string; n: number } | null;
   medico_top: { nombre: string; n: number; ingreso: number } | null;
+}
+
+/** Lo que el panel «Resumen» suma a ResumenAgenda (auditoría de la Agenda, 29-dic-2026): serie, comparación y más. */
+export interface ResumenAgendaSeries {
+  /** Cada barra es una hora (un día), un día (hasta 62) o un mes. `previo` es el mismo punto del período anterior. */
+  paso: 'hora' | 'dia' | 'mes';
+  serie: { i: number; n: number; perdidas: number; ingreso: number; previo: number }[];
+  previo: { desde: string; hasta: string; citas: number; facturado: number; cobrado: number; perdidas: number };
+  medicos: { id: number; nombre: string; n: number; hechas: number; ingreso: number }[];
+  /** Citas no canceladas por día ISO de la semana (1 = lunes) y hora. */
+  calor: { dow: number; hora: number; n: number }[];
+  citas: number; urgentes: number; cobertura: number; nuevos: number; pacientes: number;
+  espera_min: number | null; anticipacion_dias: number | null;
 }
 
 /** ag-1c parte 2: una sala o un equipo que usan los estudios (el ítem dice cuál). */

@@ -12,7 +12,7 @@ export const ANIO = {
   nav: 'inline-flex items-center gap-3',
   titulo: 'm-0 text-anio font-extrabold tracking-tight perspective-distant [&>span]:inline-block animable:[&>span]:animate-anio',
   sub: 'mt-1.5 mb-0 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground [&>b]:text-foreground',
-  vivo: 'ml-1 inline-flex items-center gap-1 rounded-full bg-ok/12 px-2 py-px text-2xs font-bold text-ok [&>i]:size-1.75 [&>i]:rounded-full [&>i]:bg-current animable:[&>i]:animate-late',
+  vivo: 'ml-1 inline-flex items-center gap-1 rounded-full bg-ok/12 px-2 py-px text-2xs font-bold text-ok-texto [&>i]:size-1.75 [&>i]:rounded-full [&>i]:bg-current animable:[&>i]:animate-late',
   meses: 'grid grid-cols-meses gap-4 perspective-distant',
   mes: (actual: boolean) =>
     cn(
@@ -52,7 +52,7 @@ export const RES = {
   nota: 'text-xs text-muted-foreground',
   metodos:
     'm-0 grid list-none gap-1 border-t border-border p-0 pt-2 [&_li]:flex [&_li]:justify-between [&_li]:gap-2 [&_li]:text-xs [&_li]:text-muted-foreground [&_li>span]:inline-flex [&_li>span]:items-center [&_li>span]:gap-1 [&_b]:text-foreground [&_b]:tabular-nums',
-  pendiente: 'text-aviso! [&_b]:text-aviso!',
+  pendiente: 'text-aviso-texto [&_b]:text-aviso-texto',
   top: 'grid gap-2 [&>div]:flex [&>div]:items-center [&>div]:gap-2.5 [&_p]:m-0 [&_p]:flex [&_p]:min-w-0 [&_p]:flex-1 [&_p]:flex-col [&_p_b]:truncate [&_p_b]:text-sm [&_p_small]:text-xs [&_p_small]:text-muted-foreground [&_em]:text-sm [&_em]:font-extrabold [&_em]:not-italic [&_em]:tabular-nums',
   icono: 'grid size-8 flex-none place-items-center rounded-lg bg-muted text-foreground',
 };

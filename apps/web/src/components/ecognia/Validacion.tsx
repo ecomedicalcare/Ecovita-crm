@@ -104,7 +104,7 @@ function Pie({ centro, provista, children }: { centro: CentroPublico | null; pro
     <footer className="grid justify-items-center gap-2 px-2 pb-2 text-center text-xs text-muted-foreground">
       {children}
       <p className="m-0">
-        {provista} <b className="text-foreground">{centro?.nombre || 'el centro médico'}</b> · República Dominicana
+        {provista} <b className="text-foreground">{centro?.nombre || 'nuestro centro médico'}</b> · República Dominicana
       </p>
       {/* res-4: la plataforma firma con su logo y el punto de luz que viaja de la E a la «i» (como en el menú). */}
       <p className="m-0 inline-flex items-center gap-2">

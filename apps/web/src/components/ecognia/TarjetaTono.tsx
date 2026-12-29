@@ -35,7 +35,7 @@ const LEVANTA: Record<Densidad, string> = {
  */
 export function claseTono(densidad: Densidad, interactiva = false) {
   return cn(
-    'flex min-w-0 items-center border-border border-l-k text-left text-foreground',
+    'flex min-w-0 items-center border-border border-l-k-legible text-left text-foreground',
     densidad !== 'bloque' && densidad !== 'chip' && 'bg-card',
     densidad === 'chip' && 'bg-muted',
     DENSIDAD[densidad],

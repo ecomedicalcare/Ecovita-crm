@@ -85,6 +85,17 @@
 /* La cita: su color mezclado con la tarjeta, la letra teñida con su color y la sombra al levantarse. */
 @utility bg-k-suave {
   @apply [background:color-mix(in_srgb,var(--k)_14%,var(--ck-card))];
+  /* COL-AG-009 (auditoría 29-dic-2026): al 14 % el tinte se veía gris sucio en oscuro */
+  &:where([data-theme='dark'] *) {
+    @apply [background:color-mix(in_srgb,var(--k)_20%,var(--ck-card))];
+  }
+}
+/* COL-AG-001: la franja del estado llega a 3:1 contra la tarjeta en los dos temas (en claro, más honda; en oscuro, más viva). */
+@utility border-l-k-legible {
+  border-left-color: color-mix(in oklab, var(--k) 82%, black);
+  &:where([data-theme='dark'] *) {
+    border-left-color: color-mix(in oklab, var(--k) 85%, white);
+  }
 }
 @utility text-k-tinta {
   /* 55 % (M6): con 70 % el nombre no llegaba al contraste AA sobre su fondo teñido */

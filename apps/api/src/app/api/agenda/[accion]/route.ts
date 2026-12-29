@@ -17,6 +17,7 @@ import { produccion } from '@/modulos/agenda/produccion';
 import { completarFacturas, porRevisar } from '@/modulos/agenda/porRevisar';
 import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
+import { exigir, log, puede } from '@/modulos/agenda/comun';
 import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { reporteAnual } from '@/modulos/agenda/reporteAnual';
 import { exportarCitas } from '@/modulos/agenda/exportar';
@@ -50,10 +51,16 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     anio: () => anio(Number(s.get('year')) || 0),
     papelera_hoy: () => papeleraHoy(q),
     tv_enlace: () => enlaceTv(q),
-    reporte_anual: () => reporteAnual(Number(s.get('anio')) || 0),
+    // SEG-AG-001 (auditoría 29-dic-2026): trae montos, cédulas y cuentas de todo el año: pide «Ver facturas» y queda en la bitácora
+    reporte_anual: async () => {
+      exigir(puede(q, 'puede_ver_facturas'), 'El reporte anual trae montos: pide el permiso «Ver facturas».');
+      const anio = Number(s.get('anio')) || 0, d = await reporteAnual(anio);
+      await log(q, 'exportar', `Reporte anual de citas ${anio || 'del año en curso'}`, peticionDe(req));
+      return d;
+    },
     exportar: () => exportarCitas(q, s, peticionDe(req)),
     cierre_auto_estado: () => autoCierre(q),
-    resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0),
+    resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0, q),
     buscar: async () => ({ rows: await buscar(s.get('q') ?? '') }),
     disponibilidad: () => disponibilidad(s.get('fecha') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null, recs(s.get('recursos'))),
     huecos: () => huecos(s.get('fecha') ?? '', Number(s.get('medico')) || null),

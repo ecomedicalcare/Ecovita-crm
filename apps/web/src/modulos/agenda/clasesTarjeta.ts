@@ -18,7 +18,7 @@ export const TAR = {
   estudios: 'm-0 mt-0.5 grid list-none gap-1 border-t border-border p-0 pt-2 text-dato [&_li]:flex [&_li]:justify-between [&_li]:gap-2.5 [&_b]:whitespace-nowrap [&_b]:tabular-nums',
   cobro: 'flex flex-wrap items-center gap-x-2 gap-y-1.5 text-dato [&>span:first-child_b]:text-monto [&>span:first-child_b]:tabular-nums [&_[data-slot=button]]:ml-auto',
   contacto: 'flex flex-wrap gap-2',
-  whatsapp: 'text-ok!',
+  whatsapp: 'text-ok-texto!',
   nota: 'm-0 flex gap-1.5 text-xs text-muted-foreground',
   pie: 'flex flex-wrap justify-end gap-2 border-t border-border p-4',
 };
