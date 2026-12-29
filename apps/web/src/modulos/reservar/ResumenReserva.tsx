@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Icono } from '@/kit';
-import { Button } from '@/components/ui/button';
+import { Icono, Boton } from '@/kit';
 import { Aviso, ANTETITULO } from '@/components/ecognia/Bloques';
 import { CajaIcono } from '@/components/ecognia/Insignias';
 import { hora12 } from '@/components/ecognia/CamposTiempo';
@@ -143,9 +142,9 @@ export function ResumenReserva({ cfg, r, className }: { cfg: ConfigReserva; r: R
       <div className="grid gap-2 max-lg:hidden">
         <AccionPrincipal r={r} className="h-12" />
         {r.paso > 0 && (
-          <Button variant="ghost" size="lg" className="h-12" onClick={r.volver} disabled={r.enviando}>
+          <Boton variante="ghost" tamano="lg" className="h-12" onClick={r.volver} disabled={r.enviando}>
             <Icono n="arrow-left" /> Atrás
-          </Button>
+          </Boton>
         )}
       </div>
     </aside>

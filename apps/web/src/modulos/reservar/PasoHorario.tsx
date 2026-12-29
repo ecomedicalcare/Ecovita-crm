@@ -1,6 +1,6 @@
+import { Boton } from '@/kit';
 import { useEffect, useRef, useState } from 'react';
 import type { ConfigReserva } from '@ecovita/shared';
-import { Button } from '@/components/ui/button';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { hora12 } from '@/components/ecognia/CamposTiempo';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -54,9 +54,9 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
         <Aviso
           tono="peligro"
           accion={
-            <Button variant="soft" className="pointer-coarse:h-12" onClick={() => void s.recargar()}>
+            <Boton variante="soft" className="pointer-coarse:h-12" onClick={() => void s.recargar()}>
               Reintentar
-            </Button>
+            </Boton>
           }
         >
           {s.error}
@@ -67,8 +67,8 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
           tono="info"
           icono="zap"
           accion={
-            <Button
-              variant="soft"
+            <Boton
+              variante="soft"
               className="pointer-coarse:h-12"
               onClick={() => {
                 enfocar.current = true;
@@ -76,7 +76,7 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
               }}
             >
               Elegirlo
-            </Button>
+            </Boton>
           }
         >
           El primer turno libre es el {diaLargo(hueco.fecha)} a las {hora12(hueco.primera)}

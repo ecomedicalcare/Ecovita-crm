@@ -1,5 +1,5 @@
 import type { ConfigReserva } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Icono, Boton } from '@/kit';
 import { Button } from '@/components/ui/button';
 import { ANTETITULO, Aviso } from '@/components/ecognia/Bloques';
 import { hora12 } from '@/components/ecognia/CamposTiempo';
@@ -100,9 +100,9 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
       )}
 
       <div className="mx-auto grid w-full max-w-110 gap-2">
-        <Button size="lg" className={BOTON} onClick={calendario}>
+        <Boton variante="primary" tamano="lg" className={BOTON} onClick={calendario}>
           <Icono n="calendar-plus" /> Agregar a mi calendario
-        </Button>
+        </Boton>
         <div className={cn('grid gap-2', mapa && 'sm:grid-cols-2')}>
           {mapa && (
             <Button asChild variant="outline" size="lg" className={BOTON}>

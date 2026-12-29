@@ -7,8 +7,7 @@ import {
   type CentroPublico,
 } from '@/components/ecognia/Validacion';
 import { BarraTramos } from '@/components/ecognia/BarraTramos';
-import { Button } from '@/components/ui/button';
-import { Icono } from '@/kit';
+import { Icono, Boton } from '@/kit';
 import { EsqueletoReserva } from './EsqueletoReserva';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
@@ -98,9 +97,9 @@ export default function PaginaReservar() {
           ayuda="Inténtelo de nuevo. Si sigue igual, llame a la clínica."
         >
           <div className="flex justify-center px-6 pb-8">
-            <Button type="button" size="lg" className="h-12 px-6" onClick={() => c.recargar()}>
+            <Boton variante="primary" type="button" tamano="lg" className="h-12 px-6" onClick={() => c.recargar()}>
               <Icono n="rotate-cw" /> Intentar de nuevo
-            </Button>
+            </Boton>
           </div>
         </ErrorValidacion>
       ) : !cfg ? (

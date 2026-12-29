@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import { KPIS, MET, SEL, SERIE } from './clases';
 import { useEffect, useRef, useState } from 'react';
 import type { Cierre } from '../api';
-import { Icono, usePaleta } from '@/kit';
+import { BarraApilada, Icono, usePaleta } from '@/kit';
 import { dinero, h12 } from '../util';
 import { sinMovimiento } from '@/kit/formato';
 
@@ -57,9 +57,7 @@ export function Metodos({ d, montos, metodo, filtrar }: { d: Cierre; montos: boo
   const pac = (n: number) => `${n} paciente${n === 1 ? '' : 's'}`;
   return (
     <div className={MET.raiz}>
-      <div className={MET.barra} aria-hidden="true">
-        {d.total ? d.metodos.map((m, i) => <i key={m.nombre} style={{ flexGrow: m.total, ['--c' as string]: series[i % series.length], ['--i' as string]: i }} />) : <i className="is-vacio" />}
-      </div>
+      <BarraApilada animar tramos={d.total ? d.metodos.map((m, i) => ({ clave: m.nombre, valor: m.total, color: series[i % series.length]! })) : []} />
       <ul className={MET.leyenda}>
         {!d.metodos.length && <li className={MET.vacio}><Icono n="receipt" /> Nada facturado en este período</li>}
         {d.metodos.map((m, i) => (

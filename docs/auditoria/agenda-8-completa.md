@@ -101,6 +101,8 @@ Abiertos, por orden:
 - COL-AG-004 (primer paso): estados como tokens `--estado-*` (`colorDe` devuelve `var(…)`). COL-AG-006: médicos con las series
   de Personalizar. UI-IA-003: botón flotante fijo de la recepcionista. UI-IA-001: una sola `BurbujaChat` (kit) en /reservar y
   Conversaciones. UI-RS-008: «Mi cita» reprograma con la misma `Semana` y `GruposHoras` (solo horas libres).
+  COL-AG-010: pieza del kit `BarraApilada` en el pie, Cierre › Métodos y Producción. UI-RS-001: `Boton` del kit en las acciones
+  de /reservar, /mi-cita y la recepcionista (quedan los enlaces `asChild` y los botones de ícono).
 
 **M (lo que queda):**
 - Tokens de estado por tema (COL-AG-004/006) y pieza del kit «BarraApilada» para Pie, Cierre›Métodos y Producción (COL-AG-010).

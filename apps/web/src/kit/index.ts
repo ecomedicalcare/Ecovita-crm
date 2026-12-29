@@ -98,3 +98,4 @@ export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, Cel
 export { useYaAbierto } from './useYaAbierto';
 export { Seccion, EnVivo, EnVivoFijo } from './Seccion';
 export { SignosVitales } from './SignosVitales';
+export { BarraApilada, type TramoBarra } from './BarraApilada';

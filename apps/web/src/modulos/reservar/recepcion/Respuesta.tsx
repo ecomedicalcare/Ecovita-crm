@@ -1,5 +1,5 @@
 import type { ConfigReserva, RespuestaRecepcion } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Icono, Boton } from '@/kit';
 import { moneyCorto } from '@/kit/formato';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { hora12 } from '@/components/ecognia/CamposTiempo';
@@ -31,7 +31,7 @@ function Contacto({ clinica, llamada }: { clinica: ClinicaReserva | null; llamad
           </a>
         </Button>
       ))}
-      {llamada && <Button variant="outline" className={OPCION} onClick={llamada}><Icono n="headset" /> Que me llamen</Button>}
+      {llamada && <Boton variante="ghost" className={OPCION} onClick={llamada}><Icono n="headset" /> Que me llamen</Boton>}
     </div>
   );
 }
@@ -72,10 +72,10 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
         <ul className="m-0 grid list-none gap-2 p-0" aria-label="Servicios">
           {r.servicios.map((s) => (
             <li key={s.id}>
-              <Button variant="outline" className="h-auto min-h-12 w-full justify-between gap-4 px-4 py-2 text-left whitespace-normal" onClick={() => preguntar(s.nombre, s.id)}>
+              <Boton variante="ghost" className="h-auto min-h-12 w-full justify-between gap-4 px-4 py-2 text-left whitespace-normal" onClick={() => preguntar(s.nombre, s.id)}>
                 <span className="min-w-0 break-words">{s.nombre}</span>
                 {s.precio > 0 && <span className="flex-none text-muted-foreground tabular-nums">{moneyCorto(s.precio)}</span>}
-              </Button>
+              </Boton>
             </li>
           ))}
         </ul>
@@ -85,9 +85,9 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
           <h3 className="m-0 text-sm font-semibold first-letter:uppercase">{diaLargo(t.fecha)}</h3>
           <div className="flex flex-wrap gap-2">
             {t.horas.map((h) => (
-              <Button key={h} variant="outline" className={`${OPCION} tabular-nums xxs:px-2`} aria-label={`Reservar el ${diaLargo(t.fecha)} a las ${hora12(h)}`} onClick={() => elegirTurno(r.contexto.item, t.fecha, h)}>
+              <Boton key={h} variante="ghost" className={`${OPCION} tabular-nums xxs:px-2`} aria-label={`Reservar el ${diaLargo(t.fecha)} a las ${hora12(h)}`} onClick={() => elegirTurno(r.contexto.item, t.fecha, h)}>
                 {hora12(h)}
-              </Button>
+              </Boton>
             ))}
           </div>
         </section>
@@ -95,7 +95,7 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
       <Contacto clinica={r.contacto ? cfg.clinica : null} llamada={ultima && r.llamada ? llamada : undefined} />
       {ultima && r.opciones.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {r.opciones.map((o) => <Button key={o} variant="secondary" className={OPCION} onClick={() => preguntar(o)}>{o}</Button>)}
+          {r.opciones.map((o) => <Boton key={o} variante="soft" className={OPCION} onClick={() => preguntar(o)}>{o}</Boton>)}
         </div>
       )}
     </div>
