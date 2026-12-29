@@ -18,8 +18,8 @@
   --cols: 2rem minmax(0, 1fr) auto;
   display: grid; grid-template-columns: var(--cols); align-items: center; gap: .7rem; padding: .55rem .6rem; position: relative;
   border-radius: 14px; border: 1px solid transparent; background: var(--ck-card);
-  transition: background .2s, border-color .2s, transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s;
-  animation: ckRise .3s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 22ms);
+  transition: background var(--ck-dur-control), border-color var(--ck-dur-control), transform var(--ck-dur-control) var(--ck-ease), box-shadow var(--ck-dur-control);
+  /* Sin entrada por fila (mov-4, MOV-4): la lista entra con la pantalla (.eco-aparece); al paginar, cambio al instante. */
 }
 .ck-fila:not(.is-cab)::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--k, transparent); }
 /* Encabezado con su franja (como el CRM, pedido de Carlos 21-nov-2026): mismo tamaño de texto en todas las tablas. En claro

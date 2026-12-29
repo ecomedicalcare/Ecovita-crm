@@ -4,6 +4,7 @@
  */
 export * from './formato';
 export * from './tema';
+export { CATALOGO_MOVIMIENTO, type EfectoMovimiento } from './movimiento';
 export { Icono } from './Icono';
 export { Boton, BotonEnlace, BotonIcono, clasesBoton, type VarianteBoton } from './Boton';
 export { Modal, hayCapaAbierta } from './Modal';

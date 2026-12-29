@@ -20,7 +20,7 @@
 .ck-kbd { @apply absolute right-[.7rem] top-[50%] [transform:translateY(-50%)] [padding:.1rem_.45rem] rounded-[6px] [border:1px_solid_var(--ck-line)] bg-card text-muted-foreground [font-family:ui-monospace,monospace] [font-weight:700] text-[length:.68rem] [line-height:1.4] pointer-events-none; }
 .ck-chips { @apply inline-flex gap-[.35rem] flex-wrap; }
 .ck-chip {
-    --k: var(--ck-acc); @apply inline-flex items-center gap-[.4rem] [padding:.5rem_.85rem] rounded-[99px] [border:1px_solid_var(--ck-line)] bg-card text-muted-foreground [font-family:inherit] [font-weight:700] text-[length:.78rem] [line-height:1] cursor-pointer whitespace-nowrap [transition:all_.2s_var(--ck-ease)];
+    --k: var(--ck-acc); @apply inline-flex items-center gap-[.4rem] [padding:.5rem_.85rem] rounded-[99px] [border:1px_solid_var(--ck-line)] bg-card text-muted-foreground [font-family:inherit] [font-weight:700] text-[length:.78rem] [line-height:1] cursor-pointer whitespace-nowrap [transition:background-color_var(--ck-dur-control)_var(--ck-ease),border-color_var(--ck-dur-control)_var(--ck-ease),color_var(--ck-dur-control)_var(--ck-ease),box-shadow_var(--ck-dur-control)_var(--ck-ease),transform_var(--ck-dur-control)_var(--ck-ease)];
 }
 .ck-chip .crm-ico { @apply text-[color:var(--k)]; }
 @media (hover: hover) { .ck-chip:hover { @apply text-foreground border-[color:var(--k)] [transform:translateY(-1px)]; } }

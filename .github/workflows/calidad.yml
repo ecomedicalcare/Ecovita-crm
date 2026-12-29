@@ -44,6 +44,9 @@ jobs:
       - name: CSS viejo solo baja (plan CSS propio, R5/R6)
         run: npm run css-tope
 
+      - name: Movimiento escrito a mano solo baja (plan-auditoria-estilo-movimiento, mov-5)
+        run: npm run movimiento-tope
+
       - name: Sin menciones nuevas al sistema anterior (solo bajan)
         run: npm run sin-anterior
 
