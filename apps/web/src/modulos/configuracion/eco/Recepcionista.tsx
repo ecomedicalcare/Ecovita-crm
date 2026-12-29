@@ -3,6 +3,7 @@ import type { AjustesRecepcion, PanelRecepcion } from '@ecovita/shared';
 import { Alternar, Boton, BotonIcono, CampoArea, Celda, Interruptor, Seleccion, Tabla, TarjetasCifra, abrirMenu, confirmar, toast } from '@/kit';
 import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
 import { Vacio } from '@/components/ecognia/Vacio';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
@@ -25,13 +26,13 @@ function Formulario({ d }: { d: PanelRecepcion }) {
         <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
           <Interruptor checked={a.activa} onChange={(e) => setA({ ...a, activa: e.target.checked })} etiqueta="Recepcionista en la página de reservas" />
           <p className="m-0 text-sm text-muted-foreground">Contesta a los pacientes con tus servicios, precios, horario y turnos libres, sin gastar nada. No da consejos médicos ni enseña datos de nadie. <a className="text-primary underline dark:text-primary-claro underline-offset-4" href="/reservar?ayuda=1" target="_blank" rel="noopener">Ver la página</a></p>
-          {!d.reserva_disponible && <p className="m-0 text-sm">Faltan las claves del captcha: mientras tanto contesta preguntas, pero manda a llamar para reservar.</p>}
+          {!d.reserva_disponible && <Aviso tono="aviso" icono="shield-alert" titulo="Faltan las claves del captcha">Mientras tanto contesta preguntas, pero manda a llamar para reservar.</Aviso>}
         </div>
-        <CampoArea etiqueta="Saludo" rows={2} maxLength={300} value={a.saludo} onChange={(e) => setA({ ...a, saludo: e.target.value })} ayuda="Opcional. Si lo dejas vacío, usa el suyo." />
+        <CampoArea etiqueta="Saludo" rows={2} maxLength={300} value={a.saludo} onChange={(e) => setA({ ...a, saludo: e.target.value })} ayuda="Opcional. Si lo dejas vacío, saluda con el texto predeterminado." />
         <Seleccion etiqueta="Quién llama a los pacientes" valor={String(a.usuario_id)} onCambiar={(v) => setA({ ...a, usuario_id: Number(v) })}
           ayuda="Cuando un paciente pide que lo llamen, a esta persona le llega una tarea."
           opciones={[{ valor: '0', etiqueta: 'Nadie: que el paciente llame' }, ...d.usuarios.map((u) => ({ valor: String(u.id), etiqueta: u.nombre }))]} />
-        {error && <p role="alert" className="m-0 text-sm text-destructive">{error}</p>}
+        {error && <Aviso tono="peligro" icono="circle-alert" titulo="No se guardó">{error}</Aviso>}
         <Boton type="submit" variante="primary" className="self-start max-sm:w-full pointer-coarse:min-h-12" ocupado={ocupado}>Guardar</Boton>
       </form>
     </Card>

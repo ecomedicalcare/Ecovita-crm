@@ -17,8 +17,18 @@ const fila = (r: Record<string, unknown>): PacienteCita => ({
   total_citas: Number(r.total_citas ?? 0),
 });
 
-export async function pacientesCita(texto: string, id = 0): Promise<PacienteCita[]> {
-  if (id) return (await sel(`SELECT ${COLS} FROM clinico.pacientes p WHERE p.id = :id AND p.deleted_at IS NULL`, { id })).map(fila);
+/**
+ * SEG-AG-002 (auditoría 29-dic-2026): sin «Ver pacientes», la ficha por id solo sale si el paciente tiene una cita (del médico,
+ * cuando quien pide es un médico con «solo las suyas»); así no se recorre el registro entero con ?id=1…N.
+ */
+export const conCitaVisible = (medico: number) => `EXISTS (SELECT 1 FROM agenda.citas cv WHERE cv.paciente_id = p.id AND cv.deleted_at IS NULL${
+  medico ? ' AND (cv.medico_id = :m OR EXISTS (SELECT 1 FROM agenda.cita_estudios xv WHERE xv.cita_id = cv.id AND xv.medico_id = :m AND xv.deleted_at IS NULL))' : ''})`;
+
+export async function pacientesCita(texto: string, id = 0, acceso: { libre: boolean; medico: number } = { libre: true, medico: 0 }): Promise<PacienteCita[]> {
+  if (id) {
+    const limite = acceso.libre ? '' : ` AND ${conCitaVisible(acceso.medico)}`;
+    return (await sel(`SELECT ${COLS} FROM clinico.pacientes p WHERE p.id = :id AND p.deleted_at IS NULL${limite}`, { id, m: acceso.medico })).map(fila);
+  }
   const toks = texto.trim().split(/\s+/).filter(Boolean).slice(0, 5);
   if (!toks.length || [...texto.trim()].length < 2) return [];
   const r: Record<string, unknown> = {};

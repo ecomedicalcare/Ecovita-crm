@@ -93,10 +93,10 @@ export default function PaginaMiCita() {
 
           {c.editable && m.modo === 'ver' && (
             <div className={PIE}>
-              <Button variant="outline" size="lg" onClick={() => m.abrir('cancelar')}>
+              <Button variant="outline" size="lg" className="h-12" onClick={() => m.abrir('cancelar')}>
                 <Icono n="calendar-x" /> Cancelar cita
               </Button>
-              <Button size="lg" onClick={() => m.abrir('cambiar')}>
+              <Button size="lg" className="h-12" onClick={() => m.abrir('cambiar')}>
                 <Icono n="calendar-clock" /> Cambiar día u hora
               </Button>
             </div>
@@ -112,10 +112,10 @@ export default function PaginaMiCita() {
                 </Aviso>
               )}
               <div className={PIE}>
-                <Button variant="outline" size="lg" onClick={() => m.abrir('ver')} disabled={m.enviando}>
+                <Button variant="outline" size="lg" className="h-12" onClick={() => m.abrir('ver')} disabled={m.enviando}>
                   <Icono n="arrow-left" /> Volver
                 </Button>
-                <Button size="lg" onClick={() => void m.enviar('cambiar')} disabled={!m.fecha || !m.hora || m.enviando}>
+                <Button size="lg" className="h-12" onClick={() => void m.enviar('cambiar')} disabled={!m.fecha || !m.hora || m.enviando}>
                   {m.enviando ? <Spinner /> : <Icono n="calendar-check" />} Guardar nuevo horario
                 </Button>
               </div>
@@ -129,10 +129,10 @@ export default function PaginaMiCita() {
               </Aviso>
               {m.aviso && <Aviso tono="peligro">{m.aviso}</Aviso>}
               <div className={PIE}>
-                <Button variant="outline" size="lg" onClick={() => m.abrir('ver')} disabled={m.enviando}>
+                <Button variant="outline" size="lg" className="h-12" onClick={() => m.abrir('ver')} disabled={m.enviando}>
                   <Icono n="arrow-left" /> No, volver
                 </Button>
-                <Button variant="destructive" size="lg" onClick={() => void m.enviar('cancelar')} disabled={m.enviando}>
+                <Button variant="destructive" size="lg" className="h-12" onClick={() => void m.enviar('cancelar')} disabled={m.enviando}>
                   {m.enviando ? <Spinner /> : <Icono n="calendar-x" />} Sí, cancelar cita
                 </Button>
               </div>
