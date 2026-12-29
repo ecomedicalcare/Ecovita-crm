@@ -15,7 +15,7 @@ en `docs/auditoria/movimiento-navegador.md`. No se edita a mano.
 | Duraciones distintas | 46 |
 | `transition-all` / `transition: all` (MOV-3) | 3 |
 | Transiciones de tamaño o posición (MOV-3) | 8 |
-| Animaciones de JS que no miran `sinMovimiento()` (MOV-6) | 3 |
+| Animaciones de JS que no miran `sinMovimiento()` (MOV-6) | 0 |
 | Usos de `--ck-dur-*` / `--ck-ease` (sube = bien) | 89 |
 
 Duraciones escritas a mano, de la más usada a la menos: 200 ms (47), 300 ms (28), 150 ms (23), 400 ms (15), 500 ms (15), 350 ms (11), 0.01 ms (10), 280 ms (7), 250 ms (6), 450 ms (6), 550 ms (6), 2000 ms (6), 600 ms (5), 1200 ms (5), 700 ms (4), 900 ms (4), 1600 ms (4), 220 ms (3), 380 ms (3), 650 ms (3), 1000 ms (3), 2400 ms (3), 2600 ms (3), 38000 ms (3), 100 ms (2), 180 ms (2), 320 ms (2), 800 ms (2), 46000 ms (2), 52000 ms (2), 80 ms (1), 140 ms (1), 170 ms (1), 360 ms (1), 520 ms (1), 620 ms (1), 640 ms (1), 1100 ms (1), 1400 ms (1), 2200 ms (1), 3200 ms (1), 4000 ms (1), 6000 ms (1), 26000 ms (1), 58000 ms (1), 64000 ms (1).
@@ -48,7 +48,7 @@ apaga ninguna regla global.
 | modulo:inventario | 4 | 0 | 0 | 0 | 0 | 2 | 0 |
 | modulo:items | 0 | 0 | 7 | 0 | 0 | 5 | 0 |
 | modulo:kit | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| modulo:login | 0 | 0 | 1 | 0 | 0 | 10 | 1 |
+| modulo:login | 0 | 0 | 1 | 0 | 0 | 10 | 0 |
 | modulo:medicolegal | 26 | 6 | 29 | 0 | 0 | 7 | 0 |
 | modulo:medicos | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:nomina | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -59,7 +59,7 @@ apaga ninguna regla global.
 | modulo:pos | 2 | 0 | 3 | 0 | 0 | 5 | 0 |
 | modulo:reporte-salud | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | modulo:reservar | 0 | 0 | 2 | 0 | 0 | 3 | 0 |
-| modulo:tareas | 7 | 1 | 6 | 0 | 1 | 3 | 2 |
+| modulo:tareas | 7 | 1 | 6 | 0 | 1 | 3 | 0 |
 | modulo:tesoreria | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | modulo:vademecum | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:ventas | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
