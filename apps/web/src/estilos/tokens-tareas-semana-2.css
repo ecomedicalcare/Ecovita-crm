@@ -122,7 +122,7 @@
     @apply z-[20] cursor-ns-resize;
   }
   & .sm-ev.is-entra {
-    animation: sm-entra 0.28s var(--sm-curva) both;
+    animation: fadeIn 0.28s var(--sm-curva) both;
     animation-delay: var(--retardo, 0s);
   }
   & .sm-ev.is-sale {

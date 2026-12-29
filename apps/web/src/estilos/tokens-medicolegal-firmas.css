@@ -123,13 +123,8 @@
 
 /* La tinta de cada firma se dibuja al «Probar el sellado» (la firma con imagen se descubre de izquierda a derecha). */
 @theme {
-  --animate-tinta-dl: tinta-dl 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  --animate-tinta-dl: ckfxTrazo 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   --animate-tinta-img-dl: tinta-img-dl 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  @keyframes tinta-dl {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
   @keyframes tinta-img-dl {
     from {
       clip-path: inset(0 100% 0 0);

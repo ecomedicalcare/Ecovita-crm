@@ -1,8 +1,8 @@
 {
   "fecha": "2026-12-29",
   "contadores": {
-    "keyframes": 169,
-    "keyframesModulo": 106,
+    "keyframes": 153,
+    "keyframesModulo": 96,
     "infinitas": 25,
     "duracionesLiterales": 231,
     "duracionesDistintas": 46,

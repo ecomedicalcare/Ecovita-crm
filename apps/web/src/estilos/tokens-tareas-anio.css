@@ -38,7 +38,7 @@
     box-shadow:
       0 0 0 1px var(--sm-linea),
       0 16px 24px -22px var(--sm-sombra-suave);
-    animation: sm-entra 0.35s var(--sm-curva) both;
+    animation: fadeIn 0.35s var(--sm-curva) both;
     animation-delay: calc(var(--i) * 25ms);
   }
   & .sm-anio-v__t {

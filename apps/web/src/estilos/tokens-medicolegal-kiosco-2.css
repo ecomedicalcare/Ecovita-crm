@@ -75,7 +75,7 @@
     @apply pointer-events-none;
   }
   &.kiosco-dl .dlf-k__cta.is-cargando .crm-ico {
-    @apply [animation:dlfGira_0.9s_linear_infinite];
+    @apply [animation:spin_0.9s_linear_infinite];
   }
   &.kiosco-dl .dlf-k__sec {
     @apply text-[color:var(--k-text)] [background:var(--k-card)] [border:1px_solid_var(--k-line)];

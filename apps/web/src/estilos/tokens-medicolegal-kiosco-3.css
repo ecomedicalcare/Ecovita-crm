@@ -80,7 +80,7 @@
     @apply opacity-0 [transition:opacity_var(--ck-dur-entrada)];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__sellado {
-    @apply relative [margin:0_auto_0.9rem] aspect-[1_/_0.8] w-[min(280px,72vw)] [animation:dlfSube_0.45s_var(--dlf-out)_both];
+    @apply relative [margin:0_auto_0.9rem] aspect-[1_/_0.8] w-[min(280px,72vw)] [animation:ecoAparece_0.45s_var(--dlf-out)_both];
   }
   &.kiosco-dl.kiosco-dl .dlf-k__hojita {
     @apply absolute inset-0 rounded-[14px] [padding:1.1rem_1.2rem] [box-shadow:0_18px_36px_-20px_rgba(15,23,42,0.4)] [background:#fff] [border:1px_solid_var(--ck-line)];

@@ -22,7 +22,7 @@
     padding: 6px;
     cursor: copy;
     box-shadow: inset -1px -1px 0 var(--sm-linea-fina);
-    animation: sm-entra 0.3s var(--sm-curva) both;
+    animation: fadeIn 0.3s var(--sm-curva) both;
     animation-delay: calc(var(--i) * 6ms);
   }
   & .sm-mesv__dia.is-finde {

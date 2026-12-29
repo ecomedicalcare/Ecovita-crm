@@ -67,7 +67,6 @@
 .ckfx-x { @apply grid place-items-center w-[32px] h-[32px] rounded-[10px] [border:0] bg-transparent text-[color:var(--ckfx-muted)] cursor-pointer; }
 .ckfx-x:hover { @apply [background:color-mix(in_srgb,var(--ckfx-bad)_10%,transparent)] text-[color:var(--ckfx-bad)]; }
 .ckfx-x[hidden] { @apply hidden; }
-@keyframes ckfxGira { to { transform: rotate(360deg); } }
 @keyframes ckfxTrazo { to { stroke-dashoffset: 0; } }
 
 /* ── 3 · Carrusel 3D infinito ─────────────────────────────────── */

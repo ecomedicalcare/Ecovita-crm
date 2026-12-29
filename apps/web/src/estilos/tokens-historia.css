@@ -5,8 +5,8 @@
  * El color propio de cada pieza (tipo de consulta, severidad de una alergia) llega en --k, como en la Agenda.
  */
 @theme {
-  --animate-hc-destello: hc-destello 1.8s ease-out;
-  --animate-hc-gira: hc-gira 1s linear infinite;
+  --animate-hc-destello: ckFlash 1.8s ease-out;
+  --animate-hc-gira: spin 1s linear infinite;
   /* Columnas propias: cabecera (datos | acciones), resumen (línea de tiempo | lateral), línea (gota | tarjeta),
      comparar (rótulo | anterior | esta) y diagnóstico (código | descripción). */
   --grid-template-columns-hc-cabecera: minmax(0, 1fr) auto;
@@ -15,19 +15,6 @@
   --grid-template-columns-hc-linea-chica: 2.25rem minmax(0, 1fr);
   --grid-template-columns-hc-comparar: 7rem minmax(0, 1fr) minmax(0, 1fr);
   --grid-template-columns-hc-dx: 10rem minmax(0, 1fr);
-}
-@keyframes hc-destello {
-  0% {
-    box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--ck-acc) 18%, transparent);
-  }
-  100% {
-    box-shadow: inset 0 0 0 999px transparent;
-  }
-}
-@keyframes hc-gira {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* Avatar con iniciales del color del sexo (data-sexo), forma de gota. La foto lo cubre si la hay. */

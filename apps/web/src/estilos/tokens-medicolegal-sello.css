@@ -128,7 +128,7 @@
     @apply [animation:dlsTag_0.5s_var(--dls-spring)_forwards];
   }
   & .dls-firmado.is-on svg {
-    @apply [animation:dlsTraza_0.35s_0.25s_var(--dls-out)_forwards];
+    @apply [animation:ckfxTrazo_0.35s_0.25s_var(--dls-out)_forwards];
   }
   & .dls-firmado.is-quieto {
     @apply [transform:rotate(-6deg)] [animation:none] opacity-[1];
