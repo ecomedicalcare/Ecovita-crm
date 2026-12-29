@@ -260,16 +260,17 @@
   @apply [transform-box:fill-box];
 }
 
-/* Avisos de Sonner (components/ui/sonner.tsx): mismos colores que un popover. Con :root le gana al tema propio de
-   Sonner ([data-sonner-theme=dark] pondría el fondo negro). */
+/* Avisos de Sonner: colores de popover (:root le gana a su tema), 250 ms (mov-4; traía 400) y quietos sin Movimiento */
 :root [data-sonner-toaster][data-sonner-theme] {
   --normal-bg: var(--ck-card);
   --normal-text: var(--ck-text);
   --normal-border: var(--ck-line);
   --border-radius: var(--radius);
+  & [data-sonner-toast] {
+    @apply [transition-duration:var(--ck-dur-panel)];
+  }
 }
-/* Personalizar sin movimiento: los avisos aparecen y se van sin animar. */
-html[data-motion='off'] [data-sonner-toaster] [data-sonner-toast] {
+:root[data-motion='off'] [data-sonner-toaster][data-sonner-theme] [data-sonner-toast] {
   @apply [transition-duration:0.01ms];
 }
 
