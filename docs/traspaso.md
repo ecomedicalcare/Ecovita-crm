@@ -210,6 +210,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-dic-2026)
 
+> **`mov-0…mov-6` · Movimiento y transiciones (29-dic, PR #643–#648).** Plan `docs/plan-auditoria-estilo-movimiento.md`. Conteo
+> en el CI (`npm run movimiento-tope`), catálogo en /kit › Movimiento, pieza `Relleno`, utilidades `dur-control/panel/entrada`,
+> Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
+> las 87 `@keyframes` únicas de módulo.
+>
 > **`eco-18` · El cerebro de Eco (28-dic).** Lo que Eco no entiende pasa solo a la IA de pago; ella escribe los pasos y Ecognia los corre
 > (`eco/plan.ts`), con permisos y «Sí, hazlo». Aprobada por Carlos; falta probarla con su clave de Claude.
 >
