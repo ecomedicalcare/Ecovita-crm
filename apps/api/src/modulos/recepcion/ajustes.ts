@@ -20,7 +20,7 @@ export async function paraReserva(conVerificacion: boolean): Promise<{ saludo: s
 }
 
 export async function leerPanel(reservaDisponible: boolean): Promise<PanelRecepcion> {
-  const [activa, saludo, usuario_id, usuarios, r, pendientes, respuestas] = await Promise.all([
+  const [activa, saludo, usuario_id, usuarios, r, pendientes, respuestas, serie] = await Promise.all([
     cfgBool('recepcion_activa', false), cfgTexto('recepcion_saludo', ''), quienRecibe(), sel<{ id: number; nombre: string }>(`${SQL_USUARIOS} ORDER BY 2`),
     uno<Record<string, number>>(`SELECT count(*) FILTER (WHERE tipo NOT IN ('mensaje', 'reserva'))::int AS preguntas, count(*) FILTER (WHERE tipo = 'reserva')::int AS reservas,
         count(*) FILTER (WHERE tipo = 'mensaje')::int AS mensajes, count(*) FILTER (WHERE tipo = 'emergencia')::int AS emergencias
@@ -28,8 +28,14 @@ export async function leerPanel(reservaDisponible: boolean): Promise<PanelRecepc
     sel<PanelRecepcion['pendientes'][number]>(`SELECT clave, (array_agg(pregunta ORDER BY id DESC))[1] AS pregunta, count(*)::int AS veces, to_char(max(creado_en), 'YYYY-MM-DD HH24:MI') AS ultima
       FROM sistema.recepcion_uso WHERE clave IS NOT NULL AND atendida_en IS NULL AND creado_en >= now() - interval '90 days' GROUP BY clave ORDER BY veces DESC, max(id) DESC LIMIT 100`),
     sel<PanelRecepcion['respuestas'][number]>('SELECT id::int, pregunta, respuesta FROM sistema.recepcion_respuestas WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 300'),
+    // Tanda L (auditoría de la Agenda, 29-dic-2026): los últimos 30 días, día por día, para la gráfica 2D · 3D
+    sel<PanelRecepcion['serie'][number]>(`SELECT to_char(d, 'YYYY-MM-DD') AS dia,
+        count(u.id) FILTER (WHERE u.tipo NOT IN ('mensaje', 'reserva'))::int AS preguntas, count(u.id) FILTER (WHERE u.tipo = 'reserva')::int AS reservas,
+        count(u.id) FILTER (WHERE u.tipo = 'mensaje')::int AS llamadas
+      FROM generate_series((now() AT TIME ZONE 'America/Santo_Domingo')::date - 29, (now() AT TIME ZONE 'America/Santo_Domingo')::date, interval '1 day') d
+      LEFT JOIN sistema.recepcion_uso u ON (u.creado_en AT TIME ZONE 'America/Santo_Domingo')::date = d::date GROUP BY d ORDER BY d`),
   ]);
-  return { activa, saludo, usuario_id, reserva_disponible: reservaDisponible, usuarios, pendientes, respuestas,
+  return { activa, saludo, usuario_id, reserva_disponible: reservaDisponible, usuarios, pendientes, respuestas, serie,
     resumen: { preguntas: r?.preguntas ?? 0, reservas: r?.reservas ?? 0, mensajes: r?.mensajes ?? 0, emergencias: r?.emergencias ?? 0 } };
 }
 

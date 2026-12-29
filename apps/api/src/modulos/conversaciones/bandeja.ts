@@ -18,7 +18,8 @@ const fila = ({ contacto, ...f }: Fila, corto = true): FilaConversacion => ({ ..
 
 export async function listar(s: URLSearchParams): Promise<ListaConversaciones> {
   const q = (s.get('q') ?? '').trim().slice(0, 80), digitos = q.replace(/\D/g, ''), pagina = Math.min(idDe(s.get('pagina')) || 1, 100_000);
-  const donde = `WHERE ${s.get('ver') === 'pendientes' ? 'c.pendiente' : 'true'}${q ? ` AND (sistema.sin_tildes(c.nombre) LIKE '%' || sistema.sin_tildes(:q) || '%'${digitos.length > 2 ? ` OR (c.canal = 'whatsapp' AND c.contacto LIKE '%' || :digitos || '%')` : ''})` : ''}`;
+  const canal = ['whatsapp', 'instagram'].includes(s.get('canal') ?? '') ? s.get('canal') : '';
+  const donde = `WHERE ${s.get('ver') === 'pendientes' ? 'c.pendiente' : 'true'}${canal ? ` AND c.canal = '${canal}'` : ''}${q ? ` AND (sistema.sin_tildes(c.nombre) LIKE '%' || sistema.sin_tildes(:q) || '%'${digitos.length > 2 ? ` OR (c.canal = 'whatsapp' AND c.contacto LIKE '%' || :digitos || '%')` : ''})` : ''}`;
   const p = { ...(q && { q: q.replace(/[\\%_]/g, '\\$&') }), ...(q && digitos.length > 2 && { digitos }) };
   const [total, pendientes, filas, enc] = await Promise.all([num(`SELECT count(*) FROM sistema.conversaciones c ${donde}`, p), num('SELECT count(*) FROM sistema.conversaciones WHERE pendiente'),
     sel<Fila>(`${SQL} ${donde} ORDER BY c.ultimo_en DESC, c.id DESC LIMIT ${POR_PAGINA} OFFSET ${(pagina - 1) * POR_PAGINA}`, p), encendidos()]);

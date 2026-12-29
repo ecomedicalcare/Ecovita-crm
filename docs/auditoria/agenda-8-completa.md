@@ -110,6 +110,14 @@ Abiertos, por orden:
 - Recepcionista: una sola `BurbujaChat` para /reservar y Conversaciones (UI-IA-001), botón flotante fijo (UI-IA-003).
 - SEG-AG-004, 005, 006, 008.
 
+**L (hecha el 29-dic):**
+- Agenda: ocupación por médico, meta de citas por día (`agenda_meta_citas_dia`) y Resumen en PDF con bitácora. Permiso
+  «Cambiar precios y descuentos» (`puede_cambiar_precios`, decisión de Carlos en la tarjeta) en servidor y formulario.
+- Reservas: lista de espera pública (`POST /api/publico/espera`, captcha, 3 por IP cada 10 min, sin repetir teléfono) y
+  enlace a Google Calendar. «Lo antes posible» ya existía («El primer turno libre es…»).
+- Bandeja: respuestas rápidas de la clínica (`chat_respuestas_rapidas`, las cambia `puede_cfg_asistente`) y filtro por canal.
+- Recepcionista: gráfica de 30 días (2D · 3D) y «Probar aquí».
+
 **L (funciones nuevas para proponer):**
 - Agenda: ocupación por médico (horas libres vs. agendadas), meta del período en la serie, exportar el Resumen a PDF.
 - Reservas: «Lo antes posible», lista de espera pública, paciente que vuelve, varios estudios, inglés, confirmar con Sí/No

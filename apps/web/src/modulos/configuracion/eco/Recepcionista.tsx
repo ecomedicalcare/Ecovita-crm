@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AjustesRecepcion, PanelRecepcion } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, CampoArea, Celda, Interruptor, Seleccion, Tabla, TarjetasCifra, abrirMenu, confirmar, toast } from '@/kit';
+import { Alternar, Boton, BotonEnlace, BotonIcono, CampoArea, Celda, Interruptor, Seleccion, Tabla, TarjetasCifra, abrirMenu, confirmar, toast } from '@/kit';
 import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { Aviso } from '@/components/ecognia/Bloques';
@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { Canales } from './Canales';
+import { GraficaRecepcion } from './GraficaRecepcion';
 import { hacer, usePaginas } from './comun';
 import { ModalRespuesta, type RespuestaEnEdicion } from './ModalRespuesta';
 
@@ -33,7 +34,10 @@ function Formulario({ d }: { d: PanelRecepcion }) {
           ayuda="Cuando un paciente pide que lo llamen, a esta persona le llega una tarea."
           opciones={[{ valor: '0', etiqueta: 'Nadie: que el paciente llame' }, ...d.usuarios.map((u) => ({ valor: String(u.id), etiqueta: u.nombre }))]} />
         {error && <Aviso tono="peligro" icono="circle-alert" titulo="No se guardó">{error}</Aviso>}
-        <Boton type="submit" variante="primary" className="self-start max-sm:w-full pointer-coarse:min-h-12" ocupado={ocupado}>Guardar</Boton>
+        <div className="flex flex-wrap gap-2 max-sm:*:w-full pointer-coarse:*:min-h-12">
+          <Boton type="submit" variante="primary" ocupado={ocupado}>Guardar</Boton>
+          {d.activa && <BotonEnlace icono="external-link" href="/reservar?ayuda=1" target="_blank" rel="noopener noreferrer" title="Abre la página de reservas con la recepcionista, como la ve un paciente">Probar aquí</BotonEnlace>}
+        </div>
       </form>
     </Card>
   );
@@ -90,6 +94,7 @@ export function Recepcionista() {
       <TarjetasCifra etiqueta="La recepcionista en 30 días" className="max-lg:grid max-lg:grid-cols-2 xxs:grid-cols-1" cifras={[
         { icono: 'message-circle', etiqueta: 'Preguntas de pacientes', valor: r.preguntas }, { icono: 'calendar-check', etiqueta: 'Citas reservadas', valor: r.reservas },
         { icono: 'phone', etiqueta: 'Pidieron una llamada', valor: r.mensajes }, { icono: 'siren', etiqueta: 'Avisos de emergencia', valor: r.emergencias }]} />
+      <GraficaRecepcion serie={d.serie} />
       <Formulario d={d} />
       <Canales />
       <div className="flex flex-wrap items-center justify-between gap-2">

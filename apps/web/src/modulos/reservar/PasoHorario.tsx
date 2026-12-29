@@ -9,6 +9,7 @@ import { claveHoras, claveSemana, pedirHoras, pedirSemana } from './api';
 import { diaLargo, hoyMas, sumarDias } from './fechas';
 import { Semana } from './Semana';
 import { GruposHoras } from './GruposHoras';
+import { EsperaPublica } from './EsperaPublica';
 import type { Reserva } from './useReserva';
 
 /**
@@ -99,6 +100,7 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
           <GruposHoras horas={libres.map((x) => x.hora)} hora={r.hora} elegir={r.setHora} />
         </div>
       )}
+      {s.datos && <EsperaPublica cfg={cfg} item={r.item} />}
     </div>
   );
 }

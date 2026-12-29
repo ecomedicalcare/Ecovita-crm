@@ -21,6 +21,14 @@ export const pedirHoras = (clave: string) => (s?: AbortSignal) =>
 export const enviarReserva = (d: Record<string, unknown>) =>
   api<RespuestaReserva>(B, { method: 'POST', body: JSON.stringify(d), headers: { Accept: 'application/json' } });
 
+/** Tanda L: «Avisarme si se libera un horario» (lista de espera pública). */
+export const enviarEspera = (d: Record<string, unknown>) =>
+  api<{ ok: true; msg: string }>('/api/publico/espera', {
+    method: 'POST',
+    body: JSON.stringify(d),
+    headers: { Accept: 'application/json' },
+  });
+
 /** «Mi cita» (lim-3b): el código firmado del enlace del correo da acceso solo a esa cita. */
 export const M = '/api/publico/mi-cita';
 export const claveMiCita = (c: string) => `${M}?c=${encodeURIComponent(c)}`;

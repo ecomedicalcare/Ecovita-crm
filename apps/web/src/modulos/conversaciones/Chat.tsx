@@ -9,6 +9,7 @@ import * as api from './api';
 import { diaDe, hora } from './fechas';
 import { nombreDe } from './FilaChat';
 import { Mensajes } from './Mensajes';
+import { Rapidas } from './Rapidas';
 
 /** Quién contesta ahora, dicho para que nadie dude si el paciente está atendido. */
 const quienLleva = (d: DetalleConversacion) =>
@@ -25,6 +26,7 @@ function Contestar({ d }: { d: DetalleConversacion }) {
   if (!d.hasta) return <p className="m-0 border-t border-border p-4 text-sm text-muted-foreground">Pasaron más de 24 horas desde su último mensaje y Meta ya no deja escribirle por aquí.{d.telefono ? ' Puedes llamarle.' : ' Cuando vuelva a escribir, podrás contestarle.'}</p>;
   return (
     <form className="flex flex-col gap-2 border-t border-border p-4" noValidate onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
+      <Rapidas poner={(r) => { setTexto((t) => (t.trim() ? `${t.trimEnd()} ${r}` : r)); setError(''); }} />
       <CampoArea etiqueta="Tu respuesta" rows={2} maxLength={MAX_MENSAJE_CHAT} contador="cerca" value={texto} error={error} onChange={(e) => { setTexto(e.target.value); setError(''); }}
         ayuda={`${d.estado === 'auto' ? 'Al contestar, la recepcionista se calla en esta conversación. ' : ''}Puedes escribirle hasta ${diaDe(d.hasta).toLowerCase()} a las ${hora(d.hasta)}`}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void mandar(); } }} />
