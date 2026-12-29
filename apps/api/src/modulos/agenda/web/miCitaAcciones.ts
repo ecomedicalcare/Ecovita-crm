@@ -1,6 +1,6 @@
 import { HORA_OCUPADA, MiCitaAccionSchema } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
-import { ej, tx, type Cliente } from '@/lib/pg';
+import { ej, tx, uno, type Cliente } from '@/lib/pg';
 import { registrarLog } from '../../perfil/registro';
 import { avisarCambio } from '../avisos/cambio';
 import { avisarEstado } from '../avisos/disparos';
@@ -77,6 +77,7 @@ async function cancelar(id: number, ip: string, ua: string) {
   return { ok: true as const, estado: 'cancelada', msg: 'Tu cita quedó cancelada.' };
 }
 
+export const MAX_CAMBIOS_PACIENTE = 3;
 async function cambiar(id: number, fecha: string, hora: string, ip: string, ua: string) {
   const inicio = `${fecha} ${hora}`;
   const dia = await revisarDia(fecha);
@@ -86,6 +87,10 @@ async function cambiar(id: number, fecha: string, hora: string, ip: string, ua: 
   if (f0.inicio === inicio) throw err('Esa ya es la hora de tu cita. Elige otro día u otra hora.');
   const fuera = await revisarHorario(inicio, f0.dur, f0.meds);
   if (fuera) throw err(`${fuera}. Elige otra hora.`);
+  // SEG-AG-008: como máximo MAX_CAMBIOS_PACIENTE cambios por cita desde el enlace (cada uno manda correos)
+  const hechos = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.historial_citas WHERE cita_id = :id AND accion = 'mover' AND usuario_id IS NULL
+      AND comentario LIKE '%desde el enlace de su correo%'`, { id });
+  if ((hechos?.n ?? 0) >= MAX_CAMBIOS_PACIENTE) throw err(`Ya cambió esta cita ${MAX_CAMBIOS_PACIENTE} veces. Para otro cambio, llame a la clínica.`, 429, 'limite');
   const f = await tx(async (c) => {
     await candadoDia(c, fecha); // el mismo candado del día que la Agenda y la reserva web
     const f = await bloquear(id, c);

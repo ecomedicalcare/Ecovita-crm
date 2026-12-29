@@ -8,7 +8,7 @@ import { HttpError } from '@/lib/http';
  * puede adivinar ni pasar de una cita a otra, y no hace falta guardarlo en la base.
  */
 const firma = (id: number) =>
-  createHmac('sha256', env().JWT_ACCESS_SECRET).update(`mi-cita:${id}`).digest('hex').slice(0, 32);
+  createHmac('sha256', env().MI_CITA_SECRET || env().JWT_ACCESS_SECRET).update(`mi-cita:${id}`).digest('hex').slice(0, 32);
 
 export const tokenCita = (id: number) => `${id}-${firma(id)}`;
 

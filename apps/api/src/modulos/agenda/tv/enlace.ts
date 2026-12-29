@@ -1,6 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { EnlaceTv } from '@ecovita/shared';
-import { ej } from '@/lib/pg';
+import { ej, uno } from '@/lib/pg';
 import { cfgTexto, recargarConfig } from '../../acceso/config';
 import type { Peticion } from '../../acceso/registro';
 import { exigir, hoyRd, log, puede, type Quien } from '../comun';
@@ -10,9 +10,15 @@ import { exigir, hoyRd, log, puede, type Quien } from '../comun';
  * de api-agenda.php). El enlace (la clave tv_token) lo ve, crea y cambia solo quien puede configurar el sistema;
  * cambiarlo invalida el anterior en las pantallas que lo tengan abierto.
  */
+/** SEG-AG-005: el enlace vence a los 180 días de creado; recepción lo renueva en Configuración › Pantalla de turnos. */
+export const DIAS_ENLACE_TV = 180;
+
 export async function tokenValido(t: string | null): Promise<boolean> {
-  const g = (await cfgTexto('tv_token', '')).trim();
-  if (!g || !t) return false;
+  if (!t) return false;
+  const r = await uno<{ valor: string; vigente: boolean }>(`SELECT valor, coalesce(actualizado_en, now()) > now() - make_interval(days => :d) AS vigente
+      FROM sistema.configuracion WHERE clave = 'tv_token'`, { d: DIAS_ENLACE_TV });
+  const g = (r?.valor ?? '').trim();
+  if (!g || !r?.vigente) return false;
   const a = Buffer.from(g), b = Buffer.from(t);
   return a.length === b.length && timingSafeEqual(a, b);
 }

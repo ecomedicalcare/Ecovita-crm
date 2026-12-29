@@ -10,11 +10,13 @@ import { CITA, burbujas, cita } from './clasesCita';
  * asiento. Al pasar el puntero se levanta con su sombra.
  */
 export interface MarcaMedico { ini: string; color: string; nombre: string }
-const COLORES = ['#ec4899', '#3b82f6', '#8b5cf6', '#f97316', '#14b8a6', '#eab308', '#ef4444', '#06b6d4', '#84cc16', '#a855f7'];
 
-/** Inicial (primer apellido) y color de cada médico, para la burbuja de las citas. */
-export function marcasMedicos(medicos: MedicoAgenda[]): Map<number, MarcaMedico> {
-  return new Map(medicos.map((m, i) => [m.id, { ini: (m.apellido || m.nombre).trim().charAt(0).toUpperCase(), color: COLORES[i % COLORES.length]!, nombre: `${m.titulo} ${m.nombre} ${m.apellido}`.trim() }]));
+/**
+ * Inicial (primer apellido) y color de cada médico, para la burbuja de las citas. COL-AG-006 (auditoría 29-dic-2026): los
+ * colores son las series de Personalizar › Gráficos (siguen la paleta), no hex fijos que repetían los de estado.
+ */
+export function marcasMedicos(medicos: MedicoAgenda[], series: readonly string[]): Map<number, MarcaMedico> {
+  return new Map(medicos.map((m, i) => [m.id, { ini: (m.apellido || m.nombre).trim().charAt(0).toUpperCase(), color: series[i % series.length] ?? 'var(--ck-acc)', nombre: `${m.titulo} ${m.nombre} ${m.apellido}`.trim() }]));
 }
 export function medicosDe(c: CitaAgenda, marcas?: Map<number, MarcaMedico>) {
   const ids = [...new Set([c.medico_id, ...c.estudios.map((e) => e.medico_id)].filter((x): x is number => !!x))];

@@ -46,12 +46,16 @@ async function estudiosDe(i: In, c: Cliente) {
   }).filter((f) => f.estudio);
   if (!filas.length) throw err('Agrega al menos un estudio.');
   const d = await duraciones();
-  const its = await sel<{ id: number; d: number; r: number | null }>('SELECT id, duracion_minutos AS d, recurso_id::int AS r FROM finanzas.items WHERE id IN (:ids)', { ids: filas.map((f) => f.item_id ?? 0) }, c);
+  const its = await sel<{ id: number; d: number; r: number | null; p: number | null }>('SELECT id, duracion_minutos AS d, recurso_id::int AS r, precio::float8 AS p FROM finanzas.items WHERE id IN (:ids)', { ids: filas.map((f) => f.item_id ?? 0) }, c);
   const durs = new Map(its.map((x) => [Number(x.id), Number(x.d) || d.duracion])), recs = new Map(its.map((x) => [Number(x.id), x.r ? Number(x.r) : null]));
   // ag-1c parte 2: cada estudio usa la sala o el equipo de su ítem (Carlos: se define en el ítem)
   const conDur = filas.map((f) => ({ ...f, duracion_minutos: (f.item_id && durs.get(f.item_id)) || d.duracion, recurso_id: (f.item_id && recs.get(f.item_id)) || null }));
   const total = Math.max(...conDur.map((f) => f.duracion_minutos)) + d.extra * (conDur.length - 1);
-  return { filas: conDur, total, resumen: conDur[0]!.estudio + (conDur.length > 1 ? ` +${conDur.length - 1} más` : ''), subtotal: conDur.reduce((a, f) => a + f.costo, 0) };
+  // SEG-AG-004 (auditoría 29-dic-2026): un precio distinto al del catálogo queda escrito en el historial de la cita
+  const precios = new Map(its.map((x) => [Number(x.id), x.p == null ? null : Number(x.p)]));
+  const cambios = filas.flatMap((f) => { const cat = f.item_id ? precios.get(f.item_id) : null; const usado = f.costo_bruto ?? f.costo;
+    return cat != null && Math.abs(cat - usado) > 0.004 ? [`${f.estudio}: catálogo ${cat.toFixed(2)}, cobrado ${usado.toFixed(2)}`] : []; });
+  return { cambios, filas: conDur, total, resumen: conDur[0]!.estudio + (conDur.length > 1 ? ` +${conDur.length - 1} más` : ''), subtotal: conDur.reduce((a, f) => a + f.costo, 0) };
 }
 
 export async function guardarCita(q: Quien, i: In, p: Peticion) {
@@ -148,7 +152,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
       await ej(`INSERT INTO agenda.lista_espera (cita_id, paciente_id, nombre, telefono, email, estudio, medico_id, preferencia, estado, creado_por, creado_en)
           VALUES (:c, :p, :n, :t, :e, :es, :m, 'cualquiera', 'esperando', :u, now())`, { c: cid, p: pid, n: nombre, t: telefono, e: v.email, es: est.resumen, m: medico, u: q.uid }, c);
     await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_anterior, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, :a, :e1, :e2, :t, now())`,
-      { c: cid, u: q.uid, a: id ? 'editar' : 'crear', e1: (prev?.estado as string) ?? null, e2: id ? null : (i.confirmar ? 'confirmada' : 'pendiente'), t: `${inicio.slice(0, 16)} · ${est.resumen}` }, c);
+      { c: cid, u: q.uid, a: id ? 'editar' : 'crear', e1: (prev?.estado as string) ?? null, e2: id ? null : (i.confirmar ? 'confirmada' : 'pendiente'), t: `${inicio.slice(0, 16)} · ${est.resumen}${est.cambios.length ? ` · Precio cambiado: ${est.cambios.join('; ')}` : ''}`.slice(0, 1000) }, c);
     return { id: cid, pid, auto, antes: prev ? String(prev.fecha_txt) : null };
   });
   if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: r.choque.recurso ? `${r.choque.recurso} ya está ocupado a esa hora (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` : `Ya hay una cita en ese horario (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` };

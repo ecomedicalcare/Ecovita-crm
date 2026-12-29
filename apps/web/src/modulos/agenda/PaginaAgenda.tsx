@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import type { CitaAgenda } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia, hayCapaAbierta } from '@/kit';
+import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia, hayCapaAbierta, usePaleta } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { sembrarAgenda } from './pantalla';
@@ -95,7 +95,8 @@ export function PaginaAgenda() {
   const an = useConsulta(api.claveAnio(Number(y)), () => api.anio(Number(y)), { activa: vista === 'year', mantener: true, cadaMs: 60_000 });
   const claveRes = api.claveResumen(`${y}-01-01`, `${y}-12-31`);
   const resAnio = useConsulta(claveRes, () => api.resumen(claveRes), { activa: vista === 'year', mantener: true, cadaMs: 60_000 });
-  const marcas = useMemo(() => marcasMedicos(op?.medicos ?? []), [op]);
+  const { series } = usePaleta();
+  const marcas = useMemo(() => marcasMedicos(op?.medicos ?? [], series), [op, series]);
   const { datos: k } = useConsulta(api.CLAVE_KPIS, api.kpis, { cadaMs: 30_000, mantener: true });
   // pon-4b (A12): quién de los médicos ya está en el centro (solo en «Médicos» y hoy)
   const { datos: enC } = useConsulta(api.CLAVE_EN_CENTRO, api.enCentro, { activa: vista === 'medicos' && fe === hoy, cadaMs: 60_000, mantener: true });
