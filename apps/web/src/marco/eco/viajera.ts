@@ -1,6 +1,6 @@
 import { Esfera, type Lugar, type ModoEsfera } from './esfera';
 import { origenEco, sinMovimiento } from './escena';
-import { Estela, pintarCuerpo } from './estela';
+import { Estela } from './estela';
 import { curva, juntoA, type Caja } from './vuelo';
 import { leerTraje, type Traje } from './traje';
 
@@ -79,7 +79,6 @@ function armar(origen: Lugar) {
     }
     if (!va && k < 1) estela.dejar(lugar, t);
     estela.pintar(ctx, traje, t);
-    pintarCuerpo(ctx, traje, lugar);
     esfera.ir(lugar, true);
     esfera.cuadro(t);
     ultima = lugar;

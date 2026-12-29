@@ -1,9 +1,8 @@
 import type { Color } from './color';
 import type { Lugar } from './esfera';
 import type { Traje } from './traje';
-import { DE_ORBE } from './vuelo';
 
-/** eco-15 y eco-16 · Lo que lleva la esfera cuando viaja: el rastro de luz que deja y su cuerpo cuando va chica. */
+/** eco-15 y eco-16 · El rastro de luz que deja la esfera cuando viaja. eco-19: ya no lleva un cuerpo oscuro cuando va chica (Carlos: «sin fondo atrás»). */
 const ESTELA_MS = 260;
 const tinta = (c: Color, alfa: number) => `rgba(${c.map(Math.round).join(',')},${Math.max(0, Math.min(1, alfa)).toFixed(3)})`;
 
@@ -18,14 +17,4 @@ export class Estela {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
     }
   }
-}
-/** La noche de Eco, en el lienzo (`--color-noche-1` y `--color-noche-2`). */
-const NOCHE: Color = [15, 29, 58], NOCHE_2: Color = [11, 21, 48];
-/** Chica va sobre la página, que puede ser blanca: lleva la noche detrás, como un cristal (eco-17: antes era una bola de color). Al crecer se vuelve luz. */
-export function pintarCuerpo(ctx: CanvasRenderingContext2D, traje: Traje, { x, y, r }: Lugar) {
-  const alfa = Math.max(0, Math.min(1, (90 - r) / 40));
-  if (!alfa) return;
-  const R = r / DE_ORBE, g = ctx.createRadialGradient(x - r * 0.28, y - r * 0.4, r * 0.1, x, y, R);
-  g.addColorStop(0, tinta(NOCHE, alfa)); g.addColorStop(0.75, tinta(NOCHE_2, alfa)); g.addColorStop(1, tinta(traje.hondo2.map((c) => c * 0.45) as unknown as Color, alfa));
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
 }
