@@ -6,7 +6,7 @@
 @utility chip-tarea {
   /* Neutro (Carlos, 2-dic-2026): la tarea normal no lleva el color de la paleta; alta en rojo, baja tenue */
   --tc: var(--ck-muted);
-  @apply [background:color-mix(in_srgb,var(--ck-card)_88%,var(--tc)_12%)] [border:1px_dashed_color-mix(in_srgb,var(--tc)_45%,transparent)] [transition:background_0.18s_var(--ck-ease),opacity_0.25s_var(--ck-ease),transform_0.18s_var(--ck-ease)];
+  @apply [background:color-mix(in_srgb,var(--ck-card)_88%,var(--tc)_12%)] [border:1px_dashed_color-mix(in_srgb,var(--tc)_45%,transparent)] [transition:background_var(--ck-dur-control)_var(--ck-ease),opacity_var(--ck-dur-panel)_var(--ck-ease),transform_var(--ck-dur-control)_var(--ck-ease)];
   &.p-alta {
     --tc: #dc2626;
     --tc-texto: #dc2626;
@@ -43,9 +43,9 @@
 }
 /* Casilla redonda para completar la tarea: se llena de verde con su palomita al estar hecha. */
 @utility casilla-tarea {
-  @apply [border:1.6px_solid_var(--tc)] [transition:background_0.15s,border-color_0.15s,transform_0.2s_cubic-bezier(0.34,1.56,0.64,1)];
+  @apply [border:1.6px_solid_var(--tc)] [transition:background_var(--ck-dur-control),border-color_var(--ck-dur-control),transform_var(--ck-dur-panel)_cubic-bezier(0.34,1.56,0.64,1)];
   & svg {
-    @apply h-[0.66rem] w-[0.66rem] [transform:scale(0.4)] fill-[color:none] stroke-current [stroke-width:2.6] opacity-0 [stroke-linecap:round] [stroke-linejoin:round] [transition:opacity_0.15s,transform_0.25s_cubic-bezier(0.34,1.56,0.64,1)];
+    @apply h-[0.66rem] w-[0.66rem] [transform:scale(0.4)] fill-[color:none] stroke-current [stroke-width:2.6] opacity-0 [stroke-linecap:round] [stroke-linejoin:round] [transition:opacity_var(--ck-dur-control),transform_var(--ck-dur-panel)_cubic-bezier(0.34,1.56,0.64,1)];
   }
   @media (hover: hover) {
     &:hover {

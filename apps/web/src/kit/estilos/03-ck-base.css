@@ -69,7 +69,7 @@
 .ck-sec__head .ck-live, .ck-sec__head .ck-sec__end { @apply ml-auto; }
 .ck-card { @apply relative bg-card [border:1px_solid_var(--ck-line)] rounded-[var(--ck-r)] [box-shadow:var(--ck-sh),var(--ck-hi)]; }
 /* KPI (Carlos, 7-dic-2026): todos suben con la sombra al pasar el mouse, como Pacientes. «translate» no choca con la entrada. */
-:is(.ck-pulse, .vt-kpi, .nt-kpi, .tr-kpi, .ts-kpi, .ct-kpi, .sg-kpi, .dlg-kpi) { @apply [transition:translate_.35s_var(--ck-ease),box-shadow_.35s_var(--ck-ease),border-color_.2s]; }
+:is(.ck-pulse, .vt-kpi, .nt-kpi, .tr-kpi, .ts-kpi, .ct-kpi, .sg-kpi, .dlg-kpi) { @apply [transition:translate_.35s_var(--ck-ease),box-shadow_.35s_var(--ck-ease),border-color_var(--ck-dur-panel)]; }
 @media (hover: hover) and (pointer: fine) { :is(.ck-pulse, .vt-kpi, .nt-kpi, .tr-kpi, .ts-kpi, .ct-kpi, .sg-kpi, .dlg-kpi):hover { @apply [translate:0_-3px] [box-shadow:var(--ck-sh-hover),var(--ck-hi)]; } }
 
 .ck-live { @apply inline-flex items-center gap-[.5rem] [padding:.32rem_.8rem] rounded-[99px] text-[length:.74rem] [font-weight:700] text-[color:#047857] [background:rgba(5,150,105,.10)] [border:1px_solid_rgba(5,150,105,.22)]; }

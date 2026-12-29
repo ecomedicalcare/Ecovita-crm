@@ -30,7 +30,7 @@
   &.ag-arr-clon {
     @apply fixed z-[5601] bg-card;
   }
-  @apply pointer-events-none m-0 [transform-origin:30%_20%] [box-shadow:0_22px_40px_-14px_rgb(15_23_42_/_0.5),0_0_0_1px_color-mix(in_srgb,var(--k)_35%,transparent)]! [transition:scale_0.3s_cubic-bezier(0.34,1.56,0.64,1),rotate_0.12s_linear,box-shadow_0.3s];
+  @apply pointer-events-none m-0 [transform-origin:30%_20%] [box-shadow:0_22px_40px_-14px_rgb(15_23_42_/_0.5),0_0_0_1px_color-mix(in_srgb,var(--k)_35%,transparent)]! [transition:scale_var(--ck-dur-entrada)_cubic-bezier(0.34,1.56,0.64,1),rotate_var(--ck-dur-control)_linear,box-shadow_var(--ck-dur-entrada)];
   & .ag-arr-asa {
     @apply hidden;
   }
@@ -38,7 +38,7 @@
     @apply [scale:1.035];
   }
   &.is-aterriza {
-    @apply [scale:1] [box-shadow:0_1px_2px_rgb(15_23_42_/_0.08)]! [transition:left_0.32s_cubic-bezier(0.34,1.56,0.64,1),top_0.32s_cubic-bezier(0.34,1.56,0.64,1),width_0.3s,height_0.3s,scale_0.32s,rotate_0.32s,box-shadow_0.4s];
+    @apply [scale:1] [box-shadow:0_1px_2px_rgb(15_23_42_/_0.08)]! [transition:left_0.32s_cubic-bezier(0.34,1.56,0.64,1),top_0.32s_cubic-bezier(0.34,1.56,0.64,1),width_var(--ck-dur-entrada),height_var(--ck-dur-entrada),scale_0.32s,rotate_0.32s,box-shadow_0.4s];
   }
   &.is-zafa {
     @apply opacity-75 [filter:saturate(0.6)];
@@ -111,7 +111,7 @@
 
 /* Zafacón: botón redondo rojo; mientras se arrastra crece (html.ag-arr-zafa) y se pinta de rojo al pasar encima (is-blanco). */
 @utility zafacon {
-  @apply [box-shadow:0_10px_24px_-12px_rgb(15_23_42_/_0.55)] [transition:transform_0.35s_cubic-bezier(0.34,1.56,0.64,1),width_0.3s,height_0.3s,background-color_0.15s,color_0.15s,opacity_0.2s];
+  @apply [box-shadow:0_10px_24px_-12px_rgb(15_23_42_/_0.55)] [transition:transform_0.35s_cubic-bezier(0.34,1.56,0.64,1),width_var(--ck-dur-entrada),height_var(--ck-dur-entrada),background-color_var(--ck-dur-control),color_var(--ck-dur-control),opacity_var(--ck-dur-panel)];
   html.ag-arr-zafa & {
     @apply h-[3.6rem] w-[3.6rem] [animation:agZafaSale_0.35s_cubic-bezier(0.34,1.56,0.64,1)];
     @media (prefers-reduced-motion: reduce) {
@@ -145,11 +145,11 @@
     visibility: hidden;
     transform: translateY(0.5rem) scale(0.85);
     transition:
-      opacity 0.2s 0.7s,
-      transform 0.2s 0.7s,
+      opacity var(--ck-dur-panel) 0.7s,
+      transform var(--ck-dur-panel) 0.7s,
       visibility 0s 0.9s;
     html.ag-arr-zafa & {
-      @apply visible [transform:none] opacity-[1] [transition:opacity_0.2s,transform_0.2s,visibility_0s];
+      @apply visible [transform:none] opacity-[1] [transition:opacity_var(--ck-dur-panel),transform_var(--ck-dur-panel),visibility_0s];
     }
   }
 }
@@ -158,7 +158,7 @@
 }
 /* Tapa del zafacón (svg): gira sobre su bisagra al pasar o al soltar una cita encima. */
 @utility tapa-zafa {
-  @apply [transform-origin:5px_6px] [transition:transform_0.25s_cubic-bezier(0.22,1,0.36,1)];
+  @apply [transform-origin:5px_6px] [transition:transform_var(--ck-dur-panel)_cubic-bezier(0.22,1,0.36,1)];
   .is-blanco > svg > & {
     @apply [transform:rotate(-28deg)];
   }

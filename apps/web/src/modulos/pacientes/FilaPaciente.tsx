@@ -70,7 +70,7 @@ export function TarjetaPaciente({ p, sel, alternar, puede, ...acc }: Props) {
     <div className="min-w-0"><dt className="text-2xs font-extrabold tracking-wider text-muted-foreground uppercase">{t}</dt><dd className="m-0 mt-px truncate text-xs font-bold text-foreground">{v}</dd></div>
   );
   return (
-    <article data-sexo={sexoClase(p.sexo)} className={cn('pac-tarjeta relative grid min-w-0 content-start justify-items-center gap-2 rounded-lg border border-border p-4 text-center shadow-card transition-all animable:animate-pac-entra animable:hover:-translate-y-1 hover:shadow-card-hover',
+    <article data-sexo={sexoClase(p.sexo)} className={cn('pac-tarjeta relative grid min-w-0 content-start justify-items-center gap-2 rounded-lg border border-border p-4 text-center shadow-card transition animable:animate-pac-entra animable:hover:-translate-y-1 hover:shadow-card-hover',
       sel && 'border-primary ring-3 ring-primary/20')}>
       <label className="absolute top-1 left-1 grid size-11 place-items-center"><Check p={p} sel={sel} alternar={alternar} /></label>
       <span data-rec={rec} className="pac-reciente absolute top-3 right-3 size-2.5 rounded-full" title={recTxt} />

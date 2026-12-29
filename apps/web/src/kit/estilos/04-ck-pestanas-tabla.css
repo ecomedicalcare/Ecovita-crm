@@ -38,7 +38,7 @@
 .ck-bulk__count { @apply [padding:.3rem_.75rem] rounded-[99px] [background:color-mix(in_srgb,var(--ck-acc)_13%,transparent)] text-foreground text-[length:.76rem] [font-weight:800]; }
 .ck-mini-note { @apply inline-flex items-center gap-[.4rem] text-[length:.74rem] [font-weight:700] text-muted-foreground; }
 
-.ck-tablewrap { @apply overflow-x-auto [transition:opacity_.2s]; }
+.ck-tablewrap { @apply overflow-x-auto [transition:opacity_var(--ck-dur-panel)]; }
 .ck-tablecard.is-loading .ck-tablewrap { @apply opacity-55; }
 .ck-table { @apply w-full min-w-[960px] [border-collapse:separate] [border-spacing:0]; }
 .ck-table thead th {
@@ -47,7 +47,7 @@
 .ck-table td { @apply [padding:.8rem_.85rem] [vertical-align:middle] [border-bottom:1px_solid_var(--ck-line)] text-[length:.83rem] text-foreground; }
 .ck-table .c-chk { @apply w-[42px] pr-0; }
 .ck-table .c-act { @apply w-[1%] whitespace-nowrap text-right; }
-.ck-row { position: relative; animation: ckRowIn .45s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 30ms); transition: background .15s; }
+.ck-row { position: relative; animation: ckRowIn .45s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 30ms); transition: background var(--ck-dur-control); }
 @media (hover: hover) { .ck-row:hover { @apply [background:rgba(100,116,139,.06)]; } }
 .ck-row.is-sel { @apply [background:color-mix(in_srgb,var(--ck-acc)_10%,transparent)]; }
 .ck-row.is-gone { @apply [animation:ckGone_.45s_var(--ck-ease)_forwards]; }

@@ -4,11 +4,11 @@
     "keyframes": 169,
     "keyframesModulo": 106,
     "infinitas": 25,
-    "duracionesLiterales": 293,
-    "duracionesDistintas": 48,
-    "transitionAll": 40,
+    "duracionesLiterales": 236,
+    "duracionesDistintas": 46,
+    "transitionAll": 10,
     "transicionLayout": 8,
     "animacionesSinGuarda": 3,
-    "usosToken": 32
+    "usosToken": 89
   }
 }

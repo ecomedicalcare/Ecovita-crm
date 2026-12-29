@@ -75,8 +75,8 @@
     background: color-mix(in srgb, var(--sm-acc) calc(var(--k, 0) * 38%), transparent);
     font-variant-numeric: tabular-nums;
     transition:
-      transform 0.25s var(--sm-muelle),
-      background 0.2s;
+      transform var(--ck-dur-panel) var(--sm-muelle),
+      background var(--ck-dur-panel);
   }
   & .sm-anio-v__d.is-con {
     @apply [font-weight:800] text-[color:var(--sm-tinta)];

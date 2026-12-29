@@ -57,7 +57,7 @@
 /* Texto centrado y pestañas repartidas a lo ancho (como la Agenda); si no caben, aparecen las flechas */
 .ck-goo__tab {
   @apply relative z-1 inline-flex flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-transparent px-4 py-3 text-sm leading-none font-bold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5 max-md:py-2.5 max-md:text-xs pointer-coarse:min-h-12;
-  @apply [transition:color_0.3s_var(--ck-ease),transform_0.2s_var(--ck-ease)];
+  @apply [transition:color_var(--ck-dur-entrada)_var(--ck-ease),transform_var(--ck-dur-panel)_var(--ck-ease)];
 }
 .ck-goo__tab:active {
   @apply [transform:scale(0.96)];
@@ -74,7 +74,7 @@
 /* El ícono sigue el color de la letra: gris en las pestañas sin elegir y claro sobre la pastilla en la activa. El acento
    de la paleta no pinta íconos ni texto (R7; Carlos, 2-dic-2026). */
 .ck-goo__tab .crm-ico {
-  @apply text-current [transition:color_0.3s_var(--ck-ease)];
+  @apply text-current [transition:color_var(--ck-dur-entrada)_var(--ck-ease)];
 }
 .ck-goo.is-ready .ck-goo__tab.is-active .crm-ico {
   @apply text-current;

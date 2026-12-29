@@ -11,14 +11,14 @@ en `docs/auditoria/movimiento-navegador.md`. No se edita a mano.
 | `@keyframes` en total | 169 |
 | `@keyframes` en hojas de módulo (MOV-11) | 106 |
 | Animaciones infinitas (MOV-7) | 25 |
-| Duraciones escritas a mano (MOV-1) | 293 |
-| Duraciones distintas | 48 |
-| `transition-all` / `transition: all` (MOV-3) | 40 |
+| Duraciones escritas a mano (MOV-1) | 236 |
+| Duraciones distintas | 46 |
+| `transition-all` / `transition: all` (MOV-3) | 10 |
 | Transiciones de tamaño o posición (MOV-3) | 8 |
 | Animaciones de JS que no miran `sinMovimiento()` (MOV-6) | 3 |
-| Usos de `--ck-dur-*` / `--ck-ease` (sube = bien) | 32 |
+| Usos de `--ck-dur-*` / `--ck-ease` (sube = bien) | 89 |
 
-Duraciones escritas a mano, de la más usada a la menos: 200 ms (77), 300 ms (52), 250 ms (34), 150 ms (31), 400 ms (17), 500 ms (17), 350 ms (15), 280 ms (10), 0.01 ms (10), 180 ms (7), 320 ms (6), 450 ms (6), 550 ms (6), 700 ms (6), 2000 ms (6), 220 ms (5), 600 ms (5), 900 ms (5), 1000 ms (5), 1200 ms (5), 120 ms (4), 1600 ms (4), 160 ms (3), 380 ms (3), 650 ms (3), 2400 ms (3), 2600 ms (3), 38000 ms (3), 100 ms (2), 140 ms (2), 800 ms (2), 46000 ms (2), 52000 ms (2), 80 ms (1), 170 ms (1), 360 ms (1), 520 ms (1), 620 ms (1), 640 ms (1), 1100 ms (1), 1400 ms (1), 2200 ms (1), 3200 ms (1), 4000 ms (1), 6000 ms (1), 26000 ms (1), 58000 ms (1), 64000 ms (1).
+Duraciones escritas a mano, de la más usada a la menos: 200 ms (48), 300 ms (28), 150 ms (23), 400 ms (16), 500 ms (16), 350 ms (11), 0.01 ms (10), 280 ms (7), 250 ms (6), 450 ms (6), 550 ms (6), 2000 ms (6), 600 ms (5), 1000 ms (5), 1200 ms (5), 700 ms (4), 900 ms (4), 1600 ms (4), 220 ms (3), 380 ms (3), 650 ms (3), 2400 ms (3), 2600 ms (3), 38000 ms (3), 100 ms (2), 180 ms (2), 320 ms (2), 800 ms (2), 46000 ms (2), 52000 ms (2), 80 ms (1), 140 ms (1), 170 ms (1), 360 ms (1), 520 ms (1), 620 ms (1), 640 ms (1), 1100 ms (1), 1400 ms (1), 2200 ms (1), 3200 ms (1), 4000 ms (1), 6000 ms (1), 26000 ms (1), 58000 ms (1), 64000 ms (1).
 
 ## Por dueño
 
@@ -28,14 +28,14 @@ apaga ninguna regla global.
 
 | Dueño | keyframes | infinitas | a mano | all | tamaño/posición | animate-* | JS sin guarda |
 |---|---|---|---|---|---|---|---|
-| kit | 59 | 9 | 63 | 0 | 4 | 65 | 0 |
+| kit | 59 | 9 | 54 | 0 | 4 | 65 | 0 |
 | marco | 4 | 0 | 51 | 1 | 0 | 16 | 0 |
 | modulo:acceso | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-| modulo:agenda | 29 | 8 | 60 | 4 | 2 | 23 | 0 |
+| modulo:agenda | 29 | 8 | 48 | 1 | 2 | 23 | 0 |
 | modulo:apps | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | modulo:ayuda | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | modulo:certificados | 2 | 0 | 0 | 1 | 0 | 3 | 0 |
-| modulo:configuracion | 1 | 0 | 9 | 6 | 0 | 3 | 0 |
+| modulo:configuracion | 1 | 0 | 9 | 3 | 0 | 3 | 0 |
 | modulo:consultorio | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
 | modulo:dashboard | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | modulo:docmed | 0 | 0 | 0 | 1 | 0 | 2 | 0 |
@@ -46,20 +46,20 @@ apaga ninguna regla global.
 | modulo:historia | 2 | 0 | 0 | 0 | 0 | 16 | 0 |
 | modulo:inicio | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | modulo:inventario | 4 | 0 | 0 | 0 | 0 | 2 | 0 |
-| modulo:items | 0 | 0 | 7 | 4 | 0 | 5 | 0 |
+| modulo:items | 0 | 0 | 7 | 0 | 0 | 5 | 0 |
 | modulo:kit | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:login | 0 | 0 | 1 | 0 | 0 | 10 | 1 |
-| modulo:medicolegal | 26 | 6 | 46 | 4 | 0 | 7 | 0 |
+| modulo:medicolegal | 26 | 6 | 29 | 0 | 0 | 7 | 0 |
 | modulo:medicos | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | modulo:nomina | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| modulo:pacientes | 17 | 1 | 8 | 15 | 0 | 26 | 0 |
-| modulo:pacs | 5 | 0 | 10 | 0 | 0 | 6 | 0 |
-| modulo:perfil | 0 | 0 | 1 | 1 | 0 | 1 | 0 |
+| modulo:pacientes | 17 | 1 | 8 | 2 | 0 | 26 | 0 |
+| modulo:pacs | 5 | 0 | 7 | 0 | 0 | 6 | 0 |
+| modulo:perfil | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | modulo:plantillas | 0 | 0 | 1 | 0 | 0 | 2 | 0 |
 | modulo:pos | 2 | 0 | 3 | 0 | 0 | 5 | 0 |
-| modulo:reporte-salud | 0 | 0 | 1 | 1 | 0 | 1 | 0 |
+| modulo:reporte-salud | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | modulo:reservar | 0 | 0 | 2 | 0 | 0 | 3 | 0 |
-| modulo:tareas | 7 | 1 | 22 | 1 | 1 | 3 | 2 |
+| modulo:tareas | 7 | 1 | 6 | 0 | 1 | 3 | 2 |
 | modulo:tesoreria | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | modulo:usuarios | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
 | modulo:vademecum | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -97,57 +97,27 @@ apaga ninguna regla global.
 
 - `components/ecognia/puente-kit-2.css:32` `transform 0.35s var(--ck-spring),width 0.35s var(--ck-ease)`
 - `components/ecognia/puente-kit-3.css:107` `transform 0.35s var(--ck-ease),width 0.35s var(--ck-ease),height 0.35s var(--ck-ease)`
-- `estilos/tokens-agenda-arrastre.css:41` `left 0.32s cubic-bezier(0.34,1.56,0.64,1),top 0.32s cubic-bezier(0.34,1.56,0.64,1),width 0.3s,height 0.3s,scale 0.32s,ro`
-- `estilos/tokens-agenda-arrastre.css:114` `transform 0.35s cubic-bezier(0.34,1.56,0.64,1),width 0.3s,height 0.3s,background-color 0.15s,color 0.15s,opacity 0.2s`
-- `estilos/tokens-tareas-efectos.css:27` `opacity 0.18s,
+- `estilos/tokens-agenda-arrastre.css:41` `left 0.32s cubic-bezier(0.34,1.56,0.64,1),top 0.32s cubic-bezier(0.34,1.56,0.64,1),width var(--ck-dur-entrada),height va`
+- `estilos/tokens-agenda-arrastre.css:114` `transform 0.35s cubic-bezier(0.34,1.56,0.64,1),width var(--ck-dur-entrada),height var(--ck-dur-entrada),background-color`
+- `estilos/tokens-tareas-efectos.css:27` `opacity var(--ck-dur-control),
       transform 0.16s var(--sm-curva),
       width 0.16s var(--sm-curva),
-      height 0.16s var(--sm-cur`
-- `estilos/tokens-ventas.css:31` `height 0.3s var(--ck-ease)`
+      height 0.`
+- `estilos/tokens-ventas.css:31` `height var(--ck-dur-entrada) var(--ck-ease)`
 - `kit/estilos/03-ck-base.css:97` `width 1s var(--ck-ease)`
 - `kit/estilos/04-ck-pestanas-tabla.css:73` `width .9s var(--ck-ease)`
 
 ## `transition-all`
 
-- `estilos/tokens-medicolegal-kiosco-3.css:29` 
-- `estilos/tokens-medicolegal-kiosco-3.css:47` 
-- `estilos/tokens-medicolegal-kiosco.css:170` 
-- `estilos/tokens-medicolegal-kiosco.css:173` 
 - `marco/barra/Seccion.tsx:126` 
 - `modulos/agenda/Pie.tsx:12` 
-- `modulos/agenda/vistas/clases.ts:35` 
-- `modulos/agenda/vistas/clases.ts:52` 
-- `modulos/agenda/vistas/clases.ts:57` 
 - `modulos/certificados/Host.tsx:64` 
 - `modulos/configuracion/finanzas/PreviaFactura.tsx:91` 
 - `modulos/configuracion/hub/ProvRanura.tsx:48` 
-- `modulos/configuracion/secciones/Medicos.tsx:35` 
 - `modulos/configuracion/secciones/Medicos.tsx:62` 
-- `modulos/configuracion/secciones/Medicos.tsx:63` 
-- `modulos/configuracion/secciones/PacsFirma.tsx:14` 
 - `modulos/docmed/envio/Host.tsx:50` 
-- `modulos/items/TablaItems.tsx:107` 
-- `modulos/items/arrastre/Dock.tsx:17` 
-- `modulos/items/arrastre/Dock.tsx:26` 
-- `modulos/items/arrastre/Dock.tsx:32` 
-- `modulos/pacientes/FilaPaciente.tsx:73` 
 - `modulos/pacientes/Pulso.tsx:88` 
-- `modulos/pacientes/Pulso.tsx:91` 
-- `modulos/pacientes/Pulso.tsx:104` 
-- `modulos/pacientes/ficha/Hero.tsx:36` 
-- `modulos/pacientes/ficha/LineaVida.tsx:91` 
 - `modulos/pacientes/ficha/Otras.tsx:28` 
-- `modulos/pacientes/ficha/piezas.tsx:61` 
-- `modulos/pacientes/ficha/piezas.tsx:69` 
-- `modulos/pacientes/ficha/piezas.tsx:78` 
-- `modulos/pacientes/form/Carnet.tsx:55` 
-- `modulos/pacientes/form/Carnet.tsx:85` 
-- `modulos/pacientes/form/Carnet.tsx:95` 
-- `modulos/pacientes/form/Carnet.tsx:96` 
-- `modulos/pacientes/lector/LectorDocumento.tsx:99` 
-- `modulos/perfil/seguridad/Chequeo.tsx:40` 
-- `modulos/reporte-salud/Pulso.tsx:27` 
-- `modulos/tareas/clases.ts:24` 
 - `modulos/usuarios/permisos/Area.tsx:84` 
 
 ## `@keyframes` de módulo

@@ -96,7 +96,7 @@
   & .sm-ev {
     --barra: var(--tr-c-general);
     --fondo: color-mix(in srgb, var(--barra) 17%, var(--sm-lienzo));
-    @apply [container-type:inline-size] absolute top-0 left-0 z-[2] cursor-grab touch-auto overflow-visible rounded-[10px] [box-shadow:inset_3px_0_0_var(--barra),inset_0_0_0_1px_color-mix(in_srgb,var(--barra)_26%,transparent),0_1px_2px_rgba(15,23,42,0.06)] select-none [-webkit-tap-highlight-color:transparent] [background:color-mix(in_srgb,var(--barra)_13%,var(--ck-card))] [transition:box-shadow_0.3s,filter_0.3s,opacity_0.3s];
+    @apply [container-type:inline-size] absolute top-0 left-0 z-[2] cursor-grab touch-auto overflow-visible rounded-[10px] [box-shadow:inset_3px_0_0_var(--barra),inset_0_0_0_1px_color-mix(in_srgb,var(--barra)_26%,transparent),0_1px_2px_rgba(15,23,42,0.06)] select-none [-webkit-tap-highlight-color:transparent] [background:color-mix(in_srgb,var(--barra)_13%,var(--ck-card))] [transition:box-shadow_var(--ck-dur-entrada),filter_var(--ck-dur-entrada),opacity_var(--ck-dur-entrada)];
   }
   & .sm-ev:where([data-theme='dark'] *) {
     @apply [box-shadow:inset_3px_0_0_var(--barra),inset_0_0_0_1px_color-mix(in_srgb,var(--barra)_26%,transparent)];
@@ -126,10 +126,10 @@
     animation-delay: var(--retardo, 0s);
   }
   & .sm-ev.is-sale {
-    @apply pointer-events-none opacity-0 [transition:opacity_0.22s];
+    @apply pointer-events-none opacity-0 [transition:opacity_var(--ck-dur-panel)];
   }
   & .sm-ev.is-oculto {
-    @apply pointer-events-none invisible opacity-0 [transition:opacity_0.25s,visibility_0s_0.25s];
+    @apply pointer-events-none invisible opacity-0 [transition:opacity_var(--ck-dur-panel),visibility_0s_var(--ck-dur-panel)];
   }
   & .sm-ev.is-hecha {
     @apply opacity-60;

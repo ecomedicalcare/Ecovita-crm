@@ -20,7 +20,7 @@
 }
 /* Tarjeta que se inclina hacia el puntero (vistas/inclinar.ts pone --rx y --ry). */
 @utility inclinable {
-  @apply [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_0.35s_cubic-bezier(0.22,1,0.36,1),box-shadow_0.25s,border-color_0.25s];
+  @apply [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_0.35s_cubic-bezier(0.22,1,0.36,1),box-shadow_var(--ck-dur-panel),border-color_var(--ck-dur-panel)];
   @media (prefers-reduced-motion: reduce) {
     transform: none;
   }

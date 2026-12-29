@@ -56,8 +56,8 @@
     cursor: pointer;
     font-variant-numeric: tabular-nums;
     transition:
-      background 0.2s,
-      transform 0.25s var(--sm-muelle);
+      background var(--ck-dur-panel),
+      transform var(--ck-dur-panel) var(--sm-muelle);
   }
   @media (hover: hover) {
     & .sm-mesv__num:hover {
@@ -105,10 +105,10 @@
   }
   /* círculo de hecha en la pastilla (como en la semana) */
   & .sm-pchk {
-    @apply grid h-[13px] w-[13px] shrink-0 cursor-pointer place-items-center rounded-[50%] bg-card p-0 text-[color:#fff] [border:1.3px_solid_color-mix(in_srgb,var(--barra)_70%,transparent)] [transition:transform_0.3s_var(--sm-muelle),background_0.2s];
+    @apply grid h-[13px] w-[13px] shrink-0 cursor-pointer place-items-center rounded-[50%] bg-card p-0 text-[color:#fff] [border:1.3px_solid_color-mix(in_srgb,var(--barra)_70%,transparent)] [transition:transform_var(--ck-dur-entrada)_var(--sm-muelle),background_var(--ck-dur-panel)];
   }
   & .sm-pchk svg {
-    @apply h-[8px] w-[8px] [transform:scale(0.4)] fill-[color:none] stroke-current [stroke-width:3.4] opacity-0 [stroke-linecap:round] [stroke-linejoin:round] [transition:opacity_0.3s,transform_0.3s_var(--sm-muelle)];
+    @apply h-[8px] w-[8px] [transform:scale(0.4)] fill-[color:none] stroke-current [stroke-width:3.4] opacity-0 [stroke-linecap:round] [stroke-linejoin:round] [transition:opacity_var(--ck-dur-entrada),transform_var(--ck-dur-entrada)_var(--sm-muelle)];
   }
   & .sm-pill.is-hecha .sm-pchk {
     @apply border-[color:var(--tr-ok)] [background:var(--tr-ok)];

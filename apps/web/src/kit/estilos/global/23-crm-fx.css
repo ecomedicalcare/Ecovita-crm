@@ -21,7 +21,7 @@
 
 /* ── 2 · Subida animada ───────────────────────────────────────── */
 .ckfx-dz {
-    @apply relative flex flex-col items-center gap-[.35rem] [padding:1.6rem_1.2rem_1.35rem] rounded-[18px] [border:2px_dashed_var(--ckfx-line)] text-center cursor-pointer bg-transparent [transition:border-color_.25s,background_.25s,transform_.35s_var(--ckfx-spring)];
+    @apply relative flex flex-col items-center gap-[.35rem] [padding:1.6rem_1.2rem_1.35rem] rounded-[18px] [border:2px_dashed_var(--ckfx-line)] text-center cursor-pointer bg-transparent [transition:border-color_var(--ck-dur-panel),background_var(--ck-dur-panel),transform_.35s_var(--ckfx-spring)];
 }
 .ckfx-dz[hidden] { @apply hidden; }
 .ckfx-dz:hover, .ckfx-dz:focus-visible { @apply border-[color:color-mix(in_srgb,var(--ckfx-acc)_55%,var(--ckfx-line))] [outline:none]; }
@@ -43,7 +43,7 @@
 .ckfx-dz.is-drag .ckfx-fc--a { @apply [transform:translateX(-46px)_translateY(4px)_rotate(-26deg)]; }
 .ckfx-dz.is-drag .ckfx-fc--c { @apply [transform:translateX(46px)_translateY(4px)_rotate(26deg)]; }
 .ckfx-dz.is-drag .ckfx-fc--b { @apply [transform:translateY(-14px)_scale(1.08)]; }
-.ckfx-arr { @apply absolute z-[3] top-[22px] w-[22px] h-[22px] text-[color:var(--ckfx-acc)] opacity-0 [transition:opacity_.25s,transform_.5s_var(--ckfx-spring)]; }
+.ckfx-arr { @apply absolute z-[3] top-[22px] w-[22px] h-[22px] text-[color:var(--ckfx-acc)] opacity-0 [transition:opacity_var(--ck-dur-panel),transform_.5s_var(--ckfx-spring)]; }
 .ckfx-arr--l { @apply left-[-14px] [transform:translateX(10px)]; }
 .ckfx-arr--r { @apply right-[-14px] [transform:translateX(-10px)_scaleX(-1)]; }
 .ckfx-dz.is-drag .ckfx-arr { @apply opacity-[1]; }

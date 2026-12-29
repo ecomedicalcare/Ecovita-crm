@@ -101,12 +101,12 @@
 
 /* La tarea que se lleva de la bandeja al calendario (Bandeja.tsx la crea en <body>): sube, y al soltar se encoge. */
 @utility tarea-clon {
-  @apply pointer-events-none fixed z-[5601] flex [transform-origin:30%_20%] items-start overflow-hidden rounded-[9px] [padding:6px_10px_6px_12px] text-[length:12.5px] [line-height:1.25] [font-weight:600] text-[color:var(--t)] [box-shadow:inset_3px_0_0_var(--p),0_22px_40px_-14px_rgba(15,23,42,0.5)] [background:var(--f)] [transition:scale_0.3s_cubic-bezier(0.34,1.56,0.64,1),rotate_0.12s_linear,opacity_0.25s,box-shadow_0.3s];
+  @apply pointer-events-none fixed z-[5601] flex [transform-origin:30%_20%] items-start overflow-hidden rounded-[9px] [padding:6px_10px_6px_12px] text-[length:12.5px] [line-height:1.25] [font-weight:600] text-[color:var(--t)] [box-shadow:inset_3px_0_0_var(--p),0_22px_40px_-14px_rgba(15,23,42,0.5)] [background:var(--f)] [transition:scale_var(--ck-dur-entrada)_cubic-bezier(0.34,1.56,0.64,1),rotate_var(--ck-dur-control)_linear,opacity_var(--ck-dur-panel),box-shadow_var(--ck-dur-entrada)];
   &.is-alzada {
     @apply [scale:1.04];
   }
   &.is-suelta {
-    @apply [scale:0.92] opacity-0 [transition-duration:0.22s];
+    @apply [scale:0.92] opacity-0 [transition-duration:var(--ck-dur-panel)];
   }
   &.is-vuelve {
     @apply [scale:0.8] opacity-0;

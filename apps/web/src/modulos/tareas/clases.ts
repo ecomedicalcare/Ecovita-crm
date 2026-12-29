@@ -21,7 +21,7 @@ export const BARRA = 'flex flex-wrap items-center gap-4';
 export const CATEGORIAS = 'flex flex-wrap gap-2';
 export const categoria = (visible: boolean) =>
   cn(
-    'color-cat inline-flex min-h-8 items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-12',
+    'color-cat inline-flex min-h-8 items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-12',
     visible ? 'border-cat/40 bg-cat/9 text-foreground' : 'border-border bg-card text-muted-foreground line-through opacity-55',
   );
 export const categoriaPunto = (visible: boolean) => cn('size-2 rounded-full bg-cat transition-transform', !visible && 'scale-50');

@@ -33,7 +33,7 @@ export function Hero({ d, puede }: Props) {
   const sinDoc = p.sinDocumento && !p.cedula && !p.pasaporte;
   const enlace = cn('font-bold text-tono no-underline hover:underline', FOCO);
   const dato = (tono: string, ico: string, rotulo: string, valor: ReactNode, pie: ReactNode) => (
-    <div data-tono={tono} className="pac-tono ficha-dato flex items-center gap-4 border border-border bg-card/80 p-4 backdrop-blur-md transition-all hover:shadow-card-hover animable:hover:-translate-y-0.5">
+    <div data-tono={tono} className="pac-tono ficha-dato flex items-center gap-4 border border-border bg-card/80 p-4 backdrop-blur-md transition hover:shadow-card-hover animable:hover:-translate-y-0.5">
       <span className="ficha-gota inline-grid size-10 flex-none place-items-center bg-tono-medio text-lg text-tono"><Icono n={ico} /></span>
       <div className="flex min-w-0 flex-col leading-tight">
         <small className="text-2xs font-extrabold tracking-wider text-muted-foreground uppercase">{rotulo}</small>

@@ -50,7 +50,7 @@
 }
 
 @utility ico-app {
-  @apply grid place-items-center text-[color:var(--color-white)] [box-shadow:0_6px_14px_-6px_color-mix(in_srgb,var(--app,var(--color-primary))_60%,transparent)] [background:linear-gradient(_145deg,color-mix(in_srgb,var(--app,var(--color-primary))_75%,#fff),var(--app,var(--color-primary))_)] [transition:transform_180ms_var(--ck-ease),box-shadow_180ms_var(--ck-ease)];
+  @apply grid place-items-center text-[color:var(--color-white)] [box-shadow:0_6px_14px_-6px_color-mix(in_srgb,var(--app,var(--color-primary))_60%,transparent)] [background:linear-gradient(_145deg,color-mix(in_srgb,var(--app,var(--color-primary))_75%,#fff),var(--app,var(--color-primary))_)] [transition:transform_var(--ck-dur-control)_var(--ck-ease),box-shadow_var(--ck-dur-control)_var(--ck-ease)];
   :where(.group\/app:hover, .group\/app:focus-visible) & {
     @apply [transform:translateY(-4px)] [box-shadow:0_10px_20px_-6px_color-mix(in_srgb,var(--app,var(--color-primary))_70%,transparent)];
   }

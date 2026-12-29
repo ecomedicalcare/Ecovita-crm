@@ -28,5 +28,5 @@
 
 /* La vista previa del documento cambia de alto con suavidad al cambiar de papel o de escala. */
 @utility vt-crece {
-  @apply [transition:height_0.3s_var(--ck-ease)];
+  @apply [transition:height_var(--ck-dur-entrada)_var(--ck-ease)];
 }

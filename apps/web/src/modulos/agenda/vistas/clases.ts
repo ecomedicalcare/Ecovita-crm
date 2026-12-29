@@ -32,7 +32,7 @@ export const REJ = {
   horas:
     'relative [&>span]:absolute [&>span]:right-2 [&>span]:-translate-y-1/2 [&>span]:text-2xs [&>span]:text-muted-foreground [&>span]:tabular-nums [&>span]:whitespace-nowrap [&>span:first-child]:translate-y-0',
   pista:
-    'pointer-events-none absolute right-1 z-3 -translate-y-1/2 rounded-full bg-primary bg-degradado px-1.5 py-px text-2xs font-extrabold whitespace-nowrap text-primary-foreground tabular-nums transition-all duration-150 ease-suave',
+    'pointer-events-none absolute right-1 z-3 -translate-y-1/2 rounded-full bg-primary bg-degradado px-1.5 py-px text-2xs font-extrabold whitespace-nowrap text-primary-foreground tabular-nums transition duration-150 ease-suave',
   col: (o: { off?: boolean; festivo?: boolean; hoy?: boolean; creable?: boolean }) =>
     cn(
       `ag-rej__col relative min-w-0 border-l border-border/80`,
@@ -49,12 +49,12 @@ export const REJ = {
     'absolute inset-x-0 z-3 h-0.5 bg-destructive before:absolute before:-top-0.75 before:-left-1 before:size-2 before:rounded-full before:bg-destructive',
   sitio: (compacto: boolean) =>
     cn(
-      'pointer-events-none absolute inset-x-0.75 z-1 flex items-start rounded-md bg-primary/9 px-2 py-0.75 text-2xs font-bold text-foreground not-italic tabular-nums inset-ring-1 inset-ring-primary/40 transition-all duration-150 ease-suave animate-in fade-in-0 motion-reduce:animate-none',
+      'pointer-events-none absolute inset-x-0.75 z-1 flex items-start rounded-md bg-primary/9 px-2 py-0.75 text-2xs font-bold text-foreground not-italic tabular-nums inset-ring-1 inset-ring-primary/40 transition duration-150 ease-suave animate-in fade-in-0 motion-reduce:animate-none',
       compacto && 'left-auto z-6 h-auto! rounded-full bg-card py-0.5 whitespace-nowrap shadow-md',
     ),
   fant: (bloq?: boolean) =>
     cn(
-      'ag-arr-fant pointer-events-none absolute inset-x-0.75 z-3 truncate rounded-md border-2 border-dashed border-primary bg-rayado-fant px-1.75 py-0.75 text-2xs font-extrabold text-foreground not-italic tabular-nums transition-all duration-100 motion-reduce:transition-none',
+      'ag-arr-fant pointer-events-none absolute inset-x-0.75 z-3 truncate rounded-md border-2 border-dashed border-primary bg-rayado-fant px-1.75 py-0.75 text-2xs font-extrabold text-foreground not-italic tabular-nums transition duration-100 motion-reduce:transition-none',
       bloq && 'border-destructive bg-rayado-bloq text-destructive-texto',
     ),
 };

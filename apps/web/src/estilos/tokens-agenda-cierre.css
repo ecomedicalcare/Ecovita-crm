@@ -59,7 +59,7 @@
     border-right: 2px solid currentColor;
     border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
-    transition: transform 0.25s;
+    transition: transform var(--ck-dur-panel);
     opacity: 0.55;
   }
   details[open] > &::after {

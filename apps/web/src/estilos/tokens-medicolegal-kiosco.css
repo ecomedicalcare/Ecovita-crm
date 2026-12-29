@@ -67,8 +67,8 @@
     opacity: 0;
     transform: scale(0.985);
     transition:
-      opacity 0.25s var(--dlf-out),
-      transform 0.3s var(--dlf-out);
+      opacity var(--ck-dur-panel) var(--dlf-out),
+      transform var(--ck-dur-entrada) var(--dlf-out);
     -webkit-user-select: none;
     user-select: none;
     touch-action: manipulation;
@@ -113,7 +113,7 @@
   }
   & .dlf-k__tool,
   & .dlf-k__fs {
-    @apply inline-flex h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-[0.35rem] rounded-[12px] [padding:0_0.7rem] text-[color:var(--k-text)] [background:var(--k-card)] [border:1px_solid_var(--k-line)] [font:800_0.95rem/1_inherit] [transition:background_0.2s,border-color_0.2s,transform_0.12s];
+    @apply inline-flex h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-[0.35rem] rounded-[12px] [padding:0_0.7rem] text-[color:var(--k-text)] [background:var(--k-card)] [border:1px_solid_var(--k-line)] [font:800_0.95rem/1_inherit] [transition:background_var(--ck-dur-panel),border-color_var(--ck-dur-panel),transform_var(--ck-dur-control)];
   }
   & .dlf-k__fs {
     @apply text-[length:0.8rem] [font-weight:700] text-marca;
@@ -158,18 +158,18 @@
     @apply absolute right-0 bottom-[-1px] left-0 h-[3px] overflow-hidden bg-transparent;
   }
   & .dlf-k__prog i {
-    @apply block h-full [transform-origin:left] [transform:scaleX(0)] rounded-[0_3px_3px_0] [background:linear-gradient(90deg,var(--ck-acc2),var(--ck-acc))] [transition:transform_0.25s_var(--dlf-out)];
+    @apply block h-full [transform-origin:left] [transform:scaleX(0)] rounded-[0_3px_3px_0] [background:linear-gradient(90deg,var(--ck-acc2),var(--ck-acc))] [transition:transform_var(--ck-dur-panel)_var(--dlf-out)];
   }
   & .dlf-k__pasos {
-    @apply [margin:0.9rem_auto_0] flex list-none justify-center gap-[0.4rem] [padding:0_1rem] [transition:opacity_0.25s];
+    @apply [margin:0.9rem_auto_0] flex list-none justify-center gap-[0.4rem] [padding:0_1rem] [transition:opacity_var(--ck-dur-panel)];
   }
   & .dlf-k__pasos.is-oculto {
     @apply pointer-events-none m-0 h-[0] overflow-hidden opacity-0;
   }
   & .dlf-k__pasos li {
-    @apply flex items-center gap-[0.4rem] rounded-[999px] [padding:0.35rem_0.8rem_0.35rem_0.4rem] text-[length:0.85rem] [font-weight:700] text-[color:var(--k-muted)] [background:color-mix(in_srgb,var(--k-card)_70%,transparent)] [border:1px_solid_var(--k-line)] [transition:all_0.3s_var(--dlf-out)];
+    @apply flex items-center gap-[0.4rem] rounded-[999px] [padding:0.35rem_0.8rem_0.35rem_0.4rem] text-[length:0.85rem] [font-weight:700] text-[color:var(--k-muted)] transition [transition-duration:var(--ck-dur-panel)] [transition-timing-function:var(--dlf-out)] [background:color-mix(in_srgb,var(--k-card)_70%,transparent)] [border:1px_solid_var(--k-line)];
   }
   & .dlf-k__pasos li span {
-    @apply grid h-[1.5rem] w-[1.5rem] place-items-center rounded-[50%] text-[length:0.78rem] text-[color:var(--k-text)] [background:var(--k-line)] [transition:all_0.3s];
+    @apply grid h-[1.5rem] w-[1.5rem] place-items-center rounded-[50%] text-[length:0.78rem] text-[color:var(--k-text)] transition [transition-duration:var(--ck-dur-panel)] [background:var(--k-line)];
   }
 }

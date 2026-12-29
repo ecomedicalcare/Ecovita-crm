@@ -53,7 +53,7 @@
   }
   &.kiosco-dl .dlf-k__cta,
   &.kiosco-dl .dlf-k__sec {
-    @apply inline-flex min-h-[56px] cursor-pointer items-center justify-center gap-[0.55rem] rounded-[16px] [padding:0_1.5rem] [font:800_calc(1.02rem_*_var(--dlf-k-fs))/1_inherit] [transition:transform_0.15s,box-shadow_0.25s,background_0.2s,opacity_0.2s];
+    @apply inline-flex min-h-[56px] cursor-pointer items-center justify-center gap-[0.55rem] rounded-[16px] [padding:0_1.5rem] [font:800_calc(1.02rem_*_var(--dlf-k-fs))/1_inherit] [transition:transform_var(--ck-dur-control),box-shadow_var(--ck-dur-panel),background_var(--ck-dur-panel),opacity_var(--ck-dur-panel)];
   }
   &.kiosco-dl .dlf-k__cta {
     @apply text-[color:#fff] [box-shadow:0_14px_28px_-14px_var(--ck-acc)] [background:linear-gradient(135deg,var(--ck-acc2),var(--ck-acc))] [border:0];
@@ -171,7 +171,7 @@
     @apply [padding:0.35em_0.5em] [border:1px_solid_var(--k-line)];
   }
   &.kiosco-dl .dlf-k__doc .is-voz {
-    @apply rounded-[8px] [box-shadow:0_0_0_6px_color-mix(in_srgb,var(--ck-acc)_14%,transparent)] [background:color-mix(in_srgb,var(--ck-acc)_14%,transparent)] [transition:background_0.3s,box-shadow_0.3s];
+    @apply rounded-[8px] [box-shadow:0_0_0_6px_color-mix(in_srgb,var(--ck-acc)_14%,transparent)] [background:color-mix(in_srgb,var(--ck-acc)_14%,transparent)] [transition:background_var(--ck-dur-entrada),box-shadow_var(--ck-dur-entrada)];
   }
   &.kiosco-dl .dlf-k__puntos {
     flex: 1;
@@ -184,6 +184,6 @@
     scrollbar-width: thin;
   }
   &.kiosco-dl .dlf-k__punto {
-    @apply grid w-full [animation:dlfPaso_0.4s_var(--dlf-out)_both] cursor-pointer grid-cols-[auto_1fr] items-center gap-[0.9rem] rounded-[18px] [padding:1rem_1.1rem] text-left text-[color:var(--k-text)] [background:var(--k-card)] [border:2px_solid_var(--k-line)] [font:600_calc(1.05rem_*_var(--dlf-k-fs))/1.45_inherit] [transition:border-color_0.2s,background_0.2s,transform_0.15s];
+    @apply grid w-full [animation:dlfPaso_0.4s_var(--dlf-out)_both] cursor-pointer grid-cols-[auto_1fr] items-center gap-[0.9rem] rounded-[18px] [padding:1rem_1.1rem] text-left text-[color:var(--k-text)] [background:var(--k-card)] [border:2px_solid_var(--k-line)] [font:600_calc(1.05rem_*_var(--dlf-k-fs))/1.45_inherit] [transition:border-color_var(--ck-dur-panel),background_var(--ck-dur-panel),transform_var(--ck-dur-control)];
   }
 }

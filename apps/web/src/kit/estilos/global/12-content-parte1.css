@@ -69,7 +69,7 @@
 /* Botones dentro de filtros */
 .filtros button:not(.ck-btn),
 button[type="submit"]:not([class]) {
-    @apply [background:var(--primary)] text-[color:white] [border:none] [padding:8px_15px] rounded-[var(--border-radius-sm)] cursor-pointer text-[length:0.95rem] [transition:background_0.2s];
+    @apply [background:var(--primary)] text-[color:white] [border:none] [padding:8px_15px] rounded-[var(--border-radius-sm)] cursor-pointer text-[length:0.95rem] [transition:background_var(--ck-dur-panel)];
 }
 
 .filtros button:not(.ck-btn):hover,

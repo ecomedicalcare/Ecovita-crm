@@ -140,7 +140,7 @@
     @apply w-[min(100%,24rem)];
   }
   &.papel-dl .dlp-firma {
-    @apply relative flex min-w-0 flex-col items-center rounded-[14px] [padding:0.7rem_0.8rem_0.8rem] text-center [background:var(--p-bg)] [border:1px_solid_var(--p-line)] [transition:border-color_0.25s,box-shadow_0.25s];
+    @apply relative flex min-w-0 flex-col items-center rounded-[14px] [padding:0.7rem_0.8rem_0.8rem] text-center [background:var(--p-bg)] [border:1px_solid_var(--p-line)] [transition:border-color_var(--ck-dur-panel),box-shadow_var(--ck-dur-panel)];
   }
   &.papel-dl .dlp-firma[hidden] {
     @apply hidden;
