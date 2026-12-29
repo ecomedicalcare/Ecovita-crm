@@ -36,7 +36,7 @@ export function Personalizar() {
   };
   return (
     <>
-      <button className={cn(BOTON_CAB, 'crm-header-notif-btn crm-prefs-btn max-md:hidden animable:transition animable:duration-300 animable:ease-rebote animable:hover:scale-110 aria-expanded:bg-accent aria-expanded:text-foreground ')} id="crmPrefsBtn" type="button" title="Personalizar apariencia" aria-label="Personalizar la apariencia"
+      <button className={cn(BOTON_CAB, 'crm-header-notif-btn crm-prefs-btn max-md:hidden animable:transition animable:dur-entrada animable:ease-rebote animable:hover:scale-110 aria-expanded:bg-accent aria-expanded:text-foreground ')} id="crmPrefsBtn" type="button" title="Personalizar apariencia" aria-label="Personalizar la apariencia"
         aria-haspopup="dialog" aria-expanded={abierto} onClick={() => { setUsado(true); setAbierto(true); }}>
         <Icono n="palette" />
       </button>

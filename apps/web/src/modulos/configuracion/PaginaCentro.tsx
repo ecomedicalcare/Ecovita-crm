@@ -53,7 +53,7 @@ export default function PaginaCentro() {
           <div className="flex min-w-0 flex-col gap-2"><h2 className="m-0 text-base font-bold">Puesta a punto de la clínica</h2><p className={cn(AYUDA, 'm-0')}>Lo que falta para que todo salga completo en PDF, correos y WhatsApp. Toca uno para ir a su ajuste.</p>
             <div className={CHIPS}>{c.puesta.map((p) => (
               <button key={p.clave} type="button" onClick={() => ir(p.ruta)}
-                className={cn('inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 text-xs font-bold transition duration-200 ease-rebote animable:hover:-translate-y-px hover:shadow-md pointer-coarse:min-h-12',
+                className={cn('inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 text-xs font-bold transition dur-panel ease-rebote animable:hover:-translate-y-px hover:shadow-md pointer-coarse:min-h-12',
                   p.ok ? 'bg-ok/14 text-ok-texto' : 'bg-aviso/16 text-aviso-texto')}><Icono n={p.ok ? 'circle-check' : 'circle-alert'} /> {p.texto}</button>))}</div></div>
         </Tarjeta>)}
       <section className="grid grid-cols-cfg-areas gap-4" aria-label="Áreas">
@@ -78,7 +78,7 @@ export default function PaginaCentro() {
 /** Tarjeta de un área: franja del acento arriba, ícono, explicación y sus secciones (todas con la paleta; Carlos, 27-dic-2026). */
 function AreaTarjeta({ icono, titulo, desc, a, subs, espera }: { icono: string; titulo: string; desc: string; a: string; subs: string[]; espera?: boolean }) {
   return (
-    <Link to={a} className={cn('flex min-w-0 flex-col gap-2 rounded-2xl border border-t-4 border-border border-t-primary bg-card p-4 text-foreground no-underline shadow-card transition duration-200 ease-rebote animable:hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:shadow-card-hover', espera && 'border-dashed')}>
+    <Link to={a} className={cn('flex min-w-0 flex-col gap-2 rounded-2xl border border-t-4 border-border border-t-primary bg-card p-4 text-foreground no-underline shadow-card transition dur-panel ease-rebote animable:hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:shadow-card-hover', espera && 'border-dashed')}>
       <span className={ICONO_ACENTO}><Icono n={icono} /></span><h2 className="m-0 text-base font-bold">{titulo}</h2><small className={AYUDA}>{desc}</small>
       <span className="mt-auto flex flex-wrap gap-1">{subs.map((t) => <span key={t} className={cn('rounded-md bg-muted px-2 py-0.5 text-xs font-bold', espera ? 'text-muted-foreground' : 'text-foreground')}>{t}</span>)}</span>
     </Link>

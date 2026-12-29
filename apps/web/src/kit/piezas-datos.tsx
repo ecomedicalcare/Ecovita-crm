@@ -16,7 +16,7 @@ const TL_C =
 const AC_I = 'group/ac overflow-hidden rounded-pz-14 border border-border bg-card';
 const AC_SUM =
   'flex cursor-pointer list-none items-center gap-[.55rem] px-[.9rem] py-[.7rem] text-pz-86 font-bold text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marca [&::-webkit-details-marker]:hidden [&>span]:min-w-0 [&>span]:flex-1 group-open/ac:border-b group-open/ac:border-border group-open/ac:bg-linear-to-b/srgb group-open/ac:from-muted group-open/ac:to-transparent group-not-open/ac:hover:bg-muted';
-const AC_FL = 'text-muted-foreground group-open/ac:rotate-180 animable:transition-transform animable:duration-250 animable:ease-suave';
+const AC_FL = 'text-muted-foreground group-open/ac:rotate-180 animable:transition-transform animable:dur-panel animable:ease-suave';
 
 /**
  * Piezas elegidas por Carlos en la galería (22-nov-2026), con la línea del kit y el acento del módulo (var(--ck-acc)):

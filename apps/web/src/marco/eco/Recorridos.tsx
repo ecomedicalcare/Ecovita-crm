@@ -28,7 +28,7 @@ export function Recorridos({ onElegir, enPanel }: { onElegir: (clave: string) =>
     return (
       <li key={r.clave} className="flex min-w-0">
         <button type="button" data-recorrido={r.clave} onClick={() => onElegir(r.clave)}
-          className={cn('flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border bg-card p-2 text-left text-foreground transition-colors duration-150 hover:border-menta focus-visible:outline-2 focus-visible:outline-ring', marcado ? 'border-menta' : 'border-border')}>
+          className={cn('flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border bg-card p-2 text-left text-foreground transition-colors dur-control hover:border-menta focus-visible:outline-2 focus-visible:outline-ring', marcado ? 'border-menta' : 'border-border')}>
           <span className="grid size-8 flex-none place-items-center rounded-md bg-muted text-menta"><Icono n={r.icono} className="size-4" /></span>
           <span className="flex min-w-0 flex-1 flex-col text-sm font-semibold break-words">{r.titulo}{marcado && <span className="text-xs font-normal text-muted-foreground">Estás aquí</span>}</span>
           {hecho && <span className="flex-none text-menta"><Icono n="check" className="size-4" /><span className="sr-only">Ya lo viste</span></span>}

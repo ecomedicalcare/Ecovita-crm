@@ -17,7 +17,7 @@ export function InterruptorTema({ oscuro }: { oscuro: boolean }) {
       aria-label="Modo oscuro"
       type="button"
     >
-      <span className="theme-knob absolute top-0.75 left-0.75 grid size-5.5 place-items-center rounded-full bg-card text-aviso shadow-md transition-transform duration-300 ease-rebote motion-reduce:transition-none dark:translate-x-6.5 dark:bg-card dark:text-foreground [&_svg]:absolute [&_svg]:size-3.25 [&_svg]:transition [&_svg]:duration-300 [&_svg]:ease-rebote">
+      <span className="theme-knob absolute top-0.75 left-0.75 grid size-5.5 place-items-center rounded-full bg-card text-aviso shadow-md transition-transform dur-entrada ease-rebote motion-reduce:transition-none dark:translate-x-6.5 dark:bg-card dark:text-foreground [&_svg]:absolute [&_svg]:size-3.25 [&_svg]:transition [&_svg]:dur-entrada [&_svg]:ease-rebote">
         <IconoLucide n="sun" className="crm-ico dark:scale-60 dark:rotate-60 dark:opacity-0" />
         <IconoLucide n="moon" className="crm-ico scale-60 -rotate-60 opacity-0 dark:scale-100 dark:rotate-0 dark:opacity-100" />
       </span>

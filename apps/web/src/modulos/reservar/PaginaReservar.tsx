@@ -123,7 +123,7 @@ export default function PaginaReservar() {
               key={r.paso}
               className={cn(
                 'grid min-w-0 grid-cols-1 content-start gap-6 lg:col-span-2',
-                'animable:animate-in animable:duration-280 animable:fade-in-0',
+                'animable:animate-in animable:dur-entrada animable:fade-in-0',
                 atras ? 'animable:slide-in-from-left-8' : 'animable:slide-in-from-right-8',
               )}
             >

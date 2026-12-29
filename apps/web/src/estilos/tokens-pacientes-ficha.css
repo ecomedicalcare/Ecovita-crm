@@ -30,7 +30,7 @@
 @theme {
   --animate-ficha-alerta: ficha-alerta 2.4s ease-in-out infinite;
   --animate-ficha-destello: ficha-destello 1.4s ease;
-  --animate-ficha-forma: ficha-forma 9s ease-in-out infinite alternate;
+  --animate-ficha-forma: ficha-forma 9s ease-in-out 2 alternate both;
 }
 
 /* Cabecera del expediente: los colores del avatar siguen el sexo (data-sexo). */

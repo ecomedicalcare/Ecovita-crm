@@ -39,7 +39,7 @@ export function claseTono(densidad: Densidad, interactiva = false) {
     densidad !== 'bloque' && densidad !== 'chip' && 'bg-card',
     densidad === 'chip' && 'bg-muted',
     DENSIDAD[densidad],
-    interactiva && cn('cursor-pointer transition duration-200 ease-rebote', LEVANTA[densidad], FOCO),
+    interactiva && cn('cursor-pointer transition dur-panel ease-rebote', LEVANTA[densidad], FOCO),
   );
 }
 

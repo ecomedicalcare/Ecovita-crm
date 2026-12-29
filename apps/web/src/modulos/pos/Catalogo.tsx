@@ -16,7 +16,7 @@ const MANTENER_MS = 480;
 /** Rejilla de tarjetas (también la del esqueleto mientras carga, para que nada salte). */
 export const GRILLA = 'm-0 grid list-none grid-cols-pos-catalogo gap-4 p-0 max-md:grid-cols-pos-catalogo-movil max-md:gap-2 max-xs:grid-cols-2 xxs:grid-cols-1';
 /** Tarjeta para el dedo: se hunde al tocarla y, con mouse, sube un poco al pasar (sin hover en táctil). */
-const TARJETA = cn('pos-tactil relative flex size-full cursor-pointer flex-col gap-2 rounded-2xl border bg-card p-2 text-left text-foreground shadow-elev-1 transition duration-200 ease-suave active:scale-97 motion-reduce:transition-none',
+const TARJETA = cn('pos-tactil relative flex size-full cursor-pointer flex-col gap-2 rounded-2xl border bg-card p-2 text-left text-foreground shadow-elev-1 transition dur-panel ease-suave active:scale-97 motion-reduce:transition-none',
   'pointer-fine:hover:shadow-elev-2 pointer-fine:hover:border-primary/40 animable:pointer-fine:hover:-translate-y-1', FOCO);
 
 export function Catalogo({ items, categorias, enRecibo, oculto, onAgregar, onMantener }: {

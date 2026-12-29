@@ -19,7 +19,7 @@ export function Modulos({ mods, q }: { mods: ModuloCrm[]; q: string }) {
   return (
     <ul className={REJILLA}>
       {vis.map((m) => (
-        <li key={m.k}><Tarjeta libre como="div" clase="h-full transition duration-200 hover:-translate-y-0.5 hover:shadow-md has-focus-visible:-translate-y-0.5 motion-reduce:transition-none">
+        <li key={m.k}><Tarjeta libre como="div" clase="h-full transition dur-panel hover:-translate-y-0.5 hover:shadow-md has-focus-visible:-translate-y-0.5 motion-reduce:transition-none">
           <Link className="flex h-full min-h-12 items-start gap-2 p-4 text-foreground no-underline" to={rutaDe(m)}>
             <span className={ICONO_ACENTO}><Icono n={m.i} /></span>
             <span className={PARTE}><b className="block">{m.l}</b><small className="block leading-snug text-muted-foreground">{DESCRIPCION_MODULO[m.k] ?? m.g}</small></span>
@@ -39,7 +39,7 @@ export function Preguntas({ q }: { q: string }) {
         <details key={p} className="group" open={!!q || i === 0}>
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 p-4 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
             <span className="inline-grid flex-none text-primary dark:text-primary-claro [&_svg]:size-4"><Icono n={ic} /></span><span className={`flex-1 ${PARTE}`}>{p}</span>
-            <Icono n="chevron-down" className="size-4 flex-none text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
+            <Icono n="chevron-down" className="size-4 flex-none text-muted-foreground transition-transform dur-panel group-open:rotate-180 motion-reduce:transition-none" />
           </summary>
           <p className={`m-0 pr-4 pb-4 pl-11 leading-relaxed text-muted-foreground ${PARTE}`}>{conNegrita(r)}</p>
         </details>

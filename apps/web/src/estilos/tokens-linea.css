@@ -109,3 +109,16 @@
   --elev-2: 0 6px 16px -4px rgb(0 0 0 / 0.55);
   --elev-3: 0 24px 48px -12px rgb(0 0 0 / 0.7);
 }
+/* Duración con el token (mov-4): dur-control / dur-panel / dur-entrada en vez de duration-150/200/300. */
+@utility dur-control {
+  --tw-duration: var(--ck-dur-control);
+  transition-duration: var(--ck-dur-control);
+}
+@utility dur-panel {
+  --tw-duration: var(--ck-dur-panel);
+  transition-duration: var(--ck-dur-panel);
+}
+@utility dur-entrada {
+  --tw-duration: var(--ck-dur-entrada);
+  transition-duration: var(--ck-dur-entrada);
+}

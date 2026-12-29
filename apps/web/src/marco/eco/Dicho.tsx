@@ -14,7 +14,7 @@ export const iconoAccion = (a: AccionEco) => ({ cita: 'calendar-plus', recorrido
 export function Escrito({ t, hasta }: { t: string; hasta?: number }) {
   let n = 0;
   return <>{t.split('**').map((x, i) => {
-    const dentro = hasta === undefined ? x : x.split(' ').map((w, j) => { if (j) n++; const k = n; return <span key={j}>{j > 0 && ' '}<span className={cn('transition-opacity duration-150', k < hasta ? 'opacity-100' : 'opacity-0')}>{w}</span></span>; });
+    const dentro = hasta === undefined ? x : x.split(' ').map((w, j) => { if (j) n++; const k = n; return <span key={j}>{j > 0 && ' '}<span className={cn('transition-opacity dur-control', k < hasta ? 'opacity-100' : 'opacity-0')}>{w}</span></span>; });
     return i % 2 ? <b key={i} className="font-semibold">{dentro}</b> : <span key={i}>{dentro}</span>;
   })}</>;
 }
@@ -30,7 +30,7 @@ export function RespuestaEnEsfera({ t, dichas, onAccion, onChat, onReintentar }:
         {t.error ? t.error : r ? <Escrito t={r.texto || r.titulo} hasta={dichas} /> : 'Déjame ver…'}
       </p>
       </div>
-      <div className={cn('flex min-h-10 flex-wrap justify-center gap-2 transition-opacity duration-300 pointer-coarse:min-h-12', !t.error && !listo && 'invisible opacity-0')}>
+      <div className={cn('flex min-h-10 flex-wrap justify-center gap-2 transition-opacity dur-entrada pointer-coarse:min-h-12', !t.error && !listo && 'invisible opacity-0')}>
         {t.error ? <Boton tamano="sm" icono="rotate-ccw" className="pointer-coarse:min-h-12" onClick={onReintentar}>Reintentar</Boton>
           : r && <>{r.acciones.slice(0, 2).map((a, i) => <Boton key={a.txt} variante={i ? 'ghost' : 'soft'} tamano="sm" icono={iconoAccion(a)} className="pointer-coarse:min-h-12" onClick={() => onAccion(a)}>{a.txt}</Boton>)}<Boton variante="ghost" tamano="sm" icono="message-circle" className="pointer-coarse:min-h-12" onClick={onChat}>Ver en el chat</Boton></>}
       </div>

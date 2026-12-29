@@ -20,7 +20,7 @@ import { Fichas, Rejilla } from './Rejilla';
  */
 const TITULO_SEC = 'm-0 text-sm font-semibold text-muted-foreground';
 const FILA =
-  'flex min-h-12 w-full cursor-pointer items-center gap-4 border-0 bg-transparent px-4 py-2 text-left text-sm font-medium text-foreground no-underline outline-none transition-colors duration-150 hover:bg-muted focus-visible:bg-muted [&_svg]:size-5 [&_svg]:text-muted-foreground';
+  'flex min-h-12 w-full cursor-pointer items-center gap-4 border-0 bg-transparent px-4 py-2 text-left text-sm font-medium text-foreground no-underline outline-none transition-colors dur-control hover:bg-muted focus-visible:bg-muted [&_svg]:size-5 [&_svg]:text-muted-foreground';
 
 export function PaginaApps() {
   const { usuario, salir } = useAuth();

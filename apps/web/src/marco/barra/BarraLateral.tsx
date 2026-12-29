@@ -107,7 +107,7 @@ export function BarraLateral() {
       <TooltipMenu aside={aside} activo={collapsed && !movil} version={barra.version} />
       <div
         className={cn(
-          'crm-sidebar-overlay fixed inset-0 z-998 bg-black/50 backdrop-blur-xs transition-opacity duration-300 motion-reduce:transition-none print:hidden',
+          'crm-sidebar-overlay fixed inset-0 z-998 bg-black/50 backdrop-blur-xs transition-opacity dur-entrada motion-reduce:transition-none print:hidden',
           open ? 'active block opacity-100' : 'hidden opacity-0',
         )}
         id="mobileOverlay"
