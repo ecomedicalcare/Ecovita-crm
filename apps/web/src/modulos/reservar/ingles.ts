@@ -1,4 +1,5 @@
 import { INGLES_MI_CITA } from './mi-cita/ingles';
+import { INGLES_RECEPCION } from './recepcion/ingles';
 
 /**
  * Tanda L (29-dic-2026): la reserva en línea en inglés. La clave es el texto en español tal como se escribe en la
@@ -187,6 +188,7 @@ export const INGLES: Record<string, string> = {
   '¡Su cita está confirmada! Le enviamos los detalles.': 'Your appointment is confirmed! We sent you the details.',
   '¡Su cita fue registrada! Le contactaremos para confirmar la hora.': 'Your appointment was registered! We will contact you to confirm the time.',
   ...INGLES_MI_CITA,
+  ...INGLES_RECEPCION,
   // Validación (las mismas reglas de la API) y respuestas del servidor
   'Escriba los nombres (al menos 2 letras).': 'Enter the first names (at least 2 letters).',
   'Escriba los apellidos (al menos 2 letras).': 'Enter the last names (at least 2 letters).',

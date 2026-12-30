@@ -3,7 +3,7 @@ import { HttpError } from '@/lib/http';
 import { uno } from '@/lib/pg';
 import { registrarLog } from '../perfil/registro';
 import { ahoraRd, hoyRd } from '../agenda/comun';
-import { TEXTO_CRISIS, TEXTO_EMERGENCIA, alarma } from './alarmas';
+import { TEXTO_CRISIS, TEXTO_CRISIS_EN, TEXTO_EMERGENCIA, TEXTO_EMERGENCIA_EN, alarma } from './alarmas';
 import { quienRecibe } from './ajustes';
 import { anotarUso } from './uso';
 
@@ -23,5 +23,7 @@ export async function dejarMensaje(cuerpo: Record<string, unknown>, p: { ip: str
     `Teléfono: ${tel}\n\n${mensaje}\n\nLo dejó en la recepcionista en línea el ${ahoraRd().slice(0, 16)}. Aceptó el aviso de privacidad (versión ${LEGAL_VERSION}).`, !!a);
   await registrarLog(0, 'crear_tarea', 'agenda', `Tarea #${id}: mensaje de la recepcionista en línea`, p, { referencia: id });
   await anotarUso('mensaje', a);
+  if (r.data.idioma === 'en')
+    return { ok: true as const, urgente: !!a, texto: a ? `We received your message, but do not wait for the call. ${a === 'crisis' ? TEXTO_CRISIS_EN : TEXTO_EMERGENCIA_EN}` : `Thank you, ${nombre.split(' ')[0]}. The clinic will call you at ${tel}.` };
   return { ok: true as const, urgente: !!a, texto: a ? `Recibimos su mensaje, pero no espere la llamada. ${a === 'crisis' ? TEXTO_CRISIS : TEXTO_EMERGENCIA}` : `Gracias, ${nombre.split(' ')[0]}. La clínica le llamará al ${tel}.` };
 }
