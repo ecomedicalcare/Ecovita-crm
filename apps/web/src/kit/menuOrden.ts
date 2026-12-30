@@ -4,7 +4,8 @@ export type ItemMenu =
   | null
   | false
   | undefined
-  | { txt: string; ico?: string; fn?: () => void; href?: string; target?: string; danger?: boolean };
+  | { txt: string; ico?: string; fn?: () => void; href?: string; target?: string; danger?: boolean; actual?: boolean };
+// actual (NAV-010, 30-dic-2026): la página abierta, marcada con aria-current y en negrita
 type Item = Exclude<ItemMenu, null | false | undefined | '-'>;
 export type FilaMenu = Item | '-';
 

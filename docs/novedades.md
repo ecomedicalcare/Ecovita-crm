@@ -18,6 +18,11 @@
 ## 30-dic-2026
 - Mejora · Inicio: al entrar, el panel se arma pieza por pieza mientras se abre el telón: primero la frase y las
   cifras, luego las tarjetas, que se llenan y sus barras crecen. Los bloques de abajo entran igual al bajar.
+- Mejora · Aplicaciones: arriba pregunta «¿Quieres volver al menú lateral?» con un botón para volver a la vista normal.
+  La rejilla es más corta: Configuración se abre desde una sola aplicación, y en el celular Novedades y Privacidad
+  pasan a la tarjeta Cuenta, sin repetir Mi perfil ni Ayuda.
+- Arreglo · Celular: con el teléfono de lado el menú lateral deja ver más módulos, y en pantallas muy chicas las cifras
+  de arriba ya no se salen de su recuadro.
 - Mejora · Inicio: el panel cambia entre claro y oscuro casi el doble de rápido y abre antes al recargar. Los bloques
   de abajo (mapa de calor, Explorar y Tus módulos) se arman al bajar hasta ellos.
 - Mejora · Menú lateral y Aplicaciones: el menú del celular se usa con teclado y no se sale de pantallas chicas;
