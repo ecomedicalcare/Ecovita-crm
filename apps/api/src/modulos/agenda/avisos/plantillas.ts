@@ -9,7 +9,7 @@ import { enlaceCita } from '../web/enlace';
  */
 export type TipoCorreo = 'confirmacion' | 'cancelacion' | 'recordatorio' | 'agradecimiento' | 'no_show';
 export type TipoSms = 'confirmada' | 'cancelada' | 'completada';
-export interface CitaAviso { id: number; nombre: string; email: string | null; telefono: string | null; estudio: string; fecha: string /* 'AAAA-MM-DD HH:MM:SS' en RD */ }
+export interface CitaAviso { id: number; nombre: string; email: string | null; telefono: string | null; estudio: string; fecha: string /* 'AAAA-MM-DD HH:MM:SS' en RD */; idioma?: 'es' | 'en' }
 
 export const BASE: Record<TipoCorreo, { icono: string; texto: string; asunto: string; cuerpo: string }> = {
   confirmacion: { icono: '✅', texto: 'Cita Confirmada', asunto: 'confirm_email_subject', cuerpo: 'confirm_email_template' },

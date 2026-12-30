@@ -102,6 +102,8 @@ export const ReservaV2Schema = z
     item_id: z.preprocess((v) => Number(v) || 0, z.number().int().min(0)),
     estudio: texto(150),
     /** Tanda L (29-dic-2026): hasta 2 estudios más del catálogo en la misma cita. */
+    /** Idioma de la página al reservar: la confirmación y los avisos salen en ese idioma. */
+    idioma: z.enum(['es', 'en']).catch('es').default('es'),
     extras: z.preprocess((v) => (Array.isArray(v) ? v : []), z.array(z.number().int().positive()).max(2)).default([]),
   })
   .superRefine((r, c) => {

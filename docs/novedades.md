@@ -24,6 +24,8 @@
 - Nuevo · Reservar en línea: el paciente puede agregar hasta dos estudios más a la misma cita; la duración y el precio se
   suman y las horas se ajustan a la duración total.
 - Nuevo · Reservar en línea: la reserva también en inglés, con el botón ES · EN arriba del paso.
+- Nuevo · Reservar en línea: quien reserva en inglés recibe en inglés la confirmación y los recordatorios (correo,
+  WhatsApp y SMS), puede contestar YES o NO, y la página «Mi cita» para cambiarla o cancelarla también sale en inglés.
 
 ## 29-dic-2026
 - Nuevo · Reservar en línea: quien no encuentra horario deja su nombre y teléfono para que le avisen si se libera uno
