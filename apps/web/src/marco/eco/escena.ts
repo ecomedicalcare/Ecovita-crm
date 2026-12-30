@@ -41,6 +41,12 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
   const fondo = raiz.parentElement ?? raiz;
   const telon = (o: Lugar) => { fondo.style.setProperty('--eco-x', `${o.x}px`); fondo.style.setProperty('--eco-y', `${o.y}px`); };
   telon(origen);
+  // eco-20 (Carlos, 30-dic-2026: «al abrirse tampoco» en el celular) · El telón empieza cuando la pantalla ya se armó: si
+  // corre mientras baja y se monta, un celular se come sus primeros cuadros y Eco aparece de golpe (tokens-eco.css, eco-telon)
+  let alzar = 0;
+  const alzado = () => { cancelAnimationFrame(alzar); clearTimeout(tope); fondo.dataset.telon = ''; };
+  const tope = setTimeout(alzado, 400);
+  alzar = requestAnimationFrame(() => { alzar = requestAnimationFrame(alzado); });
   const volar = (dura: number, espera = 0) => { vuelo = esfera.quieto() ? null : { de: { x: esfera.x, y: esfera.y, r: esfera.r }, t0: performance.now() + espera, dura }; sucia = true; };
 
   let W = 0, H = 0;
@@ -119,6 +125,6 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
       if (!vuelo) esfera.ir(a);
     },
     quedarse: () => { if (yendose) { fondo.style.animationDelay = ''; ida = false; yendose = false; volar(VUELVE_MS); colocar(); } },
-    fin: () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('pointermove', mirar); raiz.removeEventListener('scroll', colocar, { capture: true }); },
+    fin: () => { cancelAnimationFrame(raf); cancelAnimationFrame(alzar); clearTimeout(tope); ro.disconnect(); window.removeEventListener('pointermove', mirar); raiz.removeEventListener('scroll', colocar, { capture: true }); },
   };
 }

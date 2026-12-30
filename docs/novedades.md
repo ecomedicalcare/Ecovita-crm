@@ -16,6 +16,8 @@
 - Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
+- Arreglo · Asistente de IA: en el celular, la esfera vuelve a flotar en su sitio y, al tocarla, el asistente se abre
+  otra vez desde ella con su efecto en vez de aparecer de golpe.
 - Mejora · Pacientes: al abrir el expediente desde la lista, la cara del paciente viaja hasta la cabecera de su ficha
   con un movimiento corto, para no perder de vista a quién se abrió.
 - Mejora · Todo Ecognia: los selectores de dos o tres opciones y las pestañas responden en cuanto se apoya el dedo,

@@ -29,10 +29,16 @@ export function useDesvanecer(ref: RefObject<HTMLElement | null>, eje: 'x' | 'y'
     const pedir = () => {
       if (!raf) raf = requestAnimationFrame(medir);
     };
+    // Un texto que se escribe letra a letra cambia el contenido en cada cuadro: medirlo tanto obliga a recalcular la página
+    // entera y en el celular se traba lo que se anima (eco-20); el borde puede esperar 150 ms
+    let espera = 0;
+    const cambio = () => {
+      if (!espera) espera = window.setTimeout(() => { espera = 0; pedir(); }, 150);
+    };
     el.addEventListener('scroll', pedir, { passive: true });
     const ro = new ResizeObserver(pedir);
     ro.observe(el);
-    const mo = new MutationObserver(pedir);
+    const mo = new MutationObserver(cambio);
     mo.observe(el, { childList: true, subtree: true });
     pedir();
     return () => {
@@ -40,6 +46,7 @@ export function useDesvanecer(ref: RefObject<HTMLElement | null>, eje: 'x' | 'y'
       ro.disconnect();
       mo.disconnect();
       cancelAnimationFrame(raf);
+      window.clearTimeout(espera);
     };
   }, [ref, eje]);
 }
