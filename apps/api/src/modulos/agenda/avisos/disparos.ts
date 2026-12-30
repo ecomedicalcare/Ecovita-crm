@@ -5,6 +5,7 @@ import { err, exigir, log, puede, type Quien } from '../comun';
 import { correo, registrar, sms, whatsapp, type Resultado } from './canales';
 import { CLAVE_SMS, publicadoCita } from './conPlantilla';
 import { PIE_CONFIRMAR } from '../../conversaciones/siNo';
+import { correoIngles, PIE_CONFIRMAR_EN, smsIngles, whatsappIngles } from './ingles';
 import { plantillaCorreo, plantillaSms, varsWhatsapp, type CitaAviso, type TipoCorreo, type TipoSms } from './plantillas';
 
 /**
@@ -15,25 +16,25 @@ import { plantillaCorreo, plantillaSms, varsWhatsapp, type CitaAviso, type TipoC
  */
 export async function datosCita(id: number): Promise<(CitaAviso & { medico: string; estado: string }) | null> {
   const c = await uno<Record<string, unknown>>(`SELECT c.id, coalesce(nullif(trim(c.nombre), ''), trim(coalesce(c.paciente_nombre, '') || ' ' || coalesce(c.paciente_apellido, ''))) AS nombre,
-      c.email, c.telefono, c.estado, to_char(c.fecha, 'YYYY-MM-DD HH24:MI:SS') AS fecha, coalesce(m.nombre || ' ' || coalesce(m.apellido, ''), '') AS medico,
+      c.email, c.telefono, c.estado, c.idioma, to_char(c.fecha, 'YYYY-MM-DD HH24:MI:SS') AS fecha, coalesce(m.nombre || ' ' || coalesce(m.apellido, ''), '') AS medico,
       coalesce((SELECT string_agg(e.estudio, ', ' ORDER BY e.orden, e.id) FROM agenda.cita_estudios e WHERE e.cita_id = c.id AND e.deleted_at IS NULL), c.estudio, '') AS estudio
     FROM agenda.citas c LEFT JOIN clinico.medicos m ON m.id = c.medico_id WHERE c.id = :id AND c.deleted_at IS NULL`, { id });
   if (!c) return null;
   return { id, nombre: String(c.nombre ?? ''), email: (c.email as string) || null, telefono: (c.telefono as string) || null, estudio: String(c.estudio ?? ''),
-    fecha: String(c.fecha), medico: String(c.medico ?? '').trim(), estado: String(c.estado) };
+    fecha: String(c.fecha), medico: String(c.medico ?? '').trim(), estado: String(c.estado), idioma: c.idioma === 'en' ? 'en' : 'es' };
 }
 
 export async function porCorreo(tipo: TipoCorreo, c: CitaAviso, etiqueta = ''): Promise<Resultado> {
   if (!c.email) return { ok: false, error: 'La cita no tiene correo' };
   // doc-5b: la plantilla publicada en Plantillas › Correos; sin ella, el texto de Notificaciones
-  const p = (await publicadoCita(tipo, c, { etiqueta })) ?? (await plantillaCorreo(tipo, c, etiqueta));
+  const p = c.idioma === 'en' ? await correoIngles(tipo, c, etiqueta) : ((await publicadoCita(tipo, c, { etiqueta })) ?? (await plantillaCorreo(tipo, c, etiqueta)));
   const r = await correo(c.email, c.nombre, p.asunto, p.html, p.texto);
   await registrar(c.id, tipo, 'email', { mensaje: p.asunto, ok: r.ok, error: r.error });
   return r;
 }
 export async function porSms(tipo: TipoSms, c: CitaAviso, registroTipo: string = tipo): Promise<Resultado> {
   if (!c.telefono) return { ok: false, error: 'La cita no tiene teléfono' };
-  const m = (await publicadoCita(CLAVE_SMS[tipo], c))?.sms || (await plantillaSms(tipo, c));
+  const m = c.idioma === 'en' ? await smsIngles(tipo, c) : (await publicadoCita(CLAVE_SMS[tipo], c))?.sms || (await plantillaSms(tipo, c));
   const r = await sms(c.telefono, m);
   await registrar(c.id, registroTipo, 'sms', { telefono: c.telefono, mensaje: m, ok: r.ok, error: r.error, proveedor: r.proveedor });
   return r;
@@ -42,6 +43,7 @@ export async function porWhatsapp(c: CitaAviso & { medico?: string }, tipo: 'con
   if (!c.telefono) return { ok: false, error: 'La cita no tiene teléfono' };
   // Tanda L (29-dic-2026): si la cita espera confirmación, el paciente puede contestar SÍ o NO (conversaciones/confirmar.ts)
   const pide = tipo === 'recordatorio' && (c as { estado?: string }).estado === 'pendiente' && (await cfgBool('whatsapp_confirmar_respuesta', true));
+  if (c.idioma === 'en') return whatsapp(c.id, c.telefono, varsWhatsapp(c, c.medico), tipo, undefined, await whatsappIngles(c, tipo), pide ? PIE_CONFIRMAR_EN : '');
   return whatsapp(c.id, c.telefono, varsWhatsapp(c, c.medico), tipo, undefined, (await publicadoCita(tipo, c))?.whatsapp || undefined, pide ? PIE_CONFIRMAR : '');
 }
 

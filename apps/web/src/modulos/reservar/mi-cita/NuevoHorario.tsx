@@ -1,3 +1,4 @@
+import { t } from '../idioma';
 import { useState } from 'react';
 import type { MiCita } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
@@ -33,7 +34,7 @@ export function NuevoHorario({ cita, m }: { cita: MiCita; m: EstadoMiCita }) {
         antes={atras ? () => setDesde(atras) : null}
         despues={adelante ? () => setDesde(adelante) : null}
       />
-      {s.error && <Aviso tono="peligro">{s.error}</Aviso>}
+      {s.error && <Aviso tono="peligro">{t(s.error)}</Aviso>}
       {!m.fecha && <p className="m-0 text-sm text-muted-foreground">Elija el nuevo día en la semana.</p>}
       {m.fecha && (
         <div className="grid min-w-0 gap-6">
@@ -44,9 +45,9 @@ export function NuevoHorario({ cita, m }: { cita: MiCita; m: EstadoMiCita }) {
               ))}
             </div>
           )}
-          {m.horas.error && <Aviso tono="peligro">{m.horas.error}</Aviso>}
+          {m.horas.error && <Aviso tono="peligro">{t(m.horas.error)}</Aviso>}
           {m.horas.datos && !libres.length && (
-            <Aviso tono="aviso">{m.horas.datos.mensaje || 'No quedan horas libres ese día. Elija otro día.'}</Aviso>
+            <Aviso tono="aviso">{t(m.horas.datos.mensaje || 'No quedan horas libres ese día. Elija otro día.')}</Aviso>
           )}
           <GruposHoras horas={libres} hora={m.hora} elegir={(h) => m.elegirHora(h, true)} />
         </div>

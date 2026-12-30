@@ -1,3 +1,4 @@
+import { idioma } from './idioma';
 import { erroresCruzados, ReservaV2Schema } from '@ecovita/shared';
 
 /**
@@ -77,6 +78,7 @@ export const cuerpoV2 = (d: Datos, e: Eleccion) => ({
   v: 2 as const,
   item_id: e.item,
   extras: e.extras ?? [],
+  idioma: idioma(),
   estudio: e.estudio,
   fecha: e.fecha,
   hora: e.hora,

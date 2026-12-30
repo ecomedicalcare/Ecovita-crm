@@ -1,3 +1,5 @@
+import { INGLES_MI_CITA } from './mi-cita/ingles';
+
 /**
  * Tanda L (29-dic-2026): la reserva en línea en inglés. La clave es el texto en español tal como se escribe en la
  * pantalla (o como lo manda la API); lo que no esté aquí se queda en español. `{x}` se cambia por su valor.
@@ -184,6 +186,7 @@ export const INGLES: Record<string, string> = {
   '¿Dudas? Llame al {tel}.': 'Questions? Call {tel}.',
   '¡Su cita está confirmada! Le enviamos los detalles.': 'Your appointment is confirmed! We sent you the details.',
   '¡Su cita fue registrada! Le contactaremos para confirmar la hora.': 'Your appointment was registered! We will contact you to confirm the time.',
+  ...INGLES_MI_CITA,
   // Validación (las mismas reglas de la API) y respuestas del servidor
   'Escriba los nombres (al menos 2 letras).': 'Enter the first names (at least 2 letters).',
   'Escriba los apellidos (al menos 2 letras).': 'Enter the last names (at least 2 letters).',
@@ -225,4 +228,9 @@ export const PATRONES_INGLES: [RegExp, string][] = [
     'You already have $1 upcoming appointments with us. To book another, call the clinic or change one from the “My appointment” link.',
   ],
   [/^(.+)\. Elija otra hora\.$/, '$1. Choose another time.'],
+  [/^Ya cambió esta cita (\d+) veces\..*$/, 'You have already changed this appointment $1 times. For another change, call the clinic.'],
+  [
+    /^Los cambios se hacen hasta (\d+) horas? antes de la cita\..*$/,
+    'Changes can be made up to $1 hour(s) before the appointment. To change it now, contact the clinic.',
+  ],
 ];

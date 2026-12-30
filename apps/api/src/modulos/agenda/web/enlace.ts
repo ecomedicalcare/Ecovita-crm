@@ -13,9 +13,9 @@ const firma = (id: number) =>
 export const tokenCita = (id: number) => `${id}-${firma(id)}`;
 
 /** Dirección completa del enlace, o '' si el servidor no tiene APP_URL (desarrollo): entonces el correo no lo lleva. */
-export function enlaceCita(id: number): string {
+export function enlaceCita(id: number, idioma: 'es' | 'en' = 'es'): string {
   const base = env().APP_URL.replace(/\/$/, '');
-  return base ? `${base}/mi-cita?c=${tokenCita(id)}` : '';
+  return base ? `${base}/mi-cita?c=${tokenCita(id)}${idioma === 'en' ? '&lang=en' : ''}` : '';
 }
 
 /** Número de la cita de un código válido; si no lo es, 404 sin decir por qué. */

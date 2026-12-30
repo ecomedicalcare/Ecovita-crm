@@ -67,7 +67,7 @@ export async function guardarV2(c: Cliente, id: number, v: ReservaV2, ip: string
   await ej(
     `UPDATE agenda.citas SET paciente_nombre = :n, paciente_apellido = :a, fecha_nacimiento = :fn::date, sexo = :s,
       documento_tipo = :dt, telefono_whatsapp = :w, reserva_para = :para, reserva_por_nombre = :pn, reserva_parentesco = :pp,
-      ars_id = :ars, ars_afiliado = :af WHERE id = :id`,
+      ars_id = :ars, ars_afiliado = :af, idioma = :idi WHERE id = :id`,
     {
       id,
       n: v.nombres,
@@ -81,6 +81,7 @@ export async function guardarV2(c: Cliente, id: number, v: ReservaV2, ip: string
       pp: v.para === 'otro' ? v.parentesco : null,
       ars,
       af: ars && v.ars_afiliado ? v.ars_afiliado : null,
+      idi: v.idioma === 'en' ? 'en' : 'es',
     },
     c,
   );
