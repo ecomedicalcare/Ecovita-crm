@@ -2,9 +2,10 @@ import { preguntaRecepcionSchema, type ConfigReserva, type ContextoRecepcion, ty
 import { HttpError } from '@/lib/http';
 import { ahoraRd, hoyRd, sumarDias } from '../agenda/comun';
 import { configReserva, horasReserva, semanaReserva } from '../agenda/web/publico';
-import { LINEA_SALUD_MENTAL, TEXTO_CRISIS, TEXTO_EMERGENCIA, alarma } from './alarmas';
+import { LINEA_SALUD_MENTAL, TEXTO_CRISIS, TEXTO_CRISIS_EN, TEXTO_EMERGENCIA, TEXTO_EMERGENCIA_EN, alarma } from './alarmas';
 import { entender, respuestaClinica, type Entendido } from './entender';
-import { decirDia, decirHora, dinero, listar, textoHorario } from './frases';
+import { EN, ES, type Dichos } from './dichos';
+import { entenderEn } from './entenderEn';
 import { normalizar } from '../eco/texto';
 import { anotarUso, respuestasGuardadas } from './uso';
 
@@ -14,85 +15,86 @@ import { anotarUso, respuestasGuardadas } from './uso';
  */
 type R = Omit<RespuestaRecepcion, 'contexto' | 'opciones'> & { opciones?: string[]; contexto?: Partial<ContextoRecepcion> };
 const MAX_SERVICIOS = 6, MAX_HORAS = 6, MAX_DIAS = 3;
-const INICIO = ['Quiero una cita', '¿Qué servicios tienen?', '¿Cuál es su horario?', '¿Dónde están?'];
-const OTRO = ['Otro servicio'];
 const corto = (s: ServicioWeb) => ({ id: s.id, nombre: s.nombre, precio: s.precio, duracion: s.duracion });
 const enTurno = (h: string, t: ContextoRecepcion['turno']) => !t || (t === 'manana' ? h < '12:00' : h >= '12:00');
 
 export async function responder(cuerpo: unknown): Promise<RespuestaRecepcion> {
   const p = preguntaRecepcionSchema.safeParse(cuerpo);
-  if (!p.success) throw new HttpError(422, p.error.issues[0]?.message ?? 'Escriba su pregunta.', 'texto');
+  if (!p.success) throw new HttpError(422, p.error.issues[0]?.message ?? ES.escriba, 'texto');
+  const D = p.data.idioma === 'en' ? EN : ES;
   const cfg = await configReserva();
-  if (!cfg.recepcion) throw new HttpError(409, 'La recepcionista en línea está apagada. Llame a la clínica.', 'apagada');
+  if (!cfg.recepcion) throw new HttpError(409, D.apagada, 'apagada');
   return (await contestar(cfg, p.data, cfg.recepcion.llamada)).r;
 }
 
 /** La misma cabeza para la página, WhatsApp e Instagram (eco-8b). `llamada`: ese canal puede pasar con una persona. */
-export async function contestar(cfg: ConfigReserva, { texto, contexto, elige }: { texto: string; contexto: ContextoRecepcion; elige: number }, llamada: boolean): Promise<{ r: RespuestaRecepcion; tema: string | null }> {
+export async function contestar(cfg: ConfigReserva, { texto, contexto, elige, idioma }: { texto: string; contexto: ContextoRecepcion; elige: number; idioma?: 'es' | 'en' }, llamada: boolean): Promise<{ r: RespuestaRecepcion; tema: string | null }> {
+  const en = idioma === 'en', D = en ? EN : ES;
   const fin = (r: R, tema: string | null = null) => ({ tema, r: { ...r, llamada: !!r.llamada && llamada, opciones: r.opciones ?? [], contexto: { ...contexto, ...r.contexto } } });
 
   const a = elige ? null : alarma(texto);
   if (a) {
     await anotarUso('emergencia', a);
-    return fin({ texto: a === 'crisis' ? TEXTO_CRISIS : TEXTO_EMERGENCIA, urgente: true, linea: a === 'crisis' ? LINEA_SALUD_MENTAL : undefined, contacto: a === 'emergencia' }, 'alarma');
+    return fin({ texto: a === 'crisis' ? (en ? TEXTO_CRISIS_EN : TEXTO_CRISIS) : en ? TEXTO_EMERGENCIA_EN : TEXTO_EMERGENCIA, urgente: true, linea: a === 'crisis' ? LINEA_SALUD_MENTAL : undefined, contacto: a === 'emergencia' }, 'alarma');
   }
-  if (texto === OTRO[0]) return fin({ ...catalogo(cfg), contexto: { item: 0 } });
+  if (texto === D.otro) return fin({ ...catalogo(cfg, D), contexto: { item: 0 } });
   const elegido = elige ? cfg.servicios.find((s) => s.id === elige) : undefined;
-  if (elegido) return fin(await turnos(cfg, elegido, { tema: 'reservar', servicios: [elegido], claro: true, exacto: true, fecha: '', hora: null, turno: '' }, contexto));
+  if (elegido) return fin(await turnos(cfg, elegido, { tema: 'reservar', servicios: [elegido], claro: true, exacto: true, fecha: '', hora: null, turno: '' }, contexto, D));
 
-  const propia = respuestaClinica(texto, await respuestasGuardadas());
+  // Las respuestas propias de la clínica están en español
+  const propia = en ? null : respuestaClinica(texto, await respuestasGuardadas());
   if (propia) { await anotarUso('respuesta', 'clinica'); return fin({ texto: propia.respuesta }); }
-  const e = entender(texto, cfg.servicios, ahoraRd());
+  const e = (en ? entenderEn : entender)(texto, cfg.servicios, ahoraRd());
   // «¿Aceptan Senasa?»: basta el nombre de la ARS
   if (!e.servicios.length && (!e.tema || e.tema === 'reservar') && arsDe(cfg, texto)) e.tema = 'seguro';
-  const r = await porTema(cfg, e, texto, contexto);
+  const r = await porTema(cfg, e, texto, contexto, D);
   await anotarUso(!e.tema || e.tema === 'otro_servicio' ? 'no_entendida' : 'respuesta', e.tema, texto);
   return fin(r, e.tema);
 }
 
-async function porTema(cfg: ConfigReserva, e: Entendido, texto: string, ctx: ContextoRecepcion): Promise<R> {
+async function porTema(cfg: ConfigReserva, e: Entendido, texto: string, ctx: ContextoRecepcion, D: Dichos): Promise<R> {
   const k = cfg.clinica, de = ctx.item ? cfg.servicios.find((s) => s.id === ctx.item) : undefined;
   const uno = e.exacto || (e.claro && (e.tema === 'precio' || e.tema === 'preparacion')) ? e.servicios[0]! : e.servicios.length ? undefined : de, varios = e.servicios.length > 0 && !uno;
-  const cita = uno ? 'Ver horas libres' : 'Quiero una cita';
+  const cita = uno ? D.verHoras : D.quieroCita;
   /** Nombró algo que se parece a uno o a varios: que toque el suyo. Nunca se le reserva otro estudio por parecido. */
-  const cual = (intro: string): R => ({ texto: e.servicios.length === 1 ? 'Encontré este. ¿Es el que necesita? Si no, escriba su nombre completo o llame a la clínica.' : intro, contacto: e.servicios.length === 1, servicios: e.servicios.slice(0, MAX_SERVICIOS).map(corto), opciones: e.servicios.length > MAX_SERVICIOS ? ['¿Qué servicios tienen?'] : [], contexto: { fecha: e.fecha || ctx.fecha, turno: e.turno || ctx.turno } });
-  const busque = cfg.servicios.length > MAX_SERVICIOS ? ' Toque uno o escriba su nombre.' : '';
+  const cual = (intro: string): R => ({ texto: e.servicios.length === 1 ? D.encontre : intro, contacto: e.servicios.length === 1, servicios: e.servicios.slice(0, MAX_SERVICIOS).map(corto), opciones: e.servicios.length > MAX_SERVICIOS ? [D.queServicios] : [], contexto: { fecha: e.fecha || ctx.fecha, turno: e.turno || ctx.turno } });
+  const busque = cfg.servicios.length > MAX_SERVICIOS ? D.busque : '';
   switch (e.tema) {
-    case 'saludo': return { texto: `¡Hola! Le ayudo a reservar su cita${k.nombre ? ` en ${k.nombre}` : ''} y a resolver sus dudas. ¿Qué necesita?`, opciones: INICIO };
-    case 'gracias': return { texto: 'Con gusto. Si necesita algo más, aquí estoy.' };
-    case 'persona': return { texto: 'Soy una asistente automática. Si prefiere hablar con una persona, puede comunicarse con la clínica.', contacto: true, llamada: true };
-    case 'mi_cita': return { texto: 'Para cambiar o cancelar una cita, use el botón «Cambiar o cancelar» del correo de confirmación que recibió. Si no lo tiene, la clínica lo hace por usted. Por seguridad, aquí no puedo ver las citas de nadie.', contacto: true, llamada: true };
-    case 'resultados': return { texto: 'Por seguridad, aquí no puedo ver resultados ni datos de pacientes. La clínica se los entrega.', contacto: true, llamada: true };
-    case 'clinico': return { texto: 'No puedo decirle qué tiene ni qué tomar: eso lo valora un médico. Si se siente mal ahora mismo, vaya a la emergencia más cercana o llame al 911. Si puede esperar, le ayudo a sacar una cita.', opciones: ['Quiero una cita'], llamada: true };
-    case 'seguro': return seguro(cfg, texto, cita);
-    case 'ubicacion': return k.direccion ? { texto: `Estamos en ${k.direccion}.`, contacto: true, opciones: ['¿Cuál es su horario?', cita] } : { texto: 'La clínica le da la dirección por teléfono.', contacto: true };
-    case 'contacto': return { texto: k.telefono || k.whatsapp ? 'Puede comunicarse con la clínica por aquí:' : 'La clínica no ha publicado su teléfono en esta página.', contacto: true, llamada: true };
-    case 'horario': return { texto: await conDia(cfg, e), contacto: !cfg.horario.length, opciones: [cita] };
-    case 'medico': return { texto: 'En línea se reserva el servicio, el día y la hora. Si quiere que le atienda un médico en particular, la clínica se lo coordina.', contacto: true, llamada: true, opciones: ['¿Qué servicios tienen?'] };
-    case 'servicios': return catalogo(cfg);
+    case 'saludo': return { texto: D.saludo(k.nombre), opciones: D.inicio };
+    case 'gracias': return { texto: D.gracias };
+    case 'persona': return { texto: D.persona, contacto: true, llamada: true };
+    case 'mi_cita': return { texto: D.miCita, contacto: true, llamada: true };
+    case 'resultados': return { texto: D.resultados, contacto: true, llamada: true };
+    case 'clinico': return { texto: D.clinico, opciones: [D.quieroCita], llamada: true };
+    case 'seguro': return seguro(cfg, texto, cita, D);
+    case 'ubicacion': return k.direccion ? { texto: D.ubicacion(k.direccion), contacto: true, opciones: [D.cualHorario, cita] } : { texto: D.sinDireccion, contacto: true };
+    case 'contacto': return { texto: D.contacto(!!(k.telefono || k.whatsapp)), contacto: true, llamada: true };
+    case 'horario': return { texto: await conDia(cfg, e, D), contacto: !cfg.horario.length, opciones: [cita] };
+    case 'medico': return { texto: D.medico, contacto: true, llamada: true, opciones: [D.queServicios] };
+    case 'servicios': return catalogo(cfg, D);
     case 'precio':
-      if (varios) return cual('Tengo varios que se parecen. ¿Cuál necesita?');
-      if (!uno) return { ...catalogo(cfg), texto: `¿De qué servicio quiere saber el precio?${busque}` };
-      return { texto: `${uno.nombre}: ${uno.precio > 0 ? `${dinero(uno.precio)}${uno.duracion ? `, y dura unos ${uno.duracion} minutos` : ''}. Con seguro, lo que paga depende de su cobertura.` : 'el precio se lo confirma la clínica.'}`, contacto: uno.precio <= 0, opciones: ['¿Qué preparación lleva?', cita], contexto: { item: uno.id } };
+      if (varios) return cual(D.variosPrecio);
+      if (!uno) return { ...catalogo(cfg, D), texto: D.cualPrecio(busque) };
+      return { texto: D.precio(uno.nombre, uno.precio, uno.duracion), contacto: uno.precio <= 0, opciones: [D.quePrep, cita], contexto: { item: uno.id } };
     case 'preparacion':
-      if (varios) return cual('La preparación depende del servicio. ¿Cuál se va a hacer?');
-      if (!uno) return { ...catalogo(cfg), texto: `La preparación depende del servicio. ¿Cuál se va a hacer?${busque}` };
-      return uno.preparacion ? { texto: `Preparación para ${uno.nombre}: ${uno.preparacion}`, opciones: [cita], contexto: { item: uno.id } }
-        : { texto: `La clínica no ha publicado una preparación para ${uno.nombre}. Confírmelo por teléfono antes de venir.`, contacto: true, llamada: true, opciones: [cita], contexto: { item: uno.id } };
+      if (varios) return cual(D.variosPrep);
+      if (!uno) return { ...catalogo(cfg, D), texto: D.cualPrep(busque) };
+      return uno.preparacion ? { texto: D.prep(uno.nombre, uno.preparacion), opciones: [cita], contexto: { item: uno.id } }
+        : { texto: D.sinPrep(uno.nombre), contacto: true, llamada: true, opciones: [cita], contexto: { item: uno.id } };
     case 'reservar':
-      if (varios) return cual('¿Cuál de estos servicios necesita?');
-      if (!uno) return { ...catalogo(cfg), texto: `Con gusto. ¿Qué servicio necesita?${busque}${e.fecha ? ` Después le busco hora para el ${decirDia(e.fecha)}.` : ''}`, contexto: { fecha: e.fecha, turno: e.turno } };
-      return turnos(cfg, uno, e, ctx);
-    case 'otro_servicio': return { ...catalogo(cfg), texto: 'Ese servicio no está entre los que se reservan en línea. La clínica le confirma si lo hace. Estos sí los puede reservar aquí:', contacto: true, llamada: true };
-    default: return { texto: 'Eso no lo sé contestar. Puedo ayudarle con las citas, los servicios, los precios y el horario, o puede hablar con la clínica.', contacto: true, llamada: true, opciones: INICIO.slice(0, 3) };
+      if (varios) return cual(D.variosReservar);
+      if (!uno) return { ...catalogo(cfg, D), texto: D.cualReservar(busque, e.fecha), contexto: { fecha: e.fecha, turno: e.turno } };
+      return turnos(cfg, uno, e, ctx, D);
+    case 'otro_servicio': return { ...catalogo(cfg, D), texto: D.otroServicio, contacto: true, llamada: true };
+    default: return { texto: D.noSe, contacto: true, llamada: true, opciones: D.inicio.slice(0, 3) };
   }
 }
 
-function catalogo(cfg: ConfigReserva): R {
+function catalogo(cfg: ConfigReserva, D: Dichos): R {
   const s = cfg.servicios;
-  if (!s.length) return { texto: 'La clínica no ha publicado sus servicios en línea. Llámela para reservar.', contacto: true, llamada: true };
+  if (!s.length) return { texto: D.catVacio, contacto: true, llamada: true };
   const grupos = [...new Set(s.map((x) => x.categoria).filter(Boolean))];
-  return { texto: s.length <= MAX_SERVICIOS ? 'Estos son los servicios que puede reservar en línea:' : `Tenemos ${s.length} servicios en línea${grupos.length > 1 ? `, entre ellos ${listar(grupos.slice(0, 5))}` : ''}. Estos son algunos; si busca otro, escriba su nombre.`,
+  return { texto: s.length <= MAX_SERVICIOS ? D.catTodos : D.catMuchos(s.length, grupos),
     servicios: s.slice(0, MAX_SERVICIOS).map(corto) };
 }
 
@@ -102,32 +104,33 @@ function arsDe(cfg: ConfigReserva, texto: string) {
   return cfg.ars.find((a) => { const n = normalizar(a.nombre).replace(/^ars /, ''); return n.length > 2 && s.includes(` ${n} `); });
 }
 
-function seguro(cfg: ConfigReserva, texto: string, cita: string): R {
+function seguro(cfg: ConfigReserva, texto: string, cita: string, D: Dichos): R {
   const dicha = arsDe(cfg, texto);
-  const nota = 'La cobertura de cada estudio se la confirma la clínica.';
-  if (dicha) return { texto: `Sí, trabajamos con ${dicha.nombre}. ${nota}`, opciones: [cita], contacto: true };
-  if (!cfg.ars.length) return { texto: `La clínica le confirma por teléfono con qué seguros trabaja.`, contacto: true, llamada: true };
+  const nota = D.notaSeguro;
+  if (dicha) return { texto: D.seguroSi(dicha.nombre, nota), opciones: [cita], contacto: true };
+  if (!cfg.ars.length) return { texto: D.seguroSinArs, contacto: true, llamada: true };
   const n = cfg.ars.map((a) => a.nombre);
-  return { texto: `Trabajamos con ${n.length > 12 ? `${n.slice(0, 12).join(', ')} y ${n.length - 12} más` : listar(n)}. Si no ve la suya, pregunte a la clínica. ${nota}`, contacto: true, opciones: [cita] };
+  return { texto: D.seguroLista(n, nota), contacto: true, opciones: [cita] };
 }
 
-async function conDia(cfg: ConfigReserva, e: Entendido): Promise<string> {
-  const general = textoHorario(cfg.horario);
+async function conDia(cfg: ConfigReserva, e: Entendido, D: Dichos): Promise<string> {
+  const general = D.horario(cfg.horario);
   if (!cfg.horario.length || !e.fecha || e.fecha < hoyRd()) return general;
   const h = cfg.horario.find((x) => x.dia === new Date(`${e.fecha}T00:00:00Z`).getUTCDay()), d = (await semanaReserva(e.fecha, 0)).dias[0]!;
-  if (!h || /laborable/.test(d.mensaje)) return `El ${decirDia(e.fecha)} no atendemos. ${general}`;
-  return `El ${decirDia(e.fecha)} atendemos de ${decirHora(h.abre)} a ${decirHora(h.cierra)}`;
+  if (!h || /laborable/.test(d.mensaje)) return D.noAtendemos(e.fecha, general);
+  return D.atendemos(e.fecha, h.abre, h.cierra);
 }
 
 /** Horas libres reales del servicio: las del día pedido y, si no hay, las de los días más cercanos. */
-async function turnos(cfg: ConfigReserva, s: ServicioWeb, e: Entendido, ctx: ContextoRecepcion): Promise<R> {
-  if (!cfg.disponible) return { texto: `Las citas de ${s.nombre} se reservan por teléfono o WhatsApp por ahora.`, contacto: true, llamada: true, contexto: { item: s.id } };
+async function turnos(cfg: ConfigReserva, s: ServicioWeb, e: Entendido, ctx: ContextoRecepcion, D: Dichos): Promise<R> {
+  const OTRO = [D.otro];
+  if (!cfg.disponible) return { texto: D.porTelefono(s.nombre), contacto: true, llamada: true, contexto: { item: s.id } };
   const hoy = hoyRd(), fecha = e.fecha || ctx.fecha, turno = e.turno || (e.hora || e.fecha ? '' : ctx.turno), limite = sumarDias(hoy, cfg.dias.max);
-  const contexto = { item: s.id, fecha: '', turno } as const, parte = turno === 'manana' ? ' en la mañana' : turno === 'tarde' ? ' en la tarde' : '';
+  const contexto = { item: s.id, fecha: '', turno } as const, parte = D.parte(turno);
   const libres = async (f: string) => (await horasReserva(f, s.id)).horas.filter((h) => h.libre && enTurno(h.hora, turno)).map((h) => h.hora);
   let antes = '';
-  if (fecha && fecha < hoy) antes = 'Ese día ya pasó. ';
-  else if (fecha && fecha > limite) antes = `En línea se reserva hasta el ${decirDia(limite)}. `;
+  if (fecha && fecha < hoy) antes = D.yaPaso;
+  else if (fecha && fecha > limite) antes = D.hasta(limite);
   else if (fecha) {
     const h = await libres(fecha);
     if (h.length) {
@@ -135,10 +138,10 @@ async function turnos(cfg: ConfigReserva, s: ServicioWeb, e: Entendido, ctx: Con
       // Con una hora pedida, las más cercanas a ella
       const min = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3)), cerca = e.hora ? [...h].sort((x, y) => Math.abs(min(x) - min(e.hora!)) - Math.abs(min(y) - min(e.hora!))) : h;
       const horas = (exacta ? [e.hora!] : cerca.slice(0, MAX_HORAS)).sort();
-      return { texto: exacta ? `Sí, el ${decirDia(fecha)} a las ${decirHora(e.hora!)} está libre para ${s.nombre}. Tóquela para reservarla.`
-        : `${e.hora ? `A las ${decirHora(e.hora)} no hay turno, pero` : 'Para'} ${e.hora ? '' : `${s.nombre}, `}el ${decirDia(fecha)}${parte} tengo estas horas:`, turnos: [{ fecha, horas }], contexto: { ...contexto, fecha }, opciones: OTRO };
+      return { texto: exacta ? D.libre(fecha, e.hora!, s.nombre)
+        : D.estas(fecha, parte, s.nombre, e.hora), turnos: [{ fecha, horas }], contexto: { ...contexto, fecha }, opciones: OTRO };
     }
-    antes = `El ${decirDia(fecha)}${parte} no quedan turnos para ${s.nombre}. `;
+    antes = D.sinDia(fecha, parte, s.nombre);
   }
   // Los próximos días con turnos, desde el pedido (o el primero que se puede reservar)
   const dias: TurnosRecepcion[] = [], primero = sumarDias(hoy, cfg.dias.min);
@@ -150,6 +153,6 @@ async function turnos(cfg: ConfigReserva, s: ServicioWeb, e: Entendido, ctx: Con
       if (h.length) dias.push({ fecha: d.fecha, horas: h.slice(0, 4) });
     }
   }
-  if (!dias.length) return { texto: `${antes}No encontré turnos libres${parte} en las próximas semanas. La clínica puede buscarle un espacio.`, contacto: true, llamada: true, contexto };
-  return { texto: `${antes}${antes ? 'Los más cercanos son:' : `Estos son los próximos turnos${parte} para ${s.nombre}:`}`, turnos: dias, contexto, opciones: OTRO };
+  if (!dias.length) return { texto: D.sinSemanas(antes, parte), contacto: true, llamada: true, contexto };
+  return { texto: D.proximos(antes, parte, s.nombre), turnos: dias, contexto, opciones: OTRO };
 }

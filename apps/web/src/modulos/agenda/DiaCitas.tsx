@@ -7,7 +7,7 @@ import { claseTono } from '@/components/ecognia/TarjetaTono';
 import * as api from './api';
 import { TotalesDia } from './TotalesDia';
 import { medicosDe, type MarcaMedico } from './vistas/Bloque';
-import { colorDe, diaLargo, dinero, estudiosTxt, h12, nombreEstado, vis } from './util';
+import { diaLargo, dinero, estudiosTxt, h12, nombreEstado, vis } from './util';
 
 /**
  * Ventana con todas las citas de un día (Carlos, 2-dic-2026): se abre al tocar el día en Semana, Mes y Año. Cada cita
@@ -57,7 +57,7 @@ function Tarjeta({ c, marcas, abrir }: { c: CitaAgenda; marcas?: Map<number, Mar
   const meds = medicosDe(c, marcas);
   const fuera = ['cancelada', 'no_show'].includes(vis(c));
   return (
-    <button type="button" className={cn(TARJETA, 'w-full', fuera && 'opacity-70')} style={{ ['--k' as string]: colorDe(c) }} onClick={abrir}>
+    <button type="button" className={cn(TARJETA, 'w-full', fuera && 'opacity-70')} data-estado-cita={vis(c)} onClick={abrir}>
       <span className="flex items-center justify-between gap-2">
         <b className="text-sm tabular-nums">{c.hora ? h12(c.hora) : 'Sin hora'}</b>
         <span className="inline-flex items-center gap-1 rounded-full bg-k/13 px-2 py-0.5 text-2xs font-bold whitespace-nowrap text-k-tinta before:size-1.75 before:rounded-full before:bg-k">{nombreEstado(c)}</span>

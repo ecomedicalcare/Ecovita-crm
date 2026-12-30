@@ -1,3 +1,4 @@
+import { enIngles, idioma, t } from '../idioma';
 import { useRef, useState } from 'react';
 import type { ConfigReserva, ContextoRecepcion, RespuestaRecepcion } from '@ecovita/shared';
 import { api } from '@/lib/api';
@@ -19,8 +20,9 @@ export function useRecepcion(cfg: ConfigReserva) {
       id: 0,
       mio: false,
       r: {
-        texto: cfg.recepcion?.saludo || '¡Hola! Le ayudo a encontrar un turno y a resolver sus dudas sobre los servicios, los precios y el horario. ¿Qué necesita?',
-        opciones: ['Quiero una cita', '¿Qué servicios tienen?', '¿Cuál es su horario?', '¿Con qué seguros trabajan?'],
+        // El saludo propio de la clínica está en español: en inglés va el de siempre, traducido
+        texto: (!enIngles() && cfg.recepcion?.saludo) || t('¡Hola! Le ayudo a encontrar un turno y a resolver sus dudas sobre los servicios, los precios y el horario. ¿Qué necesita?'),
+        opciones: ['Quiero una cita', '¿Qué servicios tienen?', '¿Cuál es su horario?', '¿Con qué seguros trabajan?'].map((o) => t(o)),
         contexto: VACIO,
       },
     },
@@ -31,11 +33,11 @@ export function useRecepcion(cfg: ConfigReserva) {
     setTurnos((t) => [...t, { id: n.current++, mio: true, texto: texto.trim() }]);
     setOcupada(true);
     try {
-      const r = await api<RespuestaRecepcion>(R, { method: 'POST', body: JSON.stringify({ texto: texto.trim(), elige, contexto: contexto.current }) });
+      const r = await api<RespuestaRecepcion>(R, { method: 'POST', body: JSON.stringify({ texto: texto.trim(), elige, contexto: contexto.current, idioma: idioma() }) });
       contexto.current = r.contexto;
       agregar(r);
     } catch (e) {
-      agregar({ texto: (e as Error).message || 'No pude contestar. Revise su conexión e inténtelo de nuevo.', contacto: true, opciones: elige ? [] : [texto.trim()], contexto: contexto.current }, true);
+      agregar({ texto: t((e as Error).message || 'No pude contestar. Revise su conexión e inténtelo de nuevo.'), contacto: true, opciones: elige ? [] : [texto.trim()], contexto: contexto.current }, true);
     } finally {
       setOcupada(false);
     }

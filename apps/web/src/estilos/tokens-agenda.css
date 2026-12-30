@@ -9,6 +9,38 @@
   --estado-cancelada: #94a3b8;
   --estado-no_show: #ef4444;
 }
+/* En oscuro, un tono más vivo: el relleno con letra blanca lo limita k-relleno y la tinta gana contraste. */
+[data-theme='dark'] {
+  --estado-pendiente: #fbbf24;
+  --estado-confirmada: #60a5fa;
+  --estado-en-sala: #a78bfa;
+  --estado-en-atencion: #22d3ee;
+  --estado-completada: #34d399;
+  --estado-cancelada: #a3b1c6;
+  --estado-no_show: #f87171;
+}
+/* El color de la cita sale de su estado (data-estado-cita), sin style={{}} en el componente. */
+[data-estado-cita='pendiente'] {
+  --k: var(--estado-pendiente);
+}
+[data-estado-cita='confirmada'] {
+  --k: var(--estado-confirmada);
+}
+[data-estado-cita='en-sala'] {
+  --k: var(--estado-en-sala);
+}
+[data-estado-cita='en-atencion'] {
+  --k: var(--estado-en-atencion);
+}
+[data-estado-cita='completada'] {
+  --k: var(--estado-completada);
+}
+[data-estado-cita='cancelada'] {
+  --k: var(--estado-cancelada);
+}
+[data-estado-cita='no_show'] {
+  --k: var(--estado-no_show);
+}
 /*
  * Tokens y utilidades de la Agenda (plan CSS propio, fase C, ronda C-ag2). Siguen las reglas de estilos/tokens.css;
  * van aparte para que cada archivo quede por debajo de 300 líneas.

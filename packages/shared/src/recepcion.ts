@@ -19,6 +19,8 @@ export const preguntaRecepcionSchema = z.object({
   contexto: contextoRecepcionSchema.default({ item: 0, fecha: '', turno: '' }),
   /** Tocó un servicio de la lista. */
   elige: z.number().int().min(0).default(0),
+  /** Reserva en inglés: la recepcionista entiende y contesta en inglés. */
+  idioma: z.enum(['es', 'en']).catch('es').default('es'),
 });
 
 /** Horas libres de un día, listas para tocar. */
@@ -47,6 +49,7 @@ export const mensajeRecepcionSchema = z.object({
   telefono: z.preprocess((v) => String(v ?? '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), z.string().regex(/^\d{10}$/, 'Escriba un teléfono de 10 dígitos. Ejemplo: (809) 555-0100.')),
   mensaje: texto(500).pipe(z.string().min(3, 'Escriba en qué le ayudamos.')),
   acepta: z.preprocess((v) => v === true, z.boolean().refine((v) => v, 'Para enviarlo debe aceptar el aviso de privacidad.')),
+  idioma: z.enum(['es', 'en']).catch('es').default('es'),
 });
 
 /** Configuraciones › Inteligencia › Asistente IA › Recepcionista. */

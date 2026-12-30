@@ -7,7 +7,7 @@ import { imprimirLista } from './imprimirLista';
 import { ESTADO, LISTA, SALA } from './clasesLista';
 import { Origen } from '../Origen';
 import { Boton, BotonIcono, Icono, Paginacion, Vacio, hace } from '@/kit';
-import { colorDe, diaLargo, dinero, estudiosTxt, h12, nombreEstado, porDia, vis } from '../util';
+import { diaLargo, dinero, estudiosTxt, h12, nombreEstado, porDia, vis } from '../util';
 
 /** Lista: las citas del rango agrupadas por día, con su barra de filtros (estados, pago, método, origen, estudio, médico),
  *  «Limpiar», «Imprimir lista» y los totales de lo filtrado en el encabezado (alFiltrar). */
@@ -36,7 +36,7 @@ export function Lista({ citas: todas, hoy, abrir, desde, hasta, rango, alFiltrar
           <h4>{diaLargo(d)} <small>{porDiaTotal.get(d) ?? ls.length} cita{(porDiaTotal.get(d) ?? ls.length) === 1 ? '' : 's'}{d === hoy ? ' · hoy' : ` · ${hace(d)}`}</small></h4>
           <ul className={LISTA.filas}>
             {ls.map((c, i) => (
-              <li key={c.id} style={{ ['--k' as string]: colorDe(c), ['--i' as string]: Math.min(i, 12) }}>
+              <li key={c.id} data-estado-cita={vis(c)} style={{ ['--i' as string]: Math.min(i, 12) }}>
                 <button type="button" className={LISTA.fila} data-vis={vis(c)} onClick={() => abrir(c)}>
                   <span className={LISTA.hora}>{c.hora ? h12(c.hora) : 'Sin hora'}</span>
                   <span className={LISTA.texto}><b>{c.nombre} <Origen c={c} /></b><small>{estudiosTxt(c)}{c.medico_nombre ? ` · ${c.medico_nombre}` : ''}</small></span>
@@ -76,7 +76,7 @@ export function Sala({ citas, abrir, accion, puede, imprimir }: {
             {k === 'fin' && imprimir && <BotonIcono className={SALA.imprimir} icono="printer" etiqueta="Imprimir el cierre de caja de hoy" onClick={imprimir} />}</h4>
           {!ls.length && <p className={SALA.vacio}>Nadie aquí.</p>}
           {ls.map((c, i) => (
-            <article key={c.id} className={SALA.tarjeta} style={{ ['--k' as string]: colorDe(c), ['--i' as string]: i }}>
+            <article key={c.id} className={SALA.tarjeta} data-estado-cita={vis(c)} style={{ ['--i' as string]: i }}>
               <button type="button" className={SALA.boton} onClick={() => abrir(c)}>
                 {c.turno && <span className={SALA.turno}>{c.turno}</span>}
                 <b>{c.nombre} <Origen c={c} corto /></b>

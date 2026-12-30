@@ -3,7 +3,7 @@ import { MES } from './clases';
 import type { CitaAgenda, HorarioDia } from '@ecovita/shared';
 import { Origen } from '../Origen';
 import { Icono } from '@/kit';
-import { NOMBRES_DIA, colorDe, diaIso, finMes, h12, horarioDe, mesLargo, nombreEstado, porDia, sumar, vis } from '../util';
+import { NOMBRES_DIA, diaIso, finMes, h12, horarioDe, mesLargo, nombreEstado, porDia, sumar, vis } from '../util';
 import { Burbujas, type MarcaMedico } from './Bloque';
 import { useArrastreMes } from './arrastreMes';
 
@@ -41,7 +41,7 @@ export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDi
             {tareas && <div className={MES.tareas}>{tareas(d, ls.length >= 3 ? 1 : 2)}</div>}
             <div className={MES.citas}>
               {ls.slice(0, MAX).map((c) => (
-                <button key={c.id} type="button" className={MES.chip(movible(c))} data-vis={vis(c)} data-cita={c.id} style={{ ['--k' as string]: colorDe(c) }}
+                <button key={c.id} type="button" className={MES.chip(movible(c))} data-vis={vis(c)} data-cita={c.id} data-estado-cita={vis(c)}
                   onPointerDown={movible(c) ? (e) => arr.empezar(e, c) : undefined} onClick={(e) => { if (!arr.recienArrastro()) abrir(c, e.currentTarget); }} title={`${h12(c.hora)} · ${c.nombre} · ${nombreEstado(c)}`}>
                   <span className={MES.chipHora}>{c.hora ? h12(c.hora).replace(' a. m.', 'a').replace(' p. m.', 'p') : '—'}</span><span className={MES.chipNombre}>{c.nombre}</span>{c.origen === 'web' && <Origen c={c} corto />}<Burbujas c={c} marcas={marcas} />
                 </button>
