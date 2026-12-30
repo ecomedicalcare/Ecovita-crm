@@ -32,7 +32,10 @@ export function Alternar({ opciones, valor, onCambiar, etiqueta, className = '',
       const b = ref.current?.querySelector<HTMLElement>('[aria-checked="true"]');
       setInd(b ? { x: b.offsetLeft, w: b.offsetWidth } : null);
     };
-    medir();
+    // Al montar se mide en el primer aviso del ResizeObserver (llega después de que el navegador acomoda la página y
+    // antes de pintar): medir aquí obligaba a acomodar toda la página una vez por cada Alternar que aparecía, y el
+    // Dashboard monta ~14 a la vez (0,45 s con CPU lenta, 30-dic-2026). Cuando la persona elige, sí se mide al momento.
+    if (ind) medir();
     const ro = new ResizeObserver(medir);
     if (ref.current) ro.observe(ref.current);
     return () => ro.disconnect();

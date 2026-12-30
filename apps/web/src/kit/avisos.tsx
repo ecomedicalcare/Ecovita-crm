@@ -66,6 +66,9 @@ export function Avisos() {
       closeButton
       icons={ICONOS}
       containerAriaLabel="Avisos"
+      // Sin «dir», Sonner lo averigua con getComputedStyle en cada render: con el cambio a claro u oscuro eso obligaba a
+      // recalcular los estilos de toda la página otra vez (28-dic-2026). El CRM es siempre de izquierda a derecha.
+      dir="ltr"
       toastOptions={{
         closeButtonAriaLabel: 'Cerrar aviso',
         classNames: {
