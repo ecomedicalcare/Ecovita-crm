@@ -86,7 +86,7 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
           pestanas={[{ valor: 'todo', etiqueta: 'Todo' }, { valor: 'finanzas', etiqueta: 'Finanzas' }, { valor: 'agenda', etiqueta: 'Agenda' }]} />}
       </div>
       {/* Columnas de 20 rem: tarjetas de alto distinto sin huecos (Carlos aprobó, 24-dic-2026), armadas con flex (Columnas.tsx) */}
-      {!visto ? <div ref={caja} className="min-h-96" aria-busy="true" /> : <Columnas tarjetas={tarjetas()} />}
+      {!visto ? <div ref={caja} className="min-h-96" aria-hidden="true" /> : <Columnas tarjetas={tarjetas()} />}
     </section>
   );
 }
