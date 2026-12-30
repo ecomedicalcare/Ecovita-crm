@@ -15,6 +15,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 30-dic-2026
+- Nuevo · Mantenimiento: cuando Ecognia se pone en pausa, se ve una página con la identidad de Ecognia que avisa
+  sola cuando vuelve y, mientras tanto, un juego con Eco: salta los nudos y junta las luces del hilo neuronal.
 - Mejora · Inicio: al entrar, el panel se arma pieza por pieza mientras se abre el telón: primero la frase y las
   cifras, luego las tarjetas, que se llenan y sus barras crecen. Los bloques de abajo entran igual al bajar.
 - Nuevo · Avisos al celular: WhatsApp como canal (al teléfono de tu perfil), solo para lo urgente y el cierre del día.
