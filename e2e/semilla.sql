@@ -46,3 +46,8 @@ INSERT INTO sistema.eco_avisos (usuario_id, encendidos, bienvenida) SELECT id, f
 INSERT INTO clinico.pacientes (id, nombre, apellido, sexo, telefono) OVERRIDING SYSTEM VALUE
 VALUES (1, 'Paciente', 'Ficticio Uno', 'F', '8095550001') ON CONFLICT (id) DO NOTHING;
 SELECT setval(pg_get_serial_sequence('clinico.pacientes', 'id'), greatest(1, (SELECT max(id) FROM clinico.pacientes)));
+-- Los usuarios ficticios ya aceptaron los Términos (versión de packages/shared/src/legal-version.ts). En el orden de antes
+-- los aceptaba un flujo anterior; en una máquina aparte el aviso salía encima de Eco. Si la versión sube, se cambia aquí.
+INSERT INTO seguridad.aceptaciones_legales (usuario_id, documento, version, accion)
+SELECT id, d, '2026.11', CASE d WHEN 'terminos' THEN 'aceptado' ELSE 'visto' END FROM seguridad.usuarios, unnest(ARRAY['terminos', 'cookies']) d
+ON CONFLICT DO NOTHING;
