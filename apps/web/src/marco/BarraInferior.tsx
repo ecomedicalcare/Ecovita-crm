@@ -4,6 +4,7 @@ import { IconoLucide } from '@/kit';
 import { cn } from '@/lib/utils';
 import { moduloPorClave, puedeVer, rutaDeClave } from './catalogo';
 import { abrirCrear, accionesCrear } from './crear';
+import { useCruce } from './cruce';
 
 /**
  * Barra inferior del celular (app-2, plan-vista-app.md; igual para todos, Carlos 12-dic-2026):
@@ -24,6 +25,7 @@ const sinBarra = (p: string) => p.replace(/(.)\/+$/, '$1');
 export function BarraInferior() {
   const { usuario } = useAuth();
   const pathname = sinBarra(useLocation().pathname);
+  const cruce = useCruce();
   const acceso = { permisos: usuario?.permisos ?? [], rol: usuario?.rol };
   const agenda = moduloPorClave.get('agenda');
   const pacientes = moduloPorClave.get('pacientes');
@@ -38,6 +40,7 @@ export function BarraInferior() {
   const pestana = (ruta: string, icono: string, texto: string, activo: boolean) => (
     <Link
       to={ruta}
+      onClick={(e) => cruce(e, ruta)}
       className={BOTON}
       data-activo={activo || undefined}
       aria-current={activo && (ruta === pathname || (ruta !== '/apps' && en(ruta))) ? 'page' : undefined}

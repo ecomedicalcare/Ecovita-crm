@@ -118,7 +118,8 @@ export function crearMovimiento({ bar, nav, layer, pill, drops, filtro }: Piezas
     const der = Math.max(a.x + a.w, b.x + b.w);
     const dir = b.x > a.x ? 1 : -1;
     const yy = b.y;
-    const dur = toque ? Math.min(420, 300 + Math.abs(b.x - a.x) * 0.2) : Math.min(760, 480 + Math.abs(b.x - a.x) * 0.35);
+    // Con mouse y con el dedo, el mismo tope corto (mov-7, MOT-7): el efecto líquido se conserva, sin hacer esperar
+    const dur = Math.min(toque ? 420 : 380, 280 + Math.abs(b.x - a.x) * 0.2);
     encender();
     pill.style.width = `${b.w}px`;
     pill.style.height = `${b.h}px`;
@@ -196,7 +197,7 @@ export function crearMovimiento({ bar, nav, layer, pill, drops, filtro }: Piezas
         { clipPath: `circle(0% at ${pct}% 0%)`, opacity: 0.2, transform: 'translateY(10px)' },
         { clipPath: `circle(150% at ${pct}% 0%)`, opacity: 1, transform: 'translateY(0)' },
       ],
-      { duration: 620, easing: 'cubic-bezier(.22,1,.36,1)' },
+      { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' },
     ).onfinish = () => {
       nuevo.style.clipPath = '';
     };

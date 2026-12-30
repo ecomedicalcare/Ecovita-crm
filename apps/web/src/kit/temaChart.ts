@@ -83,8 +83,8 @@ export function aplicarTemaChart(Chart: ChartLike): boolean {
     // No reemplazar d.animation por un objeto nuevo (Chart.js fallaría con «this._fn is not a function»)
     const g = prefsGraficos();
     if (sinMovimiento() || !g.animacion) d.animation = false;
-    else if (d.animation && typeof d.animation === 'object') (d.animation.duration = 700), (d.animation.easing = 'easeOutQuart');
-    else d.animation = { duration: 700, easing: 'easeOutQuart' };
+    else if (d.animation && typeof d.animation === 'object') (d.animation.duration = 500), (d.animation.easing = 'easeOutQuint');
+    else d.animation = { duration: 500, easing: 'easeOutQuint' };
     d.elements.bar.borderRadius = g.esquinas === 'rectas' ? 0 : 8;
     d.elements.bar.borderSkipped = false;
     d.elements.arc.borderRadius = g.esquinas === 'rectas' ? 0 : 6;

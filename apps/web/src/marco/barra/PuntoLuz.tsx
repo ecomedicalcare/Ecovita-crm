@@ -71,11 +71,11 @@ function lanzar(c: HTMLElement, primera: boolean, entrada = false) {
   const espera = primera ? 900 : entrada ? 120 : 180; // sin aviso del telón, se espera a que se abra
   const pasos = [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1];
   const ease = 'cubic-bezier(.55, 0, .25, 1)';
-  const a1 = punto.animate(pasos.map((f) => ({ ...pos(f), opacity: f === 0 ? 0 : 1, transform: `scale(${f < 1 ? 1.35 - f * 0.35 : 1})`, offset: f })), { duration: 640, delay: espera, easing: ease, fill: 'both' });
-  const a2 = estela.animate(pasos.map((f) => ({ ...pos(Math.max(0, f - 0.14)), opacity: f === 0 || f === 1 ? 0 : 0.95 - f * 0.5, offset: f })), { duration: 640, delay: espera, easing: ease, fill: 'both' });
+  const a1 = punto.animate(pasos.map((f) => ({ ...pos(f), opacity: f === 0 ? 0 : 1, transform: `scale(${f < 1 ? 1.35 - f * 0.35 : 1})`, offset: f })), { duration: 420, delay: espera, easing: ease, fill: 'both' });
+  const a2 = estela.animate(pasos.map((f) => ({ ...pos(Math.max(0, f - 0.14)), opacity: f === 0 || f === 1 ? 0 : 0.95 - f * 0.5, offset: f })), { duration: 420, delay: espera, easing: ease, fill: 'both' });
   const a3 = destello.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.7)', offset: 0.35 }, { opacity: 0, transform: 'scale(2.8)' }],
-    { duration: 520, delay: espera + 580, easing: 'ease-out', fill: 'both' });
+    { duration: 360, delay: espera + 380, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
   viajes.set(c, [a1, a2, a3]);
   // Al entrar al sistema, la llegada a la «i» del menú dispara el pulso neuronal
-  if (entrada && c.closest('.crm-sidebar')) window.setTimeout(() => { const r = destello.getBoundingClientRect(); window.dispatchEvent(new CustomEvent(EVENTO_LUZ, { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })); }, espera + 620);
+  if (entrada && c.closest('.crm-sidebar')) window.setTimeout(() => { const r = destello.getBoundingClientRect(); window.dispatchEvent(new CustomEvent(EVENTO_LUZ, { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })); }, espera + 400);
 }
