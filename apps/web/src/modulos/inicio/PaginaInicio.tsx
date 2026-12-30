@@ -13,6 +13,7 @@ import { TusModulos } from './Modulos';
 import { AlAcercarse } from './AlAcercarse';
 import { BloqueEcf } from './Ecf';
 import { ordenDe, usePanel } from './usePanel';
+import { useEntrada } from './useEntrada';
 import { DIAG, PAGINA, PANEL } from './clases';
 
 // Los paneles del médico (con-5) y de Recepción (con-7) bajan solo para quien los usa
@@ -37,7 +38,7 @@ export function PaginaInicio() {
 function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
   const { f, setF, privado, alternarPrivado, auto, alternarAuto, datos: d, error, cargando, actualizando, recargar } = usePanel();
   const [personalizar, setPersonalizar] = useState(false), [tv, setTv] = useState(false);
-  const yaTv = useYaAbierto(tv), yaPersonalizar = useYaAbierto(personalizar);
+  const yaTv = useYaAbierto(tv), yaPersonalizar = useYaAbierto(personalizar), entrada = useEntrada(!cargando && !!d);
   const cab = (
     <Cabecera d={d} f={f} setF={setF} privado={privado} onPrivado={alternarPrivado} auto={auto} onAuto={alternarAuto} actualizando={actualizando}
       onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)}
@@ -60,7 +61,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
     <Pagina clase={PAGINA}>
       {cab}
       <ReintentarCtx.Provider value={() => void recargar()}>
-      <Apilado data-panel-dash clase={PANEL}>
+      <Apilado data-panel-dash data-entrada={entrada} clase={PANEL}>
         {d.medico ? (
           <>
             <Accesos d={d} />

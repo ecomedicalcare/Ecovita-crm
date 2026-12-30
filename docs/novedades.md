@@ -15,6 +15,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 30-dic-2026
+- Mejora · Inicio: al entrar, el panel se arma pieza por pieza mientras se abre el telón: primero la frase y las
+  cifras, luego las tarjetas, que se llenan y sus barras crecen. Los bloques de abajo entran igual al bajar.
 - Nuevo · Avisos al celular: WhatsApp como canal (al teléfono de tu perfil), solo para lo urgente y el cierre del día.
 - Nuevo · Avisos al celular: el cierre del día llega con su PDF adjunto, listo para imprimir o guardar.
 - Nuevo · Avisos al celular: aviso al momento cuando un turno de caja cierra con sobrante o faltante, y cuando un

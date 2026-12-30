@@ -129,7 +129,7 @@ export const MOD_KPIS =
  */
 export const PAGINA = 'pagina-panel min-w-0';
 export const PANEL =
-  'bloques-diferidos min-w-0 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:self-start print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
+  'bloques-diferidos entrada-dash min-w-0 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:self-start print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
 export const DIAG =
   'mt-2 mb-0 text-xs text-muted-foreground [&_summary]:cursor-pointer [&_summary]:font-bold [&_ul]:mt-1 [&_ul]:mb-0 [&_ul]:pl-4.5';
 
