@@ -27,6 +27,9 @@ export const pedidoEcoSchema = z.discriminatedUnion('que', [
   z.object({ que: z.literal('cita_mover'), id, fecha: dia, hora }),
   z.object({ que: z.literal('cita_cancelar'), id }),
   z.object({ que: z.literal('paciente_crear'), nombre: z.string().trim().max(80), apellido: z.string().trim().max(80), telefono: z.string().trim().max(20), cedula: z.string().trim().max(20), sexo: z.enum(['M', 'F']).nullable() }),
+  /** eco-20 · «Recuerda que prefiero…» y «olvida lo de…»: solo sobre lo suyo. */
+  z.object({ que: z.literal('recuerdo_guardar'), texto: z.string().trim().min(3, 'Escribe qué debo recordar.').max(300) }),
+  z.object({ que: z.literal('recuerdo_olvidar'), id }),
 ]);
 export type PedidoEco = z.infer<typeof pedidoEcoSchema>;
 
@@ -44,6 +47,8 @@ export const deshacerEcoSchema = z.discriminatedUnion('que', [
   /** `avisado`: al paciente ya le llegó que se canceló. */
   z.object({ que: z.literal('cita_reabrir'), id, estado: z.enum(['pendiente', 'confirmada']), avisado: z.boolean() }),
   z.object({ que: z.literal('paciente_quitar'), id }),
+  z.object({ que: z.literal('recuerdo_quitar'), id }),
+  z.object({ que: z.literal('recuerdo_devolver'), id }),
 ]);
 export type DeshacerEco = z.infer<typeof deshacerEcoSchema>;
 

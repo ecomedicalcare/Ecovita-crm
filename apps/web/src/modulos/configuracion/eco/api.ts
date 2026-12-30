@@ -1,4 +1,4 @@
-import type { AdminEco, AjustarRecorrido, AjustesAspecto, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, MensajeGlobo, PanelAspecto, PanelCanales, PanelGlobo, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import type { AdminEco, AjustarRecorrido, AjustesAspecto, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, GuiaEco, MensajeGlobo, PanelAspecto, PanelCanales, PanelGlobo, PanelGuias, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { olvidarOidos } from '@/marco/eco/voz';
@@ -17,6 +17,12 @@ export const ensenar = (clave: string, tema: string) => enviar('ensenar', { clav
 export const descartar = (clave: string) => enviar('descartar', { clave });
 export const quitar = (id: number) => enviar('quitar', { id });
 export const guardarIa = (a: AjustesIaEco) => enviar('ia', a);
+/** eco-20 · Las guías de trabajo que sigue la IA. */
+export const CLAVE_GUIAS = `${B}guias`;
+export const panelGuias = () => api<PanelGuias>(CLAVE_GUIAS);
+export const guardarGuia = (g: GuiaEco) => enviar('guia', g);
+export const probarGuia = (cuando: string, texto: string) => api<{ sigue: boolean }>(`${B}guia_probar`, { method: 'POST', body: JSON.stringify({ cuando, texto }) });
+export const quitarGuia = (id: number) => enviar('guia_quitar', { id });
 
 /** eco-9 · Nombre y voz. La identidad la usan el botón, la pantalla de Eco y los recorridos: se refresca al guardar. */
 export const CLAVE_VOZ = `${B}voz`;

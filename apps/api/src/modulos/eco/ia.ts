@@ -2,6 +2,7 @@ import { ECO_IA_HILO, preguntarIaEcoSchema, sinMarcas, type PuedeIaEco, type Res
 import { HttpError } from '@/lib/http';
 import { hoyRd, puede, type Quien } from '../agenda/comun';
 import { preguntar as llamar } from '../pacs/ia/proveedor';
+import { guiasDe, toca } from './guias';
 import { TEMAS, moduloDePagina, temaPorId } from './guia';
 import { ajustesIa } from './ia-ajustes';
 import { pintor } from './ia-imagen';
@@ -9,8 +10,9 @@ import { leerMarcas } from './ia-marcas';
 import { BUSCAN, costoBusqueda, costoUsd } from './ia-precio';
 import { apartar, cerrar, fallar } from './ia-uso';
 import { leer, puntuar, type Tema } from './motor';
+import { misRecuerdos } from './memoria';
 import { anotarTemaIa } from './registro';
-import { REGLAS_PLAN, correrPlan, leerPlan, pideVarias } from './plan';
+import { REGLAS_PLAN, correrPlan, reglasDeCasa, leerPlan, pideVarias } from './plan';
 import { contestar, hablado, indiceActual, preguntar, puedeTema, vacia } from './responder';
 import { tapar } from './tapar';
 import { normalizar } from './texto';
@@ -72,7 +74,12 @@ export async function preguntarEco(q: Quien, cuerpo: unknown): Promise<Respuesta
   const duda = (r.resultado === 'no_entendida' || r.resultado === 'opciones') && norm.split(' ').length > 2;
   // Registrar a alguien trae un nombre que Ecognia todavía no conoce y no puede tapar; y «muévela» se entiende por lo que se venía hablando
   if (REGISTRA.test(norm) || (c.contexto && r.propuesta)) return r;
-  return norm && !c.contexto?.pedido && (duda || pideVarias(norm)) && (await disponible(q))?.sola ? { ...r, aIa: true } : r;
+  // Lo que se pide recordar u olvidar ya lo entendió Eco, sin costo
+  if (r.propuesta?.pedido.que.startsWith('recuerdo_')) return r;
+  if (!norm || c.contexto?.pedido || !(await disponible(q))?.sola) return r;
+  // eco-20 · Lo que toca una guía de la clínica lo sigue la IA aunque Eco sepa contestarlo; si ya es una orden clara, se queda con Eco
+  const guia = async () => !r.propuesta && !r.pendiente && !r.elegir && (await guiasDe(q).catch((e: Error) => { console.error('[eco] guías', e.message); return []; })).some((g) => toca(norm, g.cuando));
+  return duda || pideVarias(norm) || (await guia()) ? { ...r, aIa: true } : r;
 }
 
 export async function preguntarIa(q: Quien, cuerpo: unknown): Promise<RespuestaEco> {
@@ -83,14 +90,17 @@ export async function preguntarIa(q: Quien, cuerpo: unknown): Promise<RespuestaE
 
   // Si no se pueden comparar los nombres con los pacientes, falla aquí y no sale nada
   const hilo = recortar(i.hilo), mios = hilo.filter((t) => t.rol === 'user'), suyos = hilo.filter((t) => t.rol !== 'user');
-  const tapado = await tapar([...mios.map((t) => t.texto), i.texto], suyos.map((t) => t.texto));
+  const [recuerdos, guias] = await Promise.all([misRecuerdos(q.uid), guiasDe(q)]);
+  // Lo recordado y las guías se guardaron sin nombres; se revisan otra vez, que hoy puede haber un paciente que se llame así
+  const casa = [...recuerdos.map((x) => x.texto), ...guias.flatMap((g) => [g.cuando, g.haz])];
+  const tapado = await tapar([...mios.map((t) => t.texto), i.texto], [...suyos.map((t) => t.texto), ...casa]), limpia = tapado.ajenos.slice(suyos.length);
   let m = 0, s = 0;
   const turnos = hilo.map((t) => ({ rol: t.rol, texto: (t.rol === 'user' ? tapado.propios[m++] : tapado.ajenos[s++])! }));
 
   const ix = await indiceActual(), l = leer(i.texto, ix, hoyRd());
   const ven = TEMAS.filter((t) => t.frases.length && puedeTema(q, t));
   const cerca = puntuar(l, ix, moduloDePagina(i.pagina)).map((x) => x.tema).filter((t) => t.frases.length && puedeTema(q, t)).slice(0, 6);
-  const system = `${reglas(puedeIa, await nombreEco())}\n\nTemas de Ecognia:\n${ven.map((t) => `${t.id}: ${t.titulo}${t.dato ? ' (cifra)' : ''}`).join('\n')}`;
+  const system = `${reglas(puedeIa, await nombreEco())}\n\nTemas de Ecognia:\n${ven.map((t) => `${t.id}: ${t.titulo}${t.dato ? ' (cifra)' : ''}`).join('\n')}${reglasDeCasa(limpia.slice(0, recuerdos.length), guias.map((_, k) => ({ cuando: limpia[recuerdos.length + k * 2]!, haz: limpia[recuerdos.length + k * 2 + 1]! })))}`;
   turnos.push({ rol: 'user', texto: `${tapado.propios.at(-1)}\n\n(Nota de Ecognia. Hoy es ${hoyRd()}.${cerca.length ? ` Temas parecidos, por si pregunta por Ecognia:\n${cerca.map(detalle).join('\n')}` : ''})` });
 
   const largo = Math.ceil((system.length + turnos.reduce((n, t) => n + t.texto.length, 0)) / 2.5), web = puedeIa.internet;
@@ -113,7 +123,7 @@ export async function preguntarIa(q: Quien, cuerpo: unknown): Promise<RespuestaE
   }
   // eco-18: la IA escribió los pasos; los corre Ecognia, y lo que encuentra no vuelve a la IA
   const plan = x.plan && !x.documento && !x.imagen ? leerPlan(x.plan, tapado.devolver) : null;
-  if (plan) return { ...(await correrPlan(q, plan, i.pagina)), plan: JSON.stringify(plan) };
+  if (plan) return { ...(await correrPlan(q, plan, i.pagina, guias)), plan: JSON.stringify(plan) };
   // Datos del centro o algo por hacer: lo contesta Eco, con la pregunta tal como se escribió
   if (x.ecognia && !x.documento && !x.imagen) return { ...(await preguntar(q, { texto: i.texto.slice(0, 300), pagina: i.pagina })), ia: 'ecognia' };
   const texto = tapado.devolver(x.texto), imagen = puedeIa.imagenes ? x.imagen : undefined;

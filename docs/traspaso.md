@@ -215,6 +215,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
 >
+> **`eco-20` · Memoria y guías de Eco (30-dic, en muestra).** Eco recuerda cómo trabaja cada persona (`eco/memoria.ts`) y la IA sigue las guías
+> de la clínica (`eco/guias.ts`, Configuraciones › Asistente IA › IA de pago). Migración 178. Espera el sí de Carlos con el video.
+>
 > **`eco-18` · El cerebro de Eco (28-dic).** Lo que Eco no entiende pasa solo a la IA de pago; ella escribe los pasos y Ecognia los corre
 > (`eco/plan.ts`), con permisos y «Sí, hazlo». Aprobada por Carlos; falta probarla con su clave de Claude.
 >

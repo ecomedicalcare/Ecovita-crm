@@ -18,6 +18,10 @@
 - Nuevo · Agenda: el Resumen muestra quién agendó las citas: por canal (personal, reserva en línea, recepcionista en
   línea, Eco, Conversaciones, punto de venta) y por persona del equipo. Cada cita dice quién la registró y se puede
   filtrar por canal.
+- Nuevo · Asistente IA: Eco recuerda cómo te gusta trabajar («recuerda que prefiero las tareas a las 8»); lo ves y lo borras
+  cuando quieras, y solo lo ves tú. Se aplica con la IA de pago.
+- Nuevo · Configuraciones: guías de trabajo en Asistente IA › IA de pago: escribes qué hacer cuando pasa algo, por ejemplo
+  si alguien falta a su cita, y Eco lo sigue sin que se lo repitan.
 - Mejora · Agenda: los colores de cada estado de la cita se ajustan solos al tema oscuro, más vivos y fáciles de
   distinguir.
 - Nuevo · Agenda: el paciente confirma su cita contestando SÍ al recordatorio por WhatsApp; si contesta NO, la

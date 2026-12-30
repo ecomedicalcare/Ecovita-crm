@@ -105,7 +105,7 @@ describe('el plan de la IA', () => {
   const igual = (t: string) => t;
   it('pone los nombres de verdad aquí y descarta lo que no sabe hacer', () => {
     expect(leerPlan('[{"haz":"pide","texto":"cancela la cita de [nombre 1]"}]', (t) => t.replace('[nombre 1]', 'Zutanita'))).toEqual([{ haz: 'pide', texto: 'cancela la cita de Zutanita' }]);
-    for (const x of ['no es json', '[]', '[{"haz":"cobrar"}]', '[{"haz":"citas","desde":"ayer"}]', '[{"haz":"tareas","titulo":"x","fecha":"2026-13-40"}]', '[{"haz":"citas","desde":"2026-02-30"}]', JSON.stringify(Array(7).fill({ haz: 'pide', texto: 'x' }))]) expect(leerPlan(x, igual)).toBeNull();
+    for (const x of ['no es json', '[]', '[{"haz":"cobrar"}]', '[{"haz":"citas","desde":"ayer"}]', '[{"haz":"tareas","titulo":"x","fecha":"2026-13-40"}]', '[{"haz":"citas","desde":"2026-02-30"}]', JSON.stringify(Array(8).fill({ haz: 'pide', texto: 'x' }))]) expect(leerPlan(x, igual)).toBeNull();
   });
   it('si el plan no se entiende, contesta Eco con la pregunta tal como se escribió', async () => {
     m.llamar.mockResolvedValue({ texto: '<ecognia>[{"haz":"borrar_todo"}]</ecognia>', tokens: 1, entrada: 1, salida: 1 });

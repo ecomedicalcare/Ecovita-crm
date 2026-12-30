@@ -18,7 +18,7 @@ export function contextoDe(turnos: readonly Turno[]): ContextoEco | undefined {
   return Object.values(c).some((x) => x !== undefined) ? c : undefined;
 }
 
-const SI = /^(si|si hazlo|hazlo|dale|ok|confirmo|adelante)( por favor)?$/, HAZLO = /^(si )?hazlo( por favor)?$/, NO = /^(no|no dejalo|dejalo|cancela|no lo hagas)$/;
+const SI = /^(si|si hazlo|hazlo|dale|ok|confirmo|adelante)( por favor)?$/, HAZLO = /^(si )?hazlo( por favor)?$/, NO = /^(no|no dejalo|dejalo|olvidalo|olvida eso|cancela|no lo hagas)$/;
 /**
  * «Sí, hazlo» y «no» también se escriben o se dicen, y solo contestan a una propuesta que está esperando. eco-13: de viva voz hace falta
  * decir «hazlo», porque un «sí» o un «dale» puede ser para otra persona (`casi`).

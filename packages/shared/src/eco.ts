@@ -15,7 +15,9 @@ export type AccionEco =
   | { tipo: 'cita'; txt: string }
   | { tipo: 'recorrido'; clave: ClaveRecorrido | null; txt: string }
   /** eco-17 · Abre la lista de todo lo que se le puede preguntar. */
-  | { tipo: 'preguntas'; txt: string };
+  | { tipo: 'preguntas'; txt: string }
+  /** eco-20 · Abre lo que Eco recuerda de esta persona. */
+  | { tipo: 'memoria'; txt: string };
 
 /** eco-3 · Los módulos con recorrido; los pasos están en `recorridos/` (desde eco-9 los usa también la API, para leerlos en voz alta). */
 export const CLAVES_RECORRIDO = [

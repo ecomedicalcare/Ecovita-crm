@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import { nombreEco } from '@/marco/eco/identidad';
 import * as api from './api';
+import { Guias } from './Guias';
 
 /** eco-7 · Configuraciones › Asistente IA › IA de pago: encenderla, el modelo, los topes y lo gastado en el mes. */
 const usd = (n: number) => `US$${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -70,7 +71,8 @@ export function IaPago() {
         { icono: 'wallet', etiqueta: 'Gastado este mes', valor: usd(d.uso.gastado) }, { icono: 'gauge', etiqueta: 'Queda del tope', valor: usd(Math.max(0, d.tope_mes - d.uso.gastado)) },
         { icono: 'sparkles', etiqueta: d.uso.imagenes ? `Preguntas, más ${d.uso.imagenes} ${d.uso.imagenes === 1 ? 'imagen' : 'imágenes'}` : 'Preguntas a la IA', valor: d.uso.preguntas }, { icono: 'users', etiqueta: 'Personas que la usaron', valor: d.uso.personas }]} />
       <Formulario d={d} />
-      <p className="m-0 text-xs text-muted-foreground">Sale de Ecognia lo que la persona escribe, sin nombres, cédulas ni teléfonos, y los temas de la guía. Nunca los datos del centro ni de los pacientes. El costo es aproximado: el exacto lo da {d.proveedor}.</p>
+      <Guias />
+      <p className="m-0 text-xs text-muted-foreground">Sale de Ecognia lo que la persona escribe, sin nombres, cédulas ni teléfonos, los temas de la guía, tus guías de trabajo y lo que esa persona pidió recordar. Nunca los datos del centro ni de los pacientes. El costo es aproximado: el exacto lo da {d.proveedor}.</p>
     </div>
   );
 }
