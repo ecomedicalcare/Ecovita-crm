@@ -176,3 +176,15 @@
     --db: 1.5rem;
   }
 }
+
+/* Brillo único del esqueleto de carga (mov-8, T3): una sola franja suave que cruza todo el esqueleto, en vez de que cada
+   pieza respire por su cuenta. Se anima con animate-corre (ckShimmer) y solo si el movimiento está encendido. */
+@utility esqueleto-brillo {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--foreground) 6%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+}

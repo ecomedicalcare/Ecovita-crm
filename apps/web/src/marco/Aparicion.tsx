@@ -12,8 +12,9 @@ const vistas = new Set<string>();
 /** Para el fundido entre módulos (marco/cruce.ts): solo se usa al volver a una pantalla ya vista. */
 export const yaVista = (ruta: string) => vistas.has(ruta);
 const CONTENEDORES = '.ck-card, .ck-tabs, .ck-goo, .ck-table-wrap, .ck-empty, .dash-card, section, table';
-/** Tope del escalonado: los primeros 6 bloques entran uno tras otro; lo demás, junto con el último (PRE-003). */
-const MAX = 5;
+/** Tope del escalonado: los primeros 5 bloques entran uno tras otro (30 ms entre uno y otro) y lo demás junto con el
+ *  último, así la entrada completa dura como mucho 400 ms (280 + 4 × 30; Carlos, 30-dic: 300–400 ms en total). */
+const MAX = 4;
 /** Lo que es carga (esqueletos) no emerge ni gasta turno: si no, el contenido real esperaba detrás de él (MOT-001). */
 const CARGA = '[aria-busy="true"], [data-esqueleto], .ck-skel, .eco-esqueleto';
 
