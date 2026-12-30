@@ -9,21 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  revisar:
+  # Revisiones rápidas, compilación y peso (sin navegador), en paralelo con los flujos de punta a punta
+  rapidas:
+    name: Revisiones y compilación
     runs-on: ubuntu-latest
-    # Los flujos de punta a punta ya tardan de 21 a 25 min según el equipo: con 30 se cancelaba con todo en verde
-    timeout-minutes: 45
-    # A1 (docs/plan-pruebas.md): base PostgreSQL vacía para las pruebas de punta a punta, con datos FICTICIOS
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: eco
-          POSTGRES_PASSWORD: eco
-          POSTGRES_DB: postgres
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U eco" --health-interval 5s --health-timeout 5s --health-retries 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
@@ -74,6 +64,43 @@ jobs:
       - name: Presupuesto de peso de la carga inicial
         run: npm run presupuesto-peso
 
+
+  # Los flujos de punta a punta, repartidos en 4 máquinas a la vez (antes, uno detrás de otro en una sola: 21–25 min).
+  # Cada máquina tiene su propia base ficticia y corre su parte en orden, como antes.
+  e2e:
+    name: Flujos de punta a punta (${{ matrix.parte }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: eco
+          POSTGRES_PASSWORD: eco
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U eco" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar
+        run: npm ci
+
+      - name: Compilar web y API
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run build
+
       - name: Navegador y xmllint para las pruebas de punta a punta
         run: |
           npx playwright install --with-deps chromium
@@ -84,17 +111,29 @@ jobs:
 
       # lim-2 (23-dic-2026): toda tabla nueva tiene que estar en tools/limpiar/tablas.mjs, o el vaciado del corte se niega
       - name: Vaciado del corte (solo el plan, cada tabla clasificada)
+        if: matrix.parte == 1
         run: source e2e/entorno.sh && node tools/limpiar-datos.mjs > /dev/null
 
       - name: Flujos críticos de punta a punta (Playwright)
         env:
           NEXT_TELEMETRY_DISABLED: 1
-        run: npm run e2e
+        run: npm run e2e -- --shard=${{ matrix.parte }}/4
 
       - name: Capturas de las pruebas que fallaron
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
-          name: e2e-fallos
+          name: e2e-fallos-${{ matrix.parte }}
           path: test-results/e2e
           retention-days: 7
+
+  # El nombre «revisar» es el que pide la protección de main: solo queda en verde si todo lo anterior pasó
+  revisar:
+    runs-on: ubuntu-latest
+    needs: [rapidas, e2e]
+    if: always()
+    steps:
+      - name: Todo en verde
+        run: |
+          test "${{ needs.rapidas.result }}" = success || { echo "::error::Revisiones y compilación: ${{ needs.rapidas.result }}"; exit 1; }
+          test "${{ needs.e2e.result }}" = success || { echo "::error::Flujos de punta a punta: ${{ needs.e2e.result }}"; exit 1; }
