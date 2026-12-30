@@ -1,9 +1,8 @@
+import { hora as hora12, t, t as tr } from '../idioma';
 import type { ConfigReserva, RespuestaRecepcion } from '@ecovita/shared';
-import { Icono, Boton } from '@/kit';
+import { Icono, Boton, BotonEnlace } from '@/kit';
 import { moneyCorto } from '@/kit/formato';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { hora12 } from '@/components/ecognia/CamposTiempo';
-import { Button } from '@/components/ui/button';
 import { enlacesClinica, type ClinicaReserva } from '../clinica';
 import { BurbujaChat } from '@/components/ecognia/BurbujaChat';
 import { diaLargo } from '../fechas';
@@ -25,13 +24,11 @@ function Contacto({ clinica, llamada }: { clinica: ClinicaReserva | null; llamad
   return (
     <div className="flex flex-wrap gap-2">
       {enlaces.map(([href, icono, txt]) => (
-        <Button key={txt} asChild variant="outline" className={OPCION}>
-          <a href={href} {...(href.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+        <BotonEnlace key={txt} variante="ghost" className={OPCION} href={href} {...(href.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
             <Icono n={icono} /> {txt}
-          </a>
-        </Button>
+          </BotonEnlace>
       ))}
-      {llamada && <Boton variante="ghost" className={OPCION} onClick={llamada}><Icono n="headset" /> Que me llamen</Boton>}
+      {llamada && <Boton variante="ghost" className={OPCION} onClick={llamada}><Icono n="headset" /> {t('Que me llamen')}</Boton>}
     </div>
   );
 }
@@ -51,15 +48,13 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
 }) {
   if (r.urgente)
     return (
-      <Aviso tono="peligro" icono="siren" titulo="Busque ayuda ahora">
+      <Aviso tono="peligro" icono="siren" titulo={t('Busque ayuda ahora')}>
         <div className="grid gap-4">
           <p className="m-0">{r.texto}</p>
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="destructive" className="h-12"><a href="tel:911"><Icono n="phone" /> Llamar al 911</a></Button>
+            <BotonEnlace variante="danger" className="h-12" href="tel:911"><Icono n="phone" /> {t('Llamar al 911')}</BotonEnlace>
             {r.linea && (
-              <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal">
-                <a href={telLinea(r.linea.numero)}><Icono n="phone" /> {r.linea.nombre}: {r.linea.numero}</a>
-              </Button>
+              <BotonEnlace variante="ghost" className="h-auto min-h-12 whitespace-normal" href={telLinea(r.linea.numero)}><Icono n="phone" /> {r.linea.nombre}: {r.linea.numero}</BotonEnlace>
             )}
           </div>
         </div>
@@ -69,7 +64,7 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
     <div className="grid min-w-0 gap-4">
       <BurbujaChat error={error} className="justify-self-start">{r.texto}</BurbujaChat>
       {ultima && !!r.servicios?.length && (
-        <ul className="m-0 grid list-none gap-2 p-0" aria-label="Servicios">
+        <ul className="m-0 grid list-none gap-2 p-0" aria-label={t('Servicios')}>
           {r.servicios.map((s) => (
             <li key={s.id}>
               <Boton variante="ghost" className="h-auto min-h-12 w-full justify-between gap-4 px-4 py-2 text-left whitespace-normal" onClick={() => preguntar(s.nombre, s.id)}>
@@ -85,7 +80,7 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
           <h3 className="m-0 text-sm font-semibold first-letter:uppercase">{diaLargo(t.fecha)}</h3>
           <div className="flex flex-wrap gap-2">
             {t.horas.map((h) => (
-              <Boton key={h} variante="ghost" className={`${OPCION} tabular-nums xxs:px-2`} aria-label={`Reservar el ${diaLargo(t.fecha)} a las ${hora12(h)}`} onClick={() => elegirTurno(r.contexto.item, t.fecha, h)}>
+              <Boton key={h} variante="ghost" className={`${OPCION} tabular-nums xxs:px-2`} aria-label={tr('Reservar el {dia} a las {hora}', { dia: diaLargo(t.fecha), hora: hora12(h) })} onClick={() => elegirTurno(r.contexto.item, t.fecha, h)}>
                 {hora12(h)}
               </Boton>
             ))}

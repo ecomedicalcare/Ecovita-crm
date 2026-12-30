@@ -1,7 +1,7 @@
+import { t as tr } from '../idioma';
 import { useEffect, useRef, useState } from 'react';
 import type { ConfigReserva } from '@ecovita/shared';
-import { Icono } from '@/kit';
-import { Button } from '@/components/ui/button';
+import { Boton, BotonIcono, Icono } from '@/kit';
 import { InputGroup, InputGroupInput } from '@/components/ui/input-group';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { QueMeLlamen } from './QueMeLlamen';
@@ -60,38 +60,38 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
         <header className="flex items-center gap-2 border-b border-border p-4">
           <span aria-hidden className="grid size-10 flex-none place-items-center rounded-full bg-primary/10 text-primary xxs:hidden dark:text-primary-claro"><Icono n="headset" className="size-5" /></span>
           <div className="min-w-0 flex-1">
-            <SheetTitle className="text-base">Recepcionista en línea</SheetTitle>
-            <SheetDescription className="text-xs break-words">Asistente automática{cfg.clinica.nombre ? ` de ${cfg.clinica.nombre}` : ''}</SheetDescription>
+            <SheetTitle className="text-base">{tr('Recepcionista en línea')}</SheetTitle>
+            <SheetDescription className="text-xs break-words">{cfg.clinica.nombre ? tr('Asistente automática de {clinica}', { clinica: cfg.clinica.nombre }) : tr('Asistente automática')}</SheetDescription>
           </div>
-          <SheetClose asChild><Button variant="ghost" size="icon" className="size-12 min-h-12" aria-label="Cerrar"><Icono n="x" /></Button></SheetClose>
+          <SheetClose asChild><BotonIcono icono="x" etiqueta={tr('Cerrar')} className="size-12" /></SheetClose>
         </header>
         {llamar ? (
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
             <QueMeLlamen cfg={cfg} volver={() => setLlamar(false)} listo={(t, urgente) => {
               setLlamar(false);
-              c.agregar({ texto: t, urgente, opciones: urgente ? [] : ['Quiero una cita'], contexto: { item: 0, fecha: '', turno: '' } });
+              c.agregar({ texto: t, urgente, opciones: urgente ? [] : [tr('Quiero una cita')], contexto: { item: 0, fecha: '', turno: '' } });
             }} />
           </div>
         ) : (
           <>
-            <div role="log" aria-label="Conversación" aria-busy={c.ocupada} className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
+            <div role="log" aria-label={tr('Conversación')} aria-busy={c.ocupada} className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
               {c.turnos.map((t, i) => t.mio ? (
                 <div key={t.id} ref={i === ultimaPregunta ? fin : undefined} className="max-w-5/6 scroll-mt-4 self-end">
-                  <BurbujaChat propio><span className="sr-only">Usted: </span>{t.texto}</BurbujaChat>
+                  <BurbujaChat propio><span className="sr-only">{tr('Usted:')} </span>{t.texto}</BurbujaChat>
                 </div>
               ) : (
                 <Respuesta key={t.id} r={t.r} error={t.error} cfg={cfg} ultima={i === c.turnos.length - 1} preguntar={preguntar} elegirTurno={tomar} llamada={() => setLlamar(true)} />
               ))}
-              {c.ocupada && <p className="m-0 text-sm text-muted-foreground animable:animate-pulse">Buscando…</p>}
+              {c.ocupada && <p className="m-0 text-sm text-muted-foreground animable:animate-pulse">{tr('Buscando…')}</p>}
             </div>
             <form className="grid gap-2 border-t border-border p-4 pb-4-zona-segura" onSubmit={(e) => { e.preventDefault(); preguntar(texto); }}>
               <div className="flex gap-2">
                 <InputGroup className="h-12 min-w-0 flex-1">
-                  <InputGroupInput ref={caja} aria-label="Escriba su pregunta" placeholder="Su pregunta" value={texto} maxLength={300} enterKeyHint="send" autoComplete="off" onChange={(e) => setTexto(e.target.value)} />
+                  <InputGroupInput ref={caja} aria-label={tr('Escriba su pregunta')} placeholder={tr('Su pregunta')} value={texto} maxLength={300} enterKeyHint="send" autoComplete="off" onChange={(e) => setTexto(e.target.value)} />
                 </InputGroup>
-                <Button type="submit" size="icon" className="size-12 min-h-12 flex-none" aria-label="Enviar" disabled={c.ocupada || !texto.trim()}><Icono n="send" /></Button>
+                <Boton type="submit" variante="primary" icono="send" className="size-12 min-h-12 flex-none px-0" aria-label={tr('Enviar')} title={tr('Enviar')} disabled={c.ocupada || !texto.trim()} />
               </div>
-              <p className="m-0 text-xs text-muted-foreground">No escriba aquí datos personales. En una emergencia, llame al 911.</p>
+              <p className="m-0 text-xs text-muted-foreground">{tr('No escriba aquí datos personales. En una emergencia, llame al 911.')}</p>
             </form>
           </>
         )}

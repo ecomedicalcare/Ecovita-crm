@@ -45,7 +45,7 @@ const conPeso = (texto: string) => palabrasDe(texto).filter((p) => !NEUTRAS.has(
  * precio, que siempre va con el nombre. `exacto`: además dijo lo que lo distingue («abdominal», no solo «sonografía»); basta
  * para enseñar turnos. «Sonografía renal» cuando solo hay abdominal no es ninguno de los dos: se pregunta.
  */
-function certeza(texto: string, s: ServicioWeb): { claro: boolean; exacto: boolean } {
+export function certeza(texto: string, s: ServicioWeb): { claro: boolean; exacto: boolean } {
   const q = conPeso(texto), n = palabrasDe(s.nombre), esta = (y: string) => q.some((p) => igual(p, y));
   const claro = q.every((p) => [...n, ...palabrasDe(s.categoria)].some((y) => igual(p, y)));
   return { claro, exacto: (n.length > 0 && n.every(esta)) || (claro && n.slice(1).some(esta)) };

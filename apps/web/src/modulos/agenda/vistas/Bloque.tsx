@@ -1,7 +1,7 @@
 import type { CitaAgenda, MedicoAgenda } from '@ecovita/shared';
 import { Origen } from '../Origen';
 import { Icono } from '@/kit';
-import { colorDe, dinero, estudiosDe, estudiosTxt, h12, nombreEstado, vis } from '../util';
+import { dinero, estudiosDe, estudiosTxt, h12, nombreEstado, vis } from '../util';
 import { CITA, burbujas, cita } from './clasesCita';
 
 /**
@@ -40,7 +40,7 @@ export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, e
   return (
     <button type="button" onPointerDown={arrastrable ? (e) => agarrar?.(e, 'mover') : undefined} data-vis={vis(c)} data-cita={c.id}
       className={cita({ plano, corto, detalle, urgente: !!c.urgente, movible: arrastrable, estado })}
-      style={{ ...estilo, ['--k' as string]: colorDe(c) }} onClick={(e) => abrir(c, e.currentTarget)}
+      data-estado-cita={vis(c)} style={estilo} onClick={(e) => abrir(c, e.currentTarget)}
       title={`${h12(c.hora)} · ${c.nombre} · ${estudiosTxt(c)}${mas} · ${nombreEstado(c)}${meds.length ? ` · ${meds.map((m) => m.nombre).join(', ')}` : ''}`}>
       {detalle && <Burbujas c={c} marcas={marcas} donde="detalle" />}
       {detalle ? (

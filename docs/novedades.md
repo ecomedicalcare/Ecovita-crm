@@ -15,6 +15,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 30-dic-2026
+- Mejora · Agenda: los colores de cada estado de la cita se ajustan solos al tema oscuro, más vivos y fáciles de
+  distinguir.
 - Nuevo · Agenda: el paciente confirma su cita contestando SÍ al recordatorio por WhatsApp; si contesta NO, la
   conversación pasa a la clínica para cambiarla (nada se cancela solo).
 - Nuevo · Conversaciones: se ve si el número ya es de un paciente, con enlace a su ficha, y el botón «Agendar cita»
@@ -26,6 +28,8 @@
 - Nuevo · Reservar en línea: la reserva también en inglés, con el botón ES · EN arriba del paso.
 - Nuevo · Reservar en línea: quien reserva en inglés recibe en inglés la confirmación y los recordatorios (correo,
   WhatsApp y SMS), puede contestar YES o NO, y la página «Mi cita» para cambiarla o cancelarla también sale en inglés.
+- Nuevo · Reservar en línea: la recepcionista en línea también entiende y contesta en inglés, y reconoce en inglés las
+  señales de emergencia para mandar al 911.
 
 ## 29-dic-2026
 - Nuevo · Reservar en línea: quien no encuentra horario deja su nombre y teléfono para que le avisen si se libera uno

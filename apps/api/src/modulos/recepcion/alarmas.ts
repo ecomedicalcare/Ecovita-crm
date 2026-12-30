@@ -19,13 +19,31 @@ const EMERGENCIA = [
   /\b(embarazada|embarazo)\b.{0,40}\b(sangr\w*|no se mueve)\b/,
   /\b(es una|tengo una|hay una) (emergencia|urgencia)\b/, /\bemergencias?\b/,
 ];
+/** Reserva en inglés (30-dic-2026): las mismas señales dichas en inglés. Se miran siempre, en cualquier idioma. */
+const CRISIS_EN = [
+  /\b(suicid\w*|kill myself|end my life|take my (own )?life|want to die|wanna die|don ?t want to (live|be alive)|hurt(ing)? myself|self ?harm|cut(ting)? myself)\b/,
+];
+const EMERGENCIA_EN = [
+  /\b(chest|heart)\b.{0,25}\b(pain|pressure|tight\w*|hurts?|ache)\b/, /\b(pain|pressure|tightness)\b.{0,25}\b(chest|heart)\b/,
+  /\b(can ?t breathe|cannot breathe|short(ness)? of breath|trouble breathing|difficulty breathing|choking|not breathing)\b/,
+  /\b(bleeding (a lot|heavily|badly|won ?t stop)|heavy bleeding|lots of blood|vomiting blood|hemorrhage)\b/,
+  /\b(fainted|passed out|unconscious|unresponsive|not waking up|seizure|convuls\w*)\b/,
+  /\b(heart attack|stroke|face (is )?drooping|can ?t (speak|move)|numb(ness)? on one side|paraly\w*)\b/,
+  /\b(poison\w*|overdose|swallowed (bleach|pills|poison))\b/,
+  /\b(car accident|accident|hit by a car|stabbed|shot|gunshot|electrocuted|severe burn)\b/,
+  /\b(baby|child|kid|newborn|son|daughter)\b.{0,40}\b(high fever|fever of (39|4\d|10[3-9]))\b/,
+  /\b(pregnant)\b.{0,40}\b(bleed\w*|not moving)\b/,
+  /\b(it ?s an|this is an|i have an|there is an) emergency\b/, /\bemergenc(y|ies)\b/,
+];
 export type Alarma = 'crisis' | 'emergencia' | null;
 export function alarma(texto: string): Alarma {
   const s = normalizar(texto);
-  return CRISIS.some((r) => r.test(s)) ? 'crisis' : EMERGENCIA.some((r) => r.test(s)) ? 'emergencia' : null;
+  return [...CRISIS, ...CRISIS_EN].some((r) => r.test(s)) ? 'crisis' : [...EMERGENCIA, ...EMERGENCIA_EN].some((r) => r.test(s)) ? 'emergencia' : null;
 }
 
 export const TEXTO_EMERGENCIA = 'Lo que describe puede ser una emergencia. No espere una cita: llame ahora al 911 o vaya a la emergencia más cercana.';
 export const TEXTO_CRISIS = 'Siento mucho que esté pasando por esto. No tiene que enfrentarlo a solas: llame ahora al 911 si está en peligro, o a la línea Cuida tu Salud Mental para hablar con alguien. Si puede, quédese cerca de una persona de confianza.';
 /** Ministerio de Salud Pública. Número comprobado el 26-dic-2026 en findahelpline.com, acento.com.do y dr1.com. */
 export const LINEA_SALUD_MENTAL = { nombre: 'Cuida tu Salud Mental', numero: '809-200-1400' };
+export const TEXTO_EMERGENCIA_EN = 'What you describe may be an emergency. Do not wait for an appointment: call 911 now or go to the nearest emergency room.';
+export const TEXTO_CRISIS_EN = 'I am very sorry you are going through this. You do not have to face it alone: call 911 now if you are in danger, or the Cuida tu Salud Mental line to talk to someone. If you can, stay close to someone you trust.';

@@ -1,7 +1,6 @@
 import { t } from './idioma';
 import { useRef } from 'react';
-import { Icono } from '@/kit';
-import { Button } from '@/components/ui/button';
+import { BotonIcono } from '@/kit';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { AccionPrincipal } from './Accion';
 import { DetalleCita } from './ResumenReserva';
@@ -39,9 +38,7 @@ export function HojaCita({ r, abierta, cambiar }: { r: Reserva; abierta: boolean
           <SheetDescription className="sr-only">Lo que eligió hasta ahora.</SheetDescription>
           {/* Cierre propio de 48 px (la X de la hoja compartida mide 16): objetivo táctil de una página pública */}
           <SheetClose asChild>
-            <Button variant="ghost" size="icon" className="size-12" aria-label={t('Cerrar')}>
-              <Icono n="x" />
-            </Button>
+            <BotonIcono icono="x" etiqueta={t('Cerrar')} className="size-12" />
           </SheetClose>
         </div>
         <DetalleCita r={r} />

@@ -6,7 +6,7 @@ import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonEnlace, BotonIcono, Icono, hayCapaAbierta, useCapa } from '@/kit';
 import { rutaHcPaciente } from '../historia/rutas';
 import type { AccionCita } from './Detalle';
-import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
+import { diaLargo, dinero, h12, nombreEstado, vis } from './util';
 import { enlaceWa } from '@/lib/whatsapp';
 
 /**
@@ -71,7 +71,7 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
   const cobrable = pe && !c.pagado && Number(c.costo_final) > 0 && !['cancelada', 'no_show'].includes(c.estado);
 
   return (
-    <div ref={caja} className={TAR.raiz} role="dialog" aria-modal="false" aria-label={`Cita de ${c.nombre}`} style={{ ['--k' as string]: colorDe(c), left: pos?.x, top: pos?.y, visibility: pos ? 'visible' : 'hidden' }}>
+    <div ref={caja} className={TAR.raiz} role="dialog" aria-modal="false" aria-label={`Cita de ${c.nombre}`} data-estado-cita={vis(c)} style={{ left: pos?.x, top: pos?.y, visibility: pos ? 'visible' : 'hidden' }}>
       <header className={TAR.cabeza} onPointerDown={agarrar}>
         <span className={TAR.asa} aria-hidden="true"><Icono n="grip-vertical" className="rotate-90" /></span>
         <div className={TAR.quien}>

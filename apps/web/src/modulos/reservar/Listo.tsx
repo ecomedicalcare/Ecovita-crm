@@ -1,7 +1,6 @@
 import { hora, localeFechas, t } from './idioma';
 import type { ConfigReserva } from '@ecovita/shared';
-import { Icono, Boton } from '@/kit';
-import { Button } from '@/components/ui/button';
+import { Icono, Boton, BotonEnlace } from '@/kit';
 import { ANTETITULO, Aviso } from '@/components/ecognia/Bloques';
 import { VIDRIO } from '@/components/ecognia/Validacion';
 import { cn } from '@/lib/utils';
@@ -129,18 +128,14 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
         </a>
         <div className={cn('grid gap-2', mapa && 'sm:grid-cols-2')}>
           {mapa && (
-            <Button asChild variant="outline" size="lg" className={BOTON}>
-              <a href={mapa} target="_blank" rel="noopener noreferrer">
+            <BotonEnlace variante="ghost" tamano="lg" className={BOTON} href={mapa} target="_blank" rel="noopener noreferrer">
                 <Icono n="map-pin" /> {t('Cómo llegar')}
-              </a>
-            </Button>
+              </BotonEnlace>
           )}
           {hecho.codigo && (
-            <Button asChild variant="outline" size="lg" className={BOTON}>
-              <a href={`/mi-cita?c=${encodeURIComponent(hecho.codigo)}`}>
+            <BotonEnlace variante="ghost" tamano="lg" className={BOTON} href={`/mi-cita?c=${encodeURIComponent(hecho.codigo)}`}>
                 <Icono n="pencil" /> {t('Cambiar o cancelar')}
-              </a>
-            </Button>
+              </BotonEnlace>
           )}
         </div>
       </div>
