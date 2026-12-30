@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { atajosDe } from '../catalogo';
 import { useBarra } from '../estado';
+import { useNavegacion } from '../navegacion';
 import { useMarco } from '../useDatosMarco';
 import { Atajos } from './Atajos';
 import { Marca } from './Marca';
@@ -40,6 +41,8 @@ export function BarraLateral() {
   const acceso = useMemo(() => ({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
   const atajos = useMemo(() => atajosDe(acceso), [acceso]);
   const { cerrar, abierto, movil } = barra;
+  // Vista aplicaciones (map-1): en tablet y escritorio no hay barra lateral; en el celular sigue siendo el cajón
+  const enApps = useNavegacion() === 'apps';
 
   // En celular, el panel se cierra al cambiar de página (en el CRM, la página nueva lo trae cerrado)
   useEffect(() => cerrar(), [pathname, cerrar]);
@@ -93,6 +96,7 @@ export function BarraLateral() {
           pinned && 'pinned md:w-58 lg:w-61.5 xl:w-65 2xl:w-71.25',
           collapsed && 'collapsed md:w-21',
           open ? 'open' : 'max-md:-translate-x-full',
+          enApps && 'md:hidden',
         )}
         id="crmSidebar"
         data-tour="menu"

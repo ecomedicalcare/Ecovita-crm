@@ -13,6 +13,7 @@ import { Eco } from './eco/Eco';
 import { Encabezado } from './encabezado/Encabezado';
 import { Callado, RedPantalla } from './Fallo';
 import { ProveedorBarra } from './estado';
+import { useNavegacion } from './navegacion';
 import { SinConexion } from './SinConexion';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
@@ -25,6 +26,9 @@ import { moduloDeRuta, rutaDe } from './catalogo';
 import { claseApp } from './apps/colores';
 import { cn } from '@/lib/utils';
 import { ORDEN_CELULAR } from '@/kit/goo/secciones';
+
+/** Margen del contenido junto al menú lateral; la vista aplicaciones (map-1) va sin él, a todo el ancho. */
+const MARGEN_BARRA = 'md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25';
 
 /**
  * Marco de todas las páginas = la estructura de cada página del CRM:
@@ -65,6 +69,7 @@ export function Marco() {
     return contenido.current && barra ? deslizarContenido(contenido.current, barra) : undefined;
   }, []);
   const mod = moduloDeRuta(pathname);
+  const enApps = useNavegacion() === 'apps';
   const app = mod && !['apps', 'agenda', 'pacientes', 'inicio'].includes(mod.k) ? mod.k : undefined;
   // Página raíz del módulo: la barra de arriba ya muestra su nombre, así que en el celular su h1 queda solo para lectores (app-7 P3)
   const raiz = mod && mod.k !== 'dashboard' && rutaDe(mod) === pathname.replace(/(.)\/+$/, '$1') ? '' : undefined;
@@ -77,7 +82,7 @@ export function Marco() {
         </a>
         <div className="crm-layout relative flex min-h-screen">
           <BarraLateral />
-          <div ref={contenido} className="crm-main-content flex min-h-screen min-w-0 flex-1 flex-col md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25 print:ml-0">
+          <div ref={contenido} className={cn('crm-main-content flex min-h-screen min-w-0 flex-1 flex-col print:ml-0', !enApps && MARGEN_BARRA)}>
             <Encabezado />
             <main id="contenido" tabIndex={-1} data-marco data-app={app} data-raiz={raiz} className={cn('min-w-0 p-4 outline-none max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', ORDEN_CELULAR, app && claseApp(app))}>
               <Aparicion>

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { MenuPz, Preferencias, SubmenuMenu } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono } from '@/kit';
+import { Alternar, Boton, BotonIcono, Icono } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { SECCIONES, moduloPorClave, puedeAlguno, puedeVer } from '../catalogo';
 import { NO_OCULTAR, claveSeccion, idItem, menuPersonal } from './menu';
@@ -40,6 +40,12 @@ export function MenuOrden({ prefs, cambiar }: Props) {
   };
   return (
     <div className="flex flex-col gap-4">
+      {/* map-1 (Carlos, 30-dic-2026): cada usuario elige cómo navega; se cambia también desde el menú y el encabezado */}
+      <section className="flex flex-col gap-2"><Titulo>Navegación</Titulo>
+        <Alternar etiqueta="Cómo navegas" valor={prefs.navegacion} onCambiar={(v) => cambiar('navegacion', v as Preferencias['navegacion'])}
+          opciones={[{ valor: 'lateral', etiqueta: 'Menú lateral', icono: 'panel-left' }, { valor: 'apps', etiqueta: 'Aplicaciones', icono: 'layout-grid' }]} />
+        <Nota>Con «Aplicaciones», en la computadora no hay barra lateral y los módulos se abren desde la cuadrícula; en el celular la última pestaña es «Apps». Con «Menú lateral», en el celular esa pestaña abre el menú.</Nota>
+      </section>
       <Nota>Reordena y oculta los elementos del menú. Usa «›» junto a un subelemento para mostrarlo como menú principal en la barra lateral. Se ve al instante.</Nota>
       {secs.map((s, si) => {
         const clave = claveSeccion(s, si), items = s.items.filter(ve), ids = items.map(idItem);

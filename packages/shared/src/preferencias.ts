@@ -19,6 +19,8 @@ export interface Preferencias {
   contenedor: 'fluido' | 'encajado';
   /** Tamaño de la letra y de todo lo que mide en rem: «grande» sube un escalón sobre el de la pantalla (R2, 11-dic-2026). */
   tamano: 'normal' | 'grande';
+  /** Cómo se navega (map-1, plan-modo-aplicaciones.md; Carlos 30-dic-2026): menú lateral o vista aplicaciones. */
+  navegacion: 'lateral' | 'apps';
   corriente: boolean;
   /** Estilo y color de la corriente de fondo (25-nov-2026). */
   corriente_fx: CorrientePz;
@@ -36,7 +38,7 @@ export interface Preferencias {
 }
 
 export const PREFERENCIAS_DEFECTO: Preferencias = {
-  tema: 'auto', paleta: 'ecognia', paleta_defecto: 'ecognia', sidebar: 'vidrio', sb_activo: 'suave', densidad: 'comoda', contenedor: 'fluido', tamano: 'normal',
+  tema: 'auto', paleta: 'ecognia', paleta_defecto: 'ecognia', sidebar: 'vidrio', sb_activo: 'suave', densidad: 'comoda', contenedor: 'fluido', tamano: 'normal', navegacion: 'lateral',
   corriente: true, corriente_fx: CORRIENTE_DEF, movimiento: true, vidrio: true, colores: {}, tam: { ...TAM_PZ_DEF }, fondo: '', fondoOtras: '', menu: MENU_DEF, graficos: GRAF_DEF, listas: LISTAS_DEF,
 };
 
@@ -49,6 +51,7 @@ const PERMITIDOS = {
   densidad: ['compacta', 'comoda', 'amplia'],
   contenedor: ['fluido', 'encajado'],
   tamano: ['normal', 'grande'],
+  navegacion: ['lateral', 'apps'],
 } as const;
 
 /** = crmPrefsSanear: solo claves y valores conocidos; lo demás, por defecto. */
