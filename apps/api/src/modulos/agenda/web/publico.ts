@@ -103,16 +103,17 @@ export async function configReserva(): Promise<ConfigReserva> {
     ),
     // eco-8: «Que me llamen» necesita la verificación humana, igual que la reserva
     recepcion: await paraReserva(reservaDisponible() || process.env.E2E_RESERVA_PASOS === '1'),
+    extra_estudio: await cfgNum('minutos_extra_por_estudio_adicional', 10, 0, 240),
   };
 }
 
 /** Horas de un día para el servicio elegido: solo la hora y si está libre (sin nombres, sin médicos). */
-export async function horasReserva(f: string, item: number): Promise<HorasReserva> {
+export async function horasReserva(f: string, item: number, extras: number[] = []): Promise<HorasReserva> {
   const fecha = normalizarFecha(f);
   if (!fecha) throw new HttpError(422, 'Fecha inválida.', 'fecha');
   const motivos = await revisarDia(fecha);
   if (motivos.length) return { fecha, horas: [], mensaje: motivos[0]! };
-  const d = await disponibilidad(fecha, await duracionDe(item), null, null);
+  const d = await disponibilidad(fecha, await duracionDe(item, extras), null, null);
   return {
     fecha,
     horas: d.slots.map((s) => ({ hora: s.hora, libre: s.disponible })),
@@ -121,21 +122,25 @@ export async function horasReserva(f: string, item: number): Promise<HorasReserv
 }
 
 /** Minutos que ocupa el servicio elegido (o el intervalo de la agenda si no hay servicio). */
-async function duracionDe(item: number) {
-  return (
-    (item && (await serviciosWeb()).find((s) => s.id === item)?.duracion) ||
-    (await cfgNum('slot_interval_minutos', 30, 5, 240))
-  );
+export async function duracionDe(item: number, extras: readonly number[] = []) {
+  const base = await cfgNum('slot_interval_minutos', 30, 5, 240);
+  const sv = await serviciosWeb(), dur = (id: number) => sv.find((s) => s.id === id)?.duracion || base;
+  const ids = [item, ...extras.filter((x) => x && x !== item)].filter(Boolean);
+  if (ids.length < 2) return (item && sv.find((s) => s.id === item)?.duracion) || base;
+  // Tanda L: varios estudios en la misma cita, con la misma regla que la Agenda (el más largo + los minutos extra de cada otro)
+  return Math.max(...ids.map(dur)) + (await cfgNum('minutos_extra_por_estudio_adicional', 10, 0, 240)) * (ids.length - 1);
 }
+/** «1,2» de la dirección → hasta 2 ids. */
+export const extrasDe = (v: string | null) => (v ?? '').split(',').map(Number).filter((x) => Number.isInteger(x) && x > 0).slice(0, 2);
 
 /**
  * res-2: los 7 días desde `desde`, con cuántas horas libres tiene cada uno y la primera, para la semana de la reserva.
  * Solo números y horas: nunca de quién son las citas.
  */
-export async function semanaReserva(desde: string, item: number): Promise<SemanaReserva> {
+export async function semanaReserva(desde: string, item: number, extras: number[] = []): Promise<SemanaReserva> {
   const f0 = normalizarFecha(desde);
   if (!f0) throw new HttpError(422, 'Fecha inválida.', 'fecha');
-  const dur = await duracionDe(item);
+  const dur = await duracionDe(item, extras);
   // Los 7 días a la vez (no uno tras otro): cada uno revisa si se puede reservar y cuenta sus horas libres.
   const dias = await Promise.all(
     Array.from({ length: 7 }, async (_, i): Promise<DiaSemanaReserva> => {

@@ -1,3 +1,4 @@
+import { t } from './idioma';
 import { useState } from 'react';
 import type { ConfigReserva } from '@ecovita/shared';
 import { MENSAJES_RESERVA } from '@ecovita/shared';
@@ -27,14 +28,14 @@ export function PasoServicio({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   if (!cfg.servicios.length)
     return (
       <Campo
-        etiqueta="¿Qué estudio o consulta necesita?"
+        etiqueta={t('¿Qué estudio o consulta necesita?')}
         obligatorio
         value={r.estudio}
         maxLength={100}
         onChange={(e) => r.setEstudio(e.target.value)}
-        error={r.errores.estudio}
-        ayuda={MENSAJES_RESERVA.estudio}
-        placeholder="Ej.: Sonografía abdominal"
+        error={t(r.errores.estudio)}
+        ayuda={t(MENSAJES_RESERVA.estudio)}
+        placeholder={t('Ej.: Sonografía abdominal')}
       />
     );
   const buscando = !!q.trim();
@@ -50,8 +51,8 @@ export function PasoServicio({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
           </InputGroupAddon>
           <InputGroupInput
             type="search"
-            aria-label="Buscar servicio"
-            placeholder="Buscar un estudio o consulta"
+            aria-label={t('Buscar servicio')}
+            placeholder={t('Buscar un estudio o consulta')}
             value={q}
             maxLength={60}
             onChange={(e) => setQ(e.target.value)}
@@ -60,24 +61,24 @@ export function PasoServicio({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
       )}
       {!buscando && pestanas.length >= 3 && (
         <PestanasGoo
-          etiqueta="Categorías de servicios"
+          etiqueta={t('Categorías de servicios')}
           activa={activa}
           onCambiar={setTab}
           controla="servicios-reserva"
-          pestanas={pestanas.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta, contador: p.contador }))}
+          pestanas={pestanas.map((p) => ({ valor: p.valor, etiqueta: t(p.etiqueta), contador: p.contador }))}
         />
       )}
       {!buscando && pestanas.length === 2 && (
         <Alternar
-          etiqueta="Categorías de servicios"
+          etiqueta={t('Categorías de servicios')}
           valor={activa}
           onCambiar={setTab}
-          opciones={pestanas.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))}
+          opciones={pestanas.map((p) => ({ valor: p.valor, etiqueta: t(p.etiqueta) }))}
         />
       )}
       {buscando && !lista.length && (
         <Aviso tono="info" icono="search-x">
-          No hay servicios con «{q.trim()}». Pruebe con otra palabra.
+          {t('No hay servicios con «{q}». Pruebe con otra palabra.', { q: q.trim() })}
         </Aviso>
       )}
       <div id="servicios-reserva" className="grid gap-6">
@@ -85,10 +86,10 @@ export function PasoServicio({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
           <section key={g.titulo} className="grid gap-2">
             {buscando && (
               <h2 className={`${ANTETITULO} m-0 inline-flex items-center gap-2`}>
-                <Icono n={g.icono} className="size-4" /> {g.titulo}
+                <Icono n={g.icono} className="size-4" /> {t(g.titulo)}
               </h2>
             )}
-            <GrupoOpciones etiqueta={g.titulo} columnas={2} className="max-sm:grid-cols-1">
+            <GrupoOpciones etiqueta={t(g.titulo)} columnas={2} className="max-sm:grid-cols-1">
               {g.servicios.map((s) => (
                 <Opcion
                   key={s.id}

@@ -16,11 +16,15 @@ type Props = {
   abrir?: (n: number) => void;
   etiqueta?: string;
   className?: string;
+  /** Palabras de la barra en otro idioma (la reserva en inglés); por defecto en español. */
+  textos?: { paso: string; de: string; completado: string };
 };
 
 const entre = (v: number) => Math.min(1, Math.max(0, v));
 
-export function BarraTramos({ pasos, actual, avance = 0, abrir, etiqueta = 'Pasos', className }: Props) {
+const ES = { paso: 'Paso', de: 'de', completado: 'completado' };
+
+export function BarraTramos({ pasos, actual, avance = 0, abrir, etiqueta = 'Pasos', className, textos = ES }: Props) {
   const n = pasos.length;
   const dentro = entre(avance);
   const total = Math.round(((actual + dentro) / n) * 100);
@@ -33,14 +37,14 @@ export function BarraTramos({ pasos, actual, avance = 0, abrir, etiqueta = 'Paso
         className="m-0 flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted-foreground"
       >
         <span className="inline-flex items-baseline whitespace-pre">
-          {'Paso '}
+          {`${textos.paso} `}
           {/* El número entra rodando desde abajo cada vez que cambia (la clave lo vuelve a montar) */}
           <span className="inline-grid overflow-hidden">
             <span key={actual} className="text-foreground tabular-nums animable:animate-rodar">
               {actual + 1}
             </span>
           </span>
-          {` de ${n}`}
+          {` ${textos.de} ${n}`}
         </span>
         <span className="min-w-0 font-semibold break-words text-primary dark:text-primary-claro">{pasos[actual]}</span>
       </p>
@@ -74,7 +78,7 @@ export function BarraTramos({ pasos, actual, avance = 0, abrir, etiqueta = 'Paso
         })}
       </ol>
       <p className="m-0 text-xs text-muted-foreground">
-        <b className="font-semibold text-foreground tabular-nums">{total} %</b> completado
+        <b className="font-semibold text-foreground tabular-nums">{total} %</b> {textos.completado}
       </p>
     </nav>
   );

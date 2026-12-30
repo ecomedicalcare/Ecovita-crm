@@ -1,5 +1,5 @@
 import type { ConfigReserva, HorarioReserva } from '@ecovita/shared';
-import { hora12 } from '../../lib/horas';
+import { enIngles, hora, t } from './idioma';
 
 /** res-5: datos de contacto de la clínica para la reserva (puro: se prueba aparte). */
 export type ClinicaReserva = ConfigReserva['clinica'];
@@ -19,7 +19,9 @@ export function enlacesClinica(k: ClinicaReserva) {
   };
 }
 
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const DIAS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const DIAS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const dia = (n: number) => (enIngles() ? DIAS_EN : DIAS_ES)[n]!;
 
 const minutos = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
@@ -27,7 +29,10 @@ const minutos = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.sl
 function proximaApertura(horario: readonly HorarioReserva[], d: number): string {
   for (let i = 1; i <= 7; i++) {
     const h = horario.find((x) => x.dia === (d + i) % 7);
-    if (h) return `abre ${i === 1 ? 'mañana' : `el ${DIAS[(d + i) % 7]}`} a las ${hora12(h.abre)}`;
+    if (h)
+      return i === 1
+        ? t('abre mañana a las {hora}', { hora: hora(h.abre) })
+        : t('abre el {dia} a las {hora}', { dia: dia((d + i) % 7), hora: hora(h.abre) });
   }
   return '';
 }
@@ -44,10 +49,11 @@ export function horarioDeHoy(
   const d = hoy.getDay(),
     ahora = hoy.getHours() * 60 + hoy.getMinutes(),
     h = horario.find((x) => x.dia === d),
-    dia = `Hoy, ${DIAS[d]}`,
+    hoyEs = t('Hoy, {dia}', { dia: dia(d) }),
     luego = proximaApertura(horario, d);
-  if (h && ahora < minutos(h.abre)) return { dia, texto: `Abre hoy a las ${hora12(h.abre)}`, abierto: false };
-  if (h && ahora < minutos(h.cierra)) return { dia, texto: `Abierto · ${hora12(h.abre)} a ${hora12(h.cierra)}`, abierto: true };
-  const cerrado = h ? 'Cerrado ahora' : 'Cerrado hoy';
-  return { dia, texto: luego ? `${cerrado} · ${luego}` : cerrado, abierto: false };
+  if (h && ahora < minutos(h.abre)) return { dia: hoyEs, texto: t('Abre hoy a las {hora}', { hora: hora(h.abre) }), abierto: false };
+  if (h && ahora < minutos(h.cierra))
+    return { dia: hoyEs, texto: t('Abierto · {abre} a {cierra}', { abre: hora(h.abre), cierra: hora(h.cierra) }), abierto: true };
+  const cerrado = t(h ? 'Cerrado ahora' : 'Cerrado hoy');
+  return { dia: hoyEs, texto: luego ? `${cerrado} · ${luego}` : cerrado, abierto: false };
 }

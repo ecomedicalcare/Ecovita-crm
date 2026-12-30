@@ -64,6 +64,8 @@ export const ORDEN: CampoDatos[] = [
 
 export interface Eleccion {
   item: number;
+  /** Hasta 2 estudios más en la misma cita. */
+  extras?: number[];
   estudio: string;
   fecha: string;
   hora: string;
@@ -74,6 +76,7 @@ export const cuerpoV2 = (d: Datos, e: Eleccion) => ({
   ...d,
   v: 2 as const,
   item_id: e.item,
+  extras: e.extras ?? [],
   estudio: e.estudio,
   fecha: e.fecha,
   hora: e.hora,

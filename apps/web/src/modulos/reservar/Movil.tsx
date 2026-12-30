@@ -1,5 +1,5 @@
+import { t, hora } from './idioma';
 import { useState } from 'react';
-import { hora12 } from '@/components/ecognia/CamposTiempo';
 import { BarraMovil, BotonFijo } from '@/components/ecognia/BarraMovil';
 import { moneyCorto } from '@/kit/formato';
 import { diaCorto, deIso } from './fechas';
@@ -14,8 +14,8 @@ export function BarraMovilReserva({ r, clinica }: { r: Reserva; clinica: Clinica
   return (
     <BarraMovil
       className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 sm:px-6"
-      titulo={PASOS[r.paso]}
-      subtitulo={clinica.nombre || 'Reserva de citas'}
+      titulo={t(PASOS[r.paso])}
+      subtitulo={clinica.nombre || t('Reserva de citas')}
       // res-5 (C2): el logo chico de la clínica, para que el paciente vea dónde reserva
       logo={<LogoClinica clinica={clinica} chico />}
       atras={{ onClick: r.volver, oculto: r.paso === 0, disabled: r.enviando }}
@@ -28,10 +28,13 @@ function mini(r: Reserva): [string, string] {
   const s = r.servicio;
   if (r.fecha && r.hora)
     return [
-      `${diaCorto(r.fecha)} ${deIso(r.fecha).getDate()} · ${hora12(r.hora)}`,
-      s?.duracion ? `${s.duracion} min` : '',
+      `${diaCorto(r.fecha)} ${deIso(r.fecha).getDate()} · ${hora(r.hora)}`,
+      r.duracion ? `${r.duracion} min` : '',
     ];
-  return [s?.nombre ?? r.estudio.trim(), s?.precio ? moneyCorto(s.precio) : ''];
+  return [
+    r.mas.length ? t('{n} estudios', { n: r.mas.length + 1 }) : (s?.nombre ?? r.estudio.trim()),
+    r.precio ? moneyCorto(r.precio) : '',
+  ];
 }
 
 /** res-3: botón fijo abajo en el celular con el mini resumen (BotonFijo del kit); res-5: al tocar el resumen se abre la hoja. */
@@ -43,6 +46,7 @@ export function BotonFijoReserva({ r }: { r: Reserva }) {
       <BotonFijo
         resumen={elegido ? mini(r) : undefined}
         verResumen={elegido ? () => setHoja(true) : undefined}
+        ver={t('Ver')}
         atras={r.paso > 0 ? { onClick: r.volver, disabled: r.enviando } : undefined}
       >
         <AccionPrincipal r={r} className="h-14 flex-1" enBoton />

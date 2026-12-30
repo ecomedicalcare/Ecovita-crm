@@ -101,12 +101,26 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
   const it = r.item_id ? await servicio(r.item_id) : null;
   if (r.item_id && !it) throw err('El servicio elegido ya no está disponible. Elija otro.');
   if (it) r.estudio = it.nombre.slice(0, 150);
+  // Tanda L (29-dic-2026): hasta 2 estudios más en la misma cita; cada uno debe seguir ofreciéndose en línea
+  const ids = it ? [...new Set(v2?.extras ?? [])].filter((x) => x !== r.item_id).slice(0, 2) : [];
+  const mas: { id: number; nombre: string; precio: number; dur: number }[] = [];
+  for (const x of ids) {
+    const s = await servicio(x);
+    if (!s) throw err('Uno de los estudios elegidos ya no está disponible. Quítelo o elija otro.');
+    mas.push({ id: x, ...s });
+  }
+  if (mas.length) r.estudio = [it!.nombre, ...mas.map((m) => m.nombre)].join(' + ').slice(0, 150);
   const fecha = normalizarFecha(r.fecha);
   if (!fecha) throw err('Formato de fecha inválido. Por favor use el selector de fecha.');
   const errores = await revisarDia(fecha);
   if (errores.length) throw err(`Errores en el formulario:\n- ${errores.join('\n- ')}`);
   const hora = r.hora || '00:00';
-  const dur = it?.dur || (await cfgNum('slot_interval_minutos', 30, 5, 240));
+  const slot = await cfgNum('slot_interval_minutos', 30, 5, 240);
+  // Con varios estudios, la misma regla que la Agenda: el más largo más los minutos extra por cada estudio adicional
+  const dur = mas.length
+    ? Math.max(it!.dur || slot, ...mas.map((m) => m.dur || slot)) +
+      (await cfgNum('minutos_extra_por_estudio_adicional', 10, 0, 240)) * mas.length
+    : it?.dur || slot;
   // Con hora elegida (página /reservar): debe caber en el horario de la clínica.
   if (r.hora) {
     const fuera = await revisarHorario(`${fecha} ${hora}`, dur, null);
@@ -155,6 +169,13 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
         { c: nuevo, i: r.item_id, e: it.nombre, p: it.precio, d: it.dur },
         c,
       );
+      for (const [n, m] of mas.entries())
+        await ej(
+          `INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en)
+            VALUES (:c, :i, :e, :p, NULL, :d, :o, now())`,
+          { c: nuevo, i: m.id, e: m.nombre, p: m.precio, d: m.dur, o: n + 1 },
+          c,
+        );
     }
     return nuevo;
   });

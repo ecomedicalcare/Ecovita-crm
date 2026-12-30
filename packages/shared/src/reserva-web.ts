@@ -75,6 +75,8 @@ export interface ConfigReserva {
   ars: { id: number; nombre: string }[];
   /** eco-8: la recepcionista en línea, si está encendida: su saludo y si ofrece «Que me llamen». */
   recepcion: { saludo: string; llamada: boolean } | null;
+  /** Minutos que suma cada estudio adicional de la misma cita (la regla de la Agenda). */
+  extra_estudio?: number;
 }
 
 /** Un día de atención de la clínica: abre y cierra en HH:MM. */

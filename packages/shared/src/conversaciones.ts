@@ -22,6 +22,8 @@ export interface ListaConversaciones { filas: FilaConversacion[]; total: number;
 export interface DetalleConversacion extends FilaConversacion {
   mensajes: MensajeChat[];
   atiende: string | null;
+  /** El paciente con ese teléfono (WhatsApp), si hay uno (tanda L). */
+  paciente: { id: number; nombre: string } | null;
   /** Hasta cuándo se le puede escribir (ISO); null si ya pasaron las 24 horas. */
   hasta: string | null;
 }

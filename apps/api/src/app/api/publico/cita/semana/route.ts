@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
-import { cors, frenar, semanaReserva } from '@/modulos/agenda/web/publico';
+import { cors, extrasDe, frenar, semanaReserva } from '@/modulos/agenda/web/publico';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,6 +18,6 @@ export async function GET(req: Request) {
   try {
     await frenar('semana', peticionDe(req).ip, 30, 600);
     const s = new URL(req.url).searchParams;
-    return NextResponse.json(await semanaReserva(s.get('desde') ?? '', Number(s.get('item')) || 0), { headers: { ...cors(req), 'Cache-Control': 'no-store' } });
+    return NextResponse.json(await semanaReserva(s.get('desde') ?? '', Number(s.get('item')) || 0, extrasDe(s.get('mas'))), { headers: { ...cors(req), 'Cache-Control': 'no-store' } });
   } catch (e) { return responderError(e); }
 }

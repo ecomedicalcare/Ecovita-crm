@@ -14,6 +14,17 @@
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
+## 30-dic-2026
+- Nuevo · Agenda: el paciente confirma su cita contestando SÍ al recordatorio por WhatsApp; si contesta NO, la
+  conversación pasa a la clínica para cambiarla (nada se cancela solo).
+- Nuevo · Conversaciones: se ve si el número ya es de un paciente, con enlace a su ficha, y el botón «Agendar cita»
+  abre la cita nueva con sus datos.
+- Nuevo · Reservar en línea: «Recordar mis datos en este equipo» para no escribirlos otra vez (nunca el documento ni el
+  seguro).
+- Nuevo · Reservar en línea: el paciente puede agregar hasta dos estudios más a la misma cita; la duración y el precio se
+  suman y las horas se ajustan a la duración total.
+- Nuevo · Reservar en línea: la reserva también en inglés, con el botón ES · EN arriba del paso.
+
 ## 29-dic-2026
 - Nuevo · Reservar en línea: quien no encuentra horario deja su nombre y teléfono para que le avisen si se libera uno
   (llega a la lista de espera de la Agenda), y la cita se puede agregar a Google Calendar.

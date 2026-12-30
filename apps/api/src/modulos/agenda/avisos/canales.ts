@@ -53,13 +53,14 @@ export async function sms(telefono: string, mensaje: string): Promise<Resultado>
 
 /** WhatsApp por el proveedor que toque (Wati, Meta o Twilio; cambio automático si uno se agota). Registra el intento. */
 /** `propio` (doc-5b): el texto de la plantilla publicada; si el proveedor usa una plantilla aprobada por Meta, sale esa. */
-export async function whatsapp(citaId: number | null, telefono: string, vars: Record<string, string>, tipo = 'texto', libre?: string, propio?: string): Promise<Resultado> {
+export async function whatsapp(citaId: number | null, telefono: string, vars: Record<string, string>, tipo = 'texto', libre?: string, propio?: string, pie = ''): Promise<Resultado> {
   const tel = e164(telefono);
   if (!tel) return { ok: false, error: 'Número de teléfono no válido' };
   // `libre`: mensaje de texto propio (resumen diario al administrador, documentos), sin plantilla
   // Vacía = el texto de siempre (WA_DEF), con el nombre de la clínica en {clinica}
-  const texto = libre ?? propio ?? Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), (await cfgTexto('whatsapp_template_message')) || WA_DEF)
+  const base = libre ?? propio ?? Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), (await cfgTexto('whatsapp_template_message')) || WA_DEF)
     .replaceAll('{clinica}', await nombreClinica());
+  const texto = pie ? `${base}\n\n${pie}` : base;
   const r = await enrutar('whatsapp', (p) => enviarWaPor(p, tel, { texto, vars, libre: libre !== undefined }));
   await registrar(citaId, tipo, 'whatsapp', { telefono: tel, mensaje: texto, ok: r.ok, error: r.error, id: r.id ?? null, proveedor: r.proveedor });
   return r.ok ? { ok: true } : { ok: false, error: r.error };

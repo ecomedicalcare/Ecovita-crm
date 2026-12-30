@@ -111,6 +111,8 @@ type PropsArea = Marco &
     claseEntrada?: string;
     /** `cerca`: el contador sale solo cuando quedan menos de 50 (formularios con muchas áreas). */
     contador?: 'siempre' | 'cerca';
+    /** «N caracteres restantes» en otro idioma (`{n}` = cuántos quedan); por defecto en español. */
+    textoContador?: string;
   };
 
 /** Área de texto con etiqueta, ayuda, error y, con maxLength, los caracteres que quedan. */
@@ -124,6 +126,7 @@ export function CampoArea({
   id,
   maxLength,
   contador = 'siempre',
+  textoContador = '{n} caracteres restantes',
   ...resto
 }: PropsArea) {
   const auto = useId();
@@ -157,7 +160,7 @@ export function CampoArea({
       />
       {quedan != null && (contador === 'siempre' || quedan < 50) && (
         <p className={cn('text-right text-xs', quedan < 50 ? 'text-destructive-texto' : 'text-muted-foreground')}>
-          {quedan} caracteres restantes
+          {textoContador.replace('{n}', String(quedan))}
         </p>
       )}
     </Envoltura>

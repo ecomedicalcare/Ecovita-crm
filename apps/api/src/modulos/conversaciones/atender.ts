@@ -13,6 +13,7 @@ import { contestar } from '../recepcion/responder';
 import { anotarUso } from '../recepcion/uso';
 import { cuentaDe, enviadosMes, topeMes } from './ajustes';
 import { borrarTexto, anotarAviso, anotarEco, cargar, guardarEntrante, mandar, type Conversacion } from './datos';
+import { atenderSiNo } from './confirmar';
 import { PERSONA, armar, leerAccion, type Accion, type Saliente } from './formato';
 import { nombreInstagram } from './meta';
 import type { Entrante, Lote } from './webhook';
@@ -109,6 +110,13 @@ export async function atender(id: number, e: Entrante, nueva = false): Promise<v
   // Dos robots contestándose, o el tope del mes: la recepcionista se calla y lo ve la clínica
   if (conPersona || recientes > MAX_HORA || (e.canal === 'whatsapp' && Number(await enviadosMes()) >= (await topeMes()))) return avisarClinica(c, null, !conPersona);
   if (c.estado === 'persona') await ej(`UPDATE sistema.conversaciones SET estado = 'auto', persona_en = NULL, atiende_id = NULL WHERE id = :id`, { id });
+  // Tanda L: «SÍ» o «NO» al recordatorio de la cita
+  const sn = e.boton ? null : await atenderSiNo(c, e.texto);
+  if (sn) {
+    if (sn.clinica) await avisarClinica(c, null, true);
+    await mandar(cuenta, c, { opciones: [], texto: sn.texto }, 'recepcionista');
+    return;
+  }
 
   const cfg = await configReserva(), { m, contexto, persona } = await pensar(cfg, c, e);
   if (!c.avisada) m.texto = `${bienvenida(cfg)}\n\n${m.texto}`;

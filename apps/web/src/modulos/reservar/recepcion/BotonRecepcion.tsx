@@ -1,3 +1,4 @@
+import { t } from '../idioma';
 import { Boton } from '@/kit';
 import { cn } from '@/lib/utils';
 
@@ -11,12 +12,12 @@ export function BotonRecepcion({ onClick, sobreBarra }: { onClick: () => void; /
       variante="soft"
       icono="headset"
       data-recepcion
-      aria-label="¿Dudas? Pregunte a la recepcionista"
+      aria-label={t('¿Dudas? Pregunte a la recepcionista')}
       className={cn('fixed right-4 bottom-4 z-30 h-12 rounded-full border border-border bg-card px-4 shadow-lg', sobreBarra && 'max-lg:bottom-36')}
       onClick={onClick}
     >
-      <span className="max-sm:hidden">¿Dudas? Pregunte a la recepcionista</span>
-      <span className="sm:hidden">¿Dudas?</span>
+      <span className="max-sm:hidden">{t('¿Dudas? Pregunte a la recepcionista')}</span>
+      <span className="sm:hidden">{t('¿Dudas?')}</span>
     </Boton>
   );
 }

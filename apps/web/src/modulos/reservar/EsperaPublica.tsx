@@ -1,3 +1,4 @@
+import { t } from './idioma';
 import { useRef, useState } from 'react';
 import { formatoTelefono, type ConfigReserva } from '@ecovita/shared';
 import { Alternar, Boton } from '@/kit';
@@ -26,7 +27,7 @@ export function EsperaPublica({ cfg, item }: { cfg: ConfigReserva; item: number 
   if (estado.ok)
     return (
       <Aviso tono="ok" icono="circle-check">
-        {estado.ok}
+        {t(estado.ok)}
       </Aviso>
     );
   if (!abierta)
@@ -36,11 +37,11 @@ export function EsperaPublica({ cfg, item }: { cfg: ConfigReserva; item: number 
         icono="bell"
         accion={
           <Boton variante="soft" className="pointer-coarse:h-12" onClick={() => setAbierta(true)}>
-            Avisarme
+            {t('Avisarme')}
           </Boton>
         }
       >
-        ¿Ningún horario le sirve? Le avisamos si se libera uno.
+        {t('¿Ningún horario le sirve? Le avisamos si se libera uno.')}
       </Aviso>
     );
   const enviar = async () => {
@@ -50,23 +51,23 @@ export function EsperaPublica({ cfg, item }: { cfg: ConfigReserva; item: number 
     try {
       setEstado({ ok: (await enviarEspera({ ...d, item, captcha: token })).msg });
     } catch (e) {
-      setEstado({ error: e instanceof ErrorApi ? e.message : 'No se pudo enviar. Intente de nuevo.' });
+      setEstado({ error: e instanceof ErrorApi ? e.message : t('No se pudo enviar. Intente de nuevo.') });
       captcha.current?.reiniciar();
     }
   };
   return (
-    <section aria-label="Avisarme si se libera un horario" className="grid gap-4 border-t border-border pt-6">
-      <h2 className="m-0 text-base font-semibold">Avisarme si se libera un horario</h2>
+    <section aria-label={t('Avisarme si se libera un horario')} className="grid gap-4 border-t border-border pt-6">
+      <h2 className="m-0 text-base font-semibold">{t('Avisarme si se libera un horario')}</h2>
       <div className="grid gap-2 sm:grid-cols-2">
         <Campo
-          etiqueta="Nombre"
+          etiqueta={t('Nombre')}
           autoComplete="name"
           value={d.nombre}
           maxLength={160}
           onChange={(x) => setD({ ...d, nombre: x.target.value })}
         />
         <Campo
-          etiqueta="Teléfono"
+          etiqueta={t('Teléfono')}
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -76,8 +77,8 @@ export function EsperaPublica({ cfg, item }: { cfg: ConfigReserva; item: number 
       </div>
       <Alternar
         className="w-fit"
-        etiqueta="Prefiere"
-        opciones={PREF}
+        etiqueta={t('Prefiere')}
+        opciones={PREF.map((p) => ({ ...p, etiqueta: t(p.etiqueta) }))}
         valor={d.preferencia}
         onCambiar={(v) => setD({ ...d, preferencia: v })}
       />
@@ -88,11 +89,11 @@ export function EsperaPublica({ cfg, item }: { cfg: ConfigReserva; item: number 
           sitekey={cfg.captcha.sitekey}
           accion="reserva"
           activo
-          boton="Avisarme"
+          boton={t('Avisarme')}
           oscuro={temaAcceso() === 'dark'}
         />
       )}
-      {estado.error && <Aviso tono="peligro">{estado.error}</Aviso>}
+      {estado.error && <Aviso tono="peligro">{t(estado.error)}</Aviso>}
       <div className="flex flex-wrap gap-2">
         <Boton
           variante="primary"
@@ -100,10 +101,10 @@ export function EsperaPublica({ cfg, item }: { cfg: ConfigReserva; item: number 
           ocupado={estado.ocupado}
           onClick={() => void enviar()}
         >
-          Avisarme
+          {t('Avisarme')}
         </Boton>
         <Boton variante="ghost" className="pointer-coarse:h-12" onClick={() => setAbierta(false)}>
-          Cancelar
+          {t('Cancelar')}
         </Boton>
       </div>
     </section>

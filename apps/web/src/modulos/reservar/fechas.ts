@@ -1,3 +1,4 @@
+import { localeFechas } from './idioma';
 /** res-2: fechas locales del paso «Día y hora» (AAAA-MM-DD, sin zonas horarias de por medio). */
 export const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -13,7 +14,7 @@ export const hoyMas = (n: number) => {
   d.setDate(d.getDate() + n);
   return iso(d);
 };
-const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-DO', o);
+const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(localeFechas(), o);
 export const mesDe = (f: string) => fmt({ month: 'long', year: 'numeric' }).format(deIso(f));
 export const diaCorto = (f: string) => fmt({ weekday: 'short' }).format(deIso(f)).replace('.', '');
 export const diaLargo = (f: string) => fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(deIso(f));

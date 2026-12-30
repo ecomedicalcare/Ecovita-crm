@@ -1,8 +1,8 @@
+import { t, hora } from './idioma';
 import { Boton } from '@/kit';
 import { useEffect, useRef, useState } from 'react';
 import type { ConfigReserva } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { hora12 } from '@/components/ecognia/CamposTiempo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import { claveHoras, claveSemana, pedirHoras, pedirSemana } from './api';
@@ -10,6 +10,7 @@ import { diaLargo, hoyMas, sumarDias } from './fechas';
 import { Semana } from './Semana';
 import { GruposHoras } from './GruposHoras';
 import { EsperaPublica } from './EsperaPublica';
+import { MasEstudios } from './MasEstudios';
 import type { Reserva } from './useReserva';
 
 /**
@@ -20,9 +21,9 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   const primero = hoyMas(cfg.dias.min),
     ultimo = hoyMas(cfg.dias.max);
   const [desde, setDesde] = useState(() => (r.fecha && r.fecha >= primero ? r.fecha : primero));
-  const cs = claveSemana(desde, r.item);
+  const cs = claveSemana(desde, r.item, r.extras);
   const s = useConsulta(cs, pedirSemana(cs), { frescoMs: 0 });
-  const ch = claveHoras(r.fecha, r.item);
+  const ch = claveHoras(r.fecha, r.item, r.extras);
   const h = useConsulta(ch, pedirHoras(ch), { activa: !!r.fecha, frescoMs: 0 });
   const libres = h.datos?.horas.filter((x) => x.libre) ?? [];
   const hueco = s.datos?.dias.find((d) => d.primera);
@@ -42,6 +43,7 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   }, [h.datos, r.hora]); // BTN-2 (res-7): si el día ya estaba elegido, las horas no cambian; la hora sí
   return (
     <div className="grid gap-6">
+      <MasEstudios cfg={cfg} r={r} />
       <Semana
         desde={desde}
         datos={s.datos}
@@ -56,11 +58,11 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
           tono="peligro"
           accion={
             <Boton variante="soft" className="pointer-coarse:h-12" onClick={() => void s.recargar()}>
-              Reintentar
+              {t('Reintentar')}
             </Boton>
           }
         >
-          {s.error}
+          {t(s.error)}
         </Aviso>
       )}
       {hueco?.primera && !(r.fecha === hueco.fecha && r.hora === hueco.primera) && (
@@ -76,14 +78,14 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
                 r.elegirFecha(hueco.fecha, hueco.primera!);
               }}
             >
-              Elegirlo
+              {t('Elegirlo')}
             </Boton>
           }
         >
-          El primer turno libre es el {diaLargo(hueco.fecha)} a las {hora12(hueco.primera)}
+          {t('El primer turno libre es el {dia} a las {hora}', { dia: diaLargo(hueco.fecha), hora: hora(hueco.primera) })}
         </Aviso>
       )}
-      {s.datos && !hueco && <Aviso tono="aviso">No quedan turnos libres esta semana. Mire la siguiente.</Aviso>}
+      {s.datos && !hueco && <Aviso tono="aviso">{t('No quedan turnos libres esta semana. Mire la siguiente.')}</Aviso>}
       {r.fecha && (
         <div ref={horas} className="grid gap-6">
           {h.cargando && (
@@ -93,9 +95,9 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
               ))}
             </div>
           )}
-          {h.error && <Aviso tono="peligro">{h.error}</Aviso>}
+          {h.error && <Aviso tono="peligro">{t(h.error)}</Aviso>}
           {h.datos && !libres.length && (
-            <Aviso tono="aviso">{h.datos.mensaje || 'No quedan turnos libres ese día. Elija otro día.'}</Aviso>
+            <Aviso tono="aviso">{t(h.datos.mensaje || 'No quedan turnos libres ese día. Elija otro día.')}</Aviso>
           )}
           <GruposHoras horas={libres.map((x) => x.hora)} hora={r.hora} elegir={r.setHora} />
         </div>

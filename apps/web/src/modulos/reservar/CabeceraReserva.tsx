@@ -1,3 +1,4 @@
+import { t } from './idioma';
 import { useState } from 'react';
 import { Icono } from '@/kit';
 import { urlLogoPublico } from '@/lib/archivos';
@@ -56,10 +57,10 @@ export function CabeceraReserva({ clinica }: { clinica: ClinicaReserva }) {
     <header className="-mx-6 -mt-6 flex flex-wrap items-center gap-4 border-b border-border px-6 py-4 max-md:hidden">
       <LogoClinica clinica={clinica} />
       <div className="grid min-w-0 flex-1">
-        <p className="m-0 text-lg font-bold tracking-tight break-words">{clinica.nombre || 'Reserva de citas'}</p>
-        <p className="m-0 text-sm text-muted-foreground">Reserve su cita en línea</p>
+        <p className="m-0 text-lg font-bold tracking-tight break-words">{clinica.nombre || t('Reserva de citas')}</p>
+        <p className="m-0 text-sm text-muted-foreground">{t('Reserve su cita en línea')}</p>
       </div>
-      <nav aria-label="Contacto de la clínica" className="flex flex-wrap gap-2">
+      <nav aria-label={t('Contacto de la clínica')} className="flex flex-wrap gap-2">
         {e.llamar && (
           <a className={CHIP} href={e.llamar}>
             <Icono n="phone" />
@@ -75,7 +76,7 @@ export function CabeceraReserva({ clinica }: { clinica: ClinicaReserva }) {
         {e.mapa && (
           <a className={CHIP} href={e.mapa} target="_blank" rel="noopener noreferrer">
             <Icono n="map-pin" />
-            Cómo llegar
+            {t('Cómo llegar')}
           </a>
         )}
       </nav>
@@ -91,11 +92,11 @@ export function ContactoMovil({ clinica }: { clinica: ClinicaReserva }) {
   const e = enlacesClinica(clinica);
   if (!e.llamar && !e.whatsapp && !e.mapa) return null;
   return (
-    <nav aria-label="Contacto de la clínica" className="flex flex-wrap gap-2 md:hidden">
+    <nav aria-label={t('Contacto de la clínica')} className="flex flex-wrap gap-2 md:hidden">
       {e.llamar && (
         <a className={CHIP} href={e.llamar}>
           <Icono n="phone" />
-          Llamar
+          {t('Llamar')}
         </a>
       )}
       {e.whatsapp && (
@@ -107,7 +108,7 @@ export function ContactoMovil({ clinica }: { clinica: ClinicaReserva }) {
       {e.mapa && (
         <a className={CHIP} href={e.mapa} target="_blank" rel="noopener noreferrer">
           <Icono n="map-pin" />
-          Cómo llegar
+          {t('Cómo llegar')}
         </a>
       )}
     </nav>
