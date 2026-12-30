@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react';
 import { CLAVES_DATO, fueraDeRango, llenado, textoDeCampo, type CampoPacs } from '@ecovita/shared';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
@@ -17,6 +17,17 @@ export function CampoVista({ node, selected, editor, updateAttributes, getPos }:
   const editable = !!c && editor.isEditable && (armar || c.t !== 'dato');
   const [abierto, setAbierto] = useState(false);
   useEffect(() => { if (selected && editable) setAbierto(true); }, [selected, editable]);
+  // Al abrirse (clic, Tab o Enter desde el anterior), el campo se trae a la vista dentro de la hoja: su ventanita va
+  // pegada a él y, si el campo quedaba fuera o al borde del área visible, la ventanita también quedaba fuera y no se
+  // podía tocar (lo veía la prueba inf-2 en pantallas bajas)
+  const ancla = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ancla.current;
+    if (!abierto || !editable || !el) return;
+    // Si el campo está pegado a un borde (o fuera), se centra: la ventanita (~90 px) cabe abajo o arriba sin salirse
+    const r = el.getBoundingClientRect();
+    if (r.top < 120 || r.bottom > innerHeight - 160) el.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }, [abierto, editable]);
   if (!c) return <NodeViewWrapper as="span" />;
   const estado = c.t === 'dato' ? 'dato' : !llenado(c) ? 'pendiente' : fueraDeRango(c) ? 'rango' : 'lleno';
   const salir = (siguiente: boolean) => {
@@ -35,7 +46,7 @@ export function CampoVista({ node, selected, editor, updateAttributes, getPos }:
     <NodeViewWrapper as="span" className="inline">
       <Popover open={abierto && editable} onOpenChange={(o) => { if (!o) salir(false); }}>
         <PopoverAnchor asChild>
-          <span data-estado={estado} title={titulo} onClick={() => editable && setAbierto(true)} className="campo-hoja cursor-pointer rounded-sm px-1 whitespace-nowrap">
+          <span ref={ancla} data-estado={estado} title={titulo} onClick={() => editable && setAbierto(true)} className="campo-hoja cursor-pointer rounded-sm px-1 whitespace-nowrap">
             {textoDeCampo(c)}{(c.t === 'lista' || c.t === 'numero' || c.t === 'medida3d') && editable ? ' ▾' : ''}
           </span>
         </PopoverAnchor>
