@@ -10,6 +10,7 @@ import { purgar } from '@/modulos/eco/registro';
 import { renovarToken } from '@/modulos/conversaciones/ajustes';
 import { purgarConversaciones } from '@/modulos/conversaciones/datos';
 import { respaldoSiToca } from '@/modulos/respaldos/programado';
+import { despachar, enviarResumenHora } from '@/modulos/avisos/cola';
 
 export const runtime = 'nodejs';
 
@@ -27,6 +28,8 @@ export async function POST(req: Request) {
     const recordatorios = await correrRecordatorios();
     const resumen = await resumenDiario().catch((e: unknown) => ({ ok: false, msg: `Resumen diario: ${(e as Error).message}` }));
     const pacs = await recordatorioPacs().catch((e: unknown) => ({ ok: false, msg: `PACS: ${(e as Error).message}` }));
+    // av-1: reintenta la bandeja de avisos y manda el resumen de la hora que terminó
+    const avisos = await despachar(200).then(async (d) => ({ ...d, hora: await enviarResumenHora() })).catch((e: unknown) => ({ ok: false, msg: `Avisos: ${(e as Error).message}` }));
     const criticos = await escalarCriticos().catch((e: unknown) => ({ ok: false, msg: `PACS críticos: ${(e as Error).message}` }));
     // res-1: también despierta el respaldo del día. No se espera: puede tardar más que la petición
     void respaldoSiToca().catch((e: unknown) => console.error('[cron respaldos]', resumenError(e)));
@@ -35,7 +38,7 @@ export async function POST(req: Request) {
     // eco-8b: las conversaciones también; y el token de Instagram se renueva solo
     await purgarConversaciones().catch((e: unknown) => console.error('[cron conversaciones]', resumenError(e)));
     await renovarToken().catch((e: unknown) => console.error('[cron instagram]', resumenError(e)));
-    return NextResponse.json({ ...recordatorios, resumen, pacs, criticos }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({ ...recordatorios, resumen, pacs, criticos, avisos }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[cron agenda]', resumenError(e));
     return NextResponse.json({ ok: false, error: 'Falló la tarea programada.' }, { status: 500 });

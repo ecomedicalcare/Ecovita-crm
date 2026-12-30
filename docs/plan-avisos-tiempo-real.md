@@ -1,7 +1,6 @@
 # Plan de avisos en tiempo real al celular (Carlos, 30-dic-2026)
 
-Propuesta. Se construye solo lo que Carlos apruebe en el §7 (aprobación permanente del 25-dic para las propuestas, pero
-estas decisiones cambian qué se manda fuera del CRM y cuánto cuesta, así que se le muestran primero).
+**Aprobado** por Carlos el 30-dic-2026 («Sí, con los ajustes», tras la investigación del §8). av-1 hecha (ver §6).
 
 ## 1. Lo que pide Carlos
 
@@ -154,8 +153,8 @@ tarjetas de la app del dueño de Toast y el «Quién está trabajando» de Squar
 
 | Ronda | Qué entrega | Depende de |
 |---|---|---|
-| av-0 | Decisiones D1–D6 de Carlos | — |
-| av-1 | Permisos nuevos, suscripciones, bandeja de salida, bitácora, Perfil › Avisos y Configuración › Avisos al equipo | av-0 |
+| av-0 ✓ | Decisiones D1–D6 de Carlos (30-dic: las recomendaciones) | — |
+| av-1 ✓ | Permisos nuevos, suscripciones, perfiles de aviso, bandeja de salida (`sistema.avisos_cola`) con resumen de cada hora y tope, bitácora (`sistema.avisos_envios`), Perfil › Avisos y Configuración › Avisos al equipo. Sale por correo; quien emite eventos llama a `encolar()` (modulos/avisos/cola.ts) | av-0 |
 | av-2 | Notificación push al celular (app instalada) y pantalla «En vivo» | av-1 |
 | av-3 | Avisos de facturación al momento: cobros, anulaciones, notas de crédito, descuentos; plantillas de WhatsApp enviadas a Meta | av-1 (av-2 para push) |
 | av-4 | Cierre automático del día (correo con PDF, resumen por WhatsApp y push) | av-3 |
