@@ -1,7 +1,7 @@
 import { CajaBusqueda } from '@/kit';
 import { lazy, Suspense, useState } from 'react';
-import { NACIONALIDADES, type LecturaDoc } from '@ecovita/shared';
-import { Autocompletar, Boton, BotonIcono, Icono, useAngosto } from '@/kit';
+import { NACIONALIDADES, mascaraDocumento, mascaraTel, nacionalidadSegunSexo, sexoPorNombre, type LecturaDoc } from '@ecovita/shared';
+import { Autocompletar, Boton, BotonIcono, useAngosto } from '@/kit';
 import { Seleccion, Campo } from '@/components/ecognia/Campos';
 import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
@@ -15,7 +15,10 @@ const ModalLector = lazy(() => import('../../pacientes/lector/ModalLector').then
 
 /**
  * Paciente de la cita: buscarlo en Pacientes o escribir uno nuevo (su ficha nace al cobrar la cita), leer la cédula con la
- * cámara, aviso de duplicados y «Más datos» plegados. Campos del kit (Carlos, 2-dic-2026).
+ * cámara y aviso de duplicados. Campos del kit (Carlos, 2-dic-2026).
+ * Carlos, 30-dic-2026: la cédula y el teléfono llevan sus guiones mientras se escriben; el sexo se sugiere por el nombre
+ * (solo si estaba vacío, y se dice para revisarlo); la nacionalidad sigue al sexo (Dominicana ↔ Dominicano). Sexo,
+ * nacionalidad y dirección ya no van plegados: plegados nadie veía que se habían llenado solos.
  */
 const pintarPac = (p: PacienteCita) => (
   <>
@@ -74,28 +77,42 @@ export function Paciente({
   para?: ErrorCampo;
 }) {
   const [lector, setLector] = useState(false);
-  const [mas, setMas] = useState(false);
+  const [sugerido, setSugerido] = useState(false);
   const angosto = useAngosto();
   const leido = (l: LecturaDoc) => {
     const d = l.datos;
-    (['nombre', 'apellido', 'nacionalidad', 'direccion'] as const).forEach((k) => d[k] && poner(k, d[k]!));
-    if (d.cedula || d.pasaporte) poner('cedula_pasaporte', (d.cedula || d.pasaporte)!);
+    (['nombre', 'apellido', 'direccion'] as const).forEach((k) => d[k] && poner(k, d[k]!));
+    if (d.cedula || d.pasaporte) poner('cedula_pasaporte', mascaraDocumento((d.cedula || d.pasaporte)!));
     if (d.fechaNacimiento) poner('fecha_nacimiento', d.fechaNacimiento);
-    if (d.sexo) poner('sexo', d.sexo);
+    if (d.sexo) (poner('sexo', d.sexo), setSugerido(false));
+    if (d.nacionalidad) poner('nacionalidad', nacionalidadSegunSexo(d.nacionalidad, d.sexo || f.sexo));
+  };
+  // El sexo manda en la nacionalidad escrita: «Dominicana» pasa a «Dominicano» y al revés
+  const ponerSexo = (x: string, porNombre = false) => {
+    poner('sexo', x);
+    setSugerido(porNombre);
+    if (f.nacionalidad) poner('nacionalidad', nacionalidadSegunSexo(f.nacionalidad, x));
+  };
+  // Al salir del nombre, si el sexo está vacío: el que sugiere el nombre (María → Femenino), marcado para revisarlo
+  const alSalirNombre = () => {
+    if (f.paciente_id || (f.sexo && !sugerido)) return;
+    const s = sexoPorNombre(f.nombre);
+    if (s) ponerSexo(s, true);
   };
   // Cédula válida y sin nacionalidad: se sugiere «Dominicana» (se puede cambiar)
   const alSalirDoc = () => {
     const d = f.cedula_pasaporte.replace(/[\s.-]/g, '');
-    if (!/^\d{11}$/.test(d)) return;
-    poner('cedula_pasaporte', `${d.slice(0, 3)}-${d.slice(3, 10)}-${d.slice(10)}`);
-    if (!f.nacionalidad) poner('nacionalidad', 'Dominicana');
+    // Un pasaporte de solo números (EE. UU., 9 dígitos) no lleva los guiones que la máscara le puso al escribir
+    if (!/^\d{11}$/.test(d)) return void (/^[\d-]+$/.test(f.cedula_pasaporte) && d !== f.cedula_pasaporte && poner('cedula_pasaporte', d));
+    poner('cedula_pasaporte', mascaraDocumento(d));
+    if (!f.nacionalidad) poner('nacionalidad', nacionalidadSegunSexo('Dominicana', f.sexo));
   };
-  const v = (k: CampoPac) => {
+  const v = (k: CampoPac, mascara: (s: string) => string = (s) => s) => {
     const e = para?.(k);
     return {
       value: f[k],
       onChange: (x: { target: { value: string } }) => {
-        poner(k, x.target.value);
+        poner(k, mascara(x.target.value));
         e?.onCambio();
       },
       error: e?.error,
@@ -151,6 +168,10 @@ export function Paciente({
           readOnly={!!f.paciente_id}
           autoComplete="off"
           {...v('nombre')}
+          onBlur={() => {
+            alSalirNombre();
+            para?.('nombre').onSalir();
+          }}
         />
         <Campo
           etiqueta="Apellido"
@@ -168,13 +189,15 @@ export function Paciente({
           inputMode="tel"
           autoComplete="tel"
           placeholder="809-000-0000"
-          {...v('telefono')}
+          {...v('telefono', mascaraTel)}
         />
         <div className="flex min-w-0 flex-col gap-1.5">
           <Campo
             etiqueta="Cédula o pasaporte"
             maxLength={20}
-            {...v('cedula_pasaporte')}
+            placeholder="000-0000000-0 o pasaporte"
+            autoComplete="off"
+            {...v('cedula_pasaporte', mascaraDocumento)}
             onBlur={() => {
               alSalirDoc();
               para?.('cedula_pasaporte').onSalir();
@@ -190,34 +213,26 @@ export function Paciente({
           valor={f.fecha_nacimiento}
           onCambiar={(x) => poner('fecha_nacimiento', x)}
         />
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Seleccion etiqueta="Sexo" opciones={SEXOS} valor={f.sexo || 'nd'} onCambiar={(x) => ponerSexo(x === 'nd' ? '' : x)} />
+          {sugerido && !f.paciente_id && <NotaCampo tono="info">Según el nombre: revísalo</NotaCampo>}
+        </div>
+        <Campo
+          etiqueta="Nacionalidad"
+          maxLength={60}
+          list="agC-nacs"
+          placeholder={nacionalidadSegunSexo('Dominicana', f.sexo)}
+          {...v('nacionalidad')}
+          onBlur={() => f.nacionalidad && poner('nacionalidad', nacionalidadSegunSexo(f.nacionalidad, f.sexo))}
+        />
+        <Campo etiqueta="Dirección" maxLength={255} placeholder="Opcional" {...v('direccion')} />
+        <datalist id="agC-nacs">
+          {NACIONALIDADES.map((n) => nacionalidadSegunSexo(n, f.sexo)).map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
       </div>
       <AvisoDup f={f} elegir={elegir} />
-      <button
-        type="button"
-        aria-expanded={mas}
-        onClick={() => setMas((x) => !x)}
-        className="inline-flex cursor-pointer items-center gap-1 self-start rounded-md text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-12"
-      >
-        <Icono n={mas ? 'minus' : 'plus'} className="size-3.5" />
-        {mas ? 'Menos datos' : 'Sexo, nacionalidad y dirección'}
-      </button>
-      {mas && (
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-          <Seleccion
-            etiqueta="Sexo"
-            opciones={SEXOS}
-            valor={f.sexo || 'nd'}
-            onCambiar={(x) => poner('sexo', x === 'nd' ? '' : x)}
-          />
-          <Campo etiqueta="Nacionalidad" maxLength={60} list="agC-nacs" {...v('nacionalidad')} />
-          <Campo etiqueta="Dirección" maxLength={255} {...v('direccion')} />
-          <datalist id="agC-nacs">
-            {NACIONALIDADES.map((n) => (
-              <option key={n} value={n} />
-            ))}
-          </datalist>
-        </div>
-      )}
       {lector && (
         <Suspense fallback={null}>
           <ModalLector abierto tipoInicial="cedula" onCerrar={() => setLector(false)} onLeido={leido} />

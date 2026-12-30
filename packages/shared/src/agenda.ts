@@ -141,7 +141,7 @@ export interface PantallaAgenda {
   eventos: EventosAgenda;
   kpis: KpisAgenda;
   por_revisar: { rows: unknown[] };
-  papelera_hoy: { rows: unknown[] };
+  papelera_hoy: { rows: unknown[]; dias?: number };
   faltantes: unknown;
   tareas: ListaTareas | null;
 }

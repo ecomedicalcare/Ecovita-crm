@@ -13,6 +13,7 @@ export * from './preferencias-extra.js';
 export * from './perfil.js';
 export * from './usuarios.js';
 export * from './pacientes-form.js';
+export * from './paciente-datos.js';
 export * from './pacientes-ficha.js';
 export * from './pacientes-impresion.js';
 export * from './medicos.js';
