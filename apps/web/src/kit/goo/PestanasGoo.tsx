@@ -207,6 +207,8 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
           aria-label={etiqueta}
           onKeyDown={teclado}
           onMouseOver={(e) => sobre(e.target)}
+          // Con el dedo no hay «pasar por encima»: la pastilla sale hacia la pestaña al apoyar, antes del clic (mov-8, T2)
+          onPointerDown={(e) => e.pointerType !== 'mouse' && sobre(e.target)}
           onMouseLeave={soltar}
           onFocus={(e) => sobre(e.target)}
           onBlur={soltar}
