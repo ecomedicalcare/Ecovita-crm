@@ -7,6 +7,9 @@ const db = vi.hoisted(() => ({
   sinDueno: [] as unknown[], reloj: null as unknown, log: vi.fn(async () => undefined), ingresar: vi.fn(),
 }));
 const p = (o: unknown) => o as Record<string, number>;
+// av-3 y av-5: los avisos al celular no se prueban aquí
+vi.mock('../src/modulos/avisos/eventos', () => ({ despacharLuego: vi.fn(), avisarCobro: vi.fn(), avisarCobroAnulado: vi.fn(), avisarVentaAnulada: vi.fn(), avisarNotaCredito: vi.fn(), avisarDescuento: vi.fn() }));
+vi.mock('../src/modulos/avisos/eventos-ponche', () => ({ avisarMarca: vi.fn(), avisarCorreccion: vi.fn() }));
 vi.mock('@/lib/pg', () => ({
   sel: vi.fn(async (s: string) => {
     if (s.includes('codigo_reloj AS c')) return [{ c: '1', e: 1 }, { c: '2', e: 2 }];

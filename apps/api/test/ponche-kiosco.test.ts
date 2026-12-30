@@ -2,6 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const db = vi.hoisted(() => ({ ej: [] as [string, Record<string, unknown>][], uno: [] as [string, unknown][], log: vi.fn(async () => undefined) }));
+// av-3 y av-5: los avisos al celular no se prueban aquí
+vi.mock('../src/modulos/avisos/eventos', () => ({ despacharLuego: vi.fn(), avisarCobro: vi.fn(), avisarCobroAnulado: vi.fn(), avisarVentaAnulada: vi.fn(), avisarNotaCredito: vi.fn(), avisarDescuento: vi.fn() }));
+vi.mock('../src/modulos/avisos/eventos-ponche', () => ({ avisarMarca: vi.fn(), avisarCorreccion: vi.fn() }));
 vi.mock('@/lib/pg', () => ({
   tx: vi.fn(async (f: (c: unknown) => unknown) => f({})),
   ej: vi.fn(async (s: string, p: Record<string, unknown>) => { db.ej.push([s, p]); return 1; }),

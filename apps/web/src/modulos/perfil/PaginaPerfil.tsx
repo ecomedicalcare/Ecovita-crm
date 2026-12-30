@@ -12,19 +12,22 @@ import { useAccion } from './useAccion';
 
 /**
  * Mi perfil = perfil.php (tu propio perfil), reestructurado en pestañas del kit: Resumen · Mis datos · Seguridad ·
- * Actividad. El perfil de otra persona (superadmin, con Permisos) es admin/PaginaUsuario (/perfil/:id). Ficha: docs/modulos/perfil.md.
+ * Actividad · Avisos. El perfil de otra persona (superadmin, con Permisos) es admin/PaginaUsuario (/perfil/:id). Ficha: docs/modulos/perfil.md.
  * Si el rol exige la verificación en dos pasos y falta, el login trae aquí (?configurar_2fa=1#security).
  */
 // Seguridad y Actividad (gráficas, llaves, historial) son trozos aparte: el resumen abre sin cargarlos (M4, 26-dic-2026)
 const Seguridad = lazy(() => import('./seguridad/Seguridad').then((m) => ({ default: m.Seguridad })));
 const Actividad = lazy(() => import('./actividad/Actividad').then((m) => ({ default: m.Actividad })));
-const precargarResto = () => { void import('./seguridad/Seguridad'); void import('./actividad/Actividad'); };
+const MisAvisos = lazy(() => import('./avisos/MisAvisos').then((m) => ({ default: m.MisAvisos })));
+const precargarResto = () => { void import('./seguridad/Seguridad'); void import('./actividad/Actividad'); void import('./avisos/MisAvisos'); };
 const ACENTO = 'var(--ck-acc)';
 const PESTANAS: PestanaGoo[] = [
   { valor: 'resumen', etiqueta: 'Resumen', icono: 'layout-dashboard', color: ACENTO },
   { valor: 'datos', etiqueta: 'Mis datos', icono: 'user-round-pen', color: '#0891b2' },
   { valor: 'seguridad', etiqueta: 'Seguridad', icono: 'shield-check', color: '#7c3aed' },
   { valor: 'actividad', etiqueta: 'Actividad', icono: 'activity', color: '#d97706' },
+  // av-1 (30-dic-2026): qué avisos al celular recibe cada persona
+  { valor: 'avisos', etiqueta: 'Avisos', icono: 'bell-ring', color: '#0891b2' },
 ];
 
 export function PaginaPerfil() {
@@ -60,6 +63,7 @@ export function PaginaPerfil() {
           datos: <MisDatos d={d} accion={accion} />,
           seguridad: <Suspense fallback={<Cargando />}><Seguridad d={d} accion={accion} recargar={recargar} forzar2fa={forzar2fa} /></Suspense>,
           actividad: <Suspense fallback={<Cargando />}><Actividad /></Suspense>,
+          avisos: <Suspense fallback={<Cargando />}><MisAvisos /></Suspense>,
         }}
       />
       </div>

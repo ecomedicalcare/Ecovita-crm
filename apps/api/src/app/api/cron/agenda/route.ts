@@ -10,6 +10,10 @@ import { purgar } from '@/modulos/eco/registro';
 import { renovarToken } from '@/modulos/conversaciones/ajustes';
 import { purgarConversaciones } from '@/modulos/conversaciones/datos';
 import { respaldoSiToca } from '@/modulos/respaldos/programado';
+import { despachar, enviarResumenHora } from '@/modulos/avisos/cola';
+import { cierreSiToca } from '@/modulos/avisos/cierre-enviar';
+import { encolarIrregularidadesPonche } from '@/modulos/avisos/eventos-ponche';
+import { encolarSeguridad } from '@/modulos/avisos/eventos-seguridad';
 
 export const runtime = 'nodejs';
 
@@ -27,6 +31,10 @@ export async function POST(req: Request) {
     const recordatorios = await correrRecordatorios();
     const resumen = await resumenDiario().catch((e: unknown) => ({ ok: false, msg: `Resumen diario: ${(e as Error).message}` }));
     const pacs = await recordatorioPacs().catch((e: unknown) => ({ ok: false, msg: `PACS: ${(e as Error).message}` }));
+    // av-1: reintenta la bandeja de avisos y manda el resumen de la hora que terminó
+    // av-5 y av-6: lo que se lee del ponche y de la bitácora entra a la bandeja antes de repartirla
+    const leidos = await Promise.all([encolarIrregularidadesPonche(), encolarSeguridad()].map((x) => x.catch((e: unknown) => { console.error('[cron avisos]', (e as Error).message); return 0; })));
+    const avisos = await despachar(200).then((d) => ({ ...d, ponche: leidos[0], seguridad: leidos[1] })).then(async (d) => ({ ...d, hora: await enviarResumenHora(), cierre: await cierreSiToca() })).catch((e: unknown) => ({ ok: false, msg: `Avisos: ${(e as Error).message}` }));
     const criticos = await escalarCriticos().catch((e: unknown) => ({ ok: false, msg: `PACS críticos: ${(e as Error).message}` }));
     // res-1: también despierta el respaldo del día. No se espera: puede tardar más que la petición
     void respaldoSiToca().catch((e: unknown) => console.error('[cron respaldos]', resumenError(e)));
@@ -35,7 +43,7 @@ export async function POST(req: Request) {
     // eco-8b: las conversaciones también; y el token de Instagram se renueva solo
     await purgarConversaciones().catch((e: unknown) => console.error('[cron conversaciones]', resumenError(e)));
     await renovarToken().catch((e: unknown) => console.error('[cron instagram]', resumenError(e)));
-    return NextResponse.json({ ...recordatorios, resumen, pacs, criticos }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({ ...recordatorios, resumen, pacs, criticos, avisos }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[cron agenda]', resumenError(e));
     return NextResponse.json({ ok: false, error: 'Falló la tarea programada.' }, { status: 500 });

@@ -1,3 +1,4 @@
+import { avisarDescuento, despacharLuego } from '../avisos/eventos';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { avisarCambio } from './avisos/cambio';
@@ -153,6 +154,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion, canal?: 'eco') {
     // fin-9a: el paciente queda con ese seguro, y si la cita ya está completada su reclamo a la ARS se pone al día
     if (pid && ars && v.ars_afiliado) await recordarSeguro(c, pid, ars, v.ars_afiliado, q.uid, v.ars_plan);
     await sincronizarReclamo(c, cid, q.uid);
+    if (!igual && (conDesc || est.cambios.length)) await avisarDescuento(c, cid, q.uid, est.subtotal, final, est.cambios); // av-3
     if (!id && i.lista_espera)
       await ej(`INSERT INTO agenda.lista_espera (cita_id, paciente_id, nombre, telefono, email, estudio, medico_id, preferencia, estado, creado_por, creado_en)
           VALUES (:c, :p, :n, :t, :e, :es, :m, 'cualquiera', 'esperando', :u, now())`, { c: cid, p: pid, n: nombre, t: telefono, e: v.email, es: est.resumen, m: medico, u: q.uid }, c);
@@ -164,6 +166,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion, canal?: 'eco') {
   if ('fuera' in r && r.fuera) return { ok: false as const, conflicto: true, fuera: true, msg: `${r.fuera}.` };
   if ('repetida' in r && r.repetida) return { ok: true as const, id: r.id, msg: 'La cita ya estaba agendada.' };
   const x = r as { id: number; pid: number | null; auto: boolean; antes: string | null };
+  despacharLuego();
   await log(q, id ? 'editar_cita' : 'crear_cita', `Cita #${x.id} ${id ? 'editada' : 'creada'} para ${nombre} · ${inicio}`, p, x.id);
   // Confirmación al paciente (solo al crear y si se pidió): correo / WhatsApp marcados en el formulario, SMS según Configuración
   // doc-5b: al editar, si cambió el día o la hora y se marcó «Avisar al paciente», el aviso Cambio de cita

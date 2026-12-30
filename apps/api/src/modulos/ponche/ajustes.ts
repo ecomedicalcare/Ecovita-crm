@@ -1,3 +1,5 @@
+import { despacharLuego } from '../avisos/eventos';
+import { avisarCorreccion } from '../avisos/eventos-ponche';
 import { NOMBRE_MARCA, revisarAjusteSchema, revisarDispositivoSchema, type AjusteFila } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno } from '@/lib/pg';
@@ -35,10 +37,11 @@ export async function revisarAjuste(q: Quien, i: unknown, p: Peticion) {
       { s: estado, u: q.uid, n: r.nota ?? null, id: r.id }, c);
     if (r.aprobar) await ej(`INSERT INTO nomina.marcas (empleado_id, tipo, hora, origen, ajuste_id, reemplaza_id, usuario_id)
       SELECT empleado_id, tipo, hora, 'ajuste', id, marca_id, :u FROM nomina.ajustes_marca WHERE id = :id`, { u: q.uid, id: r.id }, c);
+    if (r.aprobar) await avisarCorreccion(c, r.id, a.nombre, a.tipo, q.uid); // av-5
     await registrarLog(q.uid, r.aprobar ? 'aprobar_correccion' : 'rechazar_correccion', 'ponche',
       `${r.aprobar ? 'Aprobó' : 'Rechazó'} la corrección de ${NOMBRE_MARCA[a.tipo].toLowerCase()} de ${a.nombre}`, p, { referencia: r.id });
     return { mensaje: r.aprobar ? 'Corrección aprobada: la marca quedó agregada.' : 'Corrección rechazada.' };
-  });
+  }).then((x) => { despacharLuego(); return x; });
 }
 
 /** Aprobar un teléfono nuevo revoca el anterior: cada persona marca con uno solo (D4). */

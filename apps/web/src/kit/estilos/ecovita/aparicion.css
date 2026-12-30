@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    Aparición sutil de cada pantalla — PROPIO DE ECOVITA (pedido de Carlos).
    Al abrir un módulo, sus contenedores emergen uno tras otro: suben 10 px y ganan opacidad en 0,28 s (sin desenfoque desde el 8-dic-2026: Chrome lo contaba como salto),
-   con 30 ms entre uno y otro y como mucho 5 escalones (auditoría de interfaz, 27-dic-2026) (marco/Aparicion.tsx pone la clase y el orden en --eco-i).
+   con 30 ms entre uno y otro y como mucho 5 escalones: 400 ms en total (Carlos, 30-dic-2026) (marco/Aparicion.tsx pone la clase y el orden en --eco-i).
    Respeta «Movimiento» apagado en Personalizar y «reducir movimiento» del sistema.
    ═══════════════════════════════════════════════════════════════ */
 .eco-aparece {
