@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Boton, Icono, alternarTemaGota, useTema } from '@/kit';
+import { Boton, BotonIcono, Icono, alternarTemaGota, useTema } from '@/kit';
+import { useBarra } from '@/marco/estado';
 import { abrirCrear, accionesCrear } from '@/marco/crear';
 import { useFavoritos } from '@/marco/barra/useFavoritos';
 import { moduloPorClave, puedeVer, rutaDeClave } from '@/marco/catalogo';
@@ -11,6 +12,7 @@ import { useMarco } from '@/marco/useDatosMarco';
 import { cn } from '@/lib/utils';
 import { areasApps, filtrar, porClaves, recientes } from './areas';
 import { KpisApps } from './Kpis';
+import { PrimerosPasos } from './PrimerosPasos';
 import { Fichas, Rejilla } from './Rejilla';
 
 /**
@@ -25,11 +27,15 @@ const FILA =
 export function PaginaApps() {
   const { usuario, salir } = useAuth();
   const { favs } = useFavoritos();
-  const sb = useMarco()?.contadores ?? null;
+  const marco = useMarco();
+  const sb = marco?.contadores ?? null;
+  const clinica = marco?.clinica.nombreCom.trim();
+  const h = new Date().getHours(), saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const oscuro = useTema().tema === 'dark';
   const [q, setQ] = useState('');
   const acceso = useMemo(() => ({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
-  const areas = useMemo(() => areasApps(acceso), [acceso]);
+  const { alternarPanel, movil } = useBarra();
+  const areas = useMemo(() => areasApps(acceso, !movil), [acceso, movil]);
   const vistas = useMemo(() => filtrar(areas, q), [areas, q]);
   const rec = useMemo(() => recientes(acceso), [acceso]);
   const fav = useMemo(() => porClaves(favs, acceso), [favs, acceso]);
@@ -40,7 +46,14 @@ export function PaginaApps() {
   return (
     // Centrada en tablet y escritorio, como el lanzador de Kontab (Carlos, 12-dic-2026)
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <h1 className="m-0 text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
+      {/* Saludo y empresa activa bajo el título (map-2, Carlos 30-dic-2026); en el celular el título ya está arriba */}
+      <div className="flex flex-col gap-2 max-md:sr-only">
+        <h1 className="m-0 text-2xl font-bold text-foreground">Aplicaciones</h1>
+        <p className="m-0 text-sm text-muted-foreground">
+          {saludo}, {(usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0] || 'de nuevo'}
+          {clinica && ` · ${clinica}`}
+        </p>
+      </div>
       {/* «Crear» a la derecha del buscador, en la misma línea (Carlos, 12-dic-2026); en el celular está el + */}
       <div className="flex items-center gap-2">
         <InputGroup className="min-w-0 flex-1">
@@ -56,6 +69,8 @@ export function PaginaApps() {
             onChange={(e) => setQ(e.target.value)}
           />
         </InputGroup>
+        {/* El menú lateral también se abre desde aquí en el celular (Carlos, 30-dic-2026: antes no había cómo) */}
+        <BotonIcono icono="panel-left" etiqueta="Abrir el menú lateral" className="size-12 shrink-0 md:hidden" onClick={alternarPanel} aria-controls="crmSidebar" />
         {crea && (
           <Boton
             variante="primary"
@@ -70,6 +85,7 @@ export function PaginaApps() {
       </div>
 
       {!buscando && <KpisApps className="max-md:hidden" />}
+      {!buscando && <PrimerosPasos />}
 
       {!buscando && rec.length > 0 && (
         <section className="flex flex-col gap-2" aria-labelledby="apps-rec">

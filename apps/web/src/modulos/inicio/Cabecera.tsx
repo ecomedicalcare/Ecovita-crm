@@ -59,7 +59,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
   return (
     <div className={CAB}>
       <CabeceraPagina clase={CAB_FILA} claseTexto="min-w-0 flex-1 basis-64" claseSub={META} claseAcciones="self-auto print:hidden"
-        icono="layout-dashboard" titulo={`${saludo}, ${nombre}`}
+        icono="house" titulo={`${saludo}, ${nombre}`}
         sub={<>
             {clinica && <span className="font-medium text-foreground md:hidden">{clinica}</span>}
             <span className={PERFIL}><Icono n={perfil.icono} />{perfil.nombre}</span><span>{perfil.lema}</span>

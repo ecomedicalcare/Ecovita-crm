@@ -12,14 +12,16 @@ export interface Area {
 }
 
 const FUERA = new Set(['dashboard', 'apps']);
-const abrible = (m: ModuloCrm | undefined, a: Acceso): m is ModuloCrm => !!m && !m.soon && !!m.u && !FUERA.has(m.k) && puedeVer(m, a);
+const abrible = (m: ModuloCrm | undefined, a: Acceso, conInicio = false): m is ModuloCrm =>
+  !!m && !m.soon && !!m.u && (!FUERA.has(m.k) || (conInicio && m.k === 'dashboard')) && puedeVer(m, a);
 
-export function areasApps(a: Acceso): Area[] {
+/** `conInicio`: en tablet y escritorio no hay barra de abajo, así que el Inicio también va en la rejilla (map-1, 30-dic-2026). */
+export function areasApps(a: Acceso, conInicio = false): Area[] {
   const vistos = new Set<string>();
   const areas: Area[] = [];
   for (const s of SECCIONES) {
     const claves = s.items.flatMap((it) => (typeof it === 'string' ? [it] : it.items));
-    const mods = claves.map((k) => moduloPorClave.get(k)).filter((m): m is ModuloCrm => abrible(m, a) && !vistos.has(m.k));
+    const mods = claves.map((k) => moduloPorClave.get(k)).filter((m): m is ModuloCrm => abrible(m, a, conInicio) && !vistos.has(m.k));
     mods.forEach((m) => vistos.add(m.k));
     if (mods.length) areas.push({ t: s.t ?? 'Inicio', mods });
   }
