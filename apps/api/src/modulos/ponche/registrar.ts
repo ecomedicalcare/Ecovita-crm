@@ -1,3 +1,5 @@
+import { despacharLuego } from '../avisos/eventos';
+import { avisarMarca } from '../avisos/eventos-ponche';
 import { MINUTOS_REPETIDA, NOMBRE_MARCA, permitidas, ultimaVigente, type TipoMarca } from '@ecovita/shared';
 import { guardarArchivo } from '@/lib/archivos';
 import { HttpError } from '@/lib/http';
@@ -30,8 +32,8 @@ export async function ultimaAbierta(empleado: number, hora: number, c?: unknown)
   return ultimaVigente({ ultima: ult.tipo, haceMin: ult.hace / 60, jornada: jornadaEn((await asignaciones(fecha, empleado))[0], fecha) });
 }
 
-export function registrarMarca(m: NuevaMarca): Promise<{ mensaje: string; repetida: boolean }> {
-  return tx(async (c) => {
+export async function registrarMarca(m: NuevaMarca): Promise<{ mensaje: string; repetida: boolean }> {
+  const r = await tx(async (c) => {
     await uno(`SELECT id FROM nomina.empleados WHERE id = :e FOR UPDATE`, { e: m.empleado_id }, c);
     const ult = await ultimaMarca(m.empleado_id, m.hora, c);
     if (ult && ult.tipo === m.tipo && ult.hace < MINUTOS_REPETIDA * 60) return { mensaje: `${NOMBRE_MARCA[m.tipo]} ya estaba marcada.`, repetida: true };
@@ -42,6 +44,9 @@ export function registrarMarca(m: NuevaMarca): Promise<{ mensaje: string; repeti
       VALUES (:e, :t, to_timestamp(:h / 1000.0), :he::timestamptz, :o, :d, :s, :la, :lo, :di, :pr, :f, :fl, :ip, :u)`,
     { e: m.empleado_id, t: m.tipo, h: m.hora, he: m.hora_equipo, o: m.origen, d: m.dispositivo_id, s: m.sucursal_id, la: m.lat, lo: m.lng,
       di: m.distancia_m, pr: m.precision_m, f: foto, fl: m.fuera_linea, ip: m.ip, u: m.usuario_id }, c);
+    await avisarMarca(c, m.empleado_id, m.tipo, m.hora, m.origen); // av-5: asistencia en vivo
     return { mensaje: `${NOMBRE_MARCA[m.tipo]} marcada${m.fuera_linea ? ' (sin internet, queda para revisión)' : ''}.`, repetida: false };
   });
+  if (!r.repetida) despacharLuego();
+  return r;
 }
