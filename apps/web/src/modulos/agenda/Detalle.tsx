@@ -5,7 +5,7 @@ import { ESTADO } from './vistas/clasesLista';
 import { Clinico, Documentos, LineaTiempo, frase } from './DetalleExtras';
 import { Link } from 'react-router-dom';
 import { Origen } from './Origen';
-import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
+import { CANALES_CITA, type CitaAgenda, type OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonEnlace, Icono, Panel, abrirMenu, fechaHora, hace, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { urlArchivo } from '@/lib/archivos';
@@ -142,7 +142,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             <ul className={DET.historial}>{d.logs.map((l, i) => <li key={i} className={l.estado === 'fallido' ? DET.fallo : undefined} title={l.error ?? undefined}><b>{l.tipo.replace(/_/g, ' ')}</b> · {l.canal}{l.estado === 'fallido' ? ' · no llegó' : ''}<small>{fechaHora(l.fecha_envio)}</small></li>)}</ul>
           </section>
         )}
-        <NotaCampo>Registrada {c.fecha_registro ? fechaHora(c.fecha_registro) : '—'}{c.ultimo_recordatorio ? ` · último recordatorio ${hace(c.ultimo_recordatorio)}` : ''}</NotaCampo>
+        <NotaCampo>Registrada {c.fecha_registro ? fechaHora(c.fecha_registro) : '—'}{c.canal ? ` · ${CANALES_CITA[c.canal]}` : ''}{c.creado_por_nombre ? `, por ${c.creado_por_nombre}` : ''}{c.ultimo_recordatorio ? ` · último recordatorio ${hace(c.ultimo_recordatorio)}` : ''}</NotaCampo>
       </div>
     </Panel>
   );

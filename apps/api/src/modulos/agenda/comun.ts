@@ -1,4 +1,4 @@
-import { tienePermiso, type AccessClaims, type CitaAgenda, type EstudioCita, type PermisoPedido } from '@ecovita/shared';
+import { tienePermiso, type AccessClaims, type CanalCita, type CitaAgenda, type EstudioCita, type PermisoPedido } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { sel, uno, type Cliente } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
@@ -40,6 +40,7 @@ export async function festivos(desde: string, hasta: string) {
 export const SQL_CITA = `SELECT c.*, ${fechaSql('c.fecha')} AS fecha_txt, ${fechaSql('c.hora_llegada')} AS llegada_txt, ${fechaSql('c.hora_inicio_atencion')} AS atencion_txt,
     ${fechaSql('c.pagado_at')} AS pagado_txt, ${fechaSql('c.fecha_registro')} AS registro_txt, ${fechaSql('c.ultimo_recordatorio')} AS recordatorio_txt,
     m.nombre AS m_nombre, m.apellido AS m_apellido, m.sexo AS m_sexo, tp.nombre AS metodo_pago_nombre, ars.nombre AS ars_nombre,
+    (SELECT coalesce(nullif(trim(uc.nombre), ''), uc.usuario) FROM seguridad.usuarios uc WHERE uc.id = c.creado_por) AS creado_por_nombre,
     CASE c.cuenta_destino_tipo WHEN 'caja' THEN cch.nombre || ' (Caja Chica)' WHEN 'banco' THEN bk.nombre_banco || coalesce(' — ' || bk.numero_cuenta, '') END AS cuenta_destino_nombre
   FROM agenda.citas c
   LEFT JOIN clinico.medicos m ON m.id = c.medico_id
@@ -85,7 +86,7 @@ export function citaDe(c: Record<string, unknown>, est: EstudioCita[], d: { dura
   const t = fecha.slice(0, 10) === hoy ? turnos.get(Number(c.id)) : undefined;
   return {
     id: Number(c.id), nombre: String(c.nombre || [c.paciente_nombre, c.paciente_apellido].filter(Boolean).join(' ') || 'Sin nombre'), estudio: (c.estudio as string) ?? null, estudios: est, email: (c.email as string) || null, telefono: (c.telefono as string) || null,
-    fecha, hora: hora === '00:00' ? null : hora, estado: String(c.estado ?? 'pendiente'), notas: (c.notas as string) || null, origen: (c.origen as string) || null, urgente: !!c.urgente,
+    fecha, hora: hora === '00:00' ? null : hora, estado: String(c.estado ?? 'pendiente'), notas: (c.notas as string) || null, origen: (c.origen as string) || null, canal: (c.canal as CanalCita) || 'admin', creado_por_nombre: (c.creado_por_nombre as string) || null, urgente: !!c.urgente,
     item_id: n(c.item_id), costo_original: n(c.costo_original), descuento_tipo: (c.descuento_tipo as string) || null, descuento_valor: n(c.descuento_valor),
     descuento_motivo: (c.descuento_motivo as string) || null, costo_final: n(c.costo_final), cedula_pasaporte: (c.cedula_pasaporte as string) || null,
     medico_id: n(c.medico_id), medico_nombre: nombreMedico({ nombre: c.m_nombre, apellido: c.m_apellido, sexo: c.m_sexo }), paciente_id: n(c.paciente_id),

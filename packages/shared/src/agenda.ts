@@ -13,6 +13,12 @@ export const ESTADOS_VISIBLES: Record<EstadoVisible, [string, string]> = {
   pendiente: ['Pendiente', '#f59e0b'], confirmada: ['Confirmada', '#3b82f6'], 'en-sala': ['En sala', '#8b5cf6'], 'en-atencion': ['En atención', '#06b6d4'],
   completada: ['Completada', '#10b981'], cancelada: ['Cancelada', '#94a3b8'], no_show: ['No se presentó', '#ef4444'],
 };
+/** Por dónde entró la cita (agenda.citas.canal) y cómo se nombra en el Resumen. */
+export const CANALES_CITA = {
+  admin: 'Personal en el CRM', conversaciones: 'Desde Conversaciones', eco: 'Eco (asistente)', web: 'Reserva en línea',
+  recepcionista: 'Recepcionista en línea', serie: 'Citas que se repiten', jornada: 'Jornadas de empresas', pos: 'Punto de venta',
+} as const;
+export type CanalCita = keyof typeof CANALES_CITA;
 export const VISTAS_AGENDA = ['day', 'week', 'month', 'year', 'list', 'medicos', 'sala'] as const;
 export type VistaAgenda = (typeof VISTAS_AGENDA)[number];
 
@@ -26,6 +32,8 @@ export interface CitaAgenda {
   id: number; nombre: string; estudio: string | null; estudios: EstudioCita[]; email: string | null; telefono: string | null;
   /** 'AAAA-MM-DD HH:MM:SS' (hora de Santo Domingo) */
   fecha: string; hora: string | null; estado: string; notas: string | null; origen: string | null; urgente: boolean;
+  /** Quién agenda: por dónde entró y qué usuario la creó (null en las de la web o si no se sabe). */
+  canal?: CanalCita; creado_por_nombre?: string | null;
   item_id: number | null; costo_original: number | null; descuento_tipo: string | null; descuento_valor: number | null; descuento_motivo: string | null;
   costo_final: number | null; cedula_pasaporte: string | null; medico_id: number | null; medico_nombre: string | null; paciente_id: number | null;
   metodo_pago_nombre: string | null; cuenta_destino_nombre: string | null; asiento_id: number | null;
@@ -85,6 +93,8 @@ export interface ResumenAgenda extends ResumenAgendaSeries {
   montos: boolean;
   /** Citas agendadas desde la página web y creadas por el personal (CRM), como el dashboard del CRM. */
   por_origen: { web: number; admin: number };
+  /** Quién agenda (Carlos, 30-dic-2026): citas por canal y, con «Ver estadísticas», por persona. */
+  quien: { canales: { canal: CanalCita; n: number }[]; personas: { id: number; nombre: string; rol: string; n: number }[] | null };
   por_estado: { pendiente: number; confirmada: number; completada: number; cancelada: number; no_show: number };
   facturado: number; citas_con_costo: number; promedio: number; cobrado: number; cobradas: number; pendiente_cobro: number; por_cobrar: number; perdido: number;
   por_metodo: { metodo: string; n: number; total: number }[];
