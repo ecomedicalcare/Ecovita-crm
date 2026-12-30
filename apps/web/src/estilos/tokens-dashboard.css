@@ -157,3 +157,17 @@
 @utility cifra-alerta-panel-tv {
   @apply min-w-[3ch] text-[length:1.4em];
 }
+/*
+ * Cada bloque del Dashboard se dibuja y se recalcula solo cuando está cerca de la pantalla (28-dic-2026): al cambiar a
+ * claro u oscuro, el navegador recalculaba los estilos de los ~3.500 elementos del panel; así salta los de abajo
+ * (−40 %). El alto que tuvo la última vez queda guardado (`auto`) para que el scroll no salte. Las sombras y el
+ * «levantarse» al pasar el mouse salen del bloque (overflow-clip-margin); los menús y burbujas van en portal. El Dock
+ * queda fuera porque sus íconos crecen por encima de su caja.
+ */
+@utility bloques-diferidos {
+  & > :not(.ck-dock) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 30rem;
+    overflow-clip-margin: 1.5rem;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { SERIES_GRAF } from '@ecovita/shared';
 import { prefsGraficos } from './temaChart';
 
@@ -21,14 +21,34 @@ const leer = (): Paleta => {
   return s ? { ...p, acc: s[0]!, acc2: s[1]!, g1: s[0]!, g2: s[2]!, series: s } : { ...p, series: [p.acc, p.acc2, p.g2, ...[4, 5, 6, 7].map((n, i) => v(`--graf-serie-${n}`, SERIES_APOYO[i]!))] };
 };
 
+/**
+ * Una sola lectura para todas las gráficas (28-dic-2026): antes cada gráfica tenía su propio vigilante y leía las
+ * variables por su cuenta; al cambiar a claro u oscuro, cada lectura entre dos renders obligaba al navegador a
+ * recalcular los estilos de toda la página otra vez (en el Dashboard, una por gráfica).
+ */
+let actual: Paleta | null = null;
+const oyentes = new Set<() => void>();
+let pedido = 0;
+const releer = () => {
+  if (pedido) return;
+  pedido = requestAnimationFrame(() => {
+    pedido = 0;
+    const n = leer();
+    if (actual && JSON.stringify(n) === JSON.stringify(actual)) return;
+    actual = n;
+    oyentes.forEach((f) => f());
+  });
+};
+let vigilando = false;
+const vigilar = () => {
+  if (vigilando || typeof window === 'undefined') return;
+  vigilando = true;
+  window.addEventListener('crm:preferencias', releer);
+  new MutationObserver(releer).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-pal'] });
+};
+const suscribir = (f: () => void) => { vigilar(); oyentes.add(f); return () => { oyentes.delete(f); }; };
+const foto = () => (actual ??= leer());
+
 export function usePaleta(): Paleta {
-  const [p, setP] = useState<Paleta>(leer);
-  useEffect(() => {
-    const otra = () => requestAnimationFrame(() => setP((a) => { const n = leer(); return JSON.stringify(n) === JSON.stringify(a) ? a : n; }));
-    window.addEventListener('crm:preferencias', otra);
-    const mo = new MutationObserver(otra);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-pal'] });
-    return () => (window.removeEventListener('crm:preferencias', otra), mo.disconnect());
-  }, []);
-  return p;
+  return useSyncExternalStore(suscribir, foto, foto);
 }
