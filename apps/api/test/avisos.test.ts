@@ -44,3 +44,13 @@ describe('clasificar (avisos de seguridad)', () => {
     expect(clasificar({ accion: 'crear_cita', hora: '23:00', dia: 7 }, '07:00', '20:00')).toBeNull();
   });
 });
+
+describe('pdfCierre', () => {
+  it('arma un PDF con acentos y sin romperse con emojis o muchas filas', async () => {
+    const { pdfCierre } = await import('../src/modulos/avisos/cierre-pdf');
+    const filas = Array.from({ length: 80 }, (_, i) => ({ nombre: `Señora Peña ${i} 💵`, total: 100 * i, cantidad: i }));
+    const b = await pdfCierre({ ...base, total: 5000, cobros: 3, metodos: filas }, 'Clínica Ñandú');
+    expect(b.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(b.length).toBeGreaterThan(1500);
+  });
+});

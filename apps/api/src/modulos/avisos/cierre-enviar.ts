@@ -7,7 +7,11 @@ import { nombreClinica } from '../agenda/avisos/plantillas';
 import { accesoDe, temasDe } from './comun';
 import { datosCierre, type Cierre } from './cierre';
 import { htmlCierre, resumenCorto } from './cierre-html';
+import { pdfCierre } from './cierre-pdf';
+import { entregar } from './entregar';
 import { enviarPush } from './push';
+
+const adjunto = async (c: Cierre, clinica: string) => ({ filename: `cierre-${c.desde}${c.desde !== c.hasta ? `-a-${c.hasta}` : ''}.pdf`, content: await pdfCierre(c, clinica), contentType: 'application/pdf' });
 
 /**
  * Envío del cierre automático del día (av-4) y del resumen semanal de los lunes. Sale a quien tenga el tema «Caja y
@@ -22,10 +26,10 @@ async function tomarMarca(clave: string, valor: string) {
     ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, actualizado_en = now() WHERE sistema.configuracion.valor IS DISTINCT FROM excluded.valor RETURNING id`, { c: clave, v: valor }));
 }
 
-type Dest = { usuario_id: number; canal: CanalAviso; email: string | null; nombre: string };
+type Dest = { usuario_id: number; canal: CanalAviso; email: string | null; telefono: string | null; nombre: string };
 
 export async function enviarCierre(desde: string, hasta: string) {
-  const subs = await sel<Dest>(`SELECT DISTINCT s.usuario_id::int AS usuario_id, s.canal, u.email, coalesce(nullif(u.nombre, ''), u.usuario) AS nombre
+  const subs = await sel<Dest>(`SELECT DISTINCT s.usuario_id::int AS usuario_id, s.canal, u.email, u.telefono, coalesce(nullif(u.nombre, ''), u.usuario) AS nombre
     FROM sistema.avisos_suscripciones s JOIN seguridad.usuarios u ON u.id = s.usuario_id AND u.activo AND u.deleted_at IS NULL WHERE s.tema = 'caja' AND s.activo`);
   const clinica = await nombreClinica();
   const cache = new Map<boolean, Cierre>();
@@ -40,9 +44,11 @@ export async function enviarCierre(desde: string, hasta: string) {
     cache.set(conPonche, c);
     const asunto = `${desde === hasta ? 'Cierre del día' : 'Resumen de la semana'} · ${resumenCorto(c)}`;
     const extra = desde === hasta ? (await pendientesCierre(d.usuario_id, d.canal)).filter((x) => temas.includes(x.tema)) : [];
+    const titulo = desde === hasta ? 'Cierre del día' : 'Resumen de la semana';
     const r = d.canal === 'correo'
-      ? d.email ? await correo(d.email, d.nombre, asunto, htmlCierre(c, clinica, extra.map((x) => x.it), env().APP_URL), asunto) : { ok: false, error: 'Sin correo en su perfil' }
-      : await enviarPush(d.usuario_id, { titulo: desde === hasta ? 'Cierre del día' : 'Resumen de la semana', cuerpo: resumenCorto(c), url: '/en-vivo', etiqueta: 'cierre' });
+      ? d.email ? await correo(d.email, d.nombre, asunto, htmlCierre(c, clinica, extra.map((x) => x.it), env().APP_URL), asunto, [await adjunto(c, clinica)]) : { ok: false, error: 'Sin correo en su perfil' }
+      : d.canal === 'whatsapp' ? await entregar('whatsapp', { id: d.usuario_id, email: d.email, telefono: d.telefono, nombre: d.nombre }, titulo, [{ titulo: resumenCorto(c), cuerpo: '', url: null }])
+        : await enviarPush(d.usuario_id, { titulo, cuerpo: resumenCorto(c), url: '/en-vivo', etiqueta: 'cierre' });
     if (extra.length) await ej(`UPDATE sistema.avisos_envios SET estado = :e, error = :err, enviado_en = now() WHERE id = ANY(:ids::bigint[])`,
       { e: r.ok ? 'enviado' : 'fallido', err: r.error ?? null, ids: extra.map((x) => x.id) });
     if (r.ok) enviados++; else fallidos++;
@@ -79,5 +85,6 @@ export async function cierreDePrueba(uid: number) {
   const hoy = (await uno<{ d: string }>(`SELECT to_char(now() AT TIME ZONE '${ZONA}', 'YYYY-MM-DD') AS d`))!.d;
   const c = await datosCierre(hoy, hoy, !!a && temasDe(a.rol, a.permisos).includes('asistencia'));
   const asunto = `Cierre del día (prueba, hasta ahora) · ${resumenCorto(c)}`;
-  return correo(u.email, u.nombre, asunto, htmlCierre(c, await nombreClinica(), [], env().APP_URL), asunto);
+  const clinica = await nombreClinica();
+  return correo(u.email, u.nombre, asunto, htmlCierre(c, clinica, [], env().APP_URL), asunto, [await adjunto(c, clinica)]);
 }

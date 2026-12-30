@@ -19,17 +19,17 @@ const desde = (subs: SuscripcionAviso[], temas: string[]): Estado =>
     const s = subs.find((x) => x.tema === t && x.activo) ?? subs.find((x) => x.tema === t);
     return [t, { activo: !!s?.activo, frecuencia: s?.frecuencia ?? temaAviso(t)!.frecuencia }];
   }));
-type Canal = 'correo' | 'push';
+type Canal = 'correo' | 'push' | 'whatsapp';
 /** Canales elegidos: los que tienen algún aviso activo; sin ninguno, correo (el que ya funciona en todos lados). */
 const canalesDe = (subs: SuscripcionAviso[]): Record<Canal, boolean> => {
   const usa = (c: Canal) => subs.some((s) => s.canal === c && s.activo);
-  return usa('correo') || usa('push') ? { correo: usa('correo'), push: usa('push') } : { correo: true, push: false };
+  return usa('correo') || usa('push') || usa('whatsapp') ? { correo: usa('correo'), push: usa('push'), whatsapp: usa('whatsapp') } : { correo: true, push: false, whatsapp: false };
 };
 
 export function MisAvisos() {
   const { datos: d, error } = useConsulta<Datos>(CLAVE_MIOS, (s) => leerMios(s));
   const [e, setE] = useState<Estado>({});
-  const [canales, setCanales] = useState<Record<Canal, boolean>>({ correo: true, push: false });
+  const [canales, setCanales] = useState<Record<Canal, boolean>>({ correo: true, push: false, whatsapp: false });
   const [ocupado, setOcupado] = useState<'' | 'guardar' | 'prueba'>('');
   useEffect(() => { if (d) { setE(desde(d.suscripciones, d.temas)); setCanales(canalesDe(d.suscripciones)); } }, [d]);
 
@@ -41,10 +41,9 @@ export function MisAvisos() {
   const guardar = async () => {
     setOcupado('guardar');
     try {
-      // WhatsApp (av-3) se conserva tal cual; correo y celular salen de los interruptores
-      const otros = d.suscripciones.filter((s) => s.canal === 'whatsapp');
-      const elegidos = (['correo', 'push'] as const).filter((c) => canales[c]);
-      await guardarMios([...otros, ...Object.entries(e).flatMap(([tema, x]) => elegidos.map((canal) => ({ tema, canal, frecuencia: x.frecuencia, activo: x.activo })))]);
+      // Cada canal elegido lleva los mismos temas; por WhatsApp solo salen lo urgente y el cierre (lo decide el servidor)
+      const elegidos = (['correo', 'push', 'whatsapp'] as const).filter((c) => canales[c]);
+      await guardarMios([...Object.entries(e).flatMap(([tema, x]) => elegidos.map((canal) => ({ tema, canal, frecuencia: x.frecuencia, activo: x.activo })))]);
       toast('ok', 'Tus avisos quedaron guardados.');
     } catch (x) { toast('error', x instanceof ErrorApi ? x.message : 'No se pudieron guardar tus avisos.'); }
     setOcupado('');
@@ -63,8 +62,9 @@ export function MisAvisos() {
     <Caja titulo="Avisos al celular" icono="bell-ring" color="var(--ck-acc)"
       ayuda="Elige qué te avisa Ecognia, cada cuánto y por dónde. Las irregularidades siempre salen al momento."
       extra={<BotonEnlace variante="ghost" icono="activity" href="/en-vivo">Ver en vivo</BotonEnlace>}>
-      <Canales correo={canales.correo} push={canales.push} direccion={d.correo}
-        onCorreo={(v) => setCanales((c) => ({ ...c, correo: v }))} onPush={(v) => setCanales((c) => ({ ...c, push: v }))} />
+      <Canales correo={canales.correo} push={canales.push} whatsapp={canales.whatsapp} direccion={d.correo} telefono={d.telefono}
+        onCorreo={(v) => setCanales((c) => ({ ...c, correo: v }))} onPush={(v) => setCanales((c) => ({ ...c, push: v }))}
+        onWhatsapp={(v) => setCanales((c) => ({ ...c, whatsapp: v }))} />
       <ul className="m-0 grid list-none p-0">
         {temas.map((t) => e[t.clave] && <FilaTema key={t.clave} tema={t} activo={e[t.clave]!.activo} frecuencia={e[t.clave]!.frecuencia}
           onActivo={(v) => poner(t.clave, { activo: v })} onFrecuencia={(f) => poner(t.clave, { frecuencia: f })} />)}
