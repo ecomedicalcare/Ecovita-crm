@@ -19,13 +19,13 @@ export function TituloMovil({ actual }: { actual: ModuloCrm | null }) {
   const pathname = useLocation().pathname.replace(/(.)\/+$/, '$1');
   const navegar = useNavigate();
   const titulo = pathname === '/' || pathname === '/inicio' ? 'Inicio' : pathname === '/apps' ? 'Apps' : actual ? nombreCorto(actual.k, actual.l) : tituloDeRuta(pathname, actual);
-  // RES-004 (map-final): a 240-320 px el nombre baja a dos líneas en vez de quedar en «P…»
-  const clase = 'm-0 min-w-0 line-clamp-2 wrap-break-word text-lg xxs:text-base leading-tight font-bold text-foreground';
+  // RES-004 (map-final): a 240-320 px sin logo ni ícono, el nombre entero o en dos líneas en vez de «P…»
+  const clase = 'm-0 min-w-0 line-clamp-2 text-lg xxs:text-base leading-tight font-bold text-foreground';
   if (PRINCIPALES.has(pathname)) {
     return (
       <div className="flex min-w-0 items-center gap-2 md:hidden">
-        <img src={MARCA.letra} alt={MARCA.nombre} className="size-8 shrink-0 dark:hidden" />
-        <img src={MARCA.letraOscuro} alt={MARCA.nombre} className="hidden size-8 shrink-0 dark:block" />
+        <img src={MARCA.letra} alt={MARCA.nombre} className="size-8 shrink-0 dark:hidden xxs:hidden" />
+        <img src={MARCA.letraOscuro} alt={MARCA.nombre} className="hidden size-8 shrink-0 dark:block xxs:dark:hidden" />
         <p className={clase}>{titulo}</p>
       </div>
     );

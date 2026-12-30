@@ -21,7 +21,8 @@ export default function PaginaContactos() {
   const page = Number(sp.get('p')) || 1, [q, setQ] = useState(sp.get('q') ?? '');
   const [form, setForm] = useState<Partial<Contacto> | null>(sp.has('nuevo') ? {} : null);
   const k = api.claveLista(vista, sp.get('q') ?? '', page), { datos: d, error, recargar } = useConsulta(k, () => api.lista(k), { mantener: true });
-  const urlSet = (c: Record<string, string | number | null>) => { const n = new URLSearchParams(sp); for (const [a, v] of Object.entries(c)) { if (!v || (a === 'vista' && v === 'todos')) n.delete(a); else n.set(a, String(v)); } setSp(n, { replace: true }); };
+  // NAV-011 (30-dic-2026): pestaña y página quedan en el historial (Atrás vuelve a la vista anterior); lo que se escribe, no
+  const urlSet = (c: Record<string, string | number | null>, empujar = false) => { const n = new URLSearchParams(sp); for (const [a, v] of Object.entries(c)) { if (!v || (a === 'vista' && v === 'todos')) n.delete(a); else n.set(a, String(v)); } setSp(n, { replace: !empujar }); };
   useEffect(() => { const t = window.setTimeout(() => { if (q !== (sp.get('q') ?? '')) urlSet({ q, p: null }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const id = Number(sp.get('id')); if (id && d) { const c = d.items.find((x) => x.id === id); if (c) setForm(c); } }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   // ?nuevo=1 también estando ya en Contactos (hoja «Crear», app-3)
@@ -36,7 +37,7 @@ export default function PaginaContactos() {
     try { toast('ok', (await api.importarEmpresas()).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
   const v = d?.vistas;
-  const pag = d && d.total > 0 ? <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => urlSet({ p })} /> : undefined;
+  const pag = d && d.total > 0 ? <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => urlSet({ p }, true)} /> : undefined;
   return (
     <Pagina>
       <CabeceraPagina icono="contact" titulo="Contactos" sub="Clientes y proveedores en un solo lugar: los usan Ventas, Compras, Inventario y Tesorería."
@@ -44,7 +45,7 @@ export default function PaginaContactos() {
           {editable && !!d?.empresasSinVincular && <Boton icono="building-2" onClick={() => void importar()}>Traer {nf(d.empresasSinVincular)} empresa{d.empresasSinVincular === 1 ? '' : 's'}</Boton>}
           {editable && <Boton variante="primary" icono="plus" onClick={() => { setForm({}); urlSet({ nuevo: 1 }); }}>Nuevo contacto</Boton>}
         </AccionesCabecera>} />
-      <PestanasGoo etiqueta="Vistas de contactos" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })}
+      <PestanasGoo etiqueta="Vistas de contactos" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null }, true)}
         pestanas={VISTAS_CONTACTOS.map(([k2, t, ic]) => ({ valor: k2, etiqueta: t, icono: ic, contador: v?.[k2] }))} />
       <Cifras cifras={([['contact', 'Activos', v?.todos], ['user-check', 'Clientes', v?.clientes], ['truck', 'Proveedores', v?.proveedores], ['archive', 'Inactivos', v?.inactivos]] as const)
         .map(([icono, etiqueta, n]) => ({ icono, etiqueta, valor: n === undefined ? '—' : nf(n) }))} />

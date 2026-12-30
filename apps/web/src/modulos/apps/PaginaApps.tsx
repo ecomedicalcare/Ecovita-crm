@@ -10,10 +10,11 @@ import { moduloPorClave, puedeVer, rutaDeClave } from '@/marco/catalogo';
 import { abrirPersonalizar } from '@/marco/encabezado/Personalizar';
 import { useMarco } from '@/marco/useDatosMarco';
 import { cn } from '@/lib/utils';
-import { areasApps, filtrar, porClaves, recientes } from './areas';
+import { areasApps, filtrar, porClaves, recientes, resumir } from './areas';
 import { KpisApps } from './Kpis';
 import { FILA, PrimerosPasos } from './PrimerosPasos';
 import { Fichas, Rejilla } from './Rejilla';
+import { VolverLateral } from './VolverLateral';
 
 /**
  * Vista aplicaciones (app-4, plan-vista-app.md; Carlos 12-dic-2026). En el celular es la pestaña «Apps» de la barra
@@ -34,7 +35,8 @@ export function PaginaApps() {
   const acceso = useMemo(() => ({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
   const { alternarPanel, movil, abierto } = useBarra();
   const areas = useMemo(() => areasApps(acceso, !movil), [acceso, movil]);
-  const vistas = useMemo(() => filtrar(areas, q), [areas, q]);
+  const resumidas = useMemo(() => resumir(areas, movil), [areas, movil]);
+  const vistas = useMemo(() => (q.trim() ? filtrar(areas, q) : resumidas), [areas, resumidas, q]);
   const rec = useMemo(() => recientes(acceso), [acceso]);
   const fav = useMemo(() => porClaves(favs, acceso), [favs, acceso]);
   const ayuda = moduloPorClave.get('ayuda');
@@ -52,6 +54,7 @@ export function PaginaApps() {
         sub={`${saludo}, ${(usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0] || 'de nuevo'}${clinica ? ` · ${clinica}` : ''}`}
         clase="max-md:sr-only"
       />
+      {!buscando && <VolverLateral />}
       {/* «Crear» a la derecha del buscador, en la misma línea (Carlos, 12-dic-2026); en el celular está el + */}
       <div className="flex items-center gap-2">
         <InputGroup className="min-w-0 flex-1">
@@ -113,6 +116,7 @@ export function PaginaApps() {
       )}
 
       {!buscando && (
+        // En el celular, Cuenta también lleva novedades y privacidad (en tablet y escritorio van en «Cuenta y ayuda»)
         <section className="flex flex-col gap-2 md:hidden" aria-labelledby="apps-cuenta">
           <h2 id="apps-cuenta" className={TITULO_SEC}>
             Cuenta
@@ -121,6 +125,10 @@ export function PaginaApps() {
             <Link to="/perfil" className={FILA}>
               <Icono n="user-round" />
               Mi perfil
+            </Link>
+            <Link to={rutaDeClave('novedades')} className={FILA}>
+              <Icono n="sparkles" />
+              Novedades
             </Link>
             <button type="button" className={FILA} onClick={(e) => abrirPersonalizar(e.currentTarget)}>
               <Icono n="palette" />
@@ -145,6 +153,10 @@ export function PaginaApps() {
                 Ayuda
               </Link>
             )}
+            <Link to={rutaDeClave('privacidad')} className={FILA}>
+              <Icono n="shield-check" />
+              Privacidad y términos
+            </Link>
             <button
               type="button"
               className={cn(FILA, 'text-destructive-texto [&_svg]:text-destructive-texto')}
