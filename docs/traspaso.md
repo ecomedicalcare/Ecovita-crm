@@ -210,6 +210,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-dic-2026)
 
+> **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
+> Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de
+> crédito, descuentos, ponche y seguridad (bitácora), y el cierre del día a las 20:00 con el resumen de los lunes. Todo se
+> despacha en `/api/cron/agenda` y queda apagado hasta `ecognia_envios_automaticos`. Falta: WhatsApp (plantillas de Meta)
+> y `probador-botones` con base de prueba.
+>
 > **`mov-0…mov-6` · Movimiento y transiciones (29-dic, PR #643–#648).** Plan `docs/plan-auditoria-estilo-movimiento.md`. Conteo
 > en el CI (`npm run movimiento-tope`), catálogo en /kit › Movimiento, pieza `Relleno`, utilidades `dur-control/panel/entrada`,
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
