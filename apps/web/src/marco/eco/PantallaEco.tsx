@@ -70,7 +70,7 @@ export function PantallaEco({ abierto, onCerrar, pedido }: { abierto: boolean; o
     <D.Root open={abierto} onOpenChange={(o) => !o && cerrar()}>
       <D.Portal>
         <D.Content data-theme="dark" aria-describedby="eco-saludo" onOpenAutoFocus={(e) => e.preventDefault()} onCloseAutoFocus={alCerrar}
-          className="eco-noche fixed inset-0 text-foreground outline-none animable:data-[state=closed]:animate-eco-cierra animable:data-[state=open]:animate-eco-abre">
+          className="eco-noche eco-telon fixed inset-0 text-foreground outline-none">
           <Interior eco={eco} pagina={pagina} onCerrar={cerrar} onIrse={onCerrar} volver={volver} soltar={soltar} contada={contada} abierto={abierto} voz={voz} setVoz={setVoz} vista0={pedido?.pregunta ? 'esfera' : vista0} onRecorrer={recorrer} />
         </D.Content>
       </D.Portal>
