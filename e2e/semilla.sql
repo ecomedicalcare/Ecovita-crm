@@ -40,3 +40,14 @@ INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT u.id, p FROM
 INSERT INTO seguridad.usuario_panel (usuario_id, vista) SELECT id, 'medico' FROM seguridad.usuarios WHERE usuario = 'e2e-medico' ON CONFLICT (usuario_id) DO NOTHING;
 -- eco-5: los usuarios de prueba empiezan con los avisos de Eco apagados, para que no tapen lo que prueba cada flujo (55-eco los enciende)
 INSERT INTO sistema.eco_avisos (usuario_id, encendidos, bienvenida) SELECT id, false, now() FROM seguridad.usuarios WHERE usuario IN ('e2e', 'e2e-medico') ON CONFLICT (usuario_id) DO UPDATE SET encendidos = false, bienvenida = now();
+
+-- CI en paralelo (30-dic-2026): paciente FICTICIO 1, que usan muchos flujos (PAC = 1). Antes lo creaba 11-corte, que ahora
+-- puede correr en otra máquina; con la semilla cada parte lo tiene desde el arranque.
+INSERT INTO clinico.pacientes (id, nombre, apellido, sexo, telefono) OVERRIDING SYSTEM VALUE
+VALUES (1, 'Paciente', 'Ficticio Uno', 'F', '8095550001') ON CONFLICT (id) DO NOTHING;
+SELECT setval(pg_get_serial_sequence('clinico.pacientes', 'id'), greatest(1, (SELECT max(id) FROM clinico.pacientes)));
+-- Los usuarios ficticios ya aceptaron los Términos (versión de packages/shared/src/legal-version.ts). En el orden de antes
+-- los aceptaba un flujo anterior; en una máquina aparte el aviso salía encima de Eco. Si la versión sube, se cambia aquí.
+INSERT INTO seguridad.aceptaciones_legales (usuario_id, documento, version, accion)
+SELECT id, d, '2026.11', CASE d WHEN 'terminos' THEN 'aceptado' ELSE 'visto' END FROM seguridad.usuarios, unnest(ARRAY['terminos', 'cookies']) d
+ON CONFLICT DO NOTHING;

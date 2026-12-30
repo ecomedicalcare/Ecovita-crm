@@ -181,3 +181,4 @@ export * from './conversaciones.js';
 export * from './eco-esfera.js';
 export * from './id.js';
 export * from './novedades.js';
+export * from './avisos.js';

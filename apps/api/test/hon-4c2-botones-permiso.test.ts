@@ -7,6 +7,9 @@ const liq = vi.hoisted(() => ({ id: 1, medico_id: 3, medico: 'Ana Ficticia', mes
   persona: 'sociedad', rnc: null, emite_comprobante: false, produccion: 10000, ajustes_previos: 0, minimo: null, complemento: 0, manuales: 0,
   bruto: 10000, retencion_pct: 0, retencion: 0, neto: 10000, calculada_por: 9, objeciones: 0, calculo: '', aprobacion: null, anulacion: null,
   ncf: null, ncf_origen: null, compra_id: null, pagado: 0 }));
+// av-3 y av-5: los avisos al celular no se prueban aquí
+vi.mock('../src/modulos/avisos/eventos', () => ({ despacharLuego: vi.fn(), avisarCobro: vi.fn(), avisarCobroAnulado: vi.fn(), avisarVentaAnulada: vi.fn(), avisarNotaCredito: vi.fn(), avisarDescuento: vi.fn() }));
+vi.mock('../src/modulos/avisos/eventos-ponche', () => ({ avisarMarca: vi.fn(), avisarCorreccion: vi.fn() }));
 vi.mock('@/lib/pg', () => ({
   uno: vi.fn(async (s: string) => (s.includes('count(*)') ? { n: 0 } : s.includes('honorario_liquidaciones') ? liq : null)),
   sel: vi.fn(async () => []), ej: vi.fn(async () => 1), tx: vi.fn(async (f: (c: unknown) => unknown) => f({})),

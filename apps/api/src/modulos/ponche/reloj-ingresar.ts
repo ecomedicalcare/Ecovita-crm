@@ -1,3 +1,5 @@
+import { despacharLuego } from '../avisos/eventos';
+import { avisarMarca } from '../avisos/eventos-ponche';
 import { deducirTipo, horaDeReloj, tipoDeEstado, type FilaReloj, type Jornada, type ResultadoIngreso } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { asignaciones, jornadaEn, ZONA } from './comun';
@@ -61,12 +63,15 @@ export async function ingresarMarcas(reloj: RelojDb, filas: FilaReloj[], modo: '
       const tipo = tecla ?? deducirTipo({ ultima: ult?.tipo ?? null, haceMin: ult ? ult.hace / 60 : null,
         jornada: await jornadaDe(emp, ult ? fechaRD(f.ms - ult.hace * 1000) : fecha) });
       const fuera = modo === 'vivo' && ahora - f.ms > DESFASE_REVISAR_MS;
-      return (await ej(`INSERT INTO nomina.marcas (empleado_id, tipo, hora, hora_equipo, origen, reloj_id, sucursal_id, fuera_linea)
+      const ok = (await ej(`INSERT INTO nomina.marcas (empleado_id, tipo, hora, hora_equipo, origen, reloj_id, sucursal_id, fuera_linea)
         VALUES (:e, :t, to_timestamp(:h / 1000.0), to_timestamp(:h / 1000.0), 'reloj', :r, :s, :fl) ON CONFLICT DO NOTHING`,
       { e: emp, t: tipo, h: f.ms, r: reloj.id, s: reloj.sucursal_id, fl: fuera }, c)) > 0;
+      if (ok) await avisarMarca(c, emp, tipo, f.ms, 'reloj'); // av-5
+      return ok;
     });
     if (nueva) r.guardadas++; else r.repetidas++;
   }
+  if (r.guardadas) despacharLuego();
   if (desfase !== null) await ej(`UPDATE nomina.relojes_ponche SET desfase_seg = :d WHERE id = :r`, { d: desfase, r: reloj.id });
   r.mensaje = [`${r.guardadas} marca${r.guardadas === 1 ? '' : 's'} guardada${r.guardadas === 1 ? '' : 's'}`,
     r.repetidas && `${r.repetidas} repetida${r.repetidas === 1 ? '' : 's'}`,
