@@ -19,6 +19,8 @@
 - Nuevo · Avisos al celular: el cierre del día llega con su PDF adjunto, listo para imprimir o guardar.
 - Nuevo · Avisos al celular: aviso al momento cuando un turno de caja cierra con sobrante o faltante, y cuando un
   supervisor aprueba la diferencia.
+- Mejora · Avisos al celular: los cobros de citas sin factura en la Agenda también avisan y suman en «En vivo», igual que en
+  el cierre del día.
 - Nuevo · Configuración › Notificaciones: «Ajustes de los avisos» para elegir la hora del cierre, el resumen de los
   lunes, desde cuánto efectivo o descuento se avisa al momento y el horario de la clínica.
 - Mejora · Aplicaciones: arriba pregunta «¿Quieres volver al menú lateral?» con un botón para volver a la vista normal.

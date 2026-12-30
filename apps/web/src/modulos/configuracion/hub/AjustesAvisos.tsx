@@ -31,7 +31,7 @@ export function AjustesAvisos() {
 
   return (
     <Tarjeta id="cfgNtAvisosAjustes" icono="sliders-horizontal" tinte="teal" titulo="Ajustes de los avisos" desc="Hora del cierre del día y qué cuenta como fuera de lo normal"
-      extra={<Boton variante="primary" icono="save" ocupado={ocupado} disabled={!a} onClick={() => void guardar()}>Guardar ajustes</Boton>}>
+      extra={<Boton variante="ghost" icono="save" ocupado={ocupado} disabled={!a} onClick={() => void guardar()}>Guardar ajustes</Boton>}>
       {error && !a ? <Vacio icono="sliders-horizontal" titulo="No se pudieron cargar los ajustes" detalle={error} error /> : !a ? <Cargando /> : (
         <div className="grid gap-6">
           <div className="grid gap-4 sm:grid-cols-2">
