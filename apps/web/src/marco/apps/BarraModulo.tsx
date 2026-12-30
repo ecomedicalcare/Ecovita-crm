@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
-import { Deslizable, IconoLucide, abrirMenu } from '@/kit';
+import { IconoLucide, abrirMenu, useDesvanecer } from '@/kit';
 import { cn } from '@/lib/utils';
 import { SECCIONES, esActivo, moduloDeRuta, moduloPorClave, puedeAlguno, puedeVer, rutaDe } from '../catalogo';
 import { useCruce } from '../cruce';
@@ -17,7 +17,31 @@ import { nombreCorto } from './nombres';
  */
 const ENLACE =
   'inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground no-underline outline-none transition-colors dur-control hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12 [&_svg]:size-4 dark:hover:bg-foreground/8';
-const ACTIVO = 'bg-primary/12 font-semibold text-foreground dark:bg-primary-claro/16 [&_svg]:text-primary dark:[&_svg]:text-primary-claro';
+/** Activo como el del menú lateral (HOM-4): sigue Personalizar › «Módulo activo en el menú» (tinte, color de la paleta o degradado). */
+const ACTIVO =
+  'bg-primary/12 font-semibold text-foreground dark:bg-primary-claro/16 [&_svg]:text-primary dark:[&_svg]:text-primary-claro in-data-[sb=paleta]:bg-grad-1 in-data-[sb=boton]:bg-degradado in-data-[sb=paleta]:text-primary-foreground in-data-[sb=boton]:text-primary-foreground in-data-[sb=paleta]:[&_svg]:text-primary-foreground in-data-[sb=boton]:[&_svg]:text-primary-foreground';
+
+/** La fila que se desliza; con mouse, la rueda vertical la mueve de lado mientras quede contenido (RES-003, map-final). */
+function Fila({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+  const fila = useRef<HTMLElement>(null);
+  useDesvanecer(fila);
+  useEffect(() => {
+    const el = fila.current!;
+    const rueda = (e: WheelEvent) => {
+      const max = el.scrollWidth - el.clientWidth;
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || max <= 4 || (e.deltaY < 0 ? el.scrollLeft <= 0 : el.scrollLeft >= max - 1)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener('wheel', rueda, { passive: false });
+    return () => el.removeEventListener('wheel', rueda);
+  }, []);
+  return (
+    <nav ref={fila} aria-label={etiqueta} className="mb-6 flex items-center gap-2 overflow-x-auto max-md:hidden print:hidden">
+      {children}
+    </nav>
+  );
+}
 
 export function BarraModulo() {
   const { usuario } = useAuth();
@@ -29,10 +53,10 @@ export function BarraModulo() {
     () => (actual ? areaDe(actual.k, { secciones: SECCIONES, porClave: moduloPorClave, ver: (m) => puedeVer(m, acceso), verSub: (x) => puedeAlguno(x.p, acceso) }) : null),
     [actual, acceso],
   );
-  if (!actual || !area || actual.k === 'dashboard') return null;
+  if (!actual || !area || actual.k === 'dashboard' || actual.k === 'apps') return null;
 
   return (
-    <Deslizable como="nav" aria-label={`Módulos de ${area.t}`} className="mb-6 flex items-center gap-2 overflow-x-auto max-md:hidden print:hidden">
+    <Fila etiqueta={`Módulos de ${area.t}`}>
       <span className="flex shrink-0 items-center gap-2 pr-2 text-sm font-semibold text-foreground">
         <IconoApp clave={actual.k} icono={actual.i} chico />
         {area.t}
@@ -55,6 +79,7 @@ export function BarraModulo() {
             type="button"
             className={cn(ENLACE, activo && ACTIVO)}
             aria-haspopup="menu"
+            aria-label={e.l}
             onClick={(ev) => abrirMenu(ev.currentTarget, e.mods.map((m) => ({ txt: m.ls ?? m.l, ico: m.i, href: rutaDe(m) })))}
           >
             <IconoLucide n={e.i} />
@@ -63,6 +88,6 @@ export function BarraModulo() {
           </button>
         );
       })}
-    </Deslizable>
+    </Fila>
   );
 }

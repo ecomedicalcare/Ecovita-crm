@@ -61,7 +61,7 @@ export function BarraInferior() {
   return (
     <nav
       aria-label="Navegación inferior"
-      className="eco-barra-inferior fixed inset-x-2 bottom-2 z-997 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+      className="eco-barra-inferior fixed inset-x-2 xxs:inset-x-1 bottom-2 z-997 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       {/* Joroba: un círculo del mismo fondo detrás del botón central */}
       {crea && (
@@ -70,7 +70,7 @@ export function BarraInferior() {
           aria-hidden="true"
         />
       )}
-      <div className="relative isolate flex items-stretch rounded-3xl bg-card px-2 shadow-lg">
+      <div className="relative isolate flex items-stretch rounded-3xl bg-card px-2 shadow-lg xxs:px-0">
         {pestana('/', 'house', 'Inicio', enInicio)}
         {conAgenda && pestana(rAgenda, 'calendar-days', 'Agenda', en(rAgenda))}
         {crea && (
@@ -80,7 +80,7 @@ export function BarraInferior() {
             onClick={abrirCrear}
             aria-haspopup="dialog"
           >
-            <span className="absolute -top-3 grid size-14 place-items-center rounded-full bg-primary bg-degradado text-primary-foreground shadow-boton transition-transform dur-control group-active/bi:scale-95 apaisado:static apaisado:size-10 [&_svg]:size-6 apaisado:[&_svg]:size-5">
+            <span className="absolute -top-3 grid size-14 xxs:size-11 place-items-center rounded-full bg-primary bg-degradado text-primary-foreground shadow-boton transition-transform dur-control group-active/bi:scale-95 apaisado:static apaisado:size-10 [&_svg]:size-6 apaisado:[&_svg]:size-5">
               <IconoLucide n="plus" />
             </span>
             <span>Crear</span>
@@ -97,7 +97,8 @@ export function BarraInferior() {
             onClick={alternarPanel}
             aria-expanded={abierto}
             aria-controls="crmSidebar"
-            data-activo={abierto || undefined}
+            // NAV-004: dentro de un módulo que no está en la barra, «Menú» queda marcada (como «Apps» en la vista aplicaciones)
+            data-activo={abierto || (!enInicio && !en(rAgenda) && !en(rPacientes)) || undefined}
           >
             <span className={ICONO} aria-hidden="true">
               <IconoLucide n="menu" />

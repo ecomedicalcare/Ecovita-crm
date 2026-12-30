@@ -19,7 +19,8 @@ export function TituloMovil({ actual }: { actual: ModuloCrm | null }) {
   const pathname = useLocation().pathname.replace(/(.)\/+$/, '$1');
   const navegar = useNavigate();
   const titulo = pathname === '/' || pathname === '/inicio' ? 'Inicio' : pathname === '/apps' ? 'Apps' : actual ? nombreCorto(actual.k, actual.l) : tituloDeRuta(pathname, actual);
-  const clase = 'm-0 min-w-0 truncate text-lg leading-tight font-bold text-foreground';
+  // RES-004 (map-final): a 240-320 px el nombre baja a dos líneas en vez de quedar en «P…»
+  const clase = 'm-0 min-w-0 line-clamp-2 wrap-break-word text-lg xxs:text-base leading-tight font-bold text-foreground';
   if (PRINCIPALES.has(pathname)) {
     return (
       <div className="flex min-w-0 items-center gap-2 md:hidden">
@@ -37,7 +38,11 @@ export function TituloMovil({ actual }: { actual: ModuloCrm | null }) {
       <button type="button" onClick={atras} aria-label="Atrás" title="Atrás" className={cn(BOTON_CAB, '-ml-2 text-foreground')}>
         <IconoLucide n="chevron-left" />
       </button>
-      {actual && <IconoApp clave={actual.k} icono={actual.i} chico />}
+      {actual && (
+        <span className="contents xxs:hidden">
+          <IconoApp clave={actual.k} icono={actual.i} chico />
+        </span>
+      )}
       <p className={clase}>{titulo}</p>
     </div>
   );
