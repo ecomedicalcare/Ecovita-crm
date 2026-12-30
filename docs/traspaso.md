@@ -223,8 +223,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **map-final hecha (30-dic):** /apps con `Pagina` + `CabeceraPagina`, sin barra de módulo y miga «Aplicaciones»; cajón del
 > celular con `inert`, foco atrapado (`marco/barra/focoCajon.ts`) y ancho `w-cajon` (token); «Menú» marcada dentro de
 > módulos; «[» y Ctrl+K vuelven a la barra lateral en modo apps; «Vista aplicaciones» conserva la ruta fuera de Inicio;
-> rueda horizontal en `Deslizable`. **Quedan:** RES-002 (cajón en apaisado), RES-006 (Cifras del kit a 240 px, mostrar a
-> Carlos), RES-008 (KPI 3 col. en tablet es decisión de Carlos del 12-dic), NAV-010 (`aria-current` en `ItemMenu`) y NAV-011.
+> rueda horizontal en la barra del módulo (`BarraModulo.tsx`). **Ronda 2 (30-dic, Carlos: «continúa con los detalles»):**
+> aviso «¿Quieres volver al menú lateral?» en /apps (`modulos/apps/VolverLateral.tsx`, se oculta con la X); `resumir()`
+> en `areas.ts` quita de la rejilla las áreas de Configuración y, en el celular, «Cuenta y ayuda» (al buscar salen
+> todas); RES-002, RES-006 (Cifras del kit), NAV-010 (`actual` en `ItemMenu`) y NAV-011 hechos. Queda RES-008 (KPI en
+> 3 col. en tablet: decisión de Carlos del 12-dic).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de

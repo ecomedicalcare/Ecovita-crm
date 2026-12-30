@@ -24,6 +24,9 @@ test('menú lateral en el celular y vista aplicaciones de ida y vuelta', async (
     await menu.getByRole('link', { name: 'Vista aplicaciones' }).click();
     await expect(page).toHaveURL(/\/apps$/);
     await expect(abajo.getByRole('link', { name: 'Apps' })).toBeVisible();
+    // /apps ofrece volver a la vista normal (Carlos, 30-dic-2026)
+    await expect(page.getByText('¿Quieres volver al menú lateral?')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Volver a la vista normal' })).toBeVisible();
     // Con la vista aplicaciones también se abre el menú, desde Apps
     await page.getByRole('button', { name: 'Abrir el menú lateral' }).click();
     await expect(menu).toHaveClass(/\bopen\b/);

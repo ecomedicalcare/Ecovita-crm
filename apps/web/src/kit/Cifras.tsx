@@ -9,14 +9,16 @@ import { cn } from '@/lib/utils';
  * Las tarjetas grandes de cifras quedan solo en los paneles (Inicio, Reportes).
  */
 export const PASTILLA =
-  'inline-flex min-w-0 items-center gap-2 rounded-lg border border-border/70 bg-card/80 py-1.5 pr-3 pl-1.5 shadow-suave transition dur-panel ease-rebote hover:border-border animable:hover:-translate-y-px [&>i]:grid [&>i]:size-7.5 [&>i]:flex-none [&>i]:place-items-center [&>i]:rounded-md [&>i]:bg-muted [&>i]:text-foreground [&>i]:not-italic [&>i_svg]:size-4 [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:leading-tight [&_small]:text-2xs [&_small]:tracking-wide [&_small]:text-muted-foreground [&_small]:uppercase [&_small]:break-normal [&_b]:max-w-72 [&_b]:text-pretty [&_b]:text-sm [&_b]:text-foreground max-md:[&_b]:max-w-none';
+  'inline-flex min-w-0 items-center gap-2 rounded-lg border border-border/70 bg-card/80 py-1.5 pr-3 pl-1.5 shadow-suave transition dur-panel ease-rebote hover:border-border animable:hover:-translate-y-px [&>i]:grid [&>i]:size-7.5 [&>i]:flex-none [&>i]:place-items-center [&>i]:rounded-md [&>i]:bg-muted [&>i]:text-foreground [&>i]:not-italic [&>i_svg]:size-4 [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:leading-tight [&_small]:text-2xs [&_small]:tracking-wide [&_small]:text-muted-foreground [&_small]:uppercase [&_small]:wrap-break-word [&_b]:max-w-72 [&_b]:text-pretty [&_b]:text-sm [&_b]:text-foreground max-md:[&_b]:max-w-none';
 
 /** Variante «cifra»: el número grande y la etiqueta al lado, en la misma línea («36 activos»). */
 export const PASTILLA_CIFRA =
-  '[&>span]:flex-row [&>span]:flex-wrap [&>span]:items-baseline [&>span]:gap-x-1.5 [&_b]:text-lg [&_b]:tabular-nums [&_small]:text-xs [&_small]:tracking-normal [&_small]:normal-case';
+  '[&_b]:whitespace-nowrap [&>span]:flex-row [&>span]:flex-wrap [&>span]:items-baseline [&>span]:gap-x-1.5 [&_b]:text-lg [&_b]:tabular-nums [&_small]:text-xs [&_small]:tracking-normal [&_small]:normal-case';
 
 /** La franja: una fila de pastillas alineada a la izquierda, que pasa de línea si no cabe. */
-export const FRANJA_CIFRAS = 'flex min-h-6 flex-wrap items-center gap-2 text-sm text-muted-foreground max-md:grid max-md:grid-cols-2 max-md:items-stretch print:hidden';
+export const FRANJA_CIFRAS = 'flex min-h-6 flex-wrap items-center gap-2 text-sm text-muted-foreground max-md:grid max-md:grid-cols-2 max-md:items-stretch xxs:grid-cols-1 print:hidden';
+// RES-006 (30-dic-2026): a menos de 300 px una pastilla por fila, la cifra nunca se parte («+2 / 5») y la etiqueta
+// larga baja de línea dentro de su pastilla en vez de salirse
 
 export type Cifra = {
   icono: string;

@@ -27,8 +27,9 @@ export function PieBarra({ acceso }: { acceso: Acceso }) {
   const enApps = pathname === '/apps';
   const nav = useNavegacion();
   return (
-    <div className="grid border-t border-barra-linea pt-1.5 pb-2.5">
-      <div className="mx-3 flex min-h-11 items-center justify-between gap-2 py-1 pr-1 pl-4 text-sm text-barra/70 md:hidden">
+    // RES-002: de lado, los enlaces del pie van en dos columnas para dejarle espacio a la lista
+    <div className="grid border-t border-barra-linea pt-1.5 pb-2.5 apaisado:grid-cols-2 apaisado:pb-1">
+      <div className="mx-3 flex min-h-11 items-center justify-between gap-2 py-1 pr-1 pl-4 text-sm text-barra/70 md:hidden apaisado:col-span-2">
         <span>Modo oscuro</span>
         <InterruptorTema oscuro={tema === 'dark'} />
       </div>

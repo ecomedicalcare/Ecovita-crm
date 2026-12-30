@@ -80,7 +80,7 @@ export function BarraModulo() {
             className={cn(ENLACE, activo && ACTIVO)}
             aria-haspopup="menu"
             aria-label={e.l}
-            onClick={(ev) => abrirMenu(ev.currentTarget, e.mods.map((m) => ({ txt: m.ls ?? m.l, ico: m.i, href: rutaDe(m) })))}
+            onClick={(ev) => abrirMenu(ev.currentTarget, e.mods.map((m) => ({ txt: m.ls ?? m.l, ico: m.i, href: rutaDe(m), actual: esActivo(m, pathname) })))}
           >
             <IconoLucide n={e.i} />
             {e.l}

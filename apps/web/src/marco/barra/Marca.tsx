@@ -14,6 +14,7 @@ const POR_DEFECTO: DatosClinica = {
   logoSidebarAncho: 170, logoSidebarAlto: 64, logoColapsadoAncho: 54, logoColapsadoAlto: 54, identidad: IDENTIDAD_DEF,
 };
 
+// RES-002 (30-dic-2026): con el celular de lado se oculta la fila de la clínica para que la lista del cajón tenga espacio
 export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | null; abierto?: boolean }) {
   const c = clinica ?? POR_DEFECTO;
   const inicial = c.nombreCom ? c.nombreCom.charAt(0).toUpperCase() : '';
@@ -30,7 +31,7 @@ export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | nul
           <img src={MARCA.logoBlancoSinPunto} alt={MARCA.nombre} className={oscuro} />
           <PuntoLuz abierto={abierto} />
         </span>
-        <div className="crm-sidebar-brand flex w-full items-center gap-2.25 border-y border-barra-linea pt-2.5 pb-3" title={c.nombreCom}>
+        <div className="crm-sidebar-brand flex w-full apaisado:hidden items-center gap-2.25 border-y border-barra-linea pt-2.5 pb-3" title={c.nombreCom}>
           <span
             className="crm-brand-avatar group/av relative grid size-7 shrink-0 place-items-center rounded-sm border border-barra-acento/45 bg-barra-acento/10 in-data-[sb=paleta]:border-transparent in-data-[sb=paleta]:bg-grad-1 in-data-[sb=boton]:border-transparent in-data-[sb=boton]:bg-grad-1 in-data-[sb=boton]:bg-degradado"
             aria-hidden="true"
