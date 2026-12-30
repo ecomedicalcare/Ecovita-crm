@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { temaAviso, type EquipoAvisos, type PerfilAviso } from '@ecovita/shared';
+import { temaAviso, tienePermiso, type EquipoAvisos, type PerfilAviso } from '@ecovita/shared';
+import { useAuth } from '@/auth/AuthContext';
 import { Seleccion } from '@/components/ecognia/Campos';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Boton, BotonIcono, Cargando, Celda, CeldaAcciones, CeldaPrincipal, confirmar, Fila, Tabla, TarjetasCifra, toast, Vacio, nf } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
-import { asignarPerfil, CLAVE_EQUIPO, eliminarPerfil, leerEquipo } from '@/modulos/avisos/api';
+import { asignarPerfil, cierreDePrueba, CLAVE_EQUIPO, eliminarPerfil, leerEquipo } from '@/modulos/avisos/api';
 import { Tarjeta } from '../empresa/piezas';
 import { AYUDA } from '../clases';
 import { ModalPerfilAviso } from './ModalPerfilAviso';
@@ -23,6 +24,16 @@ export function AvisosEquipo() {
   const { datos: d, error } = useConsulta<EquipoAvisos>(CLAVE_EQUIPO, (s) => leerEquipo(s));
   const [editar, setEditar] = useState<PerfilAviso | null | undefined>(undefined);
   const [ocupado, setOcupado] = useState(0);
+  const { usuario } = useAuth();
+  const conCaja = tienePermiso(usuario?.permisos ?? [], usuario?.rol, 'puede_avisos_caja');
+  const [enviando, setEnviando] = useState(false);
+  // av-4: el cierre del día sale solo a las 20:00; esto lo manda ahora, solo a quien lo pide, para ver cómo llega
+  const probarCierre = async () => {
+    setEnviando(true);
+    try { const r = await cierreDePrueba(); toast(r.ok ? 'ok' : 'error', r.ok ? 'Te enviamos el cierre de hoy (hasta ahora) a tu correo.' : r.error ?? 'No se pudo enviar.'); }
+    catch (x) { toast('error', x instanceof ErrorApi ? x.message : 'No se pudo enviar el cierre.'); }
+    setEnviando(false);
+  };
 
   const asignar = async (uid: number, nombre: string, valor: string) => {
     if (valor === PROPIOS) return;
@@ -41,7 +52,9 @@ export function AvisosEquipo() {
 
   return (
     <Tarjeta id="cfgNtAvisos" icono="bell-ring" tinte="teal" titulo="Avisos al equipo" desc="Quién recibe en su celular los cobros, la caja, la asistencia y las irregularidades"
-      extra={<Boton variante="ghost" icono="plus" onClick={() => setEditar(null)}>Nuevo perfil</Boton>}>
+      extra={<div className="flex flex-wrap gap-2">
+        {conCaja && <Boton variante="ghost" icono="mail" ocupado={enviando} onClick={() => void probarCierre()}>Enviarme el cierre de hoy</Boton>}
+        <Boton variante="ghost" icono="plus" onClick={() => setEditar(null)}>Nuevo perfil</Boton></div>}>
       {error && !d ? <Vacio icono="bell-off" titulo="No se pudieron cargar los avisos del equipo" detalle={error} error /> : !d ? <Cargando /> : <>
         <TarjetasCifra etiqueta="Avisos de los últimos 7 días" cifras={[
           { icono: 'users-round', etiqueta: 'Reciben avisos', valor: nf(d.personas.filter((p) => p.suscripciones.some((s) => s.activo)).length) },

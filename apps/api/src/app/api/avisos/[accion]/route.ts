@@ -3,6 +3,7 @@ import { conAuth } from '@/lib/auth/guard';
 import { leerObjeto } from '@/lib/cuerpo';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { cierreDePrueba } from '@/modulos/avisos/cierre-enviar';
 import { enviarPrueba } from '@/modulos/avisos/cola';
 import type { Quien } from '@/modulos/avisos/comun';
 import { asignarPerfil, eliminarPerfil, guardarMios, guardarPerfil } from '@/modulos/avisos/escribir';
@@ -49,6 +50,10 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
     perfil_guardar: async () => { exigirAdmin(q); return guardarPerfil(q, i, p); },
     perfil_eliminar: async () => { exigirAdmin(q); return eliminarPerfil(q, i, p); },
     asignar: async () => { exigirAdmin(q); return asignarPerfil(q, i, p); },
+    cierre_prueba: async () => {
+      if (!tienePermiso(q.claims.permisos, q.claims.rol, 'puede_avisos_caja')) throw new HttpError(403, 'Necesitas el permiso de avisos de caja y cierre del día.', 'sin_permiso');
+      return cierreDePrueba(q.uid);
+    },
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

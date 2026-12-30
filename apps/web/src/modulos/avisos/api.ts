@@ -17,6 +17,7 @@ const enviar = async <T,>(accion: string, cuerpo: unknown) => {
 
 export const guardarMios = (suscripciones: SuscripcionAviso[]) => enviar<{ ok: boolean }>('guardar_mios', { suscripciones });
 export const probarAviso = () => api<{ ok: boolean; error?: string; por?: string[] }>('/api/avisos/prueba', { method: 'POST', body: '{}' });
+export const cierreDePrueba = () => api<{ ok: boolean; error?: string }>('/api/avisos/cierre_prueba', { method: 'POST', body: '{}' });
 export const guardarPerfil = (p: { id?: number; nombre: string; suscripciones: SuscripcionAviso[] }) => enviar<{ ok: boolean; id: number }>('perfil_guardar', p);
 export const eliminarPerfil = (id: number) => enviar<{ ok: boolean }>('perfil_eliminar', { id });
 export const asignarPerfil = (usuario_id: number, perfil_id: number) => enviar<{ ok: boolean; omitidos: string[] }>('asignar', { usuario_id, perfil_id });
