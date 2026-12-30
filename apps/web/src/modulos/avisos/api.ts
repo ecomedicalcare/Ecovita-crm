@@ -1,10 +1,11 @@
-import type { EquipoAvisos, MisAvisos, SuscripcionAviso } from '@ecovita/shared';
+import type { AjustesAviso, EquipoAvisos, MisAvisos, SuscripcionAviso } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 /** Avisos al celular (av-1): los míos (Perfil › Avisos) y los del equipo (Configuración › Notificaciones). */
 export const CLAVE_MIOS = '/api/avisos/mios';
 export const CLAVE_EQUIPO = '/api/avisos/equipo';
+export const CLAVE_AJUSTES = '/api/avisos/ajustes';
 
 export const leerMios = (signal?: AbortSignal) => api<MisAvisos>(CLAVE_MIOS, { signal });
 export const leerEquipo = (signal?: AbortSignal) => api<EquipoAvisos>(CLAVE_EQUIPO, { signal });
@@ -21,3 +22,6 @@ export const cierreDePrueba = () => api<{ ok: boolean; error?: string }>('/api/a
 export const guardarPerfil = (p: { id?: number; nombre: string; suscripciones: SuscripcionAviso[] }) => enviar<{ ok: boolean; id: number }>('perfil_guardar', p);
 export const eliminarPerfil = (id: number) => enviar<{ ok: boolean }>('perfil_eliminar', { id });
 export const asignarPerfil = (usuario_id: number, perfil_id: number) => enviar<{ ok: boolean; omitidos: string[] }>('asignar', { usuario_id, perfil_id });
+
+export const leerAjustes = (signal?: AbortSignal) => api<AjustesAviso>(CLAVE_AJUSTES, { signal });
+export const guardarAjustes = (a: AjustesAviso) => enviar<{ ok: boolean; ajustes: AjustesAviso }>('ajustes_guardar', a);

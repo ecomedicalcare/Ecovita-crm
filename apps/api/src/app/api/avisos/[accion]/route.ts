@@ -3,6 +3,7 @@ import { conAuth } from '@/lib/auth/guard';
 import { leerObjeto } from '@/lib/cuerpo';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { guardarAjustes, leerAjustes } from '@/modulos/avisos/ajustes';
 import { cierreDePrueba } from '@/modulos/avisos/cierre-enviar';
 import { enviarPrueba } from '@/modulos/avisos/cola';
 import { log, type Quien } from '@/modulos/avisos/comun';
@@ -33,6 +34,7 @@ export const GET = conAuth<P>(null, async (_req, ctx, { accion }) => {
     push_equipos: () => equiposDe(q.uid),
     equipo: async () => { exigirAdmin(q); return equipo(); },
     perfiles: async () => { exigirAdmin(q); return perfiles(); },
+    ajustes: async () => { exigirAdmin(q); return leerAjustes(); },
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -47,6 +49,7 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
     prueba: async () => { const r = await enviarPrueba(q.uid); await log(q, 'avisos_prueba', 'Se envió una prueba de avisos', p); return r; },
     push_suscribir: async () => { const r = await suscribir(q.uid, i, p.ua); await log(q, 'avisos_push_activar', `Activó la notificación en el celular (${p.ua.slice(0, 80)})`, p); return r; },
     push_quitar: async () => { const r = await quitar(q.uid, i); await log(q, 'avisos_push_quitar', 'Quitó la notificación de un equipo', p); return r; },
+    ajustes_guardar: async () => { exigirAdmin(q); return guardarAjustes(q, i, p); },
     perfil_guardar: async () => { exigirAdmin(q); return guardarPerfil(q, i, p); },
     perfil_eliminar: async () => { exigirAdmin(q); return eliminarPerfil(q, i, p); },
     asignar: async () => { exigirAdmin(q); return asignarPerfil(q, i, p); },

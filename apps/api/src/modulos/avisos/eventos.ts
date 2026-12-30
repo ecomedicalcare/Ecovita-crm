@@ -95,3 +95,37 @@ export async function avisarDescuento(t: Cliente, citaId: number, uid: number, o
       cuerpo: `por ${u?.por || '—'} · ${rd(original)} → ${rd(final)}${cambios.length ? ` · ${cambios.length} ${cambios.length === 1 ? 'precio cambiado' : 'precios cambiados'}` : ''}`, url: `/agenda?cita=${citaId}` }, t);
   });
 }
+
+/** Turno de caja cerrado (o su diferencia aprobada). Con diferencia de RD$ 1 o más, llega al momento aunque se pida en el cierre. */
+export async function avisarCaja(t: Cliente, numero: string, cajero: number, total: number, dif: number, estado: string, aprobo?: number) {
+  await seguro(t, 'caja', async () => {
+    const u = await uno<{ cajero: string; aprobo: string }>(`SELECT ${quien(':c')} AS cajero, ${quien(':a')} AS aprobo`, { c: cajero, a: aprobo ?? null }, t);
+    const hay = Math.abs(dif) >= 1;
+    const titulo = aprobo ? `✅ Diferencia aprobada en ${numero}` : `${hay ? '⚠️' : '🧾'} Caja ${numero} cerrada${hay ? ` con ${dif > 0 ? 'sobrante' : 'faltante'} de ${rd(Math.abs(dif))}` : ''}`;
+    await encolar({ eventoId: `caja:${numero}:${aprobo ? 'aprobada' : 'cerrada'}:${Date.now()}`, tema: 'caja', irregular: hay || !!aprobo, titulo,
+      cuerpo: `${u?.cajero || '—'} · cobrado ${rd(total)}${estado === 'por_aprobar' ? ' · pasa la tolerancia, falta que un supervisor lo apruebe' : ''}${aprobo ? ` · aprobó ${u?.aprobo || '—'}` : ''}`, url: '/en-vivo' }, t);
+  });
+}
+
+/** Cobro de una cita en la Agenda sin factura (con factura, el aviso sale del cobro de Ventas: no se repite). */
+export async function avisarCobroCita(t: Cliente, citaId: number, metodo: string, uid: number) {
+  await seguro(t, 'cobro de cita', async () => {
+    const c = await uno<{ monto: number; hora: string; cajero: string }>(`SELECT coalesce(monto_pagado, costo_final, 0)::float AS monto,
+        to_char(now() AT TIME ZONE '${ZONA}', 'HH24:MI') AS hora, ${quien(':u')} AS cajero FROM agenda.citas WHERE id = :c`, { c: citaId, u: uid }, t);
+    if (!c) return;
+    const grande = metodo === 'efectivo' && c.monto >= (await cfgNum('avisos_umbral_efectivo', 20000, 0, 10_000_000));
+    const nota = [grande && 'efectivo grande', (await fueraDeHorario(c.hora)) && 'fuera de horario'].filter(Boolean).join(', ');
+    await encolar({ eventoId: `cobro-cita:${citaId}:${Date.now()}`, tema: 'cobros', irregular: !!nota,
+      titulo: `${nota ? '⚠️' : '💵'} Cobro ${rd(c.monto)} · ${METODO[metodo] ?? metodo}`,
+      cuerpo: `${c.hora} · cobró ${c.cajero || '—'} · cita sin factura${nota ? ` · ${nota}` : ''}`, url: '/en-vivo', datos: { cita_id: citaId, monto: c.monto, metodo } }, t);
+  });
+}
+
+/** Cobro de una cita anulado en la Agenda (devolución de dinero). */
+export async function avisarCobroCitaAnulado(t: Cliente, citaId: number, monto: number, uid: number) {
+  await seguro(t, 'cobro de cita anulado', async () => {
+    const u = await uno<{ por: string; hora: string }>(`SELECT ${quien(':u')} AS por, to_char(now() AT TIME ZONE '${ZONA}', 'HH24:MI') AS hora`, { u: uid }, t);
+    await encolar({ eventoId: `cobro-cita-anulado:${citaId}:${Date.now()}`, tema: 'anulaciones', irregular: true, titulo: `↩️ Cobro de cita anulado ${rd(monto)}`,
+      cuerpo: `por ${u?.por || '—'} · ${u?.hora ?? ''}`, url: '/en-vivo' }, t);
+  });
+}

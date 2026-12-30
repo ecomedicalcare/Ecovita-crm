@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
+import { CajaIcono } from '@/components/ecognia/Insignias';
 import { Boton, Interruptor, toast } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { activarPush, desactivarPush, estadoPush, type EstadoPush } from '../../avisos/push';
 
 /**
- * Por dónde llegan los avisos (av-2): correo y notificación en este celular. WhatsApp llega en av-3. El interruptor dice
+ * Por dónde llegan los avisos (av-2): correo, notificación en este celular y WhatsApp (solo lo urgente y el cierre del día,
+ * porque cada mensaje se cobra). El interruptor dice
  * si la persona los quiere por ese canal; el botón del celular activa este equipo (cada celular se activa una vez).
  */
 const TEXTO: Record<EstadoPush, string> = {
@@ -13,8 +14,9 @@ const TEXTO: Record<EstadoPush, string> = {
   'no-soportado': 'Este navegador no las recibe', 'instalar-iphone': 'En iPhone, primero agrega Ecognia a la pantalla de inicio (Compartir › Agregar a inicio)',
 };
 
-export function Canales({ correo, push, onCorreo, onPush, direccion }: {
-  correo: boolean; push: boolean; onCorreo: (v: boolean) => void; onPush: (v: boolean) => void; direccion: string;
+export function Canales({ correo, push, whatsapp, onCorreo, onPush, onWhatsapp, direccion, telefono }: {
+  correo: boolean; push: boolean; whatsapp: boolean; onCorreo: (v: boolean) => void; onPush: (v: boolean) => void; onWhatsapp: (v: boolean) => void;
+  direccion: string; telefono: string;
 }) {
   const [estado, setEstado] = useState<EstadoPush | null>(null), [ocupado, setOcupado] = useState(false);
   useEffect(() => { void estadoPush().then(setEstado).catch(() => setEstado('no-soportado')); }, []);
@@ -46,8 +48,8 @@ export function Canales({ correo, push, onCorreo, onPush, direccion }: {
       </li>
       <li className={fila}>
         <CajaIcono icono="message-circle" />
-        <div className={txt}><b>WhatsApp</b><small>Con tu número verificado, para lo urgente y el cierre del día</small></div>
-        <Insignia>Pronto</Insignia>
+        <div className={txt}><b>WhatsApp</b><small>{telefono ? `Al ${telefono}, solo lo urgente y el cierre del día` : 'Agrega tu teléfono en Mis datos'}</small></div>
+        <Interruptor checked={whatsapp} disabled={!telefono} onChange={(e) => onWhatsapp(e.target.checked)} aria-label="Recibir por WhatsApp" />
       </li>
     </ul>
   );

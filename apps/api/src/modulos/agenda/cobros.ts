@@ -1,3 +1,4 @@
+import { avisarCobroCita, avisarCobroCitaAnulado, despacharLuego } from '../avisos/eventos';
 import { dudaAntesDeCobrar, fichaAlCobrar } from './fichaCobro';
 import { textoInv } from '../inventario/consumo';
 import { sincronizarReclamo } from '../seguros/reclamos';
@@ -92,6 +93,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
     if (r) await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, 'cobrar', :e, :t, now())`,
       { c: id, u: q.uid, e: completar ? 'completada' : null, t: `Cobro · ${v.nombre}` }, c);
     if (r) await registrarPagoCita(c, id, q.uid, v); // ag-2b / H1: el cobro entra al turno de quien cobra
+    if (r && !facturar) await avisarCobroCita(c, id, metodoDe(v.nombre), q.uid); // avisos al celular (con factura avisa Ventas)
     if (r) ficha = await fichaAlCobrar(c, q, id, i); // ag-1b (Carlos): la ficha nace al cobrar
     if (r && completar) await sincronizarReclamo(c, id, q.uid); // fin-9a
     return r;
@@ -105,6 +107,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
     if (['cancelada', 'no_show'].includes(String(c.estado))) throw err(`No se puede cobrar una cita ${c.estado === 'no_show' ? 'marcada «no se presentó»' : 'cancelada'}.`, 409, 'estado');
     throw err('Esta cita no tiene costo. Edítala y elige los estudios antes de cobrar.', 409, 'sin_costo');
   }
+  despacharLuego();
   const res = await asientoAparte(id, q.uid);
   if (completar) await avisarEstado(id, 'completada', antes);
   // ag-4 / H2: «Cobrar y completar» hace lo mismo que completar: insumos, PACS y evaluación
@@ -137,8 +140,10 @@ export async function anularCobro(q: Quien, i: In, p: Peticion) {
       AND deleted_at IS NULL`, { id }, cl);
     if (fac) throw err(`Esta cita tiene la factura ${fac.numero}: anula su cobro en Ventas y se anula también aquí.`, 409, 'con_factura');
     await quitarCobroCita(cl, cita, `cobro anulado: ${motivo}`, q.uid);
+    await avisarCobroCitaAnulado(cl, id, Number(cita.monto_pagado ?? cita.costo_final ?? 0), q.uid);
     return cita;
   });
+  despacharLuego();
   const monto = Number(c.monto_pagado ?? c.costo_final ?? 0);
   await log(q, 'anular_cobro_cita', `Cita #${id}: cobro anulado (${rd(monto)}) — ${motivo}`, p, id);
   const d = destino(c);

@@ -46,9 +46,9 @@ export const temaAviso = (clave: string) => TEMAS_AVISO.find((t) => t.clave === 
 /** Los temas que una persona puede recibir con sus permisos (nunca uno que su permiso no da). */
 export const temasPermitidos = (permisos: readonly string[], rol: string | null | undefined) =>
   TEMAS_AVISO.filter((t) => tienePermiso(permisos, rol, t.permiso));
-
+/** Canales que salen. WhatsApp (con el teléfono del perfil) solo lleva lo urgente y el cierre del día: cada mensaje se cobra. */
 /** Canales que ya salen (push desde av-2). WhatsApp, con el teléfono verificado, en av-3. */
-export const CANALES_LISTOS: readonly CanalAviso[] = ['correo', 'push'];
+export const CANALES_LISTOS: readonly CanalAviso[] = ['correo', 'push', 'whatsapp'];
 
 export interface SuscripcionAviso { tema: string; canal: CanalAviso; frecuencia: FrecuenciaAviso; activo: boolean }
 
@@ -102,3 +102,16 @@ export interface EnVivo {
   caja?: { numero: string; usuario: string; estado: string; abierta: string; diferencia: number | null }[];
   asistencia?: { nombre: string; entrada: string; salida: string; dentro: boolean }[];
 }
+
+/** Ajustes de los avisos (Configuración › Notificaciones › Ajustes de los avisos). Horas en HH:MM de Santo Domingo. */
+const HORA = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Hora no válida (HH:MM).');
+export const ajustesAvisoSchema = z.object({
+  cierre_hora: HORA,
+  resumen_semanal: z.boolean(),
+  umbral_efectivo: z.number().min(0).max(10_000_000),
+  umbral_descuento: z.number().min(0).max(100),
+  horario_desde: HORA,
+  horario_hasta: HORA,
+}).refine((a) => a.horario_desde < a.horario_hasta, { message: 'El horario debe empezar antes de terminar.', path: ['horario_hasta'] });
+export type AjustesAviso = z.infer<typeof ajustesAvisoSchema>;
+export const AJUSTES_AVISO_INICIALES: AjustesAviso = { cierre_hora: '20:00', resumen_semanal: true, umbral_efectivo: 20000, umbral_descuento: 10, horario_desde: '07:00', horario_hasta: '20:00' };
