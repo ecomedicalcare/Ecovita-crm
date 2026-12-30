@@ -16,6 +16,8 @@
 - Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
+- Mejora · Todo Ecognia: mientras abre un módulo, la pantalla de espera ya tiene su forma (pestañas, cifras y lista en
+  su lugar) y la cruza un solo brillo suave; al aparecer, los bloques entran uno tras otro en menos de medio segundo.
 - Nuevo · Mi perfil: pestaña Avisos para elegir qué avisos recibir por correo (cobros, caja, asistencia, ponche y
   seguridad) y cada cuánto: al momento, cada hora o en el cierre del día; con «Enviar una prueba».
 - Nuevo · Configuración › Notificaciones: «Avisos al equipo» con quién recibe qué y perfiles listos (Dueño,
