@@ -56,11 +56,11 @@ export async function citaDeVenta(t: Cliente, docId: number, uid: number, o: Opc
   const costo = r2(ls.reduce((a, l) => a + l.neto, 0)), origen = o.pos ? 'pos' : 'ventas';
   const nota = `${o.pos ? 'Venta del POS' : 'Factura'} ${d.numero}${pac ? '' : ' · consumidor final: se puede convertir en paciente desde esta cita'}`;
   const cid = (await uno<{ id: number }>(`INSERT INTO agenda.citas (nombre, paciente_nombre, paciente_apellido, estudio, item_id, costo_original, costo_final, email, telefono,
-      cedula_pasaporte, medico_id, paciente_id, fecha, estado, origen, venta_id, notas, fecha_registro, hora_llegada)
-    VALUES (:nombre, :pn, :pa, :est, :item, :costo, :costo, :mail, :tel, :ced, :med, :pid, :en::timestamptz, 'completada', :origen, :doc, :nota, now(), :en::timestamptz)
+      cedula_pasaporte, medico_id, paciente_id, fecha, estado, origen, venta_id, notas, fecha_registro, hora_llegada, canal, creado_por)
+    VALUES (:nombre, :pn, :pa, :est, :item, :costo, :costo, :mail, :tel, :ced, :med, :pid, :en::timestamptz, 'completada', :origen, :doc, :nota, now(), :en::timestamptz, :canal, :uid)
     RETURNING id::int AS id`, { nombre: pac ? `${pac.n} ${pac.a}`.trim() : d.cliente || 'Consumidor final', pn: pac?.n ?? (d.cliente || 'Consumidor final'), pa: pac?.a ?? '',
     est: ls.map((l) => s(l.desc)).join(', ').slice(0, 250), item: ls[0]!.item, costo, mail: pac?.mail || d.correo || null, tel: pac?.tel || d.tel || null,
-    ced: pac?.ced || d.rnc || null, med: ls[0]!.med ?? medico, pid: d.pid, en: d.en, origen, doc: docId, nota }, t))!.id;
+    ced: pac?.ced || d.rnc || null, med: ls[0]!.med ?? medico, pid: d.pid, en: d.en, origen, doc: docId, nota, canal: o.pos ? 'pos' : 'admin', uid: uid || null }, t))!.id;
   await estudiosDeFactura(t, cid, ls, medico, false);
   return enlazar(t, docId, uid, cid, d.pid, true, `Creada al ${o.pos ? 'vender en el POS' : 'facturar'} · factura ${d.numero}`);
 }

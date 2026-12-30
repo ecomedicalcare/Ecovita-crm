@@ -79,10 +79,10 @@ export async function crearJornada(q: Quien, empresa: number, d: CrearJornada, p
     for (const [k, { e, hora }] of turnos.entries()) {
       const cid = (await uno<{ id: number }>(`INSERT INTO agenda.citas (nombre, paciente_nombre, paciente_apellido, email, telefono, fecha, notas, estudio, item_id,
           costo_original, descuento_tipo, descuento_valor, costo_final, cedula_pasaporte, medico_id, direccion, paciente_id, fecha_nacimiento, sexo, cobertura,
-          estado, origen, ip_address, fecha_registro)
-        VALUES (:nom, :pn, :pa, :email, :tel, :f, :nota, :est, :i, 0, 'ninguno', 0, 0, :doc, :m, :dir, :pid, :nac::date, :sexo, 0, 'confirmada', 'jornada', :ip, now()) RETURNING id::int`,
+          estado, origen, ip_address, fecha_registro, canal, creado_por)
+        VALUES (:nom, :pn, :pa, :email, :tel, :f, :nota, :est, :i, 0, 'ninguno', 0, 0, :doc, :m, :dir, :pid, :nac::date, :sexo, 0, 'confirmada', 'jornada', :ip, now(), 'jornada', :u) RETURNING id::int`,
       { nom: `${e.nombre} ${e.ape}`.trim(), pn: e.nombre, pa: e.ape, email: e.email, tel: e.tel, f: `${d.fecha} ${hora}:00`, nota, est: b.item.nombre, i: d.item_id,
-        doc: e.doc, m: d.medico_id, dir, pid: e.id, nac: e.nac, sexo: e.sexo, ip: p.ip }, c))!.id;
+        doc: e.doc, m: d.medico_id, dir, pid: e.id, nac: e.nac, sexo: e.sexo, ip: p.ip, u: q.uid || null }, c))!.id;
       await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, cobertura, medico_id, recurso_id, duracion_minutos, orden, creado_en)
         VALUES (:c, :i, :est, 0, 0, :m, :r, :min, 0, now())`, { c: cid, i: d.item_id, est: b.item.nombre, m: d.medico_id, r: b.item.r, min: d.minutos }, c);
       await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, 'crear', 'confirmada', :t, now())`,

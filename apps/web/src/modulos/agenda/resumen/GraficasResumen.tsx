@@ -3,6 +3,7 @@ import { horaCorta, ListaBarras, nf, Rotulo, Icono } from '@/kit';
 import { BarrasEstado, MapaCalor, TarjetaGrafica, type PuntoBarra } from '@/kit/graficas';
 import { dinero } from '../util';
 import { etiquetaPunto, operacion, textoAnticipacion, textoEspera } from './datos';
+import { QuienAgendo } from './QuienAgendo';
 
 /**
  * Gráficas y listas del panel «Resumen» (auditoría de la Agenda, 29-dic-2026). Archivo aparte, cargado solo al abrir el
@@ -90,8 +91,11 @@ export default function GraficasResumen({ r, clave }: { r: ResumenAgenda; clave:
             <p className="m-0 text-xs text-muted-foreground">Horas de sus citas frente a las de su horario, sin feriados ni ausencias.</p>
           </Bloque>
         )}
-        <Bloque ico="users" titulo="Pacientes y canal">
-          <ListaBarras etiqueta="Pacientes y canal" vacio="Sin pacientes en este período." filas={operacion(r).filter((f) => f.n > 0)} />
+        <Bloque ancho ico="user-pen" titulo="Quién agendó">
+          <QuienAgendo q={r.quien} />
+        </Bloque>
+        <Bloque ico="users" titulo="Pacientes">
+          <ListaBarras etiqueta="Pacientes" vacio="Sin pacientes en este período." filas={operacion(r).filter((f) => f.n > 0)} />
         </Bloque>
         <Bloque ico="clock" titulo="Tiempos">
           <dl className="m-0 grid grid-cols-2 gap-2 [&_dd]:m-0 [&_dd]:text-lg [&_dd]:font-bold [&_dd]:tabular-nums [&_div]:flex [&_div]:flex-col [&_div]:gap-1 [&_div]:rounded-md [&_div]:bg-muted [&_div]:p-2">

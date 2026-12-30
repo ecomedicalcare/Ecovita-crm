@@ -75,8 +75,8 @@ export async function crearSerie(q: Quien, citaId: number, r: Regla, p: Peticion
       await candadoDia(c, ini);
       const ch = await conflicto(ini, c0.dur, meds, null, c, recs), fuera = ch ? null : await revisarHorario(ini, c0.dur, meds);
       if (ch || fuera) { omitidas.push({ fecha: f, ok: false, motivo: ch ? (ch.recurso ? `${ch.recurso} ocupado` : `Ocupado (${ch.nombre})`) : fuera! }); return 0; }
-      const id = (await uno<{ id: number }>(`INSERT INTO agenda.citas (${CITA}, fecha, estado, fecha_registro, serie_n)
-          SELECT ${CITA}, :ini::timestamp, 'pendiente', now(), :n FROM agenda.citas WHERE id = :id RETURNING id::int AS id`, { ini, n: n + 1, id: citaId }, c))!.id;
+      const id = (await uno<{ id: number }>(`INSERT INTO agenda.citas (${CITA}, fecha, estado, fecha_registro, serie_n, canal, creado_por)
+          SELECT ${CITA}, :ini::timestamp, 'pendiente', now(), :n, 'serie', :u FROM agenda.citas WHERE id = :id RETURNING id::int AS id`, { ini, n: n + 1, id: citaId, u: q.uid || null }, c))!.id;
       await ej(`INSERT INTO agenda.cita_estudios (cita_id, ${EST}, creado_en) SELECT :nuevo, ${EST}, now() FROM agenda.cita_estudios WHERE cita_id = :id AND deleted_at IS NULL`, { nuevo: id, id: citaId }, c);
       await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, 'crear', 'pendiente', :t, now())`,
         { c: id, u: q.uid, t: `Repetición ${n + 1} de la serie de la cita #${citaId}` }, c);

@@ -1,6 +1,6 @@
 import { puedeCorregir } from './cobros';
 import { extrasCita } from './detalleExtra';
-import type { AnioAgenda, DetalleCita, EventosAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
+import { CANALES_CITA, type AnioAgenda, type DetalleCita, type EventosAgenda, type KpisAgenda, type OpcionesAgenda } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cacheCorta } from '../../lib/cacheCorta';
 import { SQL_CITA, citaDe, duraciones, err, esFecha, estudiosDe, fechaSql, festivos, hoyRd, nombreMedico, puede, sumarDias, titulo, turnosDe, type Quien } from './comun';
@@ -69,6 +69,7 @@ export async function eventos(f: { vista: string; fecha: string; desde?: string 
   const W = [V, 'c.fecha >= :d::date AND c.fecha < :h::date + 1'];
   if (f.estado) (W.push('c.estado = :e'), (r.e = f.estado));
   if (f.origen === 'web' || f.origen === 'admin') (W.push('c.origen = :o'), (r.o = f.origen));
+  else if (f.origen && f.origen in CANALES_CITA) (W.push('c.canal = :o'), (r.o = f.origen)); // Quién agenda: un canal
   if (f.medico) (W.push('(c.medico_id = :m OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :m AND x.deleted_at IS NULL))'), (r.m = f.medico));
   if (f.buscar) (W.push('(c.nombre ILIKE :b OR c.email ILIKE :b OR c.telefono ILIKE :b OR c.estudio ILIKE :b OR c.cedula_pasaporte ILIKE :b)'), (r.b = `%${f.buscar.replace(/[\\%_]/g, '\\$&')}%`));
   const filas = await sel<Record<string, unknown>>(`${SQL_CITA} WHERE ${W.join(' AND ')} ORDER BY c.fecha, c.id`, r);
