@@ -19,7 +19,7 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
 - [ ] `TURNSTILE_*` o `RECAPTCHA_*`: las mismas claves del `config.php`, **con el dominio de Ecognia agregado** en
       Cloudflare / Google.
 - [ ] `MAIL_*`: solo si Configuraciones › Correo no tiene el SMTP.
-- [ ] `CRON_SECRET`: clave al azar; programar las llamadas a `/api/cron/*` con ella.
+- [ ] `CRON_SECRET`: clave al azar. Las llamadas a `/api/cron/*` las hace `.github/workflows/tareas-programadas.yml` (agenda cada 30 min, padrón los lunes): poner la MISMA clave en el secreto `CRON_SECRET` del repositorio en GitHub.
 - [ ] `ARCHIVOS_DIR`: carpeta PRIVADA para los estudios que sube Ecognia, **fuera de wwwroot** (p. ej. `h:\root\home\…\archivos-ecognia`),
   con permiso de escritura para el sitio y en la copia de respaldo. Nunca dentro de la carpeta publicada.
 - [ ] IA externa opcional (Evaluación médica › «Extraer con IA», decisión de Carlos 19-nov-2026): la clave del proveedor

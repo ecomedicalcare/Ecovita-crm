@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 30-dic-2026
+- Producción: `.github/workflows/tareas-programadas.yml` llama a `/api/cron/agenda` cada 30 min y a `/api/cron/padron`
+  los lunes con `X-Cron-Key` (secreto `CRON_SECRET` del repositorio; sin él se salta). Se puede lanzar a mano.
 - Rendimiento: íconos del kit unidos con `tools/iconos-un-trazo.mjs` (1.603 → 752 elementos SVG en 438 íconos). Solo se
   juntan las piezas a ≥ 3 unidades de distancia: un path único con cruces (la «x») Chrome lo suaviza distinto. Comparado
   píxel a píxel a 16/24 px, 1× y 2×. Volver a correrlo si cambia el diccionario.
