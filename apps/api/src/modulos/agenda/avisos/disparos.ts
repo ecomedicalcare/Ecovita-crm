@@ -4,6 +4,7 @@ import { cfg, cfgBool, cfgTexto } from '../../acceso/config';
 import { err, exigir, log, puede, type Quien } from '../comun';
 import { correo, registrar, sms, whatsapp, type Resultado } from './canales';
 import { CLAVE_SMS, publicadoCita } from './conPlantilla';
+import { PIE_CONFIRMAR } from '../../conversaciones/siNo';
 import { plantillaCorreo, plantillaSms, varsWhatsapp, type CitaAviso, type TipoCorreo, type TipoSms } from './plantillas';
 
 /**
@@ -39,7 +40,9 @@ export async function porSms(tipo: TipoSms, c: CitaAviso, registroTipo: string =
 }
 export async function porWhatsapp(c: CitaAviso & { medico?: string }, tipo: 'confirmacion' | 'recordatorio' = 'recordatorio'): Promise<Resultado> {
   if (!c.telefono) return { ok: false, error: 'La cita no tiene teléfono' };
-  return whatsapp(c.id, c.telefono, varsWhatsapp(c, c.medico), tipo, undefined, (await publicadoCita(tipo, c))?.whatsapp || undefined);
+  // Tanda L (29-dic-2026): si la cita espera confirmación, el paciente puede contestar SÍ o NO (conversaciones/confirmar.ts)
+  const pide = tipo === 'recordatorio' && (c as { estado?: string }).estado === 'pendiente' && (await cfgBool('whatsapp_confirmar_respuesta', true));
+  return whatsapp(c.id, c.telefono, varsWhatsapp(c, c.medico), tipo, undefined, (await publicadoCita(tipo, c))?.whatsapp || undefined, pide ? PIE_CONFIRMAR : '');
 }
 
 /** Al crear la cita: confirmación por correo y/o WhatsApp (si se marcaron) y SMS si está activo en Configuración. */

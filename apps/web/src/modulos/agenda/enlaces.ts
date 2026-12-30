@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { toast } from '@/kit';
 import * as api from './api';
+import { abrir as abrirConversacion, claveDetalle } from '../conversaciones/api';
 import type { PedidoCita } from './cita/ModalCita';
 
 /**
@@ -10,6 +11,7 @@ import type { PedidoCita } from './cita/ModalCita';
  * ?cita=ID → abre el detalle de esa cita (y su día)
  * ?nueva=1&fecha=&hora= → «Nueva cita» a esa fecha y hora
  * ?paciente_id=ID[&fecha=][&medico=ID] → «Nueva cita» con el paciente (y el médico de su control) ya puesto
+ * ?nueva=1&conversacion=ID → «Nueva cita» con el nombre y el teléfono de esa conversación de WhatsApp (tanda L)
  * ?dia=AAAA-MM-DD → abre ese día (la burbuja del Dashboard: «Ver las citas de ese día»)
  * Se leen una vez (cuando ya cargaron las opciones) y se quitan de la dirección.
  */
@@ -23,7 +25,8 @@ export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda
     const dia = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('dia') ?? '') ? sp.get('dia')! : '';
     const m = Number(sp.get('medico')) || 0, medico = op.medicos.some((x) => x.id === m) ? m : null;
     if (!cita && !pid && !n && !dia) return;
-    ['cita', 'paciente_id', 'nueva', 'fecha', 'hora', 'dia', 'medico'].forEach((k) => sp.delete(k));
+    const conv = Number(sp.get('conversacion')) || 0;
+    ['cita', 'paciente_id', 'nueva', 'fecha', 'hora', 'dia', 'medico', 'conversacion'].forEach((k) => sp.delete(k));
     setSp(sp, { replace: true });
     if (dia && !cita && !pid && !n) return void irFecha(dia);
     if (cita) {
@@ -37,6 +40,13 @@ export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda
         nueva({ fecha: fecha ?? op.hoy, hora, medico, prefill: { paciente_id: p.id, nombre: p.nombre, apellido: p.apellido, telefono: p.telefono ?? '', email: p.email ?? '',
           cedula_pasaporte: p.documento ?? '', direccion: p.direccion ?? '', fecha_nacimiento: p.fecha_nacimiento ?? '', sexo: p.sexo ?? '', nacionalidad: p.nacionalidad ?? '' } });
       }).catch(() => toast('error', 'No se pudo cargar el paciente.'));
+      return;
+    }
+    if (conv) {
+      void abrirConversacion(claveDetalle(conv)).then((c) => {
+        const [nombre = '', ...resto] = (c.nombre || '').trim().split(/\s+/);
+        nueva({ fecha: fecha ?? op.hoy, hora, prefill: { nombre, apellido: resto.join(' '), telefono: c.telefono ?? '' } });
+      }).catch(() => nueva({ fecha: fecha ?? op.hoy, hora }));
       return;
     }
     nueva({ fecha: fecha ?? op.hoy, hora });

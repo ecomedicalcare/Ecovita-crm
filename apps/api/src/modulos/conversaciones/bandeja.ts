@@ -34,7 +34,12 @@ export async function abrir(id: number): Promise<DetalleConversacion> {
   const mensajes = await sel<MensajeChat>(`SELECT * FROM (SELECT m.id::int, m.autor, coalesce(nullif(u.nombre, ''), u.usuario) AS quien, m.texto, m.estado, m.error, m.creado_en AS en
     FROM sistema.conversacion_mensajes m LEFT JOIN seguridad.usuarios u ON u.id = m.usuario_id WHERE m.conversacion_id = :id ORDER BY m.id DESC LIMIT 200) z ORDER BY id`, { id });
   const { atiende, entrante, ...f } = c, hasta = entrante ? new Date(entrante.getTime() + HORAS_VENTANA * 3600_000) : null;
-  return { ...fila(f, false), mensajes, atiende, hasta: hasta && hasta.getTime() > Date.now() ? hasta.toISOString() : null };
+  // Tanda L (29-dic-2026): el paciente con ese teléfono, para abrir su ficha o agendarle desde aquí
+  const d = c.canal === 'whatsapp' ? c.contacto.replace(/\D/g, '').slice(-10) : '';
+  const paciente = d.length === 10 ? (await uno<{ id: number; nombre: string }>(`SELECT id::int AS id, trim(nombre || ' ' || coalesce(apellido, '')) AS nombre FROM clinico.pacientes
+      WHERE deleted_at IS NULL AND (right(regexp_replace(coalesce(telefono, ''), '\\D', '', 'g'), 10) = :d OR right(regexp_replace(coalesce(telefono2, ''), '\\D', '', 'g'), 10) = :d)
+      ORDER BY activo DESC, id DESC LIMIT 1`, { d })) ?? null : null;
+  return { ...fila(f, false), mensajes, atiende, paciente, hasta: hasta && hasta.getTime() > Date.now() ? hasta.toISOString() : null };
 }
 
 export async function contestarPersona(q: Quien, cuerpo: unknown, p: Peticion) {

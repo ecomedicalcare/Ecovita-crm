@@ -3,6 +3,7 @@ import { Alternar } from '@/kit';
 import { Campo, Envoltura, Seleccion } from '@/components/ecognia/Campos';
 import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { ANTETITULO } from '@/components/ecognia/Bloques';
+import { Casilla } from '@/components/ecognia/Chips';
 import { DatosContacto } from './DatosContacto';
 import type { Reserva } from './useReserva';
 
@@ -154,6 +155,26 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
       </section>
 
       <DatosContacto cfg={cfg} r={r} />
+      {!otro && (
+        <div className="grid gap-2">
+          <Casilla
+            amplia
+            checked={r.recordar}
+            onCheckedChange={(v) => r.setRecordar(v === true)}
+            etiqueta="Recordar mis datos en este equipo"
+            ayuda="La próxima vez no tendrá que escribirlos. Solo nombre, nacimiento y contacto; nunca su documento ni su seguro. No lo marque en un equipo compartido."
+          />
+          {r.recordar && (
+            <button
+              type="button"
+              className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground pointer-coarse:py-3"
+              onClick={r.olvidar}
+            >
+              Olvidar mis datos de este equipo
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { guardarDatos, leerDatos, olvidarDatos } from './recordar';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { MENSAJES_RESERVA, type ConfigReserva, type RespuestaReserva } from '@ecovita/shared';
@@ -16,8 +17,12 @@ export const pasoPermitido = (servicio: boolean, hora: boolean) => (!servicio ? 
 
 /** `?item=12&fecha=2026-12-28&hora=09:30`; null si falta algo o no tiene forma de turno (el servidor lo revisa al guardar). */
 export function turnoDe(sp: URLSearchParams) {
-  const item = Number(sp.get('item')), fecha = sp.get('fecha') ?? '', hora = sp.get('hora') ?? '';
-  return Number.isInteger(item) && item > 0 && /^\d{4}-\d{2}-\d{2}$/.test(fecha) && /^\d{2}:\d{2}$/.test(hora) ? { item, fecha, hora } : null;
+  const item = Number(sp.get('item')),
+    fecha = sp.get('fecha') ?? '',
+    hora = sp.get('hora') ?? '';
+  return Number.isInteger(item) && item > 0 && /^\d{4}-\d{2}-\d{2}$/.test(fecha) && /^\d{2}:\d{2}$/.test(hora)
+    ? { item, fecha, hora }
+    : null;
 }
 
 /**
@@ -31,7 +36,8 @@ export function useReserva(cfg: ConfigReserva | undefined) {
   const [estudio, setEstudio] = useState('');
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('');
-  const [datos, setDatos] = useState<Datos>(VACIO);
+  const [datos, setDatos] = useState<Datos>(() => ({ ...VACIO, ...leerDatos() }));
+  const [recordar, setRecordar] = useState(() => !!leerDatos());
   const [errores, setErrores] = useState<Errores>({});
   const [enviando, setEnviando] = useState(false);
   const [hecho, setHecho] = useState<RespuestaReserva | null>(null);
@@ -134,7 +140,13 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setEnviando(true);
     setErrores({});
     try {
-      const r = await enviarReserva({ ...cuerpoV2(datos, eleccion()), captcha: token, ...(recepcion && { recepcion }) });
+      const r = await enviarReserva({
+        ...cuerpoV2(datos, eleccion()),
+        captcha: token,
+        ...(recepcion && { recepcion }),
+      });
+      if (recordar) guardarDatos(datos);
+      else olvidarDatos();
       setHecho(r);
     } catch (e) {
       setErrores({
@@ -171,6 +183,13 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     seguir,
     volver,
     enviar,
+    recordar,
+    setRecordar,
+    olvidar: () => {
+      olvidarDatos();
+      setRecordar(false);
+      setDatos(VACIO);
+    },
   };
 }
 export type Reserva = ReturnType<typeof useReserva>;
