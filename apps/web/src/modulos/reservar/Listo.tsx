@@ -6,7 +6,7 @@ import { hora12 } from '@/components/ecognia/CamposTiempo';
 import { VIDRIO } from '@/components/ecognia/Validacion';
 import { cn } from '@/lib/utils';
 import { deIso, masMinutos } from './fechas';
-import { descargarIcs } from './ics';
+import { descargarIcs, utcIcs } from './ics';
 import { paciente } from './datos';
 import type { Reserva } from './useReserva';
 
@@ -103,6 +103,20 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
         <Boton variante="primary" tamano="lg" className={BOTON} onClick={calendario}>
           <Icono n="calendar-plus" /> Agregar a mi calendario
         </Boton>
+        <a
+          className="justify-self-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground pointer-coarse:py-3"
+          href={`https://calendar.google.com/calendar/render?${new URLSearchParams({
+            action: 'TEMPLATE',
+            text: `${estudio} · ${clinica?.nombre ?? 'Cita'}`,
+            dates: `${utcIcs(r.fecha, r.hora)}/${utcIcs(r.fecha, r.hora, minutos)}`,
+            location: clinica?.direccion || clinica?.nombre || '',
+            details: `Reserva #${hecho.id}`,
+          })}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          O agregarla a Google Calendar
+        </a>
         <div className={cn('grid gap-2', mapa && 'sm:grid-cols-2')}>
           {mapa && (
             <Button asChild variant="outline" size="lg" className={BOTON}>

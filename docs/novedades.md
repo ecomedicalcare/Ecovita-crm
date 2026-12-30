@@ -12,10 +12,14 @@
 
 ## En camino
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
-- Mejora · Agenda: los siguientes ajustes de la revisión completa (más rapidez y orden en filtros y ventanas).
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 29-dic-2026
+- Nuevo · Reservar en línea: quien no encuentra horario deja su nombre y teléfono para que le avisen si se libera uno
+  (llega a la lista de espera de la Agenda), y la cita se puede agregar a Google Calendar.
+- Nuevo · Conversaciones: respuestas rápidas con un toque y filtro por WhatsApp o Instagram cuando los dos están
+  encendidos.
+- Nuevo · Recepcionista: gráfica de lo que atendió cada día en los últimos 30 días y botón «Probar aquí».
 - Nuevo · Agenda: el resumen muestra la ocupación de cada médico (horas de citas frente a su horario), una meta de
   citas por día en la gráfica y se descarga en PDF.
 - Mejora · Agenda: cobrar un precio distinto al del catálogo o dar descuento en una cita pide el permiso «Cambiar precios

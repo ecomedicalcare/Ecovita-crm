@@ -69,6 +69,8 @@ export interface PanelRecepcion extends AjustesRecepcion {
   reserva_disponible: boolean;
   usuarios: { id: number; nombre: string }[];
   resumen: { preguntas: number; reservas: number; mensajes: number; emergencias: number };
+  /** Los últimos 30 días, uno por uno (tanda L). */
+  serie: { dia: string; preguntas: number; reservas: number; llamadas: number }[];
   pendientes: { clave: string; pregunta: string; veces: number; ultima: string }[];
   respuestas: { id: number; pregunta: string; respuesta: string }[];
 }

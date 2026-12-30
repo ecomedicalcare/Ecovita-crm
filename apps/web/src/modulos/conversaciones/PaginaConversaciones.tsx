@@ -31,6 +31,8 @@ export function PaginaConversaciones() {
           <BarraLista etiqueta="Buscar conversaciones" clase="gap-2 p-4">
             <Alternar className="max-sm:w-fit! max-sm:basis-auto!" etiqueta="Qué conversaciones ver" valor={f.ver} onCambiar={(v) => setF({ ...f, ver: v as api.Filtros['ver'], pagina: 1 })}
               opciones={[{ valor: 'pendientes', etiqueta: `Por contestar${d?.pendientes ? ` ${d.pendientes}` : ''}` }, { valor: 'todas', etiqueta: 'Todas' }]} />
+            {encendidos.length > 1 && <Alternar className="max-sm:w-fit! max-sm:basis-auto!" etiqueta="Canal" valor={f.canal ?? ''} onCambiar={(v) => setF({ ...f, canal: v as api.Filtros['canal'], pagina: 1 })}
+              opciones={[{ valor: '', etiqueta: 'Todos' }, ...encendidos.map((c) => ({ valor: c, etiqueta: NOMBRE_CHAT[c] }))]} />}
             <Buscador valor={f.q} onCambiar={(v) => setF({ ...f, q: v, pagina: 1 })} placeholder="Nombre o teléfono" etiqueta="Buscar por nombre o teléfono" clase="w-full basis-full" />
           </BarraLista>
           {!d ? (error ? <Vacio caso="error" titulo="No se pudieron cargar las conversaciones" detalle={error} onReintentar={recargar} />
