@@ -188,3 +188,32 @@
   );
   background-size: 200% 100%;
 }
+/*
+ * Bloques diferidos (28-dic-2026, Dashboard; 30-dic, Configuración, fichas y listas): cada hijo directo se dibuja y se
+ * recalcula solo cuando está cerca de la pantalla. Al cambiar a claro u oscuro el navegador recalculaba los estilos de
+ * todo; así salta lo de abajo. El alto que tuvo la última vez queda guardado (`auto`) para que el scroll no salte. Las
+ * sombras y el «levantarse» al pasar el mouse salen del bloque (overflow-clip-margin); los menús, modales y burbujas van
+ * en portal. Quedan fuera lo que no puede quedar encerrado: el Dock (sus íconos crecen por encima de su caja), la barra
+ * fija de guardar (`fixed` dentro de un bloque contenido dejaría de estar fija), el bloque donde se está escribiendo
+ * (`:focus-within`: una lista de autocompletar abierta no se recorta) y lo marcado con `data-sin-diferir`. Sin `:has()`:
+ * medido, encarecía el recálculo que se quería ahorrar.
+ */
+@utility bloques-diferidos {
+  & > :not(.ck-dock, .ck-barra-fija, [data-sin-diferir], :focus-within) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 30rem;
+    overflow-clip-margin: 1.5rem;
+  }
+}
+/*
+ * Filas diferidas de las listas del kit (.ck-filas, 30-dic-2026): las primeras 12 se dibujan siempre; de la 13 en
+ * adelante, solo al acercarse a la pantalla. Una lista de 50 filas deja de recalcular las que no se ven al cambiar de
+ * tema o al abrir el menú. El alto estimado es el de una fila; después recuerda el real.
+ */
+@utility filas-diferidas {
+  & > :nth-child(n + 13):not(.is-cab, [data-sin-diferir], :focus-within) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3.5rem;
+    overflow-clip-margin: 1rem;
+  }
+}
