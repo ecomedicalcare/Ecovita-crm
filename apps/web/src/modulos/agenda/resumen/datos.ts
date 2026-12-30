@@ -52,14 +52,12 @@ export function cifras(r: ResumenAgenda, comparado: string): Cifra[] {
   ];
 }
 
-/** Datos de operación: pacientes, canal, espera y anticipación (filas de «Pacientes y operación»). */
+/** Pacientes nuevos y que vuelven, y urgentes (el canal va en «Quién agendó»). */
 export function operacion(r: ResumenAgenda) {
   const recurrentes = Math.max(0, r.pacientes - r.nuevos);
   return [
     { clave: 'nuevos', etiqueta: 'Pacientes nuevos', n: r.nuevos, texto: nf(r.nuevos) },
     { clave: 'recurrentes', etiqueta: 'Pacientes que vuelven', n: recurrentes, texto: nf(recurrentes) },
-    { clave: 'web', etiqueta: 'Agendadas por la web', n: r.por_origen.web, texto: nf(r.por_origen.web) },
-    { clave: 'admin', etiqueta: 'Agendadas por el personal', n: r.por_origen.admin, texto: nf(r.por_origen.admin) },
     { clave: 'urg', etiqueta: 'Urgentes', n: r.urgentes, texto: nf(r.urgentes) },
   ];
 }

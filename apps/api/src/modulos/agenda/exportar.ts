@@ -1,3 +1,4 @@
+import { CANALES_CITA } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import { err, esFecha, exigir, log, puede, type Quien } from './comun';
@@ -23,6 +24,7 @@ export async function exportarCitas(q: Quien, s: URLSearchParams, p: Peticion) {
   if (med) { w.push('(c.medico_id = :m OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :m AND x.deleted_at IS NULL))'); pr.m = med; }
   const origen = s.get('origen') ?? '';
   if (origen === 'web') w.push(`c.origen = 'web'`); else if (origen === 'admin') w.push(`coalesce(c.origen, 'admin') <> 'web'`);
+  else if (origen in CANALES_CITA) (w.push('c.canal = :canal'), (pr.canal = origen));
   const W = w.join(' AND ');
   const citas = await sel<Record<string, unknown>>(`SELECT c.id::int, c.nombre, c.cedula_pasaporte, c.email, c.telefono, to_char(c.fecha, 'YYYY-MM-DD HH24:MI') AS fecha, c.estado,
       coalesce(c.origen, 'admin') AS origen, to_char(c.fecha_registro, 'YYYY-MM-DD HH24:MI') AS registro, c.notas, c.costo_final::float8 AS costo,

@@ -138,10 +138,12 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
       throw err('Esa hora se acaba de ocupar. Elija otra hora libre.');
     const nuevo = Number(
       (await uno<{ id: number }>(
-        `INSERT INTO agenda.citas (nombre, cedula_pasaporte, estudio, email, telefono, fecha, estado, origen, fecha_registro, ip_address, mensaje_contacto)
-        VALUES (:nombre, :doc, :estudio, :email, :telefono, (:f || ' ' || :h)::timestamp, :estado, 'web', now(), :ip, :msg) RETURNING id`,
+        `INSERT INTO agenda.citas (nombre, cedula_pasaporte, estudio, email, telefono, fecha, estado, origen, fecha_registro, ip_address, mensaje_contacto, canal)
+        VALUES (:nombre, :doc, :estudio, :email, :telefono, (:f || ' ' || :h)::timestamp, :estado, 'web', now(), :ip, :msg, :canal) RETURNING id`,
         {
           estado,
+          // Quién agenda: la reserva que se abrió desde la recepcionista en línea cuenta aparte
+          canal: i.recepcion === true ? 'recepcionista' : 'web',
           nombre: r.nombre,
           doc: r.documento || null,
           estudio: r.estudio,

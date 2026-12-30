@@ -25,8 +25,8 @@ export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda
     const dia = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('dia') ?? '') ? sp.get('dia')! : '';
     const m = Number(sp.get('medico')) || 0, medico = op.medicos.some((x) => x.id === m) ? m : null;
     if (!cita && !pid && !n && !dia) return;
-    const conv = Number(sp.get('conversacion')) || 0;
-    ['cita', 'paciente_id', 'nueva', 'fecha', 'hora', 'dia', 'medico', 'conversacion'].forEach((k) => sp.delete(k));
+    const conv = Number(sp.get('conversacion')) || 0, canal = conv || sp.get('canal') === 'conversaciones' ? ('conversaciones' as const) : undefined;
+    ['cita', 'paciente_id', 'nueva', 'fecha', 'hora', 'dia', 'medico', 'conversacion', 'canal'].forEach((k) => sp.delete(k));
     setSp(sp, { replace: true });
     if (dia && !cita && !pid && !n) return void irFecha(dia);
     if (cita) {
@@ -37,7 +37,7 @@ export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda
     if (pid) {
       void api.pacientes('', pid).then(([p]) => {
         if (!p) return toast('warn', 'Ese paciente no existe.');
-        nueva({ fecha: fecha ?? op.hoy, hora, medico, prefill: { paciente_id: p.id, nombre: p.nombre, apellido: p.apellido, telefono: p.telefono ?? '', email: p.email ?? '',
+        nueva({ fecha: fecha ?? op.hoy, hora, medico, canal, prefill: { paciente_id: p.id, nombre: p.nombre, apellido: p.apellido, telefono: p.telefono ?? '', email: p.email ?? '',
           cedula_pasaporte: p.documento ?? '', direccion: p.direccion ?? '', fecha_nacimiento: p.fecha_nacimiento ?? '', sexo: p.sexo ?? '', nacionalidad: p.nacionalidad ?? '' } });
       }).catch(() => toast('error', 'No se pudo cargar el paciente.'));
       return;
@@ -45,8 +45,8 @@ export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda
     if (conv) {
       void abrirConversacion(claveDetalle(conv)).then((c) => {
         const [nombre = '', ...resto] = (c.nombre || '').trim().split(/\s+/);
-        nueva({ fecha: fecha ?? op.hoy, hora, prefill: { nombre, apellido: resto.join(' '), telefono: c.telefono ?? '' } });
-      }).catch(() => nueva({ fecha: fecha ?? op.hoy, hora }));
+        nueva({ fecha: fecha ?? op.hoy, hora, canal, prefill: { nombre, apellido: resto.join(' '), telefono: c.telefono ?? '' } });
+      }).catch(() => nueva({ fecha: fecha ?? op.hoy, hora, canal }));
       return;
     }
     nueva({ fecha: fecha ?? op.hoy, hora });

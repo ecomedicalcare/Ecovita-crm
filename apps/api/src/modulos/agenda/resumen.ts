@@ -3,6 +3,7 @@ import { sel, uno } from '@/lib/pg';
 import { esFecha, hoyRd, nombreMedico, puede, type Quien } from './comun';
 import { resumenSeries } from './resumenSeries';
 import { metaDia, ocupacion } from './resumenExtra';
+import { quienAgenda } from './resumenQuien';
 
 /**
  * Resumen de un rango (dashboard_agenda del CRM): citas por estado, lo facturado (confirmadas + completadas) con los
@@ -41,12 +42,12 @@ export async function resumen(desde: unknown, hasta: unknown, medico = 0, q?: Qu
   const frecuente = await uno<Record<string, unknown>>(`SELECT nombre, count(*)::int AS n FROM (${EST}) e WHERE coalesce(nombre, '') <> '' GROUP BY nombre ORDER BY n DESC, nombre LIMIT 1`, p);
   const medicoTop = await uno<Record<string, unknown>>(`SELECT m.nombre, m.apellido, m.sexo, count(*)::int AS n, sum(e.costo) AS ingreso FROM (${EST}) e
       JOIN clinico.medicos m ON m.id = e.medico_id GROUP BY m.id, m.nombre, m.apellido, m.sexo ORDER BY ingreso DESC NULLS LAST LIMIT 1`, p);
-  const [series, ocup, meta] = await Promise.all([resumenSeries(d, h, wm, medico), ocupacion(d, h, medico), metaDia()]);
+  const [series, ocup, meta, quien] = await Promise.all([resumenSeries(d, h, wm, medico), ocupacion(d, h, medico), metaDia(), quienAgenda(d, h, wm, medico, q)]);
   const N = (x: unknown) => Number(x ?? 0);
   const facturado = N(t.facturado), con = N(t.con_costo);
   const r: ResumenAgenda = {
     desde: d, hasta: h, montos: true,
-    por_origen: { web: N(t.web), admin: N(t.admin) },
+    por_origen: { web: N(t.web), admin: N(t.admin) }, quien,
     por_estado: { pendiente: N(t.pendiente), confirmada: N(t.confirmada), completada: N(t.completada), cancelada: N(t.cancelada), no_show: N(t.no_show) },
     facturado, citas_con_costo: con, promedio: con ? Math.round((facturado / con) * 100) / 100 : 0,
     cobrado: N(t.cobrado), cobradas: N(t.cobradas), pendiente_cobro: N(t.pendiente_cobro), por_cobrar: N(t.por_cobrar), perdido: N(t.perdido),
