@@ -29,6 +29,8 @@ export interface PedidoCita {
   medico?: number | null;
   prefill?: Partial<FormCita>;
   esperaId?: number;
+  /** Quién agenda: la cita que se abre desde Conversaciones cuenta en ese canal. */
+  canal?: 'conversaciones';
 }
 interface Props {
   pedido: PedidoCita | null;
@@ -109,6 +111,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
         forzar,
         uuid: id ? undefined : clave.current,
         repetir: id ? undefined : (regla ?? undefined),
+        canal: id ? undefined : pedido?.canal,
         estudios: f.estudios
           .filter((e) => e.estudio.trim())
           .map((e) => ({ ...e, costo: Number(e.costo) || 0, cobertura: f.ars_id ? Number(e.cobertura) || 0 : 0 })),

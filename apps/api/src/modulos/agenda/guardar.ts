@@ -59,7 +59,8 @@ async function estudiosDe(i: In, c: Cliente) {
   return { cambios, filas: conDur, total, resumen: conDur[0]!.estudio + (conDur.length > 1 ? ` +${conDur.length - 1} más` : ''), subtotal: conDur.reduce((a, f) => a + f.costo, 0) };
 }
 
-export async function guardarCita(q: Quien, i: In, p: Peticion) {
+/** `canal`: por dónde entró la cita (Quién agenda); Eco pasa 'eco'. La pantalla solo puede decir 'conversaciones'. */
+export async function guardarCita(q: Quien, i: In, p: Peticion, canal?: 'eco') {
   const id = Number(i.id) || 0;
   exigir(puede(q, id ? 'puede_editar_citas' : 'puede_crear_citas'), id ? 'No tienes permiso para editar citas.' : 'No tienes permiso para crear citas.');
   const nom = t(i.nombre, 100), ape = t(i.apellido, 150);
@@ -137,8 +138,8 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     const cols = Object.keys(v);
     let cid = id;
     if (id) await ej(`UPDATE agenda.citas SET ${cols.map((k) => `${k} = :${k}`).join(', ')}, fecha_actualizacion = now() WHERE id = :id`, { ...v, id }, c);
-    else cid = Number((await uno<{ id: number }>(`INSERT INTO agenda.citas (${cols.join(', ')}, estado, origen, ip_address, fecha_registro)
-        VALUES (${cols.map((k) => `:${k}`).join(', ')}, :estado, 'admin', :ip, now()) RETURNING id`, { ...v, estado: i.confirmar ? 'confirmada' : 'pendiente', ip: p.ip }, c))!.id);
+    else cid = Number((await uno<{ id: number }>(`INSERT INTO agenda.citas (${cols.join(', ')}, estado, origen, ip_address, fecha_registro, canal, creado_por)
+        VALUES (${cols.map((k) => `:${k}`).join(', ')}, :estado, 'admin', :ip, now(), :canal, :uid) RETURNING id`, { ...v, estado: i.confirmar ? 'confirmada' : 'pendiente', ip: p.ip, canal: canal ?? (i.canal === 'conversaciones' ? 'conversaciones' : 'admin'), uid: q.uid || null }, c))!.id);
     if (!id && uuid) await ej('UPDATE agenda.citas SET uuid_cliente = :u WHERE id = :c', { u: uuid, c: cid }, c);
     // Estudios: se reemplazan (las líneas viejas quedan como borradas, no se pierden)
     await ej(`UPDATE agenda.cita_estudios SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Cita editada' WHERE cita_id = :c AND deleted_at IS NULL`, { c: cid, u: q.uid }, c);

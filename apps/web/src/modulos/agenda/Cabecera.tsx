@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { CitaAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
+import { CANALES_CITA, type CitaAgenda, type KpisAgenda, type OpcionesAgenda } from '@ecovita/shared';
 import { Boton, Buscador, Icono, Seleccion, nf, useMedia, usePopCentro } from '@/kit';
 import type { FiltrosAgenda } from './api';
 import { dinero, h12 } from './util';
@@ -51,7 +51,9 @@ const ESTADOS_FILTRO = [
   { valor: '', etiqueta: 'Todos' }, { valor: 'pendiente', etiqueta: 'Pendientes' }, { valor: 'confirmada', etiqueta: 'Confirmadas' },
   { valor: 'completada', etiqueta: 'Completadas' }, { valor: 'cancelada', etiqueta: 'Canceladas' }, { valor: 'no_show', etiqueta: 'No se presentaron' },
 ];
-const ORIGENES_FILTRO = [{ valor: '', etiqueta: 'Web y personal' }, { valor: 'web', etiqueta: 'Web (página)' }, { valor: 'admin', etiqueta: 'Personal' }];
+// Quién agenda: además de web / personal, cada canal por separado
+const ORIGENES_FILTRO = [{ valor: '', etiqueta: 'Web y personal' }, { valor: 'web', etiqueta: 'Web (página)' }, { valor: 'admin', etiqueta: 'Personal' },
+  ...(['recepcionista', 'eco', 'conversaciones', 'pos', 'jornada', 'serie'] as const).map((k) => ({ valor: k, etiqueta: CANALES_CITA[k] }))];
 
 /** Buscador siempre visible; estado, médico y origen dentro de «Filtros» (con el número de filtros activos). */
 export function Filtros({ f, poner, op }: { f: FiltrosAgenda; poner: (c: Partial<FiltrosAgenda>) => void; op: OpcionesAgenda | undefined }) {

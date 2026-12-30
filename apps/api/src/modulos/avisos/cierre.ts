@@ -74,4 +74,4 @@ export async function datosCierre(desde: string, hasta: string, conPonche: boole
   };
 }
 
-const ORIGEN: Record<string, string> = { admin: 'Recepción', web: 'Reserva en línea', publica: 'Reserva en línea', whatsapp: 'WhatsApp', ia: 'Recepcionista IA', telefono: 'Teléfono', otro: 'Otro' };
+const ORIGEN: Record<string, string> = { admin: 'Personal de la clínica', web: 'Reserva en línea', recepcionista: 'Recepcionista en línea', eco: 'Eco', conversaciones: 'Conversaciones', serie: 'Cita repetida', jornada: 'Jornada de empresa', pos: 'Punto de venta', otro: 'Otro' };

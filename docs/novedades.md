@@ -32,6 +32,9 @@
   ponche fuera del CRM: tardanzas, faltas, jornadas sin cerrar, marcas corregidas a mano y relojes sin conexión.
 - Nuevo · Avisos al celular: avisos de seguridad al momento cuando se cambian permisos, se borra algo para siempre o
   alguien entra fuera del horario de la clínica (o en domingo).
+- Nuevo · Agenda: el Resumen muestra quién agendó las citas: por canal (personal, reserva en línea, recepcionista en
+  línea, Eco, Conversaciones, punto de venta) y por persona del equipo. Cada cita dice quién la registró y se puede
+  filtrar por canal.
 - Mejora · Agenda: los colores de cada estado de la cita se ajustan solos al tema oscuro, más vivos y fáciles de
   distinguir.
 - Nuevo · Agenda: el paciente confirma su cita contestando SÍ al recordatorio por WhatsApp; si contesta NO, la
