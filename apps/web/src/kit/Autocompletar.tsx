@@ -60,6 +60,14 @@ export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, es
     return () => window.clearTimeout(id);
   }, [q, minimo, espera]);
 
+  // Abierta, la lista sale de su bloque: si este se dibuja diferido (bloques-diferidos / filas-diferidas) se recortaría
+  useEffect(() => {
+    const bloque = caja.current?.closest('.bloques-diferidos > *, .filas-diferidas > *');
+    if (!abierto || !bloque) return;
+    bloque.setAttribute('data-sin-diferir', '');
+    return () => bloque.removeAttribute('data-sin-diferir');
+  }, [abierto]);
+
   useEffect(() => {
     const fuera = (e: MouseEvent) => {
       if (!caja.current?.contains(e.target as Node) && e.target !== campo.current) setAbierto(false);

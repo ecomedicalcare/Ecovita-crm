@@ -29,7 +29,7 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
   const dv = cert?.vence ? diasA(cert.vence) : null;
   const tonoCert = dv === null ? 'acc' : dv < 0 ? 'danger' : dv < 15 ? 'warn' : 'ok';
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="bloques-diferidos grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <article className={TARJETA} data-tono="acc">
         <Titulo ico="list-checks">Salud del expediente</Titulo>
         <div className="flex items-center gap-4">

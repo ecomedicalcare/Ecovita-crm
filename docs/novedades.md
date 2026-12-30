@@ -19,6 +19,8 @@
 - Mejora · Menú lateral y Aplicaciones: el menú del celular se usa con teclado y no se sale de pantallas chicas;
   «Vista aplicaciones» ya no saca del módulo abierto, la barra de módulos se desliza con la rueda del mouse y
   /apps se llama igual en todos lados: «Aplicaciones».
+- Mejora · Todo Ecognia: los íconos pesan menos y Configuración, las fichas de pacientes y médicos y las listas
+  largas solo dibujan lo que está cerca de la pantalla, así cambiar entre claro y oscuro es más rápido.
 - Nuevo · Todo Ecognia: cada persona elige cómo navegar en Personalizar › Menú: «Menú lateral» o «Aplicaciones». Con
   Aplicaciones, en la computadora no hay barra lateral y los módulos se abren desde la cuadrícula; «Volver a la barra
   lateral» la trae de nuevo.

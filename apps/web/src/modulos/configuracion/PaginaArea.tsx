@@ -76,7 +76,7 @@ export default function PaginaArea() {
         {/* PestanasGoo para 3 secciones o más; con 2, Alternar (reglas del kit) */}
         {a.secciones.length > 2 ? <div className="min-w-0" onPointerOver={intencion} onFocus={intencion}><PestanasGoo etiqueta={`Secciones de ${a.titulo}`} pestanas={pest} activa={s.clave} onCambiar={elegir} /></div>
           : a.secciones.length === 2 && <Alternar className="self-start" etiqueta={`Secciones de ${a.titulo}`} valor={s.clave} onCambiar={elegir} opciones={pest.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))} />}
-        <div role="tabpanel" className="flex min-w-0 flex-col gap-4">
+        <div role="tabpanel" className="bloques-diferidos flex min-w-0 flex-col gap-4">
           {!puede ? <SinPermiso s={s} permitidas={permitidas} />
             : a.clave === 'nomina' ? <Suspense fallback={<Cargando />}><ConfigNomina tab={s.tab} /></Suspense>
             : a.clave === 'empresa' ? <Suspense fallback={<Cargando />}><Empresa s={s} /></Suspense>
