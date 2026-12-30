@@ -58,7 +58,7 @@ export function Chat({ id, volver }: { id: number; volver: () => void }) {
         <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:flex-auto pointer-coarse:*:min-h-12">
           {d.estado === 'persona' ? <Boton tamano="sm" ocupado={ocupado === 'devolver'} onClick={() => void hacer('devolver')}>Devolver a la recepcionista</Boton> : <Boton tamano="sm" ocupado={ocupado === 'tomar'} onClick={() => void hacer('tomar')}>Contestar yo</Boton>}
           {d.pendiente && <Boton tamano="sm" variante="ghost" ocupado={ocupado === 'atendida'} onClick={() => void hacer('atendida')}>Marcar atendida</Boton>}
-          <BotonEnlace tamano="sm" variante="ghost" icono="calendar-plus" href={d.paciente ? `/agenda?paciente_id=${d.paciente.id}` : `/agenda?nueva=1&conversacion=${d.id}`}>Agendar cita</BotonEnlace>
+          <BotonEnlace tamano="sm" variante="ghost" icono="calendar-plus" href={d.paciente ? `/agenda?paciente_id=${d.paciente.id}&canal=conversaciones` : `/agenda?nueva=1&conversacion=${d.id}`}>Agendar cita</BotonEnlace>
         </div>
       </header>
       <p role="status" className="m-0 flex items-center gap-2 border-b border-border p-4 text-sm text-muted-foreground"><Icono n={d.estado === 'auto' ? 'headset' : 'user-round'} className="size-4 flex-none" /> {quienLleva(d)}</p>
