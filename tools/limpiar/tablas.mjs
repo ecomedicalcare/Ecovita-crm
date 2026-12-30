@@ -18,7 +18,7 @@ export const QUEDA = {
   pacs: ['plantillas_categorias', 'plantillas_informe', 'tipo_categoria', 'equipos', 'frases', 'ia_memoria', 'plantillas_versiones', 'puentes'],
   seguridad: ['aceptaciones_legales', 'cambios_password', 'dispositivos_confianza', 'llaves_acceso', 'rol_permisos', 'sesion_nombres', 'sesiones',
     'panel_perfil', 'usuario_panel', 'usuario_permisos', 'usuario_preferencias', 'usuarios'],
-  sistema: ['configuracion', 'dias_festivos', 'eco_avisos', 'eco_frases', 'eco_ia_uso', 'eco_mensajes', 'eco_recorridos', 'eco_voz_uso', 'feriados', 'horarios_atencion', 'migraciones', 'recepcion_respuestas', 'respaldo_claves', 'respaldos'],
+  sistema: ['configuracion', 'dias_festivos', 'eco_avisos', 'eco_frases', 'eco_guias', 'eco_ia_uso', 'eco_mensajes', 'eco_recorridos', 'eco_recuerdos', 'eco_voz_uso', 'feriados', 'horarios_atencion', 'migraciones', 'recepcion_respuestas', 'respaldo_claves', 'respaldos'],
   ventas: ['numeracion', 'pos_bloques', 'pos_equipos'],
 };
 
@@ -79,6 +79,8 @@ export const DUDOSAS = {
   'pacs.equipos': 'Se quedan los equipos, el puente y sus ajustes; se borra lo que llegó de ellos (bandeja, eventos, medidas).',
   'pacs.ia_memoria': 'Se queda «Lo que recuerdo» del asistente (estilo, unidades, frases), que no guarda pacientes.',
   'sistema.eco_frases': 'Se queda lo que se le enseñó a Eco (frases, sin datos de pacientes); se borran las preguntas anotadas.',
+  'sistema.eco_guias': 'Se quedan las guías de trabajo que la clínica le escribió a Eco (sin nombres de personas).',
+  'sistema.eco_recuerdos': 'Se queda lo que cada usuario le pidió a Eco recordar de su forma de trabajar (sin nombres de personas).',
   'sistema.recepcion_respuestas': 'Se queda lo que se le enseñó a la recepcionista en línea; se borran las preguntas de los pacientes.',
   'sistema.eco_ia_uso': 'Se queda lo gastado en la IA de pago de Eco (sin el texto ni pacientes), para que el tope del mes siga contando.',
   'sistema.eco_voz_uso': 'Se queda lo gastado en la voz de ElevenLabs (cuántas letras, sin el texto ni pacientes), para que el tope del mes siga contando.',
