@@ -1,4 +1,4 @@
-import { startTransition, useLayoutEffect, useOptimistic, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Icono } from './Icono';
 
 /**
@@ -9,12 +9,8 @@ import { Icono } from './Icono';
  */
 export interface OpcionAlt { valor: string; etiqueta: string; icono?: string }
 
-export function Alternar({ opciones, valor: valorProp, onCambiar, etiqueta, className = '', deshabilitado }: { opciones: OpcionAlt[]; valor: string; deshabilitado?: boolean; onCambiar: (v: string) => void; etiqueta: string; className?: string }) {
+export function Alternar({ opciones, valor, onCambiar, etiqueta, className = '', deshabilitado }: { opciones: OpcionAlt[]; valor: string; deshabilitado?: boolean; onCambiar: (v: string) => void; etiqueta: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  // Respuesta inmediata (mov-8, T2): la opción y el indicador cambian al tocar; lo que pinta la pantalla viene detrás,
-  // como transición, sin congelar el toque (MOT-1: en Pacientes tardaba 1,2 s a CPU 4×)
-  const [valor, ponerValor] = useOptimistic(valorProp);
-  const cambiar = (v: string) => startTransition(() => { ponerValor(v); onCambiar(v); });
   const [ind, setInd] = useState<{ x: number; w: number } | null>(null);
   useLayoutEffect(() => {
     const medir = () => {
@@ -30,7 +26,7 @@ export function Alternar({ opciones, valor: valorProp, onCambiar, etiqueta, clas
   const ir = (j: number) => {
     const o = opciones[j];
     if (!o) return;
-    cambiar(o.valor);
+    onCambiar(o.valor);
     // Patrón radiogroup: el foco va con la opción elegida (BTN-1 de doc-4a), para que Tab y el lector la sigan.
     ref.current?.querySelectorAll<HTMLElement>('[role="radio"]')[j]?.focus();
   };
@@ -46,7 +42,7 @@ export function Alternar({ opciones, valor: valorProp, onCambiar, etiqueta, clas
         <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} disabled={deshabilitado}
           // Sin nada elegido, Tab llega a la primera (si no, el teclado no podía entrar)
           tabIndex={i === Math.max(0, elegida) ? 0 : -1}
-          className={`pointer-coarse:min-h-12 pointer-coarse:min-w-12 xxs:px-2 ${o.valor === valor ? 'is-active' : ''}`} onClick={() => cambiar(o.valor)}>
+          className={`pointer-coarse:min-h-12 pointer-coarse:min-w-12 xxs:px-2 ${o.valor === valor ? 'is-active' : ''}`} onClick={() => onCambiar(o.valor)}>
           {o.icono && <Icono n={o.icono} />} {o.etiqueta}
         </button>
       ))}

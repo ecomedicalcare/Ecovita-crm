@@ -18,8 +18,6 @@
 ## 30-dic-2026
 - Mejora · Todo Ecognia: el cambio entre módulos es más suave: al volver a uno ya abierto entra con un fundido corto, y las
   pestañas, el punto del menú, las gráficas y las tarjetas de cifras se mueven más rápido y con menos rebote.
-- Mejora · Todo Ecognia: los selectores de dos o tres opciones y las pestañas responden al instante al tocarlos,
-  aunque la sección nueva tarde un poco en dibujarse.
 - Mejora · Todo Ecognia: mientras abre un módulo, la pantalla de espera ya tiene su forma (pestañas, cifras y lista en
   su lugar) y la cruza un solo brillo suave; al aparecer, los bloques entran uno tras otro en menos de medio segundo.
 - Nuevo · Mi perfil: pestaña Avisos para elegir qué avisos recibir por correo (cobros, caja, asistencia, ponche y

@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useId, useLayoutEffect, useOptimistic, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { trasPintar } from '@/lib/trasPintar';
 import { sinMovimiento } from '../formato';
 import { Bandera } from '../Bandera';
@@ -62,9 +62,7 @@ const Filtro = ({ id, suave }: { id: string; suave: boolean }) => (
   </svg>
 );
 
-export function PestanasGoo({ pestanas, activa: activaProp, onCambiar, paneles, entre, controla, url, pegajosa, etiqueta, centro, className = '' }: Props) {
-  // Respuesta inmediata (mov-8, T2): la pastilla sale al tocar y la sección nueva se pinta detrás, como transición (MOT-3)
-  const [activa, ponerActiva] = useOptimistic(activaProp);
+export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, controla, url, pegajosa, etiqueta, centro, className = '' }: Props) {
   const filtroId = `goo${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const bar = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
@@ -173,7 +171,7 @@ export function PestanasGoo({ pestanas, activa: activaProp, onCambiar, paneles, 
 
   const elegir = (v: string) => {
     if (v === activa) return;
-    startTransition(() => { ponerActiva(v); onCambiar(v); });
+    onCambiar(v);
   };
 
   const teclado = (e: KeyboardEvent<HTMLElement>) => {
