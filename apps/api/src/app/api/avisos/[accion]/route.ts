@@ -5,7 +5,7 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { cierreDePrueba } from '@/modulos/avisos/cierre-enviar';
 import { enviarPrueba } from '@/modulos/avisos/cola';
-import type { Quien } from '@/modulos/avisos/comun';
+import { log, type Quien } from '@/modulos/avisos/comun';
 import { asignarPerfil, eliminarPerfil, guardarMios, guardarPerfil } from '@/modulos/avisos/escribir';
 import { equipo, misAvisos, perfiles } from '@/modulos/avisos/leer';
 import { enVivo } from '@/modulos/avisos/envivo';
@@ -44,9 +44,9 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   const p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
     guardar_mios: () => guardarMios(q, i, p),
-    prueba: () => enviarPrueba(q.uid),
-    push_suscribir: () => suscribir(q.uid, i, p.ua),
-    push_quitar: () => quitar(q.uid, i),
+    prueba: async () => { const r = await enviarPrueba(q.uid); await log(q, 'avisos_prueba', 'Se envió una prueba de avisos', p); return r; },
+    push_suscribir: async () => { const r = await suscribir(q.uid, i, p.ua); await log(q, 'avisos_push_activar', `Activó la notificación en el celular (${p.ua.slice(0, 80)})`, p); return r; },
+    push_quitar: async () => { const r = await quitar(q.uid, i); await log(q, 'avisos_push_quitar', 'Quitó la notificación de un equipo', p); return r; },
     perfil_guardar: async () => { exigirAdmin(q); return guardarPerfil(q, i, p); },
     perfil_eliminar: async () => { exigirAdmin(q); return eliminarPerfil(q, i, p); },
     asignar: async () => { exigirAdmin(q); return asignarPerfil(q, i, p); },

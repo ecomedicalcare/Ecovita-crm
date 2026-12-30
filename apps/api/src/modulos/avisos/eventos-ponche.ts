@@ -2,6 +2,7 @@ import { NOMBRE_MARCA, type AvisoPonche, type TipoMarca } from '@ecovita/shared'
 import { uno, type Cliente } from '@/lib/pg';
 import { avisosPonche } from '../ponche/avisos';
 import { encolar } from './cola';
+import { abreviar } from './envivo';
 
 /**
  * Asistencia y ponche fuera del CRM (av-5, plan §4.6). Cada entrada y salida va al tema «Asistencia en vivo» (lo que
@@ -19,7 +20,7 @@ export async function avisarMarca(c: Cliente, empleadoId: number, tipo: TipoMarc
   try {
     const e = await uno<{ nombre: string; hora: string }>(`SELECT e.nombres || ' ' || e.apellidos AS nombre, to_char(to_timestamp(:h / 1000.0) AT TIME ZONE '${ZONA}', 'HH24:MI') AS hora
       FROM nomina.empleados e WHERE e.id = :e`, { e: empleadoId, h: horaMs }, c);
-    if (e) await encolar({ eventoId: `marca:${empleadoId}:${horaMs}`, tema: 'asistencia', titulo: `${tipo === 'entrada' ? '🟢' : '⚪'} ${e.nombre}: ${NOMBRE_MARCA[tipo].toLowerCase()} ${e.hora}`,
+    if (e) await encolar({ eventoId: `marca:${empleadoId}:${horaMs}`, tema: 'asistencia', titulo: `${tipo === 'entrada' ? '🟢' : '⚪'} ${abreviar(e.nombre)}: ${NOMBRE_MARCA[tipo].toLowerCase()} ${e.hora}`,
       cuerpo: `${NOMBRE_MARCA[tipo]} a las ${e.hora} · ${ORIGEN[origen] ?? origen}`, url: '/en-vivo' }, c);
     await c.query('RELEASE SAVEPOINT aviso_marca');
   } catch (x) {
@@ -34,7 +35,7 @@ export async function avisarCorreccion(c: Cliente, ajusteId: number, nombre: str
   try {
     const x = await uno<{ hora: string; quien: string }>(`SELECT to_char(a.hora AT TIME ZONE '${ZONA}', 'DD/MM HH24:MI') AS hora,
         coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = :u), '') AS quien FROM nomina.ajustes_marca a WHERE a.id = :id`, { id: ajusteId, u: por }, c);
-    await encolar({ eventoId: `ajuste:${ajusteId}`, tema: 'ponche', irregular: true, titulo: `✏️ Marca corregida a mano: ${nombre}`,
+    await encolar({ eventoId: `ajuste:${ajusteId}`, tema: 'ponche', irregular: true, titulo: `✏️ Marca corregida a mano: ${abreviar(nombre)}`,
       cuerpo: `${NOMBRE_MARCA[tipo]} ${x?.hora ?? ''} · aprobó ${x?.quien || '—'}`, url: '/nomina?pestana=ponche' }, c);
     await c.query('RELEASE SAVEPOINT aviso_ajuste');
   } catch (e) {
@@ -44,9 +45,9 @@ export async function avisarCorreccion(c: Cliente, ajusteId: number, nombre: str
 }
 
 const TEXTO: Record<AvisoPonche['tipo'], (a: AvisoPonche) => [string, string]> = {
-  tarde: (a) => [`⏰ ${a.nombre} ${a.llego ? `llegó ${a.minutos} min tarde` : 'no ha llegado'}`, `Entrada esperada ${a.entrada}${a.llego ? ` · llegó ${a.llego}` : ` · lleva ${a.minutos} min`}`],
-  falta: (a) => [`❌ ${a.nombre} faltó`, `Turno del ${a.fecha} (entrada ${a.entrada}) sin ninguna marca`],
-  incompleta: (a) => [`⚠️ ${a.nombre} no cerró su jornada`, `${a.fecha}: entró ${a.llego ?? '—'} y no marcó la salida`],
+  tarde: (a) => [`⏰ ${abreviar(a.nombre)} ${a.llego ? `llegó ${a.minutos} min tarde` : 'no ha llegado'}`, `Entrada esperada ${a.entrada}${a.llego ? ` · llegó ${a.llego}` : ` · lleva ${a.minutos} min`}`],
+  falta: (a) => [`❌ ${abreviar(a.nombre)} faltó`, `Turno del ${a.fecha} (entrada ${a.entrada}) sin ninguna marca`],
+  incompleta: (a) => [`⚠️ ${abreviar(a.nombre)} no cerró su jornada`, `${a.fecha}: entró ${a.llego ?? '—'} y no marcó la salida`],
   reloj: (a) => [`📡 Reloj «${a.nombre}» sin conexión`, `Lleva ${Math.round(a.minutos / 60)} h sin hablar con Ecognia (última vez ${a.llego ?? '—'})`],
 };
 

@@ -9,7 +9,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { titulo: 'Ecognia', cuerpo: e.data ? e.data.text() : '' }; }
-  const url = typeof d.url === 'string' && d.url.startsWith('/') ? d.url : '/en-vivo';
+  const url = typeof d.url === 'string' && d.url.startsWith('/') && !d.url.startsWith('//') && !d.url.startsWith('/\\') ? d.url : '/en-vivo';
   e.waitUntil(self.registration.showNotification(d.titulo || 'Ecognia', {
     body: d.cuerpo || '', icon: '/marca/icono-192.png', badge: '/marca/icono-192.png', data: { url },
     tag: d.etiqueta || undefined, renotify: !!d.etiqueta, lang: 'es-DO',

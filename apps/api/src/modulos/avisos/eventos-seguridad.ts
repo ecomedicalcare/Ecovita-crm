@@ -29,7 +29,7 @@ export async function encolarSeguridad(): Promise<number> {
     const c = clasificar(f, desde, hasta);
     if (!c) continue;
     await encolar({ eventoId: `auditoria:${f.id}`, tema: 'seguridad', irregular: c.irregular, titulo: c.titulo,
-      cuerpo: `${f.quien} · ${f.hora}${f.ip ? ` · IP ${f.ip}` : ''} · ${f.descripcion.slice(0, 300)}`, url: '/configuracion/seguridad?s=bitacora' });
+      cuerpo: `${f.quien} · ${f.hora} · ${f.accion.replace(/_/g, ' ')} (el detalle y la IP, en la bitácora)`, url: '/configuracion/seguridad?s=bitacora' });
     n++;
   }
   if (filas.length) await ej(`UPDATE sistema.configuracion SET valor = :v, actualizado_en = now() WHERE clave = 'avisos_auditoria_ultimo'`, { v: String(filas.at(-1)!.id) });

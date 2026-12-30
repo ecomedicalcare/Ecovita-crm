@@ -39,7 +39,7 @@ export async function enviarCierre(desde: string, hasta: string) {
     const c = cache.get(conPonche) ?? await datosCierre(desde, hasta, conPonche);
     cache.set(conPonche, c);
     const asunto = `${desde === hasta ? 'Cierre del día' : 'Resumen de la semana'} · ${resumenCorto(c)}`;
-    const extra = desde === hasta ? await pendientesCierre(d.usuario_id, d.canal) : [];
+    const extra = desde === hasta ? (await pendientesCierre(d.usuario_id, d.canal)).filter((x) => temas.includes(x.tema)) : [];
     const r = d.canal === 'correo'
       ? d.email ? await correo(d.email, d.nombre, asunto, htmlCierre(c, clinica, extra.map((x) => x.it), env().APP_URL), asunto) : { ok: false, error: 'Sin correo en su perfil' }
       : await enviarPush(d.usuario_id, { titulo: desde === hasta ? 'Cierre del día' : 'Resumen de la semana', cuerpo: resumenCorto(c), url: '/en-vivo', etiqueta: 'cierre' });
@@ -51,9 +51,9 @@ export async function enviarCierre(desde: string, hasta: string) {
 }
 
 async function pendientesCierre(uid: number, canal: CanalAviso) {
-  const f = await sel<{ id: number; titulo: string; cuerpo: string }>(`SELECT e.id::int AS id, c.titulo, c.cuerpo FROM sistema.avisos_envios e JOIN sistema.avisos_cola c ON c.id = e.cola_id
+  const f = await sel<{ id: number; tema: string; titulo: string; cuerpo: string }>(`SELECT e.id::int AS id, e.tema, c.titulo, c.cuerpo FROM sistema.avisos_envios e JOIN sistema.avisos_cola c ON c.id = e.cola_id
     WHERE e.usuario_id = :u AND e.canal = :k AND e.estado = 'pendiente' AND e.frecuencia = 'cierre' ORDER BY c.creado_en LIMIT 200`, { u: uid, k: canal });
-  return f.map((x) => ({ id: x.id, it: { titulo: x.titulo, cuerpo: x.cuerpo } }));
+  return f.map((x) => ({ id: x.id, tema: x.tema, it: { titulo: x.titulo, cuerpo: x.cuerpo } }));
 }
 
 /** Lo llama el cron cada 30 min: el cierre a la hora configurada (20:00) y el resumen semanal el lunes a la misma hora. */

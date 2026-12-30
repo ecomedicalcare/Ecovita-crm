@@ -1,12 +1,12 @@
 import { uno, type Cliente } from '@/lib/pg';
 import { cfgNum, cfgTexto } from '../acceso/config';
 import { despachar, encolar } from './cola';
-import { abreviar } from './envivo';
 
 /**
  * Eventos de Ventas para los avisos (av-3). Cada función se llama DENTRO de la transacción que hace el hecho (cobro,
  * anulación, nota de crédito, descuento): si se deshace, no hay aviso. Nunca lanza hacia quien cobra: un fallo al
- * armar el aviso solo se anota en la consola. Umbrales del plan §4.5, ajustables en Configuración (claves avisos_*).
+ * armar el aviso solo se anota en la consola. Privacidad (auditoría PRI, Ley 172-13): ni el paciente, ni el estudio, ni el
+ * motivo escrito a mano salen del CRM: el aviso se ve con el celular bloqueado; el detalle está en Ecognia con su permiso. Umbrales del plan §4.5, ajustables en Configuración (claves avisos_*).
  */
 const ZONA = 'America/Santo_Domingo';
 const METODO: Record<string, string> = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia', cheque: 'Cheque', seguro: 'Seguro médico', otro: 'Otro' };
@@ -44,7 +44,7 @@ export async function avisarCobro(t: Cliente, cobroId: number) {
     await encolar({
       eventoId: `cobro:${cobroId}`, tema: 'cobros', irregular: !!nota,
       titulo: `${nota ? '⚠️' : '💵'} Cobro ${rd(c.monto, c.moneda)} · ${METODO[c.metodo] ?? c.metodo}`,
-      cuerpo: `${c.hora} · ${abreviar(c.cliente)} · cobró ${c.cajero || '—'} · ${c.doc}${nota ? ` · ${nota}` : ''}`,
+      cuerpo: `${c.hora} · cobró ${c.cajero || '—'} · ${c.doc}${nota ? ` · ${nota}` : ''}`,
       url: '/en-vivo', datos: { documento_id: c.documento_id, monto: c.monto, metodo: c.metodo },
     }, t);
   });
@@ -57,7 +57,7 @@ export async function avisarCobroAnulado(t: Cliente, cobroId: number) {
       FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.id = :id`, { id: cobroId }, t);
     if (!c) return;
     await encolar({ eventoId: `cobro-anulado:${cobroId}`, tema: 'anulaciones', irregular: true, titulo: `↩️ Cobro anulado ${rd(c.monto)}`,
-      cuerpo: `${c.numero} de ${c.doc} · por ${c.por || '—'} · ${c.hora} · motivo: ${c.motivo || '—'}`, url: '/en-vivo' }, t);
+      cuerpo: `${c.numero} de ${c.doc} · por ${c.por || '—'} · ${c.hora}`, url: '/en-vivo' }, t);
   });
 }
 
@@ -68,7 +68,7 @@ export async function avisarVentaAnulada(t: Cliente, docId: number) {
       FROM ventas.documentos WHERE id = :id`, { id: docId }, t);
     if (!d) return;
     await encolar({ eventoId: `venta-anulada:${docId}`, tema: 'anulaciones', irregular: true, titulo: `🚫 Factura anulada ${rd(d.total)}`,
-      cuerpo: `${d.doc} · ${abreviar(d.cliente)} · por ${d.por || '—'} · ${d.hora} · motivo: ${d.motivo || '—'}`, url: '/en-vivo' }, t);
+      cuerpo: `${d.doc} · por ${d.por || '—'} · ${d.hora}`, url: '/en-vivo' }, t);
   });
 }
 
@@ -79,7 +79,7 @@ export async function avisarNotaCredito(t: Cliente, notaId: number, motivo: stri
       FROM ventas.documentos n LEFT JOIN ventas.documentos f ON f.id = n.documento_origen_id WHERE n.id = :id`, { id: notaId }, t);
     if (!n) return;
     await encolar({ eventoId: `nota:${notaId}`, tema: 'anulaciones', irregular: true, titulo: `↩️ Nota de crédito ${rd(n.total)}`,
-      cuerpo: `${n.doc} sobre ${n.origen || '—'} · por ${n.por || '—'} · ${n.hora} · motivo: ${motivo || '—'}`, url: '/en-vivo' }, t);
+      cuerpo: `${n.doc} sobre ${n.origen || '—'} · por ${n.por || '—'} · ${n.hora}`, url: '/en-vivo' }, t);
   });
 }
 
@@ -92,6 +92,6 @@ export async function avisarDescuento(t: Cliente, citaId: number, uid: number, o
     const umbral = await cfgNum('avisos_umbral_descuento', 10, 0, 100);
     await encolar({ eventoId: `descuento:${citaId}:${original}:${final}:${cambios.join('|').slice(0, 80)}`, tema: 'anulaciones', irregular: pct >= umbral || cambios.length > 0,
       titulo: pct > 0 ? `🏷️ Descuento de ${pct} % (${rd(original - final)})` : '🏷️ Precio cambiado en una cita',
-      cuerpo: `${abreviar(u?.paciente ?? '')} · por ${u?.por || '—'} · ${rd(original)} → ${rd(final)}${cambios.length ? ` · ${cambios.join('; ').slice(0, 200)}` : ''}`, url: `/agenda?cita=${citaId}` }, t);
+      cuerpo: `por ${u?.por || '—'} · ${rd(original)} → ${rd(final)}${cambios.length ? ` · ${cambios.length} ${cambios.length === 1 ? 'precio cambiado' : 'precios cambiados'}` : ''}`, url: `/agenda?cita=${citaId}` }, t);
   });
 }

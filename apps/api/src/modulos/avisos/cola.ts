@@ -45,8 +45,10 @@ const anotar = (colaId: number, d: Destinatario, tema: string, estado: 'enviado'
 export async function despachar(limite = 50): Promise<{ eventos: number; enviados: number; fallidos: number }> {
   const r = { eventos: 0, enviados: 0, fallidos: 0 };
   if (!(await cfgBool('ecognia_envios_automaticos', false))) return r;
-  const cola = await sel<Pendiente>(`SELECT id::int AS id, tema, irregular, titulo, cuerpo, url FROM sistema.avisos_cola
-    WHERE despachado_en IS NULL AND intentos < 3 ORDER BY creado_en LIMIT :n`, { n: limite });
+  // Cada corrida toma sus filas (SKIP LOCKED): si el cron y el despacho tras un cobro coinciden, nada sale dos veces
+  const cola = await sel<Pendiente>(`UPDATE sistema.avisos_cola SET despachado_en = now() WHERE id IN (SELECT id FROM sistema.avisos_cola
+    WHERE despachado_en IS NULL AND intentos < 3 ORDER BY creado_en LIMIT :n FOR UPDATE SKIP LOCKED)
+    RETURNING id::int AS id, tema, irregular, titulo, cuerpo, url`, { n: limite });
   // Agrupa por persona: «al momento» (o irregular) sale ahora; lo demás espera su resumen
   const ahora = new Map<string, { d: Destinatario; items: Pendiente[] }>();
   for (const e of cola) {
@@ -84,10 +86,16 @@ export async function despachar(limite = 50): Promise<{ eventos: number; enviado
  */
 export async function enviarResumenHora(): Promise<{ personas: number; avisos: number }> {
   if (!(await cfgBool('ecognia_envios_automaticos', false))) return { personas: 0, avisos: 0 };
-  const filas = await sel<{ envio: number; usuario_id: number; canal: CanalAviso; email: string | null; nombre: string; titulo: string; cuerpo: string; url: string | null }>(`SELECT e.id::int AS envio,
-      e.usuario_id::int AS usuario_id, e.canal, u.email, coalesce(nullif(u.nombre, ''), u.usuario) AS nombre, c.titulo, c.cuerpo, c.url
+  const todas = await sel<{ envio: number; usuario_id: number; canal: CanalAviso; email: string | null; nombre: string; tema: string; titulo: string; cuerpo: string; url: string | null; vivo: boolean }>(`SELECT e.id::int AS envio,
+      e.usuario_id::int AS usuario_id, e.canal, u.email, coalesce(nullif(u.nombre, ''), u.usuario) AS nombre, e.tema, c.titulo, c.cuerpo, c.url, (u.activo AND u.deleted_at IS NULL) AS vivo
     FROM sistema.avisos_envios e JOIN sistema.avisos_cola c ON c.id = e.cola_id JOIN seguridad.usuarios u ON u.id = e.usuario_id
     WHERE e.estado = 'pendiente' AND e.frecuencia = 'hora' AND c.creado_en < date_trunc('hour', now()) ORDER BY c.creado_en LIMIT 2000`);
+  // Auditoría de seguridad: los permisos se miran otra vez al enviar; a quien ya no le toca el tema, se le descarta
+  const temas = new Map<number, string[]>();
+  for (const f of todas) if (!temas.has(f.usuario_id)) { const a = await accesoDe(f.usuario_id); temas.set(f.usuario_id, a ? temasDe(a.rol, a.permisos) : []); }
+  const filas = todas.filter((f) => f.vivo && temas.get(f.usuario_id)!.includes(f.tema));
+  const fuera = todas.filter((f) => !filas.includes(f)).map((f) => f.envio);
+  if (fuera.length) await ej(`UPDATE sistema.avisos_envios SET estado = 'fallido', error = 'Ya no tiene permiso para este tema', enviado_en = now() WHERE id = ANY(:ids::bigint[])`, { ids: fuera });
   const grupos = new Map<string, typeof filas>();
   for (const f of filas) grupos.set(`${f.usuario_id}:${f.canal}`, [...(grupos.get(`${f.usuario_id}:${f.canal}`) ?? []), f]);
   for (const g of grupos.values()) {
