@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { tomarSeguimiento, type PedidoEco } from './abrir';
 
-const PantallaEco = lazy(() => import('./PantallaEco').then((m) => ({ default: m.PantallaEco })));
+const bajarPantalla = () => import('./PantallaEco');
+const PantallaEco = lazy(() => bajarPantalla().then((m) => ({ default: m.PantallaEco })));
 const Flotante = lazy(() => import('./Flotante').then((m) => ({ default: m.Flotante })));
 const AvisosEco = lazy(() => import('./AvisosEco').then((m) => ({ default: m.AvisosEco })));
 
@@ -20,6 +21,12 @@ export function Eco({ soloPantalla = false }: { soloPantalla?: boolean }) {
     const t = setTimeout(() => setListo(true), 4000);
     return () => clearTimeout(t);
   }, []);
+  // eco-20 · Ya quieta la pantalla, baja la de Eco: al tocarla no espera la red y el telón no se come la apertura en el celular
+  useEffect(() => {
+    if (!listo || soloPantalla) return;
+    const t = setTimeout(() => void bajarPantalla().catch(() => undefined), 1500);
+    return () => clearTimeout(t);
+  }, [listo, soloPantalla]);
   useEffect(() => {
     const al = (e: Event) => {
       const p = (e as CustomEvent<PedidoEco | null>).detail ?? null;

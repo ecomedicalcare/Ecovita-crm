@@ -1,4 +1,4 @@
--- 178 · eco-20 (Carlos, 29-dic-2026): lo que Eco recuerda de cada persona (solo suyo: nadie más lo ve) y las guías de trabajo
+-- 178 · eco-21 (Carlos, 29-dic-2026): lo que Eco recuerda de cada persona (solo suyo: nadie más lo ve) y las guías de trabajo
 -- que escribe la clínica para la IA de pago. `publico` = paneles a los que aplica (vacío = todos). Ninguna de las dos admite nombres,
 -- cédulas ni teléfonos: lo revisa la API. Idempotente.
 CREATE TABLE IF NOT EXISTS sistema.eco_recuerdos (

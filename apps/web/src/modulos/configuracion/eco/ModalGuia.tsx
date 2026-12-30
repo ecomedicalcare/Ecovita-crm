@@ -9,7 +9,7 @@ export const GUIA_NUEVA: GuiaEco = { id: 0, cuando: '', haz: '', publico: [], ac
 /** La que propuso Carlos al aprobar la muestra. */
 export const GUIA_EJEMPLO: GuiaEco = { ...GUIA_NUEVA, cuando: 'alguien falte a su cita', haz: 'Busca a quienes faltaron y crea para mañana a las 8 la tarea de llamar a cada uno, ofreciéndole el primer espacio libre.' };
 
-/** eco-20 · Una guía de trabajo: cuándo se sigue, qué hay que hacer y quién la usa. */
+/** eco-21 · Una guía de trabajo: cuándo se sigue, qué hay que hacer y quién la usa. */
 export function ModalGuia({ g, nombre, onCerrar }: { g: GuiaEco; nombre: string; onCerrar: () => void }) {
   const [d, setD] = useState(g), [e, setE] = useState<Record<string, string>>({}), [ocupado, setOcupado] = useState(false);
   const [prueba, setPrueba] = useState(''), [sigue, setSigue] = useState<string>('');

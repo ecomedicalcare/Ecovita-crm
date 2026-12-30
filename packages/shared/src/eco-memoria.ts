@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { PUBLICOS_GLOBO } from './eco-globo.js';
 
 /**
- * eco-20 (Carlos, 29-dic-2026) · Lo que Eco recuerda de cada persona y las guías de trabajo de la clínica. Las dos se le dan a la IA de
+ * eco-21 (Carlos, 29-dic-2026) · Lo que Eco recuerda de cada persona y las guías de trabajo de la clínica. Las dos se le dan a la IA de
  * pago con cada pregunta; no cambian los permisos ni el «Sí, hazlo», y no admiten nombres, cédulas ni teléfonos.
  */
 export const ECO_MEMORIA = { recuerdos: 30, texto: 160, guias: 20, cuando: 80, haz: 400 } as const;

@@ -77,7 +77,7 @@ export async function preguntarEco(q: Quien, cuerpo: unknown): Promise<Respuesta
   // Lo que se pide recordar u olvidar ya lo entendió Eco, sin costo
   if (r.propuesta?.pedido.que.startsWith('recuerdo_')) return r;
   if (!norm || c.contexto?.pedido || !(await disponible(q))?.sola) return r;
-  // eco-20 · Lo que toca una guía de la clínica lo sigue la IA aunque Eco sepa contestarlo; si ya es una orden clara, se queda con Eco
+  // eco-21 · Lo que toca una guía de la clínica lo sigue la IA aunque Eco sepa contestarlo; si ya es una orden clara, se queda con Eco
   const guia = async () => !r.propuesta && !r.pendiente && !r.elegir && (await guiasDe(q).catch((e: Error) => { console.error('[eco] guías', e.message); return []; })).some((g) => toca(norm, g.cuando));
   return duda || pideVarias(norm) || (await guia()) ? { ...r, aIa: true } : r;
 }

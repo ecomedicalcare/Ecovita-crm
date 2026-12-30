@@ -1,4 +1,4 @@
-/** eco-20 · Lo que Eco recuerda de cada persona y las guías de la clínica: qué se guarda, quién las usa, qué se le pasa a la IA y qué hace con ellas. */
+/** eco-21 · Lo que Eco recuerda de cada persona y las guías de la clínica: qué se guarda, quién las usa, qué se le pasa a la IA y qué hace con ellas. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ cfg: {} as Record<string, string>, citas: [] as unknown[], recuerdos: [] as { id: number; texto: string }[], guias: [] as unknown[], pacientes: [] as string[], sql: [] as [string, Record<string, unknown>][], llamar: vi.fn(), guardar: vi.fn(), log: vi.fn(), panel: 'recepcion', lleno: '' }));

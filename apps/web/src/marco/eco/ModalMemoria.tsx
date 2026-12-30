@@ -7,7 +7,7 @@ import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { useNombreEco } from './identidad';
 
-/** eco-20 (Carlos, 29-dic-2026) · Lo que Eco recuerda de esta persona: verlo, agregar y borrar. Solo lo ve ella; lo aplica la IA de pago. */
+/** eco-21 (Carlos, 29-dic-2026) · Lo que Eco recuerda de esta persona: verlo, agregar y borrar. Solo lo ve ella; lo aplica la IA de pago. */
 export function ModalMemoria({ onCerrar }: { onCerrar: () => void }) {
   const nombre = useNombreEco(), { datos: d, error, recargar } = useConsulta(api.CLAVE_MEMORIA, api.memoria);
   const [texto, setTexto] = useState(''), [ocupado, setOcupado] = useState(false), [fallo, setFallo] = useState(''), lista = useRef<HTMLUListElement>(null);

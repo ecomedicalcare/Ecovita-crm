@@ -6,8 +6,10 @@
   /* Sin recorte al terminar: si quedara, al girar el equipo o achicar la ventana el círculo no cubriría la pantalla */
   --animate-eco-abre: eco-abre 0.9s cubic-bezier(0.4, 0, 0.2, 1) backwards;
   --animate-eco-cierra: eco-cierra 0.45s cubic-bezier(0.5, 0, 0.15, 1) both;
-  /* mov-4 (Carlos, 29-dic-2026): flota una vuelta al entrar y después queda quieta; ya no se mueve sin fin en cada pantalla */
-  --animate-eco-flota: eco-flota 7s ease-in-out 1 var(--eco-corre, running);
+  /* eco-20 (Carlos, 30-dic-2026: «en cell no hace su efecto de moverse») · Vuelve a flotar sin fin, como pidió en eco-15:
+     mov-4 la dejaba quieta tras una vuelta. Es un translate de pocos px (no repinta) y se para con «reducir movimiento»,
+     con Movimiento apagado en Personalizar y con el movimiento de la esfera en 0 (--eco-corre) */
+  --animate-eco-flota: eco-flota 7s ease-in-out infinite var(--eco-corre, running);
   --animate-eco-globo: eco-globo 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both;
   /* eco-15 (Carlos, 27-dic-2026): la esfera flota en su sitio, unos pocos px y sin repetirse igual hacia los lados */
   @keyframes eco-flota {
@@ -46,6 +48,23 @@
     }
     to {
       clip-path: circle(0 at var(--eco-x, 50%) var(--eco-y, 50%));
+    }
+  }
+}
+/* eco-20 · El telón: cerrado (círculo de 0) hasta que escena.ts marca data-telon, cuando la pantalla ya se armó; así un
+   celular no se come la apertura. Con movimiento reducido ni se recorta ni se anima. */
+@utility eco-telon {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(html:not([data-motion='off']) *) {
+      &[data-state='open']:not([data-telon]) {
+        clip-path: circle(0 at var(--eco-x, 50%) var(--eco-y, 50%));
+      }
+      &[data-state='open'][data-telon] {
+        animation: var(--animate-eco-abre);
+      }
+      &[data-state='closed'] {
+        animation: var(--animate-eco-cierra);
+      }
     }
   }
 }

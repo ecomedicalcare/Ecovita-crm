@@ -181,3 +181,16 @@
 @utility grid-cols-auto-certificado {
   @apply grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))];
 }
+/* De la fila a la ficha (modulos/pacientes/ficha/transicion.ts, mov-9): la cara viaja en 250 ms y lo demás se funde en 150 */
+@utility vt-paciente-cara {
+  view-transition-name: paciente-cara;
+}
+html.eco-ficha-vt::view-transition-old(root),
+html.eco-ficha-vt::view-transition-new(root) {
+  animation-duration: var(--ck-dur-control);
+}
+html.eco-ficha-vt::view-transition-group(root),
+html.eco-ficha-vt::view-transition-group(paciente-cara) {
+  animation-duration: var(--ck-dur-panel);
+  animation-timing-function: var(--ck-ease);
+}

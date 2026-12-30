@@ -17,7 +17,7 @@ export const ensenar = (clave: string, tema: string) => enviar('ensenar', { clav
 export const descartar = (clave: string) => enviar('descartar', { clave });
 export const quitar = (id: number) => enviar('quitar', { id });
 export const guardarIa = (a: AjustesIaEco) => enviar('ia', a);
-/** eco-20 · Las guías de trabajo que sigue la IA. */
+/** eco-21 · Las guías de trabajo que sigue la IA. */
 export const CLAVE_GUIAS = `${B}guias`;
 export const panelGuias = () => api<PanelGuias>(CLAVE_GUIAS);
 export const guardarGuia = (g: GuiaEco) => enviar('guia', g);

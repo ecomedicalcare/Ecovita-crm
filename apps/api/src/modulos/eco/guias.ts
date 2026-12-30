@@ -11,7 +11,7 @@ import { soloSuper } from './recorridos-ajustes';
 import { normalizar, palabrasDe } from './texto';
 
 /**
- * eco-20 · Las guías de trabajo: «cuando alguien falte a su cita, crea la tarea de llamarlo…». Las escribe el superadministrador (cada
+ * eco-21 · Las guías de trabajo: «cuando alguien falte a su cita, crea la tarea de llamarlo…». Las escribe el superadministrador (cada
  * cambio a la bitácora) y la IA las sigue sin que se las repitan. No dan permisos: cada paso revisa los de la persona.
  */
 export const todas = (): Promise<GuiaEco[]> =>

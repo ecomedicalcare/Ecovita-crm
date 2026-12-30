@@ -11,7 +11,7 @@ const EQUIPO: Record<EquipoEco, string> = { computadora: 'En la computadora', ta
 const SITIO: Record<SitioEco, string> = { abajo: 'Abajo a la derecha', cabecera: 'En la cabecera', ambos: 'En los dos lados', oculto: 'Oculta' };
 
 /** eco-12 (Carlos, 26-dic-2026) · Lo que cada persona cambia de Eco para sí misma, si la clínica lo permite. */
-export function ModalMio({ onCerrar, onMemoria }: { onCerrar: () => void; /** eco-20 · Lo que Eco recuerda de esta persona; falta si no puede usar la IA de pago. */ onMemoria?: () => void }) {
+export function ModalMio({ onCerrar, onMemoria }: { onCerrar: () => void; /** eco-21 · Lo que Eco recuerda de esta persona; falta si no puede usar la IA de pago. */ onMemoria?: () => void }) {
   const nombre = useNombreEco(), { datos, error, recargar } = useConsulta(api.CLAVE_MIO, api.mio);
   const [cambio, setCambio] = useState<Partial<PersonalEco>>({}), [ocupado, setOcupado] = useState(false), [fallo, setFallo] = useState('');
   const guardar = async (d: MiEco) => {

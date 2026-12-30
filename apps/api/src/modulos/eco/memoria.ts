@@ -12,7 +12,7 @@ import { tapar } from './tapar';
 import { normalizar, parecidas } from './texto';
 
 /**
- * eco-20 · Lo que Eco recuerda de cada persona: cómo le gusta trabajar. Es solo suyo (ni el superadministrador lo ve), lo guarda con su «Sí,
+ * eco-21 · Lo que Eco recuerda de cada persona: cómo le gusta trabajar. Es solo suyo (ni el superadministrador lo ve), lo guarda con su «Sí,
  * hazlo» y lo puede borrar. A la bitácora va que cambió, no lo que dice.
  */
 type Guardar = Extract<PedidoEco, { que: 'recuerdo_guardar' }>;

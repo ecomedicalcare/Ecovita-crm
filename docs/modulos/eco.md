@@ -64,7 +64,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   - Lo que cambia algo va de último y espera el «Sí, hazlo». Varias tareas (hasta 20) se crean y se deshacen de una vez.
   - Registrar a un paciente nunca pasa solo a la IA: ese nombre todavía no está en la base y no se puede reconocer para taparlo.
   - Un plan que no se entiende se descarta y contesta Eco. Los nombres de pacientes nunca se dicen en voz alta.
-- **Memoria y guías (eco-20, Carlos, 29-dic-2026):** las dos se le dan a la IA de pago al final de sus reglas (`reglasDeCasa`), sin cambiar
+- **Memoria y guías (eco-21, Carlos, 29-dic-2026):** las dos se le dan a la IA de pago al final de sus reglas (`reglasDeCasa`), sin cambiar
   permisos, cuidados ni el «Sí, hazlo». Al guardarlas se rechaza todo lo que parezca nombre, cédula, teléfono o correo, y al salir se
   tapa otra vez. Lo que Eco contesta solo, sin la IA, no las usa.
   - **Lo que recuerda de cada persona** (`eco/memoria.ts`, hasta 30): «recuerda que prefiero…», «olvida lo de…», «¿qué recuerdas de mí?», sin

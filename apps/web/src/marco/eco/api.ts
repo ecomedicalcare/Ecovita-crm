@@ -27,7 +27,7 @@ export const hacer = async (h: HacerEco) => {
   for (const p of ['/api/tareas/', '/api/agenda/', '/api/pacientes/', '/api/dashboard', CLAVE_RESUMEN, CLAVE_MEMORIA]) invalidar(p);
   return r;
 };
-/** eco-20 · Lo que Eco recuerda de esta persona. */
+/** eco-21 · Lo que Eco recuerda de esta persona. */
 export const CLAVE_MEMORIA = `${B}memoria`;
 export const memoria = () => api<MemoriaEco>(CLAVE_MEMORIA);
 /** eco-5 · Lo que Eco dice por su cuenta. */

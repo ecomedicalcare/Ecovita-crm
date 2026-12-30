@@ -221,7 +221,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
 >
-> **`eco-20` · Memoria y guías de Eco (30-dic, en muestra).** Eco recuerda cómo trabaja cada persona (`eco/memoria.ts`) y la IA sigue las guías
+> **`eco-21` · Memoria y guías de Eco (30-dic, en muestra).** Eco recuerda cómo trabaja cada persona (`eco/memoria.ts`) y la IA sigue las guías
 > de la clínica (`eco/guias.ts`, Configuraciones › Asistente IA › IA de pago). Migración 178. Espera el sí de Carlos con el video.
 >
 > **`mov-2`, `mov-8` · Transiciones delicadas (29/30-dic, PR #652, #666, #668).** Auditores MOT/VIS; fundido de 150 ms solo al

@@ -21,7 +21,7 @@ const paso = z.discriminatedUnion('haz', [
   z.object({ haz: z.literal('tema'), id: z.string().max(80), desde: fecha.nullish(), hasta: fecha.nullish() }),
   z.object({ haz: z.literal('citas'), desde: fecha, hasta: fecha.nullish(), estados: z.array(z.enum(ESTADOS)).max(5).nullish() }),
   z.object({ haz: z.literal('tareas'), titulo: z.string().trim().min(1).max(160), fecha, hora: hora.nullish() }),
-  /** eco-20 · Qué guía de la clínica se está siguiendo, y lo que la persona pide recordar. */
+  /** eco-21 · Qué guía de la clínica se está siguiendo, y lo que la persona pide recordar. */
   z.object({ haz: z.literal('guia'), n: z.number().int().min(1) }),
   z.object({ haz: z.literal('recuerda'), texto: z.string().trim().min(3).max(300) }),
   z.object({ haz: z.literal('pide'), texto: z.string().trim().min(1).max(300) }),
@@ -47,7 +47,7 @@ export const REGLAS_PLAN = `- Datos del centro o algo por hacer: no tienes los d
   Ejemplo. «Mira quién faltó ayer y ponme a llamarlos mañana temprano», si hoy es 2026-03-10: <ecognia>[{"haz":"citas","desde":"2026-03-09","estados":["no_show"]},{"haz":"tareas","titulo":"Llamar a {paciente} porque faltó a su cita","fecha":"2026-03-11","hora":"08:00"}]</ecognia>
   Lo que cambia algo va de último y solo uno: Ecognia le pide el sí a la persona. Cobrar, facturar y lo clínico no se puede pedir: explica en una frase que se hace en su módulo.`;
 
-/** eco-20 · Lo que esta persona pidió recordar y las guías de su clínica, al final de las reglas. Ya vienen con los nombres tapados. */
+/** eco-21 · Lo que esta persona pidió recordar y las guías de su clínica, al final de las reglas. Ya vienen con los nombres tapados. */
 export function reglasDeCasa(recuerdos: readonly string[], guias: readonly { cuando: string; haz: string }[]): string {
   const linea = (t: string) => t.replace(/\s+/g, ' ');
   return [
@@ -82,7 +82,7 @@ async function citas(x: Extract<PasoPlan, { haz: 'citas' }>): Promise<{ l: CitaP
   return { l, n: total, texto, hice: `Busqué las citas de ${p.dicho.replace(/^el |^del /, '')}: ${total}`, accion: irAgenda(p.desde) };
 }
 
-/** eco-20 · Los primeros espacios libres de la Agenda, desde que toca llamar y sin que se pisen entre ellos: uno por paciente. No quedan reservados. */
+/** eco-21 · Los primeros espacios libres de la Agenda, desde que toca llamar y sin que se pisen entre ellos: uno por paciente. No quedan reservados. */
 async function espacios(cuantos: number, desde: string, hora: string | null): Promise<string[]> {
   const dur = Math.max(15, (await duraciones()).duracion), out: string[] = [], min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
   for (let d = 0, f = desde; d < 30 && out.length < cuantos; d++, f = sumarDias(f, 1)) {

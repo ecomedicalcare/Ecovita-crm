@@ -1,5 +1,5 @@
 /**
- * Flujo 74 · eco-20: Eco recuerda cómo trabaja cada persona (lo ve y lo borra) y sigue las guías de la clínica sin que se las repitan: «¿quién
+ * Flujo 74 · eco-21: Eco recuerda cómo trabaja cada persona (lo ve y lo borra) y sigue las guías de la clínica sin que se las repitan: «¿quién
  * faltó?» prepara una tarea por cada quien con un espacio libre distinto. El proveedor es de MENTIRA (127.0.0.1:4600). Datos FICTICIOS.
  */
 import { createServer, type Server } from 'node:http';

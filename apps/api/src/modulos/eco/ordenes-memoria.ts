@@ -1,6 +1,6 @@
 import { sacarCuando, separar } from './cuando';
 
-/** eco-20 · «Recuerda que prefiero…», «olvida lo de las tareas» y «¿qué recuerdas de mí?». Lo que tiene un día («recuerda que mañana…») es una tarea. */
+/** eco-21 · «Recuerda que prefiero…», «olvida lo de las tareas» y «¿qué recuerdas de mí?». Lo que tiene un día («recuerda que mañana…») es una tarea. */
 export type OrdenMemoria = { que: 'recuerdo_guardar'; texto: string } | { que: 'recuerdo_olvidar'; resto: string } | { que: 'recuerdos' };
 
 const VER = /^(?:eco )?(?:dime |ensename |muestrame )?(?:que|lo que|cuales)(?: cosas)? (?:recuerdas|sabes|tienes guardado|has aprendido)(?: guardado)? (?:de|sobre) mi$/;
