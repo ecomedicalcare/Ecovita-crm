@@ -29,7 +29,7 @@ export const AGENDA: Tema[] = [
   { ...base, id: 'agenda.eliminar', titulo: 'Eliminar o recuperar una cita', permiso: 'puede_eliminar_citas',
     frases: ['eliminar una cita', 'borrar una cita', 'recuperar una cita borrada', 'restaurar una cita eliminada', 'borre una cita por error', 'citas borradas'],
     texto: 'Eliminar es para una cita que se creó por error. Si el paciente no viene, mejor **cancélala**, así queda en su historial.',
-    pasos: ['Para eliminar: abre la cita, pulsa **Cambiar estado** y elige **Mandar a la papelera**.', 'Para recuperarla el mismo día: en la Agenda toca la papelera de abajo a la derecha. En el celular está en el menú **⋯**, en **Borradas hoy**.'],
+    pasos: ['Para eliminar: abre la cita, pulsa **Cambiar estado** y elige **Mandar a la papelera**.', 'Para recuperarla: en la Agenda toca el zafacón de abajo. En el celular está en el menú **⋯**, en **Zafacón**. Se puede sacar durante 30 días (se cambia en Configuración › Horarios); después queda archivada.'],
     acciones: [IR], relacionadas: ['agenda.cancelar'] },
   { ...base, id: 'agenda.llegada', titulo: 'Marcar que el paciente llegó', permiso: 'puede_cambiar_estado',
     frases: ['el paciente llego', 'marcar la llegada', 'poner al paciente en sala de espera', 'pasar el paciente a consulta', 'completar una cita', 'cita atendida', 'marcar como atendido', 'sala de espera', 'cambiar el estado de una cita', 'el paciente ya esta aqui'],

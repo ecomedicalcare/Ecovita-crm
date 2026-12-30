@@ -15,6 +15,11 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 30-dic-2026
+- Mejora · Agenda › Nueva cita: la cédula y el teléfono se escriben con sus guiones solos (001-1234567-8, 809-555-0000).
+- Mejora · Agenda › Nueva cita: el sexo se sugiere por el nombre (se avisa para revisarlo) y la nacionalidad sigue al sexo:
+  Dominicana o Dominicano. Sexo, nacionalidad y dirección ya se ven sin abrir «Más datos».
+- Mejora · Agenda › Zafacón: dice hasta qué día se puede sacar cada cita borrada. Las guarda 30 días y el plazo se
+  cambia en Configuración › Horarios; después quedan archivadas, no se borran.
 - Nuevo · Mantenimiento: cuando Ecognia se pone en pausa, se ve una página con la identidad de Ecognia que avisa
   sola cuando vuelve y, mientras tanto, un juego con Eco: salta los nudos y junta las luces del hilo neuronal.
 - Mejora · Inicio: al entrar, el panel se arma pieza por pieza mientras se abre el telón: primero la frase y las

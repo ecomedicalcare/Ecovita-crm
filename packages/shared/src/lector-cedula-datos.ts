@@ -50,13 +50,25 @@ export function direccionCedula(ls: string[]): string {
   return partes.join(', ');
 }
 
-/** Nacionalidad según el sexo del paciente: «Dominicana» → «Dominicano», «Española» → «Español», «Francesa» → «Francés». */
+/**
+ * Nacionalidad según el sexo del paciente, en los dos sentidos (Carlos, 30-dic-2026: la Agenda no la ajustaba al sexo):
+ * M «Dominicana» → «Dominicano», «Española» → «Español», «Francesa» → «Francés»; F «Dominicano» → «Dominicana»,
+ * «Alemán» → «Alemana», «Inglés» → «Inglesa». Las que no cambian (Estadounidense, Belga) quedan igual; sin sexo, igual.
+ */
 export function nacionalidadSegunSexo(nac: string, sexo: string): string {
   const t = nac.trim();
-  if (sexo !== 'M' || !/a$/i.test(t)) return t;
-  const especiales: Record<string, string> = { alemana: 'Alemán', española: 'Español', belga: 'Belga', croata: 'Croata' };
-  const e = especiales[t.toLowerCase()];
+  if (!t || (sexo !== 'M' && sexo !== 'F')) return t;
+  const masc: Record<string, string> = { alemana: 'Alemán', española: 'Español', belga: 'Belga', croata: 'Croata', israelita: 'Israelita' };
+  const fem: Record<string, string> = { 'alemán': 'Alemana', aleman: 'Alemana', 'español': 'Española', espanol: 'Española' };
+  if (sexo === 'M') {
+    const e = masc[t.toLowerCase()];
+    if (e) return e;
+    if (!/a$/i.test(t)) return t;
+    if (/esa$/i.test(t)) return t.replace(/esa$/i, 'és');
+    return t.replace(/a$/i, 'o');
+  }
+  const e = fem[t.toLowerCase()];
   if (e) return e;
-  if (/esa$/i.test(t)) return t.replace(/esa$/i, 'és');
-  return t.replace(/a$/, 'o');
+  if (/[eé]s$/i.test(t)) return t.replace(/[eé]s$/i, 'esa');
+  return /o$/i.test(t) ? t.replace(/o$/i, 'a') : t;
 }
