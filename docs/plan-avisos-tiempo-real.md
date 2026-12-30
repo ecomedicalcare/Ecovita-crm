@@ -1,6 +1,6 @@
 # Plan de avisos en tiempo real al celular (Carlos, 30-dic-2026)
 
-**Aprobado** por Carlos el 30-dic-2026 («Sí, con los ajustes», tras la investigación del §8). av-1 hecha (ver §6).
+**Aprobado** por Carlos el 30-dic-2026 («Sí, con los ajustes», tras la investigación del §8). av-1, av-2 y av-3 hechas (ver §6).
 
 ## 1. Lo que pide Carlos
 
@@ -155,8 +155,8 @@ tarjetas de la app del dueño de Toast y el «Quién está trabajando» de Squar
 |---|---|---|
 | av-0 ✓ | Decisiones D1–D6 de Carlos (30-dic: las recomendaciones) | — |
 | av-1 ✓ | Permisos nuevos, suscripciones, perfiles de aviso, bandeja de salida (`sistema.avisos_cola`) con resumen de cada hora y tope, bitácora (`sistema.avisos_envios`), Perfil › Avisos y Configuración › Avisos al equipo. Sale por correo; quien emite eventos llama a `encolar()` (modulos/avisos/cola.ts) | av-0 |
-| av-2 | Notificación push al celular (app instalada) y pantalla «En vivo» | av-1 |
-| av-3 | Avisos de facturación al momento: cobros, anulaciones, notas de crédito, descuentos; plantillas de WhatsApp enviadas a Meta | av-1 (av-2 para push) |
+| av-2 ✓ | Notificación push al celular (app instalada) y pantalla «En vivo» | av-1 |
+| av-3 ✓ | Avisos de facturación: cobros, anulaciones, notas de crédito, descuentos (modulos/avisos/eventos.ts, dentro de la transacción con punto de guardado; irregular si el efectivo pasa `avisos_umbral_efectivo` = 20.000, el descuento pasa `avisos_umbral_descuento` = 10 % o fuera de `avisos_horario_desde/hasta` = 07:00–20:00). WhatsApp queda para cuando Carlos dé de alta las plantillas en Meta | av-1 (av-2 para push) |
 | av-4 | Cierre automático del día (correo con PDF, resumen por WhatsApp y push) | av-3 |
 | av-5 | Asistencia en vivo para Recursos Humanos y avisos del ponche fuera del CRM | av-1 |
 | av-6 | Reglas de irregularidad y de seguridad con umbrales | av-3, av-5 |

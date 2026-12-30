@@ -1,3 +1,4 @@
+import { avisarNotaCredito, despacharLuego } from '../avisos/eventos';
 import { anularUnidades, anularOrdenes, textoOrdenes } from '../clinico/anular';
 import { calcularTotales, METODOS_COBRO, redondear2 } from '@ecovita/shared';
 import { cfgBool, cfgTexto } from '../acceso/config';
@@ -136,10 +137,12 @@ export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p:
     if (!todo) { const u = await anularUnidades(t, elegidas.filter((x) => !x.porMonto).map((x) => x.l.id), motivoN, q.uid); ord.anuladas.push(...u.anuladas); ord.firmadas.push(...u.firmadas); }
     // Carlos (27-nov): nota TOTAL de una factura de cita = el estudio no se hizo: la cita vuelve a pendiente y su PACS se cancela
     const citaNota = todo && f.cita_id ? await reabrirCitaDeNota(t, f.cita_id, q.uid, numero, { factura: fid, nota: nid }) : null;
+    await avisarNotaCredito(t, nid, motivo);
     const ecf = e34 ? await prepararEcf(t, nid, q.uid).catch((e: Error) => { throw err(`No se pudo firmar el e-CF de la nota: ${e.message}`, 409, 'ecf'); }) : null;
     return { nid, numero, ncf: ncf.ncf, factura: f.numero, monto, devuelve, recibo, ecf, as: await asentarNota(t, nid, q.uid), cita: f.cita_id, devolver: elegidas.some((x) => x.devolver), citaNota, ord };
   });
   if (r.ecf) enviarPronto(r.nid);
+  despacharLuego();
   // Con la cita reabierta vuelven todos sus insumos (lo que quede); si no, solo los de las líneas marcadas
   const inv = r.citaNota && r.cita ? await devolverCita(r.cita, await autorInv(q.uid), p) : r.devolver ? await devolverInsumosNota(q.uid, r.nid, r.cita, p) : [];
   const cita = r.citaNota ? ` La cita volvió a pendiente${r.citaNota.cancelados.length ? ` y se canceló su estudio en PACS (${r.citaNota.cancelados.join(', ')})` : ''}.`
