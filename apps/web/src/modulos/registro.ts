@@ -186,6 +186,13 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./medicolegal/firma/PaginaFirma'), 'default'),
   },
   {
+    // av-2 (30-dic-2026): lo de hoy en vivo (cobros, excepciones, caja, asistencia), cada bloque con su permiso de aviso
+    clave: 'en_vivo',
+    ruta: '/en-vivo',
+    permiso: ['puede_avisos_cobros', 'puede_avisos_anulaciones', 'puede_avisos_caja', 'puede_ver_asistencia_vivo'] as const,
+    Pagina: cargar(() => import('./envivo/PaginaEnVivo'), 'PaginaEnVivo'),
+  },
+  {
     // Tareas: calendario «Época» Año ↔ Mes ↔ Semana ↔ Día con zoom continuo y arrastre
     clave: 'tareas',
     ruta: '/tareas',

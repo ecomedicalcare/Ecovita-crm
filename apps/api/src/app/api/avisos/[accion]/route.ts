@@ -7,6 +7,8 @@ import { enviarPrueba } from '@/modulos/avisos/cola';
 import type { Quien } from '@/modulos/avisos/comun';
 import { asignarPerfil, eliminarPerfil, guardarMios, guardarPerfil } from '@/modulos/avisos/escribir';
 import { equipo, misAvisos, perfiles } from '@/modulos/avisos/leer';
+import { enVivo } from '@/modulos/avisos/envivo';
+import { clavePublica, equiposDe, quitar, suscribir } from '@/modulos/avisos/push';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -25,6 +27,9 @@ export const GET = conAuth<P>(null, async (_req, ctx, { accion }) => {
   const q: Quien = { uid: ctx.usuarioId, claims: ctx.claims };
   const r: Record<string, () => Promise<unknown>> = {
     mios: () => misAvisos(q),
+    en_vivo: () => enVivo(q),
+    push_clave: () => clavePublica(),
+    push_equipos: () => equiposDe(q.uid),
     equipo: async () => { exigirAdmin(q); return equipo(); },
     perfiles: async () => { exigirAdmin(q); return perfiles(); },
   };
@@ -39,6 +44,8 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   const w: Record<string, () => Promise<unknown>> = {
     guardar_mios: () => guardarMios(q, i, p),
     prueba: () => enviarPrueba(q.uid),
+    push_suscribir: () => suscribir(q.uid, i, p.ua),
+    push_quitar: () => quitar(q.uid, i),
     perfil_guardar: async () => { exigirAdmin(q); return guardarPerfil(q, i, p); },
     perfil_eliminar: async () => { exigirAdmin(q); return eliminarPerfil(q, i, p); },
     asignar: async () => { exigirAdmin(q); return asignarPerfil(q, i, p); },

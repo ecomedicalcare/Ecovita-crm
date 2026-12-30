@@ -1,10 +1,8 @@
-import { temaAviso, CANALES_LISTOS, type CanalAviso, type FrecuenciaAviso } from '@ecovita/shared';
-import { env } from '@/lib/env';
+import { temaAviso, CANALES_LISTOS, NOMBRE_CANAL_AVISO, type CanalAviso, type FrecuenciaAviso } from '@ecovita/shared';
 import { ej, sel, uno, type Cliente } from '@/lib/pg';
 import { cfgBool } from '../acceso/config';
-import { correo } from '../agenda/avisos/canales';
-import { nombreClinica } from '../agenda/avisos/plantillas';
 import { accesoDe, temasDe } from './comun';
+import { entregar, type Item } from './entregar';
 
 /**
  * Bandeja de salida de los avisos (plan §4.2). `encolar` se llama DENTRO de la transacción del cobro, la nota de crédito
@@ -21,19 +19,6 @@ export async function encolar(e: EventoAviso, c?: Cliente): Promise<void> {
   if (!temaAviso(e.tema)) throw new Error(`[avisos] tema desconocido: ${e.tema}`);
   await ej(`INSERT INTO sistema.avisos_cola (evento_id, tema, irregular, titulo, cuerpo, url, datos) VALUES (:id, :t, :i, :ti, :cu, :u, :d::jsonb)
     ON CONFLICT (evento_id) DO NOTHING`, { id: e.eventoId.slice(0, 200), t: e.tema, i: !!e.irregular, ti: e.titulo.slice(0, 200), cu: e.cuerpo.slice(0, 1000), u: e.url ?? null, d: JSON.stringify(e.datos ?? {}) }, c);
-}
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
-const enlace = (url: string | null) => (url && env().APP_URL ? `${env().APP_URL}${url}` : '');
-type Item = { titulo: string; cuerpo: string; url: string | null };
-
-/** Un correo con uno o varios avisos (el resumen de la hora o los iguales juntados). */
-export async function enviarCorreo(para: string, nombre: string, asunto: string, items: Item[]) {
-  const clinica = await nombreClinica();
-  const filas = items.map((x) => { const u = enlace(x.url); return `<li style="margin:0 0 8px;"><b>${esc(x.titulo)}</b><br>${esc(x.cuerpo)}${u ? ` · <a href="${esc(u)}">Ver en Ecognia</a>` : ''}</li>`; }).join('');
-  const html = `<div style="font-family:Arial,sans-serif;"><p>${esc(clinica)} · avisos de Ecognia</p><ul style="padding-left:18px;">${filas}</ul><p style="color:#64748b;font-size:12px;">Los recibes porque te suscribiste en Perfil › Avisos.</p></div>`;
-  const texto = items.map((x) => `• ${x.titulo}: ${x.cuerpo}`).join('\n');
-  return correo(para, nombre, asunto, html, texto);
 }
 
 type Destinatario = { usuario_id: number; canal: CanalAviso; frecuencia: FrecuenciaAviso; email: string | null; nombre: string };
@@ -80,7 +65,7 @@ export async function despachar(limite = 50): Promise<{ eventos: number; enviado
     r.eventos++;
   }
   const enviar = async (d: Destinatario, asunto: string, grupo: Item[], marcar: Pendiente[]) => {
-    const s = d.email ? await enviarCorreo(d.email, d.nombre, asunto, grupo) : { ok: false, error: 'Sin correo en su perfil' };
+    const s = await entregar(d.canal, { id: d.usuario_id, email: d.email, nombre: d.nombre }, asunto, grupo);
     for (const it of marcar) await anotar(it.id, d, it.tema, s.ok ? 'enviado' : 'fallido', s.error);
     if (s.ok) r.enviados++; else r.fallidos++;
   };
@@ -108,15 +93,21 @@ export async function enviarResumenHora(): Promise<{ personas: number; avisos: n
   for (const g of grupos.values()) {
     const p = g[0]!;
     if (!CANALES_LISTOS.includes(p.canal)) continue;
-    const s = p.email ? await enviarCorreo(p.email, p.nombre, `Resumen de la última hora · ${g.length} aviso${g.length === 1 ? '' : 's'}`, g) : { ok: false, error: 'Sin correo en su perfil' };
+    const s = await entregar(p.canal, { id: p.usuario_id, email: p.email, nombre: p.nombre }, `Resumen de la última hora · ${g.length} aviso${g.length === 1 ? '' : 's'}`, g);
     await ej(`UPDATE sistema.avisos_envios SET estado = :e, error = :err, enviado_en = now() WHERE id = ANY(:ids::bigint[])`, { e: s.ok ? 'enviado' : 'fallido', err: s.error ?? null, ids: g.map((x) => x.envio) });
   }
   return { personas: grupos.size, avisos: filas.length };
 }
 
-/** «Enviar una prueba» de Perfil › Avisos: directo a la persona, sin la bandeja ni el interruptor del corte. */
+/** «Enviar una prueba» de Perfil › Avisos: por cada canal listo, directo a la persona, sin la bandeja ni el interruptor del corte. */
 export async function enviarPrueba(uid: number) {
   const u = await uno<{ email: string | null; nombre: string }>('SELECT email, coalesce(nullif(nombre, \'\'), usuario) AS nombre FROM seguridad.usuarios WHERE id = :uid', { uid });
-  if (!u?.email) return { ok: false, error: 'Agrega tu correo en Mis datos para recibir avisos.' };
-  return enviarCorreo(u.email, u.nombre, 'Prueba de avisos de Ecognia', [{ titulo: 'Prueba de avisos', cuerpo: 'Así te llegarán los avisos que elegiste en Perfil › Avisos.', url: '/perfil?tab=avisos' }]);
+  if (!u) return { ok: false, error: 'No se encontró tu usuario.' };
+  const item = [{ titulo: 'Prueba de avisos', cuerpo: 'Así te llegarán los avisos que elegiste en Perfil › Avisos.', url: '/perfil?tab=avisos' }];
+  const por: string[] = [], mal: string[] = [];
+  for (const canal of CANALES_LISTOS) {
+    const r = await entregar(canal, { id: uid, email: u.email, nombre: u.nombre }, 'Prueba de avisos de Ecognia', item);
+    if (r.ok) por.push(NOMBRE_CANAL_AVISO[canal].toLowerCase()); else mal.push(`${NOMBRE_CANAL_AVISO[canal]}: ${r.error ?? 'no salió'}`);
+  }
+  return por.length ? { ok: true, por, mal } : { ok: false, error: mal.join(' · ') || 'No hay canales listos.' };
 }

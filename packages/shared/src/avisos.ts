@@ -47,8 +47,8 @@ export const temaAviso = (clave: string) => TEMAS_AVISO.find((t) => t.clave === 
 export const temasPermitidos = (permisos: readonly string[], rol: string | null | undefined) =>
   TEMAS_AVISO.filter((t) => tienePermiso(permisos, rol, t.permiso));
 
-/** Canales que ya salen. Push llega en av-2 y WhatsApp, con el teléfono verificado, en av-3. */
-export const CANALES_LISTOS: readonly CanalAviso[] = ['correo'];
+/** Canales que ya salen (push desde av-2). WhatsApp, con el teléfono verificado, en av-3. */
+export const CANALES_LISTOS: readonly CanalAviso[] = ['correo', 'push'];
 
 export interface SuscripcionAviso { tema: string; canal: CanalAviso; frecuencia: FrecuenciaAviso; activo: boolean }
 
@@ -87,4 +87,18 @@ export interface EquipoAvisos { personas: PersonaAvisos[]; perfiles: PerfilAviso
  */
 export function normalizarSuscripciones(pedidas: readonly SuscripcionAviso[], temas: readonly string[]): SuscripcionAviso[] {
   return pedidas.filter((s) => temas.includes(s.tema) && temaAviso(s.tema)?.frecuencias.includes(s.frecuencia));
+}
+
+/** Pantalla «En vivo» (av-2): cada bloque llega solo si el tema de la persona lo permite. Montos en pesos. */
+export interface EnVivo {
+  actualizado: string;
+  temas: string[];
+  cobros?: {
+    total: number; cantidad: number;
+    metodos: { metodo: string; total: number; cobros: number }[];
+    ultimos: { id: number; hora: string; monto: number; moneda: string; metodo: string; cliente: string; cajero: string; documento: string }[];
+  };
+  excepciones?: { tipo: string; hora: string; monto: number; detalle: string; quien: string }[];
+  caja?: { numero: string; usuario: string; estado: string; abierta: string; diferencia: number | null }[];
+  asistencia?: { nombre: string; entrada: string; salida: string; dentro: boolean }[];
 }
