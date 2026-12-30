@@ -50,7 +50,7 @@ export function Hero({ d, puede }: Props) {
         </div>
       )}
       <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-        <div className="ficha-avatar relative size-25 flex-none rounded-full animable:animate-pac-aparece sm:size-31" style={{ ['--p' as string]: p.completitud }} title={`Expediente completo al ${p.completitud}%`}>
+        <div className="ficha-avatar vt-paciente-cara relative size-25 flex-none rounded-full animable:animate-pac-aparece sm:size-31" style={{ ['--p' as string]: p.completitud }} title={`Expediente completo al ${p.completitud}%`}>
           <span className="bg-ficha-cara absolute inset-1.5 grid place-items-center overflow-hidden rounded-full text-3xl font-extrabold text-white sm:inset-1.75">
             {p.foto && !rota ? <img className="size-full object-cover" src={urlArchivo(p.foto) ?? undefined} alt={`Foto de ${p.nombre}`} onError={() => setRota(true)} /> : <span>{ini}</span>}
           </span>

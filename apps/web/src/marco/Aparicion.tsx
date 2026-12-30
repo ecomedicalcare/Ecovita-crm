@@ -35,6 +35,8 @@ export function Aparicion({ children }: { children: ReactNode }) {
       return () => raiz.removeEventListener('animationend', fin);
     }
     vistas.add(pathname);
+    // De la fila a la ficha del paciente (elemento compartido): ese fundido ya es la entrada
+    if (document.documentElement.classList.contains('eco-ficha-vt')) return;
     let primera = true;
     let n = 0;
     const vistos = new WeakSet<Element>();

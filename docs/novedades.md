@@ -16,6 +16,8 @@
 - Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
+- Mejora · Pacientes: al abrir el expediente desde la lista, la cara del paciente viaja hasta la cabecera de su ficha
+  con un movimiento corto, para no perder de vista a quién se abrió.
 - Mejora · Todo Ecognia: los selectores de dos o tres opciones y las pestañas responden en cuanto se apoya el dedo,
   sin esperar a que la sección nueva se dibuje.
 - Mejora · Todo Ecognia: el cambio entre módulos es más suave: al volver a uno ya abierto entra con un fundido corto, y las

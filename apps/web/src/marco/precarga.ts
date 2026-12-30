@@ -1,4 +1,4 @@
-import { traerPantalla } from '@/modulos/cargarPantalla';
+import { pantallaLista, traerPantalla } from '@/modulos/cargarPantalla';
 import { tokens } from '@/lib/api';
 import { moduloDe } from './arranque';
 
@@ -8,6 +8,12 @@ export function precargarRuta(pathname: string) {
   if (!m) return;
   traerPantalla(m.Pagina);
   m.datos?.();
+}
+
+/** ¿La pantalla de esa ruta ya bajó? */
+export function rutaLista(pathname: string) {
+  const m = moduloDe(pathname.replace(/\/+$/, '') || '/');
+  return !!m && pantallaLista(m.Pagina);
 }
 
 /**
