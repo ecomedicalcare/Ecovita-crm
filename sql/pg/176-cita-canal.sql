@@ -1,4 +1,4 @@
--- 175 · Quién agenda (Carlos, 30-dic-2026): por dónde entró cada cita y qué usuario la creó, para contarlas en el
+-- 176 · Quién agenda (Carlos, 30-dic-2026): por dónde entró cada cita y qué usuario la creó, para contarlas en el
 -- Resumen de la Agenda. Canales: admin (pantalla del CRM), conversaciones, eco (el asistente), web (reserva en línea),
 -- recepcionista (reserva que llegó desde la recepcionista en línea), serie (repetición), jornada (empresas) y pos.
 -- Las citas de antes: 'web' si su origen era web; el usuario sale del historial («crear»). Idempotente.
