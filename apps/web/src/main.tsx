@@ -4,6 +4,7 @@ import { Navigate, Route, RouterProvider, createBrowserRouter, createRoutesFromE
 import { AuthProvider, EsperaSesion } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
+import type { FormaEsqueleto } from '@/kit/EsqueletoModulo';
 import { FinDeNavegacion, Marco } from '@/marco/Marco';
 import { Callado, PantallaCaida } from '@/marco/Fallo';
 import { Eco } from '@/marco/eco/Eco';
@@ -48,6 +49,11 @@ const PaginaLegal = lazy(() => import('@/modulos/legal/PaginaLegal'));
 /** Carnet para imprimir (con su QR): se descarga al abrirlo, no en la carga inicial (plan de rendimiento, fase 1). */
 const PaginaCarnet = lazy(() => import('@/modulos/pacientes/carnet/PaginaCarnet').then((m) => ({ default: m.PaginaCarnet })));
 const PaginaPos = lazy(() => import('@/modulos/pos/offline/EntradaPos')); // pos-3: con sesión o, sin internet, con PIN
+// Forma del esqueleto de cada pantalla (mov-8, T3): se baja aparte apenas arranca, para no pesar en la carga inicial; hasta
+// que llega, el esqueleto usa la forma por defecto del kit
+let formas: Record<string, FormaEsqueleto> = {};
+void import('@/modulos/esqueletos').then((m) => { formas = m.ESQUELETOS; }).catch(() => undefined);
+const EsqueletoRuta = ({ ruta }: { ruta: string }) => <EsqueletoModulo {...formas[ruta]} />;
 
 iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
 // Tras publicar una versión nueva, una pestaña abierta pide piezas que ya no existen («Failed to fetch dynamically
@@ -104,7 +110,7 @@ const router = createBrowserRouter(
             <Route
               path={ruta}
               element={
-                <Suspense fallback={<EsqueletoModulo />}>
+                <Suspense fallback={<EsqueletoRuta ruta={ruta} />}>
                   <Pagina />
                   <FinDeNavegacion />
                 </Suspense>

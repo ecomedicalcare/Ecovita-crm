@@ -15,6 +15,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 30-dic-2026
+- Mejora · Todo Ecognia: mientras abre un módulo, la pantalla de espera ya tiene su forma (pestañas, cifras y lista en
+  su lugar) y la cruza un solo brillo suave; al aparecer, los bloques entran uno tras otro en menos de medio segundo.
 - Nuevo · Agenda: el Resumen muestra quién agendó las citas: por canal (personal, reserva en línea, recepcionista en
   línea, Eco, Conversaciones, punto de venta) y por persona del equipo. Cada cita dice quién la registró y se puede
   filtrar por canal.

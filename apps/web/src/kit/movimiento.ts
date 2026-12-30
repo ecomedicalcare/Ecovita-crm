@@ -28,7 +28,7 @@ export const CATALOGO_MOVIMIENTO: readonly EfectoMovimiento[] = [
   { nombre: 'Pestañas', pieza: 'PestanasGoo (kit/goo)', duracion: 'panel; filtro líquido solo mientras se mueve', propiedad: 'transform de la pastilla', reducido: 'la pastilla salta sin líquido' },
   { nombre: 'Interruptor de 2 o 3 opciones', pieza: 'Alternar', duracion: 'panel (350 ms con rebote)', propiedad: 'transform + ancho del indicador', reducido: 'salta sin animar' },
   { nombre: 'Botón, chip y fila', pieza: 'ck-btn, ck-chip, ck-filas', duracion: 'control (150 ms)', propiedad: 'color, fondo, borde, sombra y 1 px de subida', reducido: 'cambia de color sin subir' },
-  { nombre: 'Esqueleto de carga', pieza: 'Cargando, EsqueletoModulo', duracion: 'brillo de 1,2 s en bucle (solo mientras carga)', propiedad: 'background-position', reducido: 'quieto' },
+  { nombre: 'Esqueleto de carga', pieza: 'Cargando, EsqueletoModulo', duracion: 'un solo brillo de 1,8 s que cruza el esqueleto (solo mientras carga)', propiedad: 'background-position', reducido: 'quieto' },
   { nombre: 'Cifra y gráfica', pieza: 'Cifras, kit/graficas', duracion: 'entrada de Chart.js según Personalizar › Gráficos', propiedad: 'dibujo del lienzo', reducido: 'aparece completa' },
   { nombre: 'Cambio de tema', pieza: 'alternarTemaGota()', duracion: '640 ms (gesto único, pedido de Carlos)', propiedad: 'clip-path con View Transition', reducido: 'cambio directo' },
   { nombre: 'Entrada al CRM', pieza: 'lib/telon.ts', duracion: '≈ 1,1 s (una vez por sesión)', propiedad: 'transform + opacity', reducido: 'sin telón' },
