@@ -9,6 +9,8 @@ final el `.env.production` pasa a la copia. `ecotest` queda intacta como respald
 Ensayado el 28-dic con datos ficticios (`bash tools/limpiar/ensayo-corte.sh`): copia idéntica tabla por tabla, el vaciado
 se negó a correr sobre `…_ecotest`, la copia quedó con sus 25 pacientes y seguros, 147 tablas en 0 y la original intacta.
 
+En Windows, la misma guía con PowerShell está en `docs/guia-corte-30dic-windows.md`.
+
 ## Antes del día (29-dic)
 
 1. **Cliente de PostgreSQL 18 en la Mac** (la base es PostgreSQL 18 y `pg_dump` no puede ser más viejo que el servidor):
@@ -116,14 +118,16 @@ PGDATABASE=db_ab9605_ecognia
 PGUSER=ab9605_ecognia
 PGPASSWORD=…la clave de ecognia…
 ```
-Sube el archivo, **borra `app_offline.htm`** y comprueba:
+Sube el archivo, **recicla Ecognia** en el panel de SmarterASP (Recycle del application pool: subir el `.env` solo no la
+reinicia), **borra `app_offline.htm`** y comprueba:
 - `https://ecognia.ecomedicc.do/api/health` → `{"ok":true,"db":"ok"}`;
 - entrar con tu usuario: los pacientes están; la agenda, la historia, PACS y las facturas, vacíos;
 - crear una cita de prueba y borrarla.
 
 ### 10. Si algo sale mal: volver a `ecotest`
 
-1. En el `.env.production`, vuelve a poner `PGDATABASE=db_ab9605_ecotest`, `PGUSER=ab9605_ecotest` y su clave; súbelo.
+1. En el `.env.production`, vuelve a poner `PGDATABASE=db_ab9605_ecotest`, `PGUSER=ab9605_ecotest` y su clave; súbelo
+   y recicla Ecognia.
 2. Por FTP, devuelve las subcarpetas de `_respaldo-corte-30dic` a su lugar.
 3. Ecognia queda como estaba antes del corte. Lo que se haya escrito en `ecognia` después del corte no pasa a `ecotest`.
 
