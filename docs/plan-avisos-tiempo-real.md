@@ -61,6 +61,8 @@ recibe el cierre del día sin que nadie lo arme.**
 - Cada persona ve sus avisos en **Perfil › Avisos**: qué tema, por qué canal y con qué frecuencia; puede silenciarlos,
   pero no pedir uno que su permiso no da. El teléfono se verifica con un código antes del primer WhatsApp.
 - Configuración › Notificaciones › **Avisos al equipo**: el administrador ve quién recibe qué y ajusta los umbrales (§4.5).
+- **Perfiles de aviso** (como los de HubSpot, §8): el superadministrador arma combinaciones listas, por ejemplo «Dueño»,
+  «Administrador» y «Recursos Humanos», y se las asigna a una persona de un toque; ella después puede afinar la suya.
 
 ### 4.2 Que el aviso salga al momento sin frenar la caja
 
@@ -73,15 +75,18 @@ recibe el cierre del día sin que nadie lo arme.**
 ### 4.3 Canales (de más barato a más caro)
 
 1. **Notificación en el celular (push)**, con Ecognia instalada como app desde el navegador (Android y iPhone con iOS 16.4
-   o más). Gratis, instantánea y no muestra el detalle en la pantalla bloqueada si así se configura. **Canal principal
-   recomendado** para cada cobro.
+   o más). Gratis, instantánea y no muestra el detalle en la pantalla bloqueada si así se configura. Canal principal para
+   las irregularidades y, si la persona lo pide, para cada cobro.
 2. **WhatsApp.** Para escribir al dueño fuera de una conversación abierta, Meta exige plantillas aprobadas (tipo
    «utilidad») y cobra por mensaje; sus precios cambian en 2026, se revisan antes de la ronda av-3. Recomendado para lo
    importante (anulaciones, notas de crédito, diferencias de caja, irregularidades) y para el cierre del día, no para cada
    cobro, salvo que Carlos lo elija (D1).
 3. **Correo.** Gratis; lleva el cierre del día completo con su PDF.
 
-Frecuencia por tema: **al momento**, **cada hora (agrupado)** o **solo en el cierre del día**.
+Frecuencia por tema: **al momento**, **cada hora (agrupado)** o **solo en el cierre del día**. Valores iniciales, según
+lo que hacen los sistemas modernos (§8): los cobros **cada hora** («de 9 a 10: 14 cobros, RD$ 38.500; 9 efectivo, 4
+tarjeta, 1 seguro») y la pantalla «En vivo» para mirarlos cuando uno quiera; cada cobro al momento queda como opción de
+cada persona. Las irregularidades siempre **al momento**.
 
 ### 4.4 Cómo se ven
 
@@ -108,9 +113,13 @@ Frecuencia por tema: **al momento**, **cada hora (agrupado)** o **solo en el cie
 | Marca de ponche corregida a mano o fuera de horario | siempre |
 | Permisos cambiados, borrado para siempre, entrada de madrugada | siempre |
 
+Contra el cansancio de avisos: si en una hora salen más de 10 del mismo tipo, se juntan en uno («12 descuentos en la
+última hora»), y hay un tope diario por persona.
+
 ### 4.6 Cierre automático del día
 
-A la hora elegida (D4) sale un informe por correo (con PDF) y un resumen corto por WhatsApp/push:
+A la hora de corte del día (D4; configurable, como las «horas de reporte» de Square) sale un informe, **también los días
+sin ventas** (así se sabe que el sistema funcionó), por correo (con PDF) y un resumen corto por WhatsApp/push:
 
 - **Facturado y cobrado** del día, número de facturas, ticket promedio, por cobrar.
 - **Por método:** efectivo, tarjeta, transferencia, cheque, seguro médico, otro.
@@ -121,13 +130,17 @@ A la hora elegida (D4) sale un informe por correo (con PDF) y un resumen corto p
 - **Ponche:** quién vino, hora de entrada y salida, tardanzas, faltas y quién sigue sin marcar salida.
 - **Citas del día** por origen cuando exista (lo construye la Agenda: quién agendó cada cita).
 
+Los lunes sale además el **resumen de la semana** con la comparación contra la anterior.
+
 «Automático» = el informe se arma y se envía solo. **El conteo del efectivo lo sigue haciendo una persona:** el sistema no
-cierra un turno con dinero sin contar; lo marca como pendiente y avisa (D3).
+cierra un turno con dinero sin contar; lo marca como pendiente y avisa (D3). Tampoco marca la salida de quien olvidó
+ponchar (Toast sí lo hace, pero en una clínica falsearía las horas): queda como «jornada incompleta».
 
 ### 4.7 Pantalla «En vivo» en el celular
 
-Ruta `/en-vivo`, pensada primero para el celular: lista que se actualiza sola con los cobros del día, la caja de cada turno
-y quién está en el centro. Cada bloque sale solo con su permiso (§4.1). Es lo que abre cada aviso.
+Ruta `/en-vivo`, pensada primero para el celular: lista que se actualiza sola con los cobros del día, la caja de cada turno,
+quién está en el centro y una tarjeta de **excepciones** (anulaciones, notas de crédito, descuentos, diferencias), como las
+tarjetas de la app del dueño de Toast y el «Quién está trabajando» de Square. Cada bloque sale solo con su permiso (§4.1). Es lo que abre cada aviso.
 
 ## 5. Seguridad
 
@@ -158,9 +171,34 @@ plantillas aprobadas por Meta (suele tardar de horas a unos días).
 
 | # | Pregunta | Recomendación |
 |---|---|---|
-| D1 | ¿Cada cobro por WhatsApp, o por notificación al celular (gratis) y WhatsApp solo para lo importante y el cierre? | Push para cada cobro; WhatsApp para irregularidades y cierre |
+| D1 | ¿Cómo llegan los cobros? | Agrupados cada hora (push) + «En vivo»; cada cobro al momento, opcional; WhatsApp solo para irregularidades y cierre |
 | D2 | ¿El nombre del paciente completo o abreviado en el mensaje? | Abreviado (Juan P.), sin estudio |
 | D3 | ¿El cierre solo informa, o también cierra solo los turnos abiertos? | Solo informa y marca los abiertos |
-| D4 | ¿A qué hora sale el cierre? | 30 min después del fin del horario de la clínica de ese día |
+| D4 | ¿A qué hora sale el cierre? | 30 min después del fin del horario de la clínica de ese día, aunque no haya ventas |
 | D5 | ¿Quién recibe por defecto? | Solo el superadministrador; a los demás se les otorga |
 | D6 | ¿Valen los umbrales del §4.5? | Sí, ajustables después en Configuración |
+
+## 8. Cómo lo hacen los sistemas modernos (investigación del 30-dic)
+
+| Sistema | Qué hace | Qué tomamos |
+|---|---|---|
+| Toast (POS) | Resumen diario por correo a una lista de personas con el permiso de reportes, también los días en cero; cierre del día automático de madrugada; anulaciones, reembolsos y descuentos en un informe de excepciones y en tarjetas de su app, sin aviso por cada uno; la caja se cuenta a mano | Destinatarios con permiso, cierre aunque sea cero, tarjeta de excepciones. Nosotros además avisamos cada excepción al momento |
+| Square (POS) | Correo por cada pago y reembolso, resumen diario o mensual, horas de reporte configurables, app del dueño con ventas en vivo y «Quién está trabajando» | Hora de corte configurable, pantalla «En vivo», asistencia en vivo |
+| Deputy (turnos) | Aviso al encargado si alguien llega tarde más de los minutos que él fija, por sede | Umbral de tardanza ajustable (ya existe en el ponche) |
+| HubSpot (CRM) | Cada usuario elige canal (campana, correo, push del celular) por tipo; el superadmin fija perfiles por defecto; agrupa cuando hay muchos y pone tope diario | Perfiles de aviso, preferencias por persona, agrupar y tope |
+| Loyverse (POS) | Turno con efectivo esperado contra contado y diferencia; se puede impedir que el cajero vea lo esperado | Ya lo tiene la Caja de Ecognia |
+
+Conclusión: el plan concuerda en lo grande (permisos por persona, cierre automático, el dinero lo cuenta una persona,
+umbrales). Cambios hechos tras la investigación: cobros agrupados por hora en vez de uno por uno, perfiles de aviso,
+cierre también en días sin ventas, resumen semanal, tope contra el cansancio y tarjeta de excepciones en «En vivo».
+
+Fuentes: [Toast, correos nocturnos](https://support.toasttab.com/en/article/Contact-Settings-Email-List-Configuration-Nightly-Emails-1492812482238),
+[Toast, excepciones](https://support.toasttab.com/en/article/Exceptions-Report-Overview?lang=en_US),
+[Toast, cierre del día](https://support.toasttab.com/en/article/Close-Out-Day-Z-Report-Auto-Capture),
+[Toast Now](https://support.toasttab.com/en/article/Get-Started-with-the-Toast-Now-App),
+[Square, correos](https://squareup.com/help/us/en/article/3843-email-notifications-from-square),
+[Square, app del dueño](https://squareup.com/help/us/en/article/5618-get-started-with-the-square-dashboard-app),
+[Deputy, tardanzas](https://help.deputy.com/hc/en-au/articles/4692702925839),
+[HubSpot, perfiles](https://knowledge.hubspot.com/settings/create-notification-profiles),
+[HubSpot, avisos](https://knowledge.hubspot.com/user-management/how-to-set-up-user-notifications-in-hubspot),
+[Loyverse, turnos](https://help.loyverse.com/help/shift-management-loyverse-pos).
