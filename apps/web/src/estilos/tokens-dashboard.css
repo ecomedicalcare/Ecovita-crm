@@ -164,25 +164,47 @@
  *  - «espera»: los bloques no se ven (el telón todavía tapa la pantalla o los datos no llegaron);
  *  - «va»: cada bloque entra 100 ms después del anterior; primero su marco (la tarjeta vacía) y 140 ms después lo de
  *    adentro; las barras crecen y las líneas se dibujan de izquierda a derecha cuando su tarjeta ya aterrizó.
- * Solo opacidad, desplazamiento, escala y recorte (los hace la tarjeta de video). Sin movimiento: aparece todo junto.
+ * Con las animaciones del kit (ecoAparece, fadeIn, ckCreceY/X): solo opacidad, desplazamiento y escala (los hace la tarjeta de video). Sin movimiento (Personalizar o el sistema), useEntrada no la pone y aparece todo junto.
  */
-@keyframes dashMarco { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
-@keyframes dashDentro { from { opacity: 0; } to { opacity: 1; } }
-@keyframes dashTrazo { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @utility entrada-dash {
-  &[data-entrada='espera'] > * { opacity: 0; }
-  & > :nth-child(2) { --eco-i: 1; } & > :nth-child(3) { --eco-i: 2; } & > :nth-child(4) { --eco-i: 3; }
-  & > :nth-child(5) { --eco-i: 4; } & > :nth-child(6) { --eco-i: 5; } & > :nth-child(7) { --eco-i: 6; }
-  & > :nth-child(8) { --eco-i: 7; } & > :nth-child(n + 9) { --eco-i: 8; }
+  &[data-entrada='espera'] > * {
+    opacity: 0;
+  }
+  & > :nth-child(2) {
+    --eco-i: 1;
+  }
+  & > :nth-child(3) {
+    --eco-i: 2;
+  }
+  & > :nth-child(4) {
+    --eco-i: 3;
+  }
+  & > :nth-child(5) {
+    --eco-i: 4;
+  }
+  & > :nth-child(6) {
+    --eco-i: 5;
+  }
+  & > :nth-child(7) {
+    --eco-i: 6;
+  }
+  & > :nth-child(8) {
+    --eco-i: 7;
+  }
+  & > :nth-child(n + 9) {
+    --eco-i: 8;
+  }
   &[data-entrada='va'] > * {
     --eco-t: calc(var(--eco-i, 0) * 100ms);
-    animation: dashMarco 520ms var(--ck-ease) both;
+    animation: ecoAparece 520ms var(--ck-ease) both;
     animation-delay: var(--eco-t);
   }
   /* Los bloques de abajo (AlAcercarse) entran igual cuando se arman al bajar hasta ellos */
-  &:not([data-entrada]) > [data-llega] { animation: dashMarco 460ms var(--ck-ease) both; }
+  &:not([data-entrada]) > [data-llega] {
+    animation: ecoAparece 520ms var(--ck-ease) both;
+  }
   &[data-entrada='va'] > * :is(.ck-card, .ck-dock) > * {
-    animation: dashDentro 320ms var(--ck-ease) both;
+    animation: fadeIn 320ms var(--ck-ease) both;
     animation-delay: calc(var(--eco-t) + 140ms);
   }
   &[data-entrada='va'] > * .ck-barra rect {
@@ -192,9 +214,8 @@
     animation-delay: calc(var(--eco-t) + 220ms + var(--k, 0) * 18ms);
   }
   &[data-entrada='va'] > * .ck-card svg:not(.crm-ico, .ck-graf__svg, .ck-goo__svg) {
-    animation: dashTrazo 700ms var(--ck-ease) both;
+    transform-origin: left;
+    animation: ckCreceX 700ms var(--ck-ease) both;
     animation-delay: calc(var(--eco-t) + 200ms);
   }
 }
-html[data-motion='off'] .entrada-dash > *, html[data-motion='off'] .entrada-dash > * * { animation: none !important; opacity: 1 !important; }
-@media (prefers-reduced-motion: reduce) { .entrada-dash > *, .entrada-dash > * * { animation: none !important; opacity: 1 !important; } }

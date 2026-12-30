@@ -16,6 +16,8 @@
 - Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
+- Mejora · Inicio: al entrar, el panel se arma pieza por pieza mientras se abre el telón: primero la frase y las
+  cifras, luego las tarjetas, que se llenan y sus barras crecen. Los bloques de abajo entran igual al bajar.
 - Mejora · Inicio: el panel cambia entre claro y oscuro casi el doble de rápido y abre antes al recargar. Los bloques
   de abajo (mapa de calor, Explorar y Tus módulos) se arman al bajar hasta ellos.
 - Mejora · Menú lateral y Aplicaciones: el menú del celular se usa con teclado y no se sale de pantallas chicas;

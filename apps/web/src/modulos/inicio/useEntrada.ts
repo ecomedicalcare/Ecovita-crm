@@ -15,10 +15,12 @@ const TRAS_CIRCULO = 280;
  * en la pestaña; al volver o al cambiar de período, el panel se ve enseguida.
  */
 let yaEntro = false;
+const quieto = () => typeof matchMedia === 'function' && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off');
 export function useEntrada(listo: boolean) {
-  const [fase, setFase] = useState<'espera' | 'va' | undefined>(yaEntro ? undefined : 'espera');
+  const [fase, setFase] = useState<'espera' | 'va' | undefined>(yaEntro || quieto() ? undefined : 'espera');
   useEffect(() => {
     if (!listo || yaEntro) return;
+    if (quieto()) { yaEntro = true; setFase(undefined); return; }
     let fin = 0, cuadro = 0;
     const arrancar = () => {
       yaEntro = true;
