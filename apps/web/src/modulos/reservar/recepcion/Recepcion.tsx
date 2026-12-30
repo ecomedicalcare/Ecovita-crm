@@ -1,8 +1,7 @@
 import { t as tr } from '../idioma';
 import { useEffect, useRef, useState } from 'react';
 import type { ConfigReserva } from '@ecovita/shared';
-import { Icono } from '@/kit';
-import { Button } from '@/components/ui/button';
+import { Boton, BotonIcono, Icono } from '@/kit';
 import { InputGroup, InputGroupInput } from '@/components/ui/input-group';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { QueMeLlamen } from './QueMeLlamen';
@@ -64,7 +63,7 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
             <SheetTitle className="text-base">{tr('Recepcionista en línea')}</SheetTitle>
             <SheetDescription className="text-xs break-words">{cfg.clinica.nombre ? tr('Asistente automática de {clinica}', { clinica: cfg.clinica.nombre }) : tr('Asistente automática')}</SheetDescription>
           </div>
-          <SheetClose asChild><Button variant="ghost" size="icon" className="size-12 min-h-12" aria-label={tr('Cerrar')}><Icono n="x" /></Button></SheetClose>
+          <SheetClose asChild><BotonIcono icono="x" etiqueta={tr('Cerrar')} className="size-12" /></SheetClose>
         </header>
         {llamar ? (
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
@@ -90,7 +89,7 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
                 <InputGroup className="h-12 min-w-0 flex-1">
                   <InputGroupInput ref={caja} aria-label={tr('Escriba su pregunta')} placeholder={tr('Su pregunta')} value={texto} maxLength={300} enterKeyHint="send" autoComplete="off" onChange={(e) => setTexto(e.target.value)} />
                 </InputGroup>
-                <Button type="submit" size="icon" className="size-12 min-h-12 flex-none" aria-label={tr('Enviar')} disabled={c.ocupada || !texto.trim()}><Icono n="send" /></Button>
+                <Boton type="submit" variante="primary" icono="send" className="size-12 min-h-12 flex-none px-0" aria-label={tr('Enviar')} title={tr('Enviar')} disabled={c.ocupada || !texto.trim()} />
               </div>
               <p className="m-0 text-xs text-muted-foreground">{tr('No escriba aquí datos personales. En una emergencia, llame al 911.')}</p>
             </form>

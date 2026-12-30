@@ -1,4 +1,4 @@
-import { ESTADOS_VISIBLES, type CitaAgenda } from '@ecovita/shared';
+import type { CitaAgenda } from '@ecovita/shared';
 import { dinero, vis } from './util';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -19,10 +19,11 @@ export function TotalesDia({ citas, desde, hasta, etiqueta = 'del día', general
   const cobradas = dia.filter((c) => c.pagado);
   const total = cobradas.reduce((t, c) => t + Number(c.monto_pagado ?? c.costo_final ?? 0), 0);
   const cuenta = (e: string) => dia.filter((c) => vis(c) === e).length;
-  const datos: [string, number, string][] = [
-    ['cobradas', cobradas.length, 'var(--ck-ok)'], ['completadas', cuenta('completada'), ESTADOS_VISIBLES.completada[1]],
-    ['confirmadas', cuenta('confirmada'), ESTADOS_VISIBLES.confirmada[1]], ['canceladas', cuenta('cancelada'), ESTADOS_VISIBLES.cancelada[1]],
-    ['inasistencias', cuenta('no_show'), ESTADOS_VISIBLES.no_show[1]],
+  // El color sale del estado (data-estado-cita → --k), que sigue al tema; «cobradas» va con el verde del sistema.
+  const datos: [string, number, string | null][] = [
+    ['cobradas', cobradas.length, null], ['completadas', cuenta('completada'), 'completada'],
+    ['confirmadas', cuenta('confirmada'), 'confirmada'], ['canceladas', cuenta('cancelada'), 'cancelada'],
+    ['inasistencias', cuenta('no_show'), 'no_show'],
   ];
   return (
     <div className={cn("ag-tot ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3.5 gap-y-1 max-sm:ml-0 max-sm:basis-full max-sm:justify-between max-sm:border-t max-sm:border-dashed max-sm:border-border max-sm:pt-2 print:hidden", accion && "max-sm:grid max-sm:grid-cols-contenido-accion max-sm:items-center")} aria-label={`Totales ${etiqueta}`}>
@@ -30,7 +31,7 @@ export function TotalesDia({ citas, desde, hasta, etiqueta = 'del día', general
         <b>{dinero(dia.filter((c) => !['cancelada', 'no_show'].includes(vis(c))).reduce((t, c) => t + Number(c.costo_final ?? 0), 0))}</b></span>}
       <span className={MONTO} title="Total de las citas cobradas"><small>Cobrado</small><b>{dinero(total)}</b></span>
       <ul className="m-0 flex list-none max-sm:col-span-2 flex-wrap gap-x-3 gap-y-0.5 p-0 text-xs text-muted-foreground [&_b]:text-foreground [&_b]:tabular-nums">{datos.map(([t, n, c]) => (
-        <li key={t} className={cn('inline-flex items-center gap-1 whitespace-nowrap', !n && 'text-muted-foreground [&_b]:text-muted-foreground')}><i aria-hidden="true" className={cn('size-1.75 rounded-full', !n && 'opacity-55')} style={{ backgroundColor: c }} /><b>{n}</b> {t}</li>))}</ul>
+        <li key={t} className={cn('inline-flex items-center gap-1 whitespace-nowrap', !n && 'text-muted-foreground [&_b]:text-muted-foreground')}><i aria-hidden="true" data-estado-cita={c ?? undefined} className={cn('size-1.75 rounded-full', c ? 'bg-k' : 'bg-ok', !n && 'opacity-55')} /><b>{n}</b> {t}</li>))}</ul>
       {accion && <span className="flex-none max-sm:col-start-2 max-sm:row-start-1">{accion}</span>}
     </div>
   );

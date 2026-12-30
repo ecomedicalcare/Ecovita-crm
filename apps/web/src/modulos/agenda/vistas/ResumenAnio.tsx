@@ -24,7 +24,7 @@ export function ResumenAnio({ y, r }: { y: string; r: ResumenAgenda | undefined 
           {tot ? <Suspense fallback={<Cargando />}><DonaAnio valores={ESTADOS.map((k) => ({ n: ESTADOS_CITA[k]![0], v: r.por_estado[k], c: ESTADOS_CITA[k]![2] }))} centro={nf(tot)} sub={tot === 1 ? 'cita' : 'citas'}
             detalle={ESTADOS.filter((k) => r.por_estado[k]).map((k) => `${ESTADOS_CITA[k]![0]} ${r.por_estado[k]}`).join(', ')} /></Suspense> : <p className={RES.vacio}>Sin citas en {y}</p>}
           <ul className={RES.leyenda}>
-            {ESTADOS.map((k) => <li key={k}><i style={{ background: ESTADOS_CITA[k]![2] }} /><span>{ESTADOS_CITA[k]![0]}</span><b>{r.por_estado[k]}</b><em>{tot ? Math.round((r.por_estado[k] * 100) / tot) : 0}%</em></li>)}
+            {ESTADOS.map((k) => <li key={k}><i className="bg-k" data-estado-cita={k} /><span>{ESTADOS_CITA[k]![0]}</span><b>{r.por_estado[k]}</b><em>{tot ? Math.round((r.por_estado[k] * 100) / tot) : 0}%</em></li>)}
           </ul>
         </article>
         <article className={RES.tarjeta} {...inclinar}>

@@ -15,6 +15,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 30-dic-2026
+- Mejora · Agenda: los colores de cada estado de la cita se ajustan solos al tema oscuro, más vivos y fáciles de
+  distinguir.
 - Nuevo · Agenda: el paciente confirma su cita contestando SÍ al recordatorio por WhatsApp; si contesta NO, la
   conversación pasa a la clínica para cambiarla (nada se cancela solo).
 - Nuevo · Conversaciones: se ve si el número ya es de un paciente, con enlace a su ficha, y el botón «Agendar cita»

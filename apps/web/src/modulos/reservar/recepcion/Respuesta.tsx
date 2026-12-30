@@ -1,9 +1,8 @@
 import { hora as hora12, t, t as tr } from '../idioma';
 import type { ConfigReserva, RespuestaRecepcion } from '@ecovita/shared';
-import { Icono, Boton } from '@/kit';
+import { Icono, Boton, BotonEnlace } from '@/kit';
 import { moneyCorto } from '@/kit/formato';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { Button } from '@/components/ui/button';
 import { enlacesClinica, type ClinicaReserva } from '../clinica';
 import { BurbujaChat } from '@/components/ecognia/BurbujaChat';
 import { diaLargo } from '../fechas';
@@ -25,11 +24,9 @@ function Contacto({ clinica, llamada }: { clinica: ClinicaReserva | null; llamad
   return (
     <div className="flex flex-wrap gap-2">
       {enlaces.map(([href, icono, txt]) => (
-        <Button key={txt} asChild variant="outline" className={OPCION}>
-          <a href={href} {...(href.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+        <BotonEnlace key={txt} variante="ghost" className={OPCION} href={href} {...(href.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
             <Icono n={icono} /> {txt}
-          </a>
-        </Button>
+          </BotonEnlace>
       ))}
       {llamada && <Boton variante="ghost" className={OPCION} onClick={llamada}><Icono n="headset" /> {t('Que me llamen')}</Boton>}
     </div>
@@ -55,11 +52,9 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
         <div className="grid gap-4">
           <p className="m-0">{r.texto}</p>
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="destructive" className="h-12"><a href="tel:911"><Icono n="phone" /> {t('Llamar al 911')}</a></Button>
+            <BotonEnlace variante="danger" className="h-12" href="tel:911"><Icono n="phone" /> {t('Llamar al 911')}</BotonEnlace>
             {r.linea && (
-              <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal">
-                <a href={telLinea(r.linea.numero)}><Icono n="phone" /> {r.linea.nombre}: {r.linea.numero}</a>
-              </Button>
+              <BotonEnlace variante="ghost" className="h-auto min-h-12 whitespace-normal" href={telLinea(r.linea.numero)}><Icono n="phone" /> {r.linea.nombre}: {r.linea.numero}</BotonEnlace>
             )}
           </div>
         </div>
