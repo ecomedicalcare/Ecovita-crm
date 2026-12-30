@@ -16,6 +16,8 @@
 - Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
+- Mejora · Todo Ecognia: los íconos pesan menos y Configuración, las fichas de pacientes y médicos y las listas
+  largas solo dibujan lo que está cerca de la pantalla, así cambiar entre claro y oscuro es más rápido.
 - Nuevo · Todo Ecognia: cada persona elige cómo navegar en Personalizar › Menú: «Menú lateral» o «Aplicaciones». Con
   Aplicaciones, en la computadora no hay barra lateral y los módulos se abren desde la cuadrícula; «Volver a la barra
   lateral» la trae de nuevo.

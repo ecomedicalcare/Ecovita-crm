@@ -125,7 +125,7 @@ export const MOD_KPIS =
 
 /**
  * Página y panel: cada bloque nunca más ancho que la pantalla; al imprimir no salen los controles. Los bloques fuera de
- * la pantalla no se recalculan ni se dibujan hasta acercarse (bloques-diferidos, tokens-dashboard.css).
+ * la pantalla no se recalculan ni se dibujan hasta acercarse (bloques-diferidos, tokens-kit-piezas.css).
  */
 export const PAGINA = 'pagina-panel min-w-0';
 export const PANEL =
