@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { telonAbrir, telonActivo } from '@/lib/telon';
 import { entradaCrm } from './entrada';
@@ -26,6 +26,9 @@ import { moduloDeRuta, rutaDe } from './catalogo';
 import { claseApp } from './apps/colores';
 import { cn } from '@/lib/utils';
 import { ORDEN_CELULAR } from '@/kit/goo/secciones';
+
+/** Barra del módulo de la vista aplicaciones (map-3): perezosa, solo la baja quien navega así (presupuesto de peso). */
+const BarraModulo = lazy(() => import('./apps/BarraModulo').then((m) => ({ default: m.BarraModulo })));
 
 /** Margen del contenido junto al menú lateral; la vista aplicaciones (map-1) va sin él, a todo el ancho. */
 const MARGEN_BARRA = 'md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25';
@@ -85,6 +88,7 @@ export function Marco() {
           <div ref={contenido} className={cn('crm-main-content flex min-h-screen min-w-0 flex-1 flex-col print:ml-0', !enApps && MARGEN_BARRA)}>
             <Encabezado />
             <main id="contenido" tabIndex={-1} data-marco data-app={app} data-raiz={raiz} className={cn('min-w-0 p-4 outline-none max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', ORDEN_CELULAR, app && claseApp(app))}>
+              {enApps && <Callado nombre="barra-modulo"><Suspense fallback={null}><BarraModulo /></Suspense></Callado>}
               <Aparicion>
                 <RedPantalla><Outlet /></RedPantalla>
               </Aparicion>

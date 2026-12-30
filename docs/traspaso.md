@@ -215,8 +215,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > `usePreferencias`). Celular: con `lateral` la 5.ª pestaña es «Menú» (abre el cajón); con `apps`, «Apps» y el botón del
 > menú junto al buscador de /apps. Escritorio con `apps`: sin barra lateral ni margen, «Volver a la barra lateral» en
 > `#sidebarPin` y cuadrícula a /apps; /apps trae Inicio en la rejilla. Inicio con el ícono `house`. Prueba
-> `e2e/flujos/74-navegacion-apps.spec.ts`. **Sigue map-2/map-3** (`plan-modo-aplicaciones.md`: saludo, primeros pasos y la
-> barra de cada módulo, empezando por Ventas).
+> `e2e/flujos/74-navegacion-apps.spec.ts`. **map-3 hecha distinta al plan:** `marco/apps/BarraModulo.tsx` (perezosa) muestra
+> los módulos hermanos del área del menú (`areaDe.ts`, pura, con prueba `apps/web/test/area-barra.test.ts`); los submenús
+> salen como desplegable. Sirve para todos los módulos a la vez, sin `secciones.ts` por módulo: las secciones siguen en
+> las pestañas de cada página. **Sigue map-2** (saludo y primeros pasos en /apps).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de
