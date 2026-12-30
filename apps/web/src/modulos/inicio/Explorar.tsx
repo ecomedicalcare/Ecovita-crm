@@ -4,7 +4,7 @@ import { Alternar, Icono, PestanasGoo, moneyCorto, nf, Tarjeta } from '@/kit';
 import { BarrasSeries } from '@/kit/graficas';
 import { Columnas } from './Columnas';
 import { FalloBloque } from './Estados';
-import { useAlVer, useTrasTelon } from './useAlVer';
+import { useAlVer } from './useAlVer';
 import { ESTADO_CITA } from './estadosCita';
 import { GraficaPanel, ejePrivado, etq } from './Graficas';
 import { oculto } from './usePanel';
@@ -37,9 +37,9 @@ function Barras({ clave, titulo, sub, icono, filas, dinero, privado, extra }: {
 
 export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
   const [area, setArea] = useState<Area>('todo'), [servRd, setServRd] = useState(true);
-  // Las ~10 gráficas de Explorar se arman cuando el telón ya se abrió y el
-  // navegador quedó libre, o antes si se baja hasta ahí: así lo de arriba aparece antes (28-dic-2026). Al imprimir, igual.
-  const [caja, cerca] = useAlVer<HTMLDivElement>('25% 0px'), libre = useTrasTelon(), visto = cerca || libre;
+  // Las ~10 gráficas de Explorar se arman solo al bajar hasta ahí (antes, también al quedar libre el navegador tras el
+  // telón; desde el 30-dic-2026 no, porque así entraban en cada recálculo aunque nadie las viera). Al imprimir, igual.
+  const [caja, visto] = useAlVer<HTMLDivElement>('50% 0px');
   const fi = d.finanzas, ag = d.agenda?.ok ? d.agenda.d : null, x = fi?.ok ? fi.d.explora : null;
   if (!fi && !ag) return null;
   const verFi = area !== 'agenda' && !!fi, verAg = area !== 'finanzas' && !!ag;

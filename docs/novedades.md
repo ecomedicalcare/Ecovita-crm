@@ -16,6 +16,8 @@
 - Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
+- Mejora · Inicio: el panel cambia entre claro y oscuro casi el doble de rápido y abre antes al recargar. Los bloques
+  de abajo (mapa de calor, Explorar y Tus módulos) se arman al bajar hasta ellos.
 - Nuevo · Todo Ecognia: cada persona elige cómo navegar en Personalizar › Menú: «Menú lateral» o «Aplicaciones». Con
   Aplicaciones, en la computadora no hay barra lateral y los módulos se abren desde la cuadrícula; «Volver a la barra
   lateral» la trae de nuevo.
