@@ -4,6 +4,7 @@ import { Icono, IconoLucide } from '@/kit';
 import { rutaDe, type ModuloCrm } from '../catalogo';
 import type { Insignia } from '../insignias';
 import { cn } from '@/lib/utils';
+import { useCruce } from '../cruce';
 import { CONTADOR, ITEM, ITEM_ACTIVO, ITEM_ACTIVO_RAIL, SUBITEM, SUBITEM_ACTIVO, SUBITEM_ACTIVO_RAIL } from './clases';
 
 /** Fases de los módulos que vienen en camino ($sbFase). */
@@ -101,6 +102,7 @@ export function ItemEnlace({ m, sub, activo, rail, insignia, estrella, claseCopi
     e.stopPropagation();
     estrella?.alternar(m.k);
   };
+  const cruce = useCruce();
   const titulo = estrella?.esFav ? 'Quitar de favoritos' : 'Agregar a favoritos';
   return (
     <Link
@@ -111,7 +113,7 @@ export function ItemEnlace({ m, sub, activo, rail, insignia, estrella, claseCopi
       aria-label={etiqueta}
       data-key={m.k}
       data-tour={`menu.${m.k}`}
-      onClick={alNavegar}
+      onClick={(e) => { alNavegar?.(); cruce(e, rutaDe(m)); }}
     >
       <IconoLucide n={m.i} className="icon" />
       <span className="text" title={etiqueta}>{etiqueta}</span>

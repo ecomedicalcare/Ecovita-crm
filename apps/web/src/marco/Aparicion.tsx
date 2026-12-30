@@ -9,6 +9,8 @@ import { useLocation } from 'react-router-dom';
  * memoria: lib/consulta.ts) entra completa con un fundido corto, sin volver a construirse a la vista del usuario.
  */
 const vistas = new Set<string>();
+/** Para el fundido entre módulos (marco/cruce.ts): solo se usa al volver a una pantalla ya vista. */
+export const yaVista = (ruta: string) => vistas.has(ruta);
 const CONTENEDORES = '.ck-card, .ck-tabs, .ck-goo, .ck-table-wrap, .ck-empty, .dash-card, section, table';
 /** Tope del escalonado: los primeros 5 bloques entran uno tras otro (30 ms entre uno y otro) y lo demás junto con el
  *  último, así la entrada completa dura como mucho 400 ms (280 + 4 × 30; Carlos, 30-dic: 300–400 ms en total). */
@@ -24,6 +26,8 @@ export function Aparicion({ children }: { children: ReactNode }) {
     const raiz = caja.current;
     if (!raiz) return;
     if (vistas.has(pathname)) {
+      // Con el fundido entre módulos (marco/cruce.ts) ya hay uno: no se suma el propio
+      if (document.documentElement.classList.contains('eco-cruce')) return;
       raiz.classList.add('eco-vuelve');
       // Solo el fin de su propia animación: el de un hijo también sube hasta aquí y la cortaba antes (PRE-007)
       const fin = (e: AnimationEvent) => { if (e.target === raiz) { raiz.classList.remove('eco-vuelve'); raiz.removeEventListener('animationend', fin); } };

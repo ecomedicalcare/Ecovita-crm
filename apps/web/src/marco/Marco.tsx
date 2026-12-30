@@ -8,7 +8,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { Aparicion } from './Aparicion';
 import { BarraLateral } from './barra/BarraLateral';
 import { BarraInferior } from './BarraInferior';
-import { HojaCrear } from './apps/HojaCrear';
+import { CrearPerezosa } from './apps/CrearPerezosa';
 import { Eco } from './eco/Eco';
 import { Encabezado } from './encabezado/Encabezado';
 import { Callado, RedPantalla } from './Fallo';
@@ -87,7 +87,7 @@ export function Marco() {
           </div>
         </div>
         <BarraInferior />
-        <Callado nombre="crear"><HojaCrear /></Callado>
+        <Callado nombre="crear"><CrearPerezosa /></Callado>
         <Callado nombre="eco"><Eco /></Callado>
         <SinConexion />
         <Callado nombre="privacidad"><AvisoPrivacidad /></Callado>
