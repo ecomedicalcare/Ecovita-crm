@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { htmlCierre } from '../src/modulos/avisos/cierre-html';
 import type { Cierre } from '../src/modulos/avisos/cierre';
+import { clasificar } from '../src/modulos/avisos/reglas-seguridad';
 
 // av-4: el correo del cierre del día dice lo que hay que revisar y escapa lo que viene de la base
 const base: Cierre = {
@@ -26,5 +27,20 @@ describe('htmlCierre', () => {
     const h = htmlCierre({ ...base, turnos: [{ numero: 'CAJ-3', usuario: '<script>x</script>', estado: 'abierta', diferencia: null }] }, 'A&B', []);
     expect(h).not.toContain('<script>');
     expect(h).toContain('A&#38;B');
+  });
+});
+
+describe('clasificar (avisos de seguridad)', () => {
+  it('permisos y borrados para siempre siempre avisan', () => {
+    expect(clasificar({ accion: 'editar_permisos', hora: '10:00', dia: 2 }, '07:00', '20:00')?.titulo).toContain('Permisos');
+    expect(clasificar({ accion: 'eliminar_permanente_usuario', hora: '10:00', dia: 2 }, '07:00', '20:00')?.titulo).toContain('Borrado');
+  });
+  it('la entrada avisa solo fuera de horario o en domingo', () => {
+    expect(clasificar({ accion: 'login', hora: '10:00', dia: 2 }, '07:00', '20:00')).toBeNull();
+    expect(clasificar({ accion: 'login', hora: '22:15', dia: 2 }, '07:00', '20:00')).not.toBeNull();
+    expect(clasificar({ accion: 'login', hora: '10:00', dia: 7 }, '07:00', '20:00')).not.toBeNull();
+  });
+  it('lo demás no avisa', () => {
+    expect(clasificar({ accion: 'crear_cita', hora: '23:00', dia: 7 }, '07:00', '20:00')).toBeNull();
   });
 });

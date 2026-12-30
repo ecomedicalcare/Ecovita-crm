@@ -12,6 +12,8 @@ import { purgarConversaciones } from '@/modulos/conversaciones/datos';
 import { respaldoSiToca } from '@/modulos/respaldos/programado';
 import { despachar, enviarResumenHora } from '@/modulos/avisos/cola';
 import { cierreSiToca } from '@/modulos/avisos/cierre-enviar';
+import { encolarIrregularidadesPonche } from '@/modulos/avisos/eventos-ponche';
+import { encolarSeguridad } from '@/modulos/avisos/eventos-seguridad';
 
 export const runtime = 'nodejs';
 
@@ -30,7 +32,9 @@ export async function POST(req: Request) {
     const resumen = await resumenDiario().catch((e: unknown) => ({ ok: false, msg: `Resumen diario: ${(e as Error).message}` }));
     const pacs = await recordatorioPacs().catch((e: unknown) => ({ ok: false, msg: `PACS: ${(e as Error).message}` }));
     // av-1: reintenta la bandeja de avisos y manda el resumen de la hora que terminó
-    const avisos = await despachar(200).then(async (d) => ({ ...d, hora: await enviarResumenHora(), cierre: await cierreSiToca() })).catch((e: unknown) => ({ ok: false, msg: `Avisos: ${(e as Error).message}` }));
+    // av-5 y av-6: lo que se lee del ponche y de la bitácora entra a la bandeja antes de repartirla
+    const leidos = await Promise.all([encolarIrregularidadesPonche(), encolarSeguridad()].map((x) => x.catch((e: unknown) => { console.error('[cron avisos]', (e as Error).message); return 0; })));
+    const avisos = await despachar(200).then((d) => ({ ...d, ponche: leidos[0], seguridad: leidos[1] })).then(async (d) => ({ ...d, hora: await enviarResumenHora(), cierre: await cierreSiToca() })).catch((e: unknown) => ({ ok: false, msg: `Avisos: ${(e as Error).message}` }));
     const criticos = await escalarCriticos().catch((e: unknown) => ({ ok: false, msg: `PACS críticos: ${(e as Error).message}` }));
     // res-1: también despierta el respaldo del día. No se espera: puede tardar más que la petición
     void respaldoSiToca().catch((e: unknown) => console.error('[cron respaldos]', resumenError(e)));

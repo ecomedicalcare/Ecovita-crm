@@ -1,6 +1,6 @@
 # Plan de avisos en tiempo real al celular (Carlos, 30-dic-2026)
 
-**Aprobado** por Carlos el 30-dic-2026 («Sí, con los ajustes», tras la investigación del §8). av-1 a av-4 hechas (ver §6).
+**Aprobado** por Carlos el 30-dic-2026 («Sí, con los ajustes», tras la investigación del §8). av-1 a av-6 hechas (ver §6).
 
 ## 1. Lo que pide Carlos
 
@@ -158,8 +158,8 @@ tarjetas de la app del dueño de Toast y el «Quién está trabajando» de Squar
 | av-2 ✓ | Notificación push al celular (app instalada) y pantalla «En vivo» | av-1 |
 | av-3 ✓ | Avisos de facturación: cobros, anulaciones, notas de crédito, descuentos (modulos/avisos/eventos.ts, dentro de la transacción con punto de guardado; irregular si el efectivo pasa `avisos_umbral_efectivo` = 20.000, el descuento pasa `avisos_umbral_descuento` = 10 % o fuera de `avisos_horario_desde/hasta` = 07:00–20:00). WhatsApp queda para cuando Carlos dé de alta las plantillas en Meta | av-1 (av-2 para push) |
 | av-4 ✓ | Cierre automático del día: correo con el desglose (imprimible; el PDF adjunto queda para después: la API no genera PDF) y resumen corto por push, a `avisos_cierre_hora` = 20:00, también sin ventas; resumen semanal los lunes (`avisos_resumen_semanal`). Dinero de la misma fuente que el cierre de la Agenda (`movimientos`). modulos/avisos/cierre*.ts | av-3 |
-| av-5 | Asistencia en vivo para Recursos Humanos y avisos del ponche fuera del CRM | av-1 |
-| av-6 | Reglas de irregularidad y de seguridad con umbrales | av-3, av-5 |
+| av-5 ✓ | Asistencia en vivo para Recursos Humanos y avisos del ponche fuera del CRM (entradas y salidas al tema asistencia, solo si la marca es de los últimos 30 min; tardanza, falta, jornada incompleta y reloj callado de `ponche/avisos.ts` y las correcciones aprobadas al tema ponche). modulos/avisos/eventos-ponche.ts | av-1 |
+| av-6 ✓ | Reglas de seguridad leídas de la bitácora (`sistema.auditoria`, desde `avisos_auditoria_ultimo`): permisos cambiados, borrados para siempre y entradas fuera de `avisos_horario_desde/hasta` o en domingo. Los umbrales de cobros van en av-3. modulos/avisos/eventos-seguridad.ts y reglas-seguridad.ts | av-3, av-5 |
 | av-7 | Pruebas (`escritor-pruebas-modulo`, `probador-botones`), `auditor-seguridad` y `auditor-privacidad-ui`; cierre | todas |
 
 Condiciones para que salga algo real: el corte del 30-dic hecho, `ecognia_envios_automaticos` encendido, la tarea

@@ -13,7 +13,7 @@
 ## En camino
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
-- Nuevo · Avisos al celular: WhatsApp y avisos del ponche fuera del CRM.
+- Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
 - Nuevo · Mi perfil: pestaña Avisos para elegir qué avisos recibir por correo (cobros, caja, asistencia, ponche y
@@ -28,6 +28,10 @@
   total por método de pago, seguros por ARS, notas de crédito, anulaciones, descuentos por persona, turnos de caja
   abiertos o con diferencia, citas atendidas sin cobrar, quién agendó y el ponche. Llega también en días sin ventas, y
   los lunes llega el resumen de la semana. «Enviarme el cierre de hoy» en Configuración › Notificaciones lo muestra.
+- Nuevo · Avisos al celular: asistencia en vivo para Recursos Humanos (quién entró y salió, y a qué hora) y avisos del
+  ponche fuera del CRM: tardanzas, faltas, jornadas sin cerrar, marcas corregidas a mano y relojes sin conexión.
+- Nuevo · Avisos al celular: avisos de seguridad al momento cuando se cambian permisos, se borra algo para siempre o
+  alguien entra fuera del horario de la clínica (o en domingo).
 - Nuevo · Agenda: el paciente confirma su cita contestando SÍ al recordatorio por WhatsApp; si contesta NO, la
   conversación pasa a la clínica para cambiarla (nada se cancela solo).
 - Nuevo · Conversaciones: se ve si el número ya es de un paciente, con enlace a su ficha, y el botón «Agendar cita»
