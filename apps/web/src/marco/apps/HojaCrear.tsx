@@ -15,8 +15,8 @@ const FILA =
 const TARJETA =
   'group/app flex min-h-24 cursor-pointer flex-col items-start gap-2 rounded-lg border border-border bg-card p-4 text-left text-sm leading-tight font-semibold text-foreground outline-none transition-colors dur-control hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
 
-export function HojaCrear() {
-  const [abierto, setAbierto] = useState(false);
+export function HojaCrear({ abrirAlMontar = false }: { abrirAlMontar?: boolean }) {
+  const [abierto, setAbierto] = useState(abrirAlMontar);
   const { usuario } = useAuth();
   const navegar = useNavigate();
   useEffect(() => fijarUsuarioCrear(usuario?.id ?? 0), [usuario?.id]);

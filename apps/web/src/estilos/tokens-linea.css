@@ -122,3 +122,10 @@
   --tw-duration: var(--ck-dur-entrada);
   transition-duration: var(--ck-dur-entrada);
 }
+/* Fundido corto entre módulos ya vistos (marco/cruce.ts, mov-8): 150 ms, solo opacidad */
+html.eco-cruce::view-transition-group(root),
+html.eco-cruce::view-transition-old(root),
+html.eco-cruce::view-transition-new(root) {
+  animation-duration: var(--ck-dur-control);
+  animation-timing-function: var(--ck-ease);
+}

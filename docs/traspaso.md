@@ -224,6 +224,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **`eco-20` · Memoria y guías de Eco (30-dic, en muestra).** Eco recuerda cómo trabaja cada persona (`eco/memoria.ts`) y la IA sigue las guías
 > de la clínica (`eco/guias.ts`, Configuraciones › Asistente IA › IA de pago). Migración 178. Espera el sí de Carlos con el video.
 >
+> **`mov-2`, `mov-8` · Transiciones delicadas (29/30-dic, PR #652, #666, #668).** Auditores MOT/VIS; fundido de 150 ms solo al
+> volver a un módulo ya visto (`marco/cruce.ts`, `CRUCE = false` lo quita; cambia en parte lo que Carlos decidió el 27-dic);
+> tiempos de pestañas goo, punto de luz y gráficas más cortos; esqueletos con la forma medida de cada pantalla
+> (`tools/auditoria/esqueletos-forma.cjs` → `modulos/esqueletos.ts`) y un solo brillo; entrada con tope de 400 ms. La
+> respuesta optimista con `startTransition` en Alternar se quitó (pisaba cambios en formularios). JS inicial 299,8/300 KB:
+> la hoja «Crear» se baja al pedirla. Queda: T2 sin transición y el elemento compartido (T5).
+>
 > **`eco-18` · El cerebro de Eco (28-dic).** Lo que Eco no entiende pasa solo a la IA de pago; ella escribe los pasos y Ecognia los corre
 > (`eco/plan.ts`), con permisos y «Sí, hazlo». Aprobada por Carlos; falta probarla con su clave de Claude.
 >
