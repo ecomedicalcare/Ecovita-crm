@@ -23,6 +23,8 @@
   Aplicaciones, se abre desde el botón junto al buscador de Apps.
 - Nuevo · Vista Aplicaciones: en la computadora y la tablet, cada módulo trae arriba una barra con los demás módulos de
   su área (por ejemplo Pacientes, Médicos, Historia clínica y PACS) para pasar de uno a otro sin volver a Apps.
+- Nuevo · Aplicaciones: saludo con el nombre de la clínica y «Primeros pasos» mientras falten (datos de la empresa,
+  primer paciente, primera factura e invitar al equipo), cada uno con un toque para hacerlo.
 - Mejora · Celular: Inicio lleva una casa en la barra de abajo, para no confundirse con la cuadrícula de Apps.
 - Arreglo · Asistente de IA: en el celular, la esfera vuelve a flotar en su sitio y, al tocarla, el asistente se abre
   otra vez desde ella con su efecto en vez de aparecer de golpe.

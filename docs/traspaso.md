@@ -218,7 +218,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > `e2e/flujos/74-navegacion-apps.spec.ts`. **map-3 hecha distinta al plan:** `marco/apps/BarraModulo.tsx` (perezosa) muestra
 > los módulos hermanos del área del menú (`areaDe.ts`, pura, con prueba `apps/web/test/area-barra.test.ts`); los submenús
 > salen como desplegable. Sirve para todos los módulos a la vez, sin `secciones.ts` por módulo: las secciones siguen en
-> las pestañas de cada página. **Sigue map-2** (saludo y primeros pasos en /apps).
+> las pestañas de cada página. **map-2 hecha:** saludo y empresa bajo el título de /apps y «Primeros pasos»
+> (`PASOS_APPS` en shared, `modulos/apps/pasos.ts`, viajan en `GET /api/apps/kpis` como `pasos`; prueba `pasos-apps.test.ts`).
+> **Sigue map-final** (`auditor-homogeneidad`, `auditor-navegacion-ia` y `auditor-responsive` en los dos modos).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de

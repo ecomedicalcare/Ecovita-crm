@@ -12,6 +12,7 @@ import { useMarco } from '@/marco/useDatosMarco';
 import { cn } from '@/lib/utils';
 import { areasApps, filtrar, porClaves, recientes } from './areas';
 import { KpisApps } from './Kpis';
+import { PrimerosPasos } from './PrimerosPasos';
 import { Fichas, Rejilla } from './Rejilla';
 
 /**
@@ -26,7 +27,10 @@ const FILA =
 export function PaginaApps() {
   const { usuario, salir } = useAuth();
   const { favs } = useFavoritos();
-  const sb = useMarco()?.contadores ?? null;
+  const marco = useMarco();
+  const sb = marco?.contadores ?? null;
+  const clinica = marco?.clinica.nombreCom.trim();
+  const h = new Date().getHours(), saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const oscuro = useTema().tema === 'dark';
   const [q, setQ] = useState('');
   const acceso = useMemo(() => ({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
@@ -42,7 +46,14 @@ export function PaginaApps() {
   return (
     // Centrada en tablet y escritorio, como el lanzador de Kontab (Carlos, 12-dic-2026)
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <h1 className="m-0 text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
+      {/* Saludo y empresa activa bajo el título (map-2, Carlos 30-dic-2026); en el celular el título ya está arriba */}
+      <div className="flex flex-col gap-2 max-md:sr-only">
+        <h1 className="m-0 text-2xl font-bold text-foreground">Aplicaciones</h1>
+        <p className="m-0 text-sm text-muted-foreground">
+          {saludo}, {(usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0] || 'de nuevo'}
+          {clinica && ` · ${clinica}`}
+        </p>
+      </div>
       {/* «Crear» a la derecha del buscador, en la misma línea (Carlos, 12-dic-2026); en el celular está el + */}
       <div className="flex items-center gap-2">
         <InputGroup className="min-w-0 flex-1">
@@ -74,6 +85,7 @@ export function PaginaApps() {
       </div>
 
       {!buscando && <KpisApps className="max-md:hidden" />}
+      {!buscando && <PrimerosPasos />}
 
       {!buscando && rec.length > 0 && (
         <section className="flex flex-col gap-2" aria-labelledby="apps-rec">
