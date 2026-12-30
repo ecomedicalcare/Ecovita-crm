@@ -78,7 +78,8 @@ test('Reportes: título, pestañas, cifras del resumen y la tabla de Comerciales
   await filasOVacio(page, page.getByRole('table', { name: 'Detalle del reporte' }), /Sin datos|No hay/);
   await page.getByRole('tab', { name: 'Producción y caja', exact: true }).click();
   await expect(page).toHaveURL(/tab=produccion/);
-  await expect(page.getByRole('table', { name: 'Producción por médico' })).toBeVisible({ timeout: 20_000 });
+  // Tabla con filas o su vacío: los cobros los crean otros flujos, que en el CI pueden correr en otra máquina
+  await filasOVacio(page, page.getByRole('table', { name: 'Producción por médico' }), /Sin datos en este período/);
 });
 
 test('Mi perfil › Actividad: el historial va de 25 en 25 con la paginación del kit', async ({ page, request }) => {

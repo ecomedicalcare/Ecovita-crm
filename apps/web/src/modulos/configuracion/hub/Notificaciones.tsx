@@ -5,6 +5,7 @@ import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
+import { AvisosEquipo } from './AvisosEquipo';
 import { Correos } from './Correos';
 import { Envios } from './Envios';
 import { Probar } from './Probar';
@@ -47,7 +48,7 @@ export function Notificaciones() {
           <a href="#cfgNtViaje"><Icono n="route" /> Viaje del paciente</a><a href="#cfgNtCanales"><Icono n="bell" /> Canales</a><a href="#cfgNtAdmin"><Icono n="user-round" /> Administrador</a>
           <a href="#cfgNtRec"><Icono n="alarm-clock" /> Recordatorios</a><a href="#cfgNtCorreos"><Icono n="mail-check" /> Estudio de correos</a>
           <a href="#cfgNtSms"><Icono n="smartphone" /> SMS</a><a href="#cfgNtWa"><Icono n="message-circle" /> WhatsApp</a><a href="#cfgNtResumen"><Icono n="clipboard-list" /> Resumen diario</a>
-          <a href="#cfgNtEnvios"><Icono n="send" /> Envíos</a><a href="#cfgNtEmpresas"><Icono n="building-2" /> Empresas</a>
+          <a href="#cfgNtAvisos"><Icono n="bell-ring" /> Avisos al equipo</a><a href="#cfgNtEnvios"><Icono n="send" /> Envíos</a><a href="#cfgNtEmpresas"><Icono n="building-2" /> Empresas</a>
         </Deslizable>
         <Viaje s={s} ver={ver} />
         <Tarjeta id="cfgNtCanales" icono="bell" tinte="teal" titulo="Canales de notificación" desc="Activa cada canal y pruébalo. Configura sus credenciales antes de activarlo.">
@@ -64,6 +65,7 @@ export function Notificaciones() {
         <Sms s={s} clinica={e.clinica} />
         <Whatsapp s={s} telefono={e.whatsappClinica} clinica={e.clinica} />
         <Resumen s={s} telefono={e.whatsappClinica} admin={e.admin} />
+        <AvisosEquipo />
         <Envios />
       </>;
     }}</MarcoSeccion>

@@ -1,3 +1,4 @@
+import { avisarCobro, avisarCobroAnulado, avisarVentaAnulada, despacharLuego } from '../avisos/eventos';
 import { anularOrdenes, textoOrdenes, type OrdenesAnuladas } from '../clinico/anular';
 import { METODOS_COBRO, MOTIVOS_608, redondear2 } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
@@ -57,8 +58,10 @@ export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Petic
     await sincronizarCitaPos(t, id, q.uid);
     const as = await asentarCobro(t, cid, q.uid);
     await efectivoACaja(t, cid, q.uid); // ag-2c: el efectivo entra a la caja física del turno
+    await avisarCobro(t, cid); // av-3: aviso al celular de quien lo pidió
     return { numero, factura: d.numero, saldo: redondear2(d.saldo - monto), as, turnoCerrado: cubre?.cerrado ? cubre.numero : '' };
   });
+  despacharLuego();
   const as = (r.as.aviso ? ` ${r.as.aviso}` : '') + (r.turnoCerrado ? ` El cobro es del turno ${r.turnoCerrado}, que ya se cerró: revisa su diferencia.` : '');
   await registrarLog(q.uid, 'cobrar_factura', 'ventas', `Cobró ${monto.toFixed(2)} (${metodo}) de la factura ${r.factura} · recibo ${r.numero}${r.as.numero ? ` · asiento ${r.as.numero}` : as}`, p, { referencia: id });
   return { mensaje: (r.saldo > 0 ? `Cobro registrado (${r.numero}). Queda un saldo de ${r.saldo.toFixed(2)}.` : `Factura pagada. Recibo ${r.numero}.`) + as, recibo: r.numero, turno_cerrado: r.turnoCerrado };
@@ -86,6 +89,7 @@ async function anularCobroEn(t: Tx, q: Quien, cid: number, motivo: string): Prom
   if (c.cerrado && !devolucion) throw err(`El cobro ${c.numero} es del turno ${c.turno}, que ya se cerró. Abre tu turno de caja (Ventas › Caja) para registrar la devolución en él.`, 409, 'sin_caja');
   await desasentar(t, 'cobros', cid, q.uid, `cobro ${c.numero} anulado: ${motivo}`);
   await ej(`UPDATE ventas.cobros SET anulado_en = now(), anulado_por = :u, motivo_anulacion = :m, anulado_caja_sesion_id = :dv WHERE id = :cid`, { cid, u: q.uid, m: motivo, dv: devolucion }, t);
+  await avisarCobroAnulado(t, cid);
   await efectivoACaja(t, cid, q.uid, true); // ag-2c: sale de la caja física del turno donde se devuelve
   await recalcular(t, c.documento_id);
   await sincronizarCitaPos(t, c.documento_id, q.uid);
@@ -106,6 +110,7 @@ export async function anularCobro(q: Quien, i: Record<string, unknown>, p: Petic
   const cid = Number(i.cobro_id) || 0, motivo = s(i.motivo).trim().slice(0, 200);
   if (motivo.length < 5) throw err('Escribe el motivo de la anulación.');
   const r = await tx((t) => anularCobroEn(t, q, cid, motivo));
+  despacharLuego();
   await registrarLog(q.uid, 'anular_cobro', 'ventas', `Anuló el cobro ${textoCobro(r)}: ${motivo}`, p, { referencia: r.documento_id });
   return { mensaje: `Cobro ${r.numero} anulado: el saldo volvió a la factura.${r.cerrado ? ` Su turno (${r.turno}) ya estaba cerrado: la devolución quedó en tu turno abierto.` : ''}` };
 }
@@ -147,8 +152,10 @@ export async function anularVenta(q: Quien, i: Record<string, unknown>, p: Petic
     const ord = await anularOrdenes(t, { factura: id }, `factura ${d.numero} anulada: ${razon}`, q.uid);
     const cita = await reabrirCitaPos(t, id, q.uid);
     await ej(`UPDATE agenda.citas SET factura_pendiente = NULL WHERE id = (SELECT cita_id FROM ventas.documentos WHERE id = :id) AND factura_pendiente IS NOT NULL`, { id }, t);
+    if (d.tipo === 'factura') await avisarVentaAnulada(t, id);
     return { ...d, borrado: false, cita, cobros, citaCobro, ecf, ord };
   });
+  if (!r.borrado) despacharLuego();
   await registrarLog(q.uid, r.borrado ? 'borrar_borrador' : 'anular_factura', 'ventas', r.borrado ? 'Descartó un borrador de factura' : `Anuló ${r.tipo === 'cotizacion' ? 'la cotización' : 'la factura'} ${r.numero}${r.ncf ? ` (NCF ${r.ncf}, va al 608)` : ''}`, p, { referencia: id });
   for (const c of r.cobros) await registrarLog(q.uid, 'anular_cobro', 'ventas', `Anuló el cobro ${textoCobro(c)} al anular la venta ${r.numero}`, p, { referencia: id });
   if (!r.borrado && r.cita) await devolverCitaPos(q, r.cita, p); // los insumos de la cita del POS vuelven al inventario

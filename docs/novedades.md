@@ -13,12 +13,29 @@
 ## En camino
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
+- Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
 - Mejora · Todo Ecognia: el cambio entre módulos es más suave: al volver a uno ya abierto entra con un fundido corto, y las
   pestañas, el punto del menú, las gráficas y las tarjetas de cifras se mueven más rápido y con menos rebote.
 - Mejora · Todo Ecognia: los selectores de dos o tres opciones y las pestañas responden al instante al tocarlos,
   aunque la sección nueva tarde un poco en dibujarse.
+- Nuevo · Mi perfil: pestaña Avisos para elegir qué avisos recibir por correo (cobros, caja, asistencia, ponche y
+  seguridad) y cada cuánto: al momento, cada hora o en el cierre del día; con «Enviar una prueba».
+- Nuevo · Configuración › Notificaciones: «Avisos al equipo» con quién recibe qué y perfiles listos (Dueño,
+  Administrador, Recursos Humanos) que se asignan de un toque. El privilegio se da por persona en los permisos.
+- Nuevo · Inicio › En vivo: los cobros de hoy, el total por método de pago, las anulaciones y notas de crédito, la
+  caja y quién llegó, al día cada 30 segundos. Cada quien ve solo lo que le dieron.
+- Nuevo · Mi perfil › Avisos: notificación en el celular (con la app instalada) además del correo. Cada cobro,
+  anulación, nota de crédito y descuento avisa; un efectivo grande o un cobro fuera de horario llega al momento.
+- Nuevo · Avisos al celular: cierre automático del día a las 8:00 p. m. por correo (y resumen en el celular) con el
+  total por método de pago, seguros por ARS, notas de crédito, anulaciones, descuentos por persona, turnos de caja
+  abiertos o con diferencia, citas atendidas sin cobrar, quién agendó y el ponche. Llega también en días sin ventas, y
+  los lunes llega el resumen de la semana. «Enviarme el cierre de hoy» en Configuración › Notificaciones lo muestra.
+- Nuevo · Avisos al celular: asistencia en vivo para Recursos Humanos (quién entró y salió, y a qué hora) y avisos del
+  ponche fuera del CRM: tardanzas, faltas, jornadas sin cerrar, marcas corregidas a mano y relojes sin conexión.
+- Nuevo · Avisos al celular: avisos de seguridad al momento cuando se cambian permisos, se borra algo para siempre o
+  alguien entra fuera del horario de la clínica (o en domingo).
 - Nuevo · Agenda: el Resumen muestra quién agendó las citas: por canal (personal, reserva en línea, recepcionista en
   línea, Eco, Conversaciones, punto de venta) y por persona del equipo. Cada cita dice quién la registró y se puede
   filtrar por canal.
