@@ -46,7 +46,7 @@ const NUEVOS: ModuloMenu[] = [
   },
   {
     // Vista aplicaciones (app-4, Carlos 12-dic-2026): /apps, la rejilla de íconos; en el menú, al final de Configuración
-    k: 'apps', l: 'Vista aplicaciones', i: 'layout-grid', u: 'apps', g: 'Configuración', p: null,
+    k: 'apps', l: 'Aplicaciones', i: 'layout-grid', u: 'apps', g: 'Configuración', p: null,
     kw: 'apps aplicaciones vista iconos lanzador modulos inicio celular',
   },
   {

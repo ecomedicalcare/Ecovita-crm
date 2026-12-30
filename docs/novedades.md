@@ -18,6 +18,11 @@
 ## 30-dic-2026
 - Mejora · Inicio: el panel cambia entre claro y oscuro casi el doble de rápido y abre antes al recargar. Los bloques
   de abajo (mapa de calor, Explorar y Tus módulos) se arman al bajar hasta ellos.
+- Mejora · Menú lateral y Aplicaciones: el menú del celular se usa con teclado y no se sale de pantallas chicas;
+  «Vista aplicaciones» ya no saca del módulo abierto, la barra de módulos se desliza con la rueda del mouse y
+  /apps se llama igual en todos lados: «Aplicaciones».
+- Mejora · Todo Ecognia: los íconos pesan menos y Configuración, las fichas de pacientes y médicos y las listas
+  largas solo dibujan lo que está cerca de la pantalla, así cambiar entre claro y oscuro es más rápido.
 - Nuevo · Todo Ecognia: cada persona elige cómo navegar en Personalizar › Menú: «Menú lateral» o «Aplicaciones». Con
   Aplicaciones, en la computadora no hay barra lateral y los módulos se abren desde la cuadrícula; «Volver a la barra
   lateral» la trae de nuevo.
@@ -25,6 +30,8 @@
   Aplicaciones, se abre desde el botón junto al buscador de Apps.
 - Nuevo · Vista Aplicaciones: en la computadora y la tablet, cada módulo trae arriba una barra con los demás módulos de
   su área (por ejemplo Pacientes, Médicos, Historia clínica y PACS) para pasar de uno a otro sin volver a Apps.
+- Nuevo · Aplicaciones: saludo con el nombre de la clínica y «Primeros pasos» mientras falten (datos de la empresa,
+  primer paciente, primera factura e invitar al equipo), cada uno con un toque para hacerlo.
 - Mejora · Celular: Inicio lleva una casa en la barra de abajo, para no confundirse con la cuadrícula de Apps.
 - Arreglo · Asistente de IA: en el celular, la esfera vuelve a flotar en su sitio y, al tocarla, el asistente se abre
   otra vez desde ella con su efecto en vez de aparecer de golpe.

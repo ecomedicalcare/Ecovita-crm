@@ -3,8 +3,11 @@
  * estilos/tokens-medicos.css (md-avatar).
  */
 
-/** Rejilla de cajas de la ficha (Mi día, Perfil): columnas de al menos 20 rem que pasan a una sola en el celular. */
-export const REJILLA_CAJAS = 'grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3';
+/**
+ * Rejilla de cajas de la ficha (Mi día, Perfil): columnas de al menos 20 rem que pasan a una sola en el celular. Las
+ * cajas fuera de la pantalla se dibujan al acercarse (bloques-diferidos).
+ */
+export const REJILLA_CAJAS = 'bloques-diferidos grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3';
 
 /** Lista vertical de renglones (citas, borradores, controles, ausencias). */
 export const RENGLONES = 'm-0 grid list-none gap-2 p-0';

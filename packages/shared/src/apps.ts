@@ -109,6 +109,20 @@ export interface KpiApps {
   previo?: number;
 }
 
+/**
+ * Primeros pasos de la empresa en la vista aplicaciones (map-2, plan-modo-aplicaciones.md §2): salen solo mientras falten
+ * y solo a quien puede hacerlos. Mi empresa (nombre y RNC), el primer paciente, la primera factura e invitar al equipo.
+ */
+export type ClavePasoApps = 'empresa' | 'paciente' | 'factura' | 'equipo';
+export const PASOS_APPS: readonly { clave: ClavePasoApps; texto: string; icono: string; permiso: PermisoPedido; ruta: string }[] = [
+  { clave: 'empresa', texto: 'Completa los datos de tu empresa', icono: 'building-2', permiso: 'puede_ver_configuracion', ruta: '/configuracion/empresa?s=datos' },
+  { clave: 'paciente', texto: 'Registra tu primer paciente', icono: 'user-plus', permiso: 'puede_crear_pacientes', ruta: '/pacientes/nuevo' },
+  { clave: 'factura', texto: 'Emite tu primera factura', icono: 'receipt', permiso: 'puede_crear_facturas', ruta: '/ventas/nueva' },
+  { clave: 'equipo', texto: 'Invita a tu equipo', icono: 'users', permiso: 'puede_gestionar_usuarios', ruta: '/gestionar-usuarios' },
+];
+
 export interface RespuestaKpisApps {
   kpis: KpiApps[];
+  /** Los primeros pasos que le faltan a la empresa y esta persona puede hacer (vacío cuando ya están todos). */
+  pasos?: ClavePasoApps[];
 }

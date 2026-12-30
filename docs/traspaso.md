@@ -218,7 +218,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > `e2e/flujos/74-navegacion-apps.spec.ts`. **map-3 hecha distinta al plan:** `marco/apps/BarraModulo.tsx` (perezosa) muestra
 > los módulos hermanos del área del menú (`areaDe.ts`, pura, con prueba `apps/web/test/area-barra.test.ts`); los submenús
 > salen como desplegable. Sirve para todos los módulos a la vez, sin `secciones.ts` por módulo: las secciones siguen en
-> las pestañas de cada página. **Sigue map-2** (saludo y primeros pasos en /apps).
+> las pestañas de cada página. **map-2 hecha:** saludo y empresa bajo el título de /apps y «Primeros pasos»
+> (`PASOS_APPS` en shared, `modulos/apps/pasos.ts`, viajan en `GET /api/apps/kpis` como `pasos`; prueba `pasos-apps.test.ts`).
+> **map-final hecha (30-dic):** /apps con `Pagina` + `CabeceraPagina`, sin barra de módulo y miga «Aplicaciones»; cajón del
+> celular con `inert`, foco atrapado (`marco/barra/focoCajon.ts`) y ancho `w-cajon` (token); «Menú» marcada dentro de
+> módulos; «[» y Ctrl+K vuelven a la barra lateral en modo apps; «Vista aplicaciones» conserva la ruta fuera de Inicio;
+> rueda horizontal en `Deslizable`. **Quedan:** RES-002 (cajón en apaisado), RES-006 (Cifras del kit a 240 px, mostrar a
+> Carlos), RES-008 (KPI 3 col. en tablet es decisión de Carlos del 12-dic), NAV-010 (`aria-current` en `ItemMenu`) y NAV-011.
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de

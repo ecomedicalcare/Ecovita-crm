@@ -50,7 +50,9 @@ export function PieBarra({ acceso }: { acceso: Acceso }) {
           aria-current={enApps ? 'page' : undefined}
           aria-label="Vista aplicaciones"
           data-tip="Vista aplicaciones"
-          onClick={() => {
+          onClick={(e) => {
+            // La ruta se conserva (plan §1, NAV-008); solo desde Inicio se va a /apps
+            if (pathname !== '/' && pathname !== '/inicio') e.preventDefault();
             ponerNavegacion('apps');
             cerrar();
           }}
