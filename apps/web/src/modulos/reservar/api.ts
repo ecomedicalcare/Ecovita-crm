@@ -11,9 +11,12 @@ import { api } from '@/lib/api';
 
 /** Reserva pública (lim-3): sin sesión; la API solo da servicios, días, contacto de la clínica y horas libres sin nombres. */
 export const B = '/api/publico/cita';
-export const claveHoras = (fecha: string, item: number) => `${B}/horas?fecha=${fecha}&item=${item}`;
+const masQ = (mas: readonly number[]) => (mas.length ? `&mas=${mas.join(',')}` : '');
+export const claveHoras = (fecha: string, item: number, mas: readonly number[] = []) =>
+  `${B}/horas?fecha=${fecha}&item=${item}${masQ(mas)}`;
 export const pedirConfig = (s?: AbortSignal) => api<ConfigReserva>(B, { signal: s });
-export const claveSemana = (desde: string, item: number) => `${B}/semana?desde=${desde}&item=${item}`;
+export const claveSemana = (desde: string, item: number, mas: readonly number[] = []) =>
+  `${B}/semana?desde=${desde}&item=${item}${masQ(mas)}`;
 export const pedirSemana = (clave: string) => (s?: AbortSignal) =>
   api<SemanaReserva>(clave, { signal: s, cache: 'no-store' });
 export const pedirHoras = (clave: string) => (s?: AbortSignal) =>

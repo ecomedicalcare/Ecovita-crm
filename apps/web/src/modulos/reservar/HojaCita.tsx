@@ -1,3 +1,4 @@
+import { t } from './idioma';
 import { useRef } from 'react';
 import { Icono } from '@/kit';
 import { Button } from '@/components/ui/button';
@@ -34,11 +35,11 @@ export function HojaCita({ r, abierta, cambiar }: { r: Reserva; abierta: boolean
         }}
       >
         <div className="flex items-center justify-between gap-2">
-          <SheetTitle>Su cita</SheetTitle>
+          <SheetTitle>{t('Su cita')}</SheetTitle>
           <SheetDescription className="sr-only">Lo que eligió hasta ahora.</SheetDescription>
           {/* Cierre propio de 48 px (la X de la hoja compartida mide 16): objetivo táctil de una página pública */}
           <SheetClose asChild>
-            <Button variant="ghost" size="icon" className="size-12" aria-label="Cerrar">
+            <Button variant="ghost" size="icon" className="size-12" aria-label={t('Cerrar')}>
               <Icono n="x" />
             </Button>
           </SheetClose>

@@ -101,6 +101,8 @@ export const ReservaV2Schema = z
     hora: texto(5),
     item_id: z.preprocess((v) => Number(v) || 0, z.number().int().min(0)),
     estudio: texto(150),
+    /** Tanda L (29-dic-2026): hasta 2 estudios más del catálogo en la misma cita. */
+    extras: z.preprocess((v) => (Array.isArray(v) ? v : []), z.array(z.number().int().positive()).max(2)).default([]),
   })
   .superRefine((r, c) => {
     for (const [path, message] of erroresCruzados(r)) c.addIssue({ code: 'custom', path: [path], message });

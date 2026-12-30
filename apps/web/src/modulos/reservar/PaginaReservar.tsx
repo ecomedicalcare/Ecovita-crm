@@ -1,3 +1,5 @@
+import { t, useIdioma } from './idioma';
+import { CambiarIdioma } from './CambiarIdioma';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -40,13 +42,14 @@ const SUBS = [
  * fijo al lado (debajo en tablet vertical y celular). La cita entra a la Agenda con origen «web», confirmada si el turno sigue libre.
  */
 export default function PaginaReservar() {
+  useIdioma(); // al cambiar de idioma se vuelve a pintar toda la página
   const c = useConsulta(B, pedirConfig, { frescoMs: 300_000 });
   const cfg = c.datos;
   const r = useReserva(cfg);
   const k = cfg?.clinica;
   const centro: CentroPublico | null = k
     ? {
-        nombre: k.nombre || 'Reserva de citas',
+        nombre: k.nombre || t('Reserva de citas'),
         logo: k.logo,
         logoOscuro: k.logoOscuro,
         telefono: k.telefono,
@@ -79,10 +82,10 @@ export default function PaginaReservar() {
   }, [r.paso]);
   return (
     <PaginaValidacion
-      titulo={`Reservar cita · ${k?.nombre || 'Ecognia'}`}
+      titulo={`${t('Reservar cita')} · ${k?.nombre || 'Ecognia'}`}
       centro={centro}
-      sub="Reserve su cita en línea"
-      provista="Reservas de"
+      sub={t('Reserve su cita en línea')}
+      provista={t('Reservas de')}
       amplia
       movilApp={!!cfg && !c.error && !r.hecho}
       sinCabecera={!!cfg && !c.error && !r.hecho}
@@ -92,13 +95,13 @@ export default function PaginaReservar() {
       {c.error ? (
         // UI-RS-002 (auditoría 29-dic-2026): al paciente no se le muestra el código del error, y tiene salida
         <ErrorValidacion
-          titulo="No pudimos abrir la reserva"
-          mensaje="No pudimos cargar los servicios y horarios en este momento."
-          ayuda="Inténtelo de nuevo. Si sigue igual, llame a la clínica."
+          titulo={t('No pudimos abrir la reserva')}
+          mensaje={t('No pudimos cargar los servicios y horarios en este momento.')}
+          ayuda={t('Inténtelo de nuevo. Si sigue igual, llame a la clínica.')}
         >
           <div className="flex justify-center px-6 pb-8">
             <Boton variante="primary" type="button" tamano="lg" className="h-12 px-6" onClick={() => c.recargar()}>
-              <Icono n="rotate-cw" /> Intentar de nuevo
+              <Icono n="rotate-cw" /> {t('Intentar de nuevo')}
             </Boton>
           </div>
         </ErrorValidacion>
@@ -118,11 +121,12 @@ export default function PaginaReservar() {
           {!cfg.disponible ? <SinReserva clinica={cfg.clinica} /> : <>
           <BarraMovilReserva r={r} clinica={cfg.clinica} />
           <BarraTramos
-            pasos={PASOS}
+            pasos={PASOS.map((p) => t(p))}
             actual={r.paso}
             avance={r.avance}
             abrir={r.setPaso}
-            etiqueta="Pasos de la reserva"
+            etiqueta={t('Pasos de la reserva')}
+            textos={{ paso: t('Paso'), de: t('de'), completado: t('completado') }}
           />
           <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
             {/* res-3: cada paso entra deslizándose de lado (al revés si se vuelve); sin movimiento si se pidió reducirlo. */}
@@ -134,12 +138,15 @@ export default function PaginaReservar() {
                 atras ? 'animable:slide-in-from-left-8' : 'animable:slide-in-from-right-8',
               )}
             >
-              <hgroup className="grid gap-2">
-                <h1 ref={titulo} tabIndex={-1} className="m-0 text-xl font-bold tracking-tight outline-none">
-                  {TITULOS[r.paso]}
-                </h1>
-                <p className="m-0 text-sm text-muted-foreground">{SUBS[r.paso]}</p>
-              </hgroup>
+              <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
+                <hgroup className="grid min-w-0 flex-1 basis-64 gap-2">
+                  <h1 ref={titulo} tabIndex={-1} className="m-0 text-xl font-bold tracking-tight outline-none">
+                    {t(TITULOS[r.paso] ?? '')}
+                  </h1>
+                  <p className="m-0 text-sm text-muted-foreground">{t(SUBS[r.paso] ?? '')}</p>
+                </hgroup>
+                <CambiarIdioma />
+              </div>
               {r.paso === 0 && <ContactoMovil clinica={cfg.clinica} />}
               {r.paso === 0 && <PasoServicio cfg={cfg} r={r} />}
               {r.paso === 1 && <PasoHorario cfg={cfg} r={r} />}

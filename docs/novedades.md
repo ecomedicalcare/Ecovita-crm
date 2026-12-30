@@ -21,6 +21,9 @@
   abre la cita nueva con sus datos.
 - Nuevo · Reservar en línea: «Recordar mis datos en este equipo» para no escribirlos otra vez (nunca el documento ni el
   seguro).
+- Nuevo · Reservar en línea: el paciente puede agregar hasta dos estudios más a la misma cita; la duración y el precio se
+  suman y las horas se ajustan a la duración total.
+- Nuevo · Reservar en línea: la reserva también en inglés, con el botón ES · EN arriba del paso.
 
 ## 29-dic-2026
 - Nuevo · Reservar en línea: quien no encuentra horario deja su nombre y teléfono para que le avisen si se libera uno

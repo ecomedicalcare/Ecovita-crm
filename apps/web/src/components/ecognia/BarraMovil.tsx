@@ -59,12 +59,15 @@ export function BotonFijo({
   resumen,
   atras,
   verResumen,
+  ver = 'Ver',
   children,
 }: {
   /** Lo elegido hasta ahora, en una línea: [texto, cifra]. */
   resumen?: [string, string?];
   /** res-5 (C1): al tocar la línea del resumen se abre el detalle (una hoja); la línea dice «Ver». */
   verResumen?: () => void;
+  /** La palabra «Ver» en otro idioma (la reserva en inglés). */
+  ver?: string;
   /** «Atrás» al lado de la acción, solo en tablet (en el celular está en la BarraMovil). */
   atras?: { onClick: () => void; disabled?: boolean };
   children: ReactNode;
@@ -100,7 +103,7 @@ export function BotonFijo({
               <span className="truncate font-semibold text-foreground first-letter:uppercase">{izq}</span>
               {der && <span className="flex-none tabular-nums">· {der}</span>}
               <span className="ml-auto inline-flex flex-none items-center gap-1 font-semibold text-primary dark:text-primary-claro">
-                Ver <Icono n="chevron-up" className="size-4" />
+                {ver} <Icono n="chevron-up" className="size-4" />
               </span>
             </button>
           )}

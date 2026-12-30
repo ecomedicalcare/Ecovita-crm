@@ -1,3 +1,4 @@
+import { t } from './idioma';
 import { useEffect, useRef } from 'react';
 import type { SemanaReserva } from '@ecovita/shared';
 import { Icono, useDesvanecer } from '@/kit';
@@ -50,7 +51,7 @@ export function Semana({
             variant="outline"
             size="icon"
             className="pointer-coarse:size-12"
-            aria-label="Semana anterior"
+            aria-label={t('Semana anterior')}
             disabled={!antes}
             onClick={() => antes?.()}
           >
@@ -60,7 +61,7 @@ export function Semana({
             variant="outline"
             size="icon"
             className="pointer-coarse:size-12"
-            aria-label="Semana siguiente"
+            aria-label={t('Semana siguiente')}
             disabled={!despues}
             onClick={() => despues?.()}
           >
@@ -83,7 +84,7 @@ export function Semana({
                   aria-pressed={elegido}
                   disabled={!libre}
                   onClick={() => elegir(d.fecha)}
-                  aria-label={`${diaLargo(d.fecha)}: ${libre ? `${d.libres} ${d.libres === 1 ? 'turno libre' : 'turnos libres'}` : d.mensaje || 'sin turnos libres'}`}
+                  aria-label={`${diaLargo(d.fecha)}: ${libre ? `${d.libres} ${t(d.libres === 1 ? 'turno libre' : 'turnos libres')}` : t(d.mensaje || 'sin turnos libres')}`}
                   className={cn(
                     'grid min-h-20 min-w-16 flex-1 snap-start content-center justify-items-center gap-2 rounded-lg border p-2 text-center transition-colors max-sm:min-h-24',
                     elegido ? cn(ELEGIDO, 'inset-ring-1 inset-ring-primary') : 'border-border bg-card hover:bg-muted',
@@ -103,14 +104,14 @@ export function Semana({
                       <>
                         <span className="grid leading-none sm:hidden">
                           <span>{d.libres}</span>
-                          <span className="font-normal">{d.libres === 1 ? 'turno' : 'turnos'}</span>
+                          <span className="font-normal">{t(d.libres === 1 ? 'turno' : 'turnos')}</span>
                         </span>
                         <span className="max-sm:hidden">
-                          {d.libres} {d.libres === 1 ? 'turno' : 'turnos'}
+                          {d.libres} {t(d.libres === 1 ? 'turno' : 'turnos')}
                         </span>
                       </>
                     ) : (
-                      'Sin turnos'
+                      t('Sin turnos')
                     )}
                   </span>
                 </button>

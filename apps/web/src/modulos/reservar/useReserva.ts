@@ -33,6 +33,7 @@ export function turnoDe(sp: URLSearchParams) {
 export function useReserva(cfg: ConfigReserva | undefined) {
   const [sp, setSp] = useSearchParams();
   const [item, setItem] = useState(0);
+  const [extras, setExtras] = useState<number[]>([]);
   const [estudio, setEstudio] = useState('');
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('');
@@ -45,6 +46,12 @@ export function useReserva(cfg: ConfigReserva | undefined) {
   const captcha = useRef<CaptchaApi>(null);
 
   const servicio = cfg?.servicios.find((s) => s.id === item) ?? null;
+  const mas = extras.flatMap((id) => cfg?.servicios.find((s) => s.id === id) ?? []);
+  // La cita dura lo del estudio más largo más los minutos extra por cada estudio adicional (como en la Agenda)
+  const duracion = servicio?.duracion
+    ? Math.max(servicio.duracion, ...mas.map((m) => m.duracion || 0)) + (cfg?.extra_estudio ?? 10) * mas.length
+    : 0;
+  const precio = (servicio?.precio ?? 0) + mas.reduce((t, m) => t + (m.precio || 0), 0);
   const elegido = item > 0 || estudio.trim().length >= 3;
   const pedido = Math.min(Math.max((Number(sp.get('paso')) || 1) - 1, 0), PASOS.length - 1);
   const tope = pasoPermitido(elegido, !!fecha && !!hora);
@@ -57,7 +64,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     if (cfg && !turno && pedido > tope) irA(tope, true);
   }, [cfg, pedido, tope]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const eleccion = () => ({ item, estudio: servicio?.nombre ?? estudio, fecha, hora });
+  const eleccion = () => ({ item, extras, estudio: servicio?.nombre ?? estudio, fecha, hora });
   /** Paso 1 sin catálogo: el estudio escrito, de 3 a 100 caracteres (la misma regla que la API). */
   const revisarEstudio = () => {
     const t = estudio.trim().length;
@@ -101,6 +108,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     if (id !== item) {
       setFecha('');
       setHora('');
+      setExtras([]);
     }
     setItem(id);
     setErrores({});
@@ -164,6 +172,15 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setPaso: (n: number) => irA(n),
     item,
     elegirServicio,
+    extras,
+    mas,
+    duracion,
+    precio,
+    /** Agregar o quitar un estudio más: cambia cuánto dura la cita, así que la hora se vuelve a elegir. */
+    alternarExtra: (id: number) => {
+      setExtras((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id].slice(0, 2)));
+      setHora('');
+    },
     estudio,
     setEstudio,
     fecha,
