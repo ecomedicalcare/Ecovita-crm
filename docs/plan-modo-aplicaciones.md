@@ -8,7 +8,7 @@
 **Estado:** en obra (Carlos, 30-dic-2026: «hay que seguir trabajando la vista aplicaciones»). map-1 hecha el 30-dic
 (también en el celular: «Menú» abre el menú lateral). map-3 hecha el 30-dic con un cambio: la barra muestra los
 módulos hermanos del área del menú (una sola pieza para todos los módulos; las secciones siguen en las pestañas). map-2 hecha el 30-dic
-(saludo y primeros pasos). Falta map-final. Antes: plan. Reemplaza las rondas apps-2…5 de
+(saludo y primeros pasos). map-final hecha el 30-dic (HOM, NAV y RES; quedan RES-002, RES-006, RES-008 y NAV-010/011, ver traspaso). Antes: plan. Reemplaza las rondas apps-2…5 de
 `plan-vista-aplicaciones.md` (7-dic) y es la ronda **app-5** de `plan-vista-app.md`. Lo ya hecho en app-1…4 (encabezado,
 barra inferior, hoja «Crear», `/apps`) se reutiliza tal cual.
 

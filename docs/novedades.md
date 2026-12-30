@@ -16,6 +16,9 @@
 - Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
+- Mejora · Menú lateral y Aplicaciones: el menú del celular se usa con teclado y no se sale de pantallas chicas;
+  «Vista aplicaciones» ya no saca del módulo abierto, la barra de módulos se desliza con la rueda del mouse y
+  /apps se llama igual en todos lados: «Aplicaciones».
 - Nuevo · Todo Ecognia: cada persona elige cómo navegar en Personalizar › Menú: «Menú lateral» o «Aplicaciones». Con
   Aplicaciones, en la computadora no hay barra lateral y los módulos se abren desde la cuadrícula; «Volver a la barra
   lateral» la trae de nuevo.

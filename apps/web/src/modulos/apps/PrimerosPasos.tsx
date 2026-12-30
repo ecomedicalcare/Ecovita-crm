@@ -11,8 +11,9 @@ import { useConsulta } from '@/lib/consulta';
  */
 const CLAVE = '/api/apps/kpis';
 const pedir = () => api<RespuestaKpisApps>(CLAVE);
-const FILA =
-  'flex min-h-12 items-center gap-4 px-4 py-2 text-sm font-medium text-foreground no-underline outline-none transition-colors dur-control hover:bg-muted focus-visible:bg-muted [&>svg]:size-5 [&>svg:first-child]:text-primary dark:[&>svg:first-child]:text-primary-claro [&>svg:last-child]:text-muted-foreground';
+/** Fila de lista de /apps (Primeros pasos y Cuenta, HOM-7): 48 px, ícono de 20 px, separadas por una línea. */
+export const FILA =
+  'flex min-h-12 w-full cursor-pointer items-center gap-4 border-0 bg-transparent px-4 py-2 text-left text-sm font-medium text-foreground no-underline outline-none transition-colors dur-control hover:bg-muted focus-visible:bg-muted [&_svg]:size-5 [&_svg]:text-muted-foreground';
 
 export function PrimerosPasos() {
   const { datos } = useConsulta(CLAVE, pedir, { frescoMs: 60_000 });
@@ -23,9 +24,9 @@ export function PrimerosPasos() {
       <h2 id="apps-pasos" className="m-0 text-sm font-semibold text-muted-foreground">
         Primeros pasos
       </h2>
-      <ul className="ck-card m-0 flex list-none flex-col overflow-hidden p-0">
+      <ul className="ck-card m-0 flex list-none flex-col divide-y divide-border overflow-hidden p-0">
         {faltan.map((p) => (
-          <li key={p.clave} className="border-b border-border last:border-b-0">
+          <li key={p.clave}>
             <Link to={p.ruta} className={FILA}>
               <Icono n={p.icono} />
               <span className="flex-1">{p.texto}</span>

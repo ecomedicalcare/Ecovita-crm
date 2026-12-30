@@ -17,6 +17,9 @@ test('menú lateral en el celular y vista aplicaciones de ida y vuelta', async (
     // Menú lateral (lo de fábrica): «Menú» abre el cajón
     await abajo.getByRole('button', { name: 'Menú', exact: true }).click();
     await expect(menu).toHaveClass(/\bopen\b/);
+    // map-final: el foco entra al cajón y el cajón nunca pasa de la pantalla (deja capa para cerrarlo)
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('#crmSidebar'))).toBe(true);
+    expect((await menu.boundingBox())!.width).toBeLessThanOrEqual(390 - 48);
     // «Vista aplicaciones» desde el cajón: va a /apps y la pestaña pasa a ser «Apps»
     await menu.getByRole('link', { name: 'Vista aplicaciones' }).click();
     await expect(page).toHaveURL(/\/apps$/);
@@ -30,6 +33,12 @@ test('menú lateral en el celular y vista aplicaciones de ida y vuelta', async (
     await expect(menu).toBeHidden();
     await page.getByRole('button', { name: 'Volver a la barra lateral' }).click();
     await expect(menu).toBeVisible();
+    // «?» abre la lista de atajos (se carga al pedirla) y Esc la cierra
+    await page.locator('main').click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('?');
+    await expect(page.getByRole('dialog', { name: 'Atajos de teclado' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Atajos de teclado' })).toBeHidden();
   } finally {
     // El usuario ficticio es compartido: queda con el menú lateral
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('crm:cambiar-preferencia', { detail: { k: 'navegacion', v: 'lateral' } })));
