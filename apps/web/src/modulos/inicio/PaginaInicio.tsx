@@ -10,6 +10,7 @@ import { compartirInstantanea } from './instantanea';
 import { Esqueleto, FalloBloque, ReintentarCtx, SinInformacion } from './Estados';
 import { Explorar } from './Explorar';
 import { TusModulos } from './Modulos';
+import { AlAcercarse } from './AlAcercarse';
 import { BloqueEcf } from './Ecf';
 import { ordenDe, usePanel } from './usePanel';
 import { DIAG, PAGINA, PANEL } from './clases';
@@ -75,7 +76,9 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
             <FraseEstado d={d} privado={privado} />
             <ColaUrgente d={d} />
             <Accesos d={d} />
-            {ordenDe(d).map((k) => <div key={k} className="max-w-full min-w-0">{sec[k as keyof typeof sec]}</div>)}
+            {/* Los dos primeros bloques se arman enseguida; los de abajo, al acercarse (R2) */}
+            {ordenDe(d).map((k, i) => i < 2 ? <div key={k} className="max-w-full min-w-0">{sec[k as keyof typeof sec]}</div>
+              : <AlAcercarse key={k}>{sec[k as keyof typeof sec]}</AlAcercarse>)}
           </>
         )}
         <Suspense fallback={null}>
