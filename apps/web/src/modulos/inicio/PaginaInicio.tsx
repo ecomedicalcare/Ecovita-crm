@@ -94,7 +94,7 @@ function Bienvenida({ nombre, rol }: { nombre: string; rol: string }) {
   const d = { perfil: { id: perfilDeRol(rol), propio: perfilDeRol(rol), ver_como: false } } as DatosDash;
   return (
     <Pagina clase={PAGINA}>
-      <CabeceraPagina icono="layout-dashboard" titulo={`${saludo}, ${nombre.trim().split(/\s+/)[0] || 'de nuevo'}`}
+      <CabeceraPagina icono="house" titulo={`${saludo}, ${nombre.trim().split(/\s+/)[0] || 'de nuevo'}`}
         sub="Estos son tus accesos. Para ver el panel con los números del día, pídele a tu administrador el permiso «Ver el panel principal»." />
       <Accesos d={d} />
     </Pagina>

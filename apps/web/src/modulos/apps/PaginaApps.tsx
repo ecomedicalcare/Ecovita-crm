@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Boton, Icono, alternarTemaGota, useTema } from '@/kit';
+import { Boton, BotonIcono, Icono, alternarTemaGota, useTema } from '@/kit';
+import { useBarra } from '@/marco/estado';
 import { abrirCrear, accionesCrear } from '@/marco/crear';
 import { useFavoritos } from '@/marco/barra/useFavoritos';
 import { moduloPorClave, puedeVer, rutaDeClave } from '@/marco/catalogo';
@@ -29,7 +30,8 @@ export function PaginaApps() {
   const oscuro = useTema().tema === 'dark';
   const [q, setQ] = useState('');
   const acceso = useMemo(() => ({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
-  const areas = useMemo(() => areasApps(acceso), [acceso]);
+  const { alternarPanel, movil } = useBarra();
+  const areas = useMemo(() => areasApps(acceso, !movil), [acceso, movil]);
   const vistas = useMemo(() => filtrar(areas, q), [areas, q]);
   const rec = useMemo(() => recientes(acceso), [acceso]);
   const fav = useMemo(() => porClaves(favs, acceso), [favs, acceso]);
@@ -56,6 +58,8 @@ export function PaginaApps() {
             onChange={(e) => setQ(e.target.value)}
           />
         </InputGroup>
+        {/* El menú lateral también se abre desde aquí en el celular (Carlos, 30-dic-2026: antes no había cómo) */}
+        <BotonIcono icono="panel-left" etiqueta="Abrir el menú lateral" className="size-12 shrink-0 md:hidden" onClick={alternarPanel} aria-controls="crmSidebar" />
         {crea && (
           <Boton
             variante="primary"

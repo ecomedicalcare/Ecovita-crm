@@ -3,6 +3,7 @@
  * completo se cortaba («Ventas y facturación» → «Facturación», como en las maquetas que aprobó Carlos el 12-dic-2026).
  */
 const CORTOS: Record<string, string> = {
+  dashboard: 'Inicio',
   facturacion: 'Facturación',
   pacs: 'PACS',
   documentos_legales: 'Médico-legales',

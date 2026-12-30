@@ -46,6 +46,9 @@ function aplicarTemaPref(t: Preferencias['tema']) {
   aplicandoTema = false;
 }
 
+/** Pide un cambio de preferencia desde cualquier parte del marco (lo atiende usePreferencias, siempre montado en el encabezado). */
+export const EVENTO_CAMBIO = 'crm:cambiar-preferencia';
+
 const AVISO_FALLO = 'Se aplicó en este equipo. Se guardará en tu usuario cuando vuelva la conexión.';
 
 // MAR-008: un cambio que no llegó al servidor queda marcado; al volver a entrar se manda el del equipo en vez de
@@ -148,6 +151,17 @@ export function usePreferencias() {
     },
     [guardar],
   );
+
+  // Un cambio pedido desde fuera de Personalizar (marco/navegacion.ts: «Vista aplicaciones», «Volver a la barra lateral»)
+  // pasa por aquí para que este estado, el equipo y el servidor queden iguales
+  useEffect(() => {
+    const al = (e: Event) => {
+      const { k, v } = (e as CustomEvent<{ k: keyof Preferencias; v: Preferencias[keyof Preferencias] }>).detail;
+      cambiar(k, v);
+    };
+    window.addEventListener(EVENTO_CAMBIO, al);
+    return () => window.removeEventListener(EVENTO_CAMBIO, al);
+  }, [cambiar]);
 
   // Restablecer vuelve a todo lo de fábrica, pero con la paleta que el usuario marcó como suya
   const restablecer = useCallback(() => {
