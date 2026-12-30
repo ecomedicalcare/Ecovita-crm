@@ -25,7 +25,16 @@ const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches || d
 export const telonActivo = () => !!telon()?.classList.contains('is-on');
 /** Se avisa al terminar de abrirse el telón (el punto de Ecognia y el pulso de entrada esperan a este momento). */
 export const EVENTO_TELON = 'eco:telon-abierto';
-const avisar = () => window.dispatchEvent(new Event(EVENTO_TELON));
+const avisar = () => { abriendo = false; window.dispatchEvent(new Event(EVENTO_TELON)); };
+/**
+ * Se avisa cuando el telón EMPIEZA a abrirse (el círculo arranca o empieza el fundido): el Dashboard se arma pieza por
+ * pieza mientras el círculo crece, para que la E, el círculo y la entrada sean un solo movimiento (Carlos, 30-dic-2026).
+ */
+export const EVENTO_TELON_ABRE = 'eco:telon-abre';
+let abriendo = false;
+/** true desde que el telón empezó a abrirse hasta que terminó (lo de abajo ya se está descubriendo). */
+export const telonAbriendo = () => abriendo;
+const avisarAbre = () => { abriendo = true; window.dispatchEvent(new Event(EVENTO_TELON_ABRE)); };
 
 interface Destino {
   /** Desplazamiento de la E desde el centro del telón y su escala para calzar con el logo. */
@@ -146,10 +155,11 @@ export async function telonAbrir(selector: string) {
   if (falta > 0) await pausa(falta);
   const d = quieto() ? null : await esperar(selector, 350);
   reservarBarra();
-  if (!d) { await fundir(); avisar(); return; }
+  if (!d) { avisarAbre(); await fundir(); avisar(); return; }
   void mover(nombre(), [{ opacity: 1 }, { opacity: 0 }], 180, 'ease');
   const vuelo = mover(letra(), [{ transform: 'none' }, { transform: tr(d) }], VUELO_MS);
   await pausa(VUELO_MS - SOLAPE_MS);
+  avisarAbre();
   const circulo = animarRadio(d, (LADO * d.s) / 2, radioTotal(d), CIRCULO_MS);
   await vuelo;
   void mover(letra(), [{ opacity: 1 }, { opacity: 0 }], 220, 'ease');

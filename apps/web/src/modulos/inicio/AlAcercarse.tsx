@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useAlVer } from './useAlVer';
 
 /**
@@ -10,5 +10,8 @@ import { useAlVer } from './useAlVer';
  */
 export function AlAcercarse({ children }: { children: ReactNode }) {
   const [ref, visto] = useAlVer<HTMLDivElement>('50% 0px');
-  return <div ref={ref} className="max-w-full min-w-0">{visto ? children : <div className="min-h-96" aria-hidden="true" />}</div>;
+  // Entra con su propio movimiento solo si se armó al bajar (más de 2 s después de montar); si no, ya entró con el panel
+  const montado = useRef(performance.now()), tarde = useRef<boolean | null>(null);
+  if (visto && tarde.current === null) tarde.current = performance.now() - montado.current > 2000;
+  return <div ref={ref} className="max-w-full min-w-0" data-llega={tarde.current || undefined}>{visto ? children : <div className="min-h-96" aria-hidden="true" />}</div>;
 }
