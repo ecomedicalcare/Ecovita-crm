@@ -1,3 +1,4 @@
+import { avisarCaja, despacharLuego } from '../avisos/eventos';
 import { DENOMINACIONES, contarEfectivo, diferenciaCaja, esperadoCaja, redondear2 as r2 } from '@ecovita/shared';
 import { ej, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum } from '../acceso/config';
@@ -55,12 +56,14 @@ export async function cerrarCaja(q: Quien, i: Record<string, unknown>, p: Petici
         totales = :tot::jsonb, conteo = :conteo::jsonb, notas_cierre = :notas, aprobada_por = NULL, aprobada_en = NULL, motivo_aprobacion = NULL,
         recibido_por = :rec, recibido_en = CASE WHEN :rec::bigint IS NULL THEN NULL ELSE now() END, primer_contado = coalesce(primer_contado, :con) WHERE id = :id`,
     { estado, rec: recibe?.id ?? null, u: q.uid, esp: esperado, con: contado, dif, tot: JSON.stringify(tot), conteo: conteo ? JSON.stringify(conteo) : null, notas: notas || null, id: c.id }, t);
+    await avisarCaja(t, c.numero, c.usuario_id, tot.total, dif, estado); // avisos al celular
     return { reconteo: false as const, numero: c.numero, total: tot.total, dif, estado, ajeno: c.usuario_id !== q.uid, recibe: recibe?.nombre ?? '' };
   });
   if (r.reconteo) {
     await registrarLog(q.uid, 'caja_reconteo', 'ventas', `Primer conteo de ${r.numero} (${r.contado.toFixed(2)}) no cuadra: se pidió reconteo (cierre ciego)`, p);
     return { mensaje: 'El conteo no cuadra con lo esperado. Vuelve a contar el efectivo con calma y ciérralo otra vez.', estado: 'abierta', reconteo: true };
   }
+  despacharLuego();
   await registrarLog(q.uid, 'caja_cierre', 'ventas', `Cerró ${r.ajeno ? 'el turno ajeno' : 'la caja'} ${r.numero}: cobrado ${r.total.toFixed(2)}, diferencia en efectivo ${r.dif.toFixed(2)}${r.estado === 'por_aprobar' ? ' · por aprobar' : ''}${r.recibe ? ` · recibió ${r.recibe}` : ''}`, p);
   const dif = r.dif === 0 ? 'Cuadró exacto.' : `Diferencia: RD$ ${r.dif.toFixed(2)} (${r.dif > 0 ? 'sobrante' : 'faltante'}).`;
   return { mensaje: `Caja ${r.numero} cerrada. Cobrado: RD$ ${r.total.toLocaleString('es-DO', { minimumFractionDigits: 2 })}. ${dif}${r.estado === 'por_aprobar' ? ' Pasa la tolerancia: queda por aprobar por un supervisor.' : ''}`, estado: r.estado };
@@ -76,9 +79,14 @@ export async function aprobarCaja(q: Quien, i: Record<string, unknown>, p: Petic
     if (!x) throw err('Ese turno no está por aprobar.', 404, 'no_encontrado');
     if (x.usuario_id === q.uid && q.claims.rol !== 'superadmin') throw err('No puedes aprobar tu propio turno: lo aprueba otro supervisor.', 403, 'propio');
     if (reconteo) { await guardarCierre(t, id, q.uid, `Reconteo: ${motivo}`); await ej(`UPDATE ventas.caja_sesiones SET estado = 'revision' WHERE id = :id`, { id }, t); }
-    else await ej(`UPDATE ventas.caja_sesiones SET estado = 'cerrada', aprobada_por = :u, aprobada_en = now(), motivo_aprobacion = :m WHERE id = :id`, { u: q.uid, m: motivo, id }, t);
+    else {
+      await ej(`UPDATE ventas.caja_sesiones SET estado = 'cerrada', aprobada_por = :u, aprobada_en = now(), motivo_aprobacion = :m WHERE id = :id`, { u: q.uid, m: motivo, id }, t);
+      const d = await uno<{ dif: number; total: number }>(`SELECT coalesce(diferencia, 0)::float AS dif, coalesce((totales->>'total')::float, 0) AS total FROM ventas.caja_sesiones WHERE id = :id`, { id }, t);
+      await avisarCaja(t, x.numero, x.usuario_id, d?.total ?? 0, d?.dif ?? 0, 'cerrada', q.uid);
+    }
     return x;
   });
+  if (!reconteo) despacharLuego();
   await registrarLog(q.uid, reconteo ? 'caja_reconteo' : 'caja_aprobacion', 'ventas', `${reconteo ? 'Pidió reconteo de' : 'Aprobó la diferencia de'} la caja ${c.numero}: ${motivo}`, p, { referencia: id });
   return { mensaje: reconteo ? `Caja ${c.numero} en revisión: hay que volver a contarla.` : `Diferencia de la caja ${c.numero} aprobada.` };
 }

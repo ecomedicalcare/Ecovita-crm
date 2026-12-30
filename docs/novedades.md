@@ -13,9 +13,14 @@
 ## En camino
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
-- Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
+- Nuevo · Avisos al celular: WhatsApp como canal (al teléfono de tu perfil), solo para lo urgente y el cierre del día.
+- Nuevo · Avisos al celular: el cierre del día llega con su PDF adjunto, listo para imprimir o guardar.
+- Nuevo · Avisos al celular: aviso al momento cuando un turno de caja cierra con sobrante o faltante, y cuando un
+  supervisor aprueba la diferencia.
+- Nuevo · Configuración › Notificaciones: «Ajustes de los avisos» para elegir la hora del cierre, el resumen de los
+  lunes, desde cuánto efectivo o descuento se avisa al momento y el horario de la clínica.
 - Mejora · Aplicaciones: arriba pregunta «¿Quieres volver al menú lateral?» con un botón para volver a la vista normal.
   La rejilla es más corta: Configuración se abre desde una sola aplicación, y en el celular Novedades y Privacidad
   pasan a la tarjeta Cuenta, sin repetir Mi perfil ni Ayuda.

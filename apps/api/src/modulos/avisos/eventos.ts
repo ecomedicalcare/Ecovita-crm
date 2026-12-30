@@ -95,3 +95,14 @@ export async function avisarDescuento(t: Cliente, citaId: number, uid: number, o
       cuerpo: `por ${u?.por || '—'} · ${rd(original)} → ${rd(final)}${cambios.length ? ` · ${cambios.length} ${cambios.length === 1 ? 'precio cambiado' : 'precios cambiados'}` : ''}`, url: `/agenda?cita=${citaId}` }, t);
   });
 }
+
+/** Turno de caja cerrado (o su diferencia aprobada). Con diferencia de RD$ 1 o más, llega al momento aunque se pida en el cierre. */
+export async function avisarCaja(t: Cliente, numero: string, cajero: number, total: number, dif: number, estado: string, aprobo?: number) {
+  await seguro(t, 'caja', async () => {
+    const u = await uno<{ cajero: string; aprobo: string }>(`SELECT ${quien(':c')} AS cajero, ${quien(':a')} AS aprobo`, { c: cajero, a: aprobo ?? null }, t);
+    const hay = Math.abs(dif) >= 1;
+    const titulo = aprobo ? `✅ Diferencia aprobada en ${numero}` : `${hay ? '⚠️' : '🧾'} Caja ${numero} cerrada${hay ? ` con ${dif > 0 ? 'sobrante' : 'faltante'} de ${rd(Math.abs(dif))}` : ''}`;
+    await encolar({ eventoId: `caja:${numero}:${aprobo ? 'aprobada' : 'cerrada'}:${Date.now()}`, tema: 'caja', irregular: hay || !!aprobo, titulo,
+      cuerpo: `${u?.cajero || '—'} · cobrado ${rd(total)}${estado === 'por_aprobar' ? ' · pasa la tolerancia, falta que un supervisor lo apruebe' : ''}${aprobo ? ` · aprobó ${u?.aprobo || '—'}` : ''}`, url: '/en-vivo' }, t);
+  });
+}
