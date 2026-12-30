@@ -11,6 +11,7 @@ import { EVENTO_TELON, telonActivo } from '@/lib/telon';
  */
 type Traer = () => Promise<unknown>;
 const traerDe = new WeakMap<ComponentType, Traer>();
+const listaDe = new WeakMap<ComponentType, () => boolean>();
 
 export function cargar<T extends Record<string, ComponentType>>(importar: () => Promise<T>, nombre: keyof T): ComponentType {
   let lista: ComponentType | null = null;
@@ -22,8 +23,12 @@ export function cargar<T extends Record<string, ComponentType>>(importar: () => 
     return createElement(lista ?? Perezosa);
   }
   traerDe.set(Pagina, traer);
+  listaDe.set(Pagina, () => lista !== null);
   return Pagina;
 }
+
+/** ¿La pantalla ya bajó? (se dibuja sin esqueleto: lo usa la transición de la fila a la ficha del paciente) */
+export const pantallaLista = (Pagina: ComponentType) => listaDe.get(Pagina)?.() ?? false;
 
 /** Empieza a descargar la pantalla (si no está ya en camino o descargada). */
 export function traerPantalla(Pagina: ComponentType) {

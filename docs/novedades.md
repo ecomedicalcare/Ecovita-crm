@@ -16,6 +16,8 @@
 - Nuevo · Avisos al celular: también por WhatsApp.
 
 ## 30-dic-2026
+- Mejora · Pacientes: al abrir el expediente desde la lista, la cara del paciente viaja hasta la cabecera de su ficha
+  con un movimiento corto, para no perder de vista a quién se abrió.
 - Mejora · Todo Ecognia: el cambio entre módulos es más suave: al volver a uno ya abierto entra con un fundido corto, y las
   pestañas, el punto del menú, las gráficas y las tarjetas de cifras se mueven más rápido y con menos rebote.
 - Mejora · Todo Ecognia: mientras abre un módulo, la pantalla de espera ya tiene su forma (pestañas, cifras y lista en

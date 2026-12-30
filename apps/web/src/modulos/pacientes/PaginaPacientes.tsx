@@ -10,6 +10,7 @@ import { Filtros } from './Filtros';
 import { ListaPacientes } from './ListaPacientes';
 import { Pulso } from './Pulso';
 import { VistaRapida } from './VistaRapida';
+import { abrirFicha } from './ficha/transicion';
 import { AccionesRapidas, type Registrado } from './form/AccionesRapidas';
 
 // M4: las gráficas (Chart.js) y el alta bajan aparte, solo cuando se abren
@@ -121,7 +122,7 @@ export function PaginaPacientes() {
         <ListaPacientes
           d={lista.datos} error={lista.error} recargar={lista.recargar} f={f} puede={puede} limpiar={() => poner({ ...api.FILTROS_INICIO, orden: f.orden })}
           irPagina={(page) => { poner({ page }); ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-          rapida={setRapida} abrir={(p) => navegar(`/pacientes/${p.id}`)} editar={(p) => navegar(`/pacientes/${p.id}/editar`)} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
+          rapida={setRapida} abrir={(p) => abrirFicha(p.id, navegar)} editar={(p) => navegar(`/pacientes/${p.id}/editar`)} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
           papeleraVarios={(ids) => aPapelera(ids)}
         />
       </Seccion>

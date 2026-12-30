@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { APAGADO, FOCO } from './clases';
 import { rutaCarnet } from './api';
+import { precargarFicha } from './ficha/transicion';
 import { Avatar, Cara, Etiquetas, Hc, Progreso, Seguimiento, documento, edadSexo, menuPaciente, sexoClase, type AccionesFila, type Permisos } from './piezas';
 
 /**
@@ -53,7 +54,7 @@ export function FilaPaciente({ p, sel, alternar, puede, ...acc }: Props) {
         <div className="flex min-w-32 flex-col gap-2"><Hc p={p} puede={puede} /><Progreso p={p} /><small className="text-2xs font-semibold text-muted-foreground">{p.completitud} % completo</small></div>
       </Celda>
       <CeldaAcciones>
-        <BotonIcono icono="eye" etiqueta="Abrir expediente" onClick={() => acc.abrir(p)} />
+        <BotonIcono icono="eye" etiqueta="Abrir expediente" onClick={() => acc.abrir(p)} onPointerEnter={() => precargarFicha(p.id)} onFocus={() => precargarFicha(p.id)} />
         <BotonIcono icono="panel-right" etiqueta="Vista rápida" onClick={() => acc.rapida(p)} />
         <BotonIcono icono="ellipsis" etiqueta="Más acciones" aria-haspopup="menu" onClick={(e) => menuPaciente(e.currentTarget, p, puede, acc)} />
       </CeldaAcciones>
