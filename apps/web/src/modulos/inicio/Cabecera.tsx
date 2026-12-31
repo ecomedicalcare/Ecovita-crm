@@ -7,11 +7,11 @@ import { cn } from '@/lib/utils';
 import { useHace } from '@/components/ecognia/Actualizado';
 import { useMarco } from '@/marco/useDatosMarco';
 import type { FiltroPanel } from './usePanel';
-import { CAB, CAB_FILA, META, PERFIL, VER_COMO, VER_COMO_ETQ } from './clases';
+import { CAB, CAB_FILA, META } from './clases';
 
 /**
- * Capa «Ahora» (plan §1): cabecera fija con saludo, fecha, perfil y período.
- * El período usa PestanasGoo para los 5 rangos principales y un botón aparte, «Más períodos», abre mes anterior,
+ * Capa «Ahora» (plan §1): cabecera con saludo, fecha, período y «Ver como».
+ * Dos filas (31-dic-2026): saludo y acciones; período y «Ver como». El período usa PestanasGoo para los 5 rangos principales y un botón aparte, «Más períodos», abre mes anterior,
  * trimestre y personalizado. «Ver como» solo con su
  * permiso: cambia el orden y el foco, nunca los datos.
  */
@@ -41,6 +41,11 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
   const masRangos = (e: MouseEvent<HTMLElement>) => abrirMenu(e.currentTarget, (['mes_ant', 'trim', 'custom'] as RangoRep[]).map((r) => ({
     txt: etqRango(r), ico: r === 'custom' ? 'calendar-range' : 'calendar', fn: () => setF({ ...f, rango: r }),
   })));
+  // «Ver como» (31-dic-2026): de una fila de pestañas con su nota a un botón con menú en la fila del período, como el
+  // selector de vista de los CRM modernos; cambia el orden y el foco, nunca los datos
+  const verComo = (e: MouseEvent<HTMLElement>) => d && abrirMenu(e.currentTarget, (Object.keys(PERFILES_DASH) as PerfilDash[]).map((k) => ({
+    txt: PERFILES_DASH[k].nombre, ico: PERFILES_DASH[k].icono, actual: k === d.perfil.id, fn: () => setF({ ...f, vista: k === d.perfil.propio ? '' : k }),
+  })));
   const menu = (e: MouseEvent<HTMLElement>) => abrirMenu(e.currentTarget, [
     { txt: 'Actualizar ahora', ico: 'refresh-cw', fn: onActualizar },
     { txt: auto ? 'Actualizar solo: sí' : 'Actualizar solo: no', ico: auto ? 'refresh-cw' : 'pause', fn: onAuto },
@@ -62,10 +67,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
         icono="house" titulo={`${saludo}, ${nombre}`}
         sub={<>
             {clinica && <span className="font-medium text-foreground md:hidden">{clinica}</span>}
-            <span className={PERFIL}><Icono n={perfil.icono} />{perfil.nombre}</span><span>{perfil.lema}</span>
-            {/* Mientras carga ya muestra el período y «Actualizando…»: si aparecían al llegar los datos, la línea crecía y
-                empujaba todo el panel (plan de rendimiento, 8-dic-2026) */}
-            <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]} {!propio && ` · ${d ? d.rango.etiqueta : etqRango(f.rango)}`}</span>
+            <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]}{!propio && <span className="max-sm:hidden"> · {d ? d.rango.etiqueta : etqRango(f.rango)}</span>}</span>
             <IndicadorVivo apagado={actualizando || !d}>{actualizando || !d ? 'Actualizando…' : <Hace en={new Date(d.generado).getTime()} />}</IndicadorVivo>
           </>}
         acciones={<>
@@ -75,24 +77,21 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
           {puede('puede_crear_citas') && <Boton variante={d?.medico ? 'ghost' : 'primary'} icono="calendar-plus" onClick={() => ir('/agenda?nueva=1')}>Nueva cita</Boton>}
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" onClick={menu} />
         </>} />
-      {!propio && <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2')}>
-        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 print:hidden">
+      {(!propio || d?.perfil.ver_como) && <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2 print:hidden')}>
+        {!propio && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
           <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial" onCambiar={(v) => setF({ ...f, rango: v as RangoRep })}
             pestanas={PRINCIPALES.map((r) => ({ valor: r, etiqueta: r === 'mes' ? 'Mes' : etqRango(r) }))} />
           <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="chevron-down" aria-haspopup="menu" onClick={masRangos}>{activa === 'mas' ? etqRango(f.rango) : 'Más períodos'}</Boton>
-        </div>
-        {f.rango === 'custom' && (
+        </div>}
+        {d?.perfil.ver_como && <Boton variante={d.perfil.id === d.perfil.propio ? 'ghost' : 'soft'} icono="eye" aria-haspopup="menu" onClick={verComo}
+          title="Ver el panel como otro perfil: solo cambia el orden y el foco; los datos siguen siendo los tuyos">
+          Ver como: {perfil.nombre}<Icono n="chevron-down" />
+        </Boton>}
+        {propio && d?.perfil.ver_como && <small className="basis-full text-xs text-muted-foreground">Este panel enseña solo lo de {d.medico ? 'cada médico' : 'Recepción'}; para los números del centro, elige otra vista.</small>}
+        {f.rango === 'custom' && !propio && (
           <Suspense fallback={null}><RangoPersonalizado f={f} setF={setF} /></Suspense>
         )}
       </div>}
-      {d?.perfil.ver_como && (
-        <nav className={cn(VER_COMO, 'print:hidden')} aria-label="Ver el panel como otro perfil">
-          <span className={VER_COMO_ETQ}><Icono n="eye" />Ver como</span>
-          <PestanasGoo etiqueta="Ver el panel como" activa={d.perfil.id} className="max-w-full min-w-0" onCambiar={(k) => setF({ ...f, vista: k === d.perfil.propio ? '' : k as PerfilDash })}
-            pestanas={(Object.keys(PERFILES_DASH) as PerfilDash[]).map((k) => ({ valor: k, etiqueta: PERFILES_DASH[k].nombre, icono: PERFILES_DASH[k].icono }))} />
-          <small className="basis-full text-xs text-muted-foreground">{propio ? `Este panel enseña solo lo de ${d.medico ? 'cada médico' : 'Recepción'}; para los números del centro, vuelve a otra vista.` : 'Solo cambia el orden y el foco; los datos siguen siendo los tuyos.'}</small>
-        </nav>
-      )}
     </div>
   );
 }

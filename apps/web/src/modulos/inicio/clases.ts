@@ -13,14 +13,6 @@ export const CAB_FILA = 'flex min-w-0 flex-wrap items-center gap-2';
 /** Línea de datos bajo el saludo: perfil, lema, fecha y «Actualizado hace…». */
 export const META = 'flex flex-wrap items-center gap-x-4 gap-y-2';
 
-/** Chip del perfil: relleno del acento suave y letra de lectura (R7). */
-export const PERFIL =
-  'inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 font-bold text-foreground [&_svg]:size-3.5';
-
-/** «Ver como»: etiqueta, pestañas y nota. */
-export const VER_COMO = 'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2';
-export const VER_COMO_ETQ = 'inline-flex items-center gap-1 text-xs font-bold text-muted-foreground [&_svg]:size-4';
-
 /* ── C-dsh2: secciones, tarjetas, Hoy, mapa de calor, Explorar y Tus módulos ── */
 
 /** Título de sección (Lo urgente, Explorar, Tus módulos) con su contador; el ícono va en gris (R7). */
@@ -79,9 +71,13 @@ export const MINI =
 
 /** Frase de estado: tarjeta suave del acento con su ícono relleno y la acción. */
 export const FRASE =
-  'flex flex-wrap items-center gap-4 rounded-2xl border border-primary/25 bg-primary/8 p-4 [&>p]:m-0 [&>p]:max-w-160 [&>p]:flex-1 [&>p]:basis-72 [&>p]:text-sm [&>p]:leading-normal [&>p]:text-foreground [&>p_span]:text-muted-foreground';
+  'flex flex-wrap items-center gap-x-4 gap-y-2 [&>p]:m-0 [&>p]:max-w-160 [&>p]:flex-1 [&>p]:basis-72 [&>p]:text-sm [&>p]:leading-normal [&>p]:text-foreground [&>p_span]:text-muted-foreground';
+/** Frase de estado sin caja (31-dic-2026): una línea de lectura bajo la cabecera, no otra tarjeta que compita con las cifras. */
 export const FRASE_ICO =
-  'grid size-8.5 flex-none place-items-center rounded-lg bg-primary bg-degradado text-primary-foreground [&_svg]:size-4';
+  'grid size-8 flex-none place-items-center rounded-lg bg-primary/12 text-primary max-sm:hidden [&_svg]:size-4';
+
+/** Accesos rápidos del perfil: botones con nombre en una fila que se desliza si no caben. */
+export const ACCESOS = 'm-0 flex list-none gap-2 overflow-x-auto p-0 py-1 scroll-oculto [&>li]:flex-none';
 
 /** «Lo urgente»: fila deslizable de alertas; cada una con el color de su nivel. */
 export const COLA = 'm-0 flex list-none snap-x snap-proximity gap-2 overflow-x-auto py-1 scroll-oculto [&>li]:max-w-full [&>li]:flex-none [&>li]:snap-start';
@@ -129,7 +125,7 @@ export const MOD_KPIS =
  */
 export const PAGINA = 'pagina-panel min-w-0';
 export const PANEL =
-  'bloques-diferidos entrada-dash min-w-0 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:self-start print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
+  'bloques-diferidos entrada-dash min-w-0 [&>*]:max-w-full [&>*]:min-w-0 print:[&_.ck-conm]:hidden';
 export const DIAG =
   'mt-2 mb-0 text-xs text-muted-foreground [&_summary]:cursor-pointer [&_summary]:font-bold [&_ul]:mt-1 [&_ul]:mb-0 [&_ul]:pl-4.5';
 
