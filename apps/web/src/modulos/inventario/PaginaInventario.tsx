@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import { FILTROS_INV0, ORDENES_INV, VISTAS_INV, type ArticuloInv, type FiltrosInv, type OrdenCompraDet, type VistaInv } from '@ecovita/shared';
 import { AccionesCabecera, Apilado, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, FranjaResumen, IndicadorVivo, Lista, nf, Pagina, Paginacion, PestanasGoo, hayCapaAbierta, toast, type ItemMenu } from '@/kit';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -42,6 +43,7 @@ const comprobante = (n: string) => void import('./pdf/acciones').then((m) => m.v
 
 export default function PaginaInventario() {
   const [sp, setSp] = useSearchParams(), f = deUrl(sp), page = Number(sp.get('p')) || 1, kid = Number(sp.get('id')) || null;
+  const enApps = useNavegacion() === 'apps'; // map-4: la acción principal ya está en el menú propio de arriba
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
   const [art, setArt] = useState<PedidoArt | null>(sp.has('nuevo') ? {} : null), [mov, setMov] = useState<api.PedidoMov | null>(sp.get('mov') === 'entrada' || sp.get('mov') === 'salida' ? { tipo: sp.get('mov') as 'entrada' } : null);
   const [ins, setIns] = useState(() => sp.get('insumos') === '1'), [oc, setOc] = useState<PedidoOC | null>(null), [rec, setRec] = useState<OrdenCompraDet | null>(null), [provs, setProvs] = useState(false), ocId = Number(sp.get('oc')) || null;
@@ -65,7 +67,8 @@ export default function PaginaInventario() {
   const irVista = () => document.querySelector('main [data-iv-vistas]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (sp.has('nuevo') || sp.has('mov')) urlSet({ nuevo: null, mov: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // map-4: «Nuevo artículo» del menú propio llega como ?nuevo=1 también sin salir de la página
+  useEffect(() => { if (sp.has('nuevo')) setArt({}); if (sp.has('nuevo') || sp.has('mov')) urlSet({ nuevo: null, mov: null }); }, [sp.get('nuevo')]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const ae = document.activeElement as HTMLInputElement | null, escribiendo = ae?.isContentEditable || /TEXTAREA|SELECT/.test(ae?.tagName ?? '') || (ae?.tagName === 'INPUT' && !/checkbox|radio|button/.test(ae.type));
@@ -111,7 +114,7 @@ export default function PaginaInventario() {
           {p.mover && <Boton variante="ghost" icono="clipboard-check" onClick={() => setConteo(true)}>Conteo físico</Boton>}
           {p.mover && <Boton variante="soft" icono="package-minus" onClick={() => setMov({ tipo: 'salida' })}>Salida</Boton>}
           {p.mover && <Boton variante="soft" icono="package-plus" onClick={() => setMov({ tipo: 'entrada' })}>Entrada</Boton>}
-          {p.editar && <Boton variante="primary" icono="plus" onClick={() => setArt({})}>Nuevo artículo</Boton>}
+          {p.editar && !enApps && <Boton variante="primary" icono="plus" onClick={() => setArt({})}>Nuevo artículo</Boton>}
         </AccionesCabecera>} />
       <div data-iv-vistas><PestanasGoo controla="ivLista" etiqueta="Vista del inventario" activa={f.vista} onCambiar={(v) => poner({ vista: v as VistaInv })} pestanas={vistas} /></div>
       <FranjaResumen titulo="Pulso del inventario" cifras={cifrasInv(r, (v) => { poner({ vista: v }); irVista(); })}

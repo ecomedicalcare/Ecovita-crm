@@ -55,6 +55,11 @@ describe('menuDe', () => {
     expect(m.entradas[0] && 'href' in m.entradas[0] ? m.entradas[0].href : '').toBe('/contabilidad');
     expect(esActual('/contabilidad?tab=mayor', '/contabilidad', '?tab=mayor')).toBe(true);
   });
+  it('Contactos, Inventario y Reportes', () => {
+    expect(menuDe('contactos', () => true)!.accion?.href).toBe('/contactos?nuevo=1');
+    expect(menuDe('inventario', () => true)!.entradas.map((e) => e.l)).toEqual(['Artículos', 'Por reponer', 'Movimientos', 'Informes', 'Configuración']);
+    expect(menuDe('reportes', () => false)!.entradas.map((e) => e.l)).toEqual(['Resumen', 'Clínicos', 'Dinero']);
+  });
   it('un módulo sin menú propio sigue con la barra de vecinos', () => {
     expect(menuDe('nomina', () => true)).toBeNull();
   });

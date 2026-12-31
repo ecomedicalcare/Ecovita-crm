@@ -236,7 +236,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Historia clínica (`?vista=` queda en la dirección, `?crear=1`, `?atender=1`), Certificados y Médico-legales
 > (`?estado=`, `?nuevo=1`). Recetas y Órdenes (`?pestana` en las
 > dos, `?nueva=`). Compras, Tesorería y Contabilidad (`?tab=`;
-> `accion` es opcional). Siguiente: PACS, Inventario, Reportes, Tareas, Contactos, Nómina… (flujo 77).
+> `accion` es opcional). Inventario, Contactos y Reportes.
+> Faltan: PACS, Tareas, Nómina y los demás (flujo 77).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de
