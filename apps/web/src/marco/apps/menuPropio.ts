@@ -5,7 +5,7 @@ import { VISTAS_VENTAS } from '@ecovita/shared';
  * el 31-dic-2026), como el menú de cada app de Odoo: las secciones del módulo, Informes y Configuración arriba, y su
  * acción principal a la derecha. Los módulos vecinos pasan al nombre del módulo («Facturación ▾»). Un módulo sin menú
  * propio sigue con la barra de módulos vecinos. Puro (sin React) para poder probarlo: el permiso llega como función.
- * Facturación (piloto), Agenda, Pacientes, Historia clínica, los documentos médicos, Finanzas, Maestros y Reportes; los demás se suman aquí, uno por ronda.
+ * Facturación (piloto), Agenda, Pacientes, Historia clínica, los documentos médicos, Finanzas, Maestros, Reportes, PACS, Nómina y Tareas; los demás se suman aquí, uno por ronda.
  */
 export interface EnlaceMenu { l: string; i: string; href: string; p?: string | readonly string[] }
 export type EntradaMenu = EnlaceMenu | { l: string; i: string; items: EnlaceMenu[] };
@@ -144,6 +144,35 @@ export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
       { l: 'RR. HH. y nómina', i: 'id-card', href: '/reportes?tab=rrhh', p: ['puede_ver_nomina', 'puede_ver_honorarios'] },
     ],
   },
+  pacs: {
+    entradas: [
+      { l: 'Estudios', i: 'monitor', items: porTab('/pacs', 'todos', [['todos', 'Todos', 'layers'], ['solicitado', 'Solicitados', 'clipboard-list'], ['en_proceso', 'En proceso', 'loader'],
+        ['informado', 'Informados', 'file-check'], ['entregado', 'Entregados', 'send'], ['cancelado', 'Cancelados', 'ban']]) },
+      { l: 'Por informar', i: 'file-pen-line', href: '/pacs?tab=completado' },
+      { l: 'Sin asignar', i: 'inbox', href: '/pacs/sin-asignar', p: 'puede_editar_pacs' },
+      { l: 'Plantillas', i: 'layout-template', href: '/pacs/plantillas', p: 'puede_editar_pacs' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/servicios?s=pacs', p: 'puede_cfg_pacs' },
+    ],
+    accion: { l: 'Nuevo estudio', i: 'plus', href: '/pacs/nuevo', p: 'puede_crear_pacs' },
+  },
+  nomina: {
+    entradas: [
+      ...porPestana('/nomina', [['', 'Empleados', 'users-round'], ['quincenas', 'Quincenas', 'calculator']]),
+      { l: 'Personal', i: 'clipboard-list', items: porPestana('/nomina', [['novedades', 'Novedades', 'clipboard-list'], ['ausencias', 'Ausencias', 'plane'],
+        ['prestamos', 'Préstamos', 'hand-coins'], ['ponche', 'Ponche', 'clock']]) },
+      { l: 'Honorarios', i: 'stethoscope', href: '/nomina?pestana=honorarios', p: 'puede_ver_honorarios' },
+      ...porPestana('/nomina', [['declaraciones', 'Declaraciones', 'landmark'], ['reportes', 'Reportes', 'chart-column']]),
+      { l: 'Configuración', i: 'settings', href: '/configuracion/nomina?s=ley', p: ['puede_ver_configuracion', 'puede_ver_nomina'] },
+    ],
+  },
+  tareas: {
+    entradas: [
+      ...([['hoy', 'Para hoy', 'clock'], ['vencidas', 'Vencidas', 'triangle-alert'], ['sinhora', 'Sin hora', 'inbox'], ['completadas', 'Hechas hoy', 'circle-check']] as const)
+        .map(([v, l, i]) => ({ l, i, href: `/tareas?bandeja=${v}` })),
+      { l: 'Agenda', i: 'calendar-days', href: '/agenda', p: 'puede_ver_citas' },
+    ],
+    accion: { l: 'Nueva tarea', i: 'plus', href: '/tareas?nueva=1' },
+  },
   facturacion: {
     entradas: [
       { l: 'Documentos', i: 'files', items: VISTAS_VENTAS.map(([v, l, i]) => ({ l, i, href: v === 'facturas' ? '/ventas' : `/ventas?vista=${v}` })) },
@@ -179,6 +208,6 @@ export function esActual(href: string, pathname: string, search: string): boolea
   const [ruta, q = ''] = href.split('?');
   if (ruta !== pathname.replace(/(.)\/+$/, '$1')) return false;
   const actual = new URLSearchParams(search), pide = new URLSearchParams(q);
-  if (!q) return !['vista', 'tab', 'chip', 'estado', 'pestana'].some((k) => actual.get(k));
+  if (!q) return !['vista', 'tab', 'chip', 'estado', 'pestana', 'bandeja'].some((k) => actual.get(k));
   return [...pide].every(([k, v]) => actual.get(k) === v);
 }
