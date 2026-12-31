@@ -1,4 +1,5 @@
 import type { ListaTareas } from './tareas.js';
+import type { LineaVascular } from './pacs/mapeo-pareo.js';
 /**
  * Agenda (api-agenda.php del CRM): citas con sus estudios, médico, cobro y flujo de la sala de espera
  * (llegada → atención, turno T-05). Estados y vistas iguales a los del CRM.
@@ -59,7 +60,7 @@ export interface MedicoAgenda { id: number; nombre: string; apellido: string; se
 export interface HorarioDia { dia_semana: number; activo: boolean; hora_inicio: string | null; hora_fin: string | null; pausa_inicio: string | null; pausa_fin: string | null; max_citas_dia: number | null }
 export interface OpcionesAgenda {
   hoy: string; duracion: number; slot: number; extraPorEstudio: number;
-  medicos: MedicoAgenda[]; horarios: HorarioDia[]; ars: { id: number; nombre: string }[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null; recurso_id?: number | null }[];
+  medicos: MedicoAgenda[]; horarios: HorarioDia[]; ars: { id: number; nombre: string }[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null; recurso_id?: number | null; /** map-6b */ vascular?: Omit<LineaVascular, 'id' | 'cant'> }[];
   perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; anularCobro: boolean; sobrecupo: boolean; precios: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean; corregirCobro: boolean };
   medico: { id: number } | null;
 }

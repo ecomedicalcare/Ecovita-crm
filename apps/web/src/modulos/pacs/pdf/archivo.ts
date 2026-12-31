@@ -1,4 +1,4 @@
-import type { ArchivoPacs, PdfCtxPacs, TextosInforme } from '@ecovita/shared';
+import type { ArchivoPacs, DatosEnvioPacs, PdfCtxPacs, TextosInforme } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { activarDoc } from '@/lib/ventanaDoc';
 import { guardar, htmlABytes } from '../../docmed/pdf/bytes';
@@ -45,6 +45,25 @@ export async function descargarPdf(id: number) {
   const { bytes, nombre } = await bytesPdf(id);
   guardar(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), nombre);
   bitacora(id, 'descargar');
+}
+/**
+ * map-6b (Carlos, 31-dic-2026): los informes firmados del paciente en el mismo día (p. ej. Doppler arterial y venoso,
+ * cada uno con su mapa) en un solo PDF, en el orden del envío. Cada informe es el mismo de siempre, con su QR.
+ */
+export async function descargarDia(id: number) {
+  const ids = (await api<DatosEnvioPacs>(`${B}envio?id=${id}`, { cache: 'no-store' })).estudios.map((e) => e.id);
+  if (ids.length < 2) return descargarPdf(id);
+  const { PDFDocument } = await import('pdf-lib');
+  const unido = await PDFDocument.create();
+  let nombre = '';
+  for (const x of ids) {
+    const r = await bytesPdf(x), doc = await PDFDocument.load(r.bytes);
+    for (const pag of await unido.copyPages(doc, doc.getPageIndices())) unido.addPage(pag);
+    nombre ||= r.nombre.replace(/_[^_]+\.pdf$/, `_informes_${new Date().toISOString().slice(0, 10)}.pdf`);
+    bitacora(x, 'descargar');
+  }
+  guardar(new Blob([(await unido.save()) as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), nombre);
+  return ids.length;
 }
 /** ZIP con los PDF de los informes firmados elegidos (generar_zip_pacs del CRM), de a uno para no agotar la memoria. */
 export async function zipInformes(ids: number[], avance?: (n: number) => void) {

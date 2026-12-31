@@ -1,4 +1,4 @@
-import type { DetalleCita } from '@ecovita/shared';
+import { emparejarMapeos, type DetalleCita, type OpcionesAgenda } from '@ecovita/shared';
 
 /** Formulario de la cita (nueva o editada). Una línea por estudio, con su médico, su costo y (si hace falta) su propio
  *  descuento; el descuento de la cita se aplica después, sobre la suma. */
@@ -152,17 +152,22 @@ export const cobertura = (f: FormCita) =>
     ? Math.round(f.estudios.reduce((a, e) => a + Math.min(neto(e), Number(e.cobertura) || 0), 0) * 100) / 100
     : 0;
 export const pagaPaciente = (f: FormCita) => Math.max(0, Math.round((total(f) - cobertura(f)) * 100) / 100);
-/** Duración estimada: el estudio más largo + los minutos extra por cada estudio adicional (como el servidor). */
+/**
+ * Duración estimada: el estudio más largo + los minutos extra por cada estudio adicional (como el servidor). map-6b: el
+ * mapeo se hace en la misma sesión que su Doppler, así que su tiempo se suma al del Doppler y no cuenta aparte.
+ */
 export function duracion(
   f: FormCita,
-  catalogo: { id: number; duracion_minutos: number }[],
+  catalogo: OpcionesAgenda['estudios'],
   global: number,
   extra: number,
 ) {
-  const ds = f.estudios
-    .filter((e) => e.estudio.trim())
-    .map((e) => catalogo.find((x) => x.id === e.item_id)?.duracion_minutos || global);
-  const base = ds.length ? Math.max(...ds) + extra * (ds.length - 1) : global;
+  const filas = f.estudios.filter((e) => e.estudio.trim()).map((e) => catalogo.find((x) => x.id === e.item_id));
+  const ds = filas.map((x) => x?.duracion_minutos || global);
+  const vasc = filas.flatMap((x, i) => (x?.vascular ? [{ id: i, ...x.vascular }] : []));
+  for (const p of emparejarMapeos(vasc).pares) { ds[p.doppler]! += ds[p.mapeo]!; ds[p.mapeo] = 0; }
+  const cuentan = ds.filter((d) => d > 0);
+  const base = cuentan.length ? Math.max(...cuentan) + extra * (cuentan.length - 1) : global;
   const m = Number(f.duracion_manual);
   return m >= 5 && m <= 480 ? m : base;
 }

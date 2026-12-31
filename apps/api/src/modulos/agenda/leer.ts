@@ -1,6 +1,6 @@
 import { puedeCorregir } from './cobros';
 import { extrasCita } from './detalleExtra';
-import { CANALES_CITA, type AnioAgenda, type DetalleCita, type EventosAgenda, type KpisAgenda, type OpcionesAgenda } from '@ecovita/shared';
+import { CANALES_CITA, sistemaVascular, type RegionMapa, type AnioAgenda, type DetalleCita, type EventosAgenda, type KpisAgenda, type OpcionesAgenda } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cacheCorta } from '../../lib/cacheCorta';
 import { SQL_CITA, citaDe, duraciones, err, esFecha, estudiosDe, fechaSql, festivos, hoyRd, nombreMedico, puede, sumarDias, titulo, turnosDe, type Quien } from './comun';
@@ -21,7 +21,7 @@ const catalogo = () => cacheCorta('agenda:catalogo', 60_000, async () => {
     sel<Record<string, unknown>>(`SELECT dia_semana, activo, to_char(hora_inicio,'HH24:MI') AS hi, to_char(hora_fin,'HH24:MI') AS hf, to_char(pausa_inicio,'HH24:MI') AS pi, to_char(pausa_fin,'HH24:MI') AS pf, max_citas_dia
          FROM sistema.horarios_atencion WHERE deleted_at IS NULL ORDER BY dia_semana`),
     sel<{ id: number; nombre: string }>(`SELECT id::int AS id, nombre FROM finanzas.ars WHERE activa AND deleted_at IS NULL ORDER BY nombre`), // fin-9a
-    sel<Record<string, unknown>>(`SELECT id, nombre, duracion_minutos, precio, recurso_id FROM finanzas.items WHERE activo AND tipo_item = 'servicio' AND deleted_at IS NULL ORDER BY nombre`),
+    sel<Record<string, unknown>>(`SELECT id, nombre, duracion_minutos, precio, recurso_id, mapeo_region, vascular_region, vascular_sistema FROM finanzas.items WHERE activo AND tipo_item = 'servicio' AND deleted_at IS NULL ORDER BY nombre`),
   ]);
   return {
     duracion: d.duracion, slot: d.slot, extraPorEstudio: d.extra,
@@ -32,7 +32,10 @@ const catalogo = () => cacheCorta('agenda:catalogo', 60_000, async () => {
       pausa_fin: (h.pf as string) ?? null, max_citas_dia: h.max_citas_dia == null ? null : Number(h.max_citas_dia) })),
     ars,
     estudios: estudios.map((e) => ({ id: Number(e.id), nombre: String(e.nombre), duracion_minutos: Number(e.duracion_minutos ?? 0) || d.duracion, precio: e.precio == null ? null : Number(e.precio),
-      recurso_id: e.recurso_id == null ? null : Number(e.recurso_id) })), // ag-1c: su sala o equipo
+      recurso_id: e.recurso_id == null ? null : Number(e.recurso_id), // ag-1c: su sala o equipo
+      // map-6b: lo vascular del ítem, para que el tiempo del mapeo se sume al de su Doppler también en el formulario
+      ...(e.mapeo_region || e.vascular_region ? { vascular: { mapeo: (e.mapeo_region as RegionMapa) ?? null, doppler: e.mapeo_region ? null : (e.vascular_region as RegionMapa) ?? null,
+        sistema: sistemaVascular(e.vascular_sistema) } } : {}) })),
   };
 });
 

@@ -37,6 +37,7 @@
     "lucide-react": "^1.84.0",
     "motion": "^14.14.0",
     "onnxruntime-web": "1.31.1",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.4.299",
     "pdfmake": "^0.2.15",
     "qrcode-generator": "^1.4.4",

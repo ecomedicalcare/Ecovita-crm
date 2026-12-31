@@ -31,6 +31,7 @@ export function Hero({ e, op, historia, cambio }: { e: EstudioPacs; op: Opciones
     !!inf && { ico: 'file-text', txt: 'Ver PDF', fn: () => pdf.verPdf(e.id) },
     !!inf && { ico: 'printer', txt: 'Imprimir', fn: () => pdf.verPdf(e.id, true) },
     fin && { ico: 'file-down', txt: 'Descargar PDF', fn: () => pdf.descargarPdf(e.id) },
+    fin && p.informar && { ico: 'files', txt: 'Descargar los informes del día en un PDF', fn: () => pdf.descargarDia(e.id) },
     fin && p.informar && { ico: 'send', txt: 'Enviar al paciente', fn: () => abrirEnvio(e.id, cambio) },
     (p.eliminar || p.editar) && '-',
     p.eliminar && activo && { ico: 'ban', txt: 'Cancelar estudio', fn: () => void cancelarEstudio(e).then((ok) => ok && cambio()) },
