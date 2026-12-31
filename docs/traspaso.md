@@ -210,6 +210,17 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-dic-2026)
 
+> **Corte lim-2 HECHO (30-dic) y envíos en producción (31-dic).** Ecognia corre en https://ecognia.ecomedicc.do con la base
+> `db_ab9605_ecognia` (copia de `ecotest`, vaciada: 149 tablas, quedan los 262 pacientes reales). Respaldo
+> `ecotest-30dic.dump` en la PC de Carlos; `ecotest` intacta hasta el 6-ene; carpeta `pacs` apartada en
+> `_respaldo-corte-30dic` por FTP. Correo: Brevo (principal) + Mailjet (respaldo, cambio automático) en Configuración ›
+> Correo SMTP; DKIM de los dos en Cloudflare. Cron: cron-job.org llama `POST /api/cron/agenda` cada 30 min con
+> `X-Cron-Key`; `.github/workflows/tareas-programadas.yml` queda de respaldo (GitHub lo corre cada ~8 h). Envíos
+> automáticos ENCENDIDOS. Pendiente: quitar el bloque `DB_*` del `.env.production`, borrar `ecotest` desde el 6-ene,
+> detener el sitio `crm` (medicrm, solo pruebas; no borrarlo sin ver su carpeta), SMS/WhatsApp cuando Carlos lo pida.
+> Trampa: `tools/iisnode-server.js` usa la PRIMERA aparición de cada variable del `.env`; `DROP OWNED` borra el esquema
+> `public` (crearlo antes de `pg_restore`).
+
 > **`map-1` · Vista aplicaciones (30-dic).** Preferencia `navegacion` (`lateral` | `apps`) en Personalizar › Menú, `data-nav`
 > en `<html>` desde `prepintado.ts`, `marco/navegacion.ts` (`useNavegacion`, `ponerNavegacion`, que pasa por
 > `usePreferencias`). Celular: con `lateral` la 5.ª pestaña es «Menú» (abre el cajón); con `apps`, «Apps» y el botón del
