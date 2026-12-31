@@ -16,6 +16,9 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Nuevo · Vista Aplicaciones: Recetas y Órdenes tienen su propio menú arriba (cada tipo, Configuración) y su botón
+  principal: «Nueva receta» y «Nueva orden».
+- Mejora · Recetas: el tipo elegido (Reposo, Dieta…) queda en la dirección, como ya pasaba en Órdenes.
 - Nuevo · Vista Aplicaciones: Certificados y Médico-legales tienen su propio menú arriba (listas por estado, Por vencer
   o Por firmar y Configuración) y su botón principal: «Nuevo certificado» y «Nuevo documento».
 - Nuevo · Vista Aplicaciones: Historia clínica tiene su propio menú arriba (Expedientes, Mis pacientes, Control

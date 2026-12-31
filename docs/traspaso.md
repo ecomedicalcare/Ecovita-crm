@@ -234,8 +234,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Hechos: Facturación, Agenda (`?nueva=1` abre la cita; la vista sigue a `?vista` y a `location.key`) y Pacientes
 > (`?chip=` y `?nuevo=1`, `pacientes/useUrlPacientes.ts`). Configuración enlaza `/configuracion/<área>?s=<sección>`.
 > Historia clínica (`?vista=` queda en la dirección, `?crear=1`, `?atender=1`), Certificados y Médico-legales
-> (`?estado=`, `?nuevo=1`). Siguiente: Recetas y Órdenes (`docmed`, filtros en estado: pasar `?pestana` a la dirección),
-> PACS, Compras, Tesorería, Contabilidad… (flujo 77).
+> (`?estado=`, `?nuevo=1`). Recetas y Órdenes (`?pestana` en las
+> dos, `?nueva=`). Siguiente: PACS, Compras, Tesorería, Contabilidad… (flujo 77).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de

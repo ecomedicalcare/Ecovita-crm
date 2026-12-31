@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import type { DocFila, PacienteDocsFila, PaginaDocs as Pag } from '@ecovita/shared';
 import { AccionesCabecera, Alternar, Apilado, BarraHerramientas, Boton, BotonIcono, CabeceraPagina, Cargando, ConteoElegidos, FranjaResumen, IndicadorVivo, Lista, Pagina, Paginacion, PestanasGoo, abrirMenu, confirmar, toast } from '@/kit';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -26,6 +27,8 @@ const TIPO_A_PESTANA = Object.fromEntries(Object.entries(PESTANA_A_TIPO).map(([a
 
 function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
   const [sp, setSp] = useSearchParams();
+  const { key } = useLocation();
+  const enApps = useNavegacion() === 'apps'; // map-4: «Nueva receta / orden» ya está en el menú propio de arriba
   const { datos: op, error: eOp, recargar: rOp } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const [vista, setVista] = useState<'documentos' | 'pacientes'>('documentos');
   const [f, setF] = useState<api.FiltrosDocs>(() => ({ ...api.FILTROS0, tipo: PESTANA_A_TIPO[sp.get('pestana') ?? ''] ?? (sp.get('pestana') ?? ''), q: sp.get('q') ?? '' }));
@@ -60,7 +63,10 @@ function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo preparar el ZIP.'); }
   };
   const verVig = (v: string) => poner({ vig: v });
-  const cambiarTipo = (t: string) => { poner({ tipo: t }); if (ambito === 'ordenes') { if (t) sp.set('pestana', TIPO_A_PESTANA[t] ?? t); else sp.delete('pestana'); setSp(sp, { replace: true }); } };
+  // map-4: la pestaña va en ?pestana también en Recetas, y un enlace del menú propio la cambia sin salir de la página
+  const cambiarTipo = (t: string) => { poner({ tipo: t }); if (t) sp.set('pestana', TIPO_A_PESTANA[t] ?? t); else sp.delete('pestana'); setSp(sp, { replace: true }); };
+  const deUrl = PESTANA_A_TIPO[sp.get('pestana') ?? ''] ?? (sp.get('pestana') ?? '');
+  useEffect(() => { if (deUrl !== f.tipo) poner({ tipo: deUrl }); }, [deUrl, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!op) return <Pagina>{eOp ? <Vacio caso="error" titulo="No se pudo abrir esta pantalla" detalle={eOp} onReintentar={() => void rOp()} /> : <Cargando clase="p-4" />}</Pagina>;
   const ord = ambito === 'ordenes';
@@ -76,8 +82,8 @@ function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
       <CabeceraPagina icono={ord ? 'flask-conical' : 'pill'} titulo={ord ? 'Órdenes y referimientos' : 'Recetas'}
         sub={ord ? 'Estudios de imagen, laboratorio y referimientos. Cada uno sale en su propio PDF con QR de validación.' : 'Recetas, reposo, dieta e indicaciones generales. Cada una sale en su propio PDF con QR de validación.'}
         acciones={op.perm.crear && <AccionesCabecera celular={[!ord && { ico: 'pill', txt: 'Nueva receta', fn: () => setPedido({ modo: 'receta' }) }]}>
-          {!ord && <Boton variante="soft" icono="pill" onClick={() => setPedido({ modo: 'receta' })}>Nueva receta</Boton>}
-          <Boton variante="primary" icono="clipboard-plus" onClick={() => setPedido({ modo: 'indicacion', tipo: f.tipo || undefined })}>{ord ? 'Nueva orden' : 'Nueva indicación'}</Boton>
+          {!ord && !enApps && <Boton variante="soft" icono="pill" onClick={() => setPedido({ modo: 'receta' })}>Nueva receta</Boton>}
+          {!enApps && <Boton variante="primary" icono="clipboard-plus" onClick={() => setPedido({ modo: 'indicacion', tipo: f.tipo || undefined })}>{ord ? 'Nueva orden' : 'Nueva indicación'}</Boton>}
         </AccionesCabecera>} />
       <FranjaResumen titulo={ord ? 'Pulso de las órdenes' : 'Pulso de las recetas'} pestanas={pestanas} cifras={cifrasDocs(r, verVig)}
         meta={<span title="Se actualiza solo cada 30 segundos"><IndicadorVivo /></span>}>
