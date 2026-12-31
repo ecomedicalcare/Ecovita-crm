@@ -5,13 +5,15 @@ import { VISTAS_VENTAS } from '@ecovita/shared';
  * el 31-dic-2026), como el menú de cada app de Odoo: las secciones del módulo, Informes y Configuración arriba, y su
  * acción principal a la derecha. Los módulos vecinos pasan al nombre del módulo («Facturación ▾»). Un módulo sin menú
  * propio sigue con la barra de módulos vecinos. Puro (sin React) para poder probarlo: el permiso llega como función.
- * Facturación (piloto) y Agenda; los demás se suman aquí, uno por ronda.
+ * Facturación (piloto), Agenda y Pacientes; los demás se suman aquí, uno por ronda.
  */
 export interface EnlaceMenu { l: string; i: string; href: string; p?: string | readonly string[] }
 export type EntradaMenu = EnlaceMenu | { l: string; i: string; items: EnlaceMenu[] };
 export interface MenuPropio { entradas: EntradaMenu[]; accion?: EnlaceMenu }
 
 const CALENDARIO: [string, string, string][] = [['day', 'Día', 'calendar-clock'], ['week', 'Semana', 'calendar-range'], ['month', 'Mes', 'calendar'], ['year', 'Año', 'calendar-days']];
+const LISTAS: [string, string, string][] = [['', 'Todos', 'users-round'], ['nuevos', 'Nuevos (30 días)', 'sparkles'], ['sin_hc', 'Sin historia clínica', 'clipboard-x'],
+  ['con_hc', 'Con historia clínica', 'clipboard-check'], ['estudio', 'Estudio pendiente', 'microscope'], ['cert', 'Certificado vigente', 'scroll-text'], ['receta', 'Receta activa', 'pill']];
 const CONTACTOS = ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const;
 
 export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
@@ -26,6 +28,17 @@ export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
       { l: 'Configuración', i: 'settings', href: '/configuracion/empresa?s=horarios', p: 'puede_ver_configuracion' },
     ],
     accion: { l: 'Nueva cita', i: 'calendar-plus', href: '/agenda?nueva=1', p: 'puede_crear_citas' },
+  },
+  pacientes: {
+    entradas: [
+      { l: 'Lista', i: 'users-round', items: LISTAS.map(([c, l, i]) => ({ l, i, href: c ? `/pacientes?chip=${c}` : '/pacientes' })) },
+      { l: 'Incompletos', i: 'circle-dashed', href: '/pacientes?chip=incompletos' },
+      { l: 'Con saldo', i: 'wallet', href: '/pacientes?chip=saldo' },
+      { l: 'Formulario completo', i: 'file-plus-2', href: '/pacientes/nuevo', p: 'puede_crear_pacientes' },
+      { l: 'Informes', i: 'chart-column', href: '/reportes?tab=pacientes', p: 'puede_ver_reportes' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/documentos?s=hc', p: 'puede_ver_configuracion' },
+    ],
+    accion: { l: 'Nuevo paciente', i: 'zap', href: '/pacientes?nuevo=1', p: 'puede_crear_pacientes' },
   },
   facturacion: {
     entradas: [
@@ -62,6 +75,6 @@ export function esActual(href: string, pathname: string, search: string): boolea
   const [ruta, q = ''] = href.split('?');
   if (ruta !== pathname.replace(/(.)\/+$/, '$1')) return false;
   const actual = new URLSearchParams(search), pide = new URLSearchParams(q);
-  if (!q) return !actual.get('vista') && !actual.get('tab');
+  if (!q) return !actual.get('vista') && !actual.get('tab') && !actual.get('chip');
   return [...pide].every(([k, v]) => actual.get(k) === v);
 }

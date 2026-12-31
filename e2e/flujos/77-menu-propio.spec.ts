@@ -1,7 +1,7 @@
 /**
  * Flujo 77 · map-4 (Carlos aprobó la maqueta el 31-dic-2026): en la vista aplicaciones Facturación lleva su propio menú
  * arriba (Documentos ▾, Caja, Equipos, Clientes, Informes, Configuración y «Nueva factura»); su nombre abre los módulos
- * vecinos y, en el celular, el título abre el menú. Agenda con sus vistas y «Nueva cita». La vista se simula en /api/preferencias (el usuario ficticio es
+ * vecinos y, en el celular, el título abre el menú. Agenda con sus vistas y «Nueva cita»; Pacientes con sus listas y «Nuevo paciente». La vista se simula en /api/preferencias (el usuario ficticio es
  * compartido y no se toca). Datos FICTICIOS.
  */
 import { expect, test } from '@playwright/test';
@@ -49,6 +49,19 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await agenda.getByRole('link', { name: 'Nueva cita' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page).not.toHaveURL(/nueva=/);
+  await page.keyboard.press('Escape');
+  // Pacientes: «Con saldo» elige su lista y queda marcado; «Nuevo paciente» abre el registro rápido
+  await page.goto('/pacientes');
+  const pacs = page.getByRole('navigation', { name: 'Menú de Pacientes' });
+  await pacs.getByRole('link', { name: 'Con saldo' }).click();
+  await expect(page.getByRole('button', { name: /^Con saldo/, pressed: true })).toBeVisible();
+  await expect(pacs.getByRole('link', { name: 'Con saldo' })).toHaveAttribute('aria-current', 'page');
+  // Un chip de los filtros pasa a la dirección
+  await page.getByRole('button', { name: /^Incompletos/ }).first().click();
+  await expect(page).toHaveURL(/chip=incompletos/);
+  await pacs.getByRole('link', { name: 'Nuevo paciente' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page).not.toHaveURL(/nuevo=/);
   await page.keyboard.press('Escape');
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo

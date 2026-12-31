@@ -11,11 +11,15 @@
 > «En camino» es lo que falta por mejorar o se está haciendo; se quita de ahí cuando se publica.
 
 ## En camino
-- Mejora · Vista Aplicaciones: Pacientes y los demás módulos irán recibiendo su menú propio, uno a la vez.
+- Mejora · Vista Aplicaciones: los demás módulos irán recibiendo su menú propio, uno a la vez.
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Nuevo · Vista Aplicaciones: Pacientes tiene su propio menú arriba (listas, Incompletos, Con saldo, formulario
+  completo, Informes y Configuración) y el botón «Nuevo paciente». En el celular se abre tocando «Pacientes» arriba.
+- Mejora · Pacientes: la lista elegida (por ejemplo, Con saldo) queda en la dirección: al recargar o compartir el
+  enlace se abre la misma.
 - Nuevo · Vista Aplicaciones: la Agenda tiene su propio menú arriba (Calendario, Lista, Médicos, Sala de espera,
   Tareas, Informes y Configuración) y el botón «Nueva cita». En el celular se abre tocando «Agenda» arriba.
 - Arreglo · Vista Aplicaciones: «Configuración» del menú de Facturación abre los ajustes de la factura.
