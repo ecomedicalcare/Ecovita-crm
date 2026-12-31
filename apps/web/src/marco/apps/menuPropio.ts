@@ -5,7 +5,7 @@ import { VISTAS_VENTAS } from '@ecovita/shared';
  * el 31-dic-2026), como el menú de cada app de Odoo: las secciones del módulo, Informes y Configuración arriba, y su
  * acción principal a la derecha. Los módulos vecinos pasan al nombre del módulo («Facturación ▾»). Un módulo sin menú
  * propio sigue con la barra de módulos vecinos. Puro (sin React) para poder probarlo: el permiso llega como función.
- * Facturación (piloto), Agenda, Pacientes, Historia clínica, los documentos médicos, Compras, Tesorería y Contabilidad; los demás se suman aquí, uno por ronda.
+ * Facturación (piloto), Agenda, Pacientes, Historia clínica, los documentos médicos, Finanzas, Maestros y Reportes; los demás se suman aquí, uno por ronda.
  */
 export interface EnlaceMenu { l: string; i: string; href: string; p?: string | readonly string[] }
 export type EntradaMenu = EnlaceMenu | { l: string; i: string; items: EnlaceMenu[] };
@@ -26,6 +26,7 @@ const porPestana = (base: string, xs: [string, string, string][]) => xs.map(([v,
 const CFG_INDICACIONES: EnlaceMenu = { l: 'Configuración', i: 'settings', href: '/configuracion/documentos?s=indicaciones', p: 'puede_ver_configuracion' };
 /** Secciones por ?tab=; la de fábrica (`defecto`) va sin parámetro, como la escribe su página. */
 const porTab = (base: string, defecto: string, xs: [string, string, string][]) => xs.map(([v, l, i]) => ({ l, i, href: v === defecto ? base : `${base}?tab=${v}` }));
+const porVista = (base: string, defecto: string, xs: [string, string, string][]) => xs.map(([v, l, i]) => ({ l, i, href: v === defecto ? base : `${base}?vista=${v}` }));
 const CONTACTOS = ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const;
 
 export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
@@ -114,6 +115,33 @@ export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
       { l: 'Libros', i: 'book-open', items: porTab('/contabilidad', 'resumen', [['asientos', 'Asientos', 'book-open'], ['mayor', 'Mayor', 'library'], ['cuentas', 'Plan de cuentas', 'list-tree']]) },
       ...porTab('/contabilidad', 'resumen', [['periodos', 'Períodos', 'calendar-range'], ['reportes', 'Reportes', 'chart-column'], ['catalogos', 'Catálogos', 'tags']]),
       { l: 'Configuración', i: 'settings', href: '/configuracion/finanzas?s=contabilidad', p: 'puede_cfg_contabilidad' },
+    ],
+  },
+  contactos: {
+    entradas: [
+      ...porVista('/contactos', 'todos', [['todos', 'Todos', 'contact'], ['clientes', 'Clientes', 'user-check'], ['proveedores', 'Proveedores', 'truck'], ['inactivos', 'Inactivos', 'archive']]),
+      { l: 'Configuración', i: 'settings', href: '/configuracion/maestros?s=contactos', p: 'puede_ver_configuracion' },
+    ],
+    accion: { l: 'Nuevo contacto', i: 'plus', href: '/contactos?nuevo=1', p: ['puede_crear_facturas', 'puede_editar_inventario', 'puede_crear_contabilidad'] },
+  },
+  inventario: {
+    entradas: [
+      { l: 'Artículos', i: 'boxes', items: porVista('/inventario', 'todos', [['todos', 'Todos', 'boxes'], ['agotados', 'Agotados', 'package-x'], ['vencer', 'Por vencer', 'calendar-clock'],
+        ['sin_registro', 'Sin registrar', 'circle-dashed'], ['inactivos', 'Inactivos', 'eye-off']]) },
+      { l: 'Por reponer', i: 'shopping-cart', href: '/inventario?vista=reponer' },
+      { l: 'Movimientos', i: 'arrow-left-right', href: '/inventario?vista=movimientos' },
+      { l: 'Informes', i: 'chart-column', href: '/reportes?tab=inventario', p: 'puede_ver_reportes' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/maestros?s=inventario', p: 'puede_ver_configuracion' },
+    ],
+    accion: { l: 'Nuevo artículo', i: 'plus', href: '/inventario?nuevo=1', p: 'puede_editar_inventario' },
+  },
+  reportes: {
+    entradas: [
+      { l: 'Resumen', i: 'layout-grid', href: '/reportes' },
+      { l: 'Clínicos', i: 'stethoscope', items: porTab('/reportes', 'resumen', [['citas', 'Citas', 'calendar-check'], ['pacientes', 'Pacientes', 'users'], ['medicos', 'Médicos', 'stethoscope']]) },
+      { l: 'Dinero', i: 'wallet', items: porTab('/reportes', 'resumen', [['finanzas', 'Finanzas', 'wallet'], ['comercial', 'Comerciales', 'briefcase'], ['produccion', 'Producción y caja', 'hand-coins'], ['contables', 'Contables y fiscales', 'calculator']]) },
+      { l: 'Inventario', i: 'warehouse', href: '/reportes?tab=inventario', p: 'puede_ver_inventario' },
+      { l: 'RR. HH. y nómina', i: 'id-card', href: '/reportes?tab=rrhh', p: ['puede_ver_nomina', 'puede_ver_honorarios'] },
     ],
   },
   facturacion: {

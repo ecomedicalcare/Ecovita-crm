@@ -105,6 +105,21 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await page.goto('/tesoreria');
   await page.getByRole('navigation', { name: 'Menú de Tesorería' }).getByRole('link', { name: 'Por pagar' }).click();
   await expect(page.getByRole('tab', { name: /Por pagar/ })).toHaveAttribute('aria-selected', 'true');
+  // Inventario, Contactos y Reportes
+  await page.goto('/inventario');
+  const inv = page.getByRole('navigation', { name: 'Menú de Inventario' });
+  await inv.getByRole('link', { name: 'Por reponer' }).click();
+  await expect(page.getByRole('tab', { name: /Por reponer/ })).toHaveAttribute('aria-selected', 'true');
+  await inv.getByRole('link', { name: 'Nuevo artículo' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.goto('/contactos');
+  await page.getByRole('navigation', { name: 'Menú de Contactos' }).getByRole('link', { name: 'Proveedores' }).click();
+  await expect(page.getByRole('tab', { name: /Proveedores/ })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('/reportes');
+  await page.getByRole('navigation', { name: 'Menú de Reportes' }).getByRole('button', { name: /^Clínicos/ }).click();
+  await page.getByRole('menuitem', { name: 'Citas' }).click();
+  await expect(page.getByRole('tab', { name: /Citas/ })).toHaveAttribute('aria-selected', 'true');
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
   await page.setViewportSize({ width: 390, height: 844 });

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import { VISTAS_CONTACTOS, type Contacto, type VistaContactos } from '@ecovita/shared';
 import { AccionesCabecera, BarraLista, Boton, Buscador, CabeceraPagina, Cargando, Cifras, confirmar, Lista, nf, Pagina, Paginacion, PestanasGoo, toast, Vacio } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
@@ -18,6 +19,7 @@ const EDITAR = ['puede_crear_facturas', 'puede_editar_inventario', 'puede_crear_
 export default function PaginaContactos() {
   const { puede } = useAuth(), editable = EDITAR.some((x) => puede(x));
   const [sp, setSp] = useSearchParams(), vista = (VISTAS_CONTACTOS.some(([k]) => k === sp.get('vista')) ? sp.get('vista') : 'todos') as VistaContactos;
+  const enApps = useNavegacion() === 'apps'; // map-4: la acción principal ya está en el menú propio de arriba
   const page = Number(sp.get('p')) || 1, [q, setQ] = useState(sp.get('q') ?? '');
   const [form, setForm] = useState<Partial<Contacto> | null>(sp.has('nuevo') ? {} : null);
   const k = api.claveLista(vista, sp.get('q') ?? '', page), { datos: d, error, recargar } = useConsulta(k, () => api.lista(k), { mantener: true });
@@ -43,7 +45,7 @@ export default function PaginaContactos() {
       <CabeceraPagina icono="contact" titulo="Contactos" sub="Clientes y proveedores en un solo lugar: los usan Ventas, Compras, Inventario y Tesorería."
         acciones={<AccionesCabecera celular={[editable && !!d?.empresasSinVincular && { ico: 'building-2', txt: `Traer ${nf(d.empresasSinVincular)} empresa${d.empresasSinVincular === 1 ? '' : 's'}`, fn: () => void importar() }]}>
           {editable && !!d?.empresasSinVincular && <Boton icono="building-2" onClick={() => void importar()}>Traer {nf(d.empresasSinVincular)} empresa{d.empresasSinVincular === 1 ? '' : 's'}</Boton>}
-          {editable && <Boton variante="primary" icono="plus" onClick={() => { setForm({}); urlSet({ nuevo: 1 }); }}>Nuevo contacto</Boton>}
+          {editable && !enApps && <Boton variante="primary" icono="plus" onClick={() => { setForm({}); urlSet({ nuevo: 1 }); }}>Nuevo contacto</Boton>}
         </AccionesCabecera>} />
       <PestanasGoo etiqueta="Vistas de contactos" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null }, true)}
         pestanas={VISTAS_CONTACTOS.map(([k2, t, ic]) => ({ valor: k2, etiqueta: t, icono: ic, contador: v?.[k2] }))} />
