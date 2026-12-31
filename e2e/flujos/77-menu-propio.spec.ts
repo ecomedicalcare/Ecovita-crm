@@ -148,6 +148,19 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await usu.getByRole('link', { name: 'Nuevo usuario' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
+  // Las pestañas de la página también marcan la sección del menú (cambian la dirección sin el router)
+  await page.goto('/consultorio');
+  await page.getByRole('tab', { name: /Finalizadas|Hechas/ }).click();
+  await expect(page.getByRole('navigation', { name: 'Menú de Consultorio' }).getByRole('link', { name: 'Finalizadas' })).toHaveAttribute('aria-current', 'page');
+  // Tablet: lo que no cabe va a «Más ▾»
+  await page.setViewportSize({ width: 820, height: 1000 });
+  await page.goto('/agenda');
+  const ag = page.getByRole('navigation', { name: 'Menú de Agenda' });
+  await ag.getByRole('button', { name: /^Más/ }).click();
+  await expect(page.getByRole('menuitem', { name: 'Configuración' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(ag.getByRole('link', { name: 'Configuración' })).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
   await page.setViewportSize({ width: 390, height: 844 });

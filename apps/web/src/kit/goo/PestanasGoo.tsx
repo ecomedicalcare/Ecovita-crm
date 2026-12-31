@@ -156,6 +156,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
         const u = new URL(location.href);
         u.searchParams.set(url, activa);
         history.replaceState(history.state, '', u);
+        window.dispatchEvent(new Event('crm:url')); // el menú propio de la vista Aplicaciones marca la sección
       } catch {
         // sin historial
       }

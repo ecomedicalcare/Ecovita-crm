@@ -31,7 +31,7 @@ export function BarraModulo() {
   if (!actual || actual.k === 'dashboard' || actual.k === 'apps') return null;
   // map-4: el módulo con menú propio lo muestra; sus vecinos pasan al nombre del módulo
   const menu = menuDe(actual.k, (p) => puedeAlguno(p, acceso));
-  if (menu) return <MenuPropioBarra actual={actual} menu={menu} area={area} />;
+  if (menu) return <MenuPropioBarra key={actual.k} actual={actual} menu={menu} area={area} />;
   if (!area) return null;
 
   return (
