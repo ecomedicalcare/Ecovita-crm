@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
-import { IconoLucide, abrirMenu, useDesvanecer } from '@/kit';
+import { IconoLucide, abrirMenu } from '@/kit';
+import { ACTIVO, ENLACE, Fila } from './FilaBarra';
+import { menuDe } from './menuPropio';
+import { MenuPropioBarra } from './MenuPropioBarra';
 import { cn } from '@/lib/utils';
 import { SECCIONES, esActivo, moduloDeRuta, moduloPorClave, puedeAlguno, puedeVer, rutaDe } from '../catalogo';
 import { useCruce } from '../cruce';
@@ -15,34 +18,6 @@ import { nombreCorto } from './nombres';
  * tablet y escritorio (en el celular manda la barra de abajo); el submenú del menú lateral sale como desplegable. Se
  * desliza de lado si no cabe. Las secciones de cada página siguen en sus pestañas (pestañas → filtros → contenido).
  */
-const ENLACE =
-  'inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground no-underline outline-none transition-colors dur-control hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12 [&_svg]:size-4 dark:hover:bg-foreground/8';
-/** Activo como el del menú lateral (HOM-4): sigue Personalizar › «Módulo activo en el menú» (tinte, color de la paleta o degradado). */
-const ACTIVO =
-  'bg-primary/12 font-semibold text-foreground dark:bg-primary-claro/16 [&_svg]:text-primary dark:[&_svg]:text-primary-claro in-data-[sb=paleta]:bg-grad-1 in-data-[sb=boton]:bg-degradado in-data-[sb=paleta]:text-primary-foreground in-data-[sb=boton]:text-primary-foreground in-data-[sb=paleta]:[&_svg]:text-primary-foreground in-data-[sb=boton]:[&_svg]:text-primary-foreground';
-
-/** La fila que se desliza; con mouse, la rueda vertical la mueve de lado mientras quede contenido (RES-003, map-final). */
-function Fila({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
-  const fila = useRef<HTMLElement>(null);
-  useDesvanecer(fila);
-  useEffect(() => {
-    const el = fila.current!;
-    const rueda = (e: WheelEvent) => {
-      const max = el.scrollWidth - el.clientWidth;
-      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || max <= 4 || (e.deltaY < 0 ? el.scrollLeft <= 0 : el.scrollLeft >= max - 1)) return;
-      e.preventDefault();
-      el.scrollLeft += e.deltaY;
-    };
-    el.addEventListener('wheel', rueda, { passive: false });
-    return () => el.removeEventListener('wheel', rueda);
-  }, []);
-  return (
-    <nav ref={fila} aria-label={etiqueta} className="mb-6 flex items-center gap-2 overflow-x-auto max-md:hidden print:hidden">
-      {children}
-    </nav>
-  );
-}
-
 export function BarraModulo() {
   const { usuario } = useAuth();
   const { pathname } = useLocation();
@@ -53,7 +28,11 @@ export function BarraModulo() {
     () => (actual ? areaDe(actual.k, { secciones: SECCIONES, porClave: moduloPorClave, ver: (m) => puedeVer(m, acceso), verSub: (x) => puedeAlguno(x.p, acceso) }) : null),
     [actual, acceso],
   );
-  if (!actual || !area || actual.k === 'dashboard' || actual.k === 'apps') return null;
+  if (!actual || actual.k === 'dashboard' || actual.k === 'apps') return null;
+  // map-4: el módulo con menú propio lo muestra; sus vecinos pasan al nombre del módulo
+  const menu = menuDe(actual.k, (p) => puedeAlguno(p, acceso));
+  if (menu) return <MenuPropioBarra actual={actual} menu={menu} area={area} />;
+  if (!area) return null;
 
   return (
     <Fila etiqueta={`Módulos de ${area.t}`}>

@@ -6,6 +6,9 @@ import { IconoApp } from '../apps/IconoApp';
 import { nombreCorto } from '../apps/nombres';
 import { BOTON_CAB } from './clases';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/auth/AuthContext';
+import { useNavegacion } from '../navegacion';
+import { CON_MENU_PROPIO } from '../apps/conMenu';
 
 /** Pestañas de la barra inferior: llevan la E de Ecognia y su título; lo demás lleva Atrás (plan-vista-app §app-1). */
 export const PRINCIPALES: ReadonlySet<string> = new Set(['/', '/inicio', '/apps', rutaDeClave('agenda'), rutaDeClave('pacientes')]);
@@ -18,6 +21,8 @@ export const PRINCIPALES: ReadonlySet<string> = new Set(['/', '/inicio', '/apps'
 export function TituloMovil({ actual }: { actual: ModuloCrm | null }) {
   const pathname = useLocation().pathname.replace(/(.)\/+$/, '$1');
   const navegar = useNavigate();
+  const { usuario } = useAuth();
+  const enApps = useNavegacion() === 'apps';
   const titulo = pathname === '/' || pathname === '/inicio' ? 'Inicio' : pathname === '/apps' ? 'Apps' : actual ? nombreCorto(actual.k, actual.l) : tituloDeRuta(pathname, actual);
   // RES-004 (map-final): a 240-320 px sin logo ni ícono, el nombre entero o en dos líneas en vez de «P…»
   const clase = 'm-0 min-w-0 line-clamp-2 text-lg xxs:text-base leading-tight font-bold text-foreground';
@@ -43,7 +48,24 @@ export function TituloMovil({ actual }: { actual: ModuloCrm | null }) {
           <IconoApp clave={actual.k} icono={actual.i} chico />
         </span>
       )}
-      <p className={clase}>{titulo}</p>
+      {enApps && actual && CON_MENU_PROPIO.has(actual.k) ? (
+        // map-4: en la vista aplicaciones el título abre el menú propio del módulo y sus vecinos
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-label={`Menú de ${titulo}`}
+          className="flex min-h-12 min-w-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-foreground"
+          onClick={(ev) => {
+            const btn = ev.currentTarget;
+            void import('../apps/abrirMenuModulo').then((m) => m.abrirMenuModulo(btn, actual, { permisos: usuario?.permisos ?? [], rol: usuario?.rol }));
+          }}
+        >
+          <span className={clase}>{titulo}</span>
+          <IconoLucide n="chevron-down" className="size-4 shrink-0" />
+        </button>
+      ) : (
+        <p className={clase}>{titulo}</p>
+      )}
     </div>
   );
 }
