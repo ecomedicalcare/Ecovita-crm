@@ -16,6 +16,10 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Mejora · Configuración: en Correo, SMS y WhatsApp, los campos de usuario y clave dicen entre paréntesis qué va en cada
+  uno según el proveedor (por ejemplo, en Mailjet «API Key» y «Secret Key») y dónde se consigue.
+- Nuevo · Configuración: atajos de Mailjet y Resend entre los servidores de correo.
+- Arreglo · Configuración: el navegador ya no rellena solo el usuario del correo con tu propio correo.
 - Mejora · Configuración: en Horarios, la tabla de horas exactas ya no va en una caja dentro de otra.
 - Arreglo · Todo Ecognia: cuando el texto elegido en una lista desplegable no cabe, termina en «…» en vez de cortarse de golpe.
 - Mejora · Configuración: más aire entre una tarjeta y la siguiente, y espacios y esquinas parejos en todas las secciones.

@@ -6,6 +6,7 @@ import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import type { Seccion } from '../secciones/useSeccion';
 import * as api from '../api';
+import { clavesSmtp, dondeSeConsigue } from './claves';
 import { Campo } from './Campos';
 import { AYUDA, CAMPOS, CHIPS, RES_MAL, RES_OK } from '../clases';
 import { BARRA, ENLACE, PROBAR, PROBAR_FILA, PROBAR_TITULO, tonoBarra } from './clases';
@@ -32,11 +33,13 @@ export function ProvRanura({ s, canal, e, slot, pos, total, mover, recargar }: P
   };
   const reactivar = async () => { setOcupado(true); try { await api.reactivarProveedor(canal, slot); recargar(); } finally { setOcupado(false); } };
   const campo = (c: CampoProv) => {
-    const [l, ph] = def.campos[c] ?? [];
-    if (!l) return null;
+    const [base, ph0] = def.campos[c] ?? [];
+    if (!base) return null;
+    const q = canal === 'correo' && (c === 'cuenta' || c === 'clave') ? clavesSmtp(s.b<string>(k('host'))) : undefined;
+    const l = q ? `${base} (${c === 'cuenta' ? q.usuario : q.clave})` : base, ph = (c === 'cuenta' && q?.ej) || ph0, h = q?.donde ?? dondeSeConsigue(canal, def.k, c);
     if (c === 'cifrado') return <div key={c} className="flex min-w-0 flex-col gap-2"><Rotulo>{l}</Rotulo><Alternar etiqueta={l} valor={s.b<string>(k(c))} onCambiar={(v) => s.poner(k(c), v)}
       opciones={[{ valor: 'tls', etiqueta: 'TLS' }, { valor: 'ssl', etiqueta: 'SSL' }, { valor: 'none', etiqueta: 'Ninguno' }]} /></div>;
-    return <Campo key={c} s={s} k={k(c)} l={`${l}${c === 'plantilla' ? '' : ' *'}`} ph={ph} tipo={c === 'puerto' ? 'number' : 'text'} secreto={c === 'clave'} />;
+    return <Campo key={c} s={s} k={k(c)} l={`${l}${c === 'plantilla' ? '' : ' *'}`} ph={ph} h={h} tipo={c === 'puerto' ? 'number' : 'text'} secreto={c === 'clave'} />;
   };
   return (
     <li className={cn('rounded-md border border-border bg-card px-4 py-2 transition-opacity', e?.agotado && 'border-destructive/40 ring-3 ring-destructive/8', !activo && 'opacity-70')}>
