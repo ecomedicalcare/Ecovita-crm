@@ -1,3 +1,4 @@
+import { useNavegacion } from '@/marco/navegacion';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { estadoVenta, PERMISOS_TOTALES, VISTAS_VENTAS, type VistaVentas } from '@ecovita/shared';
@@ -34,6 +35,7 @@ const VACIO: Record<VistaVentas, string> = {
 
 export default function PaginaVentas() {
   const { puede } = useAuth(), ir = useNavigate();
+  const enApps = useNavegacion() === 'apps';
   const [sp, setSp] = useSearchParams(), vista = (VISTAS_VENTAS.some(([k]) => k === sp.get('vista')) ? sp.get('vista') : 'facturas') as VistaVentas;
   const page = Number(sp.get('p')) || 1, [q, setQ] = useState(sp.get('q') ?? '');
   const filtro = FILTROS[sp.get('filtro') ?? ''] ? sp.get('filtro')! : '';
@@ -47,10 +49,11 @@ export default function PaginaVentas() {
           { ico: 'shopping-cart', txt: 'POS', href: '/pos' }, { ico: 'cloud-off', txt: 'Equipos', href: '/ventas/equipos' },
           { ico: 'banknote', txt: 'Caja', href: '/ventas/caja' }, { ico: 'file-pen-line', txt: 'Cotización', href: '/ventas/nueva?tipo=cotizacion' }]}>
           <BotonEnlace href="/pos" icono="shopping-cart">POS</BotonEnlace>
-          <BotonEnlace href="/ventas/equipos" icono="cloud-off">Equipos</BotonEnlace>
-          <BotonEnlace href="/ventas/caja" icono="banknote">Caja</BotonEnlace>
+          {/* map-4: en la vista aplicaciones Equipos, Caja y Nueva factura ya están en el menú propio de arriba */}
+          {!enApps && <BotonEnlace href="/ventas/equipos" icono="cloud-off">Equipos</BotonEnlace>}
+          {!enApps && <BotonEnlace href="/ventas/caja" icono="banknote">Caja</BotonEnlace>}
           <BotonEnlace href="/ventas/nueva?tipo=cotizacion" icono="file-pen-line">Cotización</BotonEnlace>
-          <BotonEnlace href="/ventas/nueva" variante="primary" icono="plus">Nueva factura</BotonEnlace></AccionesCabecera>} />
+          {!enApps && <BotonEnlace href="/ventas/nueva" variante="primary" icono="plus">Nueva factura</BotonEnlace>}</AccionesCabecera>} />
       <PestanasGoo etiqueta="Vistas de ventas" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })} pestanas={VISTAS_VENTAS.map(([v, t, ic]) => ({ valor: v, etiqueta: t, icono: ic, contador: d?.vistas[v] }))} />
       {PERMISOS_TOTALES.some(puede) && <PulsoDinero celdas={d?.celdas ?? undefined} etiqueta="Ventas de este mes" error={error} />}
       <Lista etiqueta="Documentos de venta">
