@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Arreglo · Panel principal: al elegir un período personalizado, los números no cambian hasta que aplicas las dos fechas,
+  y la instantánea avisa cuando se descargó.
 - Mejora · Panel principal: la parte de arriba es más limpia y las cifras se ven antes; el saludo y sus botones van
   en una fila y el período en otra, con «Ver como» en un solo botón.
 - Mejora · Panel principal: los accesos rápidos muestran su nombre y, en el celular, las cifras ya se ven en la primera pantalla.

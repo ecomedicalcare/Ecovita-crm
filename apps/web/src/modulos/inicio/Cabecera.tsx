@@ -1,4 +1,4 @@
-import { lazy, Suspense, type MouseEvent } from 'react';
+import { lazy, Suspense, useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PERFILES_DASH, RANGOS_REP, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
 import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo, CabeceraPagina } from '@/kit';
@@ -36,11 +36,14 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
   const perfil = PERFILES_DASH[d?.perfil.id ?? 'general'];
   // Los paneles del médico (con-5) y de Recepción (con-7) son de hoy y de los días que siguen: el período no cambia nada ahí
   const propio = !!d?.medico || !!d?.recepcion;
-  const activa = PRINCIPALES.includes(f.rango) ? f.rango : 'mas';
+  // «Personalizado» no pide datos hasta que se aplican dos fechas válidas (BTN-001): antes pedía con fechas vacías y la API
+  // caía a «Este mes» mientras el botón decía «Personalizado»
+  const [eligiendo, setEligiendo] = useState(false);
+  const activa = PRINCIPALES.includes(f.rango) && !eligiendo ? f.rango : 'mas';
   const etqRango = (id: RangoRep) => RANGOS_REP.find(([k]) => k === id)?.[1] ?? id;
 
   const masRangos = (e: MouseEvent<HTMLElement>) => abrirMenu(e.currentTarget, (['mes_ant', 'trim', 'custom'] as RangoRep[]).map((r) => ({
-    txt: etqRango(r), ico: r === 'custom' ? 'calendar-range' : 'calendar', fn: () => setF({ ...f, rango: r }),
+    txt: etqRango(r), ico: r === 'custom' ? 'calendar-range' : 'calendar', fn: () => { if (r === 'custom') setEligiendo(true); else { setEligiendo(false); setF({ ...f, rango: r }); } },
   })));
   // «Ver como» (31-dic-2026): de una fila de pestañas con su nota a un botón con menú en la fila del período, como el
   // selector de vista de los CRM modernos; cambia el orden y el foco, nunca los datos
@@ -82,10 +85,10 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
         </>} />
       {(!propio || d?.perfil.ver_como) && <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2 max-sm:justify-start print:hidden')}>
         {!propio && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 max-sm:contents">
-          <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial" onCambiar={(v) => setF({ ...f, rango: v as RangoRep })}
+          <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial" onCambiar={(v) => { setEligiendo(false); setF({ ...f, rango: v as RangoRep }); }}
             pestanas={PRINCIPALES.map((r) => ({ valor: r, etiqueta: r === 'mes' ? 'Mes' : etqRango(r) }))} />
-          <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="calendar" aria-haspopup="menu" aria-label={activa === 'mas' ? `Período: ${etqRango(f.rango)}` : 'Más períodos'} onClick={masRangos}>
-            {activa === 'mas' ? etqRango(f.rango) : <>Más<span className="max-sm:hidden"> períodos</span></>}<Icono n="chevron-down" />
+          <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="calendar" aria-haspopup="menu" aria-label={activa === 'mas' ? `Período: ${etqRango(eligiendo ? 'custom' : f.rango)}` : 'Más períodos'} onClick={masRangos}>
+            {activa === 'mas' ? etqRango(eligiendo ? 'custom' : f.rango) : <>Más<span className="max-sm:hidden"> períodos</span></>}<Icono n="chevron-down" />
           </Boton>
         </div>}
         {d?.perfil.ver_como && <Boton variante={d.perfil.id === d.perfil.propio ? 'ghost' : 'soft'} icono="users" aria-haspopup="menu" aria-label={`Ver como: ${perfil.nombre}`} onClick={verComo}
@@ -93,8 +96,8 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
           <span className="max-sm:hidden">Ver como: </span>{perfil.nombre}<Icono n="chevron-down" />
         </Boton>}
         {propio && d?.perfil.ver_como && <small className="basis-full text-xs text-muted-foreground">Este panel enseña solo lo de {d.medico ? 'cada médico' : 'Recepción'}; para los números del centro, elige otra vista.</small>}
-        {f.rango === 'custom' && !propio && (
-          <Suspense fallback={null}><RangoPersonalizado f={f} setF={setF} /></Suspense>
+        {(f.rango === 'custom' || eligiendo) && !propio && (
+          <Suspense fallback={null}><RangoPersonalizado f={f} setF={(n) => { setEligiendo(false); setF({ ...n, rango: 'custom' }); }} /></Suspense>
         )}
       </div>}
     </div>

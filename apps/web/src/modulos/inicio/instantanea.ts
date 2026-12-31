@@ -11,7 +11,7 @@ import { registrarSalida } from './salida';
 export async function compartirInstantanea(d: DatosDash, usuario: string) {
   const el = document.querySelector<HTMLElement>('[data-panel-dash]');
   if (!el) return;
-  toast('info', 'Preparando la instantánea…');
+  toast('info', 'Preparando la instantánea…', { ms: 1800 });
   const fondo = getComputedStyle(document.body).backgroundColor || '#fff';
   let lienzo: HTMLCanvasElement;
   try {
@@ -46,5 +46,6 @@ export async function compartirInstantanea(d: DatosDash, usuario: string) {
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+  toast('ok', 'Instantánea descargada.');
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
