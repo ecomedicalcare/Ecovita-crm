@@ -96,7 +96,7 @@ function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: Fina
   const ti = suma(fi.serie.ingresos), te = suma(fi.serie.gastos);
   return (
     <Apilado>
-      <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0 text-sm [&>li]:grid [&_span]:text-2xs [&_span]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums">
+      <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 text-sm [&>li]:grid [&_span]:text-xs [&_span]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums">
         <li><span>Ingresos</span><b>{$(ti)}</b></li><li><span>Gastos</span><b>{$(te)}</b></li>
         <li className={ti - te >= 0 ? '[&_b]:text-ok-texto' : '[&_b]:text-destructive-texto'}><span>Neto</span><b>{$(ti - te)}</b></li>
         <li className="ml-auto"><Alternar etiqueta="Neto acumulado" valor={acum ? 'si' : 'no'} onCambiar={(v) => setAcum(v === 'si')}

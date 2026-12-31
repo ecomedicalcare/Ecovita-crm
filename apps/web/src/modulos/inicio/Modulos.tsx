@@ -31,7 +31,7 @@ export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
   return (
     <section aria-label="Tus módulos">
       <h2 className={SEC_T}><Icono n="layout-grid" />Tus módulos</h2>
-      <div className="grid fila-modulos gap-4 py-1">
+      <div className="grid fila-modulos gap-4 py-1 -my-1">
         {m.d.filter((x) => x.kpis.length && !d.mi_panel.ocultas.includes(x.id))
           .sort((a, b) => Number(d.mi_panel.fijados.includes(b.id)) - Number(d.mi_panel.fijados.includes(a.id))).map((x) => {
           const [k0, ...resto] = x.kpis;
@@ -43,7 +43,7 @@ export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
                 {x.serie && x.serie.some((v) => v > 0) && <Chispa serie={x.serie} />}
                 <span className={MOD_RESTO}>{resto.slice(0, 3).map((k) => <span key={k.id}>{k.label}<b>{fmt(k, privado)}</b></span>)}</span>
               </Tarjeta>
-              <BotonIcono icono="arrow-up-right" etiqueta={`Abrir ${x.titulo}`} className="absolute top-2 right-2" onClick={() => ir(x.url)} />
+              <BotonIcono icono="arrow-up-right" etiqueta={`Abrir ${x.titulo}`} className="absolute top-4 right-4 pointer-coarse:top-2 pointer-coarse:right-2" onClick={() => ir(x.url)} />
             </div>
           );
         })}

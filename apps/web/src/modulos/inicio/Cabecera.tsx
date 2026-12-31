@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { useHace } from '@/components/ecognia/Actualizado';
 import { useMarco } from '@/marco/useDatosMarco';
 import type { FiltroPanel } from './usePanel';
+import { registrarSalida } from './salida';
 import { CAB, CAB_FILA, META } from './clases';
 
 /**
@@ -52,7 +53,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
     '-',
     { txt: 'Compartir instantánea', ico: 'camera', fn: onInstantanea },
     { txt: 'Exportar CSV', ico: 'download', fn: onCsv },
-    { txt: 'Imprimir', ico: 'printer', fn: () => window.print() },
+    { txt: 'Imprimir', ico: 'printer', fn: () => void (d ? registrarSalida(d, 'impresion') : Promise.resolve()).then(() => window.print()) },
     '-',
     puede('puede_usar_kiosco_ponche') && { txt: 'Abrir el kiosco de ponche', ico: 'tablet', fn: () => ir('/kiosco-ponche') },
     !propio && !['medico', 'recepcion'].includes(d?.perfil.propio ?? '') && { txt: 'Modo reunión (pantalla completa)', ico: 'maximize-2', fn: () => window.open('/panel-tv', '_blank', 'noopener') },
@@ -63,7 +64,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
 
   return (
     <div className={CAB}>
-      <CabeceraPagina clase={CAB_FILA} claseTexto="min-w-0 flex-1 basis-64" claseSub={META} claseAcciones="self-auto print:hidden"
+      <CabeceraPagina clase={cn(CAB_FILA, 'mb-0 lg:mb-0')} claseTexto="min-w-0 flex-1 basis-64" claseSub={META} claseAcciones="self-auto print:hidden"
         icono="house" titulo={`${saludo}, ${nombre}`}
         sub={<>
             {clinica && <span className="font-medium text-foreground md:hidden">{clinica}</span>}
@@ -73,19 +74,23 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
         acciones={<>
           <BotonIcono icono={privado ? 'eye' : 'eye-off'} etiqueta={privado ? 'Mostrar montos y nombres' : 'Modo privado: ocultar montos y nombres'}
             onClick={onPrivado} aria-pressed={privado} />
-          <Boton variante="ghost" icono="fingerprint" onClick={() => ir('/ponchar')}>Ponchar</Boton>
+          {/* En el celular, Ponchar va como ícono para que las cuatro acciones quepan en una fila (ESP-1, 31-dic-2026) */}
+          <Boton variante="ghost" icono="fingerprint" className="max-sm:hidden" onClick={() => ir('/ponchar')}>Ponchar</Boton>
+          <BotonIcono icono="fingerprint" etiqueta="Ponchar" className="sm:hidden" onClick={() => ir('/ponchar')} />
           {puede('puede_crear_citas') && <Boton variante={d?.medico ? 'ghost' : 'primary'} icono="calendar-plus" onClick={() => ir('/agenda?nueva=1')}>Nueva cita</Boton>}
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" onClick={menu} />
         </>} />
-      {(!propio || d?.perfil.ver_como) && <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2 print:hidden')}>
-        {!propio && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+      {(!propio || d?.perfil.ver_como) && <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2 max-sm:justify-start print:hidden')}>
+        {!propio && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 max-sm:contents">
           <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial" onCambiar={(v) => setF({ ...f, rango: v as RangoRep })}
             pestanas={PRINCIPALES.map((r) => ({ valor: r, etiqueta: r === 'mes' ? 'Mes' : etqRango(r) }))} />
-          <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="chevron-down" aria-haspopup="menu" onClick={masRangos}>{activa === 'mas' ? etqRango(f.rango) : 'Más períodos'}</Boton>
+          <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="calendar" aria-haspopup="menu" aria-label={activa === 'mas' ? `Período: ${etqRango(f.rango)}` : 'Más períodos'} onClick={masRangos}>
+            {activa === 'mas' ? etqRango(f.rango) : <>Más<span className="max-sm:hidden"> períodos</span></>}<Icono n="chevron-down" />
+          </Boton>
         </div>}
-        {d?.perfil.ver_como && <Boton variante={d.perfil.id === d.perfil.propio ? 'ghost' : 'soft'} icono="eye" aria-haspopup="menu" onClick={verComo}
+        {d?.perfil.ver_como && <Boton variante={d.perfil.id === d.perfil.propio ? 'ghost' : 'soft'} icono="users" aria-haspopup="menu" aria-label={`Ver como: ${perfil.nombre}`} onClick={verComo}
           title="Ver el panel como otro perfil: solo cambia el orden y el foco; los datos siguen siendo los tuyos">
-          Ver como: {perfil.nombre}<Icono n="chevron-down" />
+          <span className="max-sm:hidden">Ver como: </span>{perfil.nombre}<Icono n="chevron-down" />
         </Boton>}
         {propio && d?.perfil.ver_como && <small className="basis-full text-xs text-muted-foreground">Este panel enseña solo lo de {d.medico ? 'cada médico' : 'Recepción'}; para los números del centro, elige otra vista.</small>}
         {f.rango === 'custom' && !propio && (

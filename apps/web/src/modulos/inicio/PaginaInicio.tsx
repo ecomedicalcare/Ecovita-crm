@@ -6,6 +6,7 @@ import { Accesos, ColaUrgente, FraseEstado } from './Ahora';
 import { Cabecera } from './Cabecera';
 import { Calor, Principal, Pulso } from './Cuerpo';
 import { exportarCsv } from './csv';
+import { registrarSalida } from './salida';
 import { compartirInstantanea } from './instantanea';
 import { Esqueleto, FalloBloque, ReintentarCtx, SinInformacion } from './Estados';
 import { Explorar } from './Explorar';
@@ -41,7 +42,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
   const yaTv = useYaAbierto(tv), yaPersonalizar = useYaAbierto(personalizar), entrada = useEntrada(!cargando && !!d);
   const cab = (
     <Cabecera d={d} f={f} setF={setF} privado={privado} onPrivado={alternarPrivado} auto={auto} onAuto={alternarAuto} actualizando={actualizando}
-      onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)}
+      onActualizar={() => void recargar()} onCsv={() => d && void registrarSalida(d).then(() => exportarCsv(d, privado))} onPersonalizar={() => setPersonalizar(true)}
       onInstantanea={() => d && void compartirInstantanea(d, nombreUsuario)} onTv={() => setTv(true)} />
   );
   if (cargando) return <Pagina clase={PAGINA}>{cab}<Esqueleto /></Pagina>;
@@ -78,7 +79,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
             <ColaUrgente d={d} />
             <Accesos d={d} />
             {/* Los dos primeros bloques se arman enseguida; los de abajo, al acercarse (R2) */}
-            {ordenDe(d).map((k, i) => i < 2 ? <div key={k} className="max-w-full min-w-0">{sec[k as keyof typeof sec]}</div>
+            {ordenDe(d).map((k, i) => i < 2 ? <div key={k} className="max-w-full min-w-0 empty:hidden">{sec[k as keyof typeof sec]}</div>
               : <AlAcercarse key={k}>{sec[k as keyof typeof sec]}</AlAcercarse>)}
           </>
         )}

@@ -16,6 +16,13 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Mejora · Panel principal: la parte de arriba es más limpia y las cifras se ven antes; el saludo y sus botones van
+  en una fila y el período en otra, con «Ver como» en un solo botón.
+- Mejora · Panel principal: los accesos rápidos muestran su nombre y, en el celular, las cifras ya se ven en la primera pantalla.
+- Mejora · Panel principal: la frase del día solo sale cuando explica algo nuevo y ya no repite las cifras de «Hoy».
+- Mejora · Panel principal: espacios más parejos, letra pequeña más legible y tarjetas de gráficas con el mismo margen
+  en los cuatro lados en todo Ecognia.
+- Mejora · Panel principal: imprimir el panel queda anotado en la bitácora, igual que exportarlo.
 - Arreglo · Vista Aplicaciones: en la tablet, el menú de arriba empieza a la misma altura que el título de la página.
 - Mejora · Vista Aplicaciones: el menú de arriba de cada módulo tiene un poco más de aire entre sus opciones.
 - Mejora · Vista Aplicaciones: en la tablet, lo que no cabe en el menú de arriba pasa a «Más ▾», y el menú marca
