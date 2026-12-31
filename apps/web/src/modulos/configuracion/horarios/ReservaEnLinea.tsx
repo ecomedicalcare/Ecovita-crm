@@ -18,7 +18,7 @@ export function ReservaEnLinea() {
   const { datos: cfg } = useConsulta(B, pedirConfig);
   const copiar = (t: string, que: string) => void copiarTexto(t).then(() => toast('ok', `${que} copiado.`), () => toast('error', 'No se pudo copiar.'));
   return (
-    <div className="grid gap-3 text-sm">
+    <div className="grid gap-4 text-sm">
         {cfg && !cfg.disponible && (
           <Aviso tono="aviso" titulo="La reserva en línea está apagada">
             Faltan las claves de Turnstile (o reCAPTCHA) en el servidor. Mientras tanto, los pacientes ven el aviso de reservar
@@ -26,12 +26,12 @@ export function ReservaEnLinea() {
           </Aviso>
         )}
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <code className="min-w-0 flex-1 basis-56 rounded-lg border border-border bg-muted px-3 py-2 text-xs break-all">{enlace}</code>
+          <code className="min-w-0 flex-1 basis-56 rounded-md border border-border bg-muted px-4 py-2 text-xs break-all">{enlace}</code>
           <Button variant="outline" onClick={() => copiar(enlace, 'Enlace')}><Icono n="copy" /> Copiar enlace</Button>
           <Button variant="outline" asChild><a href={enlace} target="_blank" rel="noopener"><Icono n="external-link" /> Abrir</a></Button>
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <code className="min-w-0 flex-1 basis-56 rounded-lg border border-border bg-muted px-3 py-2 text-xs break-all">{script}</code>
+          <code className="min-w-0 flex-1 basis-56 rounded-md border border-border bg-muted px-4 py-2 text-xs break-all">{script}</code>
           <Button variant="outline" onClick={() => copiar(script, 'Script')}><Icono n="copy" /> Copiar código para tu web</Button>
         </div>
       <p className="m-0 text-xs text-muted-foreground">

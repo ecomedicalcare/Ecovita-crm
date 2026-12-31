@@ -49,7 +49,7 @@ export function SeccionDatos({ b, img, setImg }: P) {
           <aside className={PREVIA} aria-label="Tarjeta de la clínica, en vivo">
             <div className={SUBTITULO}>Tarjeta de la clínica · en vivo</div>
             <div className={MUESTRA}>
-              <div className="flex items-center gap-3"><span className={cn(LOGO_CELDA, 'size-12')}><LogoClinica b={b} img={img} /></span>
+              <div className="flex items-center gap-4"><span className={cn(LOGO_CELDA, 'size-12')}><LogoClinica b={b} img={img} /></span>
                 <div className="min-w-0"><b>{nom}</b><small className="block text-muted-foreground">{a.clinic_especialidad}</small></div></div>
               <div className="flex flex-col gap-1 text-muted-foreground wrap-anywhere [&_svg]:inline [&_svg]:size-3.5">
                 <span>RNC {a.clinic_rnc}{a.clinic_habilitacion.trim() && <> · Hab. MSP {a.clinic_habilitacion}</>}</span>
@@ -73,12 +73,12 @@ export function SeccionDatos({ b, img, setImg }: P) {
           </div>
           <aside className={PREVIA} aria-label="Pie de los correos, en vivo">
             <div className={SUBTITULO}>Pie de los correos · en vivo</div>
-            <div className={MUESTRA}><b>{nom}</b><small className="text-muted-foreground">{a.clinic_slogan}</small><hr className="my-0.5 w-full border-0 border-t border-border" />
+            <div className={MUESTRA}><b>{nom}</b><small className="text-muted-foreground">{a.clinic_slogan}</small><hr className="my-1 w-full border-0 border-t border-border" />
               <span>{a.clinic_phone} · {a.clinic_email}</span><span>{a.clinic_website}</span>
               <div className="flex gap-1">{REDES.filter(([k, , , , p]) => red(k, p) === 'bien').map(([k, t, c, x]) => (
                 <a key={k} href={(a as unknown as Record<string, string>)[k]} target="_blank" rel="noopener noreferrer" title={t} style={{ background: c }} className="grid size-7 place-items-center rounded-full text-2xs font-extrabold text-white no-underline">{x}</a>))}</div>
             </div>
-            <div className={cn('flex items-center gap-2 rounded-2xl border border-border p-3 text-xs', waOk ? 'border-whatsapp/50' : 'border-dashed')}>
+            <div className={cn('flex items-center gap-2 rounded-md border border-border p-4 text-xs', waOk ? 'border-whatsapp/50' : 'border-dashed')}>
               <span className={cn('grid size-8 flex-none place-items-center rounded-full', waOk ? 'bg-whatsapp text-white' : 'bg-muted text-muted-foreground')}><Icono n="message-circle" /></span>
               <div className="min-w-0"><b>Botón de WhatsApp</b><small className="block text-muted-foreground wrap-anywhere">{waOk ? `wa.me/${wa.length === 10 ? `1${wa}` : wa} · abre el chat de la clínica` : 'Escribe el número con código de área'}</small></div></div>
           </aside>

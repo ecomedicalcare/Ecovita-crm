@@ -49,9 +49,9 @@ export function PerfilTributario() {
             <small className={AYUDA}>Los servicios de salud están exentos de ITBIS; si además vendes algo gravado (p. ej. productos), elige «Mixto».</small></div>
         </Tarjeta>
         <Tarjeta id="cfgFisObl" icono="calendar-check" tinte="violet" titulo="Obligaciones que se derivan" desc="Las usará el calendario fiscal para avisar antes de cada vencimiento (ronda fin-10)">
-          <ul className="m-0 mb-2 grid min-w-0 list-none gap-1.5 p-0">{obs.map((o) => (
-            <li key={o.k} className={cn('grid grid-cols-cfg-obligacion-movil items-center gap-3 rounded-xl px-3 py-2 sm:grid-cols-cfg-obligacion', o.aplica ? 'bg-primary/7' : 'bg-muted/60 opacity-55')}>
-              <span className={cn('rounded-lg border px-1.5 py-1 text-center text-xs font-extrabold', o.aplica ? 'border-transparent bg-primary text-primary-foreground' : 'border-border bg-card')}>{o.k}</span>
+          <ul className="m-0 mb-2 grid min-w-0 list-none gap-2 p-0">{obs.map((o) => (
+            <li key={o.k} className={cn('grid grid-cols-cfg-obligacion-movil items-center gap-4 rounded-md px-4 py-2 sm:grid-cols-cfg-obligacion', o.aplica ? 'bg-primary/7' : 'bg-muted/60 opacity-55')}>
+              <span className={cn('rounded-md border px-2 py-1 text-center text-xs font-extrabold', o.aplica ? 'border-transparent bg-primary text-primary-foreground' : 'border-border bg-card')}>{o.k}</span>
               <span className="flex min-w-0 flex-col [&_b]:text-sm [&_small]:text-xs [&_small]:text-muted-foreground"><b>{o.t}</b><small>{o.d} · {o.porque}</small></span>
               <span className={cn('col-start-2 text-xs sm:col-start-auto sm:text-right', o.aplica ? 'font-bold' : 'text-muted-foreground')}>{o.aplica ? <>{o.frecuencia === 'mensual' ? 'Cada mes, ' : 'Cada año, '}{o.vence}</> : 'No aplica'}</span>
             </li>))}</ul>

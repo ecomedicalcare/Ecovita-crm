@@ -39,7 +39,7 @@ export function Pantalla({ t, d, logo }: P) {
         <CampoNumero etiqueta="Actualizar cada" unidad="s" ayuda="Entre 3 y 60. Con 3–5 s el llamado sale casi al instante" min={3} max={60} valor={a.tv_refresco} onCambiar={(v) => t.poner('tv_refresco', Number(v))} />
         {/* logo-2 (Carlos 13-dic-2026): la TV usa el «logo para fondos oscuros» de Mi empresa; aquí solo se ve. */}
         <div className="flex min-w-0 flex-col gap-2"><Rotulo>Logo de la pantalla</Rotulo>
-          <div className="flex min-w-0 flex-wrap items-start gap-4"><div className="grid h-20 w-32 flex-none place-items-center rounded-xl border border-cfg-oscuro-borde bg-cfg-oscuro p-2 [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain">{logo ? <img src={srcImg(logo)!} alt="Logo de la pantalla" /> : <span className="text-cfg-oscuro-texto">—</span>}</div>
+          <div className="flex min-w-0 flex-wrap items-start gap-4"><div className="grid h-20 w-32 flex-none place-items-center rounded-md border border-cfg-oscuro-borde bg-cfg-oscuro p-2 [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain">{logo ? <img src={srcImg(logo)!} alt="Logo de la pantalla" /> : <span className="text-cfg-oscuro-texto">—</span>}</div>
             <div className="flex min-w-0 flex-1 basis-40 flex-col items-start gap-2">{d.puedeLogo && <BotonEnlace variante="ghost" tamano="sm" icono="image" href="/configuracion/empresa?s=identidad">Cambiar en Mi empresa</BotonEnlace>}
               <small className={AYUDA}>Es el «logo para fondos oscuros» de Mi empresa › Identidad en documentos; sin él, el principal. Para no mostrarlo, elige «Solo el nombre» en Encabezado.{!d.puedeLogo && ' Lo cambia quien administra Mi empresa.'}</small></div></div></div>
       </div>
@@ -70,7 +70,7 @@ export function Voz({ t, d }: P) {
         <Interruptor checked={a.tv_voz} onChange={(e) => t.poner('tv_voz', e.target.checked)} aria-label="Anunciar por voz" /></Fila>
       <Campo ref={ref} etiqueta="Lo que dice la voz" claseEntrada={t.cambios.includes('tv_voz_texto') ? CAMBIO : undefined} maxLength={200} value={a.tv_voz_texto} onChange={(e) => t.poner('tv_voz_texto', e.target.value)} />
       <div className={CHIPS} role="group" aria-label="Insertar en lo que dice la voz">{VARS.map(([v, l]) => <Chip key={v} onClick={() => insertar(v)}>{l}</Chip>)}</div>
-      <p className="m-0 rounded-xl bg-muted/60 px-3 py-2 text-sm italic">Dirá: «{dice}»</p>
+      <p className="m-0 rounded-md bg-muted/60 px-4 py-2 text-sm italic">Dirá: «{dice}»</p>
       <div className={CAMPOS_3}>
         <Seleccion etiqueta="Repetir el anuncio" ayuda="En cada llamado. Repetir ayuda a quien estaba distraído" valor={String(a.tv_voz_repetir)} onCambiar={(v) => t.poner('tv_voz_repetir', Number(v))}
           opciones={[{ valor: '1', etiqueta: '1 vez' }, { valor: '2', etiqueta: '2 veces (recomendado)' }, { valor: '3', etiqueta: '3 veces' }]} />

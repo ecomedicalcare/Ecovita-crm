@@ -48,10 +48,10 @@ export function Agendamiento({ b }: { b: BorradorHor }) {
         })}
       </div>
       <p className={NOTA_ICONO}><Icono n="info" /> {nota}</p>
-      <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-dashed border-border p-4">
+      <div className="flex min-w-0 flex-col gap-4 rounded-md border border-dashed border-border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-extrabold"><span>Lo que ve quien agenda</span>
           <Seleccion className="w-44" aria-label="Día de ejemplo" valor={String(sim)} onCambiar={(v) => setSim(Number(v))} opciones={DIAS_CFG.map(([n, , t]) => ({ valor: String(n), etiqueta: t }))} /></div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {!x.on || !x.ok ? <span className={AYUDA}>Ese día la clínica no atiende.</span> : <>
             {slots.slice(0, 48).map((s) => <span key={s.t} className={cn(HORARIO, s.pausa ? 'bg-muted text-muted-foreground line-through opacity-45' : 'bg-primary/12 text-primary')} title={s.pausa ? 'Bloqueado por la pausa' : undefined}>{hora(s.t).replace(/ (a|p)\. m\./, '')}</span>)}
             {slots.length > 48 && <span className={cn(HORARIO, 'bg-muted text-muted-foreground')}>+{slots.length - 48}</span>}

@@ -21,7 +21,7 @@ export function SinPermiso({ s, permitidas }: { s: SeccionCfg; permitidas: strin
       <Tarjeta clase="flex-row items-center max-sm:flex-col max-sm:items-start" role="alert">
         <div className="relative grid size-22 flex-none place-items-center" aria-hidden="true">
           <span className="absolute inset-0 rounded-full bg-k/12" />
-          <span className="relative grid size-14 place-items-center rounded-2xl bg-k text-white [&_svg]:size-6"><Icono n={s.icono} /></span>
+          <span className="relative grid size-14 place-items-center rounded-lg bg-k text-white [&_svg]:size-6"><Icono n={s.icono} /></span>
           <span className="absolute right-1 bottom-1 grid size-8 place-items-center rounded-full bg-card text-destructive-texto shadow-md"><Icono n="lock" /></span>
         </div>
         <div className="flex min-w-0 flex-col gap-2"><small className={SUBTITULO}>Configuraciones · {s.titulo}</small><h2 className={TITULO}>No tienes permiso para configurar esta sección</h2>
@@ -32,7 +32,7 @@ export function SinPermiso({ s, permitidas }: { s: SeccionCfg; permitidas: strin
         <div className="flex flex-col gap-2"><span className="flex items-center gap-2 text-sm font-bold text-muted-foreground"><Icono n="key-round" /> Lo que sí puedes configurar</span>
           <div className={CHIPS}>{suyas.map(({ a, x }) => (
             <Link key={a.clave + x.clave} style={tono(x.color)} to={`/configuracion/${a.clave}?s=${x.clave}`}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-k/30 bg-k/12 px-4 text-sm font-bold text-foreground no-underline pointer-coarse:min-h-12 [&_svg]:text-k">
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-k/30 bg-k/12 px-4 text-sm font-bold text-foreground no-underline pointer-coarse:min-h-12 [&_svg]:text-k">
               <Icono n={x.icono} /> {x.titulo}</Link>))}</div>
         </div>)}
     </div>

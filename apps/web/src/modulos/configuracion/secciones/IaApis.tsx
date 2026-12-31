@@ -67,7 +67,7 @@ export function IaApis() {
         <Tarjeta icono="layout-grid" tinte="blue" titulo="Dónde se usa" desc="Cada módulo se enciende en su propia sección">
           <ul className="m-0 grid list-none gap-2 p-0">
             {USOS.map((u) => (
-              <li key={u.k} className="flex flex-wrap items-center gap-2 rounded-xl border border-border p-2 text-sm [&>svg]:size-4 [&>svg]:text-muted-foreground">
+              <li key={u.k} className="flex flex-wrap items-center gap-2 rounded-md border border-border p-2 text-sm [&>svg]:size-4 [&>svg]:text-muted-foreground">
                 <Icono n={u.icono} /><span className="min-w-0 flex-1"><b>{u.t}</b><small className="block text-muted-foreground">{u.d}</small></span>
                 <Insignia tono={usos?.[u.k] ? 'ok' : 'neutro'}>{usos?.[u.k] ? 'Activo' : 'Inactivo'}</Insignia>
                 <BotonEnlace variante="ghost" tamano="sm" href={u.ruta}>Abrir</BotonEnlace>

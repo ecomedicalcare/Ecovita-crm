@@ -106,13 +106,13 @@ export function Pacs() {
       return <>
         <section className={VISTAZO} aria-label="De un vistazo">
           <div className={CELDA_PRINCIPAL}><span className={LOGO_CELDA}><Icono n="monitor" /></span>
-            <div className={CELDA}><small>PACS Imágenes Médicas</small><b>{nf(e.est ?? 0)} estudios activos</b><span>de {nf(e.pac ?? 0)} paciente{e.pac === 1 ? '' : 's'} · {nf(e.pap ?? 0)} en la papelera</span></div></div>
+            <div><small>PACS Imágenes Médicas</small><b>{nf(e.est ?? 0)} estudios activos</b><span>de {nf(e.pac ?? 0)} paciente{e.pac === 1 ? '' : 's'} · {nf(e.pap ?? 0)} en la papelera</span></div></div>
           <div className={CELDA}><small>Informes firmados vigentes</small><MiniMedidor valor={e.vig ?? 0} total={e.firm ?? 0} />
             <span><b>{nf(e.vig ?? 0)}</b> de {nf(e.firm ?? 0)} · vigencia de <b>{vig} {vig === 1 ? 'mes' : 'meses'}</b></span></div>
           <div className={CELDA}><small>Retención automática</small><b className={cn(on && 'text-ok-texto')}><Icono n={on ? 'shield-check' : 'shield'} /> {on ? `Activa · ${anios(s.b<number>('pacs_purga_meses'))}` : 'Apagada'}</b>
             <span>{e.ultimo?.fecha ? `Última: ${new Date(e.ultimo.fecha).toLocaleString('es-DO')} · ${e.ultimo.movidos} a la papelera` : 'Todavía no se ha ejecutado'}</span></div>
         </section>
-        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de PACS">
+        <Deslizable como="nav" data-sin-diferir="" className={NAV_SECCIONES} aria-label="Secciones de PACS">
           <a href="#cfgPxFlujo"><Icono n="list-checks" /> Flujo de trabajo</a><a href="#cfgPxVig"><Icono n="calendar-clock" /> Vigencia</a><a href="#cfgPxCorreo"><Icono n="mail" /> Correo al paciente</a>
           <a href="#cfgPxPdf"><Icono n="stamp" /> Firma y sello</a><a href="#cfgPxRet"><Icono n="archive" /> Retención</a><a href="#cfgPxPuente"><Icono n="server-cog" /> Equipos</a>
           <a href="#cfgPxPlant"><Icono n="layout-template" /> Plantillas</a><a href="#cfgPxIa"><Icono n="sparkles" /> IA</a>

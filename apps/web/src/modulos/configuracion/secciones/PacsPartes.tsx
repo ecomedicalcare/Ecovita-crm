@@ -81,7 +81,7 @@ export function PacsRetencion({ s }: { s: Seccion }) {
           </div>
         </aside>
       </div>
-      <p className="m-0 flex items-start gap-2 rounded-md border border-aviso/35 bg-aviso/10 p-4 text-sm text-foreground"><Icono n="triangle-alert" className="mt-0.5 flex-none text-aviso-texto" /><span>Antes de activarla, confirma el tiempo que la ley y tu política exigen conservar los estudios e informes. Lo enviado pasa a la <b>Papelera PACS</b> con sus imágenes y se puede restaurar mientras esté allí. Nunca toca estudios urgentes abiertos ni en proceso.</span></p>
+      <p className="m-0 flex items-start gap-2 rounded-md border border-aviso/35 bg-aviso/10 p-4 text-sm text-foreground"><Icono n="triangle-alert" className="mt-1 flex-none text-aviso-texto" /><span>Antes de activarla, confirma el tiempo que la ley y tu política exigen conservar los estudios e informes. Lo enviado pasa a la <b>Papelera PACS</b> con sus imágenes y se puede restaurar mientras esté allí. Nunca toca estudios urgentes abiertos ni en proceso.</span></p>
     </Tarjeta>
   );
 }

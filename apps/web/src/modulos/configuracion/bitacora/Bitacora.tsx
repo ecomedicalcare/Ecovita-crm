@@ -51,18 +51,18 @@ export function Bitacora() {
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">{CATS.map((c) => { const [l, col, ic] = CAT_INFO[c as CatBitacora]; return (
           <Chip key={c} icono={ic} color={col} seleccionado={f.cat === c} aria-pressed={f.cat === c} onClick={() => poner({ cat: f.cat === c ? '' : c })}>{l}</Chip>); })}
-          <span className="sm:ml-auto"><Interruptor checked={vivo} onChange={(e) => setVivo(e.target.checked)} aria-label="En vivo" etiqueta={<small className="inline-flex items-center gap-1.5">
+          <span className="sm:ml-auto"><Interruptor checked={vivo} onChange={(e) => setVivo(e.target.checked)} aria-label="En vivo" etiqueta={<small className="inline-flex items-center gap-2">
             <i className={cn('size-2 rounded-full', vivo ? 'bg-ok animable:animate-pulse' : 'bg-border')} /> En vivo (30 s)</small>} /></span></div>
       </Tarjeta>
       {error && !d ? <p className="text-muted-foreground">{String(error)}</p> : !d ? <Cargando n={3} /> : <>
         <TarjetasCifra cifras={cifras} etiqueta="Resumen" />
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-cfg-vistazo">
-          <Tarjeta clase={cn(CAJA, 'md:col-span-2 xl:col-span-1')}><h4 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="chart-area" /> Actividad por día</h4>
+          <Tarjeta clase={cn(CAJA, 'md:col-span-2 xl:col-span-1')}><h4 className={cn(SUBTITULO, 'flex items-center gap-2 [&_svg]:size-4')}><Icono n="chart-area" /> Actividad por día</h4>
             <AreaApilada etiqueta="Actividad por día y por categoría" etiquetas={d.serie.map((x) => fd(x.d).slice(0, 5))}
               series={CATS.map((c) => ({ nombre: CAT_INFO[c][0], color: CAT_INFO[c][1], valores: d.serie.map((x) => x[c]) }))} className="h-56" /></Tarjeta>
-          <Tarjeta clase={CAJA}><h4 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="layout-grid" /> Módulos</h4>
+          <Tarjeta clase={CAJA}><h4 className={cn(SUBTITULO, 'flex items-center gap-2 [&_svg]:size-4')}><Icono n="layout-grid" /> Módulos</h4>
             <ListaBarras etiqueta="Módulos más activos" vacio="Sin actividad" filas={d.modulos.map((m) => ({ clave: m.k, etiqueta: m.k, n: m.n, texto: nf(m.n), onClick: () => poner({ modulo: m.k }), titulo: 'Filtrar por este módulo' }))} /></Tarjeta>
-          <Tarjeta clase={CAJA}><h4 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="users-round" /> Personas más activas</h4>
+          <Tarjeta clase={CAJA}><h4 className={cn(SUBTITULO, 'flex items-center gap-2 [&_svg]:size-4')}><Icono n="users-round" /> Personas más activas</h4>
             {d.top.length ? <ul className="m-0 grid list-none gap-2 p-0">{d.top.map((u) => <li key={u.id}><button type="button" className="flex w-full min-w-0 items-center gap-2 rounded-md border-0 bg-transparent p-2 text-left text-foreground pointer-coarse:min-h-12 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" onClick={() => poner({ usuario: String(u.id) })}>
               <span className="grid size-8 flex-none place-items-center rounded-full bg-primary text-2xs font-extrabold text-primary-foreground">{u.nombre.slice(0, 2).toUpperCase()}</span>
               <span className="flex min-w-0 flex-col"><b className="truncate text-sm">{u.nombre}</b><small className="text-xs text-muted-foreground">{nf(u.n)} evento(s){u.crit ? ` · ${u.crit} crítico(s)` : ''}</small></span></button></li>)}</ul>
