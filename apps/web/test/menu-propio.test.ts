@@ -34,6 +34,11 @@ describe('menuDe', () => {
     expect(m.accion?.href).toBe('/pacientes?nuevo=1');
     expect(esActual('/pacientes', '/pacientes', '?chip=saldo')).toBe(false);
   });
+  it('Historia clínica: Atender paciente con permiso de crear o editar historias', () => {
+    const m = menuDe('historia_clinica', (p) => (Array.isArray(p) ? p.includes('puede_editar_historia_clinica') : p === 'puede_editar_historia_clinica'))!;
+    expect(m.entradas.map((e) => e.l)).toEqual(['Expedientes', 'Mis pacientes', 'Control pendiente']);
+    expect(m.accion?.href).toBe('/historia-clinica?atender=1');
+  });
   it('un módulo sin menú propio sigue con la barra de vecinos', () => {
     expect(menuDe('contabilidad', () => true)).toBeNull();
   });
