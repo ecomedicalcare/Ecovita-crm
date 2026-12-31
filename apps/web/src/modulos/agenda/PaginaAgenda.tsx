@@ -1,7 +1,8 @@
 import { CabeceraPagina, Cargando, FalloLinea, Pagina, useYaAbierto } from '@/kit';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
+import { useNavegacion } from '@/marco/navegacion';
 import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia, hayCapaAbierta, usePaleta } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
@@ -61,13 +62,16 @@ const VISTAS: [string, string, string][] = [
 export function PaginaAgenda() {
   const navegar = useNavigate();
   const { puede } = useAuth();
+  const enApps = useNavegacion() === 'apps'; // map-4: «Nueva cita» ya está en el menú propio de arriba
   const { datos: op, error: errOp, recargar: recargarOp } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
   const hoy = op?.hoy ?? new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
   // ?vista= de la URL manda al cargar o al abrir un enlace (PestanasGoo la escribe al cambiar)
-  const vUrl = new URLSearchParams(location.search).get('vista');
+  // map-4: también al cambiar la URL sin salir de la Agenda (el menú propio de la vista aplicaciones enlaza cada vista)
+  const { search, key } = useLocation(); // key: PestanasGoo cambia ?vista con replaceState, sin que el enrutador lo vea
+  const vUrl = new URLSearchParams(search).get('vista');
   const deUrl = VISTAS.some((x) => x[0] === vUrl) ? vUrl! : null;
   const [vista, setVista] = useVista('agenda:vista', deUrl ?? 'day');
-  useEffect(() => { if (deUrl && deUrl !== vista) setVista(deUrl); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (deUrl && deUrl !== vista) setVista(deUrl); }, [deUrl, key]); // eslint-disable-line react-hooks/exhaustive-deps
   const [fecha, setFecha] = useVista('agenda:fecha', '');
   const [f, setF] = useVista('agenda:filtros', api.FILTROS_INICIO);
   const [rango, setRango] = useVista<[string, string]>('agenda:lista', ['', '']);
@@ -81,6 +85,13 @@ export function PaginaAgenda() {
   const verRapida = useCallback((c: CitaAgenda, el?: HTMLElement | null) => setRapida({ c, el: el ?? null }), []);
   const cerrarRapida = useCallback(() => setRapida(null), []);
   const [nueva, setNueva] = useState<PedidoCita | null>(null);
+  // map-4: «Nueva cita» del menú propio llega como ?nueva=1; abre el formulario y quita el parámetro
+  useEffect(() => {
+    if (!op?.perm.crear || !new URLSearchParams(search).has('nueva')) return;
+    setNueva({ fecha: vista === 'sala' ? hoy : fecha || hoy });
+    const n = new URLSearchParams(search); n.delete('nueva');
+    navegar({ search: n.toString() }, { replace: true });
+  }, [search, op?.perm.crear]); // eslint-disable-line react-hooks/exhaustive-deps
   const [espera, setEspera] = useState(false);
   const fe = fecha || hoy;
   const fechaVista = vista === 'sala' ? hoy : fe;
@@ -179,7 +190,7 @@ export function PaginaAgenda() {
       <header className="flex flex-col gap-2">
         <CabeceraPagina icono="calendar" titulo="Agenda" sub={fechaLargaHoy(hoy)} clase="mb-0 gap-x-4 gap-y-2" claseTexto="min-w-0" claseSub="mt-2"
           claseAcciones="flex-none print:hidden max-sm:w-full max-sm:*:flex-auto max-sm:*:justify-center"
-          acciones={op?.perm.crear && <Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>} />
+          acciones={op?.perm.crear && !enApps && <Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>} />
         <Franja k={k} sigue={k?.sigue ?? null} />
         <AvisoInsumos fecha={vista === 'sala' ? hoy : fe} />
         <AvisoFacturas />

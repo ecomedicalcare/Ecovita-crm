@@ -17,7 +17,7 @@ import { nombreCorto } from './nombres';
 export function MenuPropioBarra({ actual, menu, area }: { actual: ModuloCrm; menu: MenuPropio; area: AreaBarra | null }) {
   const { pathname, search } = useLocation();
   const nombre = nombreCorto(actual.k, actual.l);
-  const vecinos = itemsVecinos(area, pathname);
+  const vecinos = itemsVecinos(area, pathname, menu.entradas);
   return (
     <Fila etiqueta={`Menú de ${nombre}`}>
       <Link to="/apps" className={cn(ENLACE, 'px-2')} aria-label="Todas las aplicaciones" title="Todas las aplicaciones">
