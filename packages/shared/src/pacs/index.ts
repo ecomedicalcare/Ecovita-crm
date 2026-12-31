@@ -28,3 +28,4 @@ export * from './puente.js';
 export * from './critico.js';
 export * from './medidas-equipo.js';
 export * from './visor-nube.js';
+export * from './mapeo-pareo.js';
