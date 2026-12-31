@@ -26,7 +26,7 @@ export function MenuPropioBarra({ actual, menu, area }: { actual: ModuloCrm; men
     window.addEventListener('crm:url', leer);
     return () => window.removeEventListener('crm:url', leer);
   }, [deRuta]);
-  const { zona, caben } = useDesborde(menu.entradas.length);
+  const { zona, mas, caben } = useDesborde(menu.entradas.length);
   const fuera = menu.entradas.slice(caben);
   const nombre = nombreCorto(actual.k, actual.l);
   const vecinos = itemsVecinos(area, pathname, menu.entradas);
@@ -42,12 +42,12 @@ export function MenuPropioBarra({ actual, menu, area }: { actual: ModuloCrm; men
           <IconoLucide n="chevron-down" />
         </button>
       ) : (
-        <span className="flex shrink-0 items-center gap-2 px-3 text-sm font-semibold text-foreground">
+        <span className="flex shrink-0 items-center gap-2 px-4 text-sm font-semibold text-foreground">
           <IconoApp clave={actual.k} icono={actual.i} chico />
           {nombre}
         </span>
       )}
-      <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
+      <span aria-hidden className="mx-2 h-6 w-px shrink-0 bg-border" />
       <div ref={zona} className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
       {menu.entradas.map((e, i) => {
         const oculta = i >= caben ? 'hidden' : undefined;
@@ -70,7 +70,7 @@ export function MenuPropioBarra({ actual, menu, area }: { actual: ModuloCrm; men
         );
       })}
       {fuera.length > 0 && (
-        <button type="button" className={cn(ENLACE, fuera.some((e) => ('items' in e ? e.items : [e]).some((x) => esActual(x.href, pathname, search))) && ACTIVO)}
+        <button ref={mas} type="button" className={cn(ENLACE, fuera.some((e) => ('items' in e ? e.items : [e]).some((x) => esActual(x.href, pathname, search))) && ACTIVO)}
           aria-haspopup="menu" onClick={(ev) => abrirMenu(ev.currentTarget, itemsEntradas(fuera, pathname, search))}>
           <IconoLucide n="ellipsis" />
           Más
