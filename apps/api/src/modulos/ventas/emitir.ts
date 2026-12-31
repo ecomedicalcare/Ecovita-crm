@@ -9,6 +9,7 @@ import { asentarVenta } from './contab';
 import { enviarPronto, prepararEcf } from '../fiscal/ecf/envio';
 import { realizarCita } from '../agenda/realizar';
 import { citaDeVenta, type OpcCita } from './citaVenta';
+import { emparejarMapeosFactura } from './mapeoLineas';
 import { ordenesDeFactura } from '../clinico/ordenes';
 import { exigirLimiteCredito } from '../maestros/credito';
 
@@ -65,6 +66,8 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEm
     await ej(`UPDATE ventas.documentos SET estado = 'emitida', numero = :numero, ncf = :ncf, ncf_tipo_id = :tipo, secuencia_id = :sec, contacto_id = :contacto,
         vence = coalesce(vence, fecha + :dias::int), emitida_en = coalesce(:em::timestamptz, now()), emitida_por = :u WHERE id = :id`,
     { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId || null, contacto, dias: d.dias, u: q.uid, id, em: pre?.emitidaEn ?? null }, t);
+    // map-6: cada mapeo se pega a su Doppler (región y sistema); sin él no se emite
+    await emparejarMapeosFactura(t, id);
     // ag-4 · camino A: la factura de un estudio deja su cita en la Agenda (en la misma transacción: si falla, no se emite)
     const cita = await citaDeVenta(t, id, q.uid, { ...opc, en: pre?.emitidaEn ?? null });
     // fin-13b (H1, I1): la orden clínica de cada línea y unidad nace aquí, con su estudio PACS o su evaluación

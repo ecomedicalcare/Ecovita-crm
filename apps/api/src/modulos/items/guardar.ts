@@ -1,3 +1,4 @@
+import { sistemaVascular } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { guardarArchivo } from '@/lib/archivos';
 import { ej, tx, uno, type Cliente } from '@/lib/pg';
@@ -62,6 +63,12 @@ export async function guardarItem(q: Quien, i: Record<string, unknown>, p: Petic
     const reg = ['mi', 'cuello', 'ms', 'abdomen'].includes(s(i.mapeo_region)) ? s(i.mapeo_region) : null;
     await ej(`UPDATE finanzas.items SET mapeo_region = CASE WHEN tipo_item = 'servicio' THEN :r END, requiere_cita = CASE WHEN :r::text IS NOT NULL AND tipo_item = 'servicio' THEN false ELSE requiere_cita END
       WHERE id = :id`, { r: reg, id: nuevoId });
+  }
+  // map-6: el Doppler dice su región y su sistema; el mapeo, su sistema (su región es mapeo_region): así cada mapeo va con su Doppler
+  if ('vascular_sistema' in i || 'vascular_region' in i) {
+    const reg = ['mi', 'cuello', 'ms', 'abdomen'].includes(s(i.vascular_region)) ? s(i.vascular_region) : null, sis = sistemaVascular(i.vascular_sistema);
+    await ej(`UPDATE finanzas.items SET vascular_sistema = CASE WHEN tipo_item = 'servicio' AND (mapeo_region IS NOT NULL OR :r::text IS NOT NULL) THEN :s END,
+        vascular_region = CASE WHEN tipo_item <> 'servicio' THEN NULL WHEN mapeo_region IS NOT NULL THEN mapeo_region ELSE :r END WHERE id = :id`, { r: reg, s: sis, id: nuevoId });
   }
   if (img) await ej('UPDATE finanzas.items SET imagen_path = :img WHERE id = :id', { img, id: nuevoId });
   else if (i.quitar_imagen === true) await ej('UPDATE finanzas.items SET imagen_path = NULL WHERE id = :id', { id: nuevoId });

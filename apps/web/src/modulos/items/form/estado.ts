@@ -1,4 +1,4 @@
-import type { ItemDet, OpcionesItems, RegionMapa } from '@ecovita/shared';
+import type { ItemDet, OpcionesItems, RegionMapa, SistemaVascular } from '@ecovita/shared';
 
 /** Estado del formulario (los name del CRM): números como texto para no pelear con el teclado. */
 export interface FormItem {
@@ -10,13 +10,14 @@ export interface FormItem {
   /** ag-1c: sala o equipo que usa (0 = ninguno) */ recurso_id: number;
   /** res-1: reserva en línea */ web_visible: boolean; web_categoria: string; web_preparacion: string; web_destacado: boolean;
   /** map-1: región del mapa vascular que habilita ('' = no es un mapeo) */ mapeo_region: RegionMapa | '';
+  /** map-6: región del Doppler ('' = no es un Doppler) y sistema del Doppler o del mapeo */ vascular_region: RegionMapa | ''; vascular_sistema: SistemaVascular | '';
 }
 export const nuevoForm = (op: OpcionesItems): FormItem => ({
   id: 0, tipo_item: op.prefs.nuevo.tipo_item, nombre: '', estatus: 'activo', descripcion: '', categoria_id: op.prefs.nuevo.categoria_id, subcategoria_id: 0,
   unidad_id: op.prefs.nuevo.unidad_id, marca: '', precio: '0', itbis_pct: String(op.prefs.nuevo.itbis_pct), duracion_minutos: String(op.prefs.nuevo.duracion_minutos),
   stock_actual: '0', stock_minimo: '0', costo_promedio: '0', sku: '', codigo_barra: '', referencia: '', cuenta_compra_id: 0, cuenta_venta_id: 0, cuenta_costo_id: 0,
   imagen: null, imagen_b64: '', quitar_imagen: false, requiere_cita: op.prefs.nuevo.tipo_item === 'servicio', recurso_id: 0,
-  web_visible: false, web_categoria: '', web_preparacion: '', web_destacado: false, mapeo_region: '',
+  web_visible: false, web_categoria: '', web_preparacion: '', web_destacado: false, mapeo_region: '', vascular_region: '', vascular_sistema: '',
 });
 export const desdeItem = (it: ItemDet): FormItem => ({
   id: it.id, tipo_item: it.tipo_item, nombre: it.nombre, estatus: it.estatus === 'inactivo' ? 'inactivo' : 'activo', descripcion: it.descripcion, categoria_id: it.categoria_id ?? 0,
@@ -25,6 +26,7 @@ export const desdeItem = (it: ItemDet): FormItem => ({
   sku: it.sku, codigo_barra: it.codigo_barra, referencia: it.referencia, cuenta_compra_id: it.cuenta_compra_id ?? 0, cuenta_venta_id: it.cuenta_venta_id ?? 0,
   cuenta_costo_id: it.cuenta_costo_id ?? 0, imagen: it.imagen, imagen_b64: '', quitar_imagen: false, requiere_cita: it.requiere_cita ?? it.tipo_item === 'servicio', recurso_id: it.recurso_id ?? 0,
   web_visible: !!it.web_visible, web_categoria: it.web_categoria ?? '', web_preparacion: it.web_preparacion ?? '', web_destacado: !!it.web_destacado, mapeo_region: it.mapeo_region ?? '',
+  vascular_region: it.mapeo_region ? '' : it.vascular_region ?? '', vascular_sistema: it.vascular_sistema ?? '',
 });
 export type PonerForm = (c: Partial<FormItem>) => void;
 /** Imagen elegida → WEBP de 1200 px como máximo, en base64 (el CRM aceptaba hasta 4 MB). */

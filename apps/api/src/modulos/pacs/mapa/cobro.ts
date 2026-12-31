@@ -12,8 +12,11 @@ import { err, type Quien } from '../comun';
 export const QUE_MAPA = 'El mapeo vascular';
 
 /** Dentro de la transacción de «Agregar mapeo»: la orden «Por facturar» del mapeo. */
-export async function ordenDelMapeo(t: Cliente, estudioId: number, region: string, numero: string, uid: number): Promise<number> {
-  const it = await uno<{ id: number }>(`SELECT id::int FROM finanzas.items WHERE mapeo_region = :r AND deleted_at IS NULL ORDER BY coalesce(activo, true) DESC, id LIMIT 1`, { r: region }, t);
+export async function ordenDelMapeo(t: Cliente, estudioId: number, region: string, sistemas: string[], numero: string, uid: number): Promise<number> {
+  // map-6: el ítem del mismo sistema que se explora (arterial, venoso o ambos); si no hay, el de la región
+  const sis = sistemas.length > 1 ? 'ambos' : sistemas[0] ?? null;
+  const it = await uno<{ id: number }>(`SELECT id::int FROM finanzas.items WHERE mapeo_region = :r AND deleted_at IS NULL
+    ORDER BY coalesce(activo, true) DESC, (vascular_sistema IS NOT DISTINCT FROM :s::text) DESC, id LIMIT 1`, { r: region, s: sis }, t);
   if (!it) throw err('Para cobrar el mapeo, crea primero en Ítems el servicio «Mapeo vascular» de esta región (Ítems › servicio › Mapeo vascular).', 409, 'mapa_sin_item');
   const e = await uno<{ pid: number; cita: number | null }>('SELECT paciente_id::int AS pid, cita_id::int AS cita FROM pacs.estudios WHERE id = :e', { e: estudioId }, t);
   const o = await uno<{ id: number }>(`INSERT INTO clinico.ordenes (servicio, origen, paciente_id, cita_id, item_id, por_facturar, urgente, motivo_sin_factura, autorizado_por, creado_por)

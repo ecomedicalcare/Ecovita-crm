@@ -61,7 +61,7 @@ export function SeccionesItem({ f, op, poner, errores }: { f: FormItem; op: Opci
           <Interruptor etiqueta="Crea su cita al facturarlo" checked={f.requiere_cita} disabled={!!f.mapeo_region} onChange={(x) => poner({ requiere_cita: x.target.checked })} />
           <span className={SUB}>Encendido: al facturarlo (Ventas o POS) a un paciente se crea su cita en la Agenda, con PACS, evaluación e insumos. Apágalo en cargos que no son estudios.</span></div>}
       </div></Sec>
-      {serv && <Sec ico="route" t="Mapa vascular"><SeccionMapeo f={f} poner={poner} /></Sec>}
+      {serv && <Sec ico="route" t="Estudio vascular"><SeccionMapeo f={f} poner={poner} /></Sec>}
       {serv && <Sec ico="globe" t="Reserva en línea"><SeccionWeb f={f} poner={poner} /></Sec>}
       {inv && <Sec ico="boxes" t="Control de inventario"><div className={G3}>
         <Campo etiqueta="Stock actual" type="number" inputMode="decimal" step="0.01" min={0} value={f.stock_actual} onChange={(x) => poner({ stock_actual: x.target.value })} />

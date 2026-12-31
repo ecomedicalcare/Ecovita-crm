@@ -15,6 +15,12 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Mejora · Ítems: el Doppler y el mapeo dicen su región y si son arterial, venoso o ambos (en «Estudio vascular»).
+- Mejora · Ventas y Agenda: cada mapeo va con su Doppler de la misma región y sistema; un mapeo solo, sin su Doppler,
+  ya no se factura ni se agenda.
+- Mejora · PACS › Mapa vascular: el mapa se abre solo en el estudio de su Doppler y empieza con lo que se cobró
+  (venoso, arterial o ambos). Al firmar sin el mapa cobrado, Ecognia avisa antes.
+- Arreglo · PACS: el mapeo ya no crea un estudio vacío propio al completar la cita.
 - Nuevo · Vista Aplicaciones: Facturación tiene su propio menú arriba (Documentos, Caja, Equipos, Clientes, Informes
   y Configuración) y el botón «Nueva factura»; al tocar su nombre se ven los otros módulos de Finanzas. En el celular
   se abre tocando el título.

@@ -31,6 +31,7 @@ export interface DatosInformePacs {
 export interface GuardarInformePacs extends TextosInforme {
   estudio_id: number; medico_firmante_id: number | null; plantilla_id: number | null; finalizar: boolean; motivo_cambio?: string; base?: string;
   /** pacs-m1: el médico confirmó firmar pese al aviso del lado. */ lado_confirmado?: boolean;
+  /** map-6: el médico confirmó firmar sin el mapa vascular cobrado. */ mapa_confirmado?: boolean;
   /** pacs-m2 · F1: hallazgo crítico (al firmar nace el aviso pendiente). */ critico?: boolean; critico_texto?: string;
 }
 export interface RespGuardarInformePacs { ok: boolean; msg: string; estado: EstadoInformePacs; version: number; guardado: string; finalizado: boolean; /** Marca de la última escritura: se manda como `base` en el siguiente guardado. */ base: string }

@@ -1,4 +1,4 @@
-import { datosMapaZ, mapaVacio, mensajeMapaInvalido, regionMapa, type DatosMapa, type HabilitaMapa, type MapaPacs, type RegionMapa, type RespMapaPacs, type SistemaVaso } from '@ecovita/shared';
+import { datosMapaZ, mapaVacio, mensajeMapaInvalido, regionMapa, sistemaVascular, sistemasDelMapa, type DatosMapa, type HabilitaMapa, type MapaPacs, type RegionMapa, type RespMapaPacs, type SistemaVaso } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
@@ -16,18 +16,35 @@ const COLS = `id::int, version::int, region, cobro, congelado, datos, to_char(ac
 const leer = (f: Fila | null | undefined): MapaPacs | null => (f ? { ...f, datos: typeof f.datos === 'string' ? (JSON.parse(f.datos) as DatosMapa) : f.datos } : null);
 const vigente = async (estudioId: number) => leer(await uno<Fila>(`SELECT ${COLS} FROM pacs.mapas WHERE estudio_id = :e AND deleted_at IS NULL ORDER BY version DESC LIMIT 1`, { e: estudioId }));
 
-/** El servicio de mapeo que trae el estudio: el ítem del estudio o de su orden, o una línea de la factura de la orden. */
+/**
+ * El servicio de mapeo que trae el estudio. map-6 (Carlos, 31-dic-2026): el mapeo pegado a la línea del Doppler de este
+ * estudio (`linea_padre_id`) o el ítem de mapeo del estudio o de su orden. Las facturas de antes de map-6 (sin ningún
+ * mapeo pegado) siguen como antes: cualquier línea de mapeo de la factura de la orden.
+ */
 export async function habilitaMapa(estudioId: number): Promise<HabilitaMapa | null> {
-  const f = await sel<{ region: RegionMapa; origen: 'factura' | 'orden'; servicio: string }>(`
-    SELECT i.mapeo_region AS region, 'orden' AS origen, i.nombre AS servicio, 1 AS o FROM pacs.estudios e
-      LEFT JOIN clinico.ordenes o ON o.id = e.orden_id JOIN finanzas.items i ON i.id IN (e.item_id, o.item_id)
-      WHERE e.id = :e AND i.mapeo_region IS NOT NULL AND i.deleted_at IS NULL
+  const f = await sel<{ region: RegionMapa; origen: 'factura' | 'orden'; servicio: string; sis: string | null; sis_dop: string | null }>(`
+    WITH e AS (SELECT e.item_id, o.item_id AS o_item, o.factura_id, o.factura_linea_id,
+        (SELECT i.vascular_sistema FROM finanzas.items i WHERE i.id = coalesce(e.item_id, o.item_id)) AS sis_dop
+      FROM pacs.estudios e LEFT JOIN clinico.ordenes o ON o.id = e.orden_id AND o.estado <> 'anulada' WHERE e.id = :e)
+    SELECT i.mapeo_region AS region, 'factura' AS origen, i.nombre AS servicio, i.vascular_sistema AS sis, e.sis_dop, 1 AS o FROM e
+      JOIN ventas.lineas l ON l.documento_id = e.factura_id AND l.linea_padre_id = e.factura_linea_id JOIN finanzas.items i ON i.id = l.item_id
+      WHERE i.mapeo_region IS NOT NULL
     UNION ALL
-    SELECT i.mapeo_region, 'factura', i.nombre, 2 FROM pacs.estudios e JOIN clinico.ordenes o ON o.id = e.orden_id AND o.estado <> 'anulada'
-      JOIN ventas.lineas l ON l.documento_id = o.factura_id JOIN finanzas.items i ON i.id = l.item_id
-      WHERE e.id = :e AND i.mapeo_region IS NOT NULL
-    ORDER BY 4 LIMIT 1`, { e: estudioId });
-  return f[0] ? { region: f[0].region, origen: f[0].origen, servicio: f[0].servicio } : null;
+    SELECT i.mapeo_region, 'orden', i.nombre, i.vascular_sistema, e.sis_dop, 2 FROM e JOIN finanzas.items i ON i.id IN (e.item_id, e.o_item)
+      WHERE i.mapeo_region IS NOT NULL AND i.deleted_at IS NULL
+    UNION ALL
+    SELECT i.mapeo_region, 'factura', i.nombre, i.vascular_sistema, e.sis_dop, 3 FROM e JOIN ventas.lineas l ON l.documento_id = e.factura_id
+      JOIN finanzas.items i ON i.id = l.item_id
+      WHERE i.mapeo_region IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ventas.lineas x WHERE x.documento_id = e.factura_id AND x.linea_padre_id IS NOT NULL)
+    ORDER BY 6 LIMIT 1`, { e: estudioId });
+  const x = f[0];
+  return x ? { region: x.region, origen: x.origen, servicio: x.servicio, sistemas: sistemasDelMapa(sistemaVascular(x.sis), sistemaVascular(x.sis_dop)) } : null;
+}
+
+/** map-6 (D3 de Carlos: solo avisar): se cobró el mapeo y el estudio todavía no tiene mapa. */
+export async function mapaFalta(estudioId: number): Promise<boolean> {
+  if (await uno('SELECT 1 AS x FROM pacs.mapas WHERE estudio_id = :e AND deleted_at IS NULL', { e: estudioId })) return false;
+  return !!(await habilitaMapa(estudioId));
 }
 
 const informeFirmado = async (estudioId: number) =>
@@ -56,14 +73,15 @@ export async function crearMapa(q: Quien, i: Entrada, p: Peticion) {
   const hab = await habilitaMapa(e);
   const region = (hab?.region ?? s(i.region)) as RegionMapa;
   if (!regionMapa(region)) throw err('Elige la región del mapa.');
-  const sistemas = (Array.isArray(i.sistemas) ? i.sistemas : []).filter((x): x is SistemaVaso => x === 'arterial' || x === 'venoso');
+  // map-6: con el mapeo pegado a su Doppler, los sistemas los dice el servicio cobrado (no se elige otro)
+  const sistemas = hab?.sistemas ?? (Array.isArray(i.sistemas) ? i.sistemas : []).filter((x): x is SistemaVaso => x === 'arterial' || x === 'venoso');
   if (!sistemas.length) throw err('Elige arterial, venoso o ambos.');
   if (!hab && i.sin_orden !== true) throw err('El estudio no trae el servicio «Mapeo vascular». Confirma que lo agregas pendiente de cobro.', 409, 'mapa_sin_orden');
   const r = await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_mapa_${e}` }, c);
     if (await uno('SELECT 1 FROM pacs.mapas WHERE estudio_id = :e AND deleted_at IS NULL', { e }, c)) throw err('Este estudio ya tiene su mapa.', 409, 'mapa_existe');
     // map-2b: sin el servicio en la orden, el mapeo deja su orden «Por facturar» (Caja y Agenda) y retiene la entrega
-    const orden = hab ? null : await ordenDelMapeo(c, e, region, est.num, q.uid);
+    const orden = hab ? null : await ordenDelMapeo(c, e, region, sistemas, est.num, q.uid);
     return uno<{ id: number }>(`INSERT INTO pacs.mapas (estudio_id, region, datos, cobro, orden_id, creado_por, actualizado_por)
       VALUES (:e, :r, :d::jsonb, :c, :o, :u, :u) RETURNING id::int`, { e, r: region, d: JSON.stringify(mapaVacio(region, sistemas, i.fistula === true)), c: hab ? 'orden' : 'pendiente', o: orden, u: q.uid }, c);
   });
