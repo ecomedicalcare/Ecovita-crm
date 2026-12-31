@@ -34,7 +34,7 @@ export function ModalTv({ abierto, onCerrar }: { abierto: boolean; onCerrar: () 
       <Apilado>
         {e ? <>
           <Campo etiqueta="Enlace vigente" type="url" readOnly value={url} onFocus={(x) => x.target.select()} />
-          <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground"><Icono n="clock" /> Vence el {new Date(e.vence).toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' })}. Ábrelo en la TV; no pide iniciar sesión.</p>
+          <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground"><Icono n="clock" /> Vence el {new Date(e.vence).toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' }).replace(/\.$/, '')}. Ábrelo en la TV; no pide iniciar sesión.</p>
           <div className={PIE_PANEL}>
             <Boton variante="primary" icono="copy" onClick={() => void (navigator.clipboard?.writeText(url) ?? Promise.reject(new Error())).then(() => toast('ok', 'Enlace copiado.'), () => toast('error', 'No se pudo copiar: selecciona el enlace y cópialo a mano.'))}>Copiar enlace</Boton>
             <Boton variante="ghost" icono="external-link" onClick={() => window.open(url, '_blank', 'noopener')}>Abrir enlace</Boton>
