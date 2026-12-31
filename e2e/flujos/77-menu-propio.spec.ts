@@ -160,6 +160,13 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await expect(page.getByRole('menuitem', { name: 'Configuración' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(ag.getByRole('link', { name: 'Configuración' })).toBeHidden();
+  // La barra empieza donde empieza la página (ESP-3): en Ventas el título lleva el relleno de la página
+  await page.goto('/ventas');
+  await expect(page.locator('main h1')).toBeVisible();
+  await page.waitForTimeout(300);
+  const x = async (l: ReturnType<typeof page.locator>) => (await l.boundingBox())!.x;
+  const inicioBarra = page.getByRole('navigation', { name: 'Menú de Facturación' }).getByRole('link', { name: 'Todas las aplicaciones' });
+  expect(Math.abs((await x(inicioBarra)) - (await x(page.locator('.ck-page > *').first())))).toBeLessThanOrEqual(2);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
