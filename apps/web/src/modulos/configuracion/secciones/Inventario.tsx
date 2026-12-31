@@ -34,7 +34,7 @@ export function Inventario() {
       return <>
         <section className={VISTAZO} aria-label="De un vistazo">
           <div className={CELDA_PRINCIPAL}><span className={LOGO_CELDA}><Icono n="warehouse" /></span>
-            <div className={CELDA}><small>Inventario</small><b>{nf(e.articulos)} artículos activos</b><span>{nf(s.b<string[]>('inv_areas').length)} áreas · {nf(s.b<string[]>('inv_unidades').length)} unidades</span></div></div>
+            <div><small>Inventario</small><b>{nf(e.articulos)} artículos activos</b><span>{nf(s.b<string[]>('inv_areas').length)} áreas · {nf(s.b<string[]>('inv_unidades').length)} unidades</span></div></div>
           <div className={CELDA}><small>Con estas reglas, hoy</small><b><em className="text-aviso-texto not-italic">{nf(reponer)}</em> por reponer · <em className="text-destructive-texto not-italic">{nf(bajo)}</em> bajo mínimo</b><span>de {nf(e.stock.length)} con mínimo definido</span></div>
           <div className={CELDA}><small>Por vencer</small><b><em className="text-aviso-texto not-italic">{nf(vencer)}</em> en {dv} días</b><span>artículos con existencia y fecha de vencimiento</span></div>
         </section>
@@ -46,8 +46,8 @@ export function Inventario() {
             <CampoNumero etiqueta="«Por reponer» cuando la existencia baja de" unidad="× el mínimo" decimales min={1.1} max={5} valor={s.b<string>('inv_factor_por_reponer')} onCambiar={(v) => s.poner('inv_factor_por_reponer', v)}
               ayuda={`Ej.: con mínimo 10 → «Por reponer» desde ${Math.round(10 * f * 10) / 10} unidades; «Bajo mínimo» desde 10.`} />
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-0.5 overflow-hidden rounded-xl" aria-hidden="true">{([['bg-destructive/12 text-destructive-texto', 'Bajo mínimo', '≤ mínimo'], ['bg-aviso/12 text-aviso-texto', 'Por reponer', `≤ ${f.toFixed(2).replace(/\.?0+$/, '')} × mínimo`], ['bg-ok/12 text-ok-texto', 'Bien', 'por encima']] as const).map(([c, t, d]) =>
-            <span key={t} className={cn('flex flex-col px-2.5 py-2 text-xs font-extrabold', c)}>{t}<small className="text-2xs font-semibold text-muted-foreground">{d}</small></span>)}</div>
+          <div className="mt-4 grid grid-cols-3 gap-1 overflow-hidden rounded-md" aria-hidden="true">{([['bg-destructive/12 text-destructive-texto', 'Bajo mínimo', '≤ mínimo'], ['bg-aviso/12 text-aviso-texto', 'Por reponer', `≤ ${f.toFixed(2).replace(/\.?0+$/, '')} × mínimo`], ['bg-ok/12 text-ok-texto', 'Bien', 'por encima']] as const).map(([c, t, d]) =>
+            <span key={t} className={cn('flex flex-col px-2 py-2 text-xs font-extrabold', c)}>{t}<small className="text-2xs font-semibold text-muted-foreground">{d}</small></span>)}</div>
         </Tarjeta>
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           <Lista s={s} k="inv_areas" id="cfgInvAreas" icono="map-pin" tinte="indigo" titulo="Áreas del centro" desc="Destinos de las salidas y consumo por área" hint="Una por línea. Las áreas ya usadas en movimientos anteriores se conservan en el historial." />

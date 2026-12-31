@@ -19,16 +19,16 @@ const hace = (iso: string) => { const m = Math.max(0, Math.round((Date.now() - D
 /** Caja de una lista del monitor con su título; `ancha` ocupa toda la fila. */
 function Caja({ icono, titulo, nota, ancha, children }: { icono: string; titulo: string; nota?: ReactNode; ancha?: boolean; children: ReactNode }) {
   return (
-    <section className={cn('min-w-0 rounded-2xl bg-muted/60 p-4', ancha && 'lg:col-span-3')}>
-      <h4 className={cn(SUBTITULO, 'mb-2 flex flex-wrap items-center gap-1.5 [&_svg]:size-4')}><Icono n={icono} /> {titulo} {nota && <small className="font-medium tracking-normal normal-case">{nota}</small>}</h4>
+    <section className={cn('min-w-0 rounded-md bg-muted/60 p-4', ancha && 'lg:col-span-3')}>
+      <h4 className={cn(SUBTITULO, 'mb-2 flex flex-wrap items-center gap-2 [&_svg]:size-4')}><Icono n={icono} /> {titulo} {nota && <small className="font-medium tracking-normal normal-case">{nota}</small>}</h4>
       {children}
     </section>
   );
 }
 /** Lista del monitor; `desliza` limita el alto y se desliza (intentos y sesiones). */
-const LISTA = 'm-0 grid list-none gap-1.5 p-0';
+const LISTA = 'm-0 grid list-none gap-2 p-0';
 const DESLIZA = 'max-h-60 overflow-auto';
-const FILA = 'flex min-w-0 items-center gap-3 rounded-xl bg-card px-2.5 py-2';
+const FILA = 'flex min-w-0 items-center gap-4 rounded-md bg-card px-2 py-2';
 const TEXTO = 'flex min-w-0 flex-1 flex-col [&_b]:inline-flex [&_b]:flex-wrap [&_b]:items-center [&_b]:gap-1 [&_b]:text-sm [&_small]:text-xs [&_small]:wrap-anywhere [&_small]:text-muted-foreground';
 const vacio = (t: string) => <li className="py-2 text-center text-sm text-muted-foreground">{t}</li>;
 
@@ -51,7 +51,7 @@ export function MonitorSeg() {
       extra={<BotonIcono icono="refresh-cw" etiqueta="Actualizar ahora" onClick={() => recargar()} />}>
       {!d ? <div className="min-h-200" aria-busy="true"><Cargando n={3} /></div> : <div className="flex min-w-0 flex-col gap-4">
         <TarjetasCifra cifras={cifras} etiqueta="Seguridad de un vistazo" />
-        {(d.sin2faExigido.length > 0 || d.kpi.pendientes > 0) && <p className="m-0 flex items-start gap-2 rounded-xl border border-aviso/35 bg-aviso/12 px-3 py-3 text-sm [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-aviso-texto"><Icono n="triangle-alert" /><span>
+        {(d.sin2faExigido.length > 0 || d.kpi.pendientes > 0) && <p className="m-0 flex items-start gap-2 rounded-md border border-aviso/35 bg-aviso/12 px-4 py-4 text-sm [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-aviso-texto"><Icono n="triangle-alert" /><span>
           {d.sin2faExigido.length > 0 && <>Deben activar la verificación en 2 pasos y aún no la tienen: <b>{d.sin2faExigido.join(', ')}</b>. </>}
           {d.kpi.pendientes > 0 && <>Hay <b>{d.kpi.pendientes}</b> {d.kpi.pendientes === 1 ? 'solicitud' : 'solicitudes'} de acceso esperando en Usuarios › Solicitudes.</>}</span></p>}
         <TarjetaGrafica clave="cfg-seg-14d" icono="activity" titulo="Últimos 14 días" sub="Ingresos e intentos fallidos por día">
@@ -72,7 +72,7 @@ export function MonitorSeg() {
               <span className="grid size-8 flex-none place-items-center rounded-lg bg-primary/12 text-primary dark:text-primary-claro [&_svg]:size-4"><Icono n={x.ico} /></span>
               <span className={TEXTO}><b>{x.nombre} {x.actual && <Insignia tono="ok">Esta sesión</Insignia>} {x.dosfa && <Insignia icono="smartphone"><abbr title="Con verificación en 2 pasos" className="no-underline">2FA</abbr></Insignia>}</b>
                 <small>{x.rol} · {x.equipo} · {x.ip || 'sin IP'} · activa {hace(x.actividad)} · desde {hora(x.inicio)}</small></span>
-              {!x.actual && <span className="flex flex-none gap-0.5"><BotonIcono icono="log-out" etiqueta="Cerrar esta sesión" onClick={() => void hacer('cerrar_sesion', x.id, `¿Cerrar esta sesión de ${x.nombre}?`, 'Cerrar sesión')} />
+              {!x.actual && <span className="flex flex-none gap-1"><BotonIcono icono="log-out" etiqueta="Cerrar esta sesión" onClick={() => void hacer('cerrar_sesion', x.id, `¿Cerrar esta sesión de ${x.nombre}?`, 'Cerrar sesión')} />
                 <BotonIcono icono="power" tono="danger" etiqueta="Cerrar todas sus sesiones" onClick={() => void hacer('cerrar_sesiones_usuario', x.uid, `¿Cerrar todas las sesiones de ${x.nombre}?`, 'Cerrar todas')} /></span>}</li>)
               : vacio('Nadie conectado ahora')}</ul></Caja>
         </div>

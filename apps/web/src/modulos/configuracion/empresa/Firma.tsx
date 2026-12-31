@@ -74,7 +74,7 @@ export function SeccionFirma({ b, img, setImg }: P) {
           <small className={AYUDA}>Recomendado: 25 mm · El sello se dibuja circular en el PDF.</small></div>
         <Fila titulo="Mostrar sello institucional en documentos" desc="Aplica a Nota de Evolución, Informes PACS y demás módulos que usan el sello de la clínica">
           <Interruptor checked={a.clinic_sello_mostrar} onChange={(e) => b.poner('clinic_sello_mostrar', e.target.checked)} aria-label="Mostrar sello institucional" /></Fila>
-        <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-dashed border-border p-4">
+        <div className="flex min-w-0 flex-col gap-4 rounded-md border border-dashed border-border p-4">
           <Fila titulo={<><Icono n="file-signature" /> Mostrar sello en documentos legales</>} desc="Consentimiento informado y demás documentos médico-legales (en pantalla y en el PDF firmado). Se guarda al instante.">
             <Interruptor checked={a.clinic_sello_legal_mostrar} onChange={(e) => void b.selloLegal(e.target.checked, a.clinic_sello_legal_mm)} aria-label="Sello en documentos legales" /></Fila>
           <div className={MEDIDAS}>
@@ -92,7 +92,7 @@ export function SeccionFirma({ b, img, setImg }: P) {
 
       <Tarjeta id="cfgMembrete" icono="file-text" titulo="Así se ve en el PDF" desc="Membrete, firma del director y sello con los datos de arriba. Cambia mientras escribes, subes o mueves los tamaños.">
         <div className="mx-auto flex aspect-carta w-136 max-w-full flex-col gap-2 rounded-md bg-papel px-7 py-6 text-xs text-cfg-oscuro shadow-hoja" aria-label="Vista previa del membrete">
-          <div className="flex items-center gap-3 border-b-2 border-cfg-membrete pb-2">
+          <div className="flex items-center gap-4 border-b-2 border-cfg-membrete pb-2">
             {a.clinic_logo_mostrar && <span className="grid h-11 logo-hoja place-items-center font-extrabold text-cfg-membrete [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain" style={{ ['--w' as string]: a.clinic_logo_width_mm }}><LogoClinica b={b} img={img} /></span>}
             <div className="min-w-0 flex-1"><b>{a.clinic_name}</b><small className="block text-papel-tenue italic">{a.clinic_slogan}</small></div>
             <div className="text-right text-papel-tenue">RNC {a.clinic_rnc}<br />{a.clinic_phone}</div>

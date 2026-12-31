@@ -59,7 +59,7 @@ export function Impuestos() {
       <div className={CELDA}><small>Predeterminado en ventas</small><b>{pv ? `${pv.nombre}` : 'Sin elegir'}</b><span>{pv ? pct(pv.tasa) : 'Elige uno abajo'}</span></div>
       <div className={CELDA}><small>Predeterminado en compras</small><b>{pc ? `${pc.nombre}` : 'Sin elegir'}</b><span>{pc ? pct(pc.tasa) : 'Elige uno abajo'}</span></div>
     </section>
-    <div className="flex flex-wrap items-center justify-between gap-2"><span className={cn(AYUDA, 'flex items-center gap-1.5')}><Icono n="info" /> Los servicios de salud están exentos de ITBIS: por eso «Exento» es el predeterminado de ventas.</span>
+    <div className="flex flex-wrap items-center justify-between gap-2"><span className={cn(AYUDA, 'flex items-center gap-2')}><Icono n="info" /> Los servicios de salud están exentos de ITBIS: por eso «Exento» es el predeterminado de ventas.</span>
       <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nuevo impuesto</Boton></div>
     {grupo('Impuestos', 'ITBIS, propina legal, ISC y otros que se suman a la factura', 'receipt', lista.filter((x) => !x.tipo.startsWith('ret_')), 'cfgImpVen')}
     {grupo('Retenciones', 'Lo que la clínica retiene al pagar (ITBIS e ISR); se declaran en el IR-17', 'arrow-down-to-line', lista.filter((x) => x.tipo.startsWith('ret_')), 'cfgImpRet')}

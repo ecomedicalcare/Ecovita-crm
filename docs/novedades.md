@@ -16,6 +16,11 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Mejora · Configuración: más aire entre una tarjeta y la siguiente, y espacios y esquinas parejos en todas las secciones.
+- Arreglo · Configuración: al tocar una opción del índice de una sección, el título ya no queda tapado por la barra de arriba.
+- Mejora · Configuración: el canal de correo sin configurar ya no se pinta de naranja fuerte; se ve como aviso suave.
+- Mejora · Configuración: en el celular, los filtros de la bitácora y los colores de los documentos legales son más fáciles
+  de tocar, y los nombres de los módulos en Permisos ya no se cortan.
 - Arreglo · Panel principal: al elegir un período personalizado, los números no cambian hasta que aplicas las dos fechas,
   y la instantánea avisa cuando se descargó.
 - Mejora · Panel principal: la parte de arriba es más limpia y las cifras se ven antes; el saludo y sus botones van

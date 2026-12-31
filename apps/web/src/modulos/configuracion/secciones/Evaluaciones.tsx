@@ -16,7 +16,7 @@ type K = keyof typeof TEXTOS_EVAL;
 const REGLA = ({ s, k, ico, t, d }: { s: Seccion; k: string; ico: string; t: string; d: string }) => {
   const si = s.b<boolean>(k);
   return (
-    <label className={cn('flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border px-3 py-3', si ? 'border-ok/55 bg-ok/8' : 'border-border')}>
+    <label className={cn('flex min-w-0 cursor-pointer items-center gap-4 rounded-md border px-4 py-4', si ? 'border-ok/55 bg-ok/8' : 'border-border')}>
       <span className={cn('grid size-8 flex-none place-items-center rounded-lg bg-muted [&_svg]:size-4', si ? 'text-ok-texto' : 'text-muted-foreground')}><Icono n={ico} /></span>
       <span className="flex min-w-0 flex-1 flex-col"><b className="text-sm">{t}</b><small className="text-xs text-muted-foreground">{d}</small></span>
       <Interruptor checked={si} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></label>);
@@ -50,21 +50,21 @@ function Hoja({ s }: { s: Seccion }) {
   const lado = s.b<string>('eval_pdf_sello_posicion') === 'lado', on = (k: string) => s.b<boolean>(k);
   return (
     <aside className={PREVIA} aria-label="Vista previa del cierre de la evaluación">
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="eye" /> Así se ve</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={cn(SUBTITULO, 'flex items-center gap-2 [&_svg]:size-4')}><Icono n="eye" /> Así se ve</h3>
         <Alternar etiqueta="Motivo de ejemplo" valor={motivo} onCambiar={setMotivo} opciones={[{ valor: 'general', etiqueta: 'General' }, { valor: 'laboral', etiqueta: 'Laboral' }]} /></div>
       <div className="flex flex-col gap-2 rounded-md border-t-4 border-ficha-sello bg-papel p-4 text-hoja leading-normal text-papel-texto shadow-hoja">
-        <header className="flex flex-col border-b border-papel-linea pb-1.5"><b className="text-xs tracking-widest text-ficha-sello">EVALUACIÓN MÉDICA</b><span>Juan Ejemplo Rosario · <em className="text-papel-tenue">{lab ? 'Laboral y pre-empleo' : 'Chequeo general'}</em></span></header>
+        <header className="flex flex-col border-b border-papel-linea pb-2"><b className="text-xs tracking-widest text-ficha-sello">EVALUACIÓN MÉDICA</b><span>Juan Ejemplo Rosario · <em className="text-papel-tenue">{lab ? 'Laboral y pre-empleo' : 'Chequeo general'}</em></span></header>
         <div className={FILA_HOJA}><span>Observaciones</span><p>{s.b<string>('eval_obs_default') || <i>(en blanco)</i>}</p></div>
         {(lab || on('eval_aptitud_siempre')) && <div className={FILA_HOJA}><span>Aptitud laboral</span><p><b className="text-cert-tinta">APTO</b> para el puesto solicitado</p></div>}
         <div className={FILA_HOJA}><span>Antidopaje</span><p>{['THC', 'COC', 'AMP', 'OPI', 'PCP'].map((x) => `${x}: ${s.b<string>('eval_tox_normal_texto') || 'Negativo'}`).join(' · ')}</p></div>
         <div className="font-bold text-ficha-sello">{v ? `Vigente hasta el ${fin.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })}` : 'Sin vigencia'}</div>
         <div className={cn('my-1 flex items-center', lado ? 'flex-row justify-center gap-4' : 'flex-col gap-1')}>
           <div className={cn('flex flex-col items-center', apagado(on('eval_pdf_firma')))}><svg viewBox="0 0 120 30" className="h-6 w-24 text-ficha-tinta" aria-hidden="true"><path d="M4 22c10-14 16-16 18-8s-4 12 2 6 10-14 14-10-2 12 6 6 8-8 12-4 4 6 12 2 10-6 16-4 12 2 18 0" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-            <span className="border-t border-papel-linea pt-0.5 text-ficha-sm">Dra. Ana Pérez · Médico evaluador</span></div>
+            <span className="border-t border-papel-linea pt-1 text-ficha-sm">Dra. Ana Pérez · Médico evaluador</span></div>
           <div className={cn('grid size-14 flex-none -rotate-12 place-items-center rounded-full border-2 border-cert-sello p-1 text-center text-ficha-xs leading-tight font-extrabold text-cert-sello', apagado(on('eval_pdf_sello_medico')))}><span>DRA. ANA PÉREZ<br />EXEQ. 000-00</span></div>
         </div>
         <div className="rounded-md bg-papel-linea/30 p-2 [&_p]:my-1"><b>Declaración del paciente</b><p>{r(s.b<string>('eval_texto_declaracion'))}</p>{lab && <p>{r(s.b<string>('eval_texto_autorizacion'))}</p>}
-          <div className="mt-4 flex flex-col items-center text-ficha-sm"><span className="mb-0.5 w-32 border-t border-papel-linea" />Firma del paciente</div></div>
+          <div className="mt-4 flex flex-col items-center text-ficha-sm"><span className="mb-1 w-32 border-t border-papel-linea" />Firma del paciente</div></div>
         {on('eval_pdf_confidencial') && <p className="m-0 text-ficha-sm text-papel-tenue italic">{r(s.b<string>('eval_texto_confidencial'))}</p>}
       </div>
     </aside>
@@ -83,7 +83,7 @@ export function Evaluaciones() {
           <div className={CELDA}><small>Vigencia por defecto</small><b>{v ? `${v} días` : 'Sin vigencia'}</b><span>se cambia en cada evaluación</span></div>
           <div className={CELDA}><small>Aptitud laboral</small><b>{s.b<boolean>('eval_aptitud_siempre') ? 'Siempre' : 'Solo laboral'}</b><span>cuándo aparece en el formulario</span></div>
         </section>
-        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Evaluación médica">
+        <Deslizable como="nav" data-sin-diferir="" className={NAV_SECCIONES} aria-label="Secciones de Evaluación médica">
           <a href="#cfgEvForm1"><Icono n="clipboard-list" /> Formulario</a><a href="#cfgEvPdf"><Icono n="pen-line" /> Firma y PDF</a><a href="#cfgEvTextos"><Icono n="signature" /> Declaración</a>
         </Deslizable>
         <div className={CON_PREVIA}>

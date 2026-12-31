@@ -62,11 +62,14 @@ capturas en claro y oscuro. Las capturas están en `/mnt/project-files/configura
 |---|---|---|---|---|
 | TAC-01 | Importante | 19 controles de **menos de 44 px** en el celular. | Filtros por tabla de Bitácora (8 de 28 px), selector de color de Documentos legales (7 de 32 px), nombres de perfil en «Avisos al administrador» (3 enlaces de 18 px), casilla de Ponche (16 px). | `pointer-coarse:` a 48 px de alto (o un área táctil mayor) con 8 px entre ellos. |
 | TXT-01 | Mejora | Texto cortado. | Compras: «02 · Gastos por trabajos, sumi…» cortado de golpe, sin puntos suspensivos, a 390 y 768. Comunicaciones: «Faltan datos» con puntos a 768. Permisos: nombres de módulo cortados a 768. Horarios: «8:00 – 1:00» en la barra a 390. | Dejar que pase a dos líneas (`wrap-anywhere` / `line-clamp-2`) o mostrar el texto completo debajo. |
-| TXT-02 | Mejora | Textos. | La barra del celular dice «Comunicacion», sin tilde. En el celular, Documentos legales dice «la hoja de la derecha», pero ahí la hoja queda debajo. | Corregir el título y decir «la vista previa». |
+| TXT-02 | Mejora | Textos. | En el celular, Documentos legales dice «la hoja de la derecha», pero ahí la hoja queda debajo. | Decir «la vista previa». |
 
 ### Fuera del módulo (no se cuenta en la nota)
 - En el celular quedan unos 60 px vacíos entre la barra superior y el subtítulo, porque el `h1` está oculto. Pasa igual en Contactos, así que es del marco (`CabeceraPagina`), no de Configuración.
 - El desborde de 4 px a 240 px que se anotó el 26-dic sigue siendo del marco.
+- En el celular, el encabezado corta «Comunicaciones» sin puntos suspensivos (se lee «Comunicacion»): es del marco.
+- El valor elegido de `components/ui/select.tsx` se corta de golpe (`line-clamp-1` no funciona junto con `flex`). Pasa en
+  Compras, pero es de la pieza común y se arregla en el kit, no aquí.
 
 ## Tandas propuestas
 - **S (rápida, ~1 h):** ESP-01, SCR-01, SCR-03, EST-01, TXT-02. Son 5 arreglos en pocas líneas, y se notan en todas las secciones.
@@ -74,3 +77,20 @@ capturas en claro y oscuro. Las capturas están en `/mnt/project-files/configura
 - **L (por archivo, ~4 h):** ESP-02 y TAR-01/TAR-02. Son las 143 medidas fuera de escala y los radios, con antes/después por área.
 
 Cada tanda cierra con `guardian-espaciado`, capturas a 390/768/1440 en claro y oscuro y `npm run verificar`.
+
+## Aplicado en esta ronda (31-dic-2026)
+Con la aprobación permanente de Carlos (25-dic) se aplicaron las tres tandas en el mismo PR:
+- **S:** ESP-01 (24 px entre tarjetas), SCR-01 (`DESTINO`: toda tarjeta con `id` lleva `scroll-mt-34`; medido, el título
+  queda en y = 119 con el índice terminando en 111), SCR-03 (`data-sin-diferir` en los 6 índices), EST-01 (aviso suave)
+  y TXT-02.
+- **M:** TAC-01 (filas de `ListaBarras` del kit a 44 px en táctil, muestras de color a 48 px y enlaces del índice a 48 px),
+  TXT-01 (insignia del proveedor sin encoger, nombres de Permisos en varias líneas), EST-02 (sin caja interior en Legales,
+  Inventario y PACS) y EST-03.
+- **L:** 175 medidas pasadas a 8/16/24 y radios interiores a `rounded-md`, en 47 archivos. Las celdas del vistazo y las
+  tarjetas del centro pasan a `rounded-lg`, que es el radio del kit.
+- **Correcciones al informe:** SCR-02 ya estaba resuelto, porque `Deslizable` desvanece el borde del índice. SCR-04 es
+  como está diseñado: la barra flota con aire alrededor en todo el CRM.
+- **Pasada de `guardian-espaciado`:** se aplicaron 9 de sus 10 puntos. Queda la lista «Horas exactas por día» de
+  Horarios, que es una caja dentro de la tarjeta; la reorganización va aparte con antes/después.
+- **Excepciones a propósito:** las barras de la semana de Horarios, las fichas tipo insignia (`FICHA`, `MONO`, `SERIE`), la
+  hoja de ejemplo de Firma (simula márgenes de papel) y el teléfono de muestra de Legales.

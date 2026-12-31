@@ -17,13 +17,13 @@ import { AYUDA, BARRA_USO, CELDA, CELDA_PRINCIPAL, CON_PREVIA, ICONO_TONO, LOGO_
 export { Rango };
 
 /** Raya de firma de la hoja de ejemplo; `tenue` cuando esa firma es opcional. */
-const firma = (tenue: boolean) => cn('flex flex-col items-center gap-0.5 text-center', tenue && 'opacity-55');
+const firma = (tenue: boolean) => cn('flex flex-col items-center gap-1 text-center', tenue && 'opacity-55');
 const RAYA_FIRMA = 'h-6 w-4/5 border-b border-papel-linea';
 
 function Firmantes({ s }: { s: Seccion }) {
   const edad = s.b<number>('dl_mayoria_edad'), tes = s.b<string>('dl_testigo'), on = (k: string) => s.b<boolean>(k);
   return (
-    <Tarjeta id="cfgDlFirmantes" icono="users-round" tinte="violet" titulo="Quién firma" desc="Paciente o representante, testigo y médico. La hoja de la derecha muestra cómo quedan las firmas.">
+    <Tarjeta id="cfgDlFirmantes" icono="users-round" tinte="violet" titulo="Quién firma" desc="Paciente o representante, testigo y médico. La vista previa muestra cómo quedan las firmas.">
       <div className={CON_PREVIA}>
         <div className="flex min-w-0 flex-col gap-4">
           <Rotulo><Icono n="baby" /> Mayoría de edad</Rotulo>
@@ -69,9 +69,9 @@ function Kiosco({ s }: { s: Seccion }) {
           <Fila titulo="Botón «Leer en voz alta»" desc="Usa la voz en español de la tableta; si no tiene, se esconde solo"><Interruptor checked={s.b<boolean>('dl_k_voz')} onChange={(e) => s.poner('dl_k_voz', e.target.checked)} aria-label="Leer en voz alta" /></Fila>
         </div>
         <figure className="m-0 flex min-w-0 flex-col overflow-hidden rounded-3xl border-8 border-cfg-oscuro bg-papel letra-escala text-papel-texto xl:sticky xl:top-20" aria-label="Vista previa del modo paciente" style={{ ['--f' as string]: s.b<number>('dl_k_letra') / 100 }}>
-          <div className="flex items-center justify-between gap-2 border-b border-papel-linea px-3 py-2"><b>Consentimiento informado</b>
+          <div className="flex items-center justify-between gap-2 border-b border-papel-linea px-4 py-2"><b>Consentimiento informado</b>
             <span className="flex gap-1 [&_i]:inline-grid [&_i]:place-items-center [&_i]:rounded-md [&_i]:bg-papel-linea/50 [&_i]:px-1.5 [&_i]:py-0.5 [&_i]:text-xs [&_i]:not-italic [&_svg]:size-3.5"><i>A−</i><i>A+</i>{s.b<boolean>('dl_k_voz') && <i><Icono n="volume-2" /></i>}<i title={`Mantener ${s.b<number>('dl_k_salida_seg')} s`}><Icono n="lock" /></i></span></div>
-          <div className="flex flex-col items-center gap-2 px-4 py-5 text-center [&>svg]:size-8 [&>svg]:text-cert-logo-tinta"><Icono n="hand-heart" /><strong>Hola, Ana</strong><p className="m-0 text-papel-tenue">{s.b<string>('dl_k_bienvenida')}</p>
+          <div className="flex flex-col items-center gap-2 px-4 py-6 text-center [&>svg]:size-8 [&>svg]:text-cert-logo-tinta"><Icono n="hand-heart" /><strong>Hola, Ana</strong><p className="m-0 text-papel-tenue">{s.b<string>('dl_k_bienvenida')}</p>
             <em className="rounded-full bg-cert-logo-tinta px-4 py-2 font-bold text-white not-italic">Empezar a leer</em>
             <small className="text-xs text-papel-tenue">{lect ? `«Ya lo leí» se activa a los ${lect} s` : 'Sin tiempo mínimo de lectura'}</small></div>
           <figcaption className="border-t border-dashed border-papel-linea p-2 text-center text-xs text-papel-tenue">{s.b<string>('dl_k_despedida')}</figcaption>
@@ -89,12 +89,12 @@ export function Legales() {
       return <>
         <section className={VISTAZO} aria-label="De un vistazo">
           <div className={CELDA_PRINCIPAL}><span className={LOGO_CELDA}><Icono n="file-signature" /></span>
-            <div className={CELDA}><small>Documentos legales</small><b>{nf(e.mes ?? 0)} firmado{e.mes === 1 ? '' : 's'} este mes</b><span>{nf(e.tpl ?? 0)} plantillas activas · {nf(e.rev ?? 0)} revocados este año</span></div></div>
-          <div className={cn(CELDA, e.atr && '[&_b]:text-aviso-texto')}><small>Por firmar</small><b className="inline-flex items-center gap-1.5 [&_svg]:size-5"><Icono n="hourglass" /> {nf(e.pend ?? 0)}</b>
+            <div><small>Documentos legales</small><b>{nf(e.mes ?? 0)} firmado{e.mes === 1 ? '' : 's'} este mes</b><span>{nf(e.tpl ?? 0)} plantillas activas · {nf(e.rev ?? 0)} revocados este año</span></div></div>
+          <div className={cn(CELDA, e.atr && '[&_b]:text-aviso-texto')}><small>Por firmar</small><b className="inline-flex items-center gap-2 [&_svg]:size-5"><Icono n="hourglass" /> {nf(e.pend ?? 0)}</b>
             <span>{e.atr ? `${nf(e.atr)} con más de ${pd} días` : `Ninguno atrasado (más de ${pd} días)`}</span></div>
           <div className={CELDA}><small>Firmados por el propio paciente</small><span className={BARRA_USO} role="img" aria-label={`${pct} %`}><i className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></span><span><b>{pct} %</b> en modo paciente · últimos 90 días</span></div>
         </section>
-        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Documentos legales">
+        <Deslizable como="nav" data-sin-diferir="" className={NAV_SECCIONES} aria-label="Secciones de Documentos legales">
           <a href="#cfgDlFirmantes"><Icono n="users-round" /> Firmantes</a><a href="#cfgDlKiosco"><Icono n="tablet" /> Modo paciente</a><a href="#cfgDlPdf"><Icono n="file-text" /> PDF</a>
           <a href="#cfgDlCorreo"><Icono n="mail" /> Correo</a><a href="#cfgDlBandeja"><Icono n="inbox" /> Bandeja</a>
         </Deslizable>
@@ -105,11 +105,11 @@ export function Legales() {
         <Tarjeta id="cfgDlBandeja" icono="inbox" tinte="amber" titulo="Bandeja" desc="Cuándo un documento «por firmar» se marca como atrasado">
           <Rotulo><Icono n="alarm-clock" /> Marcar en ámbar a los</Rotulo>
           <Rango s={s} k="dl_pend_dias" min={1} max={60} paso={1} unidad="días" etiqueta="Días para marcar atrasado" />
-          <div className="grid grid-cols-1 items-center gap-2 rounded-xl bg-muted/60 px-3 py-2 text-sm sm:grid-cols-3 [&_small]:text-xs [&_small]:text-muted-foreground" aria-hidden="true">
-            <span className="flex min-w-0 flex-col"><b className="inline-flex items-center gap-1.5 [&_svg]:size-4"><Icono n="file-pen-line" /> Consentimiento informado</b><small>DL-2026-000124</small></span><span className="flex min-w-0 flex-col"><b>Ana Ejemplo</b><small>34 años · F</small></span>
+          <div className="grid grid-cols-1 items-center gap-2 rounded-md bg-muted/60 px-4 py-2 text-sm sm:grid-cols-3 [&_small]:text-xs [&_small]:text-muted-foreground" aria-hidden="true">
+            <span className="flex min-w-0 flex-col"><b className="inline-flex items-center gap-2 [&_svg]:size-4"><Icono n="file-pen-line" /> Consentimiento informado</b><small>DL-2026-000124</small></span><span className="flex min-w-0 flex-col"><b>Ana Ejemplo</b><small>34 años · F</small></span>
             <span className="flex flex-wrap gap-1"><Insignia tono="info" icono="hourglass">Por firmar</Insignia><Insignia tono="aviso" icono="alarm-clock">{pd} días esperando</Insignia></span></div>
         </Tarjeta>
-        <Link to="/plantillas?pestana=legales" className="flex min-w-0 items-center gap-4 rounded-2xl border border-border bg-card p-4 text-foreground no-underline transition-colors hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&>svg]:flex-none"><span className={ICONO_TONO}><Icono n="layout-template" /></span>
+        <Link to="/plantillas?pestana=legales" className="flex min-w-0 items-center gap-4 rounded-md border border-border bg-card p-4 text-foreground no-underline transition-colors hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&>svg]:flex-none"><span className={ICONO_TONO}><Icono n="layout-template" /></span>
           <span className="flex min-w-0 flex-1 flex-col [&_small]:text-sm [&_small]:text-muted-foreground"><b>Plantillas de documentos ({nf(e.tpl ?? 0)} activas)</b><small>Texto, puntos que confirma el paciente, lectura guiada y palabras clave: en Documentos médicos › Plantillas.</small></span><Icono n="arrow-right" /></Link>
       </>;
     }}</MarcoSeccion>

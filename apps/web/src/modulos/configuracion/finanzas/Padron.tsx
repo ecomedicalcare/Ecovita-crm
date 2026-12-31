@@ -31,7 +31,7 @@ export function Padron() {
         <Boton variante="primary" icono="download" ocupado={oc === 'bajar'} disabled={!!oc} onClick={() => void correr('bajar')}>Actualizar desde la DGII</Boton>
         <Boton variante="ghost" icono="upload" ocupado={oc === 'subir'} disabled={!!oc} onClick={() => archivo.current?.click()}>Subir archivo</Boton>
         <input ref={archivo} type="file" accept=".zip,.txt,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void correr('subir', f); }} /></div>}>
-      <div className="mb-2 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 [&>div]:grid [&>div]:gap-0.5 [&_small]:text-xs [&_small]:text-muted-foreground [&_b]:text-lg [&_b]:tabular-nums">
+      <div className="mb-2 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 [&>div]:grid [&>div]:gap-1 [&_small]:text-xs [&_small]:text-muted-foreground [&_b]:text-lg [&_b]:tabular-nums">
         <div><small>Contribuyentes</small><b>{d ? nf(d.filas) : '—'}</b></div>
         <div><small>Última actualización</small><b>{u ? new Date(u.fecha).toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' }) : 'Nunca'}</b>
           {u && <span className={u.ok ? 'text-xs text-muted-foreground' : 'text-xs text-destructive-texto'}>{u.ok ? `${u.origen === 'descarga' ? 'Bajado de la DGII' : 'Archivo subido'} · ${nf(u.filas)} · ${u.detalle}` : `Falló: ${u.detalle}`}</span>}</div>

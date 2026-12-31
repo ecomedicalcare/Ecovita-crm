@@ -39,16 +39,16 @@ export function ProvRanura({ s, canal, e, slot, pos, total, mover, recargar }: P
     return <Campo key={c} s={s} k={k(c)} l={`${l}${c === 'plantilla' ? '' : ' *'}`} ph={ph} tipo={c === 'puerto' ? 'number' : 'text'} secreto={c === 'clave'} />;
   };
   return (
-    <li className={cn('rounded-2xl border border-border bg-card px-3 py-2 transition-opacity', e?.agotado && 'border-destructive/40 ring-3 ring-destructive/8', !activo && 'opacity-70')}>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap">
+    <li className={cn('rounded-md border border-border bg-card px-4 py-2 transition-opacity', e?.agotado && 'border-destructive/40 ring-3 ring-destructive/8', !activo && 'opacity-70')}>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
         <span className={cn('grid size-8 flex-none place-items-center rounded-full text-sm font-extrabold text-primary-foreground', activo ? 'bg-primary' : 'bg-muted-foreground')} aria-label={`Puesto ${pos + 1}`}>{pos + 1}</span>
-        <button type="button" className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5 border-0 bg-transparent py-1 text-left text-foreground sm:basis-auto [&_b]:truncate [&_b]:text-sm [&_small]:text-xs [&_small]:text-muted-foreground" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>
+        <button type="button" className="flex min-w-0 flex-1 basis-48 flex-col gap-1 border-0 bg-transparent py-1 text-left text-foreground sm:basis-auto [&_b]:truncate [&_b]:text-sm [&_small]:text-xs [&_small]:text-muted-foreground" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>
           <b>{slot === 1 ? e?.nombre ?? 'Principal' : (s.b<string>(k('nombre')) || '').trim() || `${def.t} (${slot})`}</b>
           <small>{slot === 1 ? 'Principal · sus datos están arriba' : def.t}{limite ? ` · ${nf(usado)} de ${nf(limite)} ${periodo === 'mes' ? 'este mes' : 'hoy'}` : e ? ` · ${nf(e.usoHoy)} hoy` : ''}</small>
           {limite > 0 && <span className={cn(BARRA, 'mt-1 max-w-72')}><Relleno pct={pct} className={tonoBarra(pct)} /></span>}
         </button>
-        <Insignia tono={estado[1]} className="ml-11 sm:ml-0">{estado[0]}</Insignia>
-        <span className="ml-auto inline-flex flex-none gap-0.5">
+        <Insignia tono={estado[1]} className="ml-12 flex-none sm:ml-0">{estado[0]}</Insignia>
+        <span className="ml-auto inline-flex flex-none gap-2">
           <BotonIcono icono="chevron-up" etiqueta="Usar antes" disabled={pos === 0} onClick={() => mover(-1)} />
           <BotonIcono icono="chevron-down" etiqueta="Usar después" disabled={pos === total - 1} onClick={() => mover(1)} />
           <BotonIcono icono={abierta ? 'chevron-right' : 'settings'} etiqueta={abierta ? 'Cerrar' : 'Configurar'} onClick={() => setAbierta(!abierta)} />

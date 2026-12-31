@@ -2,7 +2,7 @@ import { cloneElement, isValidElement, useId, useRef, useState, type ReactNode }
 import type { ImagenClinica } from '@ecovita/shared';
 import { CampoArea, Boton, Campo as CampoKit, Icono, Rotulo, Tarjeta as TarjetaKit, confirmar, toast } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
-import { ANCHO, AYUDA, BIEN, BOTONES, CAMBIO, ICONO_TONO, MAL } from '../clases';
+import { ANCHO, AYUDA, BIEN, BOTONES, CAMBIO, DESTINO, ICONO_TONO, MAL } from '../clases';
 import { urlArchivo } from '@/lib/archivos';
 import { cn } from '@/lib/utils';
 import * as api from '../api';
@@ -17,11 +17,12 @@ export const TINTE: Record<string, string> = { blue: '#0073e6', violet: '#7c3aed
 export function Tarjeta({ id, icono, tinte = 'blue', titulo, desc, extra, children, className = '' }:
   { id?: string; icono: string; tinte?: keyof typeof TINTE; titulo: ReactNode; desc?: ReactNode; extra?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <TarjetaKit libre id={id} clase={cn('overflow-hidden', className)}>
+    <TarjetaKit libre id={id} clase={cn('overflow-hidden', id && DESTINO, className)}>
+      {/* Con id es destino del índice de la sección: al saltar, el título queda debajo de la barra y del índice (31-dic-2026) */}
       {/* El botón de la derecha baja a su propia línea si no cabe junto al texto (Carlos, 27-nov-2026) */}
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-6 py-4 max-sm:px-4">
         <span className={ICONO_TONO} style={{ ['--k' as string]: TINTE[tinte] }}><Icono n={icono} /></span>
-        <div className="min-w-0 flex-1 basis-68"><h3 className="m-0 text-base font-bold">{titulo}</h3>{desc && <p className="m-0 mt-0.5 text-sm text-muted-foreground">{desc}</p>}</div>
+        <div className="min-w-0 flex-1 basis-68"><h3 className="m-0 text-base font-bold">{titulo}</h3>{desc && <p className="m-0 mt-1 text-sm text-muted-foreground">{desc}</p>}</div>
         {extra && <div className="ml-auto flex max-w-full flex-none flex-wrap gap-2 max-sm:w-full max-sm:*:flex-1">{extra}</div>}
       </header>
       <div className="flex min-w-0 flex-col gap-6 p-6 max-sm:p-4">{children}</div>
@@ -104,8 +105,8 @@ export function Fila({ titulo, desc, apagada, children }: { titulo: ReactNode; d
   const id = useId();
   const control = isValidElement<{ 'aria-describedby'?: string }>(children) ? cloneElement(children, { 'aria-describedby': `${id}-d` }) : children;
   return (
-    <div className="flex min-w-0 items-center justify-between gap-4 rounded-lg bg-muted/60 p-4 max-sm:flex-col max-sm:items-start" role="group" aria-labelledby={`${id}-t`}>
-      <div className="min-w-0"><h4 id={`${id}-t`} className={cn('m-0 flex items-center gap-1.5 text-sm font-semibold', apagada && 'opacity-50')}>{titulo}</h4><p id={`${id}-d`} className="m-0 mt-0.5 text-xs text-muted-foreground">{desc}</p></div>
+    <div className="flex min-w-0 items-center justify-between gap-4 rounded-md bg-muted/60 p-4 max-sm:flex-col max-sm:items-start" role="group" aria-labelledby={`${id}-t`}>
+      <div className="min-w-0"><h4 id={`${id}-t`} className={cn('m-0 flex items-center gap-2 text-sm font-semibold', apagada && 'opacity-50')}>{titulo}</h4><p id={`${id}-d`} className="m-0 mt-1 text-xs text-muted-foreground">{desc}</p></div>
       {apagada ? <div className="opacity-50">{control}</div> : control}
     </div>
   );

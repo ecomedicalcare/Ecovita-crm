@@ -50,16 +50,16 @@ export function Correos({ s, activo, setActivo, info }: { s: Seccion; activo: st
           <div className="flex flex-wrap gap-2">{(asunto || cuerpo) && <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => { s.poner(m.asunto, ''); s.poner(m.cuerpo, ''); }}>Volver al de siempre</Boton>}
             {!cuerpo && <Boton variante="ghost" tamano="sm" icono="pencil" onClick={() => s.poner(m.cuerpo, AVISO_DEF[m.cuerpo] ?? '')}>Editar a partir del de siempre</Boton>}</div>
         </div>
-        <figure className="m-0 flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-papel text-papel-texto shadow-hoja xl:sticky xl:top-20" aria-label="Vista previa del correo">
-          <div className="flex items-center gap-2 border-b border-papel-linea px-3 py-3 text-xs [&_small]:text-2xs [&_small]:text-papel-tenue"><span className="grid size-8 flex-none place-items-center rounded-full bg-correo font-extrabold text-white">{info.remitente.slice(0, 1).toUpperCase()}</span>
+        <figure className="m-0 flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-papel text-papel-texto shadow-hoja xl:sticky xl:top-20" aria-label="Vista previa del correo">
+          <div className="flex items-center gap-2 border-b border-papel-linea px-4 py-4 text-xs [&_small]:text-2xs [&_small]:text-papel-tenue"><span className="grid size-8 flex-none place-items-center rounded-full bg-correo font-extrabold text-white">{info.remitente.slice(0, 1).toUpperCase()}</span>
             <span className="flex min-w-0 flex-1 flex-col"><b>{info.remitente}</b><small>{info.correo || 'avisos@clinica.com'} · para {EJEMPLO_AVISO.nombre}</small></span><small>9:41</small></div>
-          <div className="px-3 py-2 text-sm font-extrabold wrap-anywhere text-cfg-oscuro">{vAs}</div>
-          <div className="px-3 pb-3">
+          <div className="px-4 py-2 text-sm font-extrabold wrap-anywhere text-cfg-oscuro">{vAs}</div>
+          <div className="px-4 pb-4">
             <div className="rounded-t-lg bg-linear-135 from-correo to-correo-fin p-4 text-center text-base font-extrabold text-white">{m.t}</div>
-            <div className="rounded-b-lg bg-correo-hoja p-4 text-sm [&>p]:m-0 [&>p]:mb-2 [&>small]:mt-3 [&>small]:block [&>small]:text-center [&>small]:text-2xs [&>small]:text-papel-tenue"><p>{m.k === 'send_noshow' ? 'Estimado/a' : 'Hola,'} <b>{EJEMPLO_AVISO.nombre}</b></p><div className="rounded-md border-l-4 border-correo bg-papel p-3 wrap-anywhere whitespace-pre-line text-correo-texto">{vCu}</div>
+            <div className="rounded-b-lg bg-correo-hoja p-4 text-sm [&>p]:m-0 [&>p]:mb-2 [&>small]:mt-4 [&>small]:block [&>small]:text-center [&>small]:text-2xs [&>small]:text-papel-tenue"><p>{m.k === 'send_noshow' ? 'Estimado/a' : 'Hola,'} <b>{EJEMPLO_AVISO.nombre}</b></p><div className="rounded-md border-l-4 border-correo bg-papel p-4 wrap-anywhere whitespace-pre-line text-correo-texto">{vCu}</div>
               <small>Este es un correo automático, por favor no responda.</small></div>
           </div>
-          <figcaption className="border-t border-dashed border-papel-linea p-1.5 text-center text-2xs text-papel-tenue">Vista previa con datos de ejemplo</figcaption>
+          <figcaption className="border-t border-dashed border-papel-linea p-2 text-center text-2xs text-papel-tenue">Vista previa con datos de ejemplo</figcaption>
         </figure>
       </div>
       )}

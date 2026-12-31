@@ -19,11 +19,11 @@ import { FILA_ACTIVAR } from './clases';
 function Paso({ n, titulo, desc, listo, children }: { n: number; titulo: string; desc: string; listo: boolean | null; children: ReactNode }) {
   return (
     <Tarjeta aria-labelledby={`ecfP${n}`} clase="gap-4">
-      <header className="flex min-w-0 items-start gap-3">
+      <header className="flex min-w-0 items-start gap-4">
         <span className={cn('grid size-8 flex-none place-items-center rounded-full font-extrabold [&_svg]:size-4', listo ? 'bg-ok text-white' : 'bg-primary/13 text-primary')}>{listo ? <Icono n="check" /> : n}</span>
-        <div className="min-w-0 flex-1"><h3 id={`ecfP${n}`} className="m-0 text-base font-bold">{titulo}</h3><p className="m-0 mt-0.5 text-sm text-muted-foreground">{desc}</p></div>
+        <div className="min-w-0 flex-1"><h3 id={`ecfP${n}`} className="m-0 text-base font-bold">{titulo}</h3><p className="m-0 mt-1 text-sm text-muted-foreground">{desc}</p></div>
         {listo !== null && <Insignia tono={listo ? 'ok' : 'neutro'} className="flex-none">{listo ? 'Listo' : 'Pendiente'}</Insignia>}</header>
-      <div className="grid min-w-0 justify-items-start gap-3 [&>*]:max-w-full">{children}</div>
+      <div className="grid min-w-0 justify-items-start gap-4 [&>*]:max-w-full">{children}</div>
     </Tarjeta>
   );
 }
@@ -49,7 +49,7 @@ export function FacturacionElectronica() {
           <div className={CELDA}><small>Verificación</small><b className={e.vigente ? 'text-ok-texto' : ''}>{e.vigente ? 'Correcta y vigente' : e.ultima ? (e.ultima.ok ? 'Hay que repetirla' : 'Con errores') : 'Sin verificar'}</b><span>{e.ultima ? new Date(e.ultima.fecha).toLocaleDateString('es-DO') : 'paso 5'}</span></div>
         </section>
         <Paso n={1} titulo="Requisitos de la DGII" desc="Lo que debes tener antes de empezar" listo={req}>
-          <ul className="m-0 grid w-full list-none gap-3 p-0 [&_li]:flex [&_li]:items-start [&_li]:gap-3">
+          <ul className="m-0 grid w-full list-none gap-4 p-0 [&_li]:flex [&_li]:items-start [&_li]:gap-4">
             <li><Interruptor checked={s.b<boolean>('ecf_req_autorizacion')} onChange={(x) => s.poner('ecf_req_autorizacion', x.target.checked)} aria-label="Autorizado como emisor electrónico" />
               <span className={ITEM_TEXTO}><b>Autorizado como emisor electrónico</b><small>Oficina Virtual de la DGII › Facturación electrónica › Solicitud de emisor. Pasa el set de pruebas y la certificación.</small></span></li>
             <li><Interruptor checked={s.b<boolean>('ecf_req_certificado')} onChange={(x) => s.poner('ecf_req_certificado', x.target.checked)} aria-label="Tengo el certificado digital" />
@@ -72,7 +72,7 @@ export function FacturacionElectronica() {
           {directo ? <Certificado e={e} recargar={recargar} /> : <Proveedor s={s} e={e} recargar={recargar} />}
         </Paso>
         <Paso n={4} titulo="Secuencias e-NCF" desc="Los rangos E31, E32… que te autorizó la DGII" listo={sec}>
-          {e.secuencias.length ? <ul className="m-0 flex list-none flex-wrap gap-2 p-0">{e.secuencias.map((x) => <li key={x.codigo} className={cn('grid min-w-32 rounded-xl border border-border px-3 py-2 [&_span]:text-xs [&_span]:text-muted-foreground', !x.disponibles && 'opacity-60')}><b>{x.codigo}</b><span>{x.disponibles ? `${nf(x.disponibles)} disponibles` : 'sin secuencia'}</span></li>)}</ul>
+          {e.secuencias.length ? <ul className="m-0 flex list-none flex-wrap gap-2 p-0">{e.secuencias.map((x) => <li key={x.codigo} className={cn('grid min-w-32 rounded-md border border-border px-4 py-2 [&_span]:text-xs [&_span]:text-muted-foreground', !x.disponibles && 'opacity-60')}><b>{x.codigo}</b><span>{x.disponibles ? `${nf(x.disponibles)} disponibles` : 'sin secuencia'}</span></li>)}</ul>
             : <p className={AYUDA}>Activa los tipos electrónicos en Comprobantes.</p>}
           <BotonEnlace variante="ghost" icono="list-ordered" href="/configuracion/finanzas?s=comprobantes">Ir a Comprobantes</BotonEnlace>
         </Paso>

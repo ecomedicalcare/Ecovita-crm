@@ -30,8 +30,8 @@ function Hoja({ s }: { s: Seccion }) {
   const legal = on('cert_pdf_texto_legal') && s.b<string>('cert_texto_legal').trim();
   return (
     <aside className={PREVIA} aria-label="Vista previa del certificado">
-      <h3 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="eye" /> Así se ve <small className="font-medium tracking-normal normal-case">· datos de ejemplo</small></h3>
-      <div className="relative flex flex-col gap-2 rounded-md border-4 border-double border-cert-borde bg-papel p-5 text-hoja leading-relaxed text-papel-texto shadow-hoja">
+      <h3 className={cn(SUBTITULO, 'flex items-center gap-2 [&_svg]:size-4')}><Icono n="eye" /> Así se ve <small className="font-medium tracking-normal normal-case">· datos de ejemplo</small></h3>
+      <div className="relative flex flex-col gap-2 rounded-md border-4 border-double border-cert-borde bg-papel p-6 text-hoja leading-relaxed text-papel-texto shadow-hoja">
         <header className="flex items-center gap-2 border-b-2 border-cert pb-2"><span className="grid size-10 flex-none place-items-center overflow-hidden rounded-lg bg-cert-logo text-cert-logo-tinta [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain">{e.logo ? <img src={srcImg(e.logo)!} alt="" /> : <Icono n="plus" />}</span>
           <span className="min-w-0"><b className="block text-xs text-papel-texto">{e.clinica}</b><small className="block text-papel-tenue">RNC {e.rnc} · Tel. {e.telefono}</small></span></header>
         <div className="text-right font-mono text-cert-tinta">{x.num(x.n)}</div>
@@ -44,12 +44,12 @@ function Hoja({ s }: { s: Seccion }) {
             <small className="w-full border-t border-papel-linea text-center text-ficha-sm">Dra. Ana Pérez</small></div>
           <div className={cn(SELLO, 'border-cert-sello text-cert-sello', apagado(on('cert_pdf_sello_medico')))}><span>DRA. ANA PÉREZ<br />EXEQ. 000-00</span></div>
           <div className={cn(SELLO, 'border-cert text-cert', apagado(on('cert_pdf_sello')))}><span>{String(e.clinica ?? '').toUpperCase().slice(0, 14)}</span></div>
-          <div className={cn('grid grid-cols-3 gap-0.5', apagado(on('cert_pdf_qr_verificacion')))} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} className={cn('size-3 rounded-xs', i % 2 ? 'bg-papel-linea' : 'bg-papel-texto')} />)}</div>
+          <div className={cn('grid grid-cols-3 gap-1', apagado(on('cert_pdf_qr_verificacion')))} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} className={cn('size-3 rounded-xs', i % 2 ? 'bg-papel-linea' : 'bg-papel-texto')} />)}</div>
         </div>
         <div className="text-center font-bold text-cert-tinta">Vigente hasta el {d.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div>
         <footer className="border-t border-papel-linea pt-1 text-center text-ficha-sm text-papel-tenue">{s.b<string>('cert_texto_pie').trim() || `${e.clinica} — ${e.direccion}`}</footer>
       </div>
-      <p className={cn(AYUDA, 'flex items-center gap-1.5')}><Icono n="info" /> La firma y los sellos salen solo si el médico o la clínica los cargaron.</p>
+      <p className={cn(AYUDA, 'flex items-center gap-2')}><Icono n="info" /> La firma y los sellos salen solo si el médico o la clínica los cargaron.</p>
     </aside>
   );
 }
@@ -68,7 +68,7 @@ export function Certificados() {
           <div className={cn(CELDA, 'flex-row items-center gap-4')}><span className={ANILLO} style={{ ['--p' as string]: escudo * 25 }} role="img" aria-label={`Escudo ${escudo} de 4`}><i className={ANILLO_CENTRO}>{escudo}/4</i></span>
             <div><small>Escudo de autenticidad</small><b>{escudo} de 4</b><span>{escudo === 4 ? 'protección completa' : escudo === 0 ? 'sin sellos, firmas ni QR' : 'sello, firmas y QR en el PDF'}</span></div></div>
         </section>
-        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Certificados">
+        <Deslizable como="nav" data-sin-diferir="" className={NAV_SECCIONES} aria-label="Secciones de Certificados">
           <a href="#cfgCtNum"><Icono n="hash" /> Numeración</a><a href="#cfgCtVig"><Icono n="timer" /> Vigencia</a>
           <a href="#cfgCtAuth"><Icono n="shield-check" /> Autenticidad</a><a href="#cfgCtTxt"><Icono n="file-text" /> Textos</a>
         </Deslizable>
@@ -78,7 +78,7 @@ export function Certificados() {
             <Vigencia s={s} />
             <Tarjeta id="cfgCtAuth" icono="shield-check" tinte="emerald" titulo="Autenticidad" desc="Lo que hace que el certificado sea difícil de falsificar. Mira cómo cambia la hoja.">
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{AUTH.map(([k, ico, t, d]) => { const si = s.b<boolean>(k); return (
-                <label key={k} className={cn('flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border px-3 py-3', si ? 'border-ok/55 bg-ok/8' : 'border-border')}>
+                <label key={k} className={cn('flex min-w-0 cursor-pointer items-center gap-4 rounded-md border px-4 py-4', si ? 'border-ok/55 bg-ok/8' : 'border-border')}>
                   <span className={cn('grid size-8 flex-none place-items-center rounded-lg bg-muted [&_svg]:size-4', si ? 'text-ok-texto' : 'text-muted-foreground')}><Icono n={ico} /></span>
                   <span className="flex min-w-0 flex-1 flex-col"><b className="text-sm">{t}</b><small className="text-xs text-muted-foreground">{d}</small></span>
                   <Interruptor checked={si} onChange={(ev) => s.poner(k, ev.target.checked)} aria-label={t} /></label>); })}</div>
