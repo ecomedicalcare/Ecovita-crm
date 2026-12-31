@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Nuevo · Vista Aplicaciones: Certificados y Médico-legales tienen su propio menú arriba (listas por estado, Por vencer
+  o Por firmar y Configuración) y su botón principal: «Nuevo certificado» y «Nuevo documento».
 - Nuevo · Vista Aplicaciones: Historia clínica tiene su propio menú arriba (Expedientes, Mis pacientes, Control
   pendiente, Nueva historia y Configuración) y el botón «Atender paciente».
 - Nuevo · Vista Aplicaciones: Pacientes tiene su propio menú arriba (listas, Incompletos, Con saldo, formulario

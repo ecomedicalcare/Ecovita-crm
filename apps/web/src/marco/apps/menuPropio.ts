@@ -5,7 +5,7 @@ import { VISTAS_VENTAS } from '@ecovita/shared';
  * el 31-dic-2026), como el menú de cada app de Odoo: las secciones del módulo, Informes y Configuración arriba, y su
  * acción principal a la derecha. Los módulos vecinos pasan al nombre del módulo («Facturación ▾»). Un módulo sin menú
  * propio sigue con la barra de módulos vecinos. Puro (sin React) para poder probarlo: el permiso llega como función.
- * Facturación (piloto), Agenda, Pacientes e Historia clínica; los demás se suman aquí, uno por ronda.
+ * Facturación (piloto), Agenda, Pacientes, Historia clínica, Certificados y Médico-legales; los demás se suman aquí, uno por ronda.
  */
 export interface EnlaceMenu { l: string; i: string; href: string; p?: string | readonly string[] }
 export type EntradaMenu = EnlaceMenu | { l: string; i: string; items: EnlaceMenu[] };
@@ -17,6 +17,9 @@ const LISTAS: [string, string, string][] = [['', 'Todos', 'users-round'], ['nuev
 const EXPEDIENTES: [string, string, string][] = [['todos', 'Todos', 'folder-heart'], ['mios', 'Mis pacientes', 'user-round-check'], ['borradores', 'Borradores', 'file-pen-line'],
   ['control', 'Control pendiente', 'calendar-clock'], ['alergias', 'Con alergias', 'shield-alert'], ['sin_consulta', 'Sin consultas', 'circle-dashed']];
 const HC = ['puede_crear_historia_clinica', 'puede_editar_historia_clinica'] as const;
+const CERT: [string, string, string][] = [['', 'Todos', 'layers'], ['borrador', 'Borradores', 'file-pen-line'], ['activo', 'Activos', 'circle-check'], ['vencido', 'Vencidos', 'timer-off'], ['anulado', 'Anulados', 'ban']];
+const LEGALES: [string, string, string][] = [['', 'Todos', 'layers'], ['firmado', 'Firmados', 'circle-check'], ['revocado', 'Revocados', 'undo-2'], ['anulado', 'Anulados', 'ban']];
+const porEstado = (base: string, xs: [string, string, string][]) => xs.map(([v, l, i]) => ({ l, i, href: v ? `${base}?estado=${v}` : base }));
 const CONTACTOS = ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const;
 
 export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
@@ -53,6 +56,22 @@ export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
     ],
     accion: { l: 'Atender paciente', i: 'stethoscope', href: '/historia-clinica?atender=1', p: HC },
   },
+  certificados: {
+    entradas: [
+      { l: 'Certificados', i: 'scroll-text', items: porEstado('/certificados', CERT) },
+      { l: 'Por vencer', i: 'clock', href: '/certificados?estado=por_vencer' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/documentos?s=certificados', p: 'puede_ver_configuracion' },
+    ],
+    accion: { l: 'Nuevo certificado', i: 'plus', href: '/certificados?nuevo=1', p: 'puede_crear_certificados' },
+  },
+  documentos_legales: {
+    entradas: [
+      { l: 'Documentos', i: 'file-signature', items: porEstado('/medico-legales', LEGALES) },
+      { l: 'Por firmar', i: 'hourglass', href: '/medico-legales?estado=pendiente' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/documentos?s=legales', p: 'puede_ver_configuracion' },
+    ],
+    accion: { l: 'Nuevo documento', i: 'plus', href: '/medico-legales?nuevo=1', p: 'puede_crear_documentos_legales' },
+  },
   facturacion: {
     entradas: [
       { l: 'Documentos', i: 'files', items: VISTAS_VENTAS.map(([v, l, i]) => ({ l, i, href: v === 'facturas' ? '/ventas' : `/ventas?vista=${v}` })) },
@@ -88,6 +107,6 @@ export function esActual(href: string, pathname: string, search: string): boolea
   const [ruta, q = ''] = href.split('?');
   if (ruta !== pathname.replace(/(.)\/+$/, '$1')) return false;
   const actual = new URLSearchParams(search), pide = new URLSearchParams(q);
-  if (!q) return !actual.get('vista') && !actual.get('tab') && !actual.get('chip');
+  if (!q) return !['vista', 'tab', 'chip', 'estado'].some((k) => actual.get(k));
   return [...pide].every(([k, v]) => actual.get(k) === v);
 }

@@ -72,6 +72,19 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await hc.getByRole('link', { name: 'Atender paciente' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
+  // Certificados y Médico-legales: la lista por estado y la acción principal
+  await page.goto('/certificados');
+  const cert = page.getByRole('navigation', { name: /^Menú de Certificados/ });
+  await cert.getByRole('link', { name: 'Por vencer' }).click();
+  await expect(page).toHaveURL(/estado=por_vencer/);
+  await expect(cert.getByRole('link', { name: 'Por vencer' })).toHaveAttribute('aria-current', 'page');
+  await page.goto('/medico-legales');
+  const leg = page.getByRole('navigation', { name: /^Menú de / });
+  await leg.getByRole('link', { name: 'Por firmar' }).click();
+  await expect(page.getByRole('tab', { name: /Por firmar/ })).toHaveAttribute('aria-selected', 'true');
+  await leg.getByRole('link', { name: 'Nuevo documento' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
   await page.setViewportSize({ width: 390, height: 844 });

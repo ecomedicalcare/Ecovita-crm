@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import { useAuth } from '@/auth/AuthContext';
 import { AccionesCabecera, Apilado, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, FranjaResumen, IndicadorVivo, Lista as ListaKit, Pagina, Paginacion, PestanasGoo, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -28,6 +29,7 @@ const pref = (): { per?: string; orden?: string } => { try { return JSON.parse(l
 
 export default function PaginaMedicoLegales() {
   const [sp, setSp] = useSearchParams();
+  const enApps = useNavegacion() === 'apps'; // map-4: la acción principal ya está en el menú propio de arriba
   const { usuario } = useAuth();
   const pr = pref();
   const f = Object.fromEntries(api.CAMPOS.map((k) => [k, sp.get(k) ?? ''])) as api.FiltrosDl;
@@ -83,7 +85,7 @@ export default function PaginaMedicoLegales() {
           { ico: 'archive', txt: 'ZIP de PDFs del filtro', fn: () => setZip({ ids: null }) },
           p.eliminar && '-',
           p.eliminar && { ico: 'trash-2', txt: 'Enviar todo el filtro a la papelera', danger: true, fn: () => void papelera([], '', filtroExp, d?.total ?? 0).then((ok) => ok && setSel([])) }]}>
-          {p.crear && <Boton variante="primary" icono="plus" onClick={() => setNuevo({ paciente: null })}>Nuevo documento</Boton>}
+          {p.crear && !enApps && <Boton variante="primary" icono="plus" onClick={() => setNuevo({ paciente: null })}>Nuevo documento</Boton>}
         </AccionesCabecera>} />
       <FranjaResumen titulo="Pulso de médico-legales" pestanas={pestanas} cifras={cifrasDl(st, (c) => poner(c))}
         meta={<span title="Se actualiza solo cada minuto"><IndicadorVivo /></span>}>
