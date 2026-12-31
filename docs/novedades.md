@@ -16,6 +16,7 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Mejora · Vista Aplicaciones: el menú de arriba de cada módulo tiene un poco más de aire entre sus opciones.
 - Mejora · Vista Aplicaciones: en la tablet, lo que no cabe en el menú de arriba pasa a «Más ▾», y el menú marca
   la sección también cuando cambias de pestaña dentro de la página.
 - Nuevo · Vista Aplicaciones: Consultorio, Médicos, Usuarios, Mi perfil, Evaluación médica, Vademécum e Ítems también
