@@ -28,8 +28,14 @@ describe('menuDe', () => {
       expect(cfg && 'href' in cfg ? cfg.href : '').toMatch(/^\/configuracion\/(empresa|documentos|servicios|maestros|seguridad|finanzas|nomina|inteligencia)\?s=\w+$/);
     }
   });
+  it('Pacientes: listas, Incompletos, Con saldo y Nuevo paciente', () => {
+    const m = menuDe('pacientes', () => true)!;
+    expect(m.entradas.map((e) => e.l)).toEqual(['Lista', 'Incompletos', 'Con saldo', 'Formulario completo', 'Informes', 'Configuración']);
+    expect(m.accion?.href).toBe('/pacientes?nuevo=1');
+    expect(esActual('/pacientes', '/pacientes', '?chip=saldo')).toBe(false);
+  });
   it('un módulo sin menú propio sigue con la barra de vecinos', () => {
-    expect(menuDe('pacientes', () => true)).toBeNull();
+    expect(menuDe('contabilidad', () => true)).toBeNull();
   });
 });
 

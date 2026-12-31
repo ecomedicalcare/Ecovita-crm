@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Cargando, confirmar, EnVivo, FranjaResumen, hayCapaAbierta, money, nf, Pagina, Seccion, toast, useYaAbierto } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
+import { useNavegacion } from '@/marco/navegacion';
+import { useUrlPacientes } from './useUrlPacientes';
 import * as api from './api';
 import { Periodo } from './Periodo';
 import { Filtros } from './Filtros';
@@ -51,6 +53,8 @@ export function PaginaPacientes() {
     ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [poner]);
   const refrescar = useCallback(() => invalidar('/api/pacientes'), []);
+  useUrlPacientes(f.chip, poner, puede.crear ? () => setNuevo(true) : null);
+  const enApps = useNavegacion() === 'apps'; // map-4: «Nuevo paciente» y el formulario completo ya están en el menú propio de arriba
 
   // En vivo (pmPulso): si entró alguien nuevo, aviso y se refresca todo
   const maxId = useRef(0);
@@ -97,8 +101,8 @@ export function PaginaPacientes() {
     <Pagina clase="min-h-0 p-0">
       <CabeceraPagina icono="users-round" titulo="Pacientes" sub="El corazón de la clínica: cada expediente, su historia y lo que necesita atención hoy."
         acciones={<AccionesCabecera celular={[puede.crear && { ico: 'file-plus-2', txt: 'Registrar con formulario completo', href: '/pacientes/nuevo' }]}>
-          {puede.crear && <BotonEnlace variante="ghost" icono="file-plus-2" href="/pacientes/nuevo">Registrar con formulario completo</BotonEnlace>}
-          {puede.crear && <Boton variante="primary" icono="zap" onClick={() => setNuevo(true)}>Nuevo paciente</Boton>}
+          {puede.crear && !enApps && <BotonEnlace variante="ghost" icono="file-plus-2" href="/pacientes/nuevo">Registrar con formulario completo</BotonEnlace>}
+          {puede.crear && !enApps && <Boton variante="primary" icono="zap" onClick={() => setNuevo(true)}>Nuevo paciente</Boton>}
         </AccionesCabecera>} />
 
       <FranjaResumen titulo="Pulso de los pacientes" meta={<EnVivo desde={sync} />} cifras={[
