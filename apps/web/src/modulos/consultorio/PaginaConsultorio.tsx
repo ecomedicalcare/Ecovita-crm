@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import type { PestanaConsultorio } from '@ecovita/shared';
 import { Boton, Buscador, CabeceraPagina, Fecha, Lista, BarraLista, Pagina, PestanasGoo, Seleccion, hayCapaAbierta } from '@/kit';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -20,6 +20,9 @@ export function PaginaConsultorio() {
   const [v, setV] = useVista('consultorio', { tab: 'atender' as PestanaConsultorio, fecha: '', medico: '' });
   const pedida = params.get('tab');
   const [tab, setTab] = useState<PestanaConsultorio>(esPestana(pedida) ? pedida : v.tab);
+  // map-4: el menú propio de la vista Aplicaciones cambia ?tab= sin salir de la página
+  const { key } = useLocation();
+  useEffect(() => { if (esPestana(pedida) && pedida !== tab) { setTab(pedida); setV((a) => ({ ...a, tab: pedida })); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const [q, setQ] = useState('');
   const { ocupada, atender } = useAtender();
   const clave = claveBandeja(v.fecha, v.medico);

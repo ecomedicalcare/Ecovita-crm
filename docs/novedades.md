@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Nuevo · Vista Aplicaciones: Consultorio, Médicos, Usuarios, Mi perfil, Evaluación médica, Vademécum e Ítems también
+  tienen su propio menú arriba, con su botón de crear donde hace falta.
 - Nuevo · Vista Aplicaciones: PACS, Nómina y Tareas tienen su propio menú arriba con sus listas y secciones;
   PACS y Tareas, con su botón «Nuevo estudio» y «Nueva tarea».
 - Nuevo · Vista Aplicaciones: Inventario, Contactos y Reportes tienen su propio menú arriba con sus listas y secciones;

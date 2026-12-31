@@ -66,6 +66,13 @@ describe('menuDe', () => {
     expect(menuDe('tareas', () => true)!.accion?.href).toBe('/tareas?nueva=1');
     expect(esActual('/tareas?bandeja=hoy', '/tareas', '?bandeja=hoy')).toBe(true);
   });
+  it('módulos chicos', () => {
+    expect(menuDe('consultorio', () => true)!.entradas.map((e) => e.l)).toEqual(['Por atender', 'En consulta', 'Seguimiento', 'Finalizadas', 'Sala de espera']);
+    expect(menuDe('usuarios', () => true)!.accion?.href).toBe('/gestionar-usuarios?nuevo=1');
+    expect(menuDe('vademecum', () => false)!.accion).toBeUndefined();
+    expect(menuDe('item', () => true)!.accion?.href).toBe('/item/nuevo');
+    expect(menuDe('gasto_express', () => true)).toBeNull();
+  });
   it('un módulo sin menú propio sigue con la barra de vecinos', () => {
     expect(menuDe('ayuda', () => true)).toBeNull();
   });

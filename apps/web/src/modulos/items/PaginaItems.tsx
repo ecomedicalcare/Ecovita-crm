@@ -1,6 +1,7 @@
 import { filasPreferidas } from '@/lib/filasPreferidas';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import { FILTROS_ITEM0, ORDENES_ITEM, VISTAS_ITEM, type FiltrosItem, type ItemCat, type VistaItem } from '@ecovita/shared';
 import { AccionesCabecera, Alternar, Apilado, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, FranjaResumen, Icono, Lista, nf, Pagina, Paginacion, PestanasGoo, Seleccion, confirmar, hayCapaAbierta, toast } from '@/kit';
 import { Conteo } from '@/components/ecognia/Insignias';
@@ -27,6 +28,7 @@ const guardar = (k: string, v: string) => { try { localStorage.setItem(k, v); } 
 
 export default function PaginaItems() {
   const [sp, setSp] = useSearchParams(), nav = useNavigate();
+  const enApps = useNavegacion() === 'apps'; // map-4: «Nuevo ítem» ya está en el menú propio de arriba
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const { datos: pul } = useConsulta(api.CLAVE_PULSO, api.pulso, { mantener: true, cadaMs: 60_000 });
   const n = (k: string) => Number(sp.get(k)) || 0, v = sp.get('vista') ?? '';
@@ -90,7 +92,7 @@ export default function PaginaItems() {
         acciones={<AccionesCabecera mas={mas} etiquetaMas="Más opciones" celular={[{ ico: 'repeat', txt: 'Cambios masivos', fn: () => nav('/item/masivos') }]}>
           {p?.editar && <Boton variante="ghost" icono="trash-2" onClick={() => setPap(true)}>Papelera{pul?.n.papelera ? <Conteo tono="acento">{nf(pul.n.papelera)}</Conteo> : null}</Boton>}
           <Boton variante="ghost" icono="repeat" onClick={() => nav('/item/masivos')}>Cambios masivos</Boton>
-          {p?.crear && <Boton variante="primary" icono="plus" onClick={() => nav('/item/nuevo')}>Nuevo ítem</Boton>}
+          {p?.crear && !enApps && <Boton variante="primary" icono="plus" onClick={() => nav('/item/nuevo')}>Nuevo ítem</Boton>}
         </AccionesCabecera>} />
       <div data-it-vistas><PestanasGoo controla="itLista" etiqueta="Vista del catálogo" activa={f.vista} onCambiar={(x) => poner({ vista: x as VistaItem })} pestanas={vistas} /></div>
       <FranjaResumen titulo="Pulso del catálogo" cifras={cifrasItems(pul, (x) => { poner({ vista: x }); irVista(); })}>

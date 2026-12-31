@@ -236,8 +236,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Historia clínica (`?vista=` queda en la dirección, `?crear=1`, `?atender=1`), Certificados y Médico-legales
 > (`?estado=`, `?nuevo=1`). Recetas y Órdenes (`?pestana` en las
 > dos, `?nueva=`). Compras, Tesorería y Contabilidad (`?tab=`;
-> `accion` es opcional). Inventario, Contactos, Reportes, PACS, Nómina y Tareas.
-> Faltan los módulos chicos (Consultorio, Médicos, Usuarios…) si hacen falta (flujo 77).
+> `accion` es opcional). Inventario, Contactos, Reportes, PACS, Nómina, Tareas, Consultorio, Médicos,
+> Usuarios, Perfil, Evaluación médica, Vademécum e Ítems. Los de una sola pantalla siguen con la barra de vecinos (flujo 77).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de

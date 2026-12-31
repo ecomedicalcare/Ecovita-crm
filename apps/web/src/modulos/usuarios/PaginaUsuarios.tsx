@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import type { AccionUsuario, FilaUsuario, ListaUsuarios as Datos } from '@ecovita/shared';
 import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Cargando, confirmar, Pagina, PestanasGoo, toast, type PestanaGoo } from '@/kit';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
@@ -33,6 +34,13 @@ export function PaginaUsuarios() {
   const abrirId = Number(params.get('permisos')) || 0;
   const [permisos, setPermisos] = useState<{ id: number; nombre: string } | null>(abrirId ? { id: abrirId, nombre: '' } : null);
   const cerrarPermisos = useCallback(() => setPermisos(null), []);
+  // map-4: el menú propio de la vista Aplicaciones elige la sección (?tab=) y abre «Nuevo usuario» (?nuevo=1)
+  const { key } = useLocation(), [, setParams] = useSearchParams(), enApps = useNavegacion() === 'apps';
+  useEffect(() => {
+    const t = params.get('tab');
+    if (t && TABS.includes(t)) setTab(t);
+    if (params.has('nuevo')) { setModal({ abierto: true, editando: null }); setParams((s) => { s.delete('nuevo'); return s; }, { replace: true }); }
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const [panel, setPanel] = useState<{ id: number; nombre: string } | null>(null);
   const refrescar = useCallback(() => invalidar('/api/usuarios'), []);
 
@@ -91,7 +99,7 @@ export function PaginaUsuarios() {
       <CabeceraPagina icono="users-round" titulo="Gestión de usuarios" sub="Quién tiene acceso, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla."
         acciones={<AccionesCabecera celular={[{ ico: 'shield-half', txt: 'Reglas de seguridad', href: '/configuracion/seguridad?s=seguridad' }]}>
           <BotonEnlace icono="shield-half" href="/configuracion/seguridad?s=seguridad">Reglas de seguridad</BotonEnlace>
-          <Boton variante={tab === 'usuarios' ? 'primary' : 'ghost'} icono="user-plus" onClick={() => setModal({ abierto: true, editando: null })}>Nuevo usuario</Boton>
+          {!enApps && <Boton variante={tab === 'usuarios' ? 'primary' : 'ghost'} icono="user-plus" onClick={() => setModal({ abierto: true, editando: null })}>Nuevo usuario</Boton>}
         </AccionesCabecera>} />
       <PestanasGoo
         pestanas={pestanas}

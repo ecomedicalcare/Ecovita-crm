@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import type { MedFila, MedFicha } from '@ecovita/shared';
 import { AccionesCabecera, Apilado, BarraHerramientas, Boton, BotonIcono, Buscador, CabeceraPagina, Cargando, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, Seleccion, Tarjeta, abrirMenu, confirmar, hayCapaAbierta, toast } from '@/kit';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -33,6 +34,13 @@ export function PaginaVademecum() {
   const [ver, setVer] = useState<number | null>(Number(sp.get('ver')) || null);
   const [med, setMed] = useState<PedidoMed | null>(null);
   const [imp, setImp] = useState(false);
+  // map-4: el menú propio de la vista Aplicaciones elige la vista (?vista=) y abre «Nuevo medicamento» (?nuevo=1)
+  const { key } = useLocation(), enApps = useNavegacion() === 'apps';
+  useEffect(() => {
+    const v = sp.get('vista') ?? 'todos';
+    if (VISTAS.some((x) => x.valor === v) && v !== f.vista) { setF((x) => ({ ...x, vista: v })); setPage(1); }
+    if (sp.has('nuevo')) { setMed({ id: 0 }); setSp((s) => { s.delete('nuevo'); return s; }, { replace: true }); }
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const centro = useMarco()?.clinica?.nombreCom || 'Ecognia';
   const { datos: perm } = useConsulta(api.CLAVE_PERM, api.permisos, { mantener: true });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true, cadaMs: 60_000 });
@@ -79,7 +87,7 @@ export function PaginaVademecum() {
           <Boton variante="ghost" icono="file-spreadsheet" onClick={(e) => abrirMenu(e.currentTarget, [
             { ico: 'file-spreadsheet', txt: 'Medicamentos activos', fn: () => void descargar(false) }, { ico: 'layers', txt: 'Todo (con desactivados)', fn: () => void descargar(true) },
             perm?.gestionar && '-', perm?.gestionar && { ico: 'download', txt: 'Plantilla de importación', fn: () => void descargar(null) }])}>Descargar Excel</Boton>
-          {perm?.gestionar && <Boton variante="primary" icono="plus" onClick={() => setMed({ id: 0 })}>Nuevo medicamento</Boton>}
+          {perm?.gestionar && !enApps && <Boton variante="primary" icono="plus" onClick={() => setMed({ id: 0 })}>Nuevo medicamento</Boton>}
         </AccionesCabecera>} />
       <FranjaResumen titulo="Pulso del catálogo" pestanas={pestanas} cifras={cifrasVad(r, (v) => poner({ vista: v }))}>
         <PulsoVad r={r} />

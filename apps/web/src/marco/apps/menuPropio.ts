@@ -173,6 +173,52 @@ export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
     ],
     accion: { l: 'Nueva tarea', i: 'plus', href: '/tareas?nueva=1' },
   },
+  // Módulos chicos (Carlos aprobó la maqueta: cada módulo con su menú). Gasto Express, Mis honorarios, En vivo, Conversaciones,
+  // Ponchar, ARS, Notas, Empresas, Plantillas y los de una sola pantalla siguen con la barra de vecinos.
+  consultorio: {
+    entradas: [
+      ...porTab('/consultorio', '', [['atender', 'Por atender', 'users'], ['consulta', 'En consulta', 'file-pen-line'], ['seguimiento', 'Seguimiento', 'calendar-clock'], ['finalizadas', 'Finalizadas', 'circle-check']]),
+      { l: 'Sala de espera', i: 'armchair', href: '/agenda?vista=sala', p: 'puede_ver_citas' },
+    ],
+  },
+  medicos: {
+    entradas: [
+      { l: 'Directorio', i: 'stethoscope', href: '/medicos?vista=directorio', p: 'puede_ver_medicos' },
+      { l: 'Mi ficha', i: 'id-card', href: '/medicos' },
+      { l: 'Mis honorarios', i: 'hand-coins', href: '/mis-honorarios', p: 'puede_ver_mis_honorarios' },
+    ],
+  },
+  usuarios: {
+    entradas: porTab('/gestionar-usuarios', 'usuarios', [['usuarios', 'Usuarios', 'users-round'], ['solicitudes', 'Solicitudes', 'inbox'],
+      ['plantillas', 'Permisos por defecto', 'sliders-horizontal'], ['paneles', 'Paneles por perfil', 'layout-dashboard']]),
+    accion: { l: 'Nuevo usuario', i: 'user-plus', href: '/gestionar-usuarios?nuevo=1' },
+  },
+  perfil: {
+    entradas: porTab('/perfil', 'resumen', [['resumen', 'Resumen', 'layout-dashboard'], ['datos', 'Mis datos', 'user-round-pen'], ['seguridad', 'Seguridad', 'shield-check'],
+      ['actividad', 'Actividad', 'activity'], ['avisos', 'Avisos', 'bell-ring']]),
+  },
+  evaluacion_medica: {
+    entradas: [
+      { l: 'Evaluaciones', i: 'heart-pulse', items: porTab('/evaluacion_medica', 'todas', [['todas', 'Todas', 'layers'], ['solicitada', 'Solicitadas', 'calendar-plus'],
+        ['borrador', 'Borradores', 'file-pen-line'], ['finalizado', 'Finalizadas', 'file-check-2']]) },
+      { l: 'Por vencer', i: 'calendar-clock', href: '/evaluacion_medica?tab=por_vencer' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/documentos?s=evaluaciones', p: 'puede_ver_configuracion' },
+    ],
+    accion: { l: 'Nueva evaluación', i: 'plus', href: '/evaluacion_medica?nueva=1', p: 'puede_crear_evaluaciones' },
+  },
+  vademecum: {
+    entradas: porVista('/vademecum', 'todos', [['todos', 'Todos', 'layers'], ['receta', 'Requieren receta', 'file-text'], ['libre', 'Venta libre', 'shopping-cart'],
+      ['controlados', 'Controlados', 'shield-alert'], ['incompletos', 'Fichas incompletas', 'clipboard-pen-line'], ['inactivos', 'Desactivados', 'eye-off']]),
+    accion: { l: 'Nuevo medicamento', i: 'plus', href: '/vademecum?nuevo=1', p: 'puede_gestionar_vademecum' },
+  },
+  item: {
+    entradas: [
+      ...porVista('/item', 'todos', [['todos', 'Todos', 'layers'], ['servicio', 'Servicios', 'stethoscope'], ['producto', 'Productos', 'package'],
+        ['stock_bajo', 'Stock bajo', 'triangle-alert'], ['sin_precio', 'Sin precio', 'badge-dollar-sign']]),
+      { l: 'Configuración', i: 'settings', href: '/configuracion/maestros?s=items', p: 'puede_ver_configuracion' },
+    ],
+    accion: { l: 'Nuevo ítem', i: 'plus', href: '/item/nuevo', p: 'puede_crear_items' },
+  },
   facturacion: {
     entradas: [
       { l: 'Documentos', i: 'files', items: VISTAS_VENTAS.map(([v, l, i]) => ({ l, i, href: v === 'facturas' ? '/ventas' : `/ventas?vista=${v}` })) },
