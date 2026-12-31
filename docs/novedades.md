@@ -11,10 +11,14 @@
 > «En camino» es lo que falta por mejorar o se está haciendo; se quita de ahí cuando se publica.
 
 ## En camino
+- Mejora · Vista Aplicaciones: Pacientes y los demás módulos irán recibiendo su menú propio, uno a la vez.
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Nuevo · Vista Aplicaciones: la Agenda tiene su propio menú arriba (Calendario, Lista, Médicos, Sala de espera,
+  Tareas, Informes y Configuración) y el botón «Nueva cita». En el celular se abre tocando «Agenda» arriba.
+- Arreglo · Vista Aplicaciones: «Configuración» del menú de Facturación abre los ajustes de la factura.
 - Nuevo · PACS › Estudio: «Descargar los informes del día en un PDF» junta en un solo archivo los informes firmados
   del paciente en el mismo día (por ejemplo, el Doppler arterial y el venoso, cada uno con su mapa).
 - Mejora · Agenda › Nueva cita: el tiempo del mapeo se suma al de su Doppler, porque se hacen en la misma sesión.
@@ -23,15 +27,14 @@
   ya no se factura ni se agenda.
 - Mejora · PACS › Mapa vascular: el mapa se abre solo en el estudio de su Doppler y empieza con lo que se cobró
   (venoso, arterial o ambos). Al firmar sin el mapa cobrado, Ecognia avisa antes.
-- Arreglo · PACS: el mapeo ya no crea un estudio vacío propio al completar la cita.
-- Nuevo · Vista Aplicaciones: Facturación tiene su propio menú arriba (Documentos, Caja, Equipos, Clientes, Informes
-  y Configuración) y el botón «Nueva factura»; al tocar su nombre se ven los otros módulos de Finanzas. En el celular
-  se abre tocando el título.
-- Mejora · Vista Aplicaciones: los demás módulos irán recibiendo su menú propio, uno a la vez.
 - Nuevo · Asistente IA: Eco recuerda cómo te gusta trabajar («recuerda que prefiero las tareas a las 8»); lo ves y lo borras
   cuando quieras, y solo lo ves tú. Se aplica con la IA de pago.
 - Nuevo · Configuraciones: guías de trabajo en Asistente IA › IA de pago: escribes qué hacer cuando pasa algo, por ejemplo
   si alguien falta a su cita, y Eco lo sigue sin que se lo repitan.
+- Arreglo · PACS: el mapeo ya no crea un estudio vacío propio al completar la cita.
+- Nuevo · Vista Aplicaciones: Facturación tiene su propio menú arriba (Documentos, Caja, Equipos, Clientes, Informes
+  y Configuración) y el botón «Nueva factura»; al tocar su nombre se ven los otros módulos de Finanzas. En el celular
+  se abre tocando el título.
 
 ## 30-dic-2026
 - Mejora · Agenda › Nueva cita: la cédula y el teléfono se escriben con sus guiones solos (001-1234567-8, 809-555-0000).

@@ -1,7 +1,7 @@
 /**
  * Flujo 77 · map-4 (Carlos aprobó la maqueta el 31-dic-2026): en la vista aplicaciones Facturación lleva su propio menú
  * arriba (Documentos ▾, Caja, Equipos, Clientes, Informes, Configuración y «Nueva factura»); su nombre abre los módulos
- * vecinos y, en el celular, el título abre el menú. La vista se simula en /api/preferencias (el usuario ficticio es
+ * vecinos y, en el celular, el título abre el menú. Agenda con sus vistas y «Nueva cita». La vista se simula en /api/preferencias (el usuario ficticio es
  * compartido y no se toca). Datos FICTICIOS.
  */
 import { expect, test } from '@playwright/test';
@@ -33,9 +33,31 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await barra.getByRole('button', { name: /^Facturación: otros módulos/ }).click();
   await expect(page.getByRole('menuitem', { name: 'Contabilidad' })).toBeVisible();
   await page.keyboard.press('Escape');
+  // Configuración abre su sección de Finanzas
+  await page.goto('/ventas');
+  await barra.getByRole('link', { name: 'Configuración' }).click();
+  await expect(page).toHaveURL(/\/configuracion\/finanzas\?s=facturacion/);
+  // Agenda: cada vista se abre desde su menú y «Nueva cita» abre el formulario
+  await page.goto('/agenda');
+  const agenda = page.getByRole('navigation', { name: 'Menú de Agenda' });
+  await agenda.getByRole('link', { name: 'Lista' }).click();
+  await expect(page.getByRole('tab', { name: /Lista/ })).toHaveAttribute('aria-selected', 'true');
+  // Con una pestaña elegida abajo, el menú vuelve a abrir la vista aunque la dirección ya la nombre
+  await page.getByRole('tab', { name: /Día/ }).click();
+  await agenda.getByRole('link', { name: 'Lista' }).click();
+  await expect(page.getByRole('tab', { name: /Lista/ })).toHaveAttribute('aria-selected', 'true');
+  await agenda.getByRole('link', { name: 'Nueva cita' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page).not.toHaveURL(/nueva=/);
+  await page.keyboard.press('Escape');
+  await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Menú de Facturación' }).click();
   await expect(page.getByRole('menuitem', { name: 'Nueva factura' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Configuración' })).toBeVisible();
+  // Agenda va en la barra de abajo: su título también abre el menú
+  await page.goto('/agenda');
+  await page.getByRole('button', { name: 'Menú de Agenda' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Sala de espera' })).toBeVisible();
 });

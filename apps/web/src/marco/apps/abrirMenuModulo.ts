@@ -13,7 +13,7 @@ export function abrirMenuModulo(btn: HTMLElement, actual: ModuloCrm, acceso: Acc
   if (!menu) return;
   const { pathname, search } = window.location;
   const area = areaDe(actual.k, { secciones: SECCIONES, porClave: moduloPorClave, ver: (m) => puedeVer(m, acceso), verSub: (x) => puedeAlguno(x.p, acceso) });
-  const vecinos = itemsVecinos(area, pathname).filter((x) => x && x !== '-' && !x.actual);
+  const vecinos = itemsVecinos(area, pathname, menu.entradas).filter((x) => x && x !== '-' && !x.actual);
   const accion = menu.accion ? [{ txt: menu.accion.l, ico: menu.accion.i, href: menu.accion.href }, '-' as const] : [];
   abrirMenu(btn, [...accion, ...itemsEntradas(menu.entradas, pathname, search), ...(vecinos.length ? ['-' as const, ...vecinos] : [])]);
 }

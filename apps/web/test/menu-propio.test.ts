@@ -17,6 +17,17 @@ describe('menuDe', () => {
     expect(m.entradas.map((e) => e.l)).toEqual(['Documentos', 'Caja', 'Equipos', 'Clientes']);
     expect(m.accion).toBeUndefined();
   });
+  it('Agenda: calendario, vistas, Tareas, Informes, Configuración y Nueva cita', () => {
+    const m = menuDe('agenda', () => true)!;
+    expect(m.entradas.map((e) => e.l)).toEqual(['Calendario', 'Lista', 'Médicos', 'Sala de espera', 'Tareas', 'Informes', 'Configuración']);
+    expect(m.accion?.href).toBe('/agenda?nueva=1');
+  });
+  it('Configuración abre el área y la sección que existen', () => {
+    for (const k of Object.keys(MENUS_PROPIOS)) {
+      const cfg = menuDe(k, () => true)!.entradas.find((e) => e.l === 'Configuración');
+      expect(cfg && 'href' in cfg ? cfg.href : '').toMatch(/^\/configuracion\/(empresa|documentos|servicios|maestros|seguridad|finanzas|nomina|inteligencia)\?s=\w+$/);
+    }
+  });
   it('un módulo sin menú propio sigue con la barra de vecinos', () => {
     expect(menuDe('pacientes', () => true)).toBeNull();
   });

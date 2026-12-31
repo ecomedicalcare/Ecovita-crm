@@ -231,7 +231,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **map-4 piloto (31-dic, Carlos aprobó la maqueta «menú propio como Odoo»):** en la vista aplicaciones un módulo con
 > menú propio muestra arriba sus secciones, Informes, Configuración y su acción principal (`marco/apps/menuPropio.ts`,
 > `MenuPropioBarra.tsx`); el nombre ▾ abre los vecinos y en el celular lo abre el título (`abrirMenuModulo.ts`, perezoso).
-> Piloto: Facturación. Siguiente: sumar Agenda y Pacientes a `MENUS_PROPIOS` y `conMenu.ts` (flujo 77).
+> Hechos: Facturación y Agenda (`?nueva=1` abre la cita; la vista sigue a `?vista` y a `location.key`). Configuración
+> enlaza `/configuracion/<área>?s=<sección>`. Siguiente: Pacientes, que antes necesita sus filtros en la URL (flujo 77).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de
