@@ -26,6 +26,8 @@ export interface ItemCat {
   duracion_minutos: number; /** ag-4: «Se agenda (crea cita)» al facturarlo. */ requiere_cita?: boolean; /** ag-1c: sala o equipo que usa. */ recurso_id?: number | null;
   /** res-1: reserva en línea. */ web_visible?: boolean; web_categoria?: string; web_preparacion?: string; web_destacado?: boolean;
   /** map-1: región del mapa vascular que habilita (null = no es un mapeo). */ mapeo_region?: 'mi' | 'cuello' | 'ms' | 'abdomen' | null;
+  /** map-6: región del Doppler (null = no es un estudio vascular); el mapeo usa mapeo_region. */ vascular_region?: 'mi' | 'cuello' | 'ms' | 'abdomen' | null;
+  /** map-6: sistema del Doppler o del mapeo, para pegar cada mapeo a su Doppler. */ vascular_sistema?: 'arterial' | 'venoso' | 'ambos' | null;
   actualizado_en: string | null; categoria: string; subcategoria: string; unidad: string; unidad_abrev: string; inventariable: boolean;
   borrado_en?: string | null; borrado_por?: string; motivo?: string;
 }

@@ -3,6 +3,14 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 31-dic-2026
+- PACS map-6 (Carlos, 31-dic: «Procede» a D1 dos informes, D2 mapeo por sistema, D3 solo avisar): migración 178
+  (`items.vascular_region`/`vascular_sistema`, `lineas.linea_padre_id`, relleno por nombre). Pareo puro en shared
+  `pacs/mapeo-pareo.ts`; al emitir, `ventas/mapeoLineas.ts` pega cada mapeo a su Doppler (409 `mapeo_sin_doppler`,
+  salvo el mapeo «Por facturar»); Agenda igual (`agenda/mapeo.ts`); `habilitaMapa` usa `linea_padre_id` (facturas
+  viejas sin pareo: como antes) y fija los sistemas; firmar sin el mapa cobrado pide `mapa_confirmado`;
+  `pacsDesdeCita` excluye los mapeos. Informe: Claude Doc del hilo «Optimizar flujo de Doppler y mapeo».
+
 ## 30-dic-2026
 - Producción: `.github/workflows/tareas-programadas.yml` llama a `/api/cron/agenda` cada 30 min y a `/api/cron/padron`
   los lunes con `X-Cron-Key` (secreto `CRON_SECRET` del repositorio; sin él se salta). Se puede lanzar a mano.

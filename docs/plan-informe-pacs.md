@@ -129,6 +129,25 @@ hasta que el médico lo revisa. La IA **nunca firma** ni guarda sola (nivel «Pr
 | map-4 | Miembros superiores arterial + venoso y mapeo para fístula. **Hecha** (22-dic-2026): dibujo de los brazos, paso «Fístula» por lado con puntos (diámetro, torniquete, profundidad), criterios KDOQI 2019 y acceso propuesto, informe y hoja impresa |
 | map-5 | Abdomen: aorta e ilíacas, renales, portal y hepáticas, pélvico; cierre con auditores. **Hecha** (22-dic-2026): dibujo del abdomen, paso «Diámetros» (SVS 2018), renal por VPS y cociente, mesentéricas (Moneta), hipertensión portal, congestión pélvica, informe y hoja impresa |
 
+## 5b. map-6 · El mapeo va con su Doppler (Carlos, 31-dic-2026: «Procede»)
+
+El mapeo no es un examen aparte: es el mismo Doppler con un protocolo extendido, en la misma sesión, y su mapa va en el
+informe de ese Doppler.
+
+| | Decisión |
+|---|---|
+| D1 | Dos informes (uno por Doppler, cada uno con su mapa); entregarlos juntos va en una ronda aparte |
+| D2 | El mapeo se vende por sistema (arterial, venoso o ambos) y por región |
+| D3 | Si se cobró el mapeo y no hay mapa, la firma solo avisa (nunca se traba por cobro) |
+
+- Ítems › Estudio vascular: el Doppler dice región y sistema; el mapeo, su región (`mapeo_region`) y sistema.
+- Factura y Agenda: cada unidad de mapeo se pega a un Doppler de su región y sistema compatible (`lineas.linea_padre_id`);
+  sin él no se emite ni se agenda, salvo el mapeo agregado «Por facturar».
+- PACS: el mapa se habilita solo en el estudio de ese Doppler y empieza con los sistemas cobrados. Las facturas de antes
+  (sin ningún mapeo pegado) siguen como antes.
+- Pendiente (map-6b): entregar los informes del mismo día en un solo correo y un PDF unido; el mapeo suma su tiempo
+  al Doppler en la Agenda.
+
 ## 6. Decisiones de Carlos (21-dic-2026: «Aprobar lo recomendado»)
 
 | | Pregunta | Recomendado |

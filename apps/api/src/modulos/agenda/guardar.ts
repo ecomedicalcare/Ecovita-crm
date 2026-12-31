@@ -10,6 +10,7 @@ import { recordarSeguro } from '../seguros/ars';
 import { sincronizarReclamo } from '../seguros/reclamos';
 import { crearSerie, reglaDe } from './serie';
 import { exigeAutorizacion } from '../seguros/tarifas';
+import { exigirDopplerDelMapeo } from './mapeo';
 import { citaSchema } from '@ecovita/shared';
 
 /**
@@ -46,6 +47,7 @@ async function estudiosDe(i: In, c: Cliente) {
       costo_bruto: tipo && valor ? bruto : null, descuento_tipo: tipo && valor ? tipo : null, descuento_valor: tipo && valor ? valor : null };
   }).filter((f) => f.estudio);
   if (!filas.length) throw err('Agrega al menos un estudio.');
+  await exigirDopplerDelMapeo(filas, c); // map-6: el mapeo va con su Doppler
   const d = await duraciones();
   const its = await sel<{ id: number; d: number; r: number | null; p: number | null }>('SELECT id, duracion_minutos AS d, recurso_id::int AS r, precio::float8 AS p FROM finanzas.items WHERE id IN (:ids)', { ids: filas.map((f) => f.item_id ?? 0) }, c);
   const durs = new Map(its.map((x) => [Number(x.id), Number(x.d) || d.duracion])), recs = new Map(its.map((x) => [Number(x.id), x.r ? Number(x.r) : null]));
