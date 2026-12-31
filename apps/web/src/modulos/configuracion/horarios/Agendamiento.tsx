@@ -19,6 +19,7 @@ const CAMPOS: [ParamAgenda, string, string, number?][] = [
   ['min_booking_days', 'Anticipación mínima (días)', 'Mínimo de días para agendar (0 = mismo día)'],
   ['max_booking_days', 'Anticipación máxima (días)', 'Máximo días en el futuro (1–365)'],
   ['mi_cita_horas_antes', 'Cambios del paciente (horas antes)', 'Hasta cuántas horas antes de la cita el paciente puede cambiarla o cancelarla desde el enlace de su correo (0 = hasta la hora)'],
+  ['papelera_citas_dias', 'Zafacón de la Agenda (días)', 'Cuántos días se puede sacar una cita borrada del zafacón; después queda archivada (1–365)'],
 ];
 const fechaLarga = (d: Date) => d.toLocaleDateString('es-DO', { day: 'numeric', month: 'long' });
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

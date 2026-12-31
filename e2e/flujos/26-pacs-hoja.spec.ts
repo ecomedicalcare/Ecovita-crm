@@ -9,6 +9,10 @@ import { entrar, sesion } from './api';
 const PAC = 1;
 const CAMPO = (id: string) => `<span data-campo='${JSON.stringify({ id, t: 'numero', u: ['mm', 'cm'], un: 'mm', v: null })}'>___ mm</span>`;
 
+// Pantalla baja a propósito: el campo que se llena queda cerca del borde y su ventanita tiene que seguir a la vista
+// (en el CI fallaba a veces porque el campo quedaba al borde y la ventanita fuera; 30-dic-2026)
+test.use({ viewport: { width: 1280, height: 400 } });
+
 test('inf-2: hoja única, informe anterior, títulos fijos y campos con Tab', async ({ page, request }) => {
   test.setTimeout(90_000);
   const s = await sesion(request);

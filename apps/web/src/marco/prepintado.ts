@@ -21,6 +21,7 @@ export interface PreferenciasCrm extends Apariencia {
   densidad?: string;
   contenedor?: string;
   tamano?: string;
+  navegacion?: string;
   corriente?: boolean;
   corriente_fx?: import('@ecovita/shared').CorrientePz;
   movimiento?: boolean;
@@ -44,6 +45,7 @@ export function aplicarPreferencias(p: PreferenciasCrm = leerPreferencias()) {
   d.setAttribute('data-density', p.densidad || 'comoda');
   d.setAttribute('data-container', p.contenedor || 'fluido');
   d.setAttribute('data-tamano', p.tamano === 'grande' ? 'grande' : 'normal');
+  d.setAttribute('data-nav', p.navegacion === 'apps' ? 'apps' : 'lateral'); // map-1: sin parpadeo del menú lateral
   d.setAttribute('data-current', p.corriente === false ? 'off' : 'on');
   d.setAttribute('data-motion', p.movimiento === false ? 'off' : 'on');
   d.setAttribute('data-glass', p.vidrio === false ? 'off' : 'on');

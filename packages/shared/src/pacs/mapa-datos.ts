@@ -108,7 +108,8 @@ export function avancePaso(p: PasoMapa, d: DatosMapa): { hechos: number; total: 
 }
 
 /** De dónde sale el derecho a hacer el mapa: el servicio «Mapeo vascular» en la orden o la factura del estudio. */
-export interface HabilitaMapa { region: RegionMapa; origen: 'factura' | 'orden'; servicio: string }
+/** map-6: `sistemas`, con lo que empieza el mapa según el mapeo y su Doppler (null = lo elige el médico). */
+export interface HabilitaMapa { region: RegionMapa; origen: 'factura' | 'orden'; servicio: string; sistemas?: ('venoso' | 'arterial')[] | null }
 export interface MapaPacs { id: number; version: number; region: RegionMapa; cobro: 'orden' | 'pendiente'; congelado: boolean; datos: DatosMapa; actualizado: string }
 /** Respuesta de mapa_obtener. */
 /** map-2b: `cobroMapeo`, el cobro de la orden «Por facturar» del mapeo agregado (null sin ella o con fin-13 apagado). */

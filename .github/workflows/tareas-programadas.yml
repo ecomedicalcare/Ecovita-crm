@@ -1,0 +1,41 @@
+# Tareas programadas de Ecognia en producción (avisos, recordatorios, cierre del día y padrón de RNC).
+# Llama a /api/cron/* con el encabezado X-Cron-Key. La clave va en el secreto CRON_SECRET del repositorio
+# (Settings › Secrets and variables › Actions) y debe ser igual a CRON_SECRET del .env.production; la dirección
+# pública va en la variable ECOGNIA_URL (sin barra final).
+# IIS responde 411 a un POST sin Content-Length: por eso va «Content-Length: 0».
+# Sin el secreto, el trabajo se salta sin fallar. GitHub puede atrasar unos minutos las ejecuciones programadas.
+name: Tareas programadas
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # agenda: cola de avisos, recordatorios, resumen y cierre
+    - cron: '0 7 * * 1'      # padrón de RNC: lunes 3:00 a. m. en Santo Domingo
+  workflow_dispatch:
+    inputs:
+      tarea:
+        description: 'agenda o padron'
+        default: agenda
+
+permissions: {}
+
+concurrency:
+  group: tareas-${{ github.event.schedule || inputs.tarea }}
+  cancel-in-progress: false
+
+jobs:
+  llamar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLAVE: ${{ secrets.CRON_SECRET }}
+      BASE: ${{ vars.ECOGNIA_URL }}
+      TAREA: ${{ github.event.schedule == '0 7 * * 1' && 'padron' || inputs.tarea || 'agenda' }}
+    steps:
+      - name: Llamar a la tarea
+        run: |
+          if [ -z "$CLAVE" ] || [ -z "$BASE" ]; then echo "Falta el secreto CRON_SECRET o la variable ECOGNIA_URL: no se llama a nada."; exit 0; fi
+          case "$TAREA" in agenda|padron) ;; *) echo "Tarea desconocida: $TAREA"; exit 1;; esac
+          codigo=$(curl -sS -o respuesta.txt -w '%{http_code}' --max-time 300 --retry 2 --retry-delay 20 \
+            -X POST -H "Content-Length: 0" -H "X-Cron-Key: $CLAVE" "$BASE/api/cron/$TAREA")
+          echo "HTTP $codigo"; head -c 2000 respuesta.txt; echo
+          [ "$codigo" -ge 200 ] && [ "$codigo" -lt 300 ]

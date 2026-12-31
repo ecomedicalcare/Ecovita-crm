@@ -22,7 +22,9 @@ const ORDEN: Partial<Record<RegionMapa, string>> = { mi: 'Venoso primero, despu�
 export function Empezar({ estudioId, r, puede, listo }: { estudioId: number; r: RespMapaPacs; puede: boolean; listo: () => void }) {
   const hab = r.habilita;
   const [elegida, setElegida] = useState<RegionMapa>('mi'), region = hab?.region ?? elegida;
-  const [sis, setSis] = useState(SIS_INICIAL[region] ?? 'ambos'), [ocupado, setOcupado] = useState(false);
+  /** map-6: el mapeo cobrado dice qué se explora (venoso, arterial o ambos); entonces no se elige. */
+  const fijos = hab?.sistemas ?? null, fijo = fijos ? (fijos.length > 1 ? 'ambos' : fijos[0]!) : null;
+  const [sis, setSis] = useState(fijo ?? SIS_INICIAL[region] ?? 'ambos'), [ocupado, setOcupado] = useState(false);
   /** map-4: el mapeo para fístula empieza marcado si el servicio de la orden lo dice. */
   const [fav, setFav] = useState(/f[ií]stula/i.test(hab?.servicio ?? '') ? 'si' : 'no');
   const disponible = !!FIGURAS[region];
@@ -54,14 +56,15 @@ export function Empezar({ estudioId, r, puede, listo }: { estudioId: number; r: 
         <>
           <div className="grid gap-2">
             <span className="text-sm font-semibold">Qué vas a explorar</span>
-            <Alternar etiqueta="Sistemas del mapa" valor={sis} onCambiar={setSis}
-              opciones={[{ valor: 'ambos', etiqueta: 'Venoso y arterial' }, { valor: 'venoso', etiqueta: 'Solo venoso' }, { valor: 'arterial', etiqueta: 'Solo arterial' }]} />
+            {fijo ? <p className="m-0 text-sm">{fijo === 'ambos' ? 'Venoso y arterial' : fijo === 'venoso' ? 'Solo venoso' : 'Solo arterial'}, como el mapeo cobrado.</p>
+              : <Alternar etiqueta="Sistemas del mapa" valor={sis} onCambiar={setSis}
+                opciones={[{ valor: 'ambos', etiqueta: 'Venoso y arterial' }, { valor: 'venoso', etiqueta: 'Solo venoso' }, { valor: 'arterial', etiqueta: 'Solo arterial' }]} />}
             <small className="text-xs text-muted-foreground">Las etapas de lo que no explores se saltan. {ORDEN[region]}</small>
           </div>
           {region === 'ms' && (
             <div className="grid gap-2">
               <span className="text-sm font-semibold">Mapeo para fístula de hemodiálisis</span>
-              <Alternar etiqueta="Mapeo para fístula" valor={fav} onCambiar={(v) => { setFav(v); if (v === 'si') setSis('ambos'); }}
+              <Alternar etiqueta="Mapeo para fístula" valor={fav} onCambiar={(v) => { setFav(v); if (v === 'si' && !fijo) setSis('ambos'); }}
                 opciones={[{ valor: 'no', etiqueta: 'No' }, { valor: 'si', etiqueta: 'Sí' }]} />
               <small className="text-xs text-muted-foreground">Agrega por lado los diámetros y la profundidad de cefálica, basílica, radial y braquial (KDOQI 2019).</small>
             </div>

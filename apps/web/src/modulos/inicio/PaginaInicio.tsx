@@ -10,8 +10,10 @@ import { compartirInstantanea } from './instantanea';
 import { Esqueleto, FalloBloque, ReintentarCtx, SinInformacion } from './Estados';
 import { Explorar } from './Explorar';
 import { TusModulos } from './Modulos';
+import { AlAcercarse } from './AlAcercarse';
 import { BloqueEcf } from './Ecf';
 import { ordenDe, usePanel } from './usePanel';
+import { useEntrada } from './useEntrada';
 import { DIAG, PAGINA, PANEL } from './clases';
 
 // Los paneles del médico (con-5) y de Recepción (con-7) bajan solo para quien los usa
@@ -36,7 +38,7 @@ export function PaginaInicio() {
 function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
   const { f, setF, privado, alternarPrivado, auto, alternarAuto, datos: d, error, cargando, actualizando, recargar } = usePanel();
   const [personalizar, setPersonalizar] = useState(false), [tv, setTv] = useState(false);
-  const yaTv = useYaAbierto(tv), yaPersonalizar = useYaAbierto(personalizar);
+  const yaTv = useYaAbierto(tv), yaPersonalizar = useYaAbierto(personalizar), entrada = useEntrada(!cargando && !!d);
   const cab = (
     <Cabecera d={d} f={f} setF={setF} privado={privado} onPrivado={alternarPrivado} auto={auto} onAuto={alternarAuto} actualizando={actualizando}
       onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)}
@@ -59,7 +61,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
     <Pagina clase={PAGINA}>
       {cab}
       <ReintentarCtx.Provider value={() => void recargar()}>
-      <Apilado data-panel-dash clase={PANEL}>
+      <Apilado data-panel-dash data-entrada={entrada} clase={PANEL}>
         {d.medico ? (
           <>
             <Accesos d={d} />
@@ -75,7 +77,9 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
             <FraseEstado d={d} privado={privado} />
             <ColaUrgente d={d} />
             <Accesos d={d} />
-            {ordenDe(d).map((k) => <div key={k} className="max-w-full min-w-0">{sec[k as keyof typeof sec]}</div>)}
+            {/* Los dos primeros bloques se arman enseguida; los de abajo, al acercarse (R2) */}
+            {ordenDe(d).map((k, i) => i < 2 ? <div key={k} className="max-w-full min-w-0">{sec[k as keyof typeof sec]}</div>
+              : <AlAcercarse key={k}>{sec[k as keyof typeof sec]}</AlAcercarse>)}
           </>
         )}
         <Suspense fallback={null}>
@@ -94,7 +98,7 @@ function Bienvenida({ nombre, rol }: { nombre: string; rol: string }) {
   const d = { perfil: { id: perfilDeRol(rol), propio: perfilDeRol(rol), ver_como: false } } as DatosDash;
   return (
     <Pagina clase={PAGINA}>
-      <CabeceraPagina icono="layout-dashboard" titulo={`${saludo}, ${nombre.trim().split(/\s+/)[0] || 'de nuevo'}`}
+      <CabeceraPagina icono="house" titulo={`${saludo}, ${nombre.trim().split(/\s+/)[0] || 'de nuevo'}`}
         sub="Estos son tus accesos. Para ver el panel con los números del día, pídele a tu administrador el permiso «Ver el panel principal»." />
       <Accesos d={d} />
     </Pagina>

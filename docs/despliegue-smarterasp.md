@@ -79,3 +79,9 @@ se sube todo su contenido (incluida `.next`) a la raíz del sitio.
   arranque estándar de Next no acepta. El paquete se probó escuchando en un socket igual que en iisnode.
 - El zip se arma en Linux: incluye binarios opcionales de `sharp` para Linux que no se usan (no hay optimización de
   imágenes). No afectan el arranque en Windows.
+
+## Poner Ecognia en pausa (mantenimiento)
+
+Sube por FTP `tools/pausa/pausa-ecognia.html` a la carpeta del sitio con el nombre `app_offline.htm`; para volver, bórralo.
+La página trae la identidad de Ecognia, avisa sola cuando el sitio vuelve y tiene un juego con Eco. Detalle en
+`tools/pausa/LEEME.md`. En el repositorio el archivo nunca se llama `app_offline.htm`.

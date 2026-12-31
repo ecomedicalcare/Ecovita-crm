@@ -26,20 +26,8 @@ export function edad(fn: string): { y: number; txt: string } | null {
   return { y, txt };
 }
 
-const dig = (s: string) => s.replace(/\D/g, '');
-/** 000-0000000-0 mientras se escribe; si tiene letras o más de 11 dígitos se respeta lo escrito (pasaporte, etc.). */
-export function mascaraCedula(v: string): string {
-  const d = dig(v);
-  if (/[A-Za-z]/.test(v) || d.length > 11) return v;
-  return d.length <= 3 ? d : d.length <= 10 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, 10)}-${d.slice(10)}`;
-}
-/** 809-000-0000 mientras se escribe (no toca números con + ni letras). */
-export function mascaraTel(v: string): string {
-  if (/[^\d\s()+-]/.test(v) || v.trim().startsWith('+')) return v;
-  const d = dig(v);
-  if (d.length > 10) return v;
-  return d.length <= 3 ? d : d.length <= 6 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
-}
+// Las máscaras viven en shared (también las usa la Agenda, 30-dic-2026)
+export { mascaraDocumento as mascaraCedula, mascaraTel } from '@ecovita/shared';
 
 export const esMenor = (f: Form) => {
   const e = edad(f.fechaNacimiento);

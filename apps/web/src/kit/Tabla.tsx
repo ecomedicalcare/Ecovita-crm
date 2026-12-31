@@ -29,7 +29,7 @@ export function Tabla({ etiqueta, cols, cabeceras, acciones = true, clase, selec
   return (
     <>
       <div className="ck-filas-cont">
-        <div className={cn('ck-filas is-cols', !s && 'is-sinchk', clase)} role="table" aria-label={etiqueta}
+        <div className={cn('ck-filas filas-diferidas is-cols', !s && 'is-sinchk', clase)} role="table" aria-label={etiqueta}
           style={{ '--filas-cols': s ? `var(--filas-chk, 2rem) ${cols}` : cols } as CSSProperties}>
           <div className="ck-fila is-cab" role="row">
             {s && <><label className="ck-fila__chk" role="columnheader"><input type="checkbox" aria-label="Elegir toda la página" checked={s.todos}

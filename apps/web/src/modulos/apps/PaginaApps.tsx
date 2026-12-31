@@ -2,16 +2,19 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Boton, Icono, alternarTemaGota, useTema } from '@/kit';
+import { Boton, BotonIcono, CabeceraPagina, Icono, Pagina, alternarTemaGota, useTema } from '@/kit';
+import { useBarra } from '@/marco/estado';
 import { abrirCrear, accionesCrear } from '@/marco/crear';
 import { useFavoritos } from '@/marco/barra/useFavoritos';
 import { moduloPorClave, puedeVer, rutaDeClave } from '@/marco/catalogo';
 import { abrirPersonalizar } from '@/marco/encabezado/Personalizar';
 import { useMarco } from '@/marco/useDatosMarco';
 import { cn } from '@/lib/utils';
-import { areasApps, filtrar, porClaves, recientes } from './areas';
+import { areasApps, filtrar, porClaves, recientes, resumir } from './areas';
 import { KpisApps } from './Kpis';
+import { FILA, PrimerosPasos } from './PrimerosPasos';
 import { Fichas, Rejilla } from './Rejilla';
+import { VolverLateral } from './VolverLateral';
 
 /**
  * Vista aplicaciones (app-4, plan-vista-app.md; Carlos 12-dic-2026). En el celular es la pestaña «Apps» de la barra
@@ -19,18 +22,21 @@ import { Fichas, Rejilla } from './Rejilla';
  * favoritos, módulos por área con su color y su número pendiente, y la cuenta.
  */
 const TITULO_SEC = 'm-0 text-sm font-semibold text-muted-foreground';
-const FILA =
-  'flex min-h-12 w-full cursor-pointer items-center gap-4 border-0 bg-transparent px-4 py-2 text-left text-sm font-medium text-foreground no-underline outline-none transition-colors dur-control hover:bg-muted focus-visible:bg-muted [&_svg]:size-5 [&_svg]:text-muted-foreground';
 
 export function PaginaApps() {
   const { usuario, salir } = useAuth();
   const { favs } = useFavoritos();
-  const sb = useMarco()?.contadores ?? null;
+  const marco = useMarco();
+  const sb = marco?.contadores ?? null;
+  const clinica = marco?.clinica.nombreCom.trim();
+  const h = new Date().getHours(), saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const oscuro = useTema().tema === 'dark';
   const [q, setQ] = useState('');
   const acceso = useMemo(() => ({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
-  const areas = useMemo(() => areasApps(acceso), [acceso]);
-  const vistas = useMemo(() => filtrar(areas, q), [areas, q]);
+  const { alternarPanel, movil, abierto } = useBarra();
+  const areas = useMemo(() => areasApps(acceso, !movil), [acceso, movil]);
+  const resumidas = useMemo(() => resumir(areas, movil), [areas, movil]);
+  const vistas = useMemo(() => (q.trim() ? filtrar(areas, q) : resumidas), [areas, resumidas, q]);
   const rec = useMemo(() => recientes(acceso), [acceso]);
   const fav = useMemo(() => porClaves(favs, acceso), [favs, acceso]);
   const ayuda = moduloPorClave.get('ayuda');
@@ -39,8 +45,16 @@ export function PaginaApps() {
 
   return (
     // Centrada en tablet y escritorio, como el lanzador de Kontab (Carlos, 12-dic-2026)
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <h1 className="m-0 text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
+    // Pagina del kit (HOM-1, map-final): dentro de .ck-page las tarjetas toman el radio, la sombra y el acento del kit
+    <Pagina clase="mx-auto w-full max-w-5xl">
+      {/* Cabecera del kit con el saludo y la empresa activa (map-2, HOM-3); en el celular el título ya está arriba */}
+      <CabeceraPagina
+        icono="layout-grid"
+        titulo="Aplicaciones"
+        sub={`${saludo}, ${(usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0] || 'de nuevo'}${clinica ? ` · ${clinica}` : ''}`}
+        clase="max-md:sr-only"
+      />
+      {!buscando && <VolverLateral />}
       {/* «Crear» a la derecha del buscador, en la misma línea (Carlos, 12-dic-2026); en el celular está el + */}
       <div className="flex items-center gap-2">
         <InputGroup className="min-w-0 flex-1">
@@ -56,6 +70,8 @@ export function PaginaApps() {
             onChange={(e) => setQ(e.target.value)}
           />
         </InputGroup>
+        {/* El menú lateral también se abre desde aquí en el celular (Carlos, 30-dic-2026: antes no había cómo) */}
+        <BotonIcono icono="panel-left" etiqueta="Abrir el menú lateral" className="size-12 shrink-0 md:hidden" onClick={alternarPanel} aria-controls="crmSidebar" aria-expanded={abierto} />
         {crea && (
           <Boton
             variante="primary"
@@ -70,6 +86,7 @@ export function PaginaApps() {
       </div>
 
       {!buscando && <KpisApps className="max-md:hidden" />}
+      {!buscando && <PrimerosPasos />}
 
       {!buscando && rec.length > 0 && (
         <section className="flex flex-col gap-2" aria-labelledby="apps-rec">
@@ -99,14 +116,19 @@ export function PaginaApps() {
       )}
 
       {!buscando && (
+        // En el celular, Cuenta también lleva novedades y privacidad (en tablet y escritorio van en «Cuenta y ayuda»)
         <section className="flex flex-col gap-2 md:hidden" aria-labelledby="apps-cuenta">
           <h2 id="apps-cuenta" className={TITULO_SEC}>
             Cuenta
           </h2>
-          <div className="ck-card flex flex-col overflow-hidden p-0">
+          <div className="ck-card flex flex-col divide-y divide-border overflow-hidden p-0">
             <Link to="/perfil" className={FILA}>
               <Icono n="user-round" />
               Mi perfil
+            </Link>
+            <Link to={rutaDeClave('novedades')} className={FILA}>
+              <Icono n="sparkles" />
+              Novedades
             </Link>
             <button type="button" className={FILA} onClick={(e) => abrirPersonalizar(e.currentTarget)}>
               <Icono n="palette" />
@@ -131,6 +153,10 @@ export function PaginaApps() {
                 Ayuda
               </Link>
             )}
+            <Link to={rutaDeClave('privacidad')} className={FILA}>
+              <Icono n="shield-check" />
+              Privacidad y términos
+            </Link>
             <button
               type="button"
               className={cn(FILA, 'text-destructive-texto [&_svg]:text-destructive-texto')}
@@ -142,6 +168,6 @@ export function PaginaApps() {
           </div>
         </section>
       )}
-    </div>
+    </Pagina>
   );
 }

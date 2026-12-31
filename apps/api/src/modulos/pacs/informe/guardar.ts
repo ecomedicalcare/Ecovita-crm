@@ -9,6 +9,7 @@ import { htmlSeguro, tieneTexto } from './html';
 import { ladoDe } from '../estudio/candado';
 import { abrirCritico } from './critico';
 import { olvidarContadores } from '../../marco/contadores';
+import { mapaFalta } from '../mapa/mapa';
 
 /**
  * guardar_informe y reabrir_informe del CRM. Borrador (autoguardado y Ctrl+S) o «Firmar y finalizar»: al firmar exige
@@ -37,6 +38,9 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
   // pacs-m1 (PAC-16): el aviso del lado también lo revisa la API; firmar pese a él exige la confirmación del médico
   const discrepa = fin ? ladoDiscrepa(ladoDe((await uno<{ l: string | null }>('SELECT lado AS l FROM pacs.estudios WHERE id = :id', { id: estudioId }))?.l), Object.values(t).join(' ')) : null;
   if (discrepa && i.lado_confirmado !== true) throw err(discrepa, 409, 'lado_discrepa');
+  // map-6 (D3 de Carlos: solo avisar): se cobró el mapeo y no hay mapa; firmar igual exige la confirmación del médico
+  const sinMapa = fin && (await mapaFalta(estudioId));
+  if (sinMapa && i.mapa_confirmado !== true) throw err('Este estudio trae el mapeo vascular cobrado y todavía no tiene su mapa.', 409, 'mapa_falta');
   if (fin) await exigirCobro(q, await ordenDe('pacs', estudioId), 'firmar', 'El informe de este estudio', p); // fin-13d (D1)
 
   const r = await tx(async (c) => {
@@ -89,7 +93,7 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
     return { estado, version, num: s(e.num), base: s(a?.a) };
   });
   if (hallazgo?.success) olvidarContadores();
-  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}${hallazgo?.success ? ` · HALLAZGO CRÍTICO: ${hallazgo.data}` : ''}${discrepa ? ` · el médico confirmó el lado pese al aviso: ${discrepa}` : ''}`, p, estudioId);
+  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}${hallazgo?.success ? ` · HALLAZGO CRÍTICO: ${hallazgo.data}` : ''}${discrepa ? ` · el médico confirmó el lado pese al aviso: ${discrepa}` : ''}${sinMapa ? ' · firmado sin el mapa vascular cobrado' : ''}`, p, estudioId);
   return { ok: true, msg: fin ? (hallazgo?.success ? 'Informe firmado. Avise ahora el hallazgo crítico al médico.' : 'Informe firmado y finalizado.') : 'Borrador guardado.', estado: r.estado, version: r.version, finalizado: fin,
     guardado: fechaTexto(new Date()).slice(11, 16), base: r.base };
 }

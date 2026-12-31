@@ -176,6 +176,8 @@
 
   /* ── Cortes (§2.6): xs para celulares de 360 px; xxs (< 300 px) es una variante aparte en index.css ── */
   --breakpoint-xs: 22.5rem;
+  /* RES-001 (map-final, 30-dic-2026): el cajón del celular nunca pasa de la pantalla y deja 48 px de capa para cerrarlo */
+  --container-cajon: min(17.5rem, calc(100vw - 3rem));
   --container-cifra: 13rem; /* RES-003 (15-dic-2026): con menos ancho, la cifra de TarjetaCifra baja un paso */
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;

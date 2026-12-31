@@ -13,9 +13,63 @@
 ## En camino
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
-- Nuevo · Avisos al celular: también por WhatsApp.
+
+## 31-dic-2026
+- Nuevo · Asistente IA: Eco recuerda cómo te gusta trabajar («recuerda que prefiero las tareas a las 8»); lo ves y lo borras
+  cuando quieras, y solo lo ves tú. Se aplica con la IA de pago.
+- Nuevo · Configuraciones: guías de trabajo en Asistente IA › IA de pago: escribes qué hacer cuando pasa algo, por ejemplo
+  si alguien falta a su cita, y Eco lo sigue sin que se lo repitan.
+- Mejora · Ítems: el Doppler y el mapeo dicen su región y si son arterial, venoso o ambos (en «Estudio vascular»).
+- Mejora · Ventas y Agenda: cada mapeo va con su Doppler de la misma región y sistema; un mapeo solo, sin su Doppler,
+  ya no se factura ni se agenda.
+- Mejora · PACS › Mapa vascular: el mapa se abre solo en el estudio de su Doppler y empieza con lo que se cobró
+  (venoso, arterial o ambos). Al firmar sin el mapa cobrado, Ecognia avisa antes.
+- Arreglo · PACS: el mapeo ya no crea un estudio vacío propio al completar la cita.
+- Nuevo · Vista Aplicaciones: Facturación tiene su propio menú arriba (Documentos, Caja, Equipos, Clientes, Informes
+  y Configuración) y el botón «Nueva factura»; al tocar su nombre se ven los otros módulos de Finanzas. En el celular
+  se abre tocando el título.
+- Mejora · Vista Aplicaciones: los demás módulos irán recibiendo su menú propio, uno a la vez.
 
 ## 30-dic-2026
+- Mejora · Agenda › Nueva cita: la cédula y el teléfono se escriben con sus guiones solos (001-1234567-8, 809-555-0000).
+- Mejora · Agenda › Nueva cita: el sexo se sugiere por el nombre (se avisa para revisarlo) y la nacionalidad sigue al sexo:
+  Dominicana o Dominicano. Sexo, nacionalidad y dirección ya se ven sin abrir «Más datos».
+- Mejora · Agenda › Zafacón: dice hasta qué día se puede sacar cada cita borrada. Las guarda 30 días y el plazo se
+  cambia en Configuración › Horarios; después quedan archivadas, no se borran.
+- Nuevo · Mantenimiento: cuando Ecognia se pone en pausa, se ve una página con la identidad de Ecognia que avisa
+  sola cuando vuelve y, mientras tanto, un juego con Eco: salta los nudos y junta las luces del hilo neuronal.
+- Mejora · Inicio: al entrar, el panel se arma pieza por pieza mientras se abre el telón: primero la frase y las
+  cifras, luego las tarjetas, que se llenan y sus barras crecen. Los bloques de abajo entran igual al bajar.
+- Nuevo · Avisos al celular: WhatsApp como canal (al teléfono de tu perfil), solo para lo urgente y el cierre del día.
+- Nuevo · Avisos al celular: el cierre del día llega con su PDF adjunto, listo para imprimir o guardar.
+- Nuevo · Avisos al celular: aviso al momento cuando un turno de caja cierra con sobrante o faltante, y cuando un
+  supervisor aprueba la diferencia.
+- Mejora · Avisos al celular: los cobros de citas sin factura en la Agenda también avisan y suman en «En vivo», igual que en
+  el cierre del día.
+- Nuevo · Configuración › Notificaciones: «Ajustes de los avisos» para elegir la hora del cierre, el resumen de los
+  lunes, desde cuánto efectivo o descuento se avisa al momento y el horario de la clínica.
+- Mejora · Aplicaciones: arriba pregunta «¿Quieres volver al menú lateral?» con un botón para volver a la vista normal.
+  La rejilla es más corta: Configuración se abre desde una sola aplicación, y en el celular Novedades y Privacidad
+  pasan a la tarjeta Cuenta, sin repetir Mi perfil ni Ayuda.
+- Arreglo · Celular: con el teléfono de lado el menú lateral deja ver más módulos, y en pantallas muy chicas las cifras
+  de arriba ya no se salen de su recuadro.
+- Mejora · Inicio: el panel cambia entre claro y oscuro casi el doble de rápido y abre antes al recargar. Los bloques
+  de abajo (mapa de calor, Explorar y Tus módulos) se arman al bajar hasta ellos.
+- Mejora · Menú lateral y Aplicaciones: el menú del celular se usa con teclado y no se sale de pantallas chicas;
+  «Vista aplicaciones» ya no saca del módulo abierto, la barra de módulos se desliza con la rueda del mouse y
+  /apps se llama igual en todos lados: «Aplicaciones».
+- Mejora · Todo Ecognia: los íconos pesan menos y Configuración, las fichas de pacientes y médicos y las listas
+  largas solo dibujan lo que está cerca de la pantalla, así cambiar entre claro y oscuro es más rápido.
+- Nuevo · Todo Ecognia: cada persona elige cómo navegar en Personalizar › Menú: «Menú lateral» o «Aplicaciones». Con
+  Aplicaciones, en la computadora no hay barra lateral y los módulos se abren desde la cuadrícula; «Volver a la barra
+  lateral» la trae de nuevo.
+- Arreglo · Celular: el menú lateral se vuelve a abrir. Con el menú lateral, la última pestaña de abajo es «Menú»; con
+  Aplicaciones, se abre desde el botón junto al buscador de Apps.
+- Nuevo · Vista Aplicaciones: en la computadora y la tablet, cada módulo trae arriba una barra con los demás módulos de
+  su área (por ejemplo Pacientes, Médicos, Historia clínica y PACS) para pasar de uno a otro sin volver a Apps.
+- Nuevo · Aplicaciones: saludo con el nombre de la clínica y «Primeros pasos» mientras falten (datos de la empresa,
+  primer paciente, primera factura e invitar al equipo), cada uno con un toque para hacerlo.
+- Mejora · Celular: Inicio lleva una casa en la barra de abajo, para no confundirse con la cuadrícula de Apps.
 - Arreglo · Asistente de IA: en el celular, la esfera vuelve a flotar en su sitio y, al tocarla, el asistente se abre
   otra vez desde ella con su efecto en vez de aparecer de golpe.
 - Mejora · Pacientes: al abrir el expediente desde la lista, la cara del paciente viaja hasta la cabecera de su ficha
@@ -45,10 +99,6 @@
 - Nuevo · Agenda: el Resumen muestra quién agendó las citas: por canal (personal, reserva en línea, recepcionista en
   línea, Eco, Conversaciones, punto de venta) y por persona del equipo. Cada cita dice quién la registró y se puede
   filtrar por canal.
-- Nuevo · Asistente IA: Eco recuerda cómo te gusta trabajar («recuerda que prefiero las tareas a las 8»); lo ves y lo borras
-  cuando quieras, y solo lo ves tú. Se aplica con la IA de pago.
-- Nuevo · Configuraciones: guías de trabajo en Asistente IA › IA de pago: escribes qué hacer cuando pasa algo, por ejemplo
-  si alguien falta a su cita, y Eco lo sigue sin que se lo repitan.
 - Mejora · Agenda: los colores de cada estado de la cita se ajustan solos al tema oscuro, más vivos y fáciles de
   distinguir.
 - Nuevo · Agenda: el paciente confirma su cita contestando SÍ al recordatorio por WhatsApp; si contesta NO, la

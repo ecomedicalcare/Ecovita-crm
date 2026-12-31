@@ -1,5 +1,6 @@
-import type { EnVivo } from '@ecovita/shared';
+import { METODOS_COBRO, redondear2, type EnVivo } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
+import { movimientos } from '../agenda/dinero';
 import { temasDe, type Quien } from './comun';
 
 /**
@@ -25,17 +26,26 @@ export async function enVivo(q: Quien): Promise<EnVivo> {
   const tareas: Promise<void>[] = [];
 
   if (temas.includes('cobros')) tareas.push((async () => {
-    const [tot, metodos, ultimos] = await Promise.all([
-      uno<{ total: number; cobros: number }>(`SELECT coalesce(sum(c.monto * coalesce(nullif(d.tasa_cambio, 0), 1)), 0)::float AS total, count(*)::int AS cobros
-        FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.anulado_en IS NULL AND ${esHoy('c.fecha')}`),
-      sel<{ metodo: string; total: number; cobros: number }>(`SELECT c.metodo, sum(c.monto * coalesce(nullif(d.tasa_cambio, 0), 1))::float AS total, count(*)::int AS cobros
-        FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.anulado_en IS NULL AND ${esHoy('c.fecha')} GROUP BY c.metodo ORDER BY 2 DESC`),
-      sel<{ id: number; hora: string; monto: number; moneda: string; metodo: string; cliente: string; cajero: string; documento: string }>(`SELECT c.id::int AS id,
-          to_char(c.fecha AT TIME ZONE '${ZONA}', 'HH24:MI') AS hora, c.monto::float AS monto, d.moneda, c.metodo, d.cliente_nombre AS cliente,
-          ${nombreUsuario('c.creado_por')} AS cajero, coalesce(d.ncf, d.numero, '') AS documento
-        FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.anulado_en IS NULL AND ${esHoy('c.fecha')} ORDER BY c.fecha DESC LIMIT 25`),
+    // Total y métodos de la misma fuente que el cierre (cobros de Ventas y de citas sin factura, menos lo anulado)
+    const [hoy, ultimos] = await Promise.all([
+      uno<{ d: string }>(`SELECT to_char(${HOY}, 'YYYY-MM-DD') AS d`).then((x) => movimientos(x!.d, x!.d)),
+      sel<{ id: number; hora: string; monto: number; moneda: string; metodo: string; cliente: string; cajero: string; documento: string }>(`SELECT * FROM (
+          SELECT c.id::int AS id, to_char(c.fecha AT TIME ZONE '${ZONA}', 'HH24:MI') AS hora, c.monto::float AS monto, d.moneda, c.metodo, d.cliente_nombre AS cliente,
+            ${nombreUsuario('c.creado_por')} AS cajero, coalesce(d.ncf, d.numero, '') AS documento, c.fecha AS t
+          FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.anulado_en IS NULL AND c.monto > 0 AND ${esHoy('c.fecha')}
+          UNION ALL
+          SELECT -p.id::int, to_char(p.creado_en AT TIME ZONE '${ZONA}', 'HH24:MI'), p.monto::float, 'DOP', coalesce(p.metodo, 'otro'),
+            coalesce(nullif(trim(ci.nombre), ''), trim(coalesce(ci.paciente_nombre, '') || ' ' || coalesce(ci.paciente_apellido, ''))), ${nombreUsuario('p.creado_por')}, 'Cita sin factura', p.creado_en
+          FROM agenda.cita_pagos p JOIN agenda.citas ci ON ci.id = p.cita_id WHERE p.deleted_at IS NULL AND p.anulado_en IS NULL AND ${esHoy('p.creado_en')}
+            AND NOT EXISTS (SELECT 1 FROM ventas.documentos vd WHERE vd.cita_id = p.cita_id AND vd.tipo = 'factura' AND vd.estado <> 'anulada' AND vd.deleted_at IS NULL)
+        ) x ORDER BY t DESC LIMIT 25`),
     ]);
-    r.cobros = { total: tot?.total ?? 0, cantidad: tot?.cobros ?? 0, metodos, ultimos: ultimos.map((x) => ({ ...x, cliente: abreviar(x.cliente) })) };
+    const metodos = METODOS_COBRO.map(([k]) => {
+      const f = hoy.filter((m) => m.metodo === k);
+      return { metodo: k as string, total: redondear2(f.reduce((a, m) => a + m.monto, 0)), cobros: f.filter((m) => m.monto > 0).length };
+    }).filter((m) => m.cobros > 0 || m.total !== 0);
+    r.cobros = { total: redondear2(metodos.reduce((a, m) => a + m.total, 0)), cantidad: hoy.filter((m) => m.monto > 0).length, metodos,
+      ultimos: ultimos.map(({ t: _t, ...x }: typeof ultimos[number] & { t?: unknown }) => ({ ...x, cliente: abreviar(x.cliente) })) };
   })());
 
   if (temas.includes('anulaciones')) tareas.push((async () => {

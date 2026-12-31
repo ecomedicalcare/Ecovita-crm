@@ -19,7 +19,7 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
 - [ ] `TURNSTILE_*` o `RECAPTCHA_*`: las mismas claves del `config.php`, **con el dominio de Ecognia agregado** en
       Cloudflare / Google.
 - [ ] `MAIL_*`: solo si Configuraciones › Correo no tiene el SMTP.
-- [ ] `CRON_SECRET`: clave al azar; programar las llamadas a `/api/cron/*` con ella.
+- [ ] `CRON_SECRET`: clave al azar. Las llamadas a `/api/cron/*` las hace `.github/workflows/tareas-programadas.yml` (agenda cada 30 min, padrón los lunes): poner la MISMA clave en el secreto `CRON_SECRET` del repositorio en GitHub.
 - [ ] `ARCHIVOS_DIR`: carpeta PRIVADA para los estudios que sube Ecognia, **fuera de wwwroot** (p. ej. `h:\root\home\…\archivos-ecognia`),
   con permiso de escritura para el sitio y en la copia de respaldo. Nunca dentro de la carpeta publicada.
 - [ ] IA externa opcional (Evaluación médica › «Extraer con IA», decisión de Carlos 19-nov-2026): la clave del proveedor
@@ -104,6 +104,7 @@ Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por 
 
 
 - **Ventas (fin-4b):** el PDF y el correo de las facturas usan `fact_pdf_formato`, `fact_pdf_pie`, `fact_pdf_terminos`, `fact_pdf_marca_agua`, `fact_pdf_sello` y las plantillas `fact_envio_*` con sus valores por defecto hasta que exista la sección Configuraciones › Finanzas › Facturación (fin-4c). Comprobar con el SMTP real que el PDF llega adjunto y que el enlace usa APP_URL.
+- **Avisos al celular (av-1…av-8):** salen solo con (1) `CRON_SECRET` en el `.env` y `POST /api/cron/agenda` programado cada 30 min con `X-Cron-Key` (despacha la cola, el resumen de cada hora y el cierre a la hora de «Ajustes de los avisos»), (2) `ecognia_envios_automaticos` encendido el día del corte, (3) SMTP real para el correo, (4) la clave VAPID generada para el push (se crea sola la primera vez) y (5) para WhatsApp, el proveedor de Configuración › Notificaciones; con Meta, el texto libre solo llega si la persona escribió en las últimas 24 h: para el resto hace falta una plantilla aprobada. Probar con «Enviarme el cierre de hoy».
 - **Padrón de RNC (fin-5a):** programar en el servidor `POST /api/cron/padron` una vez por semana (cabecera `X-Cron-Key: <CRON_SECRET>`, tarda 1–2 min) y comprobar que el servidor llega a dgii.gov.do; si no, subir el DGII_RNC.zip a mano en Configuraciones › Finanzas › Comprobantes.
 - **e-CF (fin-5b):** poner `ECF_CLAVE_CIFRADO` (32+ caracteres al azar) en el `.env` del servidor ANTES de subir el certificado (ponerlo por primera vez más tarde no daña nada; si se cambia por otro, hay que volver a subirlo y a escribir las claves de Configuraciones). Comprobar que el servidor llega a ecf.dgii.gov.do y statusecf.dgii.gov.do; correr «Verificar» en Pruebas con el certificado real y revisar con la documentación técnica de la DGII las rutas de autenticación.
 - **Gasto Express (fin-7b2):** copiar `uploads/gastos/` del CRM a la carpeta privada (`ARCHIVOS_DIR/gastos/`) y reescribir `contabilidad.gastos.comprobante` a la ruta nueva; confirmar que `ARCHIVOS_DIR` no se sirve por la web. Probar con la clave de IA real una foto y un dictado, y en un teléfono que la cámara y el micrófono pidan permiso (HTTPS).

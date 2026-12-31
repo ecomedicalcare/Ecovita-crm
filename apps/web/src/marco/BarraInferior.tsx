@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils';
 import { moduloPorClave, puedeVer, rutaDeClave } from './catalogo';
 import { abrirCrear, accionesCrear } from './crear';
 import { useCruce } from './cruce';
+import { useBarra } from './estado';
+import { useNavegacion } from './navegacion';
 
 /**
  * Barra inferior del celular (app-2, plan-vista-app.md; igual para todos, Carlos 12-dic-2026):
@@ -13,6 +15,8 @@ import { useCruce } from './cruce';
  * aria-current solo en la página real; el resaltado de Apps dentro de un módulo es visual (data-activo).
  * El ícono activo se eleva sobre la barra en una pastilla con el degradado del logo (Carlos, 12-dic-2026); en
  * horizontal no sube. Isla a 8 px de los bordes e íconos de 24 px (ESP-5…8).
+ * map-1 (Carlos, 30-dic-2026): con el menú lateral como forma de navegar, la quinta pestaña es «Menú» y abre el menú
+ * lateral; con la vista aplicaciones es «Apps». Inicio lleva la casa para no confundirse con la cuadrícula de Apps.
  */
 const BOTON =
   'group/bi relative flex min-h-16 min-w-0 flex-1 flex-col items-center apaisado:min-h-12 apaisado:flex-row xxs:[&>span:last-child]:sr-only justify-center gap-1 border-0 bg-transparent px-0 text-2xs font-medium text-muted-foreground no-underline outline-none transition-colors dur-control focus-visible:text-foreground [&_svg]:size-6 data-activo:text-foreground';
@@ -26,6 +30,8 @@ export function BarraInferior() {
   const { usuario } = useAuth();
   const pathname = sinBarra(useLocation().pathname);
   const cruce = useCruce();
+  const nav = useNavegacion();
+  const { abierto, alternarPanel } = useBarra();
   const acceso = { permisos: usuario?.permisos ?? [], rol: usuario?.rol };
   const agenda = moduloPorClave.get('agenda');
   const pacientes = moduloPorClave.get('pacientes');
@@ -55,7 +61,7 @@ export function BarraInferior() {
   return (
     <nav
       aria-label="Navegación inferior"
-      className="eco-barra-inferior fixed inset-x-2 bottom-2 z-997 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+      className="eco-barra-inferior fixed inset-x-2 xxs:inset-x-1 bottom-2 z-997 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       {/* Joroba: un círculo del mismo fondo detrás del botón central */}
       {crea && (
@@ -64,8 +70,8 @@ export function BarraInferior() {
           aria-hidden="true"
         />
       )}
-      <div className="relative isolate flex items-stretch rounded-3xl bg-card px-2 shadow-lg">
-        {pestana('/', 'layout-dashboard', 'Inicio', enInicio)}
+      <div className="relative isolate flex items-stretch rounded-3xl bg-card px-2 shadow-lg xxs:px-0">
+        {pestana('/', 'house', 'Inicio', enInicio)}
         {conAgenda && pestana(rAgenda, 'calendar-days', 'Agenda', en(rAgenda))}
         {crea && (
           <button
@@ -74,15 +80,32 @@ export function BarraInferior() {
             onClick={abrirCrear}
             aria-haspopup="dialog"
           >
-            <span className="absolute -top-3 grid size-14 place-items-center rounded-full bg-primary bg-degradado text-primary-foreground shadow-boton transition-transform dur-control group-active/bi:scale-95 apaisado:static apaisado:size-10 [&_svg]:size-6 apaisado:[&_svg]:size-5">
+            <span className="absolute -top-3 grid size-14 xxs:size-11 place-items-center rounded-full bg-primary bg-degradado text-primary-foreground shadow-boton transition-transform dur-control group-active/bi:scale-95 apaisado:static apaisado:size-10 [&_svg]:size-6 apaisado:[&_svg]:size-5">
               <IconoLucide n="plus" />
             </span>
             <span>Crear</span>
           </button>
         )}
         {conPacientes && pestana(rPacientes, 'users', 'Pacientes', en(rPacientes))}
-        {/* Apps queda marcada en /apps y en todo lo que no es Inicio, Agenda ni Pacientes (se abrió desde Apps) */}
-        {pestana('/apps', 'layout-grid', 'Apps', !enInicio && !en(rAgenda) && !en(rPacientes))}
+        {nav === 'apps' ? (
+          // Apps queda marcada en /apps y en todo lo que no es Inicio, Agenda ni Pacientes (se abrió desde Apps)
+          pestana('/apps', 'layout-grid', 'Apps', !enInicio && !en(rAgenda) && !en(rPacientes))
+        ) : (
+          <button
+            type="button"
+            className={BOTON}
+            onClick={alternarPanel}
+            aria-expanded={abierto}
+            aria-controls="crmSidebar"
+            // NAV-004: dentro de un módulo que no está en la barra, «Menú» queda marcada (como «Apps» en la vista aplicaciones)
+            data-activo={abierto || (!enInicio && !en(rAgenda) && !en(rPacientes)) || undefined}
+          >
+            <span className={ICONO} aria-hidden="true">
+              <IconoLucide n="menu" />
+            </span>
+            <span className="truncate">Menú</span>
+          </button>
+        )}
       </div>
     </nav>
   );

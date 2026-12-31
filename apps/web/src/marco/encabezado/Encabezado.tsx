@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { trasPintar } from '@/lib/trasPintar';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { alternarTemaGota, Boton, Icono, IconoLucide, useTema } from '@/kit';
 import { moduloDeRuta, tituloDeRuta, MODULOS_MENU, puedeVer } from '../catalogo';
 import { useBarra } from '../estado';
+import { ponerNavegacion, useNavegacion } from '../navegacion';
 import { abrirEco } from '../eco/abrir';
 import { IconoEco } from '../eco/IconoEco';
 import { useNombreEco, useViveEn } from '../eco/identidad';
@@ -45,6 +46,7 @@ export function Encabezado() {
   const actual = moduloDeRuta(pathname);
   const ecoArriba = useViveEn('cabecera');
   const fijo = fijado && !movil;
+  const enApps = useNavegacion() === 'apps';
   const crea = useMemo(() => accionesCrear(acceso).length > 0, [acceso]);
 
   // El módulo abierto pasa a «Recientes» del buscador
@@ -116,10 +118,10 @@ export function Encabezado() {
       },
       {
         key: 'a-menu',
-        label: 'Fijar o soltar menú lateral',
+        label: enApps ? 'Volver a la barra lateral' : 'Fijar o soltar menú lateral',
         icon: 'panel-left',
-        kw: 'sidebar menu fijar',
-        run: alternarFijado,
+        kw: 'sidebar menu fijar barra lateral',
+        run: enApps ? () => ponerNavegacion('lateral') : alternarFijado,
       },
       { key: 'a-atajo', label: 'Atajos de teclado', icon: 'keyboard', kw: 'teclas atajos shortcuts', run: abrirAtajos },
       {
@@ -131,7 +133,7 @@ export function Encabezado() {
         run: () => void salir(),
       },
     ],
-    [acceso, alternarFijado, salir, navegar, nombreEco],
+    [acceso, alternarFijado, salir, navegar, nombreEco, enApps],
   );
 
   return (
@@ -147,25 +149,34 @@ export function Encabezado() {
               'header-menu-toggle aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-foreground max-md:hidden! dark:aria-pressed:border-primary-claro/40 animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:dur-entrada aria-pressed:[&_svg]:-scale-x-100',
             )}
             id="sidebarPin"
-            title={fijo ? 'Soltar menú lateral' : 'Fijar menú lateral'}
-            aria-label={fijo ? 'Soltar menú lateral' : 'Fijar menú lateral'}
-            aria-pressed={fijo}
+            title={enApps ? 'Volver a la barra lateral' : fijo ? 'Soltar menú lateral' : 'Fijar menú lateral'}
+            aria-label={enApps ? 'Volver a la barra lateral' : fijo ? 'Soltar menú lateral' : 'Fijar menú lateral'}
+            aria-pressed={enApps ? undefined : fijo}
             type="button"
-            onClick={alternarFijado}
+            onClick={enApps ? () => ponerNavegacion('lateral') : alternarFijado}
           >
             <IconoLucide n="panel-left" className="crm-ico" />
           </button>
+          {/* Vista aplicaciones en escritorio (map-1): sin barra lateral, la cuadrícula vuelve a /apps */}
+          {enApps && actual?.k !== 'apps' && (
+            <Link to="/apps" className={cn(BOTON_CAB, 'max-md:hidden')} title="Aplicaciones" aria-label="Aplicaciones">
+              <IconoLucide n="layout-grid" className="crm-ico" />
+            </Link>
+          )}
           {/* Solo el área (Inicio, Operaciones, Módulos clínicos…): el título del módulo ya está en su página (Carlos, 19-nov) */}
           <TituloMovil actual={actual} />
           <div className="header-page-texts flex min-w-0 flex-col max-md:hidden">
             <p className="header-page-title m-0 truncate text-sm leading-tight font-semibold text-muted-foreground @max-lg:line-clamp-2 @max-lg:whitespace-normal">
               {!actual ? (
                 'Ecognia'
+              ) : actual.k === 'apps' ? (
+                'Aplicaciones'
               ) : actual.g === 'Inicio' ? (
-                'Inicio'
+                actual.k === 'dashboard' ? 'Inicio' : actual.l
               ) : (
                 <>
-                  <span className="@max-lg:hidden">
+                  {/* Con la vista aplicaciones el área ya está en la barra del módulo (HOM-5) */}
+                  <span className={cn('@max-lg:hidden', enApps && 'hidden')}>
                     {actual.g}
                     <span className="mx-1.5 text-muted-foreground/60">›</span>
                   </span>

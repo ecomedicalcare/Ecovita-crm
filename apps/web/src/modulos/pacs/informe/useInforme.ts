@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SECCIONES_INFORME, avisoFirma, ladoDiscrepa, type DatosInformePacs, type EstadoInformePacs, type EstudioPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
 import * as api from '../api';
+import { claveMapa, leerMapa } from '../mapa/api';
 import type { SeccionRef } from '../hoja/tipos';
 
 /**
@@ -27,7 +28,7 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
   const [critico, setCriticoE] = useState(inf?.critico ?? false), [criticoTxt, setCriticoTxtE] = useState(inf?.critico_texto ?? '');
   const [aviso, setAviso] = useState<Aviso>({ txt: soloLectura ? (estado === 'final' ? 'Informe firmado' : 'Solo lectura') : inf ? 'Sin cambios' : 'Informe nuevo', tono: 'idle' });
   const editores = useRef<Partial<Record<SeccionInforme, SeccionRef | null>>>({});
-  const sucio = useRef(false), base = useRef(inf?.base ?? ''), cola = useRef<Promise<unknown>>(Promise.resolve()), timer = useRef<number>(0), bloqueado = useRef(false), ladoOk = useRef(false);
+  const sucio = useRef(false), base = useRef(inf?.base ?? ''), cola = useRef<Promise<unknown>>(Promise.resolve()), timer = useRef<number>(0), bloqueado = useRef(false), ladoOk = useRef(false), mapaOk = useRef(false);
   const est = useRef({ firmante, plantilla, soloLectura, critico, criticoTxt }); est.current = { firmante, plantilla, soloLectura, critico, criticoTxt };
 
   const textos = (): TextosInforme => Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, editores.current[s.k]?.html() ?? ''])) as TextosInforme;
@@ -39,7 +40,7 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
       if (est.current.soloLectura || bloqueado.current) return null;
       setAviso({ txt: fin ? 'Firmando…' : auto ? 'Guardando…' : 'Guardando borrador…', tono: 'busy' });
       try {
-        const r = await api.guardarInforme({ estudio_id: e.id, medico_firmante_id: est.current.firmante, plantilla_id: est.current.plantilla, finalizar: fin, motivo_cambio: motivo, lado_confirmado: fin && ladoOk.current, base: base.current,
+        const r = await api.guardarInforme({ estudio_id: e.id, medico_firmante_id: est.current.firmante, plantilla_id: est.current.plantilla, finalizar: fin, motivo_cambio: motivo, lado_confirmado: fin && ladoOk.current, mapa_confirmado: fin && mapaOk.current, base: base.current,
           critico: est.current.critico, critico_texto: est.current.criticoTxt, ...textos() });
         sucio.current = false; base.current = r.base; setEstado(r.estado);
         setAviso({ txt: `${auto ? 'Guardado automáticamente' : 'Guardado'} · ${r.guardado}`, tono: 'ok' });
@@ -88,6 +89,11 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
     if (dis && !(await confirmar({ icon: 'warning', title: 'Revisa el lado del estudio', html: `${esc(dis)}<br><small>Revisa el texto antes de firmar; el lado se cambia en «Datos del estudio».</small>`,
       confirmButtonText: 'Firmar de todos modos', cancelButtonText: 'Revisar el informe' })).isConfirmed) return;
     ladoOk.current = !!dis; // la API lo exige y deja en la bitácora que el médico lo confirmó
+    // map-6 (D3 de Carlos: solo avisar): se cobró el mapeo vascular y el estudio todavía no tiene su mapa
+    const m = await leerMapa(claveMapa(e.id)).catch(() => null), sinMapa = !!m?.habilita && !m.mapa;
+    if (sinMapa && !(await confirmar({ icon: 'warning', title: 'Falta el mapa vascular', html: `Este estudio trae <b>${esc(m!.habilita!.servicio)}</b> cobrado y todavía no tiene su mapa.<br><small>Hazlo en la pestaña «Mapa vascular» o firma sin él; queda en la bitácora.</small>`,
+      confirmButtonText: 'Firmar sin el mapa', cancelButtonText: 'Hacer el mapa' })).isConfirmed) return;
+    mapaOk.current = sinMapa;
     const corr = estado === 'corregido';
     const r = await confirmar({ icon: 'question', title: corr ? '¿Firmar la corrección?' : '¿Firmar y finalizar el informe?',
       html: `Firmará <b>${esc(nombreFirmante(firmante!))}</b>. El informe quedará como definitivo, con su QR de verificación.${critico

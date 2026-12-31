@@ -98,10 +98,11 @@ export function MenuContextual() {
                 <hr />
               </M.Separator>
             ) : it.href ? (
-              <M.Item key={i} asChild className={`${OPCION} ${it.danger ? 'is-danger' : ''}`}>
+              <M.Item key={i} asChild className={`${OPCION} ${it.danger ? 'is-danger' : ''} ${it.actual ? 'font-semibold text-foreground' : ''}`}>
                 <a
                   href={it.href}
                   target={it.target}
+                  aria-current={it.actual ? 'page' : undefined}
                   rel={it.target ? 'noopener' : undefined}
                   onClick={(e) => {
                     if (it.fn) {

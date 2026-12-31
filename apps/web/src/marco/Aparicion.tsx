@@ -53,7 +53,8 @@ export function Aparicion({ children }: { children: ReactNode }) {
       for (const el of candidatos) {
         // La página entera nunca emerge, solo sus bloques: si se animaba completa (pasaba cuando aún no tenía tarjetas),
         // Chrome lo contaba como un salto de toda la pantalla (0,079 en Órdenes; plan de rendimiento, 8-dic-2026)
-        if (vistos.has(el) || el.matches('.ck-page') || el.matches(CARGA) || el.closest(CARGA)) continue;
+        // El Dashboard tiene su propia entrada pieza por pieza (inicio/useEntrada.ts)
+        if (vistos.has(el) || el.matches('.ck-page') || el.matches(CARGA) || el.closest(CARGA) || el.closest('.entrada-dash')) continue;
         vistos.add(el);
         // Lo que llega después del primer cuadro (con los datos) entra sin espera: los datos ya están
         el.style.setProperty('--eco-i', String(primera ? Math.min(n++, MAX) : 0));

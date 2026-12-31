@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0B1530">
+<title>Ecognia vuelve en unos minutos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230D9488'/%3E%3Cstop offset='1' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230B1530'/%3E%3Ccircle cx='32' cy='32' r='15' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%235EEAD4'/%3E%3C/svg%3E">
+<!--
+  Ecognia en pausa. Se sube por FTP como app_offline.htm a la carpeta del sitio, al lado de web.config.
+  Mientras ese archivo exista, IIS no sirve nada m&#xE1;s: por eso todo (estilos, c&#xF3;digo, logo y letra) va aqu&#xED; dentro.
+  Fuente en tools/pausa/ (pagina.html, eco.js, juego.js, pagina.js); se arma con: node tools/pausa/armar.mjs
+-->
+<style>
+:root {
+  --fondo: #F5F8FB; --tarjeta: #FFFFFF; --borde: #E2E8F0; --texto: #0F1D3A; --suave: #475569; --acento: #0F766E;
+  --logo-texto: #0F1D3A; --logo-g1: #0D9488; --logo-g2: #4F46E5; --logo-punto: #0EA5A4;
+  --noche: #0B1530; --noche2: #101D3D; --menta: #5EEAD4; --indigo: #818CF8; --cielo: #7DD3FC;
+  --radio: 24px; --relleno: 24px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0B1530; --tarjeta: #101D3D; --borde: #1E2D52; --texto: #F1F5FB; --suave: #A9B6CF; --acento: #5EEAD4;
+    --logo-texto: #F1F5FB; --logo-g1: #2DD4BF; --logo-g2: #818CF8; --logo-punto: #5EEAD4;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--fondo); color: var(--texto); line-height: 1.5;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+#red { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.pausa {
+  position: relative; z-index: 1; width: 100%; max-width: 880px; margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; gap: 24px;
+}
+.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.logo { display: block; width: 136px; height: auto; }
+.logo .lt { fill: var(--logo-texto); }
+.logo .lg1 { stop-color: var(--logo-g1); }
+.logo .lg2 { stop-color: var(--logo-g2); }
+.logo .lp { fill: var(--logo-punto); }
+.logo .lh { fill: var(--logo-punto); opacity: .28; transform-origin: 124.6px 19px; animation: latido 2.4s ease-in-out infinite; }
+@keyframes latido { 50% { opacity: .08; transform: scale(1.6); } }
+.estado {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 16px 4px 12px; min-height: 32px;
+  border: 1px solid var(--borde); border-radius: 999px; background: var(--tarjeta);
+  font-size: .8125rem; font-weight: 600; color: var(--suave);
+}
+.estado i { width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; box-shadow: 0 0 0 0 rgba(245,158,11,.5); animation: aviso 2s ease-out infinite; }
+.estado.listo i { background: #10B981; animation: none; }
+@keyframes aviso { 70% { box-shadow: 0 0 0 8px rgba(245,158,11,0); } 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } }
+.intro { display: flex; flex-direction: column; gap: 8px; }
+.intro h1 { margin: 0; font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.intro h1 span {
+  background: linear-gradient(90deg, var(--logo-g1), var(--logo-g2)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.intro p { margin: 0; max-width: 60ch; color: var(--suave); font-size: 1rem; text-wrap: pretty; }
+.juego {
+  position: relative; border-radius: var(--radio); overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 90% at 20% 0%, #14285A 0%, var(--noche2) 45%, var(--noche) 100%);
+  border: 1px solid rgba(94,234,212,.14);
+  box-shadow: 0 24px 48px -24px rgba(11,21,48,.55), inset 0 1px 0 rgba(255,255,255,.04);
+  color: #F1F5FB;
+}
+.juego canvas { display: block; width: 100%; height: 300px; touch-action: manipulation; cursor: pointer; outline: none; }
+.juego canvas:focus-visible { box-shadow: inset 0 0 0 1px rgba(94,234,212,.5); }
+.barra {
+  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 16px; pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.marcador { display: flex; gap: 16px; font-size: .8125rem; font-weight: 600; letter-spacing: .04em; color: #A9B6CF; }
+.marcador b { color: #F1F5FB; font-weight: 700; }
+.globo {
+  position: absolute; left: 16px; top: 120px; max-width: min(340px, calc(100% - 24px));
+  padding: 8px 16px; border-radius: 16px 16px 16px 4px; font-size: .875rem; line-height: 1.4;
+  background: rgba(16,29,61,.86); border: 1px solid rgba(94,234,212,.28); color: #F1F5FB;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  opacity: 0; transform: translateY(8px) scale(.98); transform-origin: left bottom;
+  transition: opacity .24s ease, transform .24s cubic-bezier(.2,.8,.2,1); pointer-events: none;
+}
+.globo.ve { opacity: 1; transform: none; }
+.globo strong { color: var(--menta); font-weight: 600; }
+.portada {
+  position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 64px 16px 0; text-align: center; pointer-events: none;
+}
+.portada[hidden] { display: none; }
+.portada p { margin: 0; color: #A9B6CF; font-size: .875rem; transition: opacity .2s ease; }
+.juego.habla .portada p { opacity: 0; }
+.portada .tecla {
+  display: inline-block; min-width: 24px; padding: 0 8px; border: 1px solid rgba(169,182,207,.4); border-bottom-width: 2px;
+  border-radius: 6px; font-size: .75rem; line-height: 20px; color: #F1F5FB;
+}
+.boton {
+  pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 1rem; font-weight: 600; color: #FFFFFF;
+  background: linear-gradient(90deg, #0D9488, #4F46E5);
+  box-shadow: 0 8px 24px -8px rgba(79,70,229,.6), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.boton:active { transform: scale(.97); }
+.boton:focus-visible { outline: 2px solid var(--menta); outline-offset: 3px; }
+@media (hover: hover) { .boton:hover { box-shadow: 0 12px 28px -8px rgba(79,70,229,.75), inset 0 1px 0 rgba(255,255,255,.22); } }
+.boton svg { width: 18px; height: 18px; }
+.ajustes {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  padding: 8px 8px 8px 16px; border-top: 1px solid rgba(94,234,212,.12); background: rgba(11,21,48,.5);
+  font-size: .8125rem; color: #A9B6CF;
+}
+.interruptor { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px; cursor: pointer; user-select: none; }
+.interruptor input { position: absolute; opacity: 0; pointer-events: none; }
+.interruptor span.riel { position: relative; width: 40px; height: 24px; border-radius: 999px; background: #33415C; transition: background .2s ease; flex: none; }
+.interruptor span.riel::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #F1F5FB;
+  transition: transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.interruptor input:checked + span.riel { background: linear-gradient(90deg, #0D9488, #4F46E5); }
+.interruptor input:checked + span.riel::after { transform: translateX(16px); }
+.interruptor input:focus-visible + span.riel { outline: 2px solid var(--menta); outline-offset: 2px; }
+.pista { margin: 0; padding: 0 8px; }
+.aviso {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 16px; border-radius: var(--radio); background: var(--tarjeta); border: 1px solid var(--borde);
+}
+.aviso[hidden] { display: none; }
+.aviso p { margin: 0; font-weight: 600; }
+.aviso small { display: block; font-weight: 400; color: var(--suave); }
+.pie { margin-top: auto; display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; font-size: .8125rem; color: var(--suave); }
+.pie p { margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 480px) {
+  .juego canvas { height: 280px; }
+  .portada { padding-top: 56px; }
+  .pista { display: none; }
+  .globo { font-size: .8125rem; }
+  .marcador { gap: 8px; }
+}
+@media (max-width: 300px) {
+  .pausa { padding-left: 8px; padding-right: 8px; }
+  .logo { width: 104px; }
+  .marcador span:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="red" aria-hidden="true"></canvas>
+<main class="pausa">
+  <header class="cabecera">
+    <svg class="logo" role="img" aria-label="Ecognia" xmlns="http://www.w3.org/2000/svg" viewBox="0 12 159 46"><defs><linearGradient id="lg" x1="4" y1="18" x2="30" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0" class="lg1"/><stop offset="1" class="lg2"/></linearGradient></defs><path d="M13.5 32.3 13.7 31.4H22.1L21.9 32.3ZM17.9 31.4Q19.1 31.4 20.1 31.0Q21.0 30.5 21.7 29.7Q22.4 29.0 22.9 28.1Q23.4 27.2 23.7 26.4H24.7Q24.0 28.3 23.7 29.5Q23.4 30.6 23.1 31.9Q22.9 32.6 22.8 33.3Q22.6 34.1 22.4 35.0Q22.2 35.9 21.9 37.4H21.0Q21.0 36.5 21.0 35.6Q20.9 34.7 20.6 34.0Q20.2 33.2 19.5 32.8Q18.7 32.3 17.5 32.3ZM29.3 24.6Q29.5 22.1 29.1 20.6Q28.7 19.2 27.6 18.5Q26.5 17.9 24.6 17.9H23.3Q21.9 17.9 21.1 18.2Q20.3 18.4 19.9 19.1Q19.5 19.9 19.0 21.4L13.4 42.5Q13.0 44.0 13.1 44.7Q13.1 45.5 13.8 45.7Q14.5 46.0 15.9 46.0H17.4Q19.7 46.0 21.3 45.3Q22.8 44.5 24.1 42.9Q25.3 41.3 26.6 38.5H27.6Q27.3 39.0 27.1 39.8Q26.8 40.6 26.6 41.5Q26.4 42.3 26.1 43.8Q25.7 45.3 25.5 47.0Q23.4 46.9 20.7 46.8Q18.0 46.8 15.9 46.8Q14.8 46.8 13.2 46.8Q11.6 46.8 9.7 46.8Q7.8 46.9 5.8 46.9Q3.9 46.9 2.1 47.0L2.3 46.1Q3.8 46.0 4.6 45.8Q5.4 45.5 5.8 44.7Q6.3 44.0 6.7 42.5L12.3 21.4Q12.7 19.9 12.6 19.1Q12.6 18.4 11.9 18.1Q11.2 17.8 9.8 17.8L10.0 17.0Q11.7 17.0 13.7 17.0Q15.6 17.0 17.6 17.1Q19.5 17.1 21.1 17.1Q22.7 17.1 23.8 17.1Q25.7 17.1 28.1 17.1Q30.5 17.0 32.4 17.0Q31.8 18.4 31.5 19.6Q31.1 20.8 30.8 22.0Q30.6 22.7 30.5 23.4Q30.3 24.1 30.2 24.6Z" fill="url(#lg)"/><path d="M45.6 25.3Q44.1 25.3 42.6 26.6Q41.0 28.0 39.8 30.2Q38.6 32.5 37.9 35.3Q37.2 38.1 37.2 41.0Q37.2 43.3 38.1 44.3Q39.0 45.3 40.4 45.3Q41.7 45.3 43.1 44.5Q44.5 43.6 46.0 41.5L46.8 41.9Q46.0 43.3 44.6 44.6Q43.3 45.9 41.6 46.7Q39.8 47.5 37.6 47.5Q34.6 47.5 32.7 46.0Q30.8 44.4 30.8 41.0Q30.8 38.9 31.5 36.7Q32.1 34.4 33.4 32.2Q34.6 30.0 36.4 28.3Q38.1 26.5 40.4 25.5Q42.6 24.5 45.3 24.5Q47.6 24.5 49.0 25.6Q50.4 26.8 50.4 28.5Q50.4 29.7 49.9 30.7Q49.3 31.8 48.4 32.5Q47.4 33.2 46.2 33.2Q45.2 33.2 44.5 32.6Q43.8 31.9 43.8 30.8Q43.8 29.0 45.0 27.8Q46.2 26.5 47.7 26.1Q47.3 25.7 46.9 25.5Q46.4 25.3 45.6 25.3ZM64.1 25.3Q63.1 25.3 62.1 26.5Q61.0 27.6 59.9 29.6Q58.9 31.5 58.1 33.9Q57.3 36.4 56.8 38.9Q56.3 41.5 56.3 43.8Q56.3 45.3 56.6 46.0Q57.0 46.7 57.7 46.7Q58.7 46.7 59.8 45.6Q60.8 44.5 61.8 42.5Q62.8 40.6 63.7 38.2Q64.5 35.8 65.0 33.3Q65.5 30.7 65.5 28.3Q65.5 26.5 65.2 25.9Q64.8 25.3 64.1 25.3ZM50.6 40.6Q50.6 38.6 51.1 36.4Q51.7 34.2 52.8 32.1Q53.9 30.0 55.5 28.2Q57.1 26.5 59.4 25.5Q61.6 24.5 64.3 24.5Q67.6 24.5 69.4 26.2Q71.2 28.0 71.2 31.4Q71.2 33.4 70.7 35.6Q70.1 37.8 69.0 39.9Q67.9 42.0 66.3 43.8Q64.7 45.5 62.4 46.5Q60.2 47.5 57.5 47.5Q54.2 47.5 52.4 45.8Q50.6 44.0 50.6 40.6ZM82.0 37.4 83.9 37.2Q82.3 37.9 81.0 38.5Q79.8 39.1 79.1 39.6Q78.4 40.1 78.4 40.6Q78.4 40.9 78.9 41.2Q79.4 41.5 80.3 41.8L83.9 43.0Q85.1 43.3 86.2 43.9Q87.3 44.5 88.0 45.4Q88.7 46.2 88.7 47.5Q88.7 49.1 87.7 50.5Q86.7 51.8 84.9 52.9Q83.1 53.9 80.8 54.5Q78.5 55.0 75.9 55.0Q73.7 55.0 72.0 54.6Q70.2 54.2 69.2 53.5Q68.1 52.8 68.1 51.8Q68.1 51.0 68.9 50.3Q69.6 49.7 70.7 49.2Q71.9 48.7 73.2 48.4Q74.6 48.1 75.9 47.9L76.1 48.6Q74.6 49.4 74.0 50.2Q73.4 51.1 73.4 51.9Q73.4 53.1 74.4 53.7Q75.3 54.3 76.8 54.3Q77.9 54.3 79.2 54.0Q80.5 53.6 81.6 53.0Q82.7 52.4 83.4 51.6Q84.1 50.8 84.1 49.8Q84.1 49.1 83.5 48.8Q82.9 48.5 81.9 48.2L75.9 46.4Q74.8 46.1 74.1 45.4Q73.3 44.7 73.3 43.7Q73.3 42.5 74.3 41.5Q75.3 40.6 77.3 39.6Q79.2 38.6 82.0 37.4ZM83.8 25.3Q83.0 25.3 82.4 25.8Q81.7 26.4 81.2 27.5Q80.7 28.5 80.4 29.7Q80.1 30.9 80.0 32.2Q79.8 33.5 79.8 34.6Q79.8 36.0 80.2 36.5Q80.6 37.1 81.2 37.1Q82.3 37.1 83.0 36.2Q83.7 35.3 84.2 34.0Q84.7 32.6 84.9 31.0Q85.1 29.4 85.1 27.9Q85.1 26.8 84.9 26.0Q84.6 25.3 83.8 25.3ZM84.5 24.5Q87.3 24.5 89.1 25.6Q90.9 26.7 90.9 29.3Q90.9 31.3 89.6 33.3Q88.4 35.3 86.0 36.5Q83.7 37.8 80.5 37.8Q77.8 37.8 75.9 36.7Q74.1 35.6 74.1 33.1Q74.1 31.7 74.8 30.2Q75.4 28.7 76.7 27.4Q78.0 26.1 80.0 25.3Q81.9 24.5 84.5 24.5ZM87.8 26.7 87.0 26.4Q87.7 24.7 89.1 23.7Q90.5 22.6 92.2 22.6Q93.5 22.6 94.2 23.3Q94.9 24.0 94.9 25.3Q94.9 26.5 94.3 27.1Q93.7 27.8 92.9 27.8Q92.3 27.8 91.6 27.2Q91.0 26.7 90.9 25.7Q90.7 24.6 91.4 23.0L91.7 23.2Q90.1 23.8 89.3 24.6Q88.5 25.4 87.8 26.7ZM99.2 47.0H93.2L98.3 28.6Q98.5 28.1 98.6 27.6Q98.7 27.1 98.5 26.8Q98.3 26.5 97.8 26.5Q97.1 26.5 96.5 27.2Q95.9 27.9 95.1 29.9L94.3 32.0H93.5L94.7 28.8Q95.5 26.4 96.9 25.4Q98.3 24.5 100.1 24.5Q101.7 24.5 102.5 25.0Q103.3 25.5 103.5 26.4Q103.8 27.3 103.8 28.3Q103.7 29.4 103.4 30.4ZM100.5 39.8Q102.2 35.2 103.6 32.2Q105.0 29.2 106.4 27.5Q107.8 25.8 109.2 25.1Q110.6 24.5 112.3 24.5Q114.3 24.5 115.2 25.3Q116.1 26.2 116.1 27.7Q116.1 29.2 115.6 30.8L111.4 43.3Q111.0 44.5 111.2 45.0Q111.4 45.5 112.0 45.5Q112.5 45.5 113.2 44.9Q113.9 44.2 114.6 42.1L115.4 40.1H116.2L115.1 43.2Q114.5 45.0 113.6 45.9Q112.6 46.8 111.6 47.2Q110.5 47.5 109.5 47.5Q108.2 47.5 107.4 47.2Q106.5 46.8 106.1 46.1Q105.5 45.3 105.5 44.0Q105.6 42.7 106.2 40.8L110.0 29.4Q110.3 28.7 110.3 28.1Q110.4 27.4 110.3 27.0Q110.2 26.6 109.6 26.6Q108.8 26.6 107.8 27.6Q106.7 28.6 105.6 30.5Q104.5 32.3 103.4 34.8Q102.3 37.2 101.3 40.0Q100.3 42.8 99.5 45.7ZM123.9 28.6Q124.7 26.5 123.5 26.5Q122.7 26.5 122.1 27.3Q121.4 28.1 120.7 29.9L119.9 32.0H119.1L120.3 28.8Q120.9 27.1 121.8 26.2Q122.7 25.3 123.8 24.9Q125.0 24.5 126.2 24.5Q127.7 24.5 128.5 25.0Q129.3 25.6 129.6 26.4Q130.0 27.3 129.9 28.3Q129.8 29.4 129.5 30.4L125.0 43.3Q124.6 44.5 124.8 45.0Q125.0 45.5 125.6 45.5Q126.1 45.5 126.8 44.8Q127.5 44.2 128.2 42.1L129.0 40.1H129.8L128.7 43.2Q128.1 44.9 127.2 45.8Q126.3 46.8 125.2 47.2Q124.1 47.5 123.0 47.5Q121.2 47.5 120.2 46.7Q119.2 45.9 119.2 44.4Q119.1 42.9 119.8 40.8ZM139.1 45.3Q139.8 45.3 140.6 44.5Q141.4 43.8 142.3 42.4Q143.1 41.1 143.9 39.1Q144.7 37.1 145.4 34.5L144.5 39.1Q143.4 42.2 142.1 44.1Q140.9 45.9 139.4 46.7Q138.0 47.5 136.4 47.5Q134.0 47.5 132.8 46.1Q131.7 44.7 131.7 42.3Q131.7 40.0 132.4 37.5Q133.2 35.0 134.6 32.7Q135.9 30.4 137.6 28.5Q139.2 26.7 141.1 25.6Q143.0 24.5 144.8 24.5Q146.2 24.5 147.0 25.6Q147.8 26.7 147.5 29.0L147.0 29.2Q147.2 27.7 146.9 26.9Q146.5 26.0 145.6 26.0Q144.8 26.0 143.8 27.0Q142.7 28.0 141.7 29.7Q140.7 31.4 139.8 33.5Q139.0 35.6 138.4 38.0Q137.9 40.3 137.9 42.6Q137.9 44.1 138.2 44.7Q138.5 45.3 139.1 45.3ZM148.1 25.1Q149.9 25.0 151.4 24.9Q152.9 24.7 154.2 24.5L148.7 43.3Q148.6 43.9 148.5 44.4Q148.4 44.9 148.6 45.2Q148.8 45.5 149.3 45.5Q149.8 45.5 150.5 44.8Q151.2 44.2 151.9 42.1L152.7 40.1H153.5L152.4 43.2Q151.8 44.9 150.9 45.8Q150.0 46.8 148.9 47.2Q147.8 47.5 146.8 47.5Q144.6 47.5 143.7 46.2Q143.1 45.3 143.1 43.9Q143.2 42.5 143.7 40.8Z" class="lt"/><circle cx="124.6" cy="19.0" r="4.3" class="lh"/><circle cx="124.6" cy="19.0" r="2.6" class="lp"/></svg>
+    <p class="estado" id="estado"><i></i><span id="estadoTexto">Mantenimiento en curso</span></p>
+  </header>
+
+  <section class="intro">
+    <h1>Ecognia vuelve <span>en unos minutos</span></h1>
+    <p>Estamos actualizando el sistema. Tus datos est&#xE1;n a salvo y no tienes que hacer nada: esta p&#xE1;gina revisa sola y te avisa en cuanto volvamos.</p>
+  </section>
+
+  <div class="aviso" id="aviso" hidden role="status">
+    <p>Ecognia ya est&#xE1; de vuelta<small id="avisoSub">Puedes entrar cuando quieras.</small></p>
+    <button class="boton" type="button" id="entrar">Entrar a Ecognia</button>
+  </div>
+
+  <section class="juego" aria-labelledby="tituloJuego">
+    <h2 class="sr" id="tituloJuego">Juego: Eco en la red</h2>
+    <canvas id="lienzo" tabindex="0" role="img" aria-label="Eco, el asistente de Ecognia, recorre el hilo neuronal. Toca o pulsa Espacio para saltar."></canvas>
+    <div class="barra">
+      <div class="marcador"><span>SINAPSIS <b id="puntos">00000</b></span><span>R&#xC9;CORD <b id="record">00000</b></span></div>
+    </div>
+    <div class="globo" id="globo" aria-live="polite"></div>
+    <div class="portada" id="portada">
+      <button class="boton" type="button" id="jugar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>
+        <span id="jugarTexto">Jugar con Eco</span>
+      </button>
+      <p id="ayuda">Toca la pantalla o pulsa <span class="tecla">Espacio</span> para saltar</p>
+    </div>
+    <div class="ajustes">
+      <label class="interruptor"><input type="checkbox" id="despacio"><span class="riel" aria-hidden="true"></span>Empezar m&#xE1;s despacio</label>
+      <p class="pista">Salta los nudos y junta las luces</p>
+    </div>
+  </section>
+
+  <footer class="pie">
+    <p>&copy; <span id="anio">2026</span> Ecognia &middot; Tu cl&#xED;nica, conectada.</p>
+    <p id="revision">Revisando cada 20 segundos</p>
+  </footer>
+</main>
+<script>
+// Eco, el asistente de Ecognia, dibujado en un lienzo 2D: un n\u00facleo que respira dentro de una red neuronal en 3D que gira.
+// Es una versi\u00f3n ligera de apps/web/src/marco/eco/esfera.ts para la p\u00e1gina de pausa (no puede cargar nada del sitio).
+
+function crearEco() {
+  var LUZ = [94, 234, 212], LUZ2 = [129, 140, 248], PULSO = [125, 211, 252], ROJO = [251, 113, 133], N = 42;
+  var pts = [], uniones = [];
+  for (var i = 0; i < N; i++) {
+    var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), f = i * 2.39996323;
+    pts.push({ x: Math.cos(f) * r, y: y, z: Math.sin(f) * r });
+  }
+  for (var a = 0; a < N; a++) {
+    var cerca = [];
+    for (var b = a + 1; b < N; b++) {
+      var d = Math.pow(pts[a].x - pts[b].x, 2) + Math.pow(pts[a].y - pts[b].y, 2) + Math.pow(pts[a].z - pts[b].z, 2);
+      cerca.push([b, d]);
+    }
+    cerca.sort(function (p, q) { return p[1] - q[1]; });
+    cerca.slice(0, 3).forEach(function (c) { if (c[1] < 0.5) uniones.push([a, c[0]]); });
+  }
+  function mezcla(p, q, k) { return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k]; }
+  function tinta(c, al) { return 'rgba(' + c.map(Math.round).join(',') + ',' + Math.max(0, Math.min(1, al)).toFixed(3) + ')'; }
+
+  // estado: { brillo 0..1 (luz recogida), golpe 0..1 (choque), habla 0..1 }
+  return function dibujar(ctx, cx, cy, R, t, estado) {
+    var golpe = estado.golpe || 0, brillo = estado.brillo || 0, habla = estado.habla || 0;
+    var base = golpe > 0 ? mezcla(LUZ, ROJO, golpe) : LUZ, base2 = golpe > 0 ? mezcla(LUZ2, ROJO, golpe * 0.7) : LUZ2;
+    if (golpe > 0) { cx += Math.sin(t * 90) * golpe * 3; }
+    var resp = 1 + Math.sin(t * 2.4) * 0.03 + habla * Math.sin(t * 18) * 0.04 + brillo * 0.08;
+
+    // Halo
+    var h = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 2.1);
+    h.addColorStop(0, tinta(base, 0.32 + brillo * 0.3));
+    h.addColorStop(0.45, tinta(base2, 0.12 + brillo * 0.12));
+    h.addColorStop(1, tinta(base2, 0));
+    ctx.fillStyle = h;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 2.1, 0, Math.PI * 2); ctx.fill();
+
+    // Red 3D que gira
+    var giro = t * 0.9, inc = 0.45, cg = Math.cos(giro), sg = Math.sin(giro), ci = Math.cos(inc), si = Math.sin(inc);
+    var proy = pts.map(function (p) {
+      var x = p.x * cg + p.z * sg, z = -p.x * sg + p.z * cg, y = p.y * ci - z * si;
+      z = p.y * si + z * ci;
+      return { x: cx + x * R * resp, y: cy + y * R * resp, z: z };
+    });
+    ctx.lineWidth = Math.max(0.6, R / 26);
+    uniones.forEach(function (u) {
+      var p = proy[u[0]], q = proy[u[1]], prof = (p.z + q.z) / 2;
+      ctx.strokeStyle = tinta(mezcla(base, base2, (p.y - cy) / (2 * R) + 0.5), 0.12 + (prof + 1) * 0.22 + brillo * 0.2);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    });
+    proy.forEach(function (p, k) {
+      var lat = 0.5 + 0.5 * Math.sin(t * 3 + k * 1.7), al = 0.25 + (p.z + 1) * 0.35;
+      ctx.fillStyle = tinta(k % 5 === 0 ? PULSO : base, al * (0.6 + lat * 0.4) + brillo * 0.3);
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.8, R / 18) * (0.7 + (p.z + 1) * 0.4), 0, Math.PI * 2); ctx.fill();
+    });
+
+    // N\u00facleo que respira
+    var nr = R * (0.46 + Math.sin(t * 2.4) * 0.03 + habla * 0.05 + brillo * 0.1);
+    var n = ctx.createRadialGradient(cx - nr * 0.3, cy - nr * 0.35, nr * 0.1, cx, cy, nr);
+    n.addColorStop(0, 'rgba(255,255,255,0.95)');
+    n.addColorStop(0.35, tinta(base, 0.95));
+    n.addColorStop(1, tinta(base2, 0.85));
+    ctx.fillStyle = n;
+    ctx.beginPath();
+    for (var s = 0; s <= 48; s++) {
+      var ang = (s / 48) * Math.PI * 2, ond = 1 + Math.sin(ang * 4 + t * 3) * 0.035 + Math.sin(ang * 7 - t * 2.2) * 0.02 * (1 + habla * 2);
+      var px = cx + Math.cos(ang) * nr * ond, py = cy + Math.sin(ang) * nr * ond;
+      if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    // Brillo del n\u00facleo
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.ellipse(cx - nr * 0.32, cy - nr * 0.38, nr * 0.22, nr * 0.13, -0.6, 0, Math.PI * 2); ctx.fill();
+  };
+}
+
+// \u00abEco en la red\u00bb: Eco recorre el hilo neuronal de Ecognia, salta los nudos y junta luces (sinapsis).
+// Se juega con un toque, Espacio o la flecha arriba (m\u00e1s tiempo pulsado = salto m\u00e1s alto); la flecha abajo baja r\u00e1pido.
+
+
+function crearJuego(lienzo, avisos) {
+  var ctx = lienzo.getContext('2d'), dibujarEco = crearEco();
+  var W = 0, H = 0, suelo = 0, ecoX = 0, R = 15, dpr = 1;
+  var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var estado = 'portada'; // portada | juega | fin | pausa
+  var reloj = 0, antes = 0, cuadro = 0;
+  var vel = 0, dist = 0, bono = 0, luces = 0, proximo = 0, proximaLuz = 0, hitoDicho = 0, despacio = false;
+  var eco = { y: 0, vy: 0, enSuelo: true, pulsado: false, tiempoPulsado: 0, bajar: false, brillo: 0, golpe: 0, habla: 0 };
+  var nudos = [], chispas = [], destellos = [], estela = [];
+  var HITOS = [100, 250, 500, 1000, 2000, 3500, 5000];
+
+  // Fondo: dos capas de nodos lejanos, en un mosaico que se repite.
+  function capa(cuantos, ancho, semilla) {
+    var s = semilla, rnd = function () { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    var n = [];
+    for (var i = 0; i < cuantos; i++) n.push({ x: rnd() * ancho, y: rnd(), r: 0.6 + rnd() * 1.4, f: rnd() * 6 });
+    return { n: n, ancho: ancho };
+  }
+  var lejos = capa(26, 720, 7), medio = capa(14, 720, 19);
+
+  function medir() {
+    var caja = lienzo.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(200, caja.width); H = Math.max(160, caja.height);
+    lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    suelo = H - 52; R = W < 480 ? 16 : 18; ecoX = Math.max(52, Math.min(W * 0.16, 140));
+    if (eco.enSuelo) eco.y = reposo();
+    pintar(0);
+  }
+  function reposo() { return suelo - R - 8; }
+
+  function reiniciar() {
+    vel = despacio ? 280 : 380; dist = 0; bono = 0; luces = 0; hitoDicho = 0;
+    nudos = []; chispas = []; destellos = []; estela = [];
+    proximo = W * 0.9; proximaLuz = W * 0.6;
+    eco.y = reposo(); eco.vy = 0; eco.enSuelo = true; eco.golpe = 0; eco.brillo = 0;
+  }
+  function puntos() { return Math.floor(dist / 40) + bono; }
+
+  function crearNudos(x) {
+    var p = puntos(), grupo = 1 + (vel > 470 && Math.random() < 0.35 ? 1 : 0) + (vel > 600 && Math.random() < 0.25 ? 1 : 0);
+    if (p > 300 && Math.random() < 0.28) {
+      var alto = Math.random() < 0.5;
+      chispas.push({ x: x, y: alto ? suelo - 78 : suelo - 34, r: 10, f: Math.random() * 6 });
+      return;
+    }
+    for (var i = 0; i < grupo; i++) {
+      var s = 11 + Math.random() * 8;
+      var picos = [];
+      for (var k = 0; k < 9; k++) picos.push(0.55 + Math.random() * 0.6);
+      nudos.push({ x: x + i * (s * 1.7), s: s, picos: picos, giro: Math.random() * 6 });
+    }
+  }
+
+  function avanzar(dt) {
+    vel = Math.min(820, vel + (despacio ? 6 : 9) * dt);
+    var dx = vel * dt;
+    dist += dx;
+    // Salto con altura variable
+    var g = 2600;
+    if (!eco.enSuelo) {
+      if (eco.pulsado && eco.vy < 0 && eco.tiempoPulsado < 0.24) { g *= 0.42; eco.tiempoPulsado += dt; }
+      if (eco.bajar) g *= 2.4;
+      eco.vy += g * dt; eco.y += eco.vy * dt;
+      if (eco.y >= reposo()) { eco.y = reposo(); eco.vy = 0; eco.enSuelo = true; }
+    }
+    // Obst\u00e1culos y luces
+    proximo -= dx; proximaLuz -= dx;
+    if (proximo <= 0) {
+      crearNudos(W + 30);
+      var hueco = vel * (0.62 + Math.random() * 0.75) + 170;
+      proximo = hueco;
+    }
+    if (proximaLuz <= 0) {
+      destellos.push({ x: W + 20, y: suelo - 34 - Math.random() * 84, f: Math.random() * 6, tomada: 0 });
+      proximaLuz = 260 + Math.random() * 520;
+    }
+    nudos.forEach(function (n) { n.x -= dx; n.giro += dt * 1.5; });
+    chispas.forEach(function (c) { c.x -= dx * 1.15; c.f += dt * 10; });
+    destellos.forEach(function (d) { d.x -= dx; if (d.tomada) d.tomada += dt * 3; });
+    nudos = nudos.filter(function (n) { return n.x > -40; });
+    chispas = chispas.filter(function (c) { return c.x > -40; });
+    destellos = destellos.filter(function (d) { return d.x > -30 && d.tomada < 1; });
+    // Estela de Eco
+    estela.push({ x: ecoX, y: eco.y, v: 1 });
+    estela.forEach(function (e) { e.x -= dx * 0.6; e.v -= dt * 6; });
+    estela = estela.filter(function (e) { return e.v > 0; });
+    // Choques (con algo de perd\u00f3n)
+    var rEco = R * 0.78;
+    for (var i = 0; i < nudos.length; i++) {
+      var n = nudos[i], dxn = n.x - ecoX, dyn = (suelo - n.s * 0.9) - eco.y;
+      if (dxn * dxn + dyn * dyn < Math.pow(rEco + n.s * 0.72, 2)) return chocar();
+    }
+    for (var j = 0; j < chispas.length; j++) {
+      var c = chispas[j], dxc = c.x - ecoX, dyc = c.y - eco.y;
+      if (dxc * dxc + dyc * dyc < Math.pow(rEco + c.r * 0.8, 2)) return chocar();
+    }
+    destellos.forEach(function (d) {
+      if (d.tomada) return;
+      var dxd = d.x - ecoX, dyd = d.y - eco.y;
+      if (dxd * dxd + dyd * dyd < Math.pow(R + 12, 2)) {
+        d.tomada = 0.01; bono += 25; luces++; eco.brillo = 1;
+        if (luces % 10 === 0) avisos.hablar('luces', { luces: luces });
+      }
+    });
+    var p = puntos();
+    if (hitoDicho < HITOS.length && p >= HITOS[hitoDicho]) { avisos.hablar('hito', { puntos: HITOS[hitoDicho] }); hitoDicho++; }
+    avisos.puntos(p);
+  }
+
+  function chocar() {
+    estado = 'fin'; eco.golpe = 1;
+    if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) { /* sin vibraci\u00f3n */ } }
+    avisos.fin(puntos());
+  }
+
+  // ---------- Dibujo ----------
+  function pintarFondo(t, mov) {
+    ctx.clearRect(0, 0, W, H);
+    [[lejos, 0.08, 0.35], [medio, 0.22, 0.6]].forEach(function (cfg) {
+      var c = cfg[0], des = (mov * cfg[1]) % c.ancho;
+      for (var rep = -1; rep * c.ancho < W + c.ancho; rep++) {
+        var base = rep * c.ancho - des;
+        c.n.forEach(function (n, i) {
+          var x = base + n.x, y = 16 + n.y * (suelo - 40);
+          if (x < -20 || x > W + 20) return;
+          var sig = c.n[(i + 3) % c.n.length], x2 = base + sig.x, y2 = 16 + sig.y * (suelo - 40);
+          if (Math.abs(x2 - x) < 140) {
+            ctx.strokeStyle = 'rgba(129,140,248,' + (cfg[2] * 0.16).toFixed(3) + ')'; ctx.lineWidth = 0.6;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+          }
+          var lat = quieto ? 0.7 : 0.5 + 0.5 * Math.sin(t * 1.3 + n.f);
+          ctx.fillStyle = 'rgba(125,211,252,' + (cfg[2] * (0.35 + lat * 0.5)).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(x, y, n.r, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+    });
+  }
+
+  function pintarHilo(t, mov) {
+    var g = ctx.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, 'rgba(45,212,191,0)'); g.addColorStop(0.08, 'rgba(45,212,191,0.85)');
+    g.addColorStop(0.92, 'rgba(129,140,248,0.85)'); g.addColorStop(1, 'rgba(129,140,248,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, suelo); ctx.lineTo(W, suelo); ctx.stroke();
+    var paso = 84, des = mov % paso;
+    for (var x = -des, k = Math.floor(mov / paso); x < W + paso; x += paso, k++) {
+      var arriba = k % 2 === 0, largo = 10 + (Math.abs(k * 7) % 5) * 4;
+      ctx.strokeStyle = 'rgba(94,234,212,0.28)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x, suelo);
+      ctx.lineTo(x + (arriba ? 12 : -10), suelo + (arriba ? largo : largo * 0.8)); ctx.stroke();
+      ctx.fillStyle = 'rgba(94,234,212,0.55)';
+      ctx.beginPath(); ctx.arc(x + (arriba ? 12 : -10), suelo + (arriba ? largo : largo * 0.8), 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0B1530'; ctx.strokeStyle = 'rgba(94,234,212,0.9)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, suelo, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // Pulsos de luz que corren por el hilo
+    if (!quieto) {
+      for (var p = 0; p < 2; p++) {
+        var px = W - ((t * 260 + p * W * 0.55) % (W + 120));
+        var gp = ctx.createRadialGradient(px, suelo, 0, px, suelo, 26);
+        gp.addColorStop(0, 'rgba(125,211,252,0.85)'); gp.addColorStop(1, 'rgba(125,211,252,0)');
+        ctx.fillStyle = gp; ctx.fillRect(px - 26, suelo - 26, 52, 52);
+      }
+    }
+  }
+
+  function pintarNudo(n) {
+    var cx = n.x, cy = suelo - n.s * 0.9;
+    var h = ctx.createRadialGradient(cx, cy, 0, cx, cy, n.s * 1.8);
+    h.addColorStop(0, 'rgba(251,113,133,0.28)'); h.addColorStop(1, 'rgba(251,113,133,0)');
+    ctx.fillStyle = h; ctx.beginPath(); ctx.arc(cx, cy, n.s * 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    n.picos.forEach(function (pk, i) {
+      var a = n.giro + (i / n.picos.length) * Math.PI * 2, r1 = n.s * pk, a2 = a + Math.PI / n.picos.length;
+      var x1 = cx + Math.cos(a) * r1, y1 = cy + Math.sin(a) * r1;
+      if (i === 0) ctx.moveTo(x1, y1); else ctx.lineTo(x1, y1);
+      ctx.lineTo(cx + Math.cos(a2) * n.s * 0.42, cy + Math.sin(a2) * n.s * 0.42);
+    });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(76,5,25,0.9)'; ctx.fill();
+    ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.fillStyle = '#FDA4AF'; ctx.beginPath(); ctx.arc(cx, cy, 2.2, 0, Math.PI * 2); ctx.fill();
+    // Ra\u00edz en el hilo
+    ctx.strokeStyle = 'rgba(251,113,133,0.6)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx, cy + n.s * 0.4); ctx.lineTo(cx, suelo); ctx.stroke();
+  }
+
+  function pintarChispa(c) {
+    ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 2; ctx.lineJoin = 'miter';
+    ctx.beginPath();
+    for (var i = 0; i <= 6; i++) {
+      var x = c.x - c.r * 1.4 + i * (c.r * 2.8 / 6), y = c.y + (i % 2 ? -1 : 1) * c.r * 0.55 * Math.sin(c.f + i);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    var h = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r * 2.2);
+    h.addColorStop(0, 'rgba(251,113,133,0.25)'); h.addColorStop(1, 'rgba(251,113,133,0)');
+    ctx.fillStyle = h; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function pintarLuz(d, t) {
+    var k = d.tomada, r = 5 + Math.sin(t * 4 + d.f) * 1.2 + k * 14, al = 1 - k;
+    var h = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, r * 3);
+    h.addColorStop(0, 'rgba(94,234,212,' + (0.55 * al).toFixed(3) + ')'); h.addColorStop(1, 'rgba(94,234,212,0)');
+    ctx.fillStyle = h; ctx.beginPath(); ctx.arc(d.x, d.y, r * 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(240,253,250,' + al.toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(d.x, d.y, k ? r * 0.4 : 3, 0, Math.PI * 2); ctx.fill();
+    if (k) { ctx.strokeStyle = 'rgba(94,234,212,' + al.toFixed(3) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.stroke(); }
+  }
+
+  function pintar(t) {
+    if (!W) return;
+    var mov = dist + t * (estado === 'portada' && !quieto ? 40 : 0);
+    pintarFondo(t, mov); pintarHilo(t, mov);
+    destellos.forEach(function (d) { pintarLuz(d, t); });
+    nudos.forEach(pintarNudo); chispas.forEach(pintarChispa);
+    estela.forEach(function (e) {
+      ctx.fillStyle = 'rgba(94,234,212,' + (e.v * 0.12).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(e.x - 6, e.y, R * 0.45 * e.v, 0, Math.PI * 2); ctx.fill();
+    });
+    var flota = estado === 'juega' || quieto ? 0 : Math.sin(t * 2) * 3;
+    dibujarEco(ctx, ecoX, eco.y + flota, R, quieto && estado !== 'juega' ? 0 : t, eco);
+  }
+
+  // ---------- Bucle ----------
+  function bucle(ahora) {
+    cuadro = 0;
+    var dt = Math.min(0.033, (ahora - antes) / 1000 || 0.016);
+    antes = ahora; reloj += dt;
+    eco.brillo = Math.max(0, eco.brillo - dt * 2.5);
+    eco.habla = Math.max(0, eco.habla - dt * 0.6);
+    if (estado === 'fin') eco.golpe = Math.max(0.25, eco.golpe - dt * 1.5);
+    if (estado === 'juega') avanzar(dt);
+    pintar(reloj);
+    var sigue = estado === 'juega' || (!quieto && !document.hidden) || eco.golpe > 0.26;
+    if (sigue) cuadro = requestAnimationFrame(bucle);
+  }
+  function arrancar() { if (!cuadro) { antes = performance.now(); cuadro = requestAnimationFrame(bucle); } }
+
+  if (window.ResizeObserver) new ResizeObserver(medir).observe(lienzo); else window.addEventListener('resize', medir);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && estado === 'juega') { estado = 'pausa'; avisos.pausa(); }
+    if (!document.hidden) arrancar();
+  });
+  medir(); arrancar();
+
+  return {
+    empezar: function (lento) {
+      if (estado !== 'pausa') { despacio = !!lento; reiniciar(); avisos.hablar('empieza', {}); }
+      estado = 'juega'; arrancar();
+    },
+    saltar: function () {
+      if (estado !== 'juega') return false;
+      if (eco.enSuelo) { eco.vy = -760; eco.enSuelo = false; eco.pulsado = true; eco.tiempoPulsado = 0; eco.bajar = false; }
+      return true;
+    },
+    soltar: function () { eco.pulsado = false; },
+    bajar: function (si) { eco.bajar = si; },
+    hablando: function () { eco.habla = 1; arrancar(); },
+    estado: function () { return estado; },
+    ancla: function () { return { x: ecoX, y: reposo() - R - 14 }; }
+  };
+}
+
+// La p\u00e1gina de pausa: lo que dice Eco, el marcador, los controles y la revisi\u00f3n de si Ecognia ya volvi\u00f3.
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CLAVE = 'ecognia-pausa-record', volvio = false, ultimo = 0, finEn = 0;
+  var record = 0;
+  try { record = parseInt(localStorage.getItem(CLAVE) || '0', 10) || 0; } catch (e) { record = 0; }
+  $('anio').textContent = String(new Date().getFullYear());
+  var cinco = function (n) { return ('00000' + Math.min(99999, n)).slice(-5); };
+  $('record').textContent = cinco(record);
+
+  // ---------- Lo que dice Eco ----------
+  var FRASES = {
+    saludo: ['Hola, soy <strong>Eco</strong>. Estoy ayudando con la actualizaci\u00f3n. \u00bfJugamos mientras tanto?'],
+    empieza: ['Salta los nudos y junta las luces. \u00a1Vamos!', 'Yo corro, t\u00fa saltas. Trato hecho.', 'Toca para saltar; si lo mantienes, salto m\u00e1s alto.'],
+    hito100: ['\u00a1Cien! Buen ritmo.'],
+    hito250: ['Doscientas cincuenta. La red ya va m\u00e1s r\u00e1pido, atento.'],
+    hito500: ['\u00a1Quinientas! Esto es trabajo en equipo.'],
+    hito1000: ['\u00a1Mil sinapsis! <strong>Tu cl\u00ednica, conectada.</strong>'],
+    hito: ['Sigues sumando. Yo no me canso, \u00bfy t\u00fa?', 'Vas muy bien. La red est\u00e1 encendida.'],
+    luces: ['Cada luz que juntas enciende un poco m\u00e1s la red.', 'Diez luces m\u00e1s. Me siento m\u00e1s despierto.'],
+    choque: ['Ese nudo me enred\u00f3. \u00bfOtra vez?', 'Casi. La pr\u00f3xima lo saltamos.', 'Uy, interferencia. Vamos de nuevo.'],
+    record: ['\u00a1Nuevo r\u00e9cord! <strong>{n}</strong> sinapsis.'],
+    pausa: ['Te espero aqu\u00ed. Toca para seguir.'],
+    espera: ['Sigo revisando. Te aviso apenas est\u00e9 listo.', 'Ordenando, revisando y guardando. Ya casi.', 'Mientras tanto, la red sigue encendida.'],
+    volvio: ['\u00a1Ecognia volvi\u00f3! Ya puedes entrar.']
+  };
+  var globo = $('globo'), portada = $('portada'), tapa = 0;
+  function decir(clave, datos, ms) {
+    var lista = FRASES[clave] || FRASES.hito, txt = lista[Math.floor(Math.random() * lista.length)];
+    globo.innerHTML = txt.replace('{n}', datos && datos.n != null ? String(datos.n) : '');
+    var a = juego.ancla(), caja = globo.parentNode;
+    globo.style.left = Math.max(12, Math.min(a.x - 28, caja.clientWidth - globo.offsetWidth - 12)) + 'px';
+    var arriba = a.y - globo.offsetHeight, boton = $('jugar');
+    if (!portada.hidden) arriba = Math.max(arriba, boton.offsetTop + boton.offsetHeight + 8);
+    globo.style.top = Math.max(8, arriba) + 'px';
+    globo.classList.add('ve'); caja.classList.add('habla'); juego.hablando(); ultimo = Date.now();
+    clearTimeout(tapa);
+    if (ms !== 0) tapa = setTimeout(function () { globo.classList.remove('ve'); caja.classList.remove('habla'); }, ms || 4200);
+  }
+
+  // ---------- Juego ----------
+  var jugarTexto = $('jugarTexto'), puntosEl = $('puntos'), despacio = $('despacio');
+  if (quieto) despacio.checked = true;
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('ayuda').textContent = 'Toca la pantalla para saltar; mant\u00e9n para saltar m\u00e1s alto';
+  var juego = crearJuego($('lienzo'), {
+    hablar: function (que, d) {
+      if (que === 'hito') decir(FRASES['hito' + d.puntos] ? 'hito' + d.puntos : 'hito', d, 2600);
+      else decir(que, d, que === 'empieza' ? 2600 : 3000);
+    },
+    puntos: function (n) { puntosEl.textContent = cinco(n); },
+    fin: function (n) {
+      finEn = Date.now();
+      var nuevo = n > record;
+      if (nuevo) { record = n; try { localStorage.setItem(CLAVE, String(n)); } catch (e) { /* sin memoria local */ } $('record').textContent = cinco(n); }
+      decir(nuevo && n > 0 ? 'record' : 'choque', { n: n }, 0);
+      jugarTexto.textContent = 'Jugar otra vez'; portada.hidden = false;
+      setTimeout(function () { $('jugar').focus({ preventScroll: true }); }, 50);
+    },
+    pausa: function () { jugarTexto.textContent = 'Seguir jugando'; portada.hidden = false; decir('pausa', {}, 0); }
+  });
+
+  function empezar() {
+    if (juego.estado() === 'juega' || Date.now() - finEn < 600) return;
+    portada.hidden = true; juego.empezar(despacio.checked); $('lienzo').focus({ preventScroll: true });
+  }
+  $('jugar').addEventListener('click', function (e) { e.stopPropagation(); empezar(); });
+
+  var lienzo = $('lienzo');
+  lienzo.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (!juego.saltar()) empezar();
+  });
+  window.addEventListener('pointerup', function () { juego.soltar(); });
+  window.addEventListener('pointercancel', function () { juego.soltar(); });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, enControl = t && (t.tagName === 'INPUT' || t.tagName === 'BUTTON');
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      if (enControl && juego.estado() !== 'juega') return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (!juego.saltar()) empezar();
+    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+      if (juego.estado() === 'juega') { e.preventDefault(); juego.bajar(true); }
+    } else if (e.code === 'Enter' && t === lienzo) { empezar(); }
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') juego.soltar();
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') juego.bajar(false);
+  });
+
+  setTimeout(function () { if (juego.estado() === 'portada') decir('saludo', {}, 6000); }, 700);
+  setInterval(function () {
+    if (volvio || juego.estado() === 'juega' || Date.now() - ultimo < 25000) return;
+    decir('espera', {}, 4200);
+  }, 30000);
+
+  // ---------- \u00bfYa volvi\u00f3 Ecognia? ----------
+  // Mientras app_offline.htm est\u00e9 en el servidor, cualquier direcci\u00f3n responde esta p\u00e1gina con 503. Cuando se borra, /api/health
+  // responde 200: entonces se avisa y, si no est\u00e1s jugando, se entra sola a los pocos segundos.
+  var cada = 20, cuenta = 0, enlace = location.pathname.indexOf('/api/') === 0 ? '/' : location.href;
+  function revisar() {
+    if (volvio || !/^https?:$/.test(location.protocol) || !window.fetch) return;
+    fetch('/api/health?pausa=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+      .then(function (r) { if (r.ok && r.status === 200) listo(); })
+      .catch(function () { /* sigue en pausa o sin conexi\u00f3n */ });
+  }
+  function listo() {
+    volvio = true;
+    $('estado').classList.add('listo'); $('estadoTexto').textContent = 'Ecognia est\u00e1 en l\u00ednea';
+    $('revision').textContent = 'Listo';
+    $('aviso').hidden = false; decir('volvio', {}, 0);
+    if (juego.estado() !== 'juega') {
+      cuenta = 5;
+      var reloj = setInterval(function () {
+        if (juego.estado() === 'juega') { clearInterval(reloj); $('avisoSub').textContent = 'Puedes entrar cuando termines la partida.'; return; }
+        $('avisoSub').textContent = 'Entrando en ' + cuenta + (cuenta === 1 ? ' segundo' : ' segundos') + '.';
+        if (cuenta-- <= 0) { clearInterval(reloj); location.replace(enlace); }
+      }, 1000);
+    } else {
+      $('avisoSub').textContent = 'Puedes entrar cuando termines la partida.';
+    }
+  }
+  $('entrar').addEventListener('click', function () { location.replace(enlace); });
+  setInterval(revisar, cada * 1000);
+  setTimeout(revisar, 4000);
+
+  // ---------- Red neuronal de fondo (muy suave) ----------
+  var red = $('red'), rc = red.getContext('2d'), nodos = [], ancho = 0, alto = 0, oscuro = false;
+  function medirRed() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    ancho = window.innerWidth; alto = window.innerHeight;
+    red.width = ancho * d; red.height = alto * d; rc.setTransform(d, 0, 0, d, 0, 0);
+    oscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var n = ancho < 600 ? 22 : 44;
+    nodos = [];
+    for (var i = 0; i < n; i++) nodos.push({ x: Math.random() * ancho, y: Math.random() * alto, vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12 });
+    pintarRed();
+  }
+  function pintarRed() {
+    rc.clearRect(0, 0, ancho, alto);
+    var linea = oscuro ? '94,234,212' : '13,148,136', punto = oscuro ? '125,211,252' : '79,70,229';
+    for (var i = 0; i < nodos.length; i++) {
+      var a = nodos[i];
+      for (var j = i + 1; j < nodos.length; j++) {
+        var b = nodos[j], d2 = (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
+        if (d2 < 26000) { rc.strokeStyle = 'rgba(' + linea + ',' + (0.1 * (1 - d2 / 26000)).toFixed(3) + ')'; rc.lineWidth = 1; rc.beginPath(); rc.moveTo(a.x, a.y); rc.lineTo(b.x, b.y); rc.stroke(); }
+      }
+      rc.fillStyle = 'rgba(' + punto + ',' + (oscuro ? 0.35 : 0.22) + ')';
+      rc.beginPath(); rc.arc(a.x, a.y, 1.6, 0, Math.PI * 2); rc.fill();
+    }
+  }
+  function moverRed() {
+    if (!document.hidden) {
+      nodos.forEach(function (n) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > ancho) n.vx *= -1; if (n.y < 0 || n.y > alto) n.vy *= -1; });
+      pintarRed();
+    }
+    setTimeout(function () { requestAnimationFrame(moverRed); }, 66);
+  }
+  window.addEventListener('resize', medirRed);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', medirRed);
+  }
+  medirRed();
+  if (!quieto) moverRed();
+})();
+
+</script>
+</body>
+</html>

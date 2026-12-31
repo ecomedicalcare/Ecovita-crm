@@ -210,6 +210,29 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-dic-2026)
 
+> **`map-1` · Vista aplicaciones (30-dic).** Preferencia `navegacion` (`lateral` | `apps`) en Personalizar › Menú, `data-nav`
+> en `<html>` desde `prepintado.ts`, `marco/navegacion.ts` (`useNavegacion`, `ponerNavegacion`, que pasa por
+> `usePreferencias`). Celular: con `lateral` la 5.ª pestaña es «Menú» (abre el cajón); con `apps`, «Apps» y el botón del
+> menú junto al buscador de /apps. Escritorio con `apps`: sin barra lateral ni margen, «Volver a la barra lateral» en
+> `#sidebarPin` y cuadrícula a /apps; /apps trae Inicio en la rejilla. Inicio con el ícono `house`. Prueba
+> `e2e/flujos/74-navegacion-apps.spec.ts`. **map-3 hecha distinta al plan:** `marco/apps/BarraModulo.tsx` (perezosa) muestra
+> los módulos hermanos del área del menú (`areaDe.ts`, pura, con prueba `apps/web/test/area-barra.test.ts`); los submenús
+> salen como desplegable. Sirve para todos los módulos a la vez, sin `secciones.ts` por módulo: las secciones siguen en
+> las pestañas de cada página. **map-2 hecha:** saludo y empresa bajo el título de /apps y «Primeros pasos»
+> (`PASOS_APPS` en shared, `modulos/apps/pasos.ts`, viajan en `GET /api/apps/kpis` como `pasos`; prueba `pasos-apps.test.ts`).
+> **map-final hecha (30-dic):** /apps con `Pagina` + `CabeceraPagina`, sin barra de módulo y miga «Aplicaciones»; cajón del
+> celular con `inert`, foco atrapado (`marco/barra/focoCajon.ts`) y ancho `w-cajon` (token); «Menú» marcada dentro de
+> módulos; «[» y Ctrl+K vuelven a la barra lateral en modo apps; «Vista aplicaciones» conserva la ruta fuera de Inicio;
+> rueda horizontal en la barra del módulo (`BarraModulo.tsx`). **Ronda 2 (30-dic, Carlos: «continúa con los detalles»):**
+> aviso «¿Quieres volver al menú lateral?» en /apps (`modulos/apps/VolverLateral.tsx`, se oculta con la X); `resumir()`
+> en `areas.ts` quita de la rejilla las áreas de Configuración y, en el celular, «Cuenta y ayuda» (al buscar salen
+> todas); RES-002, RES-006 (Cifras del kit), NAV-010 (`actual` en `ItemMenu`) y NAV-011 hechos. Queda RES-008 (KPI en
+> 3 col. en tablet: decisión de Carlos del 12-dic).
+> **map-4 piloto (31-dic, Carlos aprobó la maqueta «menú propio como Odoo»):** en la vista aplicaciones un módulo con
+> menú propio muestra arriba sus secciones, Informes, Configuración y su acción principal (`marco/apps/menuPropio.ts`,
+> `MenuPropioBarra.tsx`); el nombre ▾ abre los vecinos y en el celular lo abre el título (`abrirMenuModulo.ts`, perezoso).
+> Piloto: Facturación. Siguiente: sumar Agenda y Pacientes a `MENUS_PROPIOS` y `conMenu.ts` (flujo 77).
+
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de
 > crédito, descuentos, ponche y seguridad (bitácora), y el cierre del día a las 20:00 con el resumen de los lunes. Todo se
@@ -222,7 +245,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > las 87 `@keyframes` únicas de módulo.
 >
 > **`eco-21` · Memoria y guías de Eco (30-dic, en muestra).** Eco recuerda cómo trabaja cada persona (`eco/memoria.ts`) y la IA sigue las guías
-> de la clínica (`eco/guias.ts`, Configuraciones › Asistente IA › IA de pago). Migración 178. Espera el sí de Carlos con el video.
+> de la clínica (`eco/guias.ts`, Configuraciones › Asistente IA › IA de pago). Migración 179. Espera el sí de Carlos con el video.
 >
 > **`mov-2`, `mov-8` · Transiciones delicadas (29/30-dic, PR #652, #666, #668).** Auditores MOT/VIS; fundido de 150 ms solo al
 > volver a un módulo ya visto (`marco/cruce.ts`, `CRUCE = false` lo quita; cambia en parte lo que Carlos decidió el 27-dic);

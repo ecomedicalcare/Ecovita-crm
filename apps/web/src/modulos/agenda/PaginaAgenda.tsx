@@ -76,7 +76,7 @@ export function PaginaAgenda() {
   const [fijo, setFijo] = useState<ClaveLg | null>(null);
   const [sel, setSel] = useState<CitaAgenda | null>(null);
   const [borradasAb, setBorradasAb] = useState(false);
-  const sinFab = useMedia(SIN_FAB), nBorradas = useBorradas().length;
+  const sinFab = useMedia(SIN_FAB), nBorradas = useBorradas().rows.length;
   const [rapida, setRapida] = useState<Rapida | null>(null);
   const verRapida = useCallback((c: CitaAgenda, el?: HTMLElement | null) => setRapida({ c, el: el ?? null }), []);
   const cerrarRapida = useCallback(() => setRapida(null), []);
@@ -152,7 +152,7 @@ export function PaginaAgenda() {
 
   const mas = (b: HTMLElement) => abrirMenu(b, [
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
-    op?.perm.eliminar && sinFab && { ico: 'trash-2', txt: `Borradas hoy${nBorradas ? ` (${nBorradas})` : ''}`, fn: () => setBorradasAb(true) },
+    op?.perm.eliminar && sinFab && { ico: 'trash-2', txt: `Zafacón${nBorradas ? ` (${nBorradas})` : ''}`, fn: () => setBorradasAb(true) },
     '-',
     puede('puede_ver_facturas') && { ico: 'calendar-range', txt: 'Reporte anual sin conexión', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
     { ico: 'download', txt: 'Exportar o imprimir', fn: () => setExpAb(true) },

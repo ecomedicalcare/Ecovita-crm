@@ -17,7 +17,7 @@ export async function pacsDesdeCita(citaId: number, pacienteId: number, uid: num
   try {
     const lineas = await sel<{ item_id: number; estudio: string | null; modalidad: string }>(`SELECT ce.item_id, ce.estudio, upper(trim(sc.pacs_modalidad)) AS modalidad
         FROM agenda.cita_estudios ce JOIN finanzas.items i ON i.id = ce.item_id JOIN finanzas.item_subcategorias sc ON sc.id = i.subcategoria_id
-       WHERE ce.cita_id = :c AND ce.deleted_at IS NULL AND coalesce(trim(sc.pacs_modalidad), '') <> ''`, { c: citaId });
+       WHERE ce.cita_id = :c AND ce.deleted_at IS NULL AND coalesce(trim(sc.pacs_modalidad), '') <> '' AND i.mapeo_region IS NULL`, { c: citaId });
     const creados: string[] = [];
     for (const l of lineas) {
       if (!MODALIDADES.includes(l.modalidad)) continue;

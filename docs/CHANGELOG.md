@@ -3,7 +3,24 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
-## 29-dic-2026
+## 31-dic-2026
+- PACS map-6 (Carlos, 31-dic: «Procede» a D1 dos informes, D2 mapeo por sistema, D3 solo avisar): migración 178
+  (`items.vascular_region`/`vascular_sistema`, `lineas.linea_padre_id`, relleno por nombre). Pareo puro en shared
+  `pacs/mapeo-pareo.ts`; al emitir, `ventas/mapeoLineas.ts` pega cada mapeo a su Doppler (409 `mapeo_sin_doppler`,
+  salvo el mapeo «Por facturar»); Agenda igual (`agenda/mapeo.ts`); `habilitaMapa` usa `linea_padre_id` (facturas
+  viejas sin pareo: como antes) y fija los sistemas; firmar sin el mapa cobrado pide `mapa_confirmado`;
+  `pacsDesdeCita` excluye los mapeos. Informe: Claude Doc del hilo «Optimizar flujo de Doppler y mapeo».
+
+## 30-dic-2026
+- Producción: `.github/workflows/tareas-programadas.yml` llama a `/api/cron/agenda` cada 30 min y a `/api/cron/padron`
+  los lunes con `X-Cron-Key` (secreto `CRON_SECRET` del repositorio; sin él se salta). Se puede lanzar a mano.
+- Rendimiento: íconos del kit unidos con `tools/iconos-un-trazo.mjs` (1.603 → 752 elementos SVG en 438 íconos). Solo se
+  juntan las piezas a ≥ 3 unidades de distancia: un path único con cruces (la «x») Chrome lo suaviza distinto. Comparado
+  píxel a píxel a 16/24 px, 1× y 2×. Volver a correrlo si cambia el diccionario.
+- Rendimiento: `bloques-diferidos` pasa a `tokens-kit-piezas.css` (excluye Dock, barra fija, autocompletar abierto y
+  `data-sin-diferir`) y se usa en Configuración (panel de sección), Resumen del paciente y cajas de la ficha del médico;
+  nueva `filas-diferidas` en las filas de `Tabla` del kit desde la 13.
+
 - Nuevo: Novedades (`/novedades`), pedido de Carlos. Fuente única `docs/novedades.md`, empaquetada con `?raw` en su
   propio trozo; aviso en la campana y en el menú de la cuenta con lo publicado desde la última visita (fecha por usuario
   en localStorage). La pestaña Novedades de la ayuda usa la misma fuente y se quita `NOVEDADES_AYUDA`. Sin migración.

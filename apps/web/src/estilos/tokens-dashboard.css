@@ -157,3 +157,65 @@
 @utility cifra-alerta-panel-tv {
   @apply min-w-[3ch] text-[length:1.4em];
 }
+
+/*
+ * Entrada del Dashboard pieza por pieza (prueba del 30-dic-2026, Carlos: «que al abrir todo cargue de forma suave y
+ * ordenada»). inicio/useEntrada.ts pone data-entrada en el panel; el orden de cada bloque (--eco-i) sale de su lugar:
+ *  - «espera»: los bloques no se ven (el telón todavía tapa la pantalla o los datos no llegaron);
+ *  - «va»: cada bloque entra 100 ms después del anterior; primero su marco (la tarjeta vacía) y 140 ms después lo de
+ *    adentro; las barras crecen y las líneas se dibujan de izquierda a derecha cuando su tarjeta ya aterrizó.
+ * Con las animaciones del kit (ecoAparece, fadeIn, ckCreceY/X): solo opacidad, desplazamiento y escala (los hace la tarjeta de video). Sin movimiento (Personalizar o el sistema), useEntrada no la pone y aparece todo junto.
+ */
+@utility entrada-dash {
+  &[data-entrada='espera'] > * {
+    opacity: 0;
+  }
+  & > :nth-child(2) {
+    --eco-i: 1;
+  }
+  & > :nth-child(3) {
+    --eco-i: 2;
+  }
+  & > :nth-child(4) {
+    --eco-i: 3;
+  }
+  & > :nth-child(5) {
+    --eco-i: 4;
+  }
+  & > :nth-child(6) {
+    --eco-i: 5;
+  }
+  & > :nth-child(7) {
+    --eco-i: 6;
+  }
+  & > :nth-child(8) {
+    --eco-i: 7;
+  }
+  & > :nth-child(n + 9) {
+    --eco-i: 8;
+  }
+  &[data-entrada='va'] > * {
+    --eco-t: calc(var(--eco-i, 0) * 100ms);
+    animation: ecoAparece 520ms var(--ck-ease) both;
+    animation-delay: var(--eco-t);
+  }
+  /* Los bloques de abajo (AlAcercarse) entran igual cuando se arman al bajar hasta ellos */
+  &:not([data-entrada]) > [data-llega] {
+    animation: ecoAparece 520ms var(--ck-ease) both;
+  }
+  &[data-entrada='va'] > * :is(.ck-card, .ck-dock) > * {
+    animation: fadeIn 320ms var(--ck-ease) both;
+    animation-delay: calc(var(--eco-t) + 140ms);
+  }
+  &[data-entrada='va'] > * .ck-barra rect {
+    transform-origin: bottom;
+    transform-box: fill-box;
+    animation: ckCreceY 560ms var(--ck-ease) both;
+    animation-delay: calc(var(--eco-t) + 220ms + var(--k, 0) * 18ms);
+  }
+  &[data-entrada='va'] > * .ck-card svg:not(.crm-ico, .ck-graf__svg, .ck-goo__svg) {
+    transform-origin: left;
+    animation: ckCreceX 700ms var(--ck-ease) both;
+    animation-delay: calc(var(--eco-t) + 200ms);
+  }
+}
