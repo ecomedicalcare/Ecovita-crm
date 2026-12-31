@@ -15,6 +15,9 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Nuevo · PACS › Estudio: «Descargar los informes del día en un PDF» junta en un solo archivo los informes firmados
+  del paciente en el mismo día (por ejemplo, el Doppler arterial y el venoso, cada uno con su mapa).
+- Mejora · Agenda › Nueva cita: el tiempo del mapeo se suma al de su Doppler, porque se hacen en la misma sesión.
 - Mejora · Ítems: el Doppler y el mapeo dicen su región y si son arterial, venoso o ambos (en «Estudio vascular»).
 - Mejora · Ventas y Agenda: cada mapeo va con su Doppler de la misma región y sistema; un mapeo solo, sin su Doppler,
   ya no se factura ni se agenda.
