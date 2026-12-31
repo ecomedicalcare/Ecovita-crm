@@ -145,8 +145,8 @@ informe de ese Doppler.
   sin él no se emite ni se agenda, salvo el mapeo agregado «Por facturar».
 - PACS: el mapa se habilita solo en el estudio de ese Doppler y empieza con los sistemas cobrados. Las facturas de antes
   (sin ningún mapeo pegado) siguen como antes.
-- Pendiente (map-6b): entregar los informes del mismo día en un solo correo y un PDF unido; el mapeo suma su tiempo
-  al Doppler en la Agenda.
+- map-6b (hecha, 31-dic-2026): «Descargar los informes del día en un PDF» en el estudio (el correo ya los mandaba
+  juntos, cada uno con su PDF y su huella) y el tiempo del mapeo se suma al de su Doppler en la Agenda.
 
 ## 6. Decisiones de Carlos (21-dic-2026: «Aprobar lo recomendado»)
 

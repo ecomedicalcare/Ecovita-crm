@@ -4,6 +4,10 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 31-dic-2026
+- PACS map-6b: `descargarDia` (pacs/pdf/archivo.ts) une con pdf-lib los PDF de `/api/pacs/envio` (firmados del mismo
+  día del paciente), en el menú del estudio. Agenda: `exigirDopplerDelMapeo` devuelve los pares y el tiempo del mapeo
+  pasa a su Doppler (fila del mapeo en 0, como ya ignora `disponibilidad.ts`); el formulario calcula igual con
+  `op.estudios[].vascular`. El correo al paciente ya mandaba juntos los informes del mismo día.
 - PACS map-6 (Carlos, 31-dic: «Procede» a D1 dos informes, D2 mapeo por sistema, D3 solo avisar): migración 178
   (`items.vascular_region`/`vascular_sistema`, `lineas.linea_padre_id`, relleno por nombre). Pareo puro en shared
   `pacs/mapeo-pareo.ts`; al emitir, `ventas/mapeoLineas.ts` pega cada mapeo a su Doppler (409 `mapeo_sin_doppler`,
