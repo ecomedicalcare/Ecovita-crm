@@ -39,6 +39,11 @@ describe('menuDe', () => {
     expect(m.entradas.map((e) => e.l)).toEqual(['Expedientes', 'Mis pacientes', 'Control pendiente']);
     expect(m.accion?.href).toBe('/historia-clinica?atender=1');
   });
+  it('Certificados y Médico-legales: listas por estado y su acción principal', () => {
+    expect(menuDe('certificados', () => true)!.accion?.href).toBe('/certificados?nuevo=1');
+    expect(menuDe('documentos_legales', () => true)!.entradas.map((e) => e.l)).toEqual(['Documentos', 'Por firmar', 'Configuración']);
+    expect(esActual('/medico-legales', '/medico-legales', '?estado=pendiente')).toBe(false);
+  });
   it('un módulo sin menú propio sigue con la barra de vecinos', () => {
     expect(menuDe('contabilidad', () => true)).toBeNull();
   });

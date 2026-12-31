@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import { AccionesCabecera, Apilado, BarraHerramientas, Boton, BotonEnlace, BotonIcono, CabeceraPagina, Cargando, ConteoElegidos, EstadoCarga, FranjaResumen, IndicadorVivo, Lista, Pagina, Paginacion, PestanasGoo, nf, toast } from '@/kit';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { descargarArchivo } from '@/lib/api';
@@ -21,6 +22,7 @@ import { PESTANAS } from './util';
 const CLAVES = ['q', 'tipo', 'estado', 'medico', 'empresa', 'paciente', 'desde', 'hasta', 'fecha', 'apostilla'] as const;
 export default function PaginaCertificados() {
   const [sp, setSp] = useSearchParams();
+  const enApps = useNavegacion() === 'apps'; // map-4: la acción principal ya está en el menú propio de arriba
   const a = useAccCert(), oe = useOpcEstado();
   const f: api.FiltrosCert = { ...api.FILTROS0, ...Object.fromEntries(CLAVES.map((k) => [k, sp.get(k) ?? ''])), medico: Number(sp.get('medico')) || 0, empresa: Number(sp.get('empresa')) || 0, paciente: Number(sp.get('paciente')) || 0 };
   const page = Number(sp.get('p')) || 1;
@@ -67,7 +69,7 @@ export default function PaginaCertificados() {
           p.eliminar && '-',
           p.eliminar && { ico: 'trash-2', txt: 'Eliminar los de esta página…', danger: true, fn: borrarPagina }]}>
           {p.editar && <BotonEnlace href="/plantillas?pestana=certificados" variante="ghost" icono="layout-template">Plantillas</BotonEnlace>}
-          {p.crear && <Boton variante="primary" icono="plus" onClick={() => abrirCert({ modo: 'nuevo' })}>Nuevo certificado</Boton>}
+          {p.crear && !enApps && <Boton variante="primary" icono="plus" onClick={() => abrirCert({ modo: 'nuevo' })}>Nuevo certificado</Boton>}
         </AccionesCabecera>} />
       <FranjaResumen titulo="Pulso de certificados" pestanas={pestanas} cifras={cifrasCert(pul, poner)}
         meta={<span title="Se actualiza solo cada minuto"><IndicadorVivo /></span>}>
