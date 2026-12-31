@@ -20,6 +20,11 @@ export function descargarPdf(id: number) {
   toast('info', 'Preparando el PDF…');
   void import('./archivo').then((m) => m.descargarPdf(id)).catch(fallo);
 }
+/** map-6b: los informes firmados del mismo día del paciente en un solo PDF. */
+export function descargarDia(id: number) {
+  toast('info', 'Preparando el PDF con los informes del día…');
+  void import('./archivo').then((m) => m.descargarDia(id)).catch(fallo);
+}
 export function hojaImagenes(id: number, a: ArchivoPacs) {
   const w = ventana(); if (!w) return;
   void import('./archivo').then((m) => m.hojaImagenes(w, id, a)).catch(fallo);

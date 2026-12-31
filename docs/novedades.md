@@ -19,6 +19,9 @@
 - Nuevo · Vista Aplicaciones: la Agenda tiene su propio menú arriba (Calendario, Lista, Médicos, Sala de espera,
   Tareas, Informes y Configuración) y el botón «Nueva cita». En el celular se abre tocando «Agenda» arriba.
 - Arreglo · Vista Aplicaciones: «Configuración» del menú de Facturación abre los ajustes de la factura.
+- Nuevo · PACS › Estudio: «Descargar los informes del día en un PDF» junta en un solo archivo los informes firmados
+  del paciente en el mismo día (por ejemplo, el Doppler arterial y el venoso, cada uno con su mapa).
+- Mejora · Agenda › Nueva cita: el tiempo del mapeo se suma al de su Doppler, porque se hacen en la misma sesión.
 - Mejora · Ítems: el Doppler y el mapeo dicen su región y si son arterial, venoso o ambos (en «Estudio vascular»).
 - Mejora · Ventas y Agenda: cada mapeo va con su Doppler de la misma región y sistema; un mapeo solo, sin su Doppler,
   ya no se factura ni se agenda.

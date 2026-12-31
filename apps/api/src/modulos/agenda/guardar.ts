@@ -47,13 +47,15 @@ async function estudiosDe(i: In, c: Cliente) {
       costo_bruto: tipo && valor ? bruto : null, descuento_tipo: tipo && valor ? tipo : null, descuento_valor: tipo && valor ? valor : null };
   }).filter((f) => f.estudio);
   if (!filas.length) throw err('Agrega al menos un estudio.');
-  await exigirDopplerDelMapeo(filas, c); // map-6: el mapeo va con su Doppler
+  const pares = await exigirDopplerDelMapeo(filas, c); // map-6: el mapeo va con su Doppler
   const d = await duraciones();
   const its = await sel<{ id: number; d: number; r: number | null; p: number | null }>('SELECT id, duracion_minutos AS d, recurso_id::int AS r, precio::float8 AS p FROM finanzas.items WHERE id IN (:ids)', { ids: filas.map((f) => f.item_id ?? 0) }, c);
   const durs = new Map(its.map((x) => [Number(x.id), Number(x.d) || d.duracion])), recs = new Map(its.map((x) => [Number(x.id), x.r ? Number(x.r) : null]));
   // ag-1c parte 2: cada estudio usa la sala o el equipo de su ítem (Carlos: se define en el ítem)
   const conDur = filas.map((f) => ({ ...f, duracion_minutos: (f.item_id && durs.get(f.item_id)) || d.duracion, recurso_id: (f.item_id && recs.get(f.item_id)) || null }));
-  const total = Math.max(...conDur.map((f) => f.duracion_minutos)) + d.extra * (conDur.length - 1);
+  // map-6b: el mapeo se hace en la misma sesión que su Doppler: su tiempo se suma al del Doppler y no cuenta aparte
+  for (const x of pares) { conDur[x.doppler]!.duracion_minutos += conDur[x.mapeo]!.duracion_minutos; conDur[x.mapeo]!.duracion_minutos = 0; }
+  const total = Math.max(...conDur.map((f) => f.duracion_minutos)) + d.extra * (conDur.filter((f) => f.duracion_minutos > 0).length - 1);
   // SEG-AG-004 (auditoría 29-dic-2026): un precio distinto al del catálogo queda escrito en el historial de la cita
   const precios = new Map(its.map((x) => [Number(x.id), x.p == null ? null : Number(x.p)]));
   const cambios = filas.flatMap((f) => { const cat = f.item_id ? precios.get(f.item_id) : null; const usado = f.costo_bruto ?? f.costo;
