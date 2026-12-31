@@ -5,15 +5,28 @@ import { VISTAS_VENTAS } from '@ecovita/shared';
  * el 31-dic-2026), como el menú de cada app de Odoo: las secciones del módulo, Informes y Configuración arriba, y su
  * acción principal a la derecha. Los módulos vecinos pasan al nombre del módulo («Facturación ▾»). Un módulo sin menú
  * propio sigue con la barra de módulos vecinos. Puro (sin React) para poder probarlo: el permiso llega como función.
- * Piloto: Facturación; los demás se suman aquí, uno por ronda.
+ * Facturación (piloto) y Agenda; los demás se suman aquí, uno por ronda.
  */
 export interface EnlaceMenu { l: string; i: string; href: string; p?: string | readonly string[] }
 export type EntradaMenu = EnlaceMenu | { l: string; i: string; items: EnlaceMenu[] };
 export interface MenuPropio { entradas: EntradaMenu[]; accion?: EnlaceMenu }
 
+const CALENDARIO: [string, string, string][] = [['day', 'Día', 'calendar-clock'], ['week', 'Semana', 'calendar-range'], ['month', 'Mes', 'calendar'], ['year', 'Año', 'calendar-days']];
 const CONTACTOS = ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const;
 
 export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
+  agenda: {
+    entradas: [
+      { l: 'Calendario', i: 'calendar', items: CALENDARIO.map(([v, l, i]) => ({ l, i, href: `/agenda?vista=${v}` })) },
+      { l: 'Lista', i: 'list', href: '/agenda?vista=list' },
+      { l: 'Médicos', i: 'stethoscope', href: '/agenda?vista=medicos' },
+      { l: 'Sala de espera', i: 'armchair', href: '/agenda?vista=sala' },
+      { l: 'Tareas', i: 'list-checks', href: '/tareas', p: 'puede_ver_tareas' },
+      { l: 'Informes', i: 'chart-column', href: '/reportes?tab=citas', p: 'puede_ver_reportes' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/empresa?s=horarios', p: 'puede_ver_configuracion' },
+    ],
+    accion: { l: 'Nueva cita', i: 'calendar-plus', href: '/agenda?nueva=1', p: 'puede_crear_citas' },
+  },
   facturacion: {
     entradas: [
       { l: 'Documentos', i: 'files', items: VISTAS_VENTAS.map(([v, l, i]) => ({ l, i, href: v === 'facturas' ? '/ventas' : `/ventas?vista=${v}` })) },
@@ -21,7 +34,7 @@ export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
       { l: 'Equipos', i: 'cloud-off', href: '/ventas/equipos' },
       { l: 'Clientes', i: 'user-check', href: '/contactos?vista=clientes', p: CONTACTOS },
       { l: 'Informes', i: 'chart-column', href: '/reportes?tab=comercial', p: 'puede_ver_reportes' },
-      { l: 'Configuración', i: 'settings', href: '/configuracion/facturacion', p: 'puede_ver_configuracion' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/finanzas?s=facturacion', p: 'puede_ver_configuracion' },
     ],
     accion: { l: 'Nueva factura', i: 'plus', href: '/ventas/nueva', p: 'puede_crear_facturas' },
   },
