@@ -228,6 +228,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > en `areas.ts` quita de la rejilla las áreas de Configuración y, en el celular, «Cuenta y ayuda» (al buscar salen
 > todas); RES-002, RES-006 (Cifras del kit), NAV-010 (`actual` en `ItemMenu`) y NAV-011 hechos. Queda RES-008 (KPI en
 > 3 col. en tablet: decisión de Carlos del 12-dic).
+> **map-4 piloto (31-dic, Carlos aprobó la maqueta «menú propio como Odoo»):** en la vista aplicaciones un módulo con
+> menú propio muestra arriba sus secciones, Informes, Configuración y su acción principal (`marco/apps/menuPropio.ts`,
+> `MenuPropioBarra.tsx`); el nombre ▾ abre los vecinos y en el celular lo abre el título (`abrirMenuModulo.ts`, perezoso).
+> Piloto: Facturación. Siguiente: sumar Agenda y Pacientes a `MENUS_PROPIOS` y `conMenu.ts` (flujo 77).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de

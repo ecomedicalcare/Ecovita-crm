@@ -14,6 +14,12 @@
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
+## 31-dic-2026
+- Nuevo · Vista Aplicaciones: Facturación tiene su propio menú arriba (Documentos, Caja, Equipos, Clientes, Informes
+  y Configuración) y el botón «Nueva factura»; al tocar su nombre se ven los otros módulos de Finanzas. En el celular
+  se abre tocando el título.
+- Mejora · Vista Aplicaciones: los demás módulos irán recibiendo su menú propio, uno a la vez.
+
 ## 30-dic-2026
 - Mejora · Agenda › Nueva cita: la cédula y el teléfono se escriben con sus guiones solos (001-1234567-8, 809-555-0000).
 - Mejora · Agenda › Nueva cita: el sexo se sugiere por el nombre (se avisa para revisarlo) y la nacionalidad sigue al sexo:
