@@ -134,6 +134,20 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await tar.getByRole('link', { name: 'Nueva tarea' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
+  // Módulos chicos
+  await page.goto('/consultorio');
+  await page.getByRole('navigation', { name: 'Menú de Consultorio' }).getByRole('link', { name: 'Seguimiento' }).click();
+  await expect(page.getByRole('tab', { name: /Seguimiento|Controles/ })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('/vademecum');
+  await page.getByRole('navigation', { name: 'Menú de Vademécum' }).getByRole('link', { name: 'Controlados' }).click();
+  await expect(page.getByRole('tab', { name: /Controlados/ })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('/gestionar-usuarios');
+  const usu = page.getByRole('navigation', { name: /Menú de .*usuarios/i });
+  await usu.getByRole('link', { name: 'Solicitudes' }).click();
+  await expect(page.getByRole('tab', { name: /Solicitudes/ })).toHaveAttribute('aria-selected', 'true');
+  await usu.getByRole('link', { name: 'Nuevo usuario' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
   await page.setViewportSize({ width: 390, height: 844 });

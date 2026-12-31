@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import type { DatosPerfil } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
@@ -32,11 +32,13 @@ const PESTANAS: PestanaGoo[] = [
 
 export function PaginaPerfil() {
   const { usuario } = useAuth();
-  const { hash } = useLocation();
+  const { hash, key } = useLocation();
   const [params] = useSearchParams();
   const forzar2fa = params.get('configurar_2fa') === '1' || !!usuario?.pasos.configurar2fa;
   const inicial = params.get('tab') ?? (forzar2fa || hash === '#security' ? 'seguridad' : 'resumen');
   const [tab, setTab] = useState(PESTANAS.some((p) => p.valor === inicial) ? inicial : 'resumen');
+  // map-4: el menú propio de la vista Aplicaciones cambia ?tab= sin salir de la página
+  useEffect(() => { const t = params.get('tab'); if (t && PESTANAS.some((p) => p.valor === t)) setTab(t); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   // Lo ya visto aparece al instante; después de una acción se vuelve a pedir todo lo del perfil
   const { datos: d, error } = useConsulta<DatosPerfil>('/api/perfil', () => leerPerfil());
   const recargar = useCallback(() => invalidar('/api/perfil'), []);
