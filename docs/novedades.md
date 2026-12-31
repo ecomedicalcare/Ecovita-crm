@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Mejora · Configuración: en Horarios, la tabla de horas exactas ya no va en una caja dentro de otra.
+- Arreglo · Todo Ecognia: cuando el texto elegido en una lista desplegable no cabe, termina en «…» en vez de cortarse de golpe.
 - Mejora · Configuración: más aire entre una tarjeta y la siguiente, y espacios y esquinas parejos en todas las secciones.
 - Arreglo · Configuración: al tocar una opción del índice de una sección, el título ya no queda tapado por la barra de arriba.
 - Mejora · Configuración: el canal de correo sin configurar ya no se pinta de naranja fuerte; se ve como aviso suave.
