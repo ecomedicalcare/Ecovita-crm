@@ -94,3 +94,5 @@ Con la aprobación permanente de Carlos (25-dic) se aplicaron las tres tandas en
   Horarios, que es una caja dentro de la tarjeta; la reorganización va aparte con antes/después.
 - **Excepciones a propósito:** las barras de la semana de Horarios, las fichas tipo insignia (`FICHA`, `MONO`, `SERIE`), la
   hoja de ejemplo de Firma (simula márgenes de papel) y el teléfono de muestra de Legales.
+- **Segunda vuelta (31-dic, «procede» de Carlos):** la tabla «Horas exactas por día» usa `Lista plana`, una opción nueva del kit
+  que pone la tabla sin su propia caja. El valor elegido de `components/ui/select.tsx` termina en «…» en vez de cortarse.

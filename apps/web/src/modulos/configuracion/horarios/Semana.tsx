@@ -98,8 +98,8 @@ export function Semana({ b }: { b: BorradorHor }) {
       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground [&_i]:mr-1 [&_i]:inline-block [&_i]:h-2 [&_i]:rounded-xs">
         <span><i className="w-3 bg-primary" /> Atención</span><span><i className="w-3 bg-feriado-medio" /> Pausa / almuerzo</span><span><i className="w-0.5 bg-destructive" /> Ahora</span>
         <span className={AYUDA}>Arrastra los bordes de una barra o de la pausa · doble clic en una barra para agregar o quitar la pausa</span></div>
-      <details className="[&>summary]:cursor-pointer [&>summary]:py-1.5 [&>summary]:text-sm [&>summary]:font-bold"><summary>Horas exactas, pausas y cupos (editar con números)</summary>
-        <Lista clase="mt-2" etiqueta="Horas exactas por día">
+      <details className="[&>summary]:cursor-pointer [&>summary]:py-2 [&>summary]:text-sm [&>summary]:font-bold"><summary>Horas exactas, pausas y cupos (editar con números)</summary>
+        <Lista plana clase="mt-2" etiqueta="Horas exactas por día">
           <Tabla etiqueta="Horas exactas por día" acciones={false} cols="4.5rem minmax(6rem, 1fr) repeat(4, minmax(7rem, 1fr)) 5rem minmax(6rem, 1fr)"
             cabeceras={['Activo', 'Día', 'Apertura', 'Cierre', 'Pausa desde', 'Pausa hasta', 'Horas', 'Máx. citas/día']}>
             {DIAS_CFG.map(([n, , nombre]) => {
