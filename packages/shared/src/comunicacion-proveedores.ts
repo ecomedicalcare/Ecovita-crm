@@ -20,7 +20,7 @@ export const TIPOS_PROV: Record<CanalProv, TipoProv[]> = {
     { k: 'twilio', t: 'Twilio WhatsApp', d: 'WhatsApp por la API de Twilio', campos: { cuenta: ['Account SID', 'ACxxxxxxxx…'], clave: ['Auth Token', ''], origen: ['Número de WhatsApp', '+18095551234'] } },
   ],
   correo: [
-    { k: 'smtp', t: 'Servidor SMTP', d: 'Cualquier proveedor de correo por SMTP (Brevo, Gmail, Outlook, SendGrid, Mailgun, Amazon SES…)',
+    { k: 'smtp', t: 'Servidor SMTP', d: 'Cualquier proveedor de correo por SMTP (Brevo, Gmail, Outlook, SendGrid, Mailgun, Mailjet, Resend, Amazon SES…)',
       campos: { host: ['Host SMTP', 'smtp-relay.brevo.com'], puerto: ['Puerto', '587'], cifrado: ['Cifrado', 'tls'], cuenta: ['Usuario', ''], clave: ['Contraseña', ''], origen: ['Email remitente', 'avisos@clinica.com'] } },
   ],
 };
@@ -28,7 +28,8 @@ export const TIPOS_PROV: Record<CanalProv, TipoProv[]> = {
 /** Atajos de servidores SMTP conocidos (correo 2 y 3). */
 export const PRESETS_SMTP: [string, string, number, string][] = [['Brevo', 'smtp-relay.brevo.com', 587, 'tls'], ['Gmail / Workspace', 'smtp.gmail.com', 587, 'tls'],
   ['Outlook / 365', 'smtp.office365.com', 587, 'tls'], ['Zoho', 'smtp.zoho.com', 465, 'ssl'], ['SendGrid', 'smtp.sendgrid.net', 587, 'tls'],
-  ['Mailgun', 'smtp.mailgun.org', 587, 'tls'], ['Amazon SES', 'email-smtp.us-east-1.amazonaws.com', 587, 'tls']];
+  ['Mailgun', 'smtp.mailgun.org', 587, 'tls'], ['Mailjet', 'in-v3.mailjet.com', 587, 'tls'], ['Resend', 'smtp.resend.com', 587, 'tls'],
+  ['Amazon SES', 'email-smtp.us-east-1.amazonaws.com', 587, 'tls']];
 
 /** Prefijo de claves de cada canal (ranuras 2 y 3) y el nombre que se muestra. */
 export const PREF_PROV: Record<CanalProv, string> = { sms: 'sms', whatsapp: 'wa', correo: 'correo' };

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Campo as CampoKit, CampoArea, Icono } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import type { Seccion } from '../secciones/useSeccion';
@@ -8,8 +8,12 @@ import { BURBUJA, PLANTILLA, PLANTILLA_PIE, contador } from './clases';
 /** Piezas de formulario del Communication Hub: campo de texto/secreto y plantilla de mensaje con variables y vista previa. */
 export function Campo({ s, k, l, tipo = 'text', ph, h, secreto }: { s: Seccion; k: string; l: string; tipo?: string; ph?: string; h?: string; secreto?: boolean }) {
   const guardado = secreto && (s.d?.extra as { secretos?: Record<string, boolean> } | undefined)?.secretos?.[k];
+  // Chrome ignora autocomplete="off" junto a una contraseña y metía el correo del usuario en «Usuario SMTP» (31-dic-2026).
+  // Un campo de solo lectura no se autorrellena: se abre al tocarlo (antes del foco, para que salga el teclado) o al llegar con Tab.
+  const [cerrado, setCerrado] = useState(true), abrir = () => setCerrado(false);
   return <CampoKit etiqueta={`${l}${guardado ? ' · guardado' : ''}`} type={secreto ? 'password' : tipo} value={s.b<string>(k) ?? ''} spellCheck={false}
     placeholder={guardado ? '•••••••• (vacío = no cambiarlo)' : ph} autoComplete={secreto ? 'new-password' : 'off'}
+    readOnly={cerrado} onPointerDown={abrir} onFocus={abrir} data-1p-ignore data-lpignore="true"
     onChange={(e) => s.poner(k, tipo === 'number' ? Number(e.target.value) : e.target.value)}
     ayuda={h || secreto ? `${h ?? ''}${secreto ? `${h ? ' ' : ''}Por seguridad nunca se muestra; vacío = se conserva el actual.` : ''}` : undefined} />;
 }
