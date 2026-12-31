@@ -60,8 +60,14 @@ describe('menuDe', () => {
     expect(menuDe('inventario', () => true)!.entradas.map((e) => e.l)).toEqual(['Artículos', 'Por reponer', 'Movimientos', 'Informes', 'Configuración']);
     expect(menuDe('reportes', () => false)!.entradas.map((e) => e.l)).toEqual(['Resumen', 'Clínicos', 'Dinero']);
   });
+  it('PACS, Nómina y Tareas', () => {
+    expect(menuDe('pacs', () => false)!.entradas.map((e) => e.l)).toEqual(['Estudios', 'Por informar']);
+    expect(menuDe('nomina', () => true)!.entradas.map((e) => e.l)).toContain('Honorarios');
+    expect(menuDe('tareas', () => true)!.accion?.href).toBe('/tareas?nueva=1');
+    expect(esActual('/tareas?bandeja=hoy', '/tareas', '?bandeja=hoy')).toBe(true);
+  });
   it('un módulo sin menú propio sigue con la barra de vecinos', () => {
-    expect(menuDe('nomina', () => true)).toBeNull();
+    expect(menuDe('ayuda', () => true)).toBeNull();
   });
 });
 

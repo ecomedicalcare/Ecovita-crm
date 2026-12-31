@@ -120,6 +120,20 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await page.getByRole('navigation', { name: 'Menú de Reportes' }).getByRole('button', { name: /^Clínicos/ }).click();
   await page.getByRole('menuitem', { name: 'Citas' }).click();
   await expect(page.getByRole('tab', { name: /Citas/ })).toHaveAttribute('aria-selected', 'true');
+  // PACS, Nómina y Tareas
+  await page.goto('/pacs');
+  await page.getByRole('navigation', { name: 'Menú de PACS' }).getByRole('link', { name: 'Por informar' }).click();
+  await expect(page).toHaveURL(/tab=completado/);
+  await page.goto('/nomina');
+  await page.getByRole('navigation', { name: 'Menú de Nómina' }).getByRole('link', { name: 'Quincenas' }).click();
+  await expect(page.getByRole('tab', { name: /Quincenas/ })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('/tareas');
+  const tar = page.getByRole('navigation', { name: 'Menú de Tareas' });
+  await tar.getByRole('link', { name: 'Vencidas' }).click();
+  await expect(page.locator('[data-cat="vencidas"]')).toHaveAttribute('aria-pressed', 'true');
+  await tar.getByRole('link', { name: 'Nueva tarea' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
   await page.setViewportSize({ width: 390, height: 844 });

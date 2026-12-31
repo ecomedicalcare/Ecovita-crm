@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import { CATEGORIAS_TAREA, NOMBRES_CATEGORIA, type EstadoBandeja, type Tarea, type VistaTareas } from '@ecovita/shared';
 import { AccionesCabecera, Alternar, Boton, CabeceraPagina, confirmar, FalloLinea, Icono, Pagina, Tarjeta, toast, hayCapaAbierta, useYaAbierto } from '@/kit';
 import { Spinner } from '@/components/ui/spinner';
@@ -64,11 +65,14 @@ export function PaginaTareas() {
       toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { id: t.id }).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } });
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo mandar la tarea a la papelera. Vuelve a intentarlo.'); }
   }, []);
+  const [sp, setSp] = useSearchParams();
   const cambiarVista = (v: VistaTareas) => { setVista(v); guardarVista('tareas:vista', v); };
-  const cambiarTab = (t: EstadoBandeja) => { setTab(t); guardarVista('tareas:bandeja', t); };
+  const cambiarTab = (t: EstadoBandeja) => {
+    setTab(t); guardarVista('tareas:bandeja', t);
+    if (sp.has('bandeja')) { const n = new URLSearchParams(sp); n.set('bandeja', t); setSp(n, { replace: true }); } // el menú propio marca la que se ve
+  };
   const nueva = useCallback(() => setPedido({ fecha: hoyRd() }), []);
   // ?nueva=1 (hoja «Crear», app-3): abre «Nueva tarea» y se quita de la URL
-  const [sp, setSp] = useSearchParams();
   useEffect(() => {
     if (sp.get('nueva') !== '1') return;
     nueva();
@@ -76,6 +80,10 @@ export function PaginaTareas() {
     n.delete('nueva');
     setSp(n, { replace: true });
   }, [sp, setSp, nueva]);
+  // map-4: el menú propio de la vista Aplicaciones elige la bandeja con ?bandeja=
+  const deUrl = sp.get('bandeja') as EstadoBandeja | null;
+  useEffect(() => { if (deUrl && TABS.some(([k]) => k === deUrl)) setTab(deUrl); }, [deUrl]);
+  const enApps = useNavegacion() === 'apps';
 
   // N nueva · T hoy (fuera de los campos de texto)
   useEffect(() => {
@@ -98,7 +106,7 @@ export function PaginaTareas() {
         acciones={(
           <AccionesCabecera celular={[{ ico: 'calendar-days', txt: 'Ir a la Agenda', href: '/agenda' }]}>
             <Boton variante="ghost" icono="calendar-days" onClick={() => navegar('/agenda')}>Ir a la Agenda</Boton>
-            <Boton variante="primary" icono="plus" onClick={nueva}>Nueva tarea</Boton>
+            {!enApps && <Boton variante="primary" icono="plus" onClick={nueva}>Nueva tarea</Boton>}
           </AccionesCabecera>
         )} />
       <section className={CIFRAS} aria-label="Resumen">
