@@ -78,7 +78,7 @@ export const ISO_IZQ = 'fill-iso-izq';
 export const ISO_DER = 'fill-iso-der';
 
 /** Tarjeta de gráfica */
-export const GRAFCARD = 'ck-grafcard grid min-w-0 gap-3 px-4.5 pt-4 pb-4.5';
+export const GRAFCARD = 'ck-grafcard grid min-w-0 gap-3 p-4 lg:p-6';
 export const GRAFCARD_CAB = 'flex min-w-0 flex-wrap items-center gap-2.75';
 export const GRAFCARD_ICO =
   'grid size-8.75 flex-none place-items-center rounded-graf-12 bg-grafcard-ico text-foreground [&_.crm-ico]:size-4.5';
