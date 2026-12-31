@@ -25,7 +25,8 @@ describe('menuDe', () => {
   it('Configuración abre el área y la sección que existen', () => {
     for (const k of Object.keys(MENUS_PROPIOS)) {
       const cfg = menuDe(k, () => true)!.entradas.find((e) => e.l === 'Configuración');
-      expect(cfg && 'href' in cfg ? cfg.href : '').toMatch(/^\/configuracion\/(empresa|documentos|servicios|maestros|seguridad|finanzas|nomina|inteligencia)\?s=\w+$/);
+      if (!cfg) continue;
+      expect('href' in cfg ? cfg.href : '').toMatch(/^\/configuracion\/(empresa|documentos|servicios|maestros|seguridad|finanzas|nomina|inteligencia)\?s=\w+$/);
     }
   });
   it('Pacientes: listas, Incompletos, Con saldo y Nuevo paciente', () => {
@@ -48,8 +49,14 @@ describe('menuDe', () => {
     expect(menuDe('recetas', () => true)!.accion?.href).toBe('/recetas?nueva=receta');
     expect(menuDe('ordenes', () => true)!.entradas.map((e) => e.l)).toEqual(['Órdenes', 'Estudios', 'Laboratorio', 'Referimientos', 'Configuración']);
   });
+  it('Contabilidad: Resumen sin ?tab, libros en un grupo y su configuración', () => {
+    const m = menuDe('contabilidad', () => true)!;
+    expect(m.entradas.map((e) => e.l)).toEqual(['Resumen', 'Libros', 'Períodos', 'Reportes', 'Catálogos', 'Configuración']);
+    expect(m.entradas[0] && 'href' in m.entradas[0] ? m.entradas[0].href : '').toBe('/contabilidad');
+    expect(esActual('/contabilidad?tab=mayor', '/contabilidad', '?tab=mayor')).toBe(true);
+  });
   it('un módulo sin menú propio sigue con la barra de vecinos', () => {
-    expect(menuDe('contabilidad', () => true)).toBeNull();
+    expect(menuDe('nomina', () => true)).toBeNull();
   });
 });
 

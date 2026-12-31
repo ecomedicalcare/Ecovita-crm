@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import { BotonEnlace, CabeceraPagina, Cargando, Pagina, PestanasGoo, PulsoDinero } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -23,11 +24,12 @@ const TABS = [['resumen', 'Resumen', 'layout-dashboard'], ['asientos', 'Asientos
 
 export default function PaginaContabilidad() {
   const [sp, setSp] = useSearchParams(), tab = TABS.some(([k]) => k === sp.get('tab')) ? sp.get('tab')! : 'resumen', { puede } = useAuth();
+  const enApps = useNavegacion() === 'apps'; // map-4: «Configuración» ya está en el menú propio de arriba
   const pulso = useConsulta('/api/contabilidad/pulso', api.pulso, { mantener: true, cadaMs: 60_000 });
   return (
     <Pagina>
       <CabeceraPagina icono="calculator" titulo="Contabilidad" sub="El libro de la clínica: asientos automáticos de cobros, gastos, compras y bancos, y los tuyos."
-        acciones={puede('puede_cfg_contabilidad') && <BotonEnlace variante="ghost" icono="settings" href="/configuracion/finanzas?s=contabilidad">Ajustes contables</BotonEnlace>} />
+        acciones={puede('puede_cfg_contabilidad') && !enApps && <BotonEnlace variante="ghost" icono="settings" href="/configuracion/finanzas?s=contabilidad">Ajustes contables</BotonEnlace>} />
       <PestanasGoo etiqueta="Secciones de Contabilidad" activa={tab} onCambiar={(v) => setSp(v === 'resumen' ? {} : { tab: v }, { replace: true })}
         pestanas={TABS.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} />
       <PulsoDinero celdas={pulso.datos} error={pulso.error} onReintentar={pulso.recargar} />

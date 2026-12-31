@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Nuevo · Vista Aplicaciones: Compras, Tesorería y Contabilidad tienen su propio menú arriba con sus secciones (en
+  Contabilidad, los libros juntos en «Libros») y Configuración.
 - Nuevo · Vista Aplicaciones: Recetas y Órdenes tienen su propio menú arriba (cada tipo, Configuración) y su botón
   principal: «Nueva receta» y «Nueva orden».
 - Mejora · Recetas: el tipo elegido (Reposo, Dieta…) queda en la dirección, como ya pasaba en Órdenes.

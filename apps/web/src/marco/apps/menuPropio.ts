@@ -5,7 +5,7 @@ import { VISTAS_VENTAS } from '@ecovita/shared';
  * el 31-dic-2026), como el menú de cada app de Odoo: las secciones del módulo, Informes y Configuración arriba, y su
  * acción principal a la derecha. Los módulos vecinos pasan al nombre del módulo («Facturación ▾»). Un módulo sin menú
  * propio sigue con la barra de módulos vecinos. Puro (sin React) para poder probarlo: el permiso llega como función.
- * Facturación (piloto), Agenda, Pacientes, Historia clínica y los documentos médicos; los demás se suman aquí, uno por ronda.
+ * Facturación (piloto), Agenda, Pacientes, Historia clínica, los documentos médicos, Compras, Tesorería y Contabilidad; los demás se suman aquí, uno por ronda.
  */
 export interface EnlaceMenu { l: string; i: string; href: string; p?: string | readonly string[] }
 export type EntradaMenu = EnlaceMenu | { l: string; i: string; items: EnlaceMenu[] };
@@ -24,6 +24,8 @@ const RECETAS: [string, string, string][] = [['', 'Todas', 'layers'], ['receta',
 const ORDENES: [string, string, string][] = [['', 'Todas', 'layers'], ['estudios', 'Estudios', 'scan-line'], ['laboratorio', 'Laboratorio', 'flask-conical'], ['referimientos', 'Referimientos', 'stethoscope']];
 const porPestana = (base: string, xs: [string, string, string][]) => xs.map(([v, l, i]) => ({ l, i, href: v ? `${base}?pestana=${v}` : base }));
 const CFG_INDICACIONES: EnlaceMenu = { l: 'Configuración', i: 'settings', href: '/configuracion/documentos?s=indicaciones', p: 'puede_ver_configuracion' };
+/** Secciones por ?tab=; la de fábrica (`defecto`) va sin parámetro, como la escribe su página. */
+const porTab = (base: string, defecto: string, xs: [string, string, string][]) => xs.map(([v, l, i]) => ({ l, i, href: v === defecto ? base : `${base}?tab=${v}` }));
 const CONTACTOS = ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const;
 
 export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
@@ -94,6 +96,25 @@ export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
       CFG_INDICACIONES,
     ],
     accion: { l: 'Nueva orden', i: 'clipboard-plus', href: '/ordenes?nueva=1', p: 'puede_crear_indicaciones' },
+  },
+  compras: {
+    entradas: [
+      ...porTab('/compras', 'facturas', [['facturas', 'Facturas de proveedor', 'file-text'], ['606', 'Formato 606', 'file-spreadsheet']]),
+      { l: 'Informes', i: 'chart-column', href: '/reportes?tab=comercial', p: 'puede_ver_reportes' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/finanzas?s=compras', p: 'puede_ver_configuracion' },
+    ],
+  },
+  tesoreria: {
+    entradas: porTab('/tesoreria', 'cuentas', [['cuentas', 'Cuentas', 'landmark'], ['gastos', 'Gastos', 'receipt'], ['cxp', 'Por pagar', 'hourglass'], ['cxc', 'Por cobrar', 'hand-coins'],
+      ['conciliacion', 'Conciliación', 'scale'], ['tasas', 'Tasas de cambio', 'trending-up']]),
+  },
+  contabilidad: {
+    entradas: [
+      ...porTab('/contabilidad', 'resumen', [['resumen', 'Resumen', 'layout-dashboard']]),
+      { l: 'Libros', i: 'book-open', items: porTab('/contabilidad', 'resumen', [['asientos', 'Asientos', 'book-open'], ['mayor', 'Mayor', 'library'], ['cuentas', 'Plan de cuentas', 'list-tree']]) },
+      ...porTab('/contabilidad', 'resumen', [['periodos', 'Períodos', 'calendar-range'], ['reportes', 'Reportes', 'chart-column'], ['catalogos', 'Catálogos', 'tags']]),
+      { l: 'Configuración', i: 'settings', href: '/configuracion/finanzas?s=contabilidad', p: 'puede_cfg_contabilidad' },
+    ],
   },
   facturacion: {
     entradas: [

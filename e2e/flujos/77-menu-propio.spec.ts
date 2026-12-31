@@ -96,6 +96,15 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await page.getByRole('navigation', { name: /^Menú de / }).getByRole('link', { name: 'Nueva receta' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
+  // Contabilidad y Tesorería: cada sección por ?tab, sin salir de la página
+  await page.goto('/contabilidad');
+  const conta = page.getByRole('navigation', { name: 'Menú de Contabilidad' });
+  await conta.getByRole('button', { name: /^Libros/ }).click();
+  await page.getByRole('menuitem', { name: 'Mayor' }).click();
+  await expect(page.getByRole('tab', { name: /Mayor/ })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('/tesoreria');
+  await page.getByRole('navigation', { name: 'Menú de Tesorería' }).getByRole('link', { name: 'Por pagar' }).click();
+  await expect(page.getByRole('tab', { name: /Por pagar/ })).toHaveAttribute('aria-selected', 'true');
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
   await page.setViewportSize({ width: 390, height: 844 });
