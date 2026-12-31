@@ -17,14 +17,15 @@ test('map-1: el ítem de mapeo se marca en Ítems y no crea su cita', async ({ p
     categoria_id: categoria.id, unidad_id: unidad.id, precio: 2500, requiere_cita: true });
   await entrar(page);
   await page.goto(`/item/${item.id}/editar`);
-  const sec = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Mapa vascular' }) });
-  await sec.getByRole('combobox', { name: 'Es un mapeo vascular' }).click();
-  await page.getByRole('option', { name: 'Sí: mapa de miembros inferiores' }).click();
+  // map-6: «Estudio vascular» dice si es Doppler o mapeo, su región y su sistema (empieza en venoso)
+  const sec = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Estudio vascular' }) });
+  await sec.getByRole('combobox', { name: 'Es un estudio vascular' }).click();
+  await page.getByRole('option', { name: 'Mapeo (va con su Doppler)' }).click();
   await expect(sec).toContainText('no crea su propia cita');
   await expect(page.getByRole('checkbox', { name: 'Crea su cita al facturarlo' })).toBeDisabled();
   await page.keyboard.press('Control+s');
   await expect.poll(async () => (await s.leer<{ mapeo_region: string | null; requiere_cita: boolean }>(`items/item?id=${item.id}`)))
-    .toMatchObject({ mapeo_region: 'mi', requiere_cita: false });
+    .toMatchObject({ mapeo_region: 'mi', vascular_sistema: 'venoso', requiere_cita: false });
 });
 
 test('map-1: mapa sin orden pendiente de cobro, validado, congelado al firmar y con versión nueva', async ({ request }) => {
