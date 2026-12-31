@@ -44,6 +44,10 @@ describe('menuDe', () => {
     expect(menuDe('documentos_legales', () => true)!.entradas.map((e) => e.l)).toEqual(['Documentos', 'Por firmar', 'Configuración']);
     expect(esActual('/medico-legales', '/medico-legales', '?estado=pendiente')).toBe(false);
   });
+  it('Recetas y Órdenes: tipos por ?pestana y su acción principal', () => {
+    expect(menuDe('recetas', () => true)!.accion?.href).toBe('/recetas?nueva=receta');
+    expect(menuDe('ordenes', () => true)!.entradas.map((e) => e.l)).toEqual(['Órdenes', 'Estudios', 'Laboratorio', 'Referimientos', 'Configuración']);
+  });
   it('un módulo sin menú propio sigue con la barra de vecinos', () => {
     expect(menuDe('contabilidad', () => true)).toBeNull();
   });

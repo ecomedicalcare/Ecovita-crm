@@ -85,6 +85,17 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await leg.getByRole('link', { name: 'Nuevo documento' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
+  // Órdenes y Recetas: el tipo sigue al menú (?pestana) y la acción principal abre el formulario
+  await page.goto('/ordenes');
+  const ord = page.getByRole('navigation', { name: /^Menú de / });
+  await ord.getByRole('link', { name: 'Laboratorio' }).click();
+  await expect(page.getByRole('tab', { name: /Laboratorio/ })).toHaveAttribute('aria-selected', 'true');
+  await ord.getByRole('link', { name: 'Referimientos' }).click();
+  await expect(page.getByRole('tab', { name: /Referimientos/ })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('/recetas');
+  await page.getByRole('navigation', { name: /^Menú de / }).getByRole('link', { name: 'Nueva receta' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
   await page.setViewportSize({ width: 390, height: 844 });

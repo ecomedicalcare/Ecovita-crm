@@ -5,7 +5,7 @@ import { VISTAS_VENTAS } from '@ecovita/shared';
  * el 31-dic-2026), como el menú de cada app de Odoo: las secciones del módulo, Informes y Configuración arriba, y su
  * acción principal a la derecha. Los módulos vecinos pasan al nombre del módulo («Facturación ▾»). Un módulo sin menú
  * propio sigue con la barra de módulos vecinos. Puro (sin React) para poder probarlo: el permiso llega como función.
- * Facturación (piloto), Agenda, Pacientes, Historia clínica, Certificados y Médico-legales; los demás se suman aquí, uno por ronda.
+ * Facturación (piloto), Agenda, Pacientes, Historia clínica y los documentos médicos; los demás se suman aquí, uno por ronda.
  */
 export interface EnlaceMenu { l: string; i: string; href: string; p?: string | readonly string[] }
 export type EntradaMenu = EnlaceMenu | { l: string; i: string; items: EnlaceMenu[] };
@@ -20,6 +20,10 @@ const HC = ['puede_crear_historia_clinica', 'puede_editar_historia_clinica'] as 
 const CERT: [string, string, string][] = [['', 'Todos', 'layers'], ['borrador', 'Borradores', 'file-pen-line'], ['activo', 'Activos', 'circle-check'], ['vencido', 'Vencidos', 'timer-off'], ['anulado', 'Anulados', 'ban']];
 const LEGALES: [string, string, string][] = [['', 'Todos', 'layers'], ['firmado', 'Firmados', 'circle-check'], ['revocado', 'Revocados', 'undo-2'], ['anulado', 'Anulados', 'ban']];
 const porEstado = (base: string, xs: [string, string, string][]) => xs.map(([v, l, i]) => ({ l, i, href: v ? `${base}?estado=${v}` : base }));
+const RECETAS: [string, string, string][] = [['', 'Todas', 'layers'], ['receta', 'Recetas', 'pill'], ['reposo', 'Reposo', 'bed'], ['dieta', 'Dieta', 'salad'], ['general', 'General', 'clipboard-list']];
+const ORDENES: [string, string, string][] = [['', 'Todas', 'layers'], ['estudios', 'Estudios', 'scan-line'], ['laboratorio', 'Laboratorio', 'flask-conical'], ['referimientos', 'Referimientos', 'stethoscope']];
+const porPestana = (base: string, xs: [string, string, string][]) => xs.map(([v, l, i]) => ({ l, i, href: v ? `${base}?pestana=${v}` : base }));
+const CFG_INDICACIONES: EnlaceMenu = { l: 'Configuración', i: 'settings', href: '/configuracion/documentos?s=indicaciones', p: 'puede_ver_configuracion' };
 const CONTACTOS = ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const;
 
 export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
@@ -72,6 +76,25 @@ export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
     ],
     accion: { l: 'Nuevo documento', i: 'plus', href: '/medico-legales?nuevo=1', p: 'puede_crear_documentos_legales' },
   },
+  recetas: {
+    entradas: [
+      { l: 'Documentos', i: 'pill', items: porPestana('/recetas', RECETAS) },
+      { l: 'Reposo', i: 'bed', href: '/recetas?pestana=reposo' },
+      { l: 'Nueva indicación', i: 'clipboard-plus', href: '/recetas?nueva=1', p: 'puede_crear_indicaciones' },
+      CFG_INDICACIONES,
+    ],
+    accion: { l: 'Nueva receta', i: 'pill', href: '/recetas?nueva=receta', p: 'puede_crear_indicaciones' },
+  },
+  ordenes: {
+    entradas: [
+      { l: 'Órdenes', i: 'flask-conical', items: porPestana('/ordenes', ORDENES) },
+      { l: 'Estudios', i: 'scan-line', href: '/ordenes?pestana=estudios' },
+      { l: 'Laboratorio', i: 'flask-conical', href: '/ordenes?pestana=laboratorio' },
+      { l: 'Referimientos', i: 'stethoscope', href: '/ordenes?pestana=referimientos' },
+      CFG_INDICACIONES,
+    ],
+    accion: { l: 'Nueva orden', i: 'clipboard-plus', href: '/ordenes?nueva=1', p: 'puede_crear_indicaciones' },
+  },
   facturacion: {
     entradas: [
       { l: 'Documentos', i: 'files', items: VISTAS_VENTAS.map(([v, l, i]) => ({ l, i, href: v === 'facturas' ? '/ventas' : `/ventas?vista=${v}` })) },
@@ -107,6 +130,6 @@ export function esActual(href: string, pathname: string, search: string): boolea
   const [ruta, q = ''] = href.split('?');
   if (ruta !== pathname.replace(/(.)\/+$/, '$1')) return false;
   const actual = new URLSearchParams(search), pide = new URLSearchParams(q);
-  if (!q) return !['vista', 'tab', 'chip', 'estado'].some((k) => actual.get(k));
+  if (!q) return !['vista', 'tab', 'chip', 'estado', 'pestana'].some((k) => actual.get(k));
   return [...pide].every(([k, v]) => actual.get(k) === v);
 }
