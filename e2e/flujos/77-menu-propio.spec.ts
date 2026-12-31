@@ -63,6 +63,15 @@ test('menú propio de Facturación en la vista aplicaciones', async ({ page }) =
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page).not.toHaveURL(/nuevo=/);
   await page.keyboard.press('Escape');
+  // Historia clínica: la pestaña sigue al menú y «Atender paciente» abre el formulario
+  await page.goto('/historia-clinica');
+  const hc = page.getByRole('navigation', { name: 'Menú de Historia clínica' });
+  await hc.getByRole('link', { name: 'Control pendiente' }).click();
+  await expect(page.getByRole('tab', { name: /Control pendiente/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(hc.getByRole('link', { name: 'Control pendiente' })).toHaveAttribute('aria-current', 'page');
+  await hc.getByRole('link', { name: 'Atender paciente' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.goto('/ventas');
   // Celular: el título abre el menú del módulo
   await page.setViewportSize({ width: 390, height: 844 });

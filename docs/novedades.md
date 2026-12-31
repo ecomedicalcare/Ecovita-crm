@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Nuevo · Vista Aplicaciones: Historia clínica tiene su propio menú arriba (Expedientes, Mis pacientes, Control
+  pendiente, Nueva historia y Configuración) y el botón «Atender paciente».
 - Nuevo · Vista Aplicaciones: Pacientes tiene su propio menú arriba (listas, Incompletos, Con saldo, formulario
   completo, Informes y Configuración) y el botón «Nuevo paciente». En el celular se abre tocando «Pacientes» arriba.
 - Mejora · Pacientes: la lista elegida (por ejemplo, Con saldo) queda en la dirección: al recargar o compartir el

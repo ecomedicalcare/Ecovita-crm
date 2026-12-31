@@ -5,7 +5,7 @@ import { VISTAS_VENTAS } from '@ecovita/shared';
  * el 31-dic-2026), como el menú de cada app de Odoo: las secciones del módulo, Informes y Configuración arriba, y su
  * acción principal a la derecha. Los módulos vecinos pasan al nombre del módulo («Facturación ▾»). Un módulo sin menú
  * propio sigue con la barra de módulos vecinos. Puro (sin React) para poder probarlo: el permiso llega como función.
- * Facturación (piloto), Agenda y Pacientes; los demás se suman aquí, uno por ronda.
+ * Facturación (piloto), Agenda, Pacientes e Historia clínica; los demás se suman aquí, uno por ronda.
  */
 export interface EnlaceMenu { l: string; i: string; href: string; p?: string | readonly string[] }
 export type EntradaMenu = EnlaceMenu | { l: string; i: string; items: EnlaceMenu[] };
@@ -14,6 +14,9 @@ export interface MenuPropio { entradas: EntradaMenu[]; accion?: EnlaceMenu }
 const CALENDARIO: [string, string, string][] = [['day', 'Día', 'calendar-clock'], ['week', 'Semana', 'calendar-range'], ['month', 'Mes', 'calendar'], ['year', 'Año', 'calendar-days']];
 const LISTAS: [string, string, string][] = [['', 'Todos', 'users-round'], ['nuevos', 'Nuevos (30 días)', 'sparkles'], ['sin_hc', 'Sin historia clínica', 'clipboard-x'],
   ['con_hc', 'Con historia clínica', 'clipboard-check'], ['estudio', 'Estudio pendiente', 'microscope'], ['cert', 'Certificado vigente', 'scroll-text'], ['receta', 'Receta activa', 'pill']];
+const EXPEDIENTES: [string, string, string][] = [['todos', 'Todos', 'folder-heart'], ['mios', 'Mis pacientes', 'user-round-check'], ['borradores', 'Borradores', 'file-pen-line'],
+  ['control', 'Control pendiente', 'calendar-clock'], ['alergias', 'Con alergias', 'shield-alert'], ['sin_consulta', 'Sin consultas', 'circle-dashed']];
+const HC = ['puede_crear_historia_clinica', 'puede_editar_historia_clinica'] as const;
 const CONTACTOS = ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const;
 
 export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
@@ -39,6 +42,16 @@ export const MENUS_PROPIOS: Readonly<Record<string, MenuPropio>> = {
       { l: 'Configuración', i: 'settings', href: '/configuracion/documentos?s=hc', p: 'puede_ver_configuracion' },
     ],
     accion: { l: 'Nuevo paciente', i: 'zap', href: '/pacientes?nuevo=1', p: 'puede_crear_pacientes' },
+  },
+  historia_clinica: {
+    entradas: [
+      { l: 'Expedientes', i: 'folder-heart', items: EXPEDIENTES.map(([v, l, i]) => ({ l, i, href: v === 'todos' ? '/historia-clinica' : `/historia-clinica?vista=${v}` })) },
+      { l: 'Mis pacientes', i: 'user-round-check', href: '/historia-clinica?vista=mios' },
+      { l: 'Control pendiente', i: 'calendar-clock', href: '/historia-clinica?vista=control' },
+      { l: 'Nueva historia', i: 'folder-plus', href: '/historia-clinica?crear=1', p: 'puede_crear_historia_clinica' },
+      { l: 'Configuración', i: 'settings', href: '/configuracion/documentos?s=hc', p: 'puede_ver_configuracion' },
+    ],
+    accion: { l: 'Atender paciente', i: 'stethoscope', href: '/historia-clinica?atender=1', p: HC },
   },
   facturacion: {
     entradas: [

@@ -233,7 +233,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > `MenuPropioBarra.tsx`); el nombre ▾ abre los vecinos y en el celular lo abre el título (`abrirMenuModulo.ts`, perezoso).
 > Hechos: Facturación, Agenda (`?nueva=1` abre la cita; la vista sigue a `?vista` y a `location.key`) y Pacientes
 > (`?chip=` y `?nuevo=1`, `pacientes/useUrlPacientes.ts`). Configuración enlaza `/configuracion/<área>?s=<sección>`.
-> Siguiente según el plan §map-4: Historia clínica, Documentos médicos, PACS… (flujo 77).
+> Historia clínica (`?vista=` queda en la dirección, `?crear=1`, `?atender=1`). Siguiente según el plan §map-4:
+> Documentos médicos, PACS, Caja… (flujo 77).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de
