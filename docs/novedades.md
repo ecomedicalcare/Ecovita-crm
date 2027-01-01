@@ -16,6 +16,7 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Base de datos: el superadministrador ve con qué versión de Node.js corre Ecognia y en qué carpeta está.
 - Nuevo · Informes de imágenes: el chat con la IA va escribiendo la respuesta delante de ti. Se puede parar, pedir de nuevo o
   cambiar la pregunta, dictarla y tener varias conversaciones por estudio.
 - Mejora · Informes de imágenes: el asistente de IA está en un solo panel al lado del informe. Antes de pasar un texto enseña
