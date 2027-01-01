@@ -21,6 +21,10 @@
 - Nuevo · Configuración: en IA y APIs se ve cuánto va gastado en el mes por módulo y quién la usa. Cada módulo tiene su tope en
   dólares y se avisa por correo al 80 %.
 - Nuevo · Configuración: se puede elegir una IA de respaldo para cuando la principal no pueda contestar.
+- Mejora · Bitácora: ahora queda anotado quién abrió la ficha, la historia, una evaluación, una nota o un documento de un
+  paciente. Lo anotado no se puede cambiar ni borrar.
+- Nuevo · Avisos de seguridad: avisan si alguien exporta la lista completa de pacientes, exporta fuera de horario o hace
+  muchas exportaciones seguidas.
 - Mejora · Recordatorios de citas: cada recordatorio sale una sola vez, aunque el sistema lo intente dos veces seguidas.
 - Mejora · Informes de imágenes: el asistente de IA ya no recibe el nombre, el documento, el teléfono ni las fechas que
   estén escritos en el informe. Al volver la respuesta, todo queda en su sitio.

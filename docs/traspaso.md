@@ -267,7 +267,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > las 87 `@keyframes` únicas de módulo.
 >
 > **IA, ronda 1 · Base segura (1-ene-2027).** Nombres tapados en la IA de PACS, tope mensual por módulo con aviso al 80 %, pantalla de
-> gasto e IA de respaldo (migración 182). Una llamada nueva a la IA de pago pasa siempre por `conTope` (`apps/api/src/modulos/ia/uso.ts`).
+> gasto e IA de respaldo (migración 183). Una llamada nueva a la IA de pago pasa siempre por `conTope` (`apps/api/src/modulos/ia/uso.ts`).
 > Falta verlo con la clave real. Sigue la ronda 2 del plan de mejoras de la IA (chat de PACS).
 >
 > **`eco-21` · Memoria y guías de Eco (31-dic).** Eco recuerda cómo trabaja cada persona (`eco/memoria.ts`) y la IA sigue las guías

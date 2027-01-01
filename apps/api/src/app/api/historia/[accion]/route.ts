@@ -1,6 +1,7 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { leerYAnotar } from '@/modulos/acceso/vistas-clinicas';
 import { citasPaciente, cie10, consulta, meds } from '@/modulos/historia/buscar';
 import { opciones, quien } from '@/modulos/historia/comun';
 import { adendaAgregar, consultaEliminar, consultaGuardar, consultaReabrir } from '@/modulos/historia/consulta-escribir';
@@ -28,8 +29,8 @@ export const GET = conAuth<P>('puede_ver_historia_clinica', async (req, ctx, { a
     resumen: () => resumen(q),
     listar: () => listar(q, { filtro: s.get('filtro') ?? 'todos', q: (s.get('q') ?? '').trim().slice(0, 100), medico: n('medico'), orden: s.get('orden') ?? 'reciente', p: n('p') || 1 }),
     pacientes: async () => ({ rows: await buscarPacientes(s.get('q') ?? '', n('id')) }),
-    expediente: () => expediente(q, n('id'), n('paciente_id')),
-    consulta: () => consulta(q, n('id')),
+    expediente: () => leerYAnotar(ctx.usuarioId, 'historia_ver', peticionDe(req), expediente(q, n('id'), n('paciente_id')), (d) => d.hc.id),
+    consulta: () => leerYAnotar(ctx.usuarioId, 'consulta_ver', peticionDe(req), consulta(q, n('id')), () => n('id')),
     firma_consulta: async () => ({ firma: await firmaConsulta(n('id')) }),
     cie10: async () => ({ rows: await cie10(s.get('q') ?? '') }),
     meds: async () => ({ rows: await meds(s.get('q') ?? '') }),

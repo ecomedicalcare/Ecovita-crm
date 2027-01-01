@@ -1,4 +1,4 @@
--- 182 · Plan de mejoras de la IA, ronda 1 (Carlos, 31-dic-2026). Idempotente.
+-- 183 · Plan de mejoras de la IA, ronda 1 (Carlos, 31-dic-2026). Idempotente.
 -- El gasto de la IA de pago se cuenta por módulo, cada uno con su tope al mes: Eco, informe de PACS, Gasto Express y
 -- Evaluación médica. `tapados` = cuántos nombres, cédulas y teléfonos se quitaron antes de mandar. Nunca el texto.
 ALTER TABLE sistema.eco_ia_uso ADD COLUMN IF NOT EXISTS modulo text NOT NULL DEFAULT 'eco';

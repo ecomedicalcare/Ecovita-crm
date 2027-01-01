@@ -3,6 +3,7 @@ import { guardarUmbrales, historial, reabrir } from '@/modulos/evaluaciones/firm
 import { cie10Eval } from '@/modulos/evaluaciones/cie10';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { leerYAnotar } from '@/modulos/acceso/vistas-clinicas';
 import type { Quien } from '@/modulos/evaluaciones/comun';
 import { eliminar, eliminarMasivo, eliminarTodo } from '@/modulos/evaluaciones/escribir';
 import { lista, opciones, pacientes, pulso } from '@/modulos/evaluaciones/leer';
@@ -26,15 +27,16 @@ const FILTROS = ['q', 'tab', 'estado', 'vigencia', 'desde', 'hasta', 'medico', '
 /** GET /api/evaluaciones/:accion — lista, pulso y panel lateral (puede_ver_evaluaciones). */
 export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams, q: Quien = { uid: ctx.usuarioId, claims: ctx.claims };
+  const id = Number(s.get('id')) || 0;
   const f = Object.fromEntries(FILTROS.map((k) => [k, s.get(k)]));
   const r: Record<string, () => Promise<unknown>> = {
     opciones: () => opciones(q),
     lista: () => lista(f),
     pulso: () => pulso(f),
     pacientes: () => pacientes(s.get('q') ?? ''),
-    form: () => leerForm(q, Number(s.get('id')) || 0, Number(s.get('paciente_id')) || 0, s.get('modo') === 'editar'),
+    form: () => leerYAnotar(q.uid, 'evaluacion_ver', peticionDe(req), leerForm(q, id, Number(s.get('paciente_id')) || 0, s.get('modo') === 'editar'), () => id),
     firma_medico: () => firmaMedico(Number(s.get('id')) || 0),
-    pdf_ctx: () => pdfCtx(q, Number(s.get('id')) || 0, Number(s.get('medico')) || 0),
+    pdf_ctx: () => leerYAnotar(q.uid, 'evaluacion_pdf_datos', peticionDe(req), pdfCtx(q, id, Number(s.get('medico')) || 0), () => id),
     cie10: () => cie10Eval(s.get('q') ?? ''),
     historial: () => historial(Number(s.get('id')) || 0, (s.get('sec') ?? '').replace(/[^a-z]/g, '').slice(0, 20)),
     subcategorias: () => subcategoriasEval(q),

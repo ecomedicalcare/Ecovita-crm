@@ -4,10 +4,14 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
-- IA, ronda 1 «Base segura» (migración 182: `modulo` y `tapados` en `sistema.eco_ia_uso`): toda llamada a la IA de pago pasa por `conTope`
+- IA, ronda 1 «Base segura» (migración 183: `modulo` y `tapados` en `sistema.eco_ia_uso`): toda llamada a la IA de pago pasa por `conTope`
   (`ia/uso.ts`), con tope mensual por módulo (`ia_tope_pacs|gasto|eval`, `eco_ia_tope_mes`), aviso al 80 % y respaldo (`ia_respaldo`, apagado
   de fábrica). PACS manda con `preguntarPacs` (`pacs/ia/llamar.ts`), que tapa con `taparClinico`. OpenAI apagó gpt-5 y gpt-5-mini: los modelos
   sugeridos pasan a gpt-6.1-terra y gpt-6-luna, y los de Gemini a gemini-3.8-flash. Pruebas `ia-1-base-segura.test.ts` y flujo 80.
+- Seguridad (auditoría por niveles, Nivel 6): `acceso/vistas-clinicas.ts` anota quién abre la ficha, la historia, una consulta, una
+  evaluación, una nota o un documento médico (una vez cada 10 minutos, sin nombres); `avisos/reglas-seguridad.ts` suma avisos
+  de listas completas, exportaciones fuera de horario y volumen por hora; migración 182 (`sistema.auditoria` no admite cambios
+  ni borrados; `tools/limpiar-datos.mjs` abre el candado en su transacción); guía `docs/plan-incidentes.md`.
 - Corrección: un mes que no existe (por ejemplo «2026-13») da 400 y no un error 500 en Honorarios, Nómina y cobros de empresas.
   La prueba del flujo 15 lo destapó al empezar 2027. Prueba `meses-validos.test.ts`.
 - Seguridad (auditoría por niveles, Nivel 5): el despliegue comprueba `/api/health` antes de etiquetar la versión;
