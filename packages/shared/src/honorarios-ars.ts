@@ -1,5 +1,3 @@
-import { z } from 'zod';
-
 /**
  * hon-2a (A1, A2, A4 de docs/investigacion-honorarios-ars.md, aprobadas por Carlos el 16-dic-2026): quién le factura a
  * cada ARS lo que hace cada médico. El dato es «médico × ARS»: un médico puede facturarle él mismo a una ARS (con su código
@@ -9,13 +7,6 @@ export const QUIEN_FACTURA = ['clinica', 'medico'] as const;
 export type QuienFactura = (typeof QUIEN_FACTURA)[number];
 export const NOMBRE_QUIEN: Record<QuienFactura, string> = { clinica: 'La clínica', medico: 'El médico' };
 
-export const medicoArsSchema = z.object({
-  medico_id: z.number().int().positive(),
-  ars_id: z.number().int().positive('Elige la ARS.'),
-  codigo: z.string().trim().max(30, 'El código tiene hasta 30 caracteres.').nullable().default(null).transform((v) => v || null),
-  factura: z.enum(QUIEN_FACTURA),
-});
-export type MedicoArsEntrada = z.input<typeof medicoArsSchema>;
 export interface MedicoArs { medico_id: number; ars_id: number; ars: string; codigo: string | null; factura: QuienFactura }
 
 /** Días que un reclamo puede quedar «por reclamar» antes de contar como «la clínica no lo envió». */

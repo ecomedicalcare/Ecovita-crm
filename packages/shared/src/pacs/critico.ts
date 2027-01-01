@@ -20,7 +20,7 @@ export const hallazgoCriticoSchema = z.string().transform(sinEtiquetas)
 export const avisoCriticoSchema = z.object({
   estudio_id: z.number().int().positive(),
   avisado_a: z.string().transform(sinEtiquetas).pipe(z.string().min(2, 'Escriba a quién se avisó.').max(150, 'El nombre es muy largo (máximo 150).')),
-  medio: z.enum(MEDIOS, { errorMap: () => ({ message: 'Elija por qué medio se avisó.' }) }),
+  medio: z.enum(MEDIOS, { error: 'Elija por qué medio se avisó.' }),
   nota: z.string().transform(sinEtiquetas).pipe(z.string().max(500, 'La nota es muy larga (máximo 500).')).optional(),
   /** Médico del directorio al que se avisó: queda como solicitante del estudio si no tenía uno. */
   medico_id: z.number().int().positive().nullable().optional(),

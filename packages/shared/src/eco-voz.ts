@@ -65,7 +65,7 @@ export const ajustesVozSchema = z.object({
   gratis: z.enum(IDS_GRATIS),
   velocidad: z.number().min(ECO_VOZ.velocidad.min).max(ECO_VOZ.velocidad.max),
   /** La voz de ElevenLabs de cada personalidad. */
-  eleven: z.record(z.enum(PERSONAJES), z.object({ id: z.string().regex(/^[A-Za-z0-9]{10,40}$/, 'Elige una voz de la lista.'), nombre: z.string().max(80) })),
+  eleven: z.partialRecord(z.enum(PERSONAJES), z.object({ id: z.string().regex(/^[A-Za-z0-9]{10,40}$/, 'Elige una voz de la lista.'), nombre: z.string().max(80) })),
   modelo: z.enum(MODELOS_ELEVEN.map((m) => m.id) as [ModeloEleven, ...ModeloEleven[]]),
   /** Letras al mes que puede leer ElevenLabs. */
   tope: z.number().int().min(ECO_VOZ.tope.min).max(ECO_VOZ.tope.max),

@@ -8,6 +8,13 @@
   `tempest-whisper-base`. `POST /api/eco/oir` (`eco/oido.ts`, `oido-uso.ts`) manda el audio a ElevenLabs (`scribe_v3`), con tope de minutos; sin
   clave, sin minutos o si falla, el dictado del navegador (`lib/dictado.ts`, el de Gasto Express). Ajustes `oido_motor` y `oido_tope`.
   `borrarLoViejo` suelta los 77 MB del equipo. Aviso de privacidad 2027.01.2. Pruebas `eco-oido.test.ts`, `eco-13-oido.test.ts` y flujo 69.
+- Zod 4 en la API y en shared (N1-03 de la auditoría: la 3 tiene una falla grave conocida). Cambios: `z.partialRecord` donde faltan claves,
+  `error` en vez de `errorMap`, `noLlego` (shared) en vez de `received`. Los números enteros ya no pasan de 9,007,199,254,740,991. Las reglas de
+  Empresas, del rango del panel y de «quién factura» van en su archivo (`empresas-esquemas`, `dashboard-rango`, `honorarios-ars-esquema`): Zod sale
+  de la carga inicial, que queda en 286 KB. Pruebas `zod-4.test.ts` y `zod-4-mensajes.test.ts`.
+- Seguridad, primera etapa (N1-08, N1-09, N1-10): `lib/auth/galletas.ts` pone las cookies de acceso con `__Secure-` y la del dispositivo de
+  confianza con `__Host-` cuando hay https; las de antes valen hasta el 1-feb-2027 y luego se ignoran. Para borrar una se usa `borrarCookie`
+  (`delete()` no sirve con prefijo). `img-src` ya no admite otros sitios. El despliegue va siempre por FTPS. Prueba `galletas.test.ts`.
 - Contraseñas filtradas (N1-04 de la auditoría de seguridad): `acceso/filtradas.ts` consulta Have I Been Pwned al final de
   `validarPassword` (salen 5 caracteres de la huella SHA-1; 3 s de espera; si no responde, deja pasar). `esFraseLarga` en shared (15 o más)
   exime de mayúsculas, números y símbolos en la API y en `Medidor`. `CLAVES_FILTRADAS_URL` vacía lo apaga. Prueba `claves-filtradas.test.ts`.

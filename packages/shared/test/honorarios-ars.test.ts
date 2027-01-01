@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { choqueArs, filaQuienFactura, medicoArsSchema, sugerirQuien, textoAvisoHonorario } from '../src/honorarios-ars';
+import { choqueArs, filaQuienFactura, sugerirQuien, textoAvisoHonorario } from '../src/honorarios-ars';
+import { medicoArsSchema } from '../src/honorarios-ars-esquema';
 
 describe('hon-2a: quién le factura a la ARS', () => {
   it('sugiere solo con datos claros (≥ 3 citas y 80 % hacia un lado)', () => {
