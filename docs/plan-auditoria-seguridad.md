@@ -1,6 +1,9 @@
 # Auditoría de seguridad de Ecognia — de lo simple a lo complejo
 
-> **Cómo usar este documento:** pégalo completo en Claude Code dentro del repo (y por separado en el repo PHP `carcopilator` mientras siga activo). Trabaja por **niveles**: el Nivel 0 son puertas abiertas que se cierran en horas; cada nivel siguiente es más profundo y costoso. No avances de nivel hasta aprobar el informe del anterior.
+> **Estado (1-ene-2027): ACTUALIZADO, SIN EMPEZAR.** Carlos pidió actualizarlo tras el corte y no correrlo todavía. Se
+> empieza solo cuando él lo diga, en un hilo propio.
+>
+> **Cómo usar este documento:** pégalo completo en Claude Code dentro del repo. Trabaja por **niveles**: el Nivel 0 son puertas abiertas que se cierran en horas; cada nivel siguiente es más profundo y costoso. No avances de nivel hasta aprobar el informe del anterior.
 >
 > **Aviso realista:** ningún sistema es "imposible de hackear". El objetivo es subir el costo del ataque, reducir lo que se puede perder y detectar rápido cuando algo ocurra.
 
@@ -12,11 +15,22 @@ Actúa como auditor de seguridad senior (AppSec e infraestructura) del proyecto 
 
 ### Contexto del sistema
 
-- **Actual:** React 19 + Vite + TypeScript (`apps/web`), Next.js 15 solo como API (`apps/api`), PostgreSQL, JWT, monorepo npm workspaces (`packages/shared`), GitHub Actions, despliegue por FTP a SmarterASP (IIS + iisnode). Dominio `medicrm.ecomedicc.do`.
-- **Heredado:** CRM PHP/MySQL (`carcopilator`) con helpers `tienePermiso()`, `verificarCsrf()`, `jsonOk()/jsonErr()`, `cfg()`, MySQLi preparado, mPDF, PHPMailer, WhatsAppHelper y cron. Puede seguir activo durante la migración.
+- **Actual (desde el corte del 30-dic-2026):** React 19 + Vite + TypeScript (`apps/web`), Next.js 15 solo como API (`apps/api`), PostgreSQL 18 detrás de PgBouncer (base `db_ab9605_ecognia`), JWT, monorepo npm workspaces (`packages/shared`), GitHub Actions, despliegue por FTP a SmarterASP (IIS + iisnode, `.env.production` subido a mano). Dominio **`https://ecognia.ecomedicc.do`** con Let's Encrypt; DNS en **Cloudflare** (todo «Solo DNS», sin proxy todavía). Ecognia arrancó limpia: del sistema anterior solo quedó la ficha de los pacientes y no hay ninguna conexión con él.
 - **Módulos:** pacientes, agenda con formulario público de citas, certificados, recetas, órdenes, documentos médico-legales con firma digital y ZIP, PACS radiológico con asistente de IA (proxy a la API de Anthropic), configuración, perfil, usuarios y roles, contactos, inventario.
-- **Planeado:** módulos de contabilidad, ventas, finanzas, cuentas por cobrar y por pagar; agentes de IA dentro del CRM; posible venta a otros centros (multi-tenant).
-- **Hallazgos ya observados por el dueño:** la URL está en `http://` (sin HTTPS) y varios módulos exponen IDs secuenciales (`/certificados/298`) que permiten ver otros registros al cambiar el número.
+- **Ya construido además:** ventas/POS/caja, contabilidad, tesorería, compras, inventario, nómina y ponche, e-CF de la DGII, historia clínica, evaluación médica, reporte de salud y empresas, portal del paciente, asistente Eco con IA, avisos en tiempo real (push, correo, WhatsApp), TV de turnos, kiosco y tableta de ponche.
+- **Superficies externas nuevas (revisar en todos los niveles):**
+  - Reserva de la web de la clínica → `POST /api/publico/cita` (CORS `WEB_RESERVA_ORIGENES`, Turnstile, honeypot) y cancelación por enlace del correo.
+  - Login con usuario/clave + 2FA, **Google**, **Microsoft** y llaves de acceso (passkeys); portal del paciente.
+  - Tareas programadas: **cron-job.org** y `.github/workflows/tareas-programadas.yml` llaman `POST /api/cron/agenda` y `/api/cron/padron` con `X-Cron-Key`.
+  - Correo saliente por **Brevo** y **Mailjet** (cambio automático), SPF/DKIM/DMARC `p=reject` en Cloudflare; SMS (Twilio) y WhatsApp (Meta) previstos.
+  - Proveedores de IA (Claude, ChatGPT, Gemini) con claves guardadas en Configuración › IA y API.
+  - PACS: puente en la clínica (Orthanc + Worklist, código de vinculación), visor en la nube (Orthanc + OHIF, Caddy) y enlaces al paciente.
+  - Validación pública por QR (certificados, documentos, informes PACS, reporte de salud), TV de turnos, kiosco y tableta de ponche.
+  - e-CF: recepción y envío a la DGII; padrón de RNC.
+  - Página de pausa `app_offline.htm` (juego de Eco) durante mantenimientos.
+- **Planeado:** posible venta a otros centros (multi-tenant); agentes de IA con más herramientas.
+- **Ya hecho antes de esta auditoría (verificar, no rehacer):** HTTPS con `FORZAR_HTTPS` y `COOKIE_SECURE`; arreglos de la auditoría del 27-dic (`docs/auditoria/informes/2026-12-27-modales-velocidad-seguridad.md`, PR 622: login, sesión, caché, F12, bcrypt en hilos, Cache-Control); `npm run revisar-rutas` en el CI; 1.045 intentos de inyección sin hallazgos (`tools/probar-inyeccion.mjs`). Decisión pendiente de Carlos: SEG-C-010, enmascarar la cédula en la lista de pacientes.
+- **Observado por el dueño:** IDs secuenciales en URLs (`/certificados/298`) que podrían dejar ver otros registros al cambiar el número.
 
 ### Reglas de trabajo
 
@@ -38,33 +52,33 @@ Actúa como auditor de seguridad senior (AppSec e infraestructura) del proyecto 
 
 Lo que cualquier atacante prueba primero. Se resuelve el mismo día.
 
-- [ ] **HTTPS en todo:** `medicrm.ecomedicc.do` responde por `http://`. Verifica redirección 301 a HTTPS, certificado válido con renovación automática y HSTS. Revisa también `ecomedicc.do` y cualquier otro subdominio.
-- [ ] **Archivos expuestos por URL:** `.env`, `.git/`, backups (`.zip`, `.bak`, `.old`), dumps `.sql`, `phpinfo()`, `composer.json/lock`, logs, `node_modules`, *source maps* de producción, listado de directorios (`/uploads`, `/storage`).
-- [ ] **Secretos en los 3 repos y en su historial git** (`ecomedicalcare/Ecovita-crm`, `carcopilator`, `ecovita-skills`): claves SMTP, WhatsApp, API de Anthropic, `JWT_SECRET`, credenciales de BD, tokens FTP. Si aparece alguno: **rotarlo** (borrarlo del código no basta).
+- [ ] **HTTPS en todo:** `ecognia.ecomedicc.do` ya va por https. Verifica la redirección desde http, la renovación automática del certificado de SmarterASP y HSTS. Revisa también `ecomedicc.do`, `www`, el subdominio del visor PACS y cualquier otro.
+- [ ] **Archivos expuestos por URL:** `.env`, `.git/`, backups (`.zip`, `.bak`, `.old`), dumps `.sql` y `.dump`, `web.config`, `iisnode/` (logs), `reinicio.txt`, la carpeta `_respaldo-corte-30dic`, `archivos-privados/`, logs, `node_modules`, *source maps* de producción, listado de directorios (`/uploads`, `/storage`).
+- [ ] **Secretos en los repos y en su historial git** (`ecomedicalcare/Ecovita-crm`, `ecovita-skills`): claves SMTP (Brevo, Mailjet), WhatsApp, IA (Anthropic, OpenAI, Gemini), Turnstile, Google/Microsoft, `JWT_*`, `CRON_SECRET`, `DOSFA_CLAVE`, `ECF_CLAVE_CIFRADO`, credenciales de BD, tokens FTP. Revisa también los secretos de GitHub Actions y quién los ve. Si aparece alguno: **rotarlo** (borrarlo del código no basta).
 - [ ] **Credenciales por defecto, de prueba o compartidas;** cuentas de administración genéricas; usuarios de ex-empleados o inactivos que sigan activos.
 - [ ] **Modo debug:** `display_errors`, `NODE_ENV`, stack traces visibles, endpoints `/debug`, `/test`, `/health` que revelen versiones o configuración.
-- [ ] **Endpoints de mantenimiento y cron** accesibles públicamente sin token (envío de recordatorios, limpieza, migraciones).
-- [ ] **Sistema PHP anterior:** ¿sigue accesible desde internet? Si sí, es una segunda superficie de ataque con código antiguo; decide fecha de apagado o restricción por IP.
-- [ ] **Backups:** ¿existe una copia reciente de BD y archivos **fuera** del servidor de producción?
-- [ ] **2FA en las cuentas "llave maestra":** correo del dominio, registrador de dominio y DNS, panel de SmarterASP, GitHub, cuenta de Meta/WhatsApp, cuenta de Anthropic, proveedor SMTP. Si alguna cae, cae todo.
+- [ ] **Endpoints de mantenimiento y cron** accesibles sin token: `/api/cron/*` (responde 404 sin `X-Cron-Key`: comprobar comparación en tiempo constante y que la clave no salga en logs de cron-job.org ni de GitHub), `/migracion`, `/api/respaldos`, `/api/basedatos`, diagnóstico.
+- [ ] **Sitios viejos del mismo hosting:** el sitio `crm` (medicrm, solo se usó para pruebas) sigue activo: es otra superficie en el mismo servidor. Decidir fecha para detenerlo; la base `ecotest` se borra desde el 6-ene-2027.
+- [ ] **Backups:** ¿existe una copia reciente de BD y archivos **fuera** del servidor de producción? Hoy el único respaldo externo es `ecotest-30dic.dump` en la PC de Carlos (con datos de pacientes: ¿cifrado? ¿dónde más?).
+- [ ] **2FA en las cuentas "llave maestra":** correo del dominio, registrador de dominio y DNS, panel de SmarterASP, **Cloudflare**, GitHub, Google Cloud y Microsoft Entra (login), **cron-job.org**, Brevo, Mailjet, Meta/WhatsApp, Twilio, proveedores de IA. Si alguna cae, cae todo.
 
 ---
 
 ## NIVEL 1 — Higiene básica (días · riesgo alto · esfuerzo bajo-medio)
 
 - [ ] **Cabeceras de seguridad:** `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options`, `frame-ancestors`/`X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`. Eliminar `Server` y `X-Powered-By`.
-- [ ] **Cookies:** `HttpOnly`, `Secure`, `SameSite`, prefijo `__Host-` si aplica. En PHP: `session.cookie_httponly`, `session.cookie_secure`, `session.use_strict_mode`, `session_regenerate_id(true)` tras login.
+- [ ] **Cookies:** `HttpOnly`, `Secure`, `SameSite`, prefijo `__Host-` si aplica. Revisar la cookie de refresh (`/api/auth`), la del portal del paciente y la de los kioscos.
 - [ ] **CORS:** orígenes explícitos; nunca `*` junto con credenciales.
 - [ ] **Errores genéricos** hacia el cliente y detalle solo en logs del servidor.
-- [ ] **Contraseñas:** hash con argon2id (o bcrypt de costo alto). Detecta MD5/SHA simples, sales ausentes y hashes antiguos que sigan en la migración desde PHP. Política según NIST 800-63B (longitud mínima, revisión contra contraseñas filtradas).
+- [ ] **Contraseñas:** hash con argon2id (o bcrypt de costo alto). Detecta hashes débiles que hayan llegado con los pacientes copiados o con usuarios viejos. Política según NIST 800-63B (longitud mínima, revisión contra contraseñas filtradas).
 - [ ] **Rate limiting básico** en login, recuperación de contraseña y formularios públicos.
-- [ ] **Dependencias:** `npm audit`, `composer audit`, versiones de Node/PHP con soporte vigente, lockfiles versionados, paquetes abandonados.
-- [ ] **Carpeta de subidas:** sin ejecución de scripts (`.php`, `.aspx`, `.js`), fuera de la raíz pública cuando se pueda.
+- [ ] **Dependencias:** `npm audit`, versión de Node y de Next.js con soporte vigente, lockfiles versionados, paquetes abandonados.
+- [ ] **Carpeta de subidas:** sin ejecución de scripts (`.aspx`, `.js`, `.asp`), fuera de la raíz pública cuando se pueda.
 - [ ] **Correo del dominio:** registros **SPF, DKIM y DMARC** de `ecomedicc.do` para que nadie pueda enviar correos falsos en tu nombre; registro **CAA** en DNS.
 - [ ] **GitHub:** 2FA obligatorio, protección de la rama `main` (revisión obligatoria), tokens de acceso con permisos mínimos, `.gitignore` correcto.
 - [ ] **FTP → SFTP/FTPS** (el FTP simple envía usuario y clave sin cifrar). Credenciales de despliegue en GitHub Secrets.
 - [ ] **Archivo `security.txt`** con un contacto para reportar vulnerabilidades.
-- [ ] **Caché obsoleta (OPcache) y versiones:** confirmar que el código desplegado es el que crees (en tu historial hubo un fix que no aplicaba por OPcache).
+- [ ] **Versión desplegada:** confirmar que el código en el servidor es el de `main` (el FTP sube y `reinicio.txt` recicla; el `.env` solo se lee al reciclar).
 
 ---
 
@@ -73,7 +87,7 @@ Lo que cualquier atacante prueba primero. Se resuelve el mismo día.
 Aquí está la mayor parte de las brechas reales en un CRM.
 
 ### 2A. Autenticación y normalización de identidad
-- [ ] **Normalización del usuario** en UN solo lugar (`trim`, minúsculas, NFKC, solo ASCII, rechazo de invisibles y homoglifos) y usada en registro, login, reset, MFA, rate limit y logs. Índice `UNIQUE` sobre `username_normalizado`. Detectar colisiones al migrar desde PHP.
+- [ ] **Normalización del usuario** en UN solo lugar (`trim`, minúsculas, NFKC, solo ASCII, rechazo de invisibles y homoglifos) y usada en registro, login, reset, MFA, rate limit y logs. Índice `UNIQUE` sobre `username_normalizado`. Detectar colisiones en los usuarios existentes.
 - [ ] **Login sin enumeración:** mismo mensaje, mismo código HTTP y tiempo parecido exista o no el usuario.
 - [ ] **Bloqueo progresivo** por usuario normalizado y por IP.
 - [ ] **Recuperación de contraseña:** token de un solo uso, hasheado en BD, expiración corta, invalidado al usarlo; el reset NO debe saltarse el MFA.
@@ -108,11 +122,11 @@ Aquí está la mayor parte de las brechas reales en un CRM.
 
 ### 3A. Entradas, salidas y API
 - [ ] Validación de esquemas en servidor (Zod) en **todos** los endpoints: tipos, longitudes, formatos.
-- [ ] **Inyección SQL:** consultas parametrizadas, `raw queries`, concatenaciones. En PHP: uso consistente de MySQLi preparado.
-- [ ] **XSS** almacenado y reflejado; `dangerouslySetInnerHTML`; contenido de Quill y plantillas; HTML que entra a **mPDF** (inyección en PDFs).
-- [ ] **CSRF:** uso real y consistente de `verificarCsrf()` en el sistema PHP; protección equivalente en la API nueva.
+- [ ] **Inyección SQL:** consultas parametrizadas, `raw queries`, concatenaciones. Todo pasa por `sel`/`uno`/`ej` de `lib/pg.ts`: buscar consultas armadas con texto.
+- [ ] **XSS** almacenado y reflejado; `dangerouslySetInnerHTML`; contenido de Quill y plantillas; HTML que entra a los PDF (pdf-lib, plantillas, impresos) y a los correos.
+- [ ] **CSRF:** la cookie de refresh y los formularios públicos (reserva, portal) no deben permitir acciones desde otro sitio; `SameSite` y comprobación de origen.
 - [ ] **Inyección de fórmulas en Excel/CSV** en exportaciones (celdas que empiezan con `=`, `+`, `-`, `@`).
-- [ ] **Inyección de cabeceras en correos** (PHPMailer) y saltos de línea en campos de asunto o destinatario.
+- [ ] **Inyección de cabeceras en correos** (nodemailer y los proveedores SMTP) y saltos de línea en campos de asunto o destinatario.
 - [ ] SSRF, redirecciones abiertas, *path traversal*, inyección de comandos, deserialización insegura.
 - [ ] Límites de tamaño del body, paginación obligatoria, tiempo máximo de consulta.
 - [ ] **Frontend:** variables `VITE_*` con secretos, datos clínicos en `localStorage`, en URLs, en la consola o en herramientas de analítica; CSP compatible; SRI en recursos externos; las rutas protegidas en React **no** son un control de seguridad.
@@ -123,13 +137,22 @@ Aquí está la mayor parte de las brechas reales en un CRM.
 - [ ] Antivirus o análisis de archivos si se aceptan PDFs o ZIP de terceros.
 - [ ] Limpieza de temporales de PDF/ZIP.
 
+### 3D. URLs externas, endpoints públicos e integraciones (nuevo, 1-ene-2027)
+- [ ] **Inventario de todo lo que responde sin sesión:** `apps/api/src/app/api/publico/*` (cita, mi-cita, portal, certificado, medico-legal, pacs, factura, reporte-salud, evaluacion, og, logo, pagina…), `/api/tv`, `/api/kiosco-ponche`, `/api/ponche-tableta`, `/api/health`, `/api/cron/*`, el puente PACS. Para cada una: qué devuelve, con qué token, límite de intentos y bitácora.
+- [ ] **CORS por ruta:** solo la reserva acepta otros orígenes (`WEB_RESERVA_ORIGENES`); el resto, el mismo origen.
+- [ ] **Salidas del servidor (SSRF):** todo lo que Ecognia llama hacia afuera (DGII, padrón de RNC, Brevo/Mailjet, Twilio, Meta, IA, Google/Microsoft, Turnstile, push, visor PACS). Lista cerrada de destinos; nunca una URL que escriba el usuario (logo por URL, webhooks, puente).
+- [ ] **Webhooks entrantes** (WhatsApp, e-CF de la DGII, proveedores de correo si se activan): firma verificada, reintentos idempotentes.
+- [ ] **Redirecciones y enlaces:** login con Google/Microsoft (`redirect_uri` fijo), «volver a» tras el login, enlaces de los correos; sin redirección abierta.
+- [ ] **Scripts de terceros en el navegador:** Turnstile y lo que cargue el portal o la reserva; CSP sin `unsafe-inline`, SRI donde se pueda.
+- [ ] **Enlaces que salen en correos, QR y PDF:** token aleatorio, expiración, sin ID secuencial ni datos clínicos en la URL.
+
 ### 3C. Datos y base de datos
 - [ ] Usuario de BD de la aplicación con **mínimo privilegio** (sin superusuario, sin DDL en runtime), no accesible desde internet, conexión con TLS.
 - [ ] **Cifrado:** en tránsito (HTTPS) y en reposo; evaluar cifrado por columna para cédula, pasaporte y diagnósticos.
 - [ ] **Minimización:** qué campos devuelven listados y exportaciones; enmascaramiento de datos sensibles.
 - [ ] **Retención y borrado:** soft-delete vs. eliminación definitiva (papelera con purga real), datos huérfanos, mensajes enviados por correo/WhatsApp, política de cuánto se conserva cada dato.
 - [ ] **Logs sin datos clínicos** ni contraseñas ni tokens.
-- [ ] **Datos migrados** desde MySQL: hashes antiguos, credenciales o tablas temporales que sigan presentes.
+- [ ] **Datos del corte:** lo que sobrevivió al vaciado (pacientes, médicos, plantillas, usuarios) y la bitácora vieja borrada; confirmar que no quedan tablas temporales ni copias en la base.
 
 ---
 
@@ -140,12 +163,15 @@ Aquí está la mayor parte de las brechas reales en un CRM.
 - [ ] El formulario no debe revelar si un paciente existe (por cédula o correo) ni la disponibilidad interna de médicos más allá de lo necesario.
 - [ ] Confirmación y cancelación de citas mediante **token aleatorio** con expiración, no por ID.
 - [ ] Validación estricta del servidor (la validación relajada del cliente no cuenta).
+- [ ] `WEB_RESERVA_ORIGENES` solo con los dominios de la web; `GET /api/publico/cita/horas` sin datos de pacientes; la imagen adjunta (orden médica) con tipo, tamaño y guardado privado.
 
 ### 4B. Notificaciones (correo y WhatsApp)
 - [ ] Credenciales SMTP y de WhatsApp en secretos; plantillas **sin datos clínicos** innecesarios.
 - [ ] Verificación de firma de los *webhooks* entrantes de WhatsApp.
 - [ ] Enlaces enviados con token aleatorio y expiración; opt-out; límite de envíos por destinatario.
-- [ ] Cron protegido (token, red interna o bloqueo por IP) y idempotente.
+- [ ] Cron protegido (token, red interna o bloqueo por IP) y idempotente: dos llamadores (cron-job.org y GitHub) no deben mandar doble el mismo recordatorio.
+- [ ] Proveedores de correo: claves guardadas cifradas, nunca devueltas a la pantalla; cambio automático sin filtrar el contenido; SPF único, DKIM de cada proveedor y DMARC `p=reject` vigentes.
+- [ ] Avisos al celular (push y WhatsApp): sin paciente, estudio ni motivo; suscripciones push solo a servicios conocidos (SSRF).
 
 ### 4C. Documentos médicos, certificados y firmas
 - [ ] Control de **quién puede usar firma y sello de cada médico** (la configuración "Firma/Sello en el PDF" y el uso de la firma deben requerir permiso y quedar auditados).
@@ -157,13 +183,16 @@ Aquí está la mayor parte de las brechas reales en un CRM.
 - [ ] Acceso a estudios por permiso y por objeto, nunca por URL adivinable; miniaturas y visores incluidos.
 - [ ] Almacenamiento de imágenes fuera de la raíz pública; URLs firmadas con expiración.
 - [ ] Enlaces compartidos con pacientes o médicos externos: token, expiración y revocación.
+- [ ] **Puente PACS de la clínica:** código de vinculación de un solo uso, clave del puente guardada como hash, qué expone Orthanc en la red local, actualizaciones del equipo.
+- [ ] **Visor en la nube** (Orthanc + OHIF detrás de Caddy/Cloudflare): sin acceso directo a Orthanc, tokens cortos desde Ecognia, subdominio con HSTS.
 
 ### 4E. Asistente de IA y agentes
 - [ ] **Proxy de la API de IA:** autenticación obligatoria, rate limit, límite de costo por usuario/día, la API key nunca llega al navegador.
 - [ ] **Anonimizar antes de enviar:** nombre, cédula, teléfono y demás identificadores; registrar qué se envía.
 - [ ] **Prompt injection:** el texto de pacientes, documentos o informes puede contener instrucciones maliciosas; el modelo no debe poder disparar acciones por eso.
 - [ ] **Agentes con mínimo privilegio:** permisos de herramientas acotados, sin acceso de escritura a datos críticos sin **confirmación humana**, sin acceso a secretos, con registro de cada acción.
-- [ ] Política de retención de datos del proveedor de IA y base legal para enviar datos de salud.
+- [ ] Política de retención de datos del proveedor de IA y base legal para enviar datos de salud. Gemini gratis puede usar los datos para entrenar: no usarlo con datos clínicos.
+- [ ] Claves de IA guardadas en Configuración: cifradas en la base, solo superadmin, nunca en la respuesta de la API; tope diario y de costo por uso (PACS, evaluaciones, Gasto Express, Eco).
 
 ### 4F. Módulos financieros (contabilidad, ventas, CxC, CxP) — antes de construirlos
 - [ ] **Integridad contable:** asientos inmutables (se corrige con contra-asiento, no editando), cierres de periodo, trazabilidad de cada cambio.
@@ -172,6 +201,10 @@ Aquí está la mayor parte de las brechas reales en un CRM.
 - [ ] **Numeración fiscal** consecutiva y sin huecos (comprobantes NCF/e-CF según DGII): validar los requisitos exactos con tu contador.
 - [ ] Exportaciones financieras con permiso y auditoría; conciliaciones bancarias con acceso restringido.
 - [ ] Las mismas reglas de IDOR y *step-up* del Nivel 2 aplican desde el primer endpoint.
+
+### 4F-bis. Kioscos, TV y validación pública
+- [ ] TV de turnos, kiosco y tableta de ponche: qué muestran sin sesión, cómo se vinculan y cómo se revoca un equipo perdido.
+- [ ] Páginas de validación por QR: solo lo mínimo (sin diagnóstico), límite de consultas y bitácora.
 
 ### 4G. Usuarios, configuración y perfil
 - [ ] Solo administradores acceden a configuración global; cambios de rol o de permisos con *step-up* y auditoría.
@@ -182,14 +215,15 @@ Aquí está la mayor parte de las brechas reales en un CRM.
 ## NIVEL 5 — Infraestructura, despliegue y cadena de suministro (semanas · riesgo medio-alto)
 
 - [ ] **IIS / SmarterASP:** `web.config` con *request filtering*, métodos HTTP no usados bloqueados, páginas de error personalizadas, TLS 1.2+ únicamente, permisos de carpetas mínimos.
-- [ ] **Proxy/WAF delante** (por ejemplo Cloudflare): filtrado de bots, protección DDoS, reglas contra escaneos y fuerza bruta.
+- [ ] **Proxy/WAF delante:** Cloudflare ya tiene los DNS pero en «Solo DNS». Evaluar encender el proxy (modo Full strict, `PROXIES_CONFIANZA` con los rangos de Cloudflare para que `lib/ip.ts` vea la IP real), reglas contra bots y fuerza bruta.
+- [ ] **Página `app_offline.htm`:** todo en línea, sin datos; que no quede olvidada en el servidor.
 - [ ] **Entornos separados:** desarrollo, staging y producción; datos reales solo en producción; datos anonimizados en staging.
 - [ ] **GitHub Actions:** permisos mínimos del `GITHUB_TOKEN`, acciones fijadas por versión o SHA, secretos solo en GitHub Secrets, protección de ramas y revisión obligatoria.
-- [ ] **Escaneo automático en CI:** secretos (gitleaks), SAST (CodeQL o similar), `npm audit` / `composer audit`, Dependabot o Renovate.
+- [ ] **Escaneo automático en CI:** secretos (gitleaks), SAST (CodeQL o similar), `npm audit`, Dependabot o Renovate.
 - [ ] **Cadena de suministro:** revisar paquetes nuevos, *lockfiles*, evitar scripts de instalación sospechosos, SBOM.
 - [ ] **Despliegue por artefactos** verificados y con *rollback* probado.
 - [ ] **Gestión de secretos:** gestor de secretos o, como mínimo, variables de entorno fuera del repo, con rotación periódica (JWT, SMTP, API keys).
-- [ ] **DNS:** acceso restringido al registrador, registros SPF/DKIM/DMARC/CAA, evaluar DNSSEC.
+- [ ] **DNS:** acceso restringido al registrador (midominio.do) y a Cloudflare, registros SPF/DKIM/DMARC/CAA, evaluar DNSSEC (pedirlo a NIC.DO).
 
 ---
 
@@ -238,7 +272,7 @@ Entrega:
 4. **Tablero de madurez** por nivel con el porcentaje de controles que Cumplen / Parcial / No cumplen / No verificados.
 5. **Checklist ASVS nivel 2** con el estado de cada requisito.
 6. **Pruebas pendientes** que requieran staging, acceso al servidor o pentest externo.
-7. **Lista de decisiones** que debo tomar yo (por ejemplo, apagar el CRM PHP, cambiar de hosting, contratar WAF, definir roles).
+7. **Lista de decisiones** que debo tomar yo (por ejemplo, detener el sitio viejo, encender el proxy de Cloudflare, cambiar de hosting, definir roles).
 
 ---
 
@@ -258,6 +292,9 @@ Entrega:
 | Fase 7 (base de datos) | Nivel 3C |
 | Fase 8 (archivos, PACS, IA) | Niveles 3B, 4D y 4E |
 | Fase 9 (servidor) y Fase 10 (CI/CD) | Niveles 1 y 5 |
+| (nuevo 1-ene-2027) URLs externas e integraciones | Nivel 3D |
+
+**Herramientas que ya existen para correrlo:** `npm run revisar-rutas`, `tools/probar-inyeccion.mjs`, el agente `auditor-seguridad` (con `auditor-privacidad-ui` y `auditor-roles`), `docs/seguridad.md` y el plan de 15 puntos de `docs/plan-auditoria-final.md` §A.
 | Fase 11 (logs) y Fase 12 (continuidad) | Nivel 6 |
 | Fase 13 (cumplimiento) | Nivel 6 y Nivel 7 |
 | Fase 14 (informe) | Nivel 8 |
