@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { leerObjeto } from '@/lib/cuerpo';
 import { responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { frenar, revisarOrigen } from '@/modulos/agenda/web/publico';
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
     revisarOrigen(req);
     const p = peticionDe(req);
     await frenar('volante', p.ip, 10, 600);
-    const b = ((await req.json().catch(() => ({}))) ?? {}) as { t?: unknown };
+    const b = (await leerObjeto(req)) as { t?: unknown };
     return NextResponse.json(await abrirVolante(String(b.t ?? ''), p), { headers: SIN_CACHE });
   } catch (e) {
     return responderError(e);

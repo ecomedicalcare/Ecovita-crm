@@ -1,3 +1,4 @@
+import { leerObjeto } from '@/lib/cuerpo';
 import { json, responderError } from '@/lib/http';
 import { mensajeCaptcha, revisarCaptcha } from '@/modulos/acceso/captcha';
 import { hostDe, peticionDe } from '@/modulos/acceso/peticion';
@@ -9,7 +10,7 @@ export const runtime = 'nodejs';
 export async function POST(req: Request) {
   try {
     const p = peticionDe(req);
-    const d = (await req.json().catch(() => ({}))) as DatosSolicitud & { captcha?: unknown };
+    const d = (await leerObjeto(req)) as DatosSolicitud & { captcha?: unknown };
     const motivo = await revisarCaptcha(typeof d.captcha === 'string' ? d.captcha : '', 'registro', p.ip, hostDe(req));
     if (motivo) return json({ success: false, error: mensajeCaptcha(motivo), codigo: 'recaptcha', captcha: motivo });
     const texto = (v: unknown) => (typeof v === 'string' ? v : '');

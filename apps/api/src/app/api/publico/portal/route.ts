@@ -1,3 +1,4 @@
+import { leerObjeto } from '@/lib/cuerpo';
 import { ipDe, json, responderError } from '@/lib/http';
 import { entrarPortal, leerPortal } from '@/modulos/visitas/portal';
 
@@ -11,7 +12,7 @@ const H = { headers: { 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'no
  */
 export async function POST(req: Request) {
   try {
-    const b = (await req.json().catch(() => ({}))) as { sesion?: unknown };
+    const b = (await leerObjeto(req)) as { sesion?: unknown };
     const ip = ipDe(req) ?? 'local';
     return json(typeof b.sesion === 'string' ? await leerPortal(b.sesion, ip) : await entrarPortal(b, ip), H);
   } catch (e) { return responderError(e); }

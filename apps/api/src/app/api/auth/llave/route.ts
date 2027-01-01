@@ -1,4 +1,5 @@
 import { buscarUsuario } from '@/lib/auth/cuenta';
+import { leerObjeto } from '@/lib/cuerpo';
 import { json, responderError } from '@/lib/http';
 import { emitirSesion } from '@/lib/auth/sesion';
 import { entrarConLlave, opcionesEntrada } from '@/modulos/acceso/llaves/entrada';
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
   try {
     const p = peticionDe(req);
     const rp = rpDe(req);
-    const d = (await req.json().catch(() => ({}))) as { accion?: unknown; reto?: unknown; respuesta?: unknown };
+    const d = (await leerObjeto(req, 60_000)) as { accion?: unknown; reto?: unknown; respuesta?: unknown };
     if (d.accion === 'opciones') return json(await opcionesEntrada(rp, p), SIN_CACHE);
     if (d.accion !== 'entrar') return json({ ok: false, error: 'Acción no válida.' }, { status: 400 });
     const r = await entrarConLlave(String(d.reto ?? ''), d.respuesta, rp, p);
