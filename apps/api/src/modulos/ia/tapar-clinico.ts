@@ -80,5 +80,5 @@ function deLinea(t: string, pac: ReadonlySet<string>, mio: readonly string[]): s
 /** Tapa los pedidos de un informe. Si la base no contesta, falla y no sale nada. */
 export function taparClinico(propios: readonly string[], ajenos: readonly string[], e: Identidad): Promise<Tapado> {
   const mio = [...new Set(normalizar(`${e.nombre} ${e.apellido}`).split(' '))].filter((n) => n.length > 1 && !UNEN.has(n));
-  return tapar(propios, ajenos, { documentos: [e.cedula, e.pasaporte], buscar: async (t, pac) => t.split('\n').flatMap((l) => deLinea(l, pac, mio)) });
+  return tapar(propios, ajenos, { documentos: [e.cedula, e.pasaporte], fechas: true, buscar: async (t, pac) => t.split('\n').flatMap((l) => deLinea(l, pac, mio)) });
 }

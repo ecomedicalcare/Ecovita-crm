@@ -1,4 +1,5 @@
 import { ej, uno } from '@/lib/pg';
+import { topeEnvios } from '@/lib/tope-envios';
 import { cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { correo, e164, whatsapp } from '../agenda/avisos/canales';
@@ -35,6 +36,7 @@ export async function enviar(q: Quien, i: I, p: Peticion, origen: string) {
   const destino = String(i.destino ?? '').trim() || (canal === 'correo' ? c.email ?? '' : c.tel ?? '');
   if (!destino) throw err(canal === 'correo' ? 'El paciente no tiene correo registrado. Indícalo manualmente.' : 'El paciente no tiene teléfono registrado. Indícalo manualmente.');
   const link = `${baseUrl(origen)}${rutaValidar('certificado', String(c.tok))}`;
+  await topeEnvios(q.uid, 'certificados');
   let r: { ok: boolean; msg: string; detalle: string; abrir?: string };
   if (canal === 'correo') {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)) throw err(`El correo del paciente no es válido: ${destino}`);

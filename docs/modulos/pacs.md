@@ -877,7 +877,7 @@ esquemas de zod del aviso crítico a la carga inicial (−0,4 KB).
 ## IA, ronda 1 · Base segura (Carlos, 31-dic-2026; en producción solo con su sí)
 - **Nombres tapados:** todo lo que va a la IA (informe, indicación, mensaje, historial, memoria, plantillas) sale por
   `preguntarPacs` (`pacs/ia/llamar.ts`). `taparClinico` (`ia/tapar-clinico.ts`) tapa al paciente del estudio, a otras personas, correos,
-  cédulas y teléfonos, y deja lo clínico («paredes», «Murphy», «Bosniak»). Si la base no contesta, no sale nada. Ecognia repone los datos
+  cédulas, teléfonos y fechas, y deja lo clínico («paredes», «Murphy», «Bosniak»). Si la base no contesta, no sale nada. Ecognia repone los datos
   al volver. «Aprender de este informe» descarta lo que traiga un dato tapado.
 - **Límite conocido:** el nombre de un tercero que no sea común, no esté registrado como paciente y vaya sin «Sr.», «Dr.» ni
   apellido conocido puede pasar. Las imágenes no se mandan.

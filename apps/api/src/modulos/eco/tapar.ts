@@ -33,6 +33,8 @@ const NUMEROS: [RegExp, string][] = [
   [/(?<![\d-])\d{3}-\d{4}(?![\d-]|\s*(?:mm|cm|m\/s|[uµ]L|ng|ml|cc|mg|g|UI|UH|HU|Hz|ms|lpm|%))/g, 'número'],
 ];
 
+const FECHA: [RegExp, string] = [/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b/g, 'fecha'];
+
 export interface Palabra { w: string; n: string; mayus: boolean; desde: number; hasta: number; corte: boolean }
 
 export const palabras = (t: string): Palabra[] => {
@@ -84,13 +86,13 @@ async function nombresDe(t: string, pac: ReadonlySet<string>): Promise<string[]>
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export const MARCA = /\[(?:nombre|número|correo) \d+\]/g;
+export const MARCA = /\[(?:nombre|número|correo|fecha) \d+\]/g;
 export interface Tapado { propios: string[]; ajenos: string[]; /** Cuántos datos distintos se taparon. */ cuantos: number; devolver: (t: string) => string }
 /** Otra forma de buscar los nombres (la clínica, ia/tapar-clinico.ts) y documentos que se sabe que van tapados. */
-export interface ComoTapar { buscar?: (t: string, pac: ReadonlySet<string>) => Promise<string[]>; documentos?: readonly string[] }
+export interface ComoTapar { buscar?: (t: string, pac: ReadonlySet<string>) => Promise<string[]>; documentos?: readonly string[]; /** En un informe también las fechas (auditoría de seguridad, Nivel 4). */ fechas?: boolean }
 
 /** Tapa lo mismo con la misma marca en toda la conversación. `propios` = lo que escribió la persona; `ajenos`, lo que contestó la IA. */
-export async function tapar(propios: readonly string[], ajenos: readonly string[] = [], { buscar = nombresDe, documentos = [] }: ComoTapar = {}): Promise<Tapado> {
+export async function tapar(propios: readonly string[], ajenos: readonly string[] = [], { buscar = nombresDe, documentos = [], fechas = false }: ComoTapar = {}): Promise<Tapado> {
   const marca = new Map<string, string>(), real = new Map<string, string>(), cuenta: Record<string, number> = {};
   const poner = (que: string, tipo: string) => {
     const k = `${tipo}:${normalizar(que) || que}`;
@@ -98,8 +100,8 @@ export async function tapar(propios: readonly string[], ajenos: readonly string[
     return marca.get(k)!;
   };
   const fijos = documentos.map((d) => d.trim()).filter((d) => d.replace(/[^\p{L}\d]/gu, '').length >= 5).map((d): [RegExp, string] => [new RegExp(`(?<![\\p{L}\\d])${[...d.replace(/[^\p{L}\d]/gu, '')].join(`${SEP}?`)}(?![\\p{L}\\d])`, 'giu'), 'número']);
-  const numeros = (t: string) => [...fijos, ...NUMEROS].reduce((s, [re, tipo]) => s.replace(re, (x) => poner(x, tipo)), t);
-  const limpios = (l: readonly string[]) => l.map((t) => numeros(t.replace(/\[(nombre|número|correo) \d+\]/g, '[$1]')));
+  const numeros = (t: string) => [...fijos, ...(fechas ? [FECHA] : []), ...NUMEROS].reduce((s, [re, tipo]) => s.replace(re, (x) => poner(x, tipo)), t);
+  const limpios = (l: readonly string[]) => l.map((t) => numeros(t.replace(/\[(nombre|número|correo|fecha) \d+\]/g, '[$1]')));
   // Lo que contestó la IA vuelve con los nombres puestos: se buscan también ahí, que el mensaje que los trajo pudo quedar fuera del hilo
   const sinNum = limpios(propios), suyos = limpios(ajenos), todos = [...sinNum, ...suyos];
   const pac = await dePacientes(todos), nombres: string[] = [];

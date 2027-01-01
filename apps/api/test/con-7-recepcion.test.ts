@@ -16,7 +16,7 @@ vi.mock('@/lib/pg', () => {
     uno: vi.fn(async (q: string, p?: F) => { corre(q, p); return q.includes('FOR UPDATE') ? m.cita : q.includes('count(*)') ? { n: 5 } : q.includes('dias_festivos') ? { nombre: 'Día Ficticio' } : null; }),
   };
 });
-vi.mock('@/lib/http', () => ({ HttpError: class extends Error { constructor(public status: number, t: string, public codigo?: string) { super(t); } } }));
+vi.mock('@/lib/http', () => ({ resumenError: (e: unknown) => e, HttpError: class extends Error { constructor(public status: number, t: string, public codigo?: string) { super(t); } } }));
 // Lo que la Agenda arrastra al escribir y aquí no se prueba
 vi.mock('../src/modulos/seguros/reclamos', () => ({ sincronizarReclamo: vi.fn() }));
 vi.mock('../src/modulos/agenda/avisos/disparos', () => ({ avisarEstado: vi.fn() }));

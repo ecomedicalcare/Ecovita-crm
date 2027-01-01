@@ -28,7 +28,7 @@ export function VistaPrevia({ obtener, onCerrar, firmar, titulo = 'Vista previa 
         <Boton variante="ghost" icono="pencil" onClick={onCerrar}>{firmar ? 'Seguir editando' : 'Cerrar'}</Boton>{acciones}{firmar && <Boton variante="ok" icono="badge-check" onClick={firmar}>Firmar y finalizar</Boton>}</>}>
       <div className="relative h-160 overflow-hidden rounded-md bg-muted max-md:h-120">
         {estado !== 'ok' && <div className="absolute inset-0 grid place-content-center justify-items-center gap-2 text-sm text-muted-foreground">{estado === 'carga' ? <><span className="size-6 animate-spin rounded-full border-3 border-border border-t-primary motion-reduce:animate-none" aria-hidden="true" /> Preparando la vista previa…</> : <><Icono n="circle-x" /> {estado}</>}</div>}
-        <iframe ref={marco} className="block size-full border-0" title="Vista previa del informe en PDF" hidden={estado !== 'ok'} />
+        <iframe ref={marco} sandbox="allow-same-origin" className="block size-full border-0" title="Vista previa del informe en PDF" hidden={estado !== 'ok'} />
       </div>
     </Modal>
   );

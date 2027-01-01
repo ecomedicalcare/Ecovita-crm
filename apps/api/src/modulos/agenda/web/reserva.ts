@@ -252,5 +252,6 @@ async function revisarRepetidas(c: Cliente, telefono: string, documento: string 
       OR (:doc <> '' AND upper(replace(replace(coalesce(cedula_pasaporte, ''), '-', ''), ' ', '')) = :doc))`,
     { tel: tel.length >= 7 ? tel : '', doc: doc.length >= 5 ? doc : '' }, c);
   if ((n?.n ?? 0) >= MAX_WEB_ACTIVAS)
-    throw err(`Ya tiene ${MAX_WEB_ACTIVAS} citas próximas con nosotros. Para agendar otra, llame a la clínica o cambie una desde el enlace «Mi cita».`);
+    // No dice si esos datos ya tienen citas: se lo diría también a un extraño (Nivel 4 de la auditoría)
+    throw err('No pudimos completar la reserva en línea con estos datos. Llame a la clínica y se la agendamos. Si ya tiene el enlace «Mi cita», también puede cambiarla desde ahí.');
 }

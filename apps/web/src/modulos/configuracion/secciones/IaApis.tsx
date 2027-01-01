@@ -58,7 +58,7 @@ export function IaApis() {
           <Alternar className="self-start" etiqueta="Proveedor de IA" valor={elegido.k} onCambiar={(v) => s.poner('ia_proveedor', v)}
             opciones={PROVEEDORES_IA.map((p) => ({ valor: p.k, etiqueta: p.t }))} />
           <p className="m-0 flex items-start gap-2 text-xs text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-3.5 [&>svg]:flex-none">
-            <Icono n="shield-check" /> En los informes, la IA recibe el tipo de estudio, la indicación, la edad, el sexo y lo que el médico escribió. Los nombres, cédulas y teléfonos que aparezcan se tapan antes de salir. Nunca recibe las imágenes, y nunca firma ni guarda sola.</p>
+            <Icono n="shield-check" /> En los informes, la IA recibe el tipo de estudio, la indicación, la edad, el sexo y lo que el médico escribió. Los nombres, cédulas, teléfonos y fechas que aparezcan se tapan antes de salir. Nunca recibe las imágenes, y nunca firma ni guarda sola.</p>
         </Tarjeta>
         <GastoIa s={s} />
         <RespaldoIa s={s} conClave={(k) => conClave(s, k, !!usos?.servidor)} />

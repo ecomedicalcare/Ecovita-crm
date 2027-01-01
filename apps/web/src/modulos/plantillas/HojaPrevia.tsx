@@ -34,7 +34,7 @@ export function MarcoEscalado({ html, ancho, alto, etiqueta, clase = '', autoAlt
   }, [w]);
   return (
     <div ref={caja} className={cn(MARCO, clase)} style={{ height: Math.ceil(h * esc) }}>
-      <iframe title={etiqueta} srcDoc={html} tabIndex={-1} aria-hidden="true" onLoad={medir} style={{ width: w, height: h, transform: `scale(${esc})` }} />
+      <iframe title={etiqueta} sandbox="allow-same-origin" srcDoc={html} tabIndex={-1} aria-hidden="true" onLoad={medir} style={{ width: w, height: h, transform: `scale(${esc})` }} />
     </div>
   );
 }

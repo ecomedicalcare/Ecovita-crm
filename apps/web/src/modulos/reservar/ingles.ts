@@ -218,6 +218,8 @@ export const INGLES: Record<string, string> = {
     'Sorry, there is no availability for the selected date. Please choose another date.',
   'La fecha seleccionada no es un día laborable.': 'The selected date is not a working day.',
   'Formato de fecha inválido. Por favor use el selector de fecha.': 'Invalid date format. Please use the date picker.',
+  'No pudimos completar la reserva en línea con estos datos. Llame a la clínica y se la agendamos. Si ya tiene el enlace «Mi cita», también puede cambiarla desde ahí.':
+    'We could not complete the online booking with these details. Call the clinic and we will schedule it. If you already have the “My appointment” link, you can also change it there.',
   'Verifique que es una persona.': 'Please verify that you are a person.',
 };
 
@@ -225,10 +227,6 @@ export const INGLES: Record<string, string> = {
 export const PATRONES_INGLES: [RegExp, string][] = [
   [/^Debes agendar con al menos (\d+) día\(s\) de anticipación\.$/, 'You must book at least $1 day(s) in advance.'],
   [/^No puedes agendar con más de (\d+) días de anticipación\.$/, 'You cannot book more than $1 days in advance.'],
-  [
-    /^Ya tiene (\d+) citas próximas con nosotros\..*$/,
-    'You already have $1 upcoming appointments with us. To book another, call the clinic or change one from the “My appointment” link.',
-  ],
   [/^(.+)\. Elija otra hora\.$/, '$1. Choose another time.'],
   [/^Ya cambió esta cita (\d+) veces\..*$/, 'You have already changed this appointment $1 times. For another change, call the clinic.'],
   [

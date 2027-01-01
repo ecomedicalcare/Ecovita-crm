@@ -8,6 +8,12 @@
   (`ia/uso.ts`), con tope mensual por módulo (`ia_tope_pacs|gasto|eval`, `eco_ia_tope_mes`), aviso al 80 % y respaldo (`ia_respaldo`, apagado
   de fábrica). PACS manda con `preguntarPacs` (`pacs/ia/llamar.ts`), que tapa con `taparClinico`. OpenAI apagó gpt-5 y gpt-5-mini: los modelos
   sugeridos pasan a gpt-6.1-terra y gpt-6-luna, y los de Gemini a gemini-3.8-flash. Pruebas `ia-1-base-segura.test.ts` y flujo 80.
+- Seguridad (auditoría por niveles, Nivel 4): `agenda/avisos/apartar.ts` aparta cada recordatorio y cada resumen diario antes
+  de enviarlo; los pedidos del asistente del informe salen sin los datos del paciente (hoy en `ia/tapar-clinico.ts`, que suma
+  a las demás personas nombradas); `lib/tope-envios.ts` pone tope por hora al envío de documentos; mensaje neutro en el tope de reservas en línea.
+- Seguridad (auditoría por niveles, Nivel 3): `sinFormula` (`packages/shared/src/csv.ts`) en todas las exportaciones CSV;
+  `sinMetadatos` (`lib/metadatos.ts`) dentro de `guardarArchivo` y Gasto Express (JPG, PNG y WEBP, conserva la orientación);
+  `sandbox` en las vistas previas y `resumenError` en los registros del panel y las cifras.
 - Firma autorizada (migración 181, `clinico.medico_autorizados`): `exigirFirma(q, medico)` de `medicos/autorizados.ts` revisa quién emite en
   certificados, docmed, evaluaciones, notas, informes y adendas de PACS y el cierre de la consulta. Autorizan el propio médico o
   el superadministrador en `/api/medicos/:id/autorizados`. Pruebas `medicos-autorizados.test.ts` y flujo 79.

@@ -31,7 +31,7 @@ export function Previa({ doc, formato, anchoTicket, clave, sellado }: { doc: str
       <p className={PREV.titulo}><Icono n="eye" /> Vista previa · {formato === 'carta' ? 'carta (8½ × 11)' : formato === 'media' ? 'media carta (5½ × 8½)' : `ticket ${anchoTicket} mm`}</p>
       <div className={PREV.papel(formato, sellado)} key={clave + formato}
         style={{ ['--papel' as string]: formato === 'ticket' ? `calc(${mm}mm + 12px)` : `${mm}mm`, ['--esc' as string]: esc, ['--alto' as string]: formato === 'ticket' ? 'auto' : `${formato === 'carta' ? 279.4 : 215.9}mm` }}>
-        {doc ? <iframe title="Vista previa del recibo de cierre" srcDoc={doc}
+        {doc ? <iframe title="Vista previa del recibo de cierre" sandbox="allow-same-origin" srcDoc={doc}
           onLoad={(e) => { if (sellado) e.currentTarget.contentDocument?.querySelector('.rc-sello')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }} />
           : <Cargando n={2} />}
       </div>

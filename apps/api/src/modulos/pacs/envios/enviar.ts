@@ -1,6 +1,7 @@
 import { exigirCobroPacs } from '../mapa/cobro';
 import { anexoPacs, type RespEnvioPacs, rutaValidar } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
+import { topeEnvios } from '@/lib/tope-envios';
 import { cfgTexto } from '../../acceso/config';
 import type { Peticion } from '../../acceso/registro';
 import { correo, e164, whatsapp, type Adjunto } from '../../agenda/avisos/canales';
@@ -39,6 +40,7 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
   const est = await firmados('pe.id = ANY(:ids::bigint[])', { ids });
   if (est.length !== ids.length) throw err('Solo se envían estudios con el informe firmado (alguno no lo está o fue cancelado).', 409, 'sin_firmar');
   if (new Set(est.map((e) => e.pid)).size > 1) throw err('Los estudios de un envío deben ser del mismo paciente.');
+  await topeEnvios(q.uid, 'pacs');
   for (const x of ids) await exigirCobroPacs(q, x, p); // fin-13d (D1, D10) y map-2b (el mapeo agregado)
   const pac = await uno<F>("SELECT nombre, coalesce(apellido, '') AS ap, coalesce(email, '') AS email, coalesce(telefono, '') AS tel FROM clinico.pacientes WHERE id = :id", { id: est[0]!.pid });
   const tokens = await sel<F>(`SELECT DISTINCT ON (estudio_id) estudio_id::int AS e, coalesce(nullif(qr_token, ''), token_pub) AS t FROM pacs.informes

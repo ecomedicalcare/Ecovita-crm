@@ -1,7 +1,8 @@
-import { ej, sel } from '@/lib/pg';
-import { cfgBool, cfgTexto, recargarConfig } from '../../acceso/config';
+import { sel } from '@/lib/pg';
+import { cfgBool, cfgTexto } from '../../acceso/config';
 import type { Peticion } from '../../acceso/registro';
 import { ahoraRd, exigir, hoyRd, log, puede, type Quien } from '../comun';
+import { apartarDia } from './apartar';
 import { correo, sms, whatsapp } from './canales';
 import { horaCorta } from './plantillas';
 
@@ -32,6 +33,8 @@ export async function resumenDiario(prueba = false): Promise<{ ok: boolean; cant
   const listaHtml = cantidad ? `<ul style="padding-left:18px;margin:8px 0;">${filas.map((f) => `<li><b>${f.hora}</b> — ${esc(f.nombre)} (${esc(f.estudio)})</li>`).join('')}</ul>` : `<p>${vacio}</p>`;
   const vars = (t: string) => t.replaceAll('{fecha}', `${hoy.slice(8, 10)}/${hoy.slice(5, 7)}/${hoy.slice(0, 4)}`).replaceAll('{cantidad}', String(cantidad));
   const ok: string[] = [], mal: string[] = [];
+  // Se aparta el día antes de enviar: dos llamadas a la vez no mandan dos resúmenes
+  if (!prueba && !(await apartarDia('admin_digest_last_sent', hoy, 'notificaciones'))) return nada(`El resumen de hoy (${hoy}) ya se había enviado.`);
 
   if (await cfgBool('admin_digest_email', true)) {
     const para = (await cfgTexto('smtp_admin_email', '')).trim();
@@ -48,11 +51,6 @@ export async function resumenDiario(prueba = false): Promise<{ ok: boolean; cant
     if (!numero) { mal.push(`${canal} (falta el número en Configuración › Clínica)`); continue; }
     const r = canal === 'sms' ? await sms(numero, texto) : await whatsapp(null, numero, {}, 'resumen_diario', texto);
     (r.ok ? ok : mal).push(r.ok ? canal : `${canal} (${r.error ?? 'error'})`);
-  }
-  if (!prueba) {
-    await ej(`INSERT INTO sistema.configuracion (clave, valor, tipo, categoria, actualizado_en) VALUES ('admin_digest_last_sent', :v, 'string', 'notificaciones', now())
-      ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, actualizado_en = now()`, { v: hoy });
-    recargarConfig();
   }
   const msg = `${cantidad} cita(s) — enviado por: ${ok.length ? ok.join(', ') : 'ninguno'}${mal.length ? ` · falló: ${mal.join(', ')}` : ''}`;
   return { ok: !mal.length || !!ok.length, cantidad, enviados: ok, errores: mal, msg };

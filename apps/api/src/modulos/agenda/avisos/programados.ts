@@ -1,7 +1,9 @@
+import { resumenError } from '@/lib/http';
 import { ej, sel } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { cfg, cfgBool, cfgTexto, recargarConfig } from '../../acceso/config';
 import { err, exigir, log, puede, type Quien } from '../comun';
+import { apartarRecordatorio, soltarRecordatorio } from './apartar';
 import { correo, registrar, sms } from './canales';
 import { publicadoCita } from './conPlantilla';
 import { datosCita, porCorreo, porWhatsapp } from './disparos';
@@ -30,6 +32,18 @@ export async function esquema(): Promise<Disparo[]> {
   return d.length ? d : BASE;
 }
 
+/** Un recordatorio por su canal (quien llama ya revisó que la cita tenga correo o teléfono). */
+async function mandar(d: Disparo, c: NonNullable<Awaited<ReturnType<typeof datosCita>>>): Promise<boolean> {
+  if (d.canal === 'email') return (await porCorreo('recordatorio', c, d.etiqueta)).ok;
+  if (d.canal === 'whatsapp') return (await porWhatsapp(c)).ok;
+  // doc-5b: el SMS de la plantilla Recordatorio publicada; sin ella, el de siempre
+  const m = (await publicadoCita('recordatorio', c, { etiqueta: d.etiqueta }))?.sms
+    || `${d.etiqueta ? `${d.etiqueta}: ` : 'Recordatorio: '}cita para ${c.estudio} el ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)}. — ${await nombreClinica()}`;
+  const r = await sms(c.telefono!, m);
+  await registrar(c.id, 'recordatorio', 'sms', { telefono: c.telefono!, mensaje: m, ok: r.ok, error: r.error, proveedor: r.proveedor });
+  return r.ok;
+}
+
 /** Corre el esquema (lo llama la tarea programada). Apagado mientras no se encienda el interruptor. */
 export async function correrRecordatorios(): Promise<{ ok: boolean; enviados: number; errores: number; msg: string }> {
   if (!(await cfgBool('ecognia_envios_automaticos', false))) return { ok: true, enviados: 0, errores: 0, msg: 'Envíos automáticos de Ecognia apagados (se encienden el día del corte).' };
@@ -44,19 +58,14 @@ export async function correrRecordatorios(): Promise<{ ok: boolean; enviados: nu
     for (const { id } of ids) {
       const c = await datosCita(Number(id));
       if (!c) continue;
+      const medio = d.canal === 'email' ? c.email : c.telefono;
+      if (!medio) { errores++; continue; }
+      const apartado = await apartarRecordatorio(c.id, d.clave, d.canal);
+      if (!apartado) continue; // otra llamada de la tarea ya lo tiene
       let ok = false;
-      if (d.canal === 'email' && c.email) ok = (await porCorreo('recordatorio', c, d.etiqueta)).ok;
-      else if (d.canal === 'whatsapp' && c.telefono) ok = (await porWhatsapp(c)).ok;
-      else if (d.canal === 'sms' && c.telefono) {
-        // doc-5b: el SMS de la plantilla Recordatorio publicada; sin ella, el de siempre
-        const m = (await publicadoCita('recordatorio', c, { etiqueta: d.etiqueta }))?.sms
-          || `${d.etiqueta ? `${d.etiqueta}: ` : 'Recordatorio: '}cita para ${c.estudio} el ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)}. — ${await nombreClinica()}`;
-        const r = await sms(c.telefono, m); ok = r.ok;
-        await registrar(c.id, 'recordatorio', 'sms', { telefono: c.telefono, mensaje: m, ok: r.ok, error: r.error, proveedor: r.proveedor });
-      }
-      if (!ok) { errores++; continue; }
+      try { ok = await mandar(d, c); } catch (e) { console.error('[recordatorio]', resumenError(e)); }
+      if (!ok) { await soltarRecordatorio(apartado); errores++; continue; }
       enviados++;
-      await ej(`INSERT INTO agenda.cita_recordatorios (cita_id, disparo_clave, canal, fecha_envio) VALUES (:c, :k, :n, now())`, { c: c.id, k: d.clave, n: d.canal });
       await ej('UPDATE agenda.citas SET ultimo_recordatorio = now() WHERE id = :id', { id: c.id });
       const admin = copia ? await cfgTexto('smtp_admin_email') : '';
       if (admin) await correo(admin, 'Administración', `Recordatorio enviado · ${c.nombre}`, `<p>Se envió un recordatorio (<b>${(d.etiqueta || d.clave).replace(/[<>&]/g, '')}</b>) a ${c.nombre.replace(/[<>&]/g, '')} · ${c.estudio.replace(/[<>&]/g, '')} · ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)} · ${d.canal}.</p>`, `Recordatorio enviado a ${c.nombre}`);

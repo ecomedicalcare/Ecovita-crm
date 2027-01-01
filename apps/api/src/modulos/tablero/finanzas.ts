@@ -1,4 +1,5 @@
 import type { DatosRep, FinanzasDash, Hallazgo, RangoInfo } from '@ecovita/shared';
+import { resumenError } from '@/lib/http';
 import { uno } from '@/lib/pg';
 import { movimientos } from '../agenda/dinero';
 import { bloqueFinanzas } from '../reportes/finanzas';
@@ -28,7 +29,7 @@ export async function bloqueFinanzasDash(R: RangoInfo, keys: string[], kpis: Dat
     uno<{ t: number; n: number }>(`SELECT coalesce(sum(costo_final), 0)::float AS t, count(*)::int AS n FROM agenda.citas
       WHERE deleted_at IS NULL AND estado IN ('pendiente', 'confirmada') AND fecha > now() AND fecha <= now() + interval '30 days'`, {}),
     // Si falla Explorar, el resto del bloque Dinero se ve igual
-    exploraFinanzas(R.desde, R.hasta_calc).catch((e) => { console.error('[dashboard] explorar', e); return null; }),
+    exploraFinanzas(R.desde, R.hasta_calc).catch((e) => { console.error('[dashboard] explorar', resumenError(e)); return null; }),
   ]);
   const suma = (xs: { monto: number }[]) => r2(xs.reduce((a, x) => a + x.monto, 0));
   const h = suma(movHoy), a = suma(movAyer);
