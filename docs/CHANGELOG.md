@@ -8,6 +8,10 @@
   `citas.ts` (reservar y lista de espera) y `miCita.ts` (cambiar y cancelar), con el estado en `contexto.cita`. `reservar()` es la única puerta de
   las reservas en línea; nueva ruta `POST /api/publico/recepcion/cita` con las defensas y el cupo de `/api/publico/cita`. Pruebas
   `ia-5-citas-chat.test.ts` y flujo 84.
+- Zod 4 en la API y en shared (N1-03 de la auditoría: la 3 tiene una falla grave conocida). Cambios: `z.partialRecord` donde faltan claves,
+  `error` en vez de `errorMap`, `noLlego` (shared) en vez de `received`. Los números enteros ya no pasan de 9,007,199,254,740,991. Las reglas de
+  Empresas, del rango del panel y de «quién factura» van en su archivo (`empresas-esquemas`, `dashboard-rango`, `honorarios-ars-esquema`): Zod sale
+  de la carga inicial, que queda en 286 KB. Pruebas `zod-4.test.ts` y `zod-4-mensajes.test.ts`.
 - Seguridad, primera etapa (N1-08, N1-09, N1-10): `lib/auth/galletas.ts` pone las cookies de acceso con `__Secure-` y la del dispositivo de
   confianza con `__Host-` cuando hay https; las de antes valen hasta el 1-feb-2027 y luego se ignoran. Para borrar una se usa `borrarCookie`
   (`delete()` no sirve con prefijo). `img-src` ya no admite otros sitios. El despliegue va siempre por FTPS. Prueba `galletas.test.ts`.

@@ -21,7 +21,7 @@ export type PuntoFav = (typeof PUNTOS_FAV)[number]['k'];
 const mm = z.number().min(0).max(30).nullable().optional();
 export const medidaFavZ = z.object({ d: mm, dt: mm, prof: mm }).partial();
 export const ladoFavZ = z.object({
-  puntos: z.record(z.enum(PUNTOS_FAV.map((p) => p.k) as [PuntoFav, ...PuntoFav[]]), medidaFavZ).default({}),
+  puntos: z.partialRecord(z.enum(PUNTOS_FAV.map((p) => p.k) as [PuntoFav, ...PuntoFav[]]), medidaFavZ).default({}),
   hiperemia: z.enum(['si', 'no']).optional(),
   allen: z.enum(['normal', 'anormal']).optional(),
 });

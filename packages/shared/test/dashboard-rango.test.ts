@@ -1,6 +1,6 @@
 /** Inicio M3 (FRM-001): el período personalizado del panel, con el mismo tope que la API. */
 import { describe, expect, it } from 'vitest';
-import { rangoPersonalizadoSchema } from '../src/dashboard';
+import { rangoPersonalizadoSchema } from '../src/dashboard-rango';
 
 const error = (desde: string, hasta: string) => {
   const r = rangoPersonalizadoSchema.safeParse({ desde, hasta });

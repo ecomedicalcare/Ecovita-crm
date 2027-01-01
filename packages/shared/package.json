@@ -11,5 +11,5 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "dependencies": { "zod": "^3.24.1" }
+  "dependencies": { "zod": "^4.6.7" }
 }

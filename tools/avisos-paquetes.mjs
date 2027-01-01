@@ -7,7 +7,6 @@ import { spawnSync } from 'node:child_process';
 
 /** Paquete → hasta cuándo se acepta. Solo lo que ya tiene su ronda; el motivo va en docs/CHANGELOG.md. */
 const CONOCIDAS = {
-  zod: '2027-02-28',      // pasar a la versión 4 va en su propia ronda
   postcss: '2027-01-31',  // viene con Next 15 y solo se usa al compilar: se va con Next 16
 };
 
