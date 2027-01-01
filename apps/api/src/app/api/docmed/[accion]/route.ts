@@ -1,6 +1,7 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { leerYAnotar } from '@/modulos/acceso/vistas-clinicas';
 import { exigir, log, puede } from '@/modulos/docmed/comun';
 import { archivoCrm } from '@/modulos/docmed/archivo';
 import { datosEnvio, enviar as enviarDoc } from '@/modulos/docmed/envio';
@@ -18,6 +19,7 @@ type P = { accion: string };
 export const GET = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { accion }) => {
   const u = new URL(req.url), s = u.searchParams;
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const id = Number(s.get('id')) || 0, pid = Number(s.get('pid')) || 0;
   if (accion === 'archivo') return archivoCrm(s.get('r') ?? '');
   const f = Object.fromEntries(['ambito', 'tipo', 'q', 'medico', 'desde', 'hasta', 'vig', 'pid', 'page'].map((k) => [k, s.get(k)]));
   const r: Record<string, () => Promise<unknown>> = {
@@ -25,8 +27,8 @@ export const GET = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { accio
     resumen: () => pulso(s.get('ambito') ?? ''),
     documentos: () => documentos(f),
     pacientes: () => pacientes(f),
-    expediente: () => expediente(Number(s.get('pid')) || 0, s.get('ambito') ?? ''),
-    documento: () => documento(Number(s.get('id')) || 0),
+    expediente: () => leerYAnotar(q.uid, 'documentos_ver', peticionDe(req), expediente(pid, s.get('ambito') ?? ''), () => pid),
+    documento: () => leerYAnotar(q.uid, 'documento_ver', peticionDe(req), documento(id), () => id),
     buscar_pacientes: async () => ({ rows: await buscarPacientes(s.get('q') ?? '') }),
     buscar_meds: async () => ({ rows: await buscarMeds(s.get('q') ?? '') }),
     papelera: async () => { exigir(puede(q, 'puede_ver_papelera_indicaciones') || puede(q, 'puede_restaurar_indicaciones'), 'No puedes ver la papelera.'); return { rows: await enPapelera(s.get('ambito') ?? '') }; },

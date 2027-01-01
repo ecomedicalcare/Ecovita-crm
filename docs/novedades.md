@@ -16,6 +16,10 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · Bitácora: ahora queda anotado quién abrió la ficha, la historia, una evaluación, una nota o un documento de un
+  paciente. Lo anotado no se puede cambiar ni borrar.
+- Nuevo · Avisos de seguridad: avisan si alguien exporta la lista completa de pacientes, exporta fuera de horario o hace
+  muchas exportaciones seguidas.
 - Mejora · Recordatorios de citas: cada recordatorio sale una sola vez, aunque el sistema lo intente dos veces seguidas.
 - Mejora · Informes de imágenes: el asistente de IA ya no recibe el nombre, el documento, el teléfono ni las fechas que
   estén escritos en el informe. Al volver la respuesta, todo queda en su sitio.

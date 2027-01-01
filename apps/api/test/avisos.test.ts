@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { htmlCierre } from '../src/modulos/avisos/cierre-html';
 import type { Cierre } from '../src/modulos/avisos/cierre';
-import { clasificar } from '../src/modulos/avisos/reglas-seguridad';
+import { clasificar, clasificarVolumen } from '../src/modulos/avisos/reglas-seguridad';
 
 // av-4: el correo del cierre del día dice lo que hay que revisar y escapa lo que viene de la base
 const base: Cierre = {
@@ -39,6 +39,19 @@ describe('clasificar (avisos de seguridad)', () => {
     expect(clasificar({ accion: 'login', hora: '10:00', dia: 2 }, '07:00', '20:00')).toBeNull();
     expect(clasificar({ accion: 'login', hora: '22:15', dia: 2 }, '07:00', '20:00')).not.toBeNull();
     expect(clasificar({ accion: 'login', hora: '10:00', dia: 7 }, '07:00', '20:00')).not.toBeNull();
+  });
+  it('exportar avisa fuera de horario, y siempre si es la lista completa de pacientes o la bitácora', () => {
+    const dia = { hora: '10:00', dia: 2 }, noche = { hora: '22:00', dia: 2 };
+    expect(clasificar({ accion: 'exportar_citas', ...dia }, '07:00', '20:00')).toBeNull();
+    expect(clasificar({ accion: 'exportar_citas', ...noche }, '07:00', '20:00')?.titulo).toContain('fuera de horario');
+    expect(clasificar({ accion: 'exportar_mi_pago', ...noche }, '07:00', '20:00')).toBeNull();
+    expect(clasificar({ accion: 'exportar_csv', modulo: 'pacientes', ...dia }, '07:00', '20:00')?.titulo).toContain('Lista completa');
+    expect(clasificar({ accion: 'exportar_csv', modulo: 'reportes', ...dia }, '07:00', '20:00')).toBeNull();
+    expect(clasificar({ accion: 'exportar_bitacora', ...dia }, '07:00', '20:00')?.titulo).toContain('Lista completa');
+  });
+  it('el volumen avisa solo al llegar al tope', () => {
+    expect(clasificarVolumen({ exportaciones: 9, expedientes: 59 })).toEqual([]);
+    expect(clasificarVolumen({ exportaciones: 10, expedientes: 60 }).map((x) => x.clave)).toEqual(['exportaciones', 'expedientes']);
   });
   it('lo demás no avisa', () => {
     expect(clasificar({ accion: 'crear_cita', hora: '23:00', dia: 7 }, '07:00', '20:00')).toBeNull();

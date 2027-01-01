@@ -1,6 +1,7 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { leerYAnotar } from '@/modulos/acceso/vistas-clinicas';
 import { filtrosDe } from '@/modulos/notas/comun';
 import { buscarOrigenes, detalleNota, listaNotas, opcionesNotas } from '@/modulos/notas/leer';
 import { statsNotas } from '@/modulos/notas/stats';
@@ -19,13 +20,14 @@ type P = { accion: string };
 /** GET /api/notas/:accion — lecturas de Notas de evolución; mismo permiso que el CRM. */
 export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accion }) => {
   const sp = new URL(req.url).searchParams, q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const id = Number(sp.get('id')) || 0;
   if (accion === 'csv') return csvNotas(q, filtrosDe(sp), peticionDe(req));
   const r: Record<string, () => Promise<unknown>> = {
     opciones: () => opcionesNotas(q), lista: () => listaNotas(filtrosDe(sp), Number(sp.get('page')) || 1), stats: () => statsNotas(sp.get('periodo') ?? '6m'),
     medico: () => medicoFirmante(Number(sp.get('id')) || 0),
-    detalle: () => detalleNota(Number(sp.get('id')) || 0),
+    detalle: () => leerYAnotar(q.uid, 'nota_ver', peticionDe(req), detalleNota(id), () => id),
     episodio: () => episodioNotas(q, sp.get('origen') === 'consulta' ? 'consulta' : 'evaluacion', Number(sp.get('id')) || 0),
-    nota: () => contextoNota(q, Number(sp.get('id')) || 0, sp.get('origen') === 'consulta' ? 'consulta' : 'evaluacion', Number(sp.get('origen_id')) || 0), origenes: () => buscarOrigenes(sp.get('q') ?? '', Number(sp.get('paciente')) || 0),
+    nota: () => leerYAnotar(q.uid, 'nota_ver', peticionDe(req), contextoNota(q, id, sp.get('origen') === 'consulta' ? 'consulta' : 'evaluacion', Number(sp.get('origen_id')) || 0), () => id), origenes: () => buscarOrigenes(sp.get('q') ?? '', Number(sp.get('paciente')) || 0),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);

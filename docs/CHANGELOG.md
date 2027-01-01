@@ -4,6 +4,10 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Seguridad (auditoría por niveles, Nivel 6): `acceso/vistas-clinicas.ts` anota quién abre la ficha, la historia, una consulta, una
+  evaluación, una nota o un documento médico (una vez cada 10 minutos, sin nombres); `avisos/reglas-seguridad.ts` suma avisos
+  de listas completas, exportaciones fuera de horario y volumen por hora; migración 182 (`sistema.auditoria` no admite cambios
+  ni borrados; `tools/limpiar-datos.mjs` abre el candado en su transacción); guía `docs/plan-incidentes.md`.
 - Corrección: un mes que no existe (por ejemplo «2026-13») da 400 y no un error 500 en Honorarios, Nómina y cobros de empresas.
   La prueba del flujo 15 lo destapó al empezar 2027. Prueba `meses-validos.test.ts`.
 - Seguridad (auditoría por niveles, Nivel 5): el despliegue comprueba `/api/health` antes de etiquetar la versión;

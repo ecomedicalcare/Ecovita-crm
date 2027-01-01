@@ -37,7 +37,7 @@ export const TEMAS_AVISO: readonly TemaAviso[] = [
     permiso: 'puede_ver_asistencia_vivo', frecuencia: 'hora', frecuencias: ['momento', 'hora', 'cierre'] },
   { clave: 'ponche', titulo: 'Irregularidades del ponche', desc: 'Tardanzas, faltas, marcas corregidas a mano o fuera de horario', icono: 'alarm-clock',
     permiso: 'puede_avisos_ponche', frecuencia: 'momento', frecuencias: ['momento', 'hora'] },
-  { clave: 'seguridad', titulo: 'Seguridad del sistema', desc: 'Permisos cambiados, borrados para siempre y entradas fuera de horario', icono: 'shield-alert',
+  { clave: 'seguridad', titulo: 'Seguridad del sistema', desc: 'Permisos cambiados, borrados para siempre, exportaciones de listas completas y actividad fuera de lo normal', icono: 'shield-alert',
     permiso: 'puede_avisos_seguridad', frecuencia: 'momento', frecuencias: ['momento', 'hora'] },
 ];
 
