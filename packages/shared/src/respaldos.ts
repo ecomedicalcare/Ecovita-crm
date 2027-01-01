@@ -7,6 +7,26 @@ export interface Respaldo {
   sha256: string | null; huella: string; error: string | null; creado_en: string; fin_en: string | null;
   /** false = la fila está pero el archivo ya no existe en el disco. */
   hayArchivo: boolean;
+  /** Ya hay una copia comprobada en OneDrive (res-2). */
+  enNube: boolean;
+}
+
+/** Copia fuera del servidor (res-2): OneDrive de la clínica. */
+export interface EstadoNube {
+  /** La app de Microsoft está puesta en el servidor. */
+  disponible: boolean;
+  conexion: { cuenta: string; desde: string } | null;
+  copiando: boolean;
+  /** Microsoft dejó de aceptar el permiso: hay que volver a conectar. */
+  reconectar: boolean;
+  /** Pasaron más de HORAS_AVISO sin una copia completa. */
+  atrasada: boolean;
+  /** Última vez que no quedó nada por copiar. */
+  completa: string | null;
+  error: string | null;
+  archivos: { copiados: number; total: number | null };
+  /** Archivos que desaparecieron de golpe del servidor y esperan que el superadmin diga si fue a propósito; 0 = ninguno. */
+  perdidos: number;
 }
 export interface EstadoRespaldos {
   clave: { huella: string; creado_en: string } | null;
@@ -15,6 +35,7 @@ export interface EstadoRespaldos {
   ultimo: string | null;
   /** Hay un correo al que avisar si falla. */
   avisa: boolean;
+  nube: EstadoNube;
   lista: Respaldo[];
 }
 /** Se ve una sola vez: `recuperacion` no se guarda en ningún lado del servidor. */
@@ -22,6 +43,10 @@ export interface ClaveNueva { publica: string; huella: string; recuperacion: str
 
 export const activarClaveSchema = z.object({ publica: z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'Clave no válida.'), password: z.string().min(1).max(200) });
 
+export const conectarNubeSchema = z.object({ password: z.string().min(1).max(200) });
+
+/** Una copia en OneDrive se borra a los 90 días de faltar el archivo en el servidor: da tiempo a notar un borrado por error. */
+export const DIAS_SIN_ORIGINAL = 90;
 export const HORAS_AVISO = 26;
 export const GUARDAR = { diarios: 7, semanales: 4, mensuales: 12, diasManual: 30 } as const;
 

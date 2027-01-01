@@ -1,6 +1,7 @@
-# Restaurar un respaldo de Ecognia (res-1)
+# Restaurar un respaldo de Ecognia (res-1 y res-2)
 
-Un respaldo es un archivo `ecognia-AAAAMMDD-HHMMSS-N.eco` que se baja de **Base de datos › Respaldos** (solo superadmin).
+Un respaldo es un archivo `ecognia-AAAAMMDD-HHMMSS-N.eco` que se baja de **Base de datos › Respaldos** (solo superadmin)
+o de OneDrive, en `Aplicaciones/Ecognia/base` (la carpeta se llama como la app registrada en Microsoft).
 Va cifrado: sin la **clave de recuperación** no se abre, ni desde el servidor. **Restaurar no tiene botón a propósito**: la
 herramienta solo escribe en una base **vacía** y se niega si ya tiene tablas, así que nunca pisa la base real.
 
@@ -19,9 +20,13 @@ herramienta solo escribe en una base **vacía** y se niega si ya tiene tablas, a
 3. **Apuntar Ecognia a esa base** (`PGDATABASE` en `.env.production`) solo con la confirmación escrita de Carlos.
 4. Volver a importar el **padrón de RNC** de la DGII (Finanzas): es público y pesa mucho, por eso va sin filas.
 
+## Recuperar las imágenes, los PDF y los demás archivos
+Van aparte, en la carpeta `Aplicaciones/Ecognia/archivos` de OneDrive, cada uno cifrado y con un nombre que no dice nada.
+1. Bajar esa carpeta de OneDrive (se descarga en `.zip`; si son muchas, por partes) y descomprimirla.
+2. `node tools/restaurar-respaldo.mjs CARPETA_BAJADA --archivos CARPETA_PRIVADA` (la de `ARCHIVOS_DIR`). Pide la clave, pone
+   cada archivo en su sitio y no pisa los que ya estén. Si la clave cambió, se corre una vez con cada una.
+
 ## Lo que el respaldo NO trae
-- **Las imágenes, los PDF, las fotos y las firmas subidas** (carpeta privada de archivos). Se copian aparte hasta que
-  exista la copia a OneDrive (res-2).
 - **El `.env.production`.** El certificado del e-CF y las claves guardadas en la base van cifrados con `ECF_CLAVE_CIFRADO`
   (o `JWT_REFRESH_SECRET`): sin ese mismo valor, hay que volver a cargarlos. Desde `seg-claves` también van así las claves de Configuraciones (IA,
   correo, SMS, WhatsApp y JCE). Guardar una copia junto a la clave.

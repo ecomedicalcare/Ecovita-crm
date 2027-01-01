@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- res-2: copia de respaldos y archivos en OneDrive (`modulos/respaldos/nube/`, migración 180, flujo 78 con
+  `tools/simulador-onedrive.mjs`). `iniciar`/`completar` del login de Microsoft aceptan `onedrive` (pase de un solo uso). Env nuevas solo para
+  pruebas: `MICROSOFT_LOGIN_URL` y `GRAPH_BASE_URL`. Detalle en `docs/plan-respaldos.md` §8.
 - Seguridad (auditoría por niveles, Nivel 1): las rutas de `auth/` y `publico/` leen el JSON con `leerObjeto` (tope de 20 KB; 60 KB en
   las llaves de acceso), con prueba `cuerpo-publico.test.ts`. Paquetes al día: Next 15.5.31, node-forge 1.7, domutils 4.1,
   fflate 0.8.4, dompurify 3.5.3 y mysql2 3.27.

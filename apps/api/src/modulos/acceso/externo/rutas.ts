@@ -6,6 +6,8 @@ import { anotarEntrada } from '../login';
 import { destinoDe } from '../pasos';
 import { peticionDe } from '../peticion';
 import { gastarPaseVincular, resolver } from './cuenta';
+import { conectar } from '@/modulos/respaldos/nube/conexion';
+import { copiarNube } from '@/modulos/respaldos/nube/copiar';
 import { completar, iniciar } from './flujo';
 import { NOMBRE, type Proveedor } from './proveedores';
 
@@ -16,6 +18,12 @@ import { NOMBRE, type Proveedor } from './proveedores';
 const a = (req: Request, ruta: string) => NextResponse.redirect(new URL(ruta, env().APP_URL || new URL(req.url).origin), 303);
 
 export async function ida(p: Proveedor, req: Request) {
+  const paseNube = p === 'microsoft' ? new URL(req.url).searchParams.get('onedrive') : null;
+  if (paseNube) {
+    const quien = await gastarPaseVincular(paseNube, p, 'onedrive');
+    const url = quien ? await iniciar(p, req, quien, true) : null;
+    return url ? NextResponse.redirect(url, 303) : a(req, '/base-datos?onedrive=vencido');
+  }
   const pase = new URL(req.url).searchParams.get('vincular');
   const uid = pase ? await gastarPaseVincular(pase, p) : 0;
   if (pase && !uid) return a(req, '/perfil?tab=datos&externo=vencido');
@@ -27,6 +35,12 @@ export async function ida(p: Proveedor, req: Request) {
 export async function vuelta(p: Proveedor, req: Request) {
   const ps = peticionDe(req);
   const v = await completar(p, req);
+  if (!v.ok && v.onedrive) return a(req, `/base-datos?onedrive=${v.motivo}`);
+  if (v.ok && v.permiso) {
+    const r = await conectar(v.uid, v.identidad.id, v.permiso, ps);
+    if (r === 'listo') void copiarNube(); // la primera copia empieza enseguida; puede tardar horas y no se espera
+    return a(req, `/base-datos?onedrive=${r}`);
+  }
   if (!v.ok) return a(req, v.uid ? '/perfil?tab=datos&externo=fallo' : `/login?error=externo_${v.motivo}`);
   const r = await resolver(p, v.identidad, v.uid, req, ps);
   if (r.tipo === 'vinculada') return a(req, `/perfil?tab=datos&externo=${p}`);
