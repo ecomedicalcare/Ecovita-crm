@@ -41,6 +41,9 @@ const esquema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().default(''),
   MICROSOFT_CLIENT_ID: z.string().default(''),
   MICROSOFT_CLIENT_SECRET: z.string().default(''),
+  /** Direcciones de Microsoft para lo que se habla de servidor a servidor. Solo las pruebas las cambian. */
+  MICROSOFT_LOGIN_URL: z.string().url().default('https://login.microsoftonline.com'),
+  GRAPH_BASE_URL: z.string().url().default('https://graph.microsoft.com/v1.0'),
   MICROSOFT_TENANT: z.string().regex(/^[A-Za-z0-9.-]*$/).default('organizations'),
   /** Reservas desde la página web: dominios que pueden enviarlas (separados por coma) y página de «gracias» (SUCCESS_URL). */
   WEB_RESERVA_ORIGENES: z.string().default(''),

@@ -34,14 +34,16 @@ const CAMPOS = 'id, rol, activo, dosfa_activo, origen, email_verificado_en, apro
 
 // Vincular desde Mi perfil: un pase firmado de 5 minutos y un solo uso (lo gasta la ruta de ida)
 const claveVincular = () => new TextEncoder().encode(`${env().JWT_ACCESS_SECRET}:vincular`);
-export const paseVincular = (uid: number, p: Proveedor) =>
-  new SignJWT({ p, typ: 'vincular' }).setProtectedHeader({ alg: 'HS256' }).setSubject(String(uid)).setJti(randomUUID())
+/** Para qué es el pase: unir la cuenta (Mi perfil) o conectar OneDrive a los respaldos (res-2). */
+export type Motivo = 'vincular' | 'onedrive';
+export const paseVincular = (uid: number, p: Proveedor, typ: Motivo = 'vincular') =>
+  new SignJWT({ p, typ }).setProtectedHeader({ alg: 'HS256' }).setSubject(String(uid)).setJti(randomUUID())
     .setExpirationTime(Math.floor(Date.now() / 1000) + 300).sign(claveVincular());
 
-export async function gastarPaseVincular(token: string, p: Proveedor): Promise<number> {
+export async function gastarPaseVincular(token: string, p: Proveedor, typ: Motivo = 'vincular'): Promise<number> {
   try {
     const { payload } = await jwtVerify(token, claveVincular(), { algorithms: ['HS256'] });
-    if (payload.typ !== 'vincular' || payload.p !== p || !payload.jti) return 0;
+    if (payload.typ !== typ || payload.p !== p || !payload.jti) return 0;
     const n = await ej('INSERT INTO seguridad.tokens_gastados (jti, vence_en) VALUES (:j, to_timestamp(:v)) ON CONFLICT (jti) DO NOTHING', {
       j: payload.jti,
       v: Number(payload.exp),

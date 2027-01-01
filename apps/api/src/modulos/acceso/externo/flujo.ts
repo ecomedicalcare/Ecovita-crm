@@ -22,14 +22,17 @@ export const urlVuelta = (p: Proveedor, req: Request) => {
   return `${base.replace(/\/$/, '')}/api/auth/${p}/callback`;
 };
 
+/** res-2: permiso mínimo para la copia en OneDrive. Ecognia solo ve su propia carpeta (Aplicaciones/Ecognia), nada más. */
+export const PERMISO_ONEDRIVE = 'Files.ReadWrite.AppFolder';
+
 /** Ida: arma la dirección del proveedor y deja la cookie. `uid` = vincular a la cuenta con sesión (desde Mi perfil). */
-export async function iniciar(p: Proveedor, req: Request, uid = 0): Promise<string | null> {
+export async function iniciar(p: Proveedor, req: Request, uid = 0, onedrive = false): Promise<string | null> {
   const c = config(p);
   if (!c) return null;
   const estado = b64(randomBytes(24));
   const nonce = b64(randomBytes(24));
   const verificador = b64(randomBytes(32));
-  const token = await new SignJWT({ p, estado, nonce, verificador, uid })
+  const token = await new SignJWT({ p, estado, nonce, verificador, uid, onedrive })
     .setProtectedHeader({ alg: 'HS256' })
     .setJti(randomUUID())
     .setExpirationTime(Math.floor(Date.now() / 1000) + VIGENCIA_S)
@@ -41,7 +44,7 @@ export async function iniciar(p: Proveedor, req: Request, uid = 0): Promise<stri
     client_id: c.clienteId,
     response_type: 'code',
     redirect_uri: urlVuelta(p, req),
-    scope: c.alcance,
+    scope: onedrive ? `${c.alcance} offline_access https://graph.microsoft.com/${PERMISO_ONEDRIVE}` : c.alcance,
     state: estado,
     nonce,
     code_challenge: b64(createHash('sha256').update(verificador).digest()),
@@ -51,7 +54,10 @@ export async function iniciar(p: Proveedor, req: Request, uid = 0): Promise<stri
   return u.toString();
 }
 
-export type Vuelta = { ok: true; identidad: Identidad; uid: number } | { ok: false; motivo: 'cancelado' | 'vencido' | 'fallo'; uid?: number };
+type Motivo = 'cancelado' | 'vencido' | 'fallo' | 'permiso';
+/** Lo que hace falta para conectar OneDrive; solo viene cuando la ida fue para eso. */
+export interface Permiso { cuenta: string; alcance: string; refresco: string }
+export type Vuelta = { ok: true; identidad: Identidad; uid: number; permiso?: Permiso } | { ok: false; motivo: Motivo; uid?: number; onedrive?: boolean };
 
 /** Vuelta: comprueba el estado, canjea el código y verifica el id_token. Gasta la cookie pase lo que pase. */
 export async function completar(p: Proveedor, req: Request): Promise<Vuelta> {
@@ -67,9 +73,10 @@ export async function completar(p: Proveedor, req: Request): Promise<Vuelta> {
   } catch {
     return { ok: false, motivo: 'vencido' };
   }
-  const uid = Number(s.uid) || 0;
-  const mal = (motivo: 'cancelado' | 'vencido' | 'fallo') => ({ ok: false as const, motivo, uid });
-  if (q.get('error')) return mal('cancelado');
+  const uid = Number(s.uid) || 0, onedrive = s.onedrive === true;
+  const mal = (motivo: Motivo) => ({ ok: false as const, motivo, uid, onedrive });
+  // AADSTS65001/90094/90095: la organización exige que un administrador apruebe el permiso
+  if (q.get('error')) return mal(onedrive && /AADSTS(65001|90094|90095)/.test(q.get('error_description') ?? '') ? 'permiso' : 'cancelado');
   if (s.p !== p || typeof s.estado !== 'string' || s.estado !== q.get('state') || !q.get('code')) return mal('vencido');
   // Un solo uso: la misma cookie no sirve dos veces aunque alguien la copie
   const n = await ej('INSERT INTO seguridad.tokens_gastados (jti, vence_en) VALUES (:j, to_timestamp(:v)) ON CONFLICT (jti) DO NOTHING', {
@@ -91,13 +98,16 @@ export async function completar(p: Proveedor, req: Request): Promise<Vuelta> {
       }),
       signal: AbortSignal.timeout(10_000),
     });
-    const t = (await r.json()) as { id_token?: string };
+    const t = (await r.json()) as { id_token?: string; refresh_token?: string; scope?: string };
     if (!r.ok || !t.id_token) return mal('fallo');
     if (!jwks.has(c.claves)) jwks.set(c.claves, createRemoteJWKSet(new URL(c.claves)));
     const { payload } = await jwtVerify(t.id_token, jwks.get(c.claves)!, { audience: c.clienteId, algorithms: ['RS256'], clockTolerance: 60 });
     if (payload.nonce !== s.nonce) return mal('fallo');
     const identidad = identidadDe(p, payload);
-    return identidad ? { ok: true, identidad, uid } : mal('fallo');
+    if (!identidad) return mal('fallo');
+    if (!onedrive) return { ok: true, identidad, uid };
+    const cuenta = [payload.email, payload.preferred_username, payload.name].find((x) => typeof x === 'string' && x) as string | undefined;
+    return { ok: true, identidad, uid, permiso: { cuenta: (cuenta ?? 'Cuenta de Microsoft').slice(0, 160), alcance: t.scope ?? '', refresco: t.refresh_token ?? '' } };
   } catch {
     return mal('fallo');
   }

@@ -3,6 +3,11 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 1-ene-2027
+- res-2: copia de respaldos y archivos en OneDrive (`modulos/respaldos/nube/`, migración 179, flujo 78 con
+  `tools/simulador-onedrive.mjs`). `iniciar`/`completar` del login de Microsoft aceptan `onedrive` (pase de un solo uso). Env nuevas solo para
+  pruebas: `MICROSOFT_LOGIN_URL` y `GRAPH_BASE_URL`. Detalle en `docs/plan-respaldos.md` §8.
+
 ## 31-dic-2026
 - Configuración › Communication Hub: `clavesSmtp(host)` en `hub/claves.ts` (no en shared: el JS inicial está en su tope) dice qué es Usuario y
   Contraseña por servidor (Mailjet = API Key / Secret Key, SendGrid = apikey, Resend = resend…) y va entre paréntesis en

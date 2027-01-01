@@ -221,6 +221,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Trampa: `tools/iisnode-server.js` usa la PRIMERA aparición de cada variable del `.env`; `DROP OWNED` borra el esquema
 > `public` (crearlo antes de `pg_restore`).
 
+> **Respaldos · res-2 (1-ene).** Copia en OneDrive del respaldo diario y de los archivos subidos, cifrada, desde
+> `/base-datos` (`modulos/respaldos/nube/`, migración 179, `docs/plan-respaldos.md` §8). Usa la app de Microsoft del login y
+> su misma dirección de retorno. Falta que Carlos toque «Conectar OneDrive» en producción. Sigue res-3.
+
 > **`map-1` · Vista aplicaciones (30-dic).** Preferencia `navegacion` (`lateral` | `apps`) en Personalizar › Menú, `data-nav`
 > en `<html>` desde `prepintado.ts`, `marco/navegacion.ts` (`useNavegacion`, `ponerNavegacion`, que pasa por
 > `usePreferencias`). Celular: con `lateral` la 5.ª pestaña es «Menú» (abre el cajón); con `apps`, «Apps» y el botón del
@@ -392,7 +396,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > en `/base-datos` › Respaldos y herramienta para restaurar en una base vacía (`docs/restaurar-respaldo.md`). Migración
 > **148** (la 149 es del Consultorio; la siguiente es la 150). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
 > recuperación en producción y descargue un respaldo antes de lim-2 (30-dic), más la copia por FTP de la carpeta privada.
-> Sigue res-2: copia en OneDrive, archivos incluidos (necesita la app de Microsoft con permisos de Graph).
+> res-2 hecha el 1-ene (arriba). Sigue res-3: prueba mensual automática de restaurar.
 
 > **Parte B · Evaluación médica, fallas primero (24-dic, Carlos: «tiene varios inconvenientes»).** Lo lleva esta cuenta;
 > **Pacientes lo lleva la otra** (aquí quedó un avance sin PR en la rama `claude/project-thread-xmkxsy`). Corregidas 9

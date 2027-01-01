@@ -48,7 +48,10 @@
    MICROSOFT_TENANT=…   (el Id. de directorio)
    ```
 7. Reinicie la API. El botón «Continuar con Microsoft» aparece en el login.
-8. **Anote en el calendario** cuándo vence el secreto. Antes de esa fecha se crea uno nuevo y se cambia en el `.env`.
+8. La copia de los respaldos en OneDrive (res-2) usa esta misma app y no necesita otra dirección de retorno. El permiso
+   `Files.ReadWrite.AppFolder` se acepta al tocar **Conectar OneDrive**; si la organización no deja aceptarlo, un
+   administrador lo agrega en **Permisos de API** (Microsoft Graph, delegado) y concede el consentimiento.
+9. **Anote en el calendario** cuándo vence el secreto. Antes de esa fecha se crea uno nuevo y se cambia en el `.env`.
 
 ## C. Cómo se usa después
 - Una persona entra con Google o Microsoft solo si en Ecognia ya existe un usuario con **el mismo correo**. La primera
