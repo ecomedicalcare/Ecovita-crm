@@ -12,7 +12,7 @@ import { normalizar } from '../eco/texto';
 export interface Identidad { nombre: string; apellido: string; cedula: string; pasaporte: string }
 const CASOS = BANCO_IA.flatMap((c) => [c.tipo, c.pedido, c.indicacion ?? '']), GUIAS = BIBLIOTECA_IA.flatMap((g) => [g.titulo, g.fuente, g.texto, ...g.claves]);
 /** Palabras de un informe, aunque alguien se apellide así, y nombres propios de signos, medidas y clasificaciones. */
-const CLINICAS: ReadonlySet<string> = new Set([...[...CASOS, ...GUIAS].flatMap((t) => palabras(t).map((p) => p.n)),
+export const CLINICAS: ReadonlySet<string> = new Set([...[...CASOS, ...GUIAS].flatMap((t) => palabras(t).map((p) => p.n)),
   ...('cuello cabeza cola cuerpo cara brazo mano pie pierna rodilla hombro codo cadera espalda pecho seno senos mama mamas pared paredes luz vaso vasos canal espinal medula columna costilla costillas lobulo lobulos istmo '
   + 'higado vesicula bazo pancreas rinon rinones vejiga prostata utero ovario ovarios tiroides corazon aorta vena venas porta arteria arterias pulmon pulmones cerebro hueso huesos tendon tendones ligamento menisco talon talones '
   + 'derecho derecha izquierdo izquierda superior inferior anterior posterior medio media medial lateral central interno interna externo externa alto alta bajo baja mayor menor grande corto corta largo larga recto recta grueso gruesa delgado delgada plano plana '
@@ -31,7 +31,7 @@ const TITULO = new Set('dr dra sr sra srta lic licda ing don dona doctor doctora
 const FAMILIA = new Set('madre padre esposo esposa hijo hija hermano hermana tutor tutora abuela abuelo tia tio'.split(' '));
 const LUGAR = /^(?:santo domingo|puerto plata|san (?:juan|francisco|pedro|cristobal|jose)(?: de \w+)?|santiago(?: de \w+)?|la romana)$/;
 /** «Paciente Hipertenso», «Diabética», «Politraumatizado»: un antecedente, no un nombre. Los nombres corrientes con esa forma (Mónica) ya se conocen. */
-const ADJETIVO = /(?:[iao]s|ic|ad|id|iv|ens|ent)[oa]s?$|(?:al|ente|ante|able)s?$/;
+export const ADJETIVO = /(?:[iao]s|ic|ad|id|iv|ens|ent)[oa]s?$|(?:al|ente|ante|able)s?$/;
 /** Una letra de diferencia: «Yokasty» por «Yokasti». */
 function casi(a: string, b: string): boolean {
   if (a === b) return true;
@@ -42,7 +42,7 @@ function casi(a: string, b: string): boolean {
 }
 
 /** Los nombres de una línea, tal como están escritos. `mio`: las palabras del nombre del paciente del estudio. */
-function deLinea(t: string, pac: ReadonlySet<string>, mio: readonly string[]): string[] {
+export function deLinea(t: string, pac: ReadonlySet<string>, mio: readonly string[]): string[] {
   const ps = palabras(t), out: string[] = [];
   // Un informe escrito todo en mayúsculas: ahí la mayúscula no dice nada
   const largas = ps.filter((p) => p.w.length > 3), gritada = largas.length > 2 && largas.filter((p) => p.w === p.w.toUpperCase()).length > largas.length * 0.6;

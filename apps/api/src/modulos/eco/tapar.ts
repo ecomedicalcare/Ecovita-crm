@@ -58,7 +58,7 @@ const hayPaciente = async (todas: string[]) => !!(await uno(`SELECT 1 AS si FROM
   WHERE regexp_split_to_array(sistema.sin_tildes(x.nombre || ' ' || coalesce(x.apellido, '')), '[ -]+') @> :n::text[] LIMIT 1`, { n: todas }));
 
 /** Los nombres de un texto, tal como están escritos. */
-async function nombresDe(t: string, pac: ReadonlySet<string>): Promise<string[]> {
+export async function nombresDe(t: string, pac: ReadonlySet<string>): Promise<string[]> {
   const ps = palabras(t), out: string[] = [], todoMayus = t === t.toUpperCase();
   const conocido = (x: Palabra) => pac.has(x.n) || NOMBRES_COMUNES.has(x.n);
   for (let i = 0; i < ps.length; i++) {

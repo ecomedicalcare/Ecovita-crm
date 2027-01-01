@@ -3,7 +3,7 @@ import { HttpError, resumenError } from '@/lib/http';
 import { ahoraRd, hoyRd, sumarDias } from '../agenda/comun';
 import { configReserva, horasReserva, semanaReserva } from '../agenda/web/publico';
 import { LINEA_SALUD_MENTAL, TEXTO_CRISIS, TEXTO_CRISIS_EN, TEXTO_EMERGENCIA, TEXTO_EMERGENCIA_EN, alarma, type Alarma } from './alarmas';
-import { entender, respuestaClinica, seQuedoCorta, type Entendido } from './entender';
+import { entender, respuestaClinica, nombraOtro, seQuedoCorta, sinEseDia, type Entendido } from './entender';
 import { EN, ES, type Dichos } from './dichos';
 import { entenderEn, restoEn } from './entenderEn';
 import { interpretar, type PedidoIa } from './ia';
@@ -56,15 +56,19 @@ export async function contestar(cfg: ConfigReserva, { texto, contexto, elige, id
   // «¿Aceptan Senasa?»: basta el nombre de la ARS
   if (!e.servicios.length && (!e.tema || e.tema === 'reservar') && arsDe(cfg, texto)) e.tema = 'seguro';
   // Ronda 4 · Solo si las reglas se quedaron cortas. Si la IA falla, contestan las reglas como siempre
+  const resto = en ? restoEn(texto) : sacarCuando(texto, ahoraRd()).resto;
   let conIa = false, aviso = '';
-  if (ia && seQuedoCorta(e, texto, en ? restoEn(texto) : sacarCuando(texto, ahoraRd()).resto)) {
+  if (ia && seQuedoCorta(e, texto, resto)) {
     try {
       const x = await interpretar(ia, e, texto, contexto, cfg.servicios, hoyRd());
       if (x?.alarma) return await deAlarma(x.alarma, 'ia');
       if (x) { e = x.e; conIa = true; }
     } catch (f) { aviso = f instanceof HttpError ? f.message : 'La IA no contestó.'; console.warn('[recepcion] sin IA:', resumenError(f)); }
   }
-  const r = await porTema(cfg, e, texto, contexto, D), sabe = !!e.tema && e.tema !== 'otro_servicio';
+  if (!conIa) e = sinEseDia(e, texto);
+  // Nombró otra cosa, o el día que no puede: lo que venía de antes ya no vale
+  const otro = nombraOtro(e, resto), ctx = { item: otro ? 0 : contexto.item, fecha: e.menos ? '' : contexto.fecha, turno: contexto.turno };
+  const t = await porTema(cfg, e, texto, ctx, D), r = { ...t, contexto: { ...ctx, ...t.contexto } }, sabe = !!e.tema && e.tema !== 'otro_servicio';
   await anotarUso(sabe ? 'respuesta' : 'no_entendida', e.tema, texto, conIa && sabe);
   return fin(r, e.tema, { como: conIa ? 'ia' : sabe ? 'reglas' : 'nadie', entendio: e, aviso });
 }
@@ -165,7 +169,7 @@ async function turnos(cfg: ConfigReserva, s: ServicioWeb, e: Entendido, ctx: Con
   let desde = fecha && fecha > primero && fecha <= limite ? sumarDias(fecha, 1) : primero;
   for (let i = 0; i < 3 && dias.length < MAX_DIAS && desde <= limite; i++, desde = sumarDias(desde, 7)) {
     for (const d of (await semanaReserva(desde, s.id)).dias) {
-      if (!d.libres || dias.length >= MAX_DIAS) continue;
+      if (!d.libres || d.fecha === e.menos || dias.length >= MAX_DIAS) continue;
       const h = await libres(d.fecha);
       if (h.length) dias.push({ fecha: d.fecha, horas: h.slice(0, 4) });
     }

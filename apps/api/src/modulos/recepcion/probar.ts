@@ -36,10 +36,14 @@ export async function pasarBanco(q: Quien, p: Peticion): Promise<ResultadoBanco>
   if (!c.clave) throw new HttpError(422, 'Falta la clave de una IA. Ponla en Configuración › IA y APIs.', 'ia');
   if (!(await permitir(`recepcion-banco:${q.uid}`, 3, 600))) throw new HttpError(429, 'Ya se probó tres veces en 10 minutos. Espera un poco.', 'limite');
   const ahora = ahoraRd(), hoy = hoyRd(), fallos: ResultadoBanco['fallos'] = [];
+  let hechas = 0, caida: Error | null = null;
   for (let n = 0; n < BANCO.length; n += 4) {
-    const r = await Promise.all(BANCO.slice(n, n + 4).map((x) => revisar(x, ahora, (e, t) => interpretar({ c, quien: '', uid: q.uid }, e, t, { item: 0, fecha: '', turno: '' }, CATALOGO_BANCO, hoy))));
-    fallos.push(...r.flatMap((x) => x.fallo ?? []));
+    const r = await Promise.all(BANCO.slice(n, n + 4).map((x) => revisar(x, ahora, (e, t) => interpretar({ c, quien: '', uid: q.uid, solo: true }, e, t, { item: 0, fecha: '', turno: '' }, CATALOGO_BANCO, hoy))
+      // Una que falle no bota las que ya se pagaron
+      .then((y) => { if (y.usoIa) hechas++; return y.fallo; }, (f: Error) => { caida ??= f; return { frase: x.frase, esperado: 'una respuesta', dio: f instanceof HttpError ? f.message : 'La IA no contestó.' }; })));
+    fallos.push(...r.flatMap((x) => x ?? []));
   }
+  if (caida && !hechas) throw caida;
   const bien = BANCO.length - fallos.length;
   await registrarLog(q.uid, 'probar', 'configuracion', `Recepcionista: ${bien} de ${BANCO.length} frases de prueba bien con la IA`, p);
   return { total: BANCO.length, bien, fallos };

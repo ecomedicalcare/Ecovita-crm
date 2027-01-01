@@ -68,7 +68,7 @@ test('se conversa con ella en Configuración antes de encenderla', async ({ page
   await expect(page.getByText('Es una prueba: aquí no se reserva.').first()).toBeVisible();
   await expect(page).toHaveURL(/configuracion/);
   await z.getByRole('button', { name: 'Pasar las frases' }).click();
-  await expect(z.getByText(/^\d+ de 26 frases bien$/)).toBeVisible({ timeout: 30_000 });
+  await expect(z.getByText(/^\d+ de 30 frases bien$/)).toBeVisible({ timeout: 30_000 });
   expect((await (await sesion(request)).leer('eco/admin/recepcion')).resumen).toEqual(antes);
 });
 

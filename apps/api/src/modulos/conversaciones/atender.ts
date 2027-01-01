@@ -97,7 +97,7 @@ async function pensar(cfg: ConfigReserva, c: Conversacion, e: Entrante): Promise
   return { m, contexto: { ...r.contexto, menu: m.opciones.map((x) => x.id) } };
 }
 const textoPersona = (cfg: ConfigReserva) => `Le paso con alguien de la clínica, que le contesta por aquí en cuanto pueda. ${textoHorario(cfg.horario)}\n\nSi es una emergencia, llame al 911.`;
-const bienvenida = (cfg: ConfigReserva) => `Le atiende la recepcionista en línea${cfg.clinica.nombre ? ` de ${cfg.clinica.nombre}` : ''}, una asistente automática. No envíe por aquí datos médicos.${env().APP_URL ? ` Aviso de privacidad: ${env().APP_URL.replace(/\/$/, '')}/privacidad` : ''}`;
+const bienvenida = (cfg: ConfigReserva, conIa: boolean) => `Le atiende la recepcionista en línea${cfg.clinica.nombre ? ` de ${cfg.clinica.nombre}` : ''}, una asistente automática${conIa ? '; una inteligencia artificial puede ayudar a entender lo que escribe' : ''}. No envíe por aquí datos médicos.${env().APP_URL ? ` Aviso de privacidad: ${env().APP_URL.replace(/\/$/, '')}/privacidad` : ''}`;
 
 export async function atender(id: number, e: Entrante, nueva = false): Promise<void> {
   const cuenta = await cuentaDe(e.canal), c = await cargar(id);
@@ -129,7 +129,7 @@ export async function atender(id: number, e: Entrante, nueva = false): Promise<v
   }
 
   const cfg = await configReserva(), { m, contexto, persona, grave: vista } = await pensar(cfg, c, e);
-  if (!c.avisada && !vista) m.texto = `${bienvenida(cfg)}\n\n${m.texto}`;
+  if (!c.avisada && !vista) m.texto = `${bienvenida(cfg, !!(await iaRecepcion()))}\n\n${m.texto}`;
   await ej('UPDATE sistema.conversaciones SET contexto = :x::jsonb, avisada = avisada OR :a WHERE id = :id', { id, x: JSON.stringify(contexto), a: !vista });
   if (vista) await avisarClinica(c, vista);
   if (persona) await avisarClinica(c, null, true);

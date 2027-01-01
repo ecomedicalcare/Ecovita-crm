@@ -161,7 +161,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
     calendario; **nada de lo que escribe le llega al paciente**. Si falla, tarda 8 segundos o llega al tope, contestan las reglas. Si ve una
     emergencia que las reglas no vieron, manda al 911 y avisa a la clínica. Usa el modelo más barato del proveedor elegido.
   - **Probar la recepcionista** (misma pantalla, solo superadministrador): se conversa con ella apagada o encendida, con IA o sin ella; dice
-    quién entendió y qué sacó. No reserva ni cuenta en las cifras. «Pasar las frases» corre el banco (`recepcion/banco.ts`, 26 frases con su
+    quién entendió y qué sacó. No reserva ni cuenta en las cifras. «Pasar las frases» corre el banco (`recepcion/banco.ts`, 30 frases con su
     respuesta correcta): al cambiar de modelo o de instrucciones no puede dar menos que antes. Una frase nueva que falle se agrega ahí.
 - **Dinero y e-CF (eco-2, 26-dic-2026):** contesta lo facturado (contra el período anterior), lo cobrado por método, por
   cobrar, por pagar, disponible, gastos, ganancia, ITBIS, comprobantes que quedan y estado de los e-CF. Cada cifra usa la

@@ -82,7 +82,7 @@ export function serviciosDe(texto: string, servicios: readonly ServicioWeb[]): S
 
 /** Palabras corrientes que acompañan a una pregunta y no nombran nada: con ellas solas no hace falta la IA. */
 const CORRIENTES = new Set(palabrasDe('hola buenas buenos dias tardes noches libre libres hoy manana tarde noche temprano lunes martes miercoles jueves viernes sabado domingo otro otra algun alguna disponible agendar sacar poder puedo gracias por favor '
-  + 'hello good free time times have there you your see when available with and are see book'));
+  + 'mismo misma vez rato monday tuesday wednesday thursday friday saturday sunday hello good free time times have there you your see when available with and are see book'));
 /** «No puedo el lunes», «menos el sábado». */
 export const NIEGA = /\b(no|menos|excepto|salvo|except|not|can'?t)\b/i;
 const PIDE_SERVICIO = new Set<Tema>(['reservar', 'precio', 'preparacion']);
@@ -94,12 +94,22 @@ export function seQuedoCorta(e: Entendido, texto: string, resto = texto): boolea
   if (!e.tema || e.tema === 'otro_servicio') return true;
   // «Ok, ¿y puedo ir con mi hijo de tres años?»: la palabra de cortesía no es lo que dijo
   if (e.tema === 'gracias') return palabrasDe(texto).length > 4;
+  // Lo que cuenta un malestar, o va largo junto a otra cosa, puede esconder una emergencia que las reglas no conocen
+  if (e.tema === 'clinico') return true;
+  if (e.tema === 'resultados' || e.tema === 'persona' || e.tema === 'mi_cita') return palabrasDe(texto).length > 6;
   // «El lunes no puedo, pero el martes sí»: el día que hallaron las reglas puede ser el que no quiere
   if (e.tema === 'reservar' && e.fecha && NIEGA.test(texto)) return true;
   if (!PIDE_SERVICIO.has(e.tema) || e.exacto || (e.claro && e.tema !== 'reservar')) return false;
   const dichas = e.servicios.flatMap((s) => [...palabrasDe(s.nombre), ...palabrasDe(s.categoria)]);
-  return conPeso(resto).some((p) => !CORRIENTES.has(p) && !/^\d/.test(p) && !dichas.some((y) => igual(p, y)));
+  return ajenas(resto).some((p) => !dichas.some((y) => igual(p, y)));
 }
+const ajenas = (resto: string) => conPeso(resto).filter((p) => !CORRIENTES.has(p) && !/^\d/.test(p));
+/** ¿Nombra algo que no se reconoció («la muela»)? Entonces no es el estudio del que se venía hablando, y se pregunta cuál. */
+export const nombraOtro = (e: Entendido, resto: string) => e.tema === 'otro_servicio' || (PIDE_SERVICIO.has(e.tema) && !e.servicios.length && ajenas(resto).length > 0);
+/** «El lunes no puedo», «cualquier día menos el lunes». */
+const NO_ESE = /\b(no (puedo|podria|podre|me (sirve|conviene|queda bien)|estoy|voy a estar)|menos|excepto|salvo)\b/;
+/** Sin la IA: el único día que dijo es el que no quiere. */
+export const sinEseDia = (e: Entendido, texto: string): Entendido => (e.tema === 'reservar' && e.fecha && NO_ESE.test(normalizar(texto)) ? { ...e, fecha: '', menos: e.fecha } : e);
 
 export interface Entendido {
   tema: Tema;
@@ -110,6 +120,8 @@ export interface Entendido {
   fecha: string;
   hora: string | null;
   turno: ContextoRecepcion['turno'];
+  /** El día que dijo que no puede. */
+  menos?: string;
 }
 export function entender(texto: string, servicios: readonly ServicioWeb[], ahora: string): Entendido {
   const s = normalizar(texto), hoy = ahora.slice(0, 10), c = sacarCuando(texto, ahora);

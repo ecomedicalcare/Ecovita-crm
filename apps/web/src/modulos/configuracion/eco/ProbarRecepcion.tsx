@@ -43,6 +43,7 @@ function Banco() {
 /** Ronda 4 (Carlos, 1-ene-2027) · Conversar con la recepcionista antes de encenderla. No reserva ni cuenta en sus cifras. */
 export function ProbarRecepcion({ conIa, encendida }: { conIa: boolean; encendida: boolean }) {
   const [turnos, setTurnos] = useState<Turno[]>([]), [texto, setTexto] = useState(''), [ia, setIa] = useState(encendida && conIa), [ocupado, setOcupado] = useState(false);
+  const campo = useRef<HTMLInputElement>(null), enfocar = () => { if (!matchMedia('(pointer: coarse)').matches) campo.current?.focus(); }; // lo tocado desaparece: el foco va a la caja
   const n = useRef(0), ctx = useRef(NUEVO), caja = useRef<HTMLDivElement>(null);
   // Solo se mueve la conversación, no la página: baja hasta la última pregunta
   useEffect(() => {
@@ -53,7 +54,7 @@ export function ProbarRecepcion({ conIa, encendida }: { conIa: boolean; encendid
   const preguntar = async (t: string, elige = 0) => {
     const q = t.trim();
     if (ocupado || !q) return;
-    setTexto(''); setOcupado(true); mas({ mio: q });
+    setTexto(''); setOcupado(true); enfocar(); mas({ mio: q });
     try {
       const x = await api.probarRecepcion({ texto: q, elige, contexto: ctx.current, idioma: 'es', ia });
       ctx.current = x.r.contexto;
@@ -65,13 +66,13 @@ export function ProbarRecepcion({ conIa, encendida }: { conIa: boolean; encendid
     <Card className="gap-6 p-6 max-sm:p-4" role="region" aria-label="Probar la recepcionista">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1 basis-60"><h3 className="m-0 text-base font-semibold">Probar la recepcionista</h3><p className="m-0 text-sm text-muted-foreground">Escríbele como un paciente, aunque esté apagada. Aquí no se reserva ni cuenta en las cifras.</p></div>
-        {turnos.length > 0 && <Boton variante="ghost" className="max-sm:w-full pointer-coarse:min-h-12" disabled={ocupado} onClick={() => { setTurnos([]); ctx.current = NUEVO; }}>Empezar de nuevo</Boton>}
+        {turnos.length > 0 && <Boton variante="ghost" className="max-sm:w-full pointer-coarse:min-h-12" disabled={ocupado} onClick={() => { setTurnos([]); ctx.current = NUEVO; enfocar(); }}>Empezar de nuevo</Boton>}
       </div>
       {conIa && <div className="pointer-coarse:*:min-h-12"><Interruptor checked={ia} onChange={(e) => setIa(e.target.checked)} etiqueta="Usar la IA en esta prueba" /></div>}
       {turnos.length === 0 ? (
         <div className="flex flex-wrap gap-2">{EJEMPLOS.map((o) => <Boton key={o} variante="soft" className="h-auto min-h-12 max-w-full px-4 py-2 text-left whitespace-normal" onClick={() => void preguntar(o)}>{o}</Boton>)}</div>
       ) : (
-        <div ref={caja} role="log" aria-label="Conversación de prueba" aria-busy={ocupado} tabIndex={0} className="flex max-h-128 flex-col gap-6 overflow-y-auto overscroll-contain">
+        <div ref={caja} role="log" aria-label="Conversación de prueba" aria-busy={ocupado} tabIndex={0} className="scroll-sutil -m-2 flex max-h-128 flex-col gap-6 overflow-y-auto overscroll-contain p-2">
           {turnos.map((t, i) => 'mio' in t ? (
             <div key={t.id} data-ultima={i === ultimoMio ? '' : undefined} className="max-w-5/6 self-end"><BurbujaChat propio><span className="sr-only">Tú: </span>{t.mio}</BurbujaChat></div>
           ) : 'falla' in t ? (
@@ -87,7 +88,7 @@ export function ProbarRecepcion({ conIa, encendida }: { conIa: boolean; encendid
         </div>
       )}
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void preguntar(texto); }}>
-        <InputGroup className="h-12 min-w-0 flex-1"><InputGroupInput aria-label="Pregunta de prueba" placeholder="Escribe como un paciente" value={texto} maxLength={300} enterKeyHint="send" autoComplete="off" onChange={(e) => setTexto(e.target.value)} /></InputGroup>
+        <InputGroup className="h-12 min-w-0 flex-1"><InputGroupInput ref={campo} aria-label="Pregunta de prueba" placeholder="Escribe como un paciente" value={texto} maxLength={300} enterKeyHint="send" autoComplete="off" onChange={(e) => setTexto(e.target.value)} /></InputGroup>
         <Boton type="submit" variante="soft" icono="send" className="size-12 min-h-12 flex-none px-0" aria-label="Preguntar" title="Preguntar" disabled={ocupado || !texto.trim()} />
       </form>
       {conIa && <Banco />}

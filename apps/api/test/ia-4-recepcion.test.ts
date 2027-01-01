@@ -22,6 +22,7 @@ const { sacarCuando } = await import('../src/modulos/eco/cuando');
 const { entenderEn, restoEn } = await import('../src/modulos/recepcion/entenderEn');
 const { EN, ES } = await import('../src/modulos/recepcion/dichos');
 const { interpretar, unir } = await import('../src/modulos/recepcion/ia');
+const { taparFrase } = await import('../src/modulos/recepcion/nombres');
 const { contestar } = await import('../src/modulos/recepcion/responder');
 const { iaRecepcion } = await import('../src/modulos/recepcion/ajustes');
 const { hoyRd } = await import('../src/modulos/agenda/comun');
@@ -66,6 +67,13 @@ describe('lo que sale de la clínica', () => {
   });
 });
 
+describe('los nombres de un chat', () => {
+  it.each([['soy yokasti paredes y quiero una sono', 'yokasti|paredes'], ['mi nombre es rosa blanco', 'rosa|blanco'], ['es para ana delgado el sábado', 'ana|delgado'], ['cita a nombre de juan de la cruz por favor', 'juan|cruz'], ['me llamo Wilkin Peralta, busco cita', 'Wilkin|Peralta']])('%s', async (t, re) => {
+    expect((await taparFrase(t)).propios[0]).not.toMatch(new RegExp(re, 'i'));
+  });
+  it.each(['soy diabética y quiero verme los riñones', 'una sono de la barriga', 'es para una placa de la rodilla', 'soy paciente de ustedes'])('no tapa de más: %s', async (t) => { expect((await taparFrase(t)).propios[0]).toBe(t); });
+});
+
 describe('lo que se acepta de la IA', () => {
   const antes = entender('algo raro', CATALOGO_BANCO, AHORA);
   const u = (j: object, t = 'algo raro', a = antes) => unir(a, JSON.parse(dice(j).texto), CATALOGO_BANCO, t, HOY);
@@ -106,6 +114,32 @@ describe('cómo contesta', () => {
     expect(x.r.texto).toBe(ES.noSe);
   });
   it('en la prueba no cuenta en las cifras', async () => { await pide('por dónde les queda el metro', { prueba: true }); await pide('me duele el pecho', { prueba: true }); expect(usos()).toHaveLength(0); });
+});
+
+describe('lo que encontró la revisión', () => {
+  const despues = (texto: string, mas = {}, fecha = '') => contestar(CFG, { texto, contexto: { item: 1, fecha, turno: '' }, elige: 0 }, true, { ia, ...mas });
+  it.each([true, false])('si nombra otra cosa, no hereda el estudio de antes (con IA: %s)', async (con) => {
+    m.llamar.mockResolvedValue(dice({ tema: 'reservar', servicios: [99] }));
+    for (const t of ['quiero sacar una cita para la resonancia', 'cuánto cuesta verme la muela']) {
+      const x = await despues(t, con ? {} : { ia: null });
+      expect(x.r.texto).not.toContain('abdominal');
+      expect(x.r.turnos).toBeUndefined();
+      expect(x.r.contexto.item).toBe(0);
+    }
+  });
+  it('si no nombra nada, sigue con el mismo', async () => { expect((await despues('¿y el sábado en la mañana?', { ia: null })).r.contexto.item).toBe(1); expect((await despues(ES.quePrep)).r.contexto.item).toBe(1); });
+  it.each([true, false])('no ofrece el día que dijo que no puede (con IA: %s)', async (con) => {
+    m.llamar.mockResolvedValue(dice({ tema: 'reservar', servicios: [1], seguro: true }));
+    const lunes = entender('el lunes', CATALOGO_BANCO, `${hoyRd()} 09:00`).fecha, x = await despues('el lunes no puedo', con ? {} : { ia: null }, lunes);
+    expect(x.r.turnos?.length).toBeGreaterThan(0);
+    expect(x.r.turnos!.map((t) => t.fecha)).not.toContain(lunes);
+  });
+  it('un malestar se consulta, pero la IA no elige el estudio por la persona', async () => {
+    m.llamar.mockResolvedValue(dice({ tema: 'reservar', servicios: [6], seguro: true }));
+    const x = await pide('me duele la rodilla');
+    expect(m.llamar).toHaveBeenCalled();
+    expect(x.r.turnos).toBeUndefined();
+  });
 });
 
 describe('banco de frases', () => {
