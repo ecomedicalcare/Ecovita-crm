@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- res-3: prueba mensual de restauración (`modulos/respaldos/probar.ts`, migración 191, acción `probar`, flujo 47). Detalle en
+  `docs/plan-respaldos.md` §9.
 - Papelera pap-2 (API, sin pantalla todavía): `POST /api/papelera/restaurar` en los 21 tipos, hasta 100 a la vez.
   `papelera/restaurar.ts` llama a la función de cada módulo (`devolver…`, separada de la que revisa permisos); `lib/borrado.ts` ›
   `volverDeLaPapelera`; `agenda/restaurar.ts` y `historia/restaurar.ts` nuevos. Choques por tipo en `tipos-sql.ts`. Las cuentas de

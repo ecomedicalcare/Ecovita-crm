@@ -22,16 +22,27 @@ function EstadoFila({ r }: { r: Respaldo }) {
   return (
     <span className="flex flex-wrap gap-2">
       {r.hayArchivo ? <Insignia tono="ok" punto>Listo</Insignia> : <Insignia tono="aviso" punto>Falta el archivo</Insignia>}
+      {r.prueba === 'bien' && <Insignia tono="ok">Restauración probada</Insignia>}
+      {r.prueba === 'en_curso' && <Insignia tono="info" punto>Probando</Insignia>}
+      {r.prueba === 'mal' && <Insignia tono="peligro">No pasó la prueba</Insignia>}
+      {r.prueba === 'no_pudo' && <Insignia tono="aviso">Sin probar</Insignia>}
       {r.enNube && <Insignia tono="info">En OneDrive</Insignia>}
     </span>
   );
 }
 
+/** Lo que se dice al terminar: primero el respaldo y, si se probó, cómo salió la prueba. */
+const resultado = (r: Respaldo): ['ok' | 'error', string] =>
+  r.estado !== 'listo' ? ['error', `El respaldo falló. ${r.error ?? ''}`]
+    : r.prueba === 'mal' ? ['error', `El respaldo no pasó la prueba de restauración. ${r.pruebaError ?? ''}`]
+      : r.prueba === 'no_pudo' ? ['error', `El respaldo está listo, pero no se pudo probar. ${r.pruebaError ?? ''} Se repite sola con el próximo.`]
+      : ['ok', r.prueba === 'bien' ? 'Respaldo listo y probado: se restaura bien.' : 'Respaldo listo.'];
+
 export function Respaldos() {
   const [corriendo, setCorriendo] = useState(false), [copiando, setCopiando] = useState(false);
   const q = useConsulta<EstadoRespaldos>(URL_RESPALDOS, () => api<EstadoRespaldos>(URL_RESPALDOS), { cadaMs: corriendo ? 3000 : copiando ? 10_000 : 60_000 });
-  const [modal, setModal] = useState(false), [ocupado, setOcupado] = useState<number | 'crear' | null>(null);
-  const d = q.datos, enCurso = !!d?.lista.some((r) => r.estado === 'en_curso');
+  const [modal, setModal] = useState(false), [ocupado, setOcupado] = useState<number | 'crear' | 'probar' | null>(null);
+  const d = q.datos, enCurso = !!d?.lista.some((r) => r.estado === 'en_curso' || r.prueba === 'en_curso');
   if (enCurso !== corriendo) setCorriendo(enCurso); // mientras corre se consulta cada 3 s
   if (d && d.nube.copiando !== copiando) setCopiando(d.nube.copiando);
 
@@ -41,17 +52,17 @@ export function Respaldos() {
   // Al terminar se dice el resultado, aunque la persona esté en otra parte de la página
   const antes = useRef(false), ultima = d?.lista[0];
   useEffect(() => {
-    if (antes.current && !enCurso && ultima) toast(ultima.estado === 'listo' ? 'ok' : 'error', ultima.estado === 'listo' ? 'Respaldo listo.' : `El respaldo falló. ${ultima.error ?? ''}`);
+    if (antes.current && !enCurso && ultima) toast(...resultado(ultima));
     antes.current = enCurso;
   }, [enCurso, ultima]);
 
-  const hacer = async (que: number | 'crear', fn: () => Promise<unknown>) => {
+  const hacer = async (que: number | 'crear' | 'probar', fn: () => Promise<unknown>) => {
     setOcupado(que);
     try { await fn(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(null); }
   };
-  const crear = () => hacer('crear', async () => {
-    await api('/api/respaldos/crear', { method: 'POST' });
-    toast('ok', 'Respaldo en curso. Puedes seguir trabajando.');
+  const crear = (que: 'crear' | 'probar') => hacer(que, async () => {
+    await api(`/api/respaldos/${que}`, { method: 'POST' });
+    toast('ok', que === 'probar' ? 'Se hace un respaldo nuevo y se prueba a restaurarlo. Puedes seguir trabajando.' : 'Respaldo en curso. Puedes seguir trabajando.');
     invalidar(URL_RESPALDOS);
   });
   const bajar = (r: Respaldo) => hacer(r.id, () => descargarArchivo(`/api/respaldos/descargar?id=${r.id}`, `ecognia-respaldo-${r.id}.eco`, true, 3600_000));
@@ -68,13 +79,20 @@ export function Respaldos() {
         {d?.clave && <>
           {d.atrasado && !enCurso && <Aviso tono="peligro" titulo="El respaldo no está al día">
             {d.ultimo ? `El último completo es del ${fechaHora(d.ultimo)}.` : 'Todavía no hay ninguno completo.'} Crea uno ahora y revisa el motivo en la lista.</Aviso>}
+          {d.prueba.falla && <Aviso tono="peligro" titulo="El respaldo no pasó la prueba de restauración">
+            {`Falló el ${fechaHora(d.prueba.falla.en)}. ${d.prueba.falla.error} Se repite sola con el próximo respaldo, o pruébala ahora.`}</Aviso>}
+          {!d.prueba.falla && d.prueba.atrasada && <Aviso tono="aviso">Hace más de un mes que no se completa una prueba de restauración. Toca «Probar restauración».</Aviso>}
           <OneDrive nube={d.nube} />
           {!d.avisa && <Aviso tono="aviso">Nadie recibe un correo si el respaldo falla. Pon el correo del administrador en Configuración › Correo SMTP.</Aviso>}
           <Lista etiqueta="Respaldos hechos">
             <BarraHerramientas>
-              <Boton variante={faltaNube ? undefined : 'primary'} icono="save" ocupado={ocupado === 'crear' || enCurso} disabled={!!ocupado || enCurso} onClick={() => void crear()}>{enCurso ? 'Respaldando…' : 'Crear respaldo ahora'}</Boton>
+              <Boton variante={faltaNube ? undefined : 'primary'} icono="save" ocupado={ocupado === 'crear' || enCurso} disabled={!!ocupado || enCurso} onClick={() => void crear('crear')}>{enCurso ? 'Respaldando…' : 'Crear respaldo ahora'}</Boton>
+              <Boton icono="shield-check" ocupado={ocupado === 'probar'} disabled={!!ocupado || enCurso} onClick={() => void crear('probar')}>Probar restauración</Boton>
               <Boton icono="key-round" onClick={() => setModal(true)}>Cambiar la clave</Boton>
-              <span className="self-center text-sm text-muted-foreground">Clave actual: <b className="font-mono">{d.clave.huella}</b></span>
+              <span className="grid self-center text-sm text-muted-foreground">
+                <span>Clave actual: <b className="font-mono">{d.clave.huella}</b></span>
+                <span>{d.prueba.bien ? `Última restauración probada: ${fechaHora(d.prueba.bien)}` : 'Una vez al mes se prueba sola la restauración.'}</span>
+              </span>
             </BarraHerramientas>
             {d.lista.length ? (
               <Tabla etiqueta="Respaldos hechos" cols="minmax(10rem,1.4fr) minmax(8rem,1.4fr) minmax(5rem,.7fr) minmax(5rem,.7fr) minmax(6rem,.8fr) 6rem"

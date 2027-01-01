@@ -233,7 +233,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 > **Respaldos · res-2 (1-ene).** Copia en OneDrive del respaldo diario y de los archivos subidos, cifrada, desde
 > `/base-datos` (`modulos/respaldos/nube/`, migración 180, `docs/plan-respaldos.md` §8). Usa la app de Microsoft del login y
-> su misma dirección de retorno. Falta que Carlos toque «Conectar OneDrive» en producción. Sigue res-3.
+> su misma dirección de retorno. Conectado en producción el 1-ene. res-3 hecha el mismo día (§9 del plan).
 
 > **`map-1` · Vista aplicaciones (30-dic).** Preferencia `navegacion` (`lateral` | `apps`) en Personalizar › Menú, `data-nav`
 > en `<html>` desde `prepintado.ts`, `marco/navegacion.ts` (`useNavegacion`, `ponerNavegacion`, que pasa por
@@ -433,7 +433,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > en `/base-datos` › Respaldos y herramienta para restaurar en una base vacía (`docs/restaurar-respaldo.md`). Migración
 > **148** (la 149 es del Consultorio; la siguiente es la 150). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
 > recuperación en producción y descargue un respaldo antes de lim-2 (30-dic), más la copia por FTP de la carpeta privada.
-> res-2 hecha el 1-ene (arriba). Sigue res-3: prueba mensual automática de restaurar.
+> res-2 hecha el 1-ene (arriba). res-3 (prueba mensual automática de restaurar) hecha el 1-ene.
 
 > **Parte B · Evaluación médica, fallas primero (24-dic, Carlos: «tiene varios inconvenientes»).** Lo lleva esta cuenta;
 > **Pacientes lo lleva la otra** (aquí quedó un avance sin PR en la rama `claude/project-thread-xmkxsy`). Corregidas 9
