@@ -4,10 +4,16 @@ import type { ConfigReserva } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono } from '@/kit';
 import { InputGroup, InputGroupInput } from '@/components/ui/input-group';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { hora } from '../idioma';
+import { EsperaPublica } from '../EsperaPublica';
+import { diaLargo } from '../fechas';
 import { QueMeLlamen } from './QueMeLlamen';
+import { DATOS_VACIOS, ReservarAqui } from './ReservarAqui';
 import { Respuesta } from './Respuesta';
 import { BurbujaChat } from '@/components/ecognia/BurbujaChat';
-import { useRecepcion } from './useRecepcion';
+import { useRecepcion, type TurnoElegido } from './useRecepcion';
+
+const SIN_CONTEXTO = { item: 0, fecha: '', turno: '' as const };
 
 interface Props {
   cfg: ConfigReserva;
@@ -18,12 +24,13 @@ interface Props {
 
 /**
  * eco-8 (Carlos, 26-dic-2026) · La recepcionista en línea de /reservar: panel lateral en pantallas grandes y pantalla
- * completa en el celular. Dice que es automática, no pide datos en la conversación y, al tocar una hora, deja la reserva
- * lista en «Sus datos», con el formulario y el consentimiento de siempre.
+ * completa en el celular. Dice que es automática y no pide datos en la conversación. Al tocar una hora, la reserva se termina
+ * aquí mismo en un formulario corto (ronda 5, si la clínica lo encendió) o pasa a «Sus datos», como siempre.
  */
 export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props) {
   const c = useRecepcion(cfg);
-  const [texto, setTexto] = useState(''), [llamar, setLlamar] = useState(false);
+  const [texto, setTexto] = useState(''), [vista, setVista] = useState<'' | 'llamar' | 'espera' | TurnoElegido>('');
+  const [datos, setDatos] = useState(DATOS_VACIOS), [itemEspera, setItemEspera] = useState(0), [aviso, setAviso] = useState('');
   const fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLInputElement>(null), eligio = useRef(false);
   // Cada respuesta se lee desde su principio: baja hasta la última pregunta, no hasta el final
   useEffect(() => {
@@ -36,10 +43,22 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
     if (!matchMedia('(pointer: coarse)').matches) caja.current?.focus();
   };
   const tomar = (item: number, fecha: string, hora: string) => {
+    if (cfg.recepcion?.citas) return setVista({ item, fecha, hora });
     eligio.current = true;
     elegirTurno(item, fecha, hora);
     cambiar(false);
   };
+  const volver = () => setVista('');
+  // La conversación vuelve con la respuesta ya puesta y el lector de pantalla no la anuncia sola
+  const terminar = () => { volver(); setAviso(tr('Listo. Lea la respuesta en la conversación.')); };
+  const hecha = (v: TurnoElegido, h: { codigo: string; estado: string }) => {
+    const s = cfg.servicios.find((x) => x.id === v.item);
+    terminar();
+    setDatos(DATOS_VACIOS);
+    c.agregar({ texto: tr(h.estado === 'confirmada' ? 'Listo, su cita está confirmada: {servicio}, {dia} a las {hora}, a nombre de {nombre}.' : 'Listo, su cita quedó registrada: {servicio}, {dia} a las {hora}, a nombre de {nombre}. La clínica le llamará para confirmarla.',
+      { servicio: s?.nombre ?? '', dia: diaLargo(v.fecha), hora: hora(v.hora), nombre: datos.nombre.trim() }), contacto: true, opciones: [], contexto: SIN_CONTEXTO }, false, { codigo: h.codigo, preparacion: s?.preparacion ?? '' });
+  };
+  const otraHora = (item: number) => { volver(); void c.preguntar(cfg.servicios.find((x) => x.id === item)?.nombre ?? tr('Quiero una cita'), item); };
   const ultimaPregunta = c.turnos.map((t) => t.mio).lastIndexOf(true);
   return (
     <Sheet open={abierta} onOpenChange={cambiar}>
@@ -65,12 +84,19 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
           </div>
           <SheetClose asChild><BotonIcono icono="x" etiqueta={tr('Cerrar')} className="size-12" /></SheetClose>
         </header>
-        {llamar ? (
+        <p aria-live="polite" className="sr-only">{vista ? '' : aviso}</p>
+        {vista ? (
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-            <QueMeLlamen cfg={cfg} volver={() => setLlamar(false)} listo={(t, urgente) => {
-              setLlamar(false);
-              c.agregar({ texto: t, urgente, opciones: urgente ? [] : [tr('Quiero una cita')], contexto: { item: 0, fecha: '', turno: '' } });
-            }} />
+            {vista === 'llamar' ? (
+              <QueMeLlamen cfg={cfg} volver={volver} listo={(t, urgente) => {
+                terminar();
+                c.agregar({ texto: t, urgente, opciones: urgente ? [] : [tr('Quiero una cita')], contexto: SIN_CONTEXTO });
+              }} />
+            ) : vista === 'espera' ? (
+              <EsperaPublica cfg={cfg} item={itemEspera} volver={volver} listo={(t) => { terminar(); c.agregar({ texto: tr(t), opciones: [tr('Quiero una cita')], contexto: SIN_CONTEXTO }); }} />
+            ) : (
+              <ReservarAqui cfg={cfg} elegido={vista} d={datos} setD={setDatos} listo={(h) => hecha(vista, h)} otraHora={() => otraHora(vista.item)} volver={volver} />
+            )}
           </div>
         ) : (
           <>
@@ -80,7 +106,7 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
                   <BurbujaChat propio><span className="sr-only">{tr('Usted:')} </span>{t.texto}</BurbujaChat>
                 </div>
               ) : (
-                <Respuesta key={t.id} r={t.r} error={t.error} cfg={cfg} ultima={i === c.turnos.length - 1} preguntar={preguntar} elegirTurno={tomar} llamada={() => setLlamar(true)} />
+                <Respuesta key={t.id} r={t.r} error={t.error} cfg={cfg} ultima={i === c.turnos.length - 1} preguntar={preguntar} elegirTurno={tomar} llamada={() => setVista('llamar')} cita={t.cita} esperar={() => { setItemEspera(t.r.contexto.item); setVista('espera'); }} />
               ))}
               {c.ocupada && <p className="m-0 text-sm text-muted-foreground animable:animate-pulse">{tr('Buscando…')}</p>}
             </div>

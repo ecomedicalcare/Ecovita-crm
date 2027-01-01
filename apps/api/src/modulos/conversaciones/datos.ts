@@ -2,13 +2,14 @@ import type { CanalChat, ContextoRecepcion } from '@ecovita/shared';
 import { ej, num, tx, uno } from '@/lib/pg';
 import { enviarA, type Cuenta, type Envio } from './meta';
 import { textoGuardado, type Saliente } from './formato';
+import type { EstadoCita } from './pasos';
 import { anunciar } from './vivo';
 import type { Aviso, Eco, Entrante } from './webhook';
 
 /** eco-8b · Lo que se guarda de cada conversación. */
 export interface Conversacion {
   id: number; canal: CanalChat; contacto: string; nombre: string; estado: 'auto' | 'persona'; pendiente: boolean; avisada: boolean;
-  contexto: Partial<ContextoRecepcion> & { menu?: string[] }; persona_en: Date | null; atiende_id: number | null;
+  contexto: Partial<ContextoRecepcion> & { menu?: string[]; cita?: EstadoCita }; persona_en: Date | null; atiende_id: number | null;
 }
 export const CAMPOS = `id::int, canal, contacto, nombre, estado, pendiente, avisada, contexto, persona_en, atiende_id::int`;
 const DIAS = 90;
@@ -62,13 +63,15 @@ export async function anotarAviso(a: Aviso): Promise<void> {
 }
 
 /** Alguien contestó desde la app de Instagram: queda en la bandeja y la recepcionista se calla. Lo que mandó Ecognia se reconoce por el texto. */
+/** La reserva que estaba abierta se cierra: un «sí» de después no confirma ni cancela nada. */
+export const SIN_CITA = `contexto = contexto - 'cita' - 'menu'`;
 export async function anotarEco(e: Eco): Promise<void> {
   const c = await uno<{ id: number }>(`SELECT id::int FROM sistema.conversaciones WHERE canal = 'instagram' AND contacto = :c`, { c: e.contacto });
   if (!c) return;
   const propio = await num(`SELECT count(*) FROM sistema.conversacion_mensajes WHERE externo_id = :x OR (conversacion_id = :c AND autor <> 'paciente' AND creado_en > now() - interval '10 minutes' AND regexp_replace(texto, '\\s+', ' ', 'g') = regexp_replace(:t, '\\s+', ' ', 'g'))`, { x: e.externo, c: c.id, t: e.texto });
   if (Number(propio)) return;
   await ej(`INSERT INTO sistema.conversacion_mensajes (conversacion_id, autor, texto, externo_id, estado) VALUES (:c, 'persona', :t, :x, 'enviado') ON CONFLICT (externo_id) DO NOTHING`, { c: c.id, t: e.texto, x: e.externo });
-  await ej(`UPDATE sistema.conversaciones SET estado = 'persona', persona_en = now(), ${SIN_ESPERA}, ultimo_en = now() WHERE id = :id`, { id: c.id });
+  await ej(`UPDATE sistema.conversaciones SET estado = 'persona', persona_en = now(), ${SIN_CITA}, ${SIN_ESPERA}, ultimo_en = now() WHERE id = :id`, { id: c.id });
   anunciar();
 }
 /** La persona borró su mensaje en Instagram: aquí también se borra lo que decía. */

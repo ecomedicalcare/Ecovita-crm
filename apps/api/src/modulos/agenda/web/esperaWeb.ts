@@ -9,7 +9,7 @@ import { registrarLog } from '../../perfil/registro';
  */
 const t = (v: unknown, max: number) => [...String(v ?? '').trim()].slice(0, max).join('');
 
-export async function esperaDesdeWeb(i: Record<string, unknown>, ip: string, ua: string) {
+export async function esperaDesdeWeb(i: Record<string, unknown>, ip: string, ua: string, nota = 'Pidió desde la reserva en línea') {
   const nombre = t(i.nombre, 160), telefono = t(i.telefono, 30), digitos = telefono.replace(/\D/g, '');
   if (nombre.length < 3) throw new HttpError(422, 'Escriba su nombre.', 'validacion');
   if (digitos.length < 10) throw new HttpError(422, 'Escriba un teléfono de 10 dígitos.', 'validacion');
@@ -20,8 +20,8 @@ export async function esperaDesdeWeb(i: Record<string, unknown>, ip: string, ua:
       AND right(regexp_replace(coalesce(telefono, ''), '\\D', '', 'g'), 10) = :d LIMIT 1`, { d: digitos.slice(-10) });
   if (ya.length) return { ok: true as const, msg: 'Ya estaba en la lista de espera. Le avisaremos si se libera un horario.' };
   const r = await uno<{ id: number }>(`INSERT INTO agenda.lista_espera (nombre, telefono, estudio, preferencia, notas, estado, creado_en)
-      VALUES (:nombre, :telefono, :estudio, :preferencia, 'Pidió desde la reserva en línea', 'esperando', now()) RETURNING id::int AS id`,
-    { nombre, telefono, estudio: it?.nombre ?? null, preferencia });
-  await registrarLog(0, 'lista_espera_web', 'agenda', `Lista de espera desde la reserva en línea #${r!.id}`, { ip, ua }, { referencia: r!.id });
+      VALUES (:nombre, :telefono, :estudio, :preferencia, :nota, 'esperando', now()) RETURNING id::int AS id`,
+    { nombre, telefono, estudio: it?.nombre ?? null, preferencia, nota });
+  await registrarLog(0, 'lista_espera_web', 'agenda', `Lista de espera #${r!.id}: ${nota.toLowerCase()}`, { ip, ua }, { referencia: r!.id });
   return { ok: true as const, msg: 'Listo. Le avisaremos si se libera un horario.' };
 }

@@ -12,6 +12,7 @@ vi.mock('../src/modulos/recepcion/responder', () => ({ contestar: vi.fn() }));
 vi.mock('../src/modulos/recepcion/mensaje', () => ({ tareaRecepcion: vi.fn() }));
 vi.mock('../src/modulos/conversaciones/ajustes', () => ({ cuentaDe: vi.fn(), enviadosMes: vi.fn(), topeMes: vi.fn() }));
 vi.mock('../src/modulos/recepcion/ajustes', () => ({ quienRecibe: vi.fn() }));
+vi.mock('../src/modulos/conversaciones/citas', () => ({ atenderCita: vi.fn(), empezarMiCita: vi.fn() }));
 vi.mock('../src/modulos/recepcion/uso', () => ({ anotarUso: vi.fn() }));
 const { aInstagram, aWhatsapp, armar, leerAccion, recortarBytes, textoInstagram } = await import('../src/modulos/conversaciones/formato');
 const { firmaValida, leerLote } = await import('../src/modulos/conversaciones/webhook');

@@ -6,10 +6,11 @@ import { normalizar, palabrasDe, parecidas } from '../eco/texto';
 
 /** eco-8 · Qué quiere el paciente, con reglas propias y sin gasto: no sale nada a ningún servicio. Puro: se prueba aparte. */
 export type Tema = 'persona' | 'mi_cita' | 'resultados' | 'clinico' | 'seguro' | 'ubicacion' | 'preparacion' | 'precio' | 'horario' | 'medico' | 'servicios'
-  | 'reservar' | 'otro_servicio' | 'contacto' | 'saludo' | 'gracias' | null;
+  | 'reservar' | 'espera' | 'otro_servicio' | 'contacto' | 'saludo' | 'gracias' | null;
 
 /** El orden importa: gana la primera. */
 const TEMAS: [Exclude<Tema, null>, RegExp][] = [
+  ['espera', /\b(lista de espera|avis(e|en|a)(me|nme|rme)? .{0,20}\b(se libera|se desocupa|cancelan?|aparece|hay (una |un )?(hora|turno|cupo|espacio))|(si|cuando) se (libera|libere|desocupa|desocupe))\b/],
   ['persona', /\b((hablar|comunicar\w*|conversar) con (una |un |la |el |alguien|recepcion)|una persona|un humano|un representante|(me )?(llamen|llamenme|devuelvan la llamada)|que me llamen|eres (un )?(robot|bot|maquina|persona)|es (un )?(robot|bot))\b/],
   ['mi_cita', /\b((cambiar|mover|cancelar|anular|posponer|reprogramar|reagendar|adelantar|confirmar|suspender|cambio|cambie|cancele) (de |mi |la |una |el dia de |la hora de )*(cita|turno|reserva)|no (puedo|podre) (ir|asistir|llegar)|mi (cita|turno|reserva)|ya tengo (una )?cita|(tengo|tenia) (una )?cita|(a que hora|que dia|cuando) (es|era|sera|tengo|tiene|tenia)\b.{0,20}\bcita)\b/],
   ['resultados', /\b(resultados?|informe|mis (analisis|estudios|imagenes|placas))\b/],

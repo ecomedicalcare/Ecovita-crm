@@ -11,7 +11,7 @@ import { tareaRecepcion } from '../recepcion/mensaje';
 import { permitir } from '@/lib/limites';
 import { cuentaDe, enviadosMes, topeMes } from './ajustes';
 import { NO_ESTA, abrir, personasChat } from './bandeja';
-import { cargar, mandar, soltar } from './datos';
+import { SIN_CITA, cargar, mandar, soltar } from './datos';
 import type { Saliente } from './formato';
 import { ajustesBandeja } from './panel';
 import { leerPlantillas } from './plantillas';
@@ -33,7 +33,7 @@ async function mandarPersona(q: Quien, d: DetalleConversacion, m: Saliente, p: P
   if (!c) throw NO_ESTA();
   if (!cuenta) throw new HttpError(409, 'Este canal está apagado. Se enciende en Configuración › Asistente IA › Recepcionista.', 'apagado');
   // Primero se calla la recepcionista: si el paciente escribe mientras sale el mensaje, no contestan las dos
-  await ej(`UPDATE sistema.conversaciones SET estado = 'persona', persona_en = now(), atiende_id = coalesce(atiende_id, :u) WHERE id = :id`, { id: d.id, u: q.uid });
+  await ej(`UPDATE sistema.conversaciones SET estado = 'persona', persona_en = now(), ${SIN_CITA}, atiende_id = coalesce(atiende_id, :u) WHERE id = :id`, { id: d.id, u: q.uid });
   const r = await mandar(cuenta, c, m, 'persona', q.uid, d.espera ? Math.max(0, Math.round((Date.now() - new Date(d.espera).getTime()) / 1000)) : null);
   await anotar(q, 'enviar', d.id, r.ok ? que : 'el mensaje no salió', p);
   if (!r.ok) { anunciar(); throw new HttpError(502, r.error, 'envio'); }
@@ -61,7 +61,7 @@ export async function mandarPlantilla(q: Quien, cuerpo: unknown, p: Peticion) {
 }
 
 const CAMBIOS = {
-  tomar: [`estado = 'persona', persona_en = now(), atiende_id = :u`, 'La recepcionista ya no contesta aquí. Contesta tú.', 'la atiende una persona'],
+  tomar: [`estado = 'persona', persona_en = now(), ${SIN_CITA}, atiende_id = :u`, 'La recepcionista ya no contesta aquí. Contesta tú.', 'la atiende una persona'],
   devolver: [`estado = 'auto', persona_en = NULL, atiende_id = NULL`, 'La recepcionista vuelve a contestar.', 'vuelve a la recepcionista'],
   atendida: [`ultimo_en = ultimo_en`, 'Marcada como atendida.', 'marcada como atendida'],
 } as const;

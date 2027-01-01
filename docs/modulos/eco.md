@@ -160,6 +160,10 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
     quedaron cortas (`seQuedoCorta`). La IA (`recepcion/ia.ts`) devuelve tema, servicio, día y turno, comprobados contra el catálogo y el
     calendario; **nada de lo que escribe le llega al paciente**. Si falla, tarda 8 segundos o llega al tope, contestan las reglas. Si ve una
     emergencia que las reglas no vieron, manda al 911 y avisa a la clínica. Usa el modelo más barato del proveedor elegido.
+  - **Citas dentro del chat (ronda 5 del plan de la IA, 1-ene-2027):** interruptor «Citas dentro del chat», apagado de fábrica, para la página,
+    WhatsApp e Instagram. En la página, al tocar una hora se abre el formulario dentro del mismo chat (nombre, teléfono, seguro, correo, consentimiento
+    y captcha) y al terminar salen el código, la preparación, cómo llegar y «Cambiar o cancelar». Sin horas libres, «Avisarme si se libera un
+    horario» guarda en la lista de espera. Los datos van en el formulario, nunca en la conversación ni hacia la IA. Por chat, `docs/modulos/conversaciones.md`.
   - **Probar la recepcionista** (misma pantalla, solo superadministrador): se conversa con ella apagada o encendida, con IA o sin ella; dice
     quién entendió y qué sacó. No reserva ni cuenta en las cifras. «Pasar las frases» corre el banco (`recepcion/banco.ts`, 30 frases con su
     respuesta correcta): al cambiar de modelo o de instrucciones no puede dar menos que antes. Una frase nueva que falle se agrega ahí.

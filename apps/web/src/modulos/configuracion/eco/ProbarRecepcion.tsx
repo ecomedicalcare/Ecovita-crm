@@ -80,7 +80,7 @@ export function ProbarRecepcion({ conIa, encendida }: { conIa: boolean; encendid
           ) : (
             <div key={t.id} className="grid gap-2">
               <Respuesta r={t.x.r} cfg={{ clinica: t.x.clinica }} ultima={i === turnos.length - 1} preguntar={(q, el) => void preguntar(q, el)}
-                elegirTurno={() => toast('info', 'Es una prueba: aquí no se reserva. En la página, el paciente pasaría a llenar sus datos.')} llamada={() => toast('info', 'Es una prueba: aquí no se pide la llamada.')} />
+                elegirTurno={() => toast('info', 'Es una prueba: aquí no se reserva. En la página, el paciente pasaría a llenar sus datos.')} llamada={() => toast('info', 'Es una prueba: aquí no se pide la llamada.')} esperar={() => toast('info', 'Es una prueba: aquí no se anota en la lista de espera.')} />
               <p className="m-0 text-xs text-muted-foreground">{[QUIEN[t.x.como], ...t.x.entendio].join(' · ')}{t.x.aviso && `. La IA no ayudó: ${t.x.aviso}`}</p>
             </div>
           ))}
