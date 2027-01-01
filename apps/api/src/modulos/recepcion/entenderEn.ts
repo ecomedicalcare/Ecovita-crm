@@ -50,11 +50,14 @@ function horaEn(s: string): string | null {
   return h < 24 ? `${String(h).padStart(2, '0')}:${min}` : null;
 }
 
+/** Lo que queda al quitar lo que no nombra un servicio. */
+export const restoEn = (texto: string) => normalizar(texto).replace(RELLENO, ' ').replace(/\s+/g, ' ').trim();
+
 export function entenderEn(texto: string, servicios: readonly ServicioWeb[], ahora: string): Entendido {
   const s = normalizar(texto), hoy = ahora.slice(0, 10);
   const fecha = fechaEn(s, hoy), hora = horaEn(s);
   const turno: ContextoRecepcion['turno'] = /\b(in the )?morning\b|\bearly\b/.test(s) ? 'manana' : /\b(in the )?afternoon\b|\bevening\b/.test(s) ? 'tarde' : '';
-  const resto = s.replace(RELLENO, ' ').replace(/\s+/g, ' ').trim();
+  const resto = restoEn(texto);
   const hallados = resto ? serviciosDe(resto, servicios) : [];
   let tema: Tema = TEMAS_EN.find(([, r]) => r.test(s))?.[0] ?? null;
   if (!tema && (hallados.length || fecha || hora || turno)) tema = 'reservar';

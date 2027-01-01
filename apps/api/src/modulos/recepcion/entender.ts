@@ -80,6 +80,27 @@ export function serviciosDe(texto: string, servicios: readonly ServicioWeb[]): S
   return (primeros.length < buenos.length ? primeros : buenos).map((x) => x.s);
 }
 
+/** Palabras corrientes que acompañan a una pregunta y no nombran nada: con ellas solas no hace falta la IA. */
+const CORRIENTES = new Set(palabrasDe('hola buenas buenos dias tardes noches libre libres hoy manana tarde noche temprano lunes martes miercoles jueves viernes sabado domingo otro otra algun alguna disponible agendar sacar poder puedo gracias por favor '
+  + 'hello good free time times have there you your see when available with and are see book'));
+/** «No puedo el lunes», «menos el sábado». */
+export const NIEGA = /\b(no|menos|excepto|salvo|except|not|can'?t)\b/i;
+const PIDE_SERVICIO = new Set<Tema>(['reservar', 'precio', 'preparacion']);
+/**
+ * Ronda 4 · ¿Las reglas se quedaron cortas? No hallaron el tema, o dijo de qué servicio con palabras que el catálogo no tiene
+ * («la barriga»). Si entendieron, o solo falta que toque uno de varios, no se gasta IA. `resto`: la frase sin el día ni la hora.
+ */
+export function seQuedoCorta(e: Entendido, texto: string, resto = texto): boolean {
+  if (!e.tema || e.tema === 'otro_servicio') return true;
+  // «Ok, ¿y puedo ir con mi hijo de tres años?»: la palabra de cortesía no es lo que dijo
+  if (e.tema === 'gracias') return palabrasDe(texto).length > 4;
+  // «El lunes no puedo, pero el martes sí»: el día que hallaron las reglas puede ser el que no quiere
+  if (e.tema === 'reservar' && e.fecha && NIEGA.test(texto)) return true;
+  if (!PIDE_SERVICIO.has(e.tema) || e.exacto || (e.claro && e.tema !== 'reservar')) return false;
+  const dichas = e.servicios.flatMap((s) => [...palabrasDe(s.nombre), ...palabrasDe(s.categoria)]);
+  return conPeso(resto).some((p) => !CORRIENTES.has(p) && !/^\d/.test(p) && !dichas.some((y) => igual(p, y)));
+}
+
 export interface Entendido {
   tema: Tema;
   servicios: ServicioWeb[];

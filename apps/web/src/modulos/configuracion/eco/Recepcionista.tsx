@@ -11,12 +11,13 @@ import * as api from './api';
 import { Bandeja } from './Bandeja';
 import { Canales } from './Canales';
 import { GraficaRecepcion } from './GraficaRecepcion';
-import { hacer, usePaginas } from './comun';
+import { hacer, usd, usePaginas } from './comun';
+import { ProbarRecepcion } from './ProbarRecepcion';
 import { ModalRespuesta, type RespuestaEnEdicion } from './ModalRespuesta';
 
 /** eco-8 · Configuración › Asistente IA › Recepcionista: encenderla, quién llama a los pacientes y lo que contesta. */
 function Formulario({ d }: { d: PanelRecepcion }) {
-  const [a, setA] = useState<AjustesRecepcion>({ activa: d.activa, saludo: d.saludo, usuario_id: d.usuario_id });
+  const [a, setA] = useState<AjustesRecepcion>({ activa: d.activa, saludo: d.saludo, usuario_id: d.usuario_id, ia: d.ia });
   const [ocupado, setOcupado] = useState(false), [error, setError] = useState('');
   const guardar = async () => {
     setOcupado(true); setError('');
@@ -27,8 +28,13 @@ function Formulario({ d }: { d: PanelRecepcion }) {
       <form className="flex flex-col gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
           <Interruptor checked={a.activa} onChange={(e) => setA({ ...a, activa: e.target.checked })} etiqueta="Recepcionista en la página de reservas" />
-          <p className="m-0 text-sm text-muted-foreground">Contesta a los pacientes con tus servicios, precios, horario y turnos libres, sin gastar nada. No da consejos médicos ni enseña datos de nadie. <a className="text-primary underline dark:text-primary-claro underline-offset-4" href="/reservar?ayuda=1" target="_blank" rel="noopener">Ver la página</a></p>
+          <p className="m-0 text-sm text-muted-foreground">Contesta a los pacientes con tus servicios, precios, horario y turnos libres. No da consejos médicos ni enseña datos de nadie. <a className="text-primary underline dark:text-primary-claro underline-offset-4" href="/reservar?ayuda=1" target="_blank" rel="noopener">Ver la página</a></p>
           {!d.reserva_disponible && <Aviso tono="aviso" icono="shield-alert" titulo="Faltan las claves del captcha">Mientras tanto contesta preguntas, pero manda a llamar para reservar.</Aviso>}
+        </div>
+        <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
+          <Interruptor checked={a.ia} disabled={!d.con_ia && !a.ia} onChange={(e) => setA({ ...a, ia: e.target.checked })} etiqueta="La IA ayuda a entender frases libres" />
+          {d.con_ia ? <p className="m-0 text-sm text-muted-foreground">Solo se usa cuando la recepcionista no entiende sola, aquí y en WhatsApp o Instagram. La IA interpreta la frase; los precios y las horas salen siempre de Ecognia. Nombres, cédulas, teléfonos y correos salen tapados; lo demás que escriba el paciente, como una dirección o de qué se queja, sí sale hacia el proveedor de la IA. Este mes van {usd(d.gastado)} de {usd(d.tope)}{d.entendidas > 0 && ` y en 30 días entendió ${d.entendidas} ${d.entendidas === 1 ? 'frase' : 'frases'}`}.</p>
+            : <Aviso tono="info" titulo="Falta la clave de una IA" accion={<BotonEnlace tamano="sm" href="/configuracion/inteligencia?s=ia">Abrir IA y claves</BotonEnlace>}>Sin ella, la recepcionista entiende solo con sus reglas.</Aviso>}
         </div>
         <CampoArea etiqueta="Saludo" rows={2} maxLength={300} value={a.saludo} onChange={(e) => setA({ ...a, saludo: e.target.value })} ayuda="Opcional. Si lo dejas vacío, saluda con el texto predeterminado." />
         <Seleccion etiqueta="Quién llama a los pacientes" valor={String(a.usuario_id)} onCambiar={(v) => setA({ ...a, usuario_id: Number(v) })}
@@ -97,6 +103,7 @@ export function Recepcionista() {
         { icono: 'phone', etiqueta: 'Pidieron una llamada', valor: r.mensajes }, { icono: 'siren', etiqueta: 'Avisos de emergencia', valor: r.emergencias }]} />
       <GraficaRecepcion serie={d.serie} />
       <Formulario d={d} />
+      <ProbarRecepcion conIa={d.con_ia} encendida={d.ia} />
       <Canales />
       <Bandeja />
       <div className="flex flex-wrap items-center justify-between gap-2">

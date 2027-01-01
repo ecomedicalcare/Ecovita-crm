@@ -15,6 +15,7 @@ import { guardarVoz, leerAspecto, leerVoz } from '@/modulos/eco/voz-ajustes';
 import { reservaDisponible } from '@/modulos/agenda/web/publico';
 import { guardarCanal, leerCanales } from '@/modulos/conversaciones/ajustes';
 import { guardarBandeja, leerBandeja } from '@/modulos/conversaciones/panel';
+import { pasarBanco, probarRecepcion } from '@/modulos/recepcion/probar';
 import { descartarPregunta, guardarAjustes, guardarRespuesta, leerPanel, quitarRespuesta } from '@/modulos/recepcion/ajustes';
 
 export const runtime = 'nodejs';
@@ -36,7 +37,7 @@ export const GET = conAuth<P>('puede_gestionar_usuarios', async (_req, ctx, { ac
   return json(await leerAdmin(), SIN_CACHE);
 });
 
-/** POST /api/eco/admin/{ensenar|descartar|quitar|ia|voz|globo|globo_mensaje|globo_quitar|guia|guia_quitar|guia_probar|recorridos|recorrido|recorridos_exportar|recepcion|recepcion_respuesta|recepcion_quitar|recepcion_descartar|canal|bandeja|aspecto} — cada una queda en la bitácora. «voces» trae las de la cuenta de ElevenLabs «probar_voz» dice la frase de prueba y «guia_probar» dice si una pregunta activa una guía: no cambian nada, van por POST para que la clave no quede en la dirección. */
+/** POST /api/eco/admin/{ensenar|descartar|quitar|ia|voz|globo|globo_mensaje|globo_quitar|guia|guia_quitar|guia_probar|recorridos|recorrido|recorridos_exportar|recepcion|recepcion_respuesta|recepcion_quitar|recepcion_descartar|recepcion_probar|recepcion_banco|canal|bandeja|aspecto} — cada una queda en la bitácora. «voces» trae las de la cuenta de ElevenLabs «recepcion_probar» y «recepcion_banco» prueban la recepcionista sin contar en sus cifras. «probar_voz» dice la frase de prueba y «guia_probar» dice si una pregunta activa una guía: no cambian nada, van por POST para que la clave no quede en la dirección. */
 export const POST = conAuth<P>('puede_gestionar_usuarios', async (req, ctx, { accion }) => {
   const i = (await req.json().catch(() => ({}))) as unknown, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   if (accion === 'probar_voz' || accion === 'voces') {
@@ -46,7 +47,7 @@ export const POST = conAuth<P>('puede_gestionar_usuarios', async (req, ctx, { ac
   const w: Record<string, () => Promise<unknown>> = { ensenar: () => ensenar(q, i, p), descartar: () => descartar(q, i, p), quitar: () => quitarFrase(q, i, p), ia: () => guardarIa(q, i, p), voz: () => guardarVoz(q, i, p),
     globo: () => guardarGlobo(q, i, p), aspecto: () => guardarAspecto(q, i, p), globo_mensaje: () => guardarMensaje(q, i, p), globo_quitar: () => quitarMensaje(q, i, p), guia: () => guardarGuia(q, i, p), guia_quitar: () => quitarGuia(q, i, p), guia_probar: () => probarGuia(q, i),
     recorridos: () => guardarGeneral(q, i, p), recorrido: () => guardarRecorrido(q, i, p), recorridos_exportar: () => exportarRecorridos(q, p),
-    recepcion: () => guardarAjustes(q, i, p), recepcion_respuesta: () => guardarRespuesta(q, i, p), recepcion_quitar: () => quitarRespuesta(q, i, p), recepcion_descartar: () => descartarPregunta(q, i, p), canal: () => guardarCanal(q, i, p), bandeja: () => guardarBandeja(q, i, p) };
+    recepcion: () => guardarAjustes(q, i, p), recepcion_respuesta: () => guardarRespuesta(q, i, p), recepcion_quitar: () => quitarRespuesta(q, i, p), recepcion_descartar: () => descartarPregunta(q, i, p), recepcion_probar: () => probarRecepcion(q, i), recepcion_banco: () => pasarBanco(q, p), canal: () => guardarCanal(q, i, p), bandeja: () => guardarBandeja(q, i, p) };
   if (!Object.hasOwn(w, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion]!(), SIN_CACHE);
 });

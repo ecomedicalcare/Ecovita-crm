@@ -8,6 +8,8 @@ vi.mock('@/lib/pg', () => ({ sel: vi.fn(async () => []), ej: vi.fn(async (q: str
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async () => recibe), cfgBool: vi.fn(async () => true), cfgTexto: vi.fn(async () => ''), recargarConfig: vi.fn() }));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error { constructor(public status: number, m: string, public codigo?: string) { super(m); } } }));
+vi.mock('../src/modulos/evaluaciones/ia', () => ({ configIa: vi.fn(async () => ({ clave: '' })) }));
+vi.mock('@/lib/limites', () => ({ permitir: vi.fn(async () => true) }));
 const { alarma } = await import('../src/modulos/recepcion/alarmas');
 const { entender, respuestaClinica, serviciosDe } = await import('../src/modulos/recepcion/entender');
 const { dejarMensaje } = await import('../src/modulos/recepcion/mensaje');

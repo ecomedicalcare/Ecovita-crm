@@ -8,9 +8,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorApi } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
+import { usd } from './comun';
 
 const lineas = (t: string) => t.split('\n').map((x) => x.trim()).filter(Boolean);
-const usd = (n: number) => `US$${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 function Formulario({ d }: { d: PanelBandeja }) {
   const [limite, setLimite] = useState(String(d.limite)), [tags, setTags] = useState(d.etiquetas.join('\n')), [ia, setIa] = useState({ sugerir: d.sugerir, resumir: d.resumir });

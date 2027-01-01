@@ -74,7 +74,7 @@ export interface ConfigReserva {
   /** res-6 (R3): ARS activas para el seguro (opcional) de la reserva. */
   ars: { id: number; nombre: string }[];
   /** eco-8: la recepcionista en línea, si está encendida: su saludo y si ofrece «Que me llamen». */
-  recepcion: { saludo: string; llamada: boolean } | null;
+  recepcion: { saludo: string; llamada: boolean; /** La IA puede leer lo que no entiendan las reglas: se avisa en el chat. */ ia: boolean } | null;
   /** Minutos que suma cada estudio adicional de la misma cita (la regla de la Agenda). */
   extra_estudio?: number;
 }

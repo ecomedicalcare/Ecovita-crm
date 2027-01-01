@@ -12,3 +12,5 @@ export function usePaginas<T>(lista: T[]) {
   const filas = lista.slice(ini, ini + POR_PAGINA);
   return { filas, pie: paginas > 1 && <Paginacion pagina={pag} paginas={paginas} total={lista.length} desde={ini + 1} hasta={ini + filas.length} onIr={setP} /> };
 }
+/** Lo que se gasta en la IA va en dólares, como lo cobra el proveedor. */
+export const usd = (n: number) => `US$${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

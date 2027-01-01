@@ -45,7 +45,7 @@ export async function conOpenAi(c: ConfigIa, x: Pedido): Promise<Respuesta> {
     ...(x.oye ? { stream: true, stream_options: { include_usage: true } } : {}),
   };
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', signal: x.oye?.senal ?? AbortSignal.timeout(120_000), headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${c.clave}` }, body: JSON.stringify(cuerpo),
+    method: 'POST', signal: x.oye?.senal ?? AbortSignal.timeout(x.espera ?? 120_000), headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${c.clave}` }, body: JSON.stringify(cuerpo),
   }).catch(() => null);
   if (!res) { if (x.oye?.senal.aborted) return parar(x, '', desdeMs); throw err('No hubo conexión con OpenAI. Intenta de nuevo.', 502, 'ia_conexion'); }
   if (x.oye && res.ok && res.body) return openAiVivo(res.body, x, x.oye, desdeMs);

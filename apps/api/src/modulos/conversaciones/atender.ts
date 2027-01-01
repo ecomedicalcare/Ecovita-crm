@@ -6,7 +6,7 @@ import { ej, num } from '@/lib/pg';
 import { configReserva } from '../agenda/web/publico';
 import { olvidarContadores } from '../marco/contadores';
 import { LINEA_SALUD_MENTAL, TEXTO_CRISIS, TEXTO_EMERGENCIA, alarma, type Alarma } from '../recepcion/alarmas';
-import { quienRecibe } from '../recepcion/ajustes';
+import { iaRecepcion, quienRecibe } from '../recepcion/ajustes';
 import { decirDia, decirHora, textoHorario } from '../recepcion/frases';
 import { tareaRecepcion } from '../recepcion/mensaje';
 import { contestar } from '../recepcion/responder';
@@ -78,7 +78,7 @@ export function enlaceReserva(item: number, fecha: string, hora: string): string
   return `${base}/reservar?${new URLSearchParams({ item: String(item), fecha, hora })}`;
 }
 
-async function pensar(cfg: ConfigReserva, c: Conversacion, e: Entrante): Promise<{ m: Saliente; contexto: object; persona?: boolean }> {
+async function pensar(cfg: ConfigReserva, c: Conversacion, e: Entrante): Promise<{ m: Saliente; contexto: object; persona?: boolean; grave?: Alarma }> {
   const ctx = { item: 0, fecha: '', turno: '' as const, ...c.contexto }, a = accionDe(e, c.contexto.menu);
   const conPersona = (texto: string) => ({ m: { texto, opciones: [] }, contexto: {}, persona: true });
   if (a.que === 'persona') return conPersona(textoPersona(cfg));
@@ -88,8 +88,11 @@ async function pensar(cfg: ConfigReserva, c: Conversacion, e: Entrante): Promise
       texto: `${s.nombre}, ${decirDia(a.fecha)} a las ${decirHora(a.hora)}. Complete sus datos en este enlace: el turno queda reservado cuando termine.` } };
   }
   if (a.que === 'texto' && e.adjunto) return { contexto: c.contexto, m: { texto: 'Por aquí solo puedo leer mensajes escritos. Escríbame qué necesita o, si prefiere, le paso con alguien de la clínica. Por favor, no envíe resultados ni fotos médicas.', opciones: [{ id: 't:Quiero una cita', titulo: 'Quiero una cita' }, PERSONA] } };
-  const { r, tema } = await contestar(cfg, { texto: a.que === 'texto' ? a.texto : e.texto, elige: a.que === 'servicio' ? a.id : 0, contexto: { item: ctx.item, fecha: ctx.fecha, turno: ctx.turno } }, true);
+  const k = await iaRecepcion();
+  const { r, tema, alarma: grave } = await contestar(cfg, { texto: a.que === 'texto' ? a.texto : e.texto, elige: a.que === 'servicio' ? a.id : 0, contexto: { item: ctx.item, fecha: ctx.fecha, turno: ctx.turno } }, true, { ia: k && { c: k, quien: `chat-${c.id}` } });
   if (tema === 'persona') return conPersona(textoPersona(cfg));
+  // La IA vio una emergencia que las reglas no: lo mismo que si la hubieran visto ellas
+  if (grave) return { m: { opciones: [], texto: r.linea ? `${r.texto}\n\n${r.linea.nombre}: ${r.linea.numero}` : r.texto }, contexto: {}, grave };
   const m = armar(r, cfg.clinica);
   return { m, contexto: { ...r.contexto, menu: m.opciones.map((x) => x.id) } };
 }
@@ -125,9 +128,10 @@ export async function atender(id: number, e: Entrante, nueva = false): Promise<v
     return;
   }
 
-  const cfg = await configReserva(), { m, contexto, persona } = await pensar(cfg, c, e);
+  const cfg = await configReserva(), { m, contexto, persona, grave: vista } = await pensar(cfg, c, e);
   if (!c.avisada) m.texto = `${bienvenida(cfg)}\n\n${m.texto}`;
   await ej('UPDATE sistema.conversaciones SET contexto = :x::jsonb, avisada = true WHERE id = :id', { id, x: JSON.stringify(contexto) });
+  if (vista) await avisarClinica(c, vista);
   if (persona) await avisarClinica(c, null, true);
   if (!(await mandar(cuenta, c, m, 'recepcionista')).ok && !persona) await avisarClinica(c);
 }

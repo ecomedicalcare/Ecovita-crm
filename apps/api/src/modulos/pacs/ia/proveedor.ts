@@ -13,7 +13,7 @@ import { cortada, entradaDe, eventos, salidaParada, type Oyente } from './vivo';
  * errores se traducen a mensajes claros.
  */
 export interface Turno { rol: 'user' | 'assistant'; texto: string }
-export interface Pedido { system: string; turnos: Turno[]; esquema?: Record<string, unknown>; web?: boolean; maxTokens?: number; esfuerzo?: 'low' | 'medium'; /** Ronda 2: la respuesta por partes y cómo pararla. */ oye?: Oyente }
+export interface Pedido { system: string; turnos: Turno[]; esquema?: Record<string, unknown>; web?: boolean; maxTokens?: number; esfuerzo?: 'low' | 'medium'; /** Lo más que se espera, en ms y sin reintentos (alguien está mirando un chat). */ espera?: number; /** Ronda 2: la respuesta por partes y cómo pararla. */ oye?: Oyente }
 /** `entrada` y `salida`: los tokens que se cobran (lo guardado en caché ya viene pesado), para calcular el costo (eco-7). */
 /** Con `web`: cuántas búsquedas se cobran y las páginas que citó (eco-7b). */
 export interface Respuesta { texto: string; tokens: number; entrada: number; salida: number; busquedas?: number; fuentes?: FuenteEco[]; /** La persona la paró: `texto` es lo que alcanzó a llegar. */ parada?: boolean; /** Llegó al largo máximo: está incompleta. */ cortada?: boolean }
@@ -45,7 +45,7 @@ export const deAnthropic = (e: unknown, breve = false) => (e instanceof Anthropi
   : e instanceof Anthropic.APIError ? traducir('claude', e.message, e.status ?? 0, breve) : e);
 
 async function conClaude(c: ConfigIa, x: Pedido): Promise<Respuesta> {
-  const cliente = new Anthropic({ apiKey: c.clave, timeout: 120_000, maxRetries: 1 });
+  const cliente = new Anthropic({ apiKey: c.clave, timeout: x.espera ?? 120_000, maxRetries: x.espera ? 0 : 1 });
   const u = { entrada: 0, salida: 0, tokens: 0, busquedas: 0 }, max = x.maxTokens ?? 8000, oye = x.oye;
   let visto = '', dicho = 0, buscas = 0, cortado = false, desdeMs = Date.now(), enVivo: MessageStream<null> | null = null;
   const entradaDeUso = (g: Anthropic.Usage) => Math.ceil((g.input_tokens ?? 0) + (g.cache_creation_input_tokens ?? 0) * 1.25 + (g.cache_read_input_tokens ?? 0) * 0.1);
@@ -134,7 +134,7 @@ async function conGemini(c: ConfigIa, x: Pedido): Promise<Respuesta> {
   };
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.modelo)}:`, oye = x.oye, desdeMs = Date.now();
   const res = await fetch(oye ? `${url}streamGenerateContent?alt=sse` : `${url}generateContent`, {
-    method: 'POST', signal: oye?.senal ?? AbortSignal.timeout(90_000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.clave }, body: JSON.stringify(cuerpo),
+    method: 'POST', signal: oye?.senal ?? AbortSignal.timeout(x.espera ?? 90_000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.clave }, body: JSON.stringify(cuerpo),
   }).catch(() => null);
   if (!res) { if (oye?.senal.aborted) return parar(x, '', desdeMs, x.web); throw err('No hubo conexión con Gemini. Intenta de nuevo.', 502, 'ia_conexion'); }
   if (oye && res.ok && res.body) return geminiVivo(res.body, x, oye, desdeMs);

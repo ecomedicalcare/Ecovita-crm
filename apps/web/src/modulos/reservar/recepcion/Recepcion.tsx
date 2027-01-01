@@ -91,7 +91,7 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
                 </InputGroup>
                 <Boton type="submit" variante="primary" icono="send" className="size-12 min-h-12 flex-none px-0" aria-label={tr('Enviar')} title={tr('Enviar')} disabled={c.ocupada || !texto.trim()} />
               </div>
-              <p className="m-0 text-xs text-muted-foreground">{tr('No escriba aquí datos personales. En una emergencia, llame al 911.')}</p>
+              <p className="m-0 text-xs text-muted-foreground">{tr('No escriba aquí datos personales. En una emergencia, llame al 911.')}{cfg.recepcion?.ia && ` ${tr('Una inteligencia artificial puede ayudar a entender lo que escribe.')}`}</p>
             </form>
           </>
         )}
