@@ -14,7 +14,7 @@ function nodos(n: Node): ReactNode {
     return E ? <E key={i}>{nodos(h)}</E> : <Fragment key={i}>{nodos(h)}</Fragment>;
   });
 }
-const limpio = (t: string) => t.replace(/<[^>]*$/, '').replace(/\[\[[^\]]*\]?$/, '').replace(/\[\[\s*\w+\s*:\s*([^|\]]+?)\s*(?:\|[^\]]*)?\]\]/g, '[$1]').replace(/\[F\d*\]?$/, '');
+const limpio = (t: string) => t.replace(/<\/?(?:[a-z][^>]*)?$/i, '').replace(/\[\[[^\]]*\]?$/, '').replace(/\[\[\s*\w+\s*:\s*([^|\]]+?)\s*(?:\|[^\]]*)?\]\]/g, '[$1]').replace(/\[F\d*\]?$/, '');
 
 export function TextoVivo({ texto }: { texto: string }) {
   const html = limpio(texto), cuerpo = useMemo(() => nodos(new DOMParser().parseFromString(html, 'text/html').body), [html]);

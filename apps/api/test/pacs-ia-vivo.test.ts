@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/pg', () => ({ sel: vi.fn(async () => []), uno: vi.fn(async () => null) }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error { constructor(public status: number, t: string, public codigo?: string) { super(t); } } }));
 vi.mock('../src/modulos/pacs/comun', async () => { const { HttpError } = await import('@/lib/http'); return { err: (t: string, e = 400, c?: string) => new HttpError(e, t, c) }; });
-import { eventos, sinMarcaPartida, soltador } from '../src/modulos/pacs/ia/vivo';
+import { eventos, salidaParada, sinMarcaPartida, soltador } from '../src/modulos/pacs/ia/vivo';
 import { conOpenAi } from '../src/modulos/pacs/ia/openai';
 import { preguntar } from '../src/modulos/pacs/ia/proveedor';
 import type { ConfigIa } from '../src/modulos/evaluaciones/ia';
@@ -26,6 +26,13 @@ describe('soltador', () => {
     s.texto('a [sin cerrar y sigue un rato más largo'); expect(t.join('')).toContain('sigue');
   });
   it('al parar, la marca a medias no se guarda', () => { expect(sinMarcaPartida('Para [nombre')).toBe('Para '); expect(sinMarcaPartida('Para [nombre 1]')).toBe('Para [nombre 1]'); });
+  it('al parar tampoco queda un campo o una fuente a medias', () => {
+    expect(sinMarcaPartida('<p>Nódulo de [[medida: Diámetro del nódulo mayor | m')).toBe('<p>Nódulo de ');
+    expect(sinMarcaPartida('<p>Nódulo de [[medida: L')).toBe('<p>Nódulo de ');
+    expect(sinMarcaPartida('Control [F')).toBe('Control ');
+    expect(sinMarcaPartida('De [[medida: L | mm]]')).toBe('De [[medida: L | mm]]');
+  });
+  it('lo parado se cuenta por lo escrito o por el tiempo, lo mayor', () => { expect(salidaParada(250, 8000, 0)).toBe(1600); expect(salidaParada(0, 8000, 40_000)).toBe(4000); expect(salidaParada(0, 8000, 900_000)).toBe(8000); });
 });
 
 it('eventos: junta una línea que llega partida, también a mitad de una tilde', async () => {
@@ -53,6 +60,10 @@ describe('proveedores por partes', () => {
   it('si se corta después de empezar, no pasa a la otra IA: se dice que falló', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { let n = 0; return new Response(new ReadableStream<Uint8Array>({ pull(c) { if (n++) c.error(new Error('red')); else c.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"Algo"}}]}\n\n')); } })); }));
     await expect(conOpenAi(cfg('openai'), { ...pedido, oye: oyente().oye })).rejects.toMatchObject({ codigo: 'ia_error' });
+  });
+  it('una respuesta que llegó al largo máximo sale marcada como incompleta', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(flujo(['data: {"choices":[{"delta":{"content":"Hasta aquí"},"finish_reason":"length"}]}\n\ndata: {"choices":[],"usage":{"total_tokens":120,"prompt_tokens":100}}\n\n']))));
+    expect(await conOpenAi(cfg('openai'), { ...pedido, oye: oyente().oye })).toMatchObject({ cortada: true });
   });
   it('Gemini: pide el flujo y suma el uso del último trozo', async () => {
     const f = vi.fn(async (_u: string) => new Response(flujo(['data: {"candidates":[{"content":{"parts":[{"text":"Uno "}]}}]}\r\n\r\n', 'data: {"candidates":[{"content":{"parts":[{"text":"dos"}]},"finishReason":"STOP"}],"usageMetadata":{"totalTokenCount":50,"promptTokenCount":40}}\r\n\r\n'])));

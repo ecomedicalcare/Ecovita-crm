@@ -72,10 +72,13 @@ test('el chat de PACS: por partes, parar, editar, repetir, cambios a la vista, f
   await expect(charla.getByText('respuesta 3.')).toBeVisible();
   await expect(charla.getByText('respuesta 2.')).toHaveCount(0);
   await charla.getByRole('button', { name: 'Agregar a Recomendaciones' }).click();
+  const pasar = page.getByRole('dialog', { name: 'Pasar al informe' });
+  await expect(pasar.locator('ins').first()).toBeVisible();
+  await expect(hoja).not.toContainText('respuesta 3.');
+  await pasar.getByRole('button', { name: 'Agregar', exact: true }).click();
   await expect(hoja).toContainText('respuesta 3.');
   await charla.getByRole('button', { name: 'Más con esta respuesta' }).click();
   await page.getByRole('menuitem', { name: 'Elegir la sección…' }).click();
-  const pasar = page.getByRole('dialog', { name: 'Pasar al informe' });
   await pasar.getByRole('combobox', { name: /Sección/ }).click();
   await page.getByRole('option', { name: 'Hallazgos' }).click();
   await pasar.getByRole('radio', { name: 'Reemplazar' }).click();
@@ -91,9 +94,9 @@ test('el chat de PACS: por partes, parar, editar, repetir, cambios a la vista, f
 
   // Parar a medias: queda lo que llegó
   await campo.fill('Escríbeme un texto muy largo'); await campo.press('Enter');
-  await expect(charla.getByText('Párrafo número 3 del texto.')).toBeVisible();
+  await expect(charla.getByText('Párrafo número 9 del texto.')).toBeVisible();
   await panel.getByRole('button', { name: 'Parar' }).click();
-  await expect(charla.getByText('La paraste: está incompleta.')).toBeVisible();
+  await expect(charla.getByText('Está incompleta.')).toBeVisible();
   await expect(charla.getByText('Párrafo número 150 del texto.')).toHaveCount(0);
   expect(pedidos.at(-1)).toContain('responde en lista');
 
@@ -106,6 +109,18 @@ test('el chat de PACS: por partes, parar, editar, repetir, cambios a la vista, f
   await expect(charla.getByText('No hubo respuesta')).toHaveCount(0);
   await expect(charla.getByText(/en 6 meses, respuesta \d+\./)).toHaveCount(2);
 
+  // Sin internet la pregunta no se pierde, y al volver la conexión se manda una sola vez
+  await page.context().setOffline(true);
+  await campo.fill('Pregunta sin internet'); await campo.press('Enter');
+  await expect(charla.getByText('No hubo respuesta')).toBeVisible();
+  await charla.getByRole('button', { name: 'Intentar de nuevo' }).click();
+  await expect(charla.getByText('No hubo respuesta')).toBeVisible();
+  await page.context().setOffline(false);
+  const van = pedidos.length;
+  await charla.getByRole('button', { name: 'Intentar de nuevo' }).click();
+  await expect(charla.getByText(/en 6 meses, respuesta \d+\./)).toHaveCount(3);
+  expect(pedidos.length).toBe(van + 1);
+
   // Otra conversación no borra la primera, y al recargar siguen las dos
   await panel.getByRole('button', { name: 'Nueva conversación' }).click();
   await campo.fill('Segunda charla'); await campo.press('Enter');
@@ -114,5 +129,5 @@ test('el chat de PACS: por partes, parar, editar, repetir, cambios a la vista, f
   expect(h.conversaciones).toHaveLength(2);
   await panel.getByRole('button', { name: 'Conversaciones de este estudio' }).click();
   await page.getByRole('menuitem', { name: /^¿Qué control recomiendas/ }).click();
-  await expect(charla.getByText('La paraste: está incompleta.')).toBeVisible();
+  await expect(charla.getByText('Está incompleta.')).toBeVisible();
 });

@@ -12,8 +12,10 @@ CREATE TABLE IF NOT EXISTS pacs.ia_conversaciones (
 CREATE INDEX IF NOT EXISTS ia_conversaciones_estudio_idx ON pacs.ia_conversaciones (estudio_id);
 CREATE INDEX IF NOT EXISTS ia_conversaciones_creado_por_idx ON pacs.ia_conversaciones (creado_por);
 ALTER TABLE pacs.ia_mensajes ADD COLUMN IF NOT EXISTS conversacion_id bigint REFERENCES pacs.ia_conversaciones(id) ON DELETE SET NULL;
--- La persona la paró a medias
+-- Incompleta: la persona la paró o llegó al largo máximo
 ALTER TABLE pacs.ia_mensajes ADD COLUMN IF NOT EXISTS parada boolean NOT NULL DEFAULT false;
+-- Con qué pedido llegó la pregunta: tras perder la conexión se sabe si ya se respondió
+ALTER TABLE pacs.ia_mensajes ADD COLUMN IF NOT EXISTS pedido text;
 -- NULL = sin marcar
 ALTER TABLE pacs.ia_mensajes ADD COLUMN IF NOT EXISTS util boolean;
 ALTER TABLE pacs.ia_mensajes ADD COLUMN IF NOT EXISTS valorado_por bigint REFERENCES seguridad.usuarios(id) ON DELETE SET NULL;

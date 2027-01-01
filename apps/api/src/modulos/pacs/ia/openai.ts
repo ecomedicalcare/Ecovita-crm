@@ -16,28 +16,29 @@ interface RespOpenAi {
 
 const RECHAZO = 'La IA no quiso responder esta consulta. Reformúlala o escribe el informe a mano.';
 /** Por partes: el último evento trae lo que se cobra, sin texto. */
-async function openAiVivo(cuerpo: ReadableStream<Uint8Array>, x: Pedido, oye: Oyente): Promise<Respuesta> {
-  let texto = '', uso: RespOpenAi['usage'];
+async function openAiVivo(cuerpo: ReadableStream<Uint8Array>, x: Pedido, oye: Oyente, desdeMs: number): Promise<Respuesta> {
+  let texto = '', uso: RespOpenAi['usage'], larga = false;
   try {
     for await (const j of eventos<RespOpenAi>(cuerpo)) {
       if (j.error) throw traducir('openai', j.error.message ?? '');
       const d = j.choices?.[0]?.delta;
+      if (j.choices?.[0]?.finish_reason === 'length') larga = true;
       if (d?.refusal) throw err(RECHAZO, 422, 'ia_rechazo');
       uso = j.usage ?? uso;
       if (d?.content) { texto += d.content; oye.texto(d.content); }
     }
   } catch (e) {
-    if (oye.senal.aborted) return parar(x, texto);
+    if (oye.senal.aborted) return parar(x, texto, desdeMs);
     throw texto || !(e instanceof HttpError) ? cortada() : e;
   }
   if (!texto.trim()) throw err('La IA no devolvió texto en su respuesta.', 502, 'ia_vacia');
-  if (!uso?.total_tokens) return { ...parar(x, texto), parada: false };
+  if (!uso?.total_tokens) return { ...parar(x, texto, desdeMs), parada: false, cortada: larga };
   const tokens = uso.total_tokens, entrada = uso.prompt_tokens ?? 0;
-  return { texto: texto.trim(), tokens, entrada, salida: Math.max(0, tokens - entrada) };
+  return { texto: texto.trim(), tokens, entrada, salida: Math.max(0, tokens - entrada), cortada: larga };
 }
 
 export async function conOpenAi(c: ConfigIa, x: Pedido): Promise<Respuesta> {
-  const cuerpo = {
+  const desdeMs = Date.now(), cuerpo = {
     model: c.modelo, max_completion_tokens: x.maxTokens ?? 8000,
     messages: [{ role: 'system', content: x.system }, ...x.turnos.map((t) => ({ role: t.rol, content: t.texto }))],
     ...(x.esquema ? { response_format: { type: 'json_schema', json_schema: { name: 'informe', strict: true, schema: x.esquema } } } : {}),
@@ -46,8 +47,8 @@ export async function conOpenAi(c: ConfigIa, x: Pedido): Promise<Respuesta> {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST', signal: x.oye?.senal ?? AbortSignal.timeout(120_000), headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${c.clave}` }, body: JSON.stringify(cuerpo),
   }).catch(() => null);
-  if (!res) { if (x.oye?.senal.aborted) return parar(x, ''); throw err('No hubo conexión con OpenAI. Intenta de nuevo.', 502, 'ia_conexion'); }
-  if (x.oye && res.ok && res.body) return openAiVivo(res.body, x, x.oye);
+  if (!res) { if (x.oye?.senal.aborted) return parar(x, '', desdeMs); throw err('No hubo conexión con OpenAI. Intenta de nuevo.', 502, 'ia_conexion'); }
+  if (x.oye && res.ok && res.body) return openAiVivo(res.body, x, x.oye, desdeMs);
   const j = (await res.json().catch(() => ({}))) as RespOpenAi;
   if (!res.ok) throw traducir('openai', j.error?.message ?? `HTTP ${res.status}`, res.status);
   const m = j.choices?.[0]?.message;
@@ -55,5 +56,5 @@ export async function conOpenAi(c: ConfigIa, x: Pedido): Promise<Respuesta> {
   const texto = (m?.content ?? '').trim();
   if (!texto) throw err(j.choices?.[0]?.finish_reason === 'length' ? 'La respuesta de la IA quedó cortada. Intenta de nuevo.' : 'La IA no devolvió texto en su respuesta.', 502, 'ia_vacia');
   const tokens = j.usage?.total_tokens ?? 0, entrada = j.usage?.prompt_tokens ?? 0;
-  return { texto, tokens, entrada, salida: Math.max(0, tokens - entrada) };
+  return { texto, tokens, entrada, salida: Math.max(0, tokens - entrada), cortada: j.choices?.[0]?.finish_reason === 'length' };
 }

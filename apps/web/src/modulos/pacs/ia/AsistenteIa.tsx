@@ -48,7 +48,7 @@ export function AsistenteIa({ estudio, editores, textos, alCambiar, clase }: P) 
   };
   const aplicar = (k: SeccionInforme, html: string) => { editores.current[k]?.cargar(html); alCambiar(); };
   return (
-    <Tarjeta libre clase={cn('grid min-w-0 grid-cols-1 gap-4 p-4 sm:p-6 xxs:p-2', clase)} aria-label="Asistente de IA">
+    <Tarjeta libre clase={cn('grid min-w-0 grid-cols-1 gap-6 p-4 sm:p-6', clase)} aria-label="Asistente de IA">
       <header className="flex items-center gap-4">
         <div className="grid min-w-0 flex-1 gap-1">
           <b className="text-sm">Asistente de IA</b>
@@ -56,14 +56,14 @@ export function AsistenteIa({ estudio, editores, textos, alCambiar, clase }: P) 
         </div>
         <BotonIcono icono="brain" etiqueta="Lo que recuerdo" onClick={() => setMem(true)} />
       </header>
-      <Alternar className="justify-self-start" etiqueta="Qué hace la IA" valor={ver} onCambiar={(v) => { setVer(v as Pestana); setFalloPedir(''); }}
+      <Alternar className="max-w-full justify-self-start *:shrink-0" etiqueta="Qué hace la IA" valor={ver} onCambiar={(v) => { setVer(v as Pestana); setFalloPedir(''); }}
         opciones={[{ valor: 'redactar', etiqueta: 'Redactar' }, { valor: 'revisar', etiqueta: 'Revisar' }, { valor: 'chat', etiqueta: 'Chat' }]} />
       {ver === 'chat' ? <ChatIa chat={chat} estudio={estudio} textos={textos} aplicar={aplicar} motivo={motivo} txt={pregunta} setTxt={setPregunta}
         repartir={(t) => setSug({ textos: t, uso: est, proveedor: est.proveedor })} /> : <>
         {ver === 'revisar'
           ? <p className="m-0 text-sm text-muted-foreground">Lee lo que escribiste y señala el lado, las medidas que no cuadran, el seguimiento que falta, contradicciones y ortografía. No cambia nada sin tu permiso.</p>
           : <div className="grid gap-4">
-            <Alternar className="justify-self-start" etiqueta="Qué redacta" valor={tipo} onCambiar={(v) => setTipo(v as ModoIaPacs)} opciones={TIPOS.map((x) => ({ valor: x.k, etiqueta: x.k === 'redactar' ? 'Informe' : x.t }))} />
+            <Alternar className="max-w-full justify-self-start *:shrink-0" etiqueta="Qué redacta" valor={tipo} onCambiar={(v) => setTipo(v as ModoIaPacs)} opciones={TIPOS.map((x) => ({ valor: x.k, etiqueta: x.k === 'redactar' ? 'Informe' : x.t }))} />
             <label className="grid gap-2"><span className="text-xs font-bold">{m.ayuda}{modo === 'redactar' && <span className="font-normal text-muted-foreground"> (opcional)</span>}</span>
               <Textarea value={pedido} maxLength={2000} rows={3} placeholder={`Ej.: ${m.ejemplo}`} onChange={(ev) => setPedido(ev.target.value)}
                 onKeyDown={(ev) => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && listo && !pidiendo) { ev.preventDefault(); void pedir(); } }} /></label>

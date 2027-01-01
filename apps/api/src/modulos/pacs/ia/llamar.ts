@@ -28,10 +28,12 @@ async function responder(q: Quien, c: ConfigIa, quien: Identidad, x: Pedido, par
   let m = 0, s = 0;
   const limpio: Pedido = { ...x, turnos: x.turnos.map((t) => ({ rol: t.rol, texto: (t.rol === 'user' ? tapado.propios[m++] : tapado.ajenos[s++])! })) };
   const vivo = partes?.(tapado.devolver);
+  // La paró antes de que saliera: no se mandó ni se cobra nada
+  if (vivo?.oye.senal.aborted) return { texto: '', crudo: '', tokens: 0, entrada: 0, salida: 0, parada: true, c };
   if (vivo) limpio.oye = vivo.oye;
   const { r, c: usada } = await conTope({ uid: q.uid, modulo: 'pacs', c, tapados: tapado.cuantos, techo: techoDe(limpio), hacer: (k) => preguntar(k, limpio) });
   vivo?.fin();
-  return { ...r, c: usada, crudo: r.texto, texto: tapado.devolver(r.parada ? sinMarcaPartida(r.texto) : r.texto) };
+  return { ...r, c: usada, crudo: r.texto, texto: tapado.devolver(r.parada || r.cortada ? sinMarcaPartida(r.texto) : r.texto) };
 }
 
 /** Ronda 2 · Lo mismo, por partes: `oye.texto` recibe el texto ya con los datos reales. Pasados 3 minutos se da por perdida. */

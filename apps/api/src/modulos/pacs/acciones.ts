@@ -27,7 +27,7 @@ import { whatsappEnviado } from './envios/whatsapp';
 import { auto, ejecutar, vistaPrevia } from './retencion/purga';
 import { recordatorioPacs } from './retencion/recordatorio';
 import { estadoIa, sugerir, verificar } from './ia/asistente';
-import { chat, historial, limpiar, parar, valorar } from './ia/chat';
+import { chat, estadoPedido, historial, limpiar, parar, valorar } from './ia/chat';
 import { revisar } from './ia/revisar';
 import { crearSesionVisor } from './visor-nube/sesion';
 import { aprender, borrarMemoria, guardarMemoria, listaMemoria } from './ia/memoria';
@@ -156,6 +156,7 @@ export const POST: Record<string, AccionPost> = {
   ia_memoria_borrar: (i, { q, p }) => borrarMemoria(q, i, p),
   ia_limpiar: (i, { q, p }) => limpiar(q, i, p),
   ia_parar: (i, { q }) => Promise.resolve(parar(q, i)),
+  ia_pedido: (i, { q }) => estadoPedido(q, i),
   ia_valorar: (i, { q, p }) => valorar(q, i, p),
   ia_verificar: (_, { q }) => verificar(q),
   zip_log: async (i, { q, p }) => { await log(q, 'pacs_zip', `ZIP de ${Number(i.n) || 0} informe(s) PACS descargado`, p); return { ok: true }; },

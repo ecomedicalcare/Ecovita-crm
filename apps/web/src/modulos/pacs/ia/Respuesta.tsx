@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { preferenciasIa, repartirIa, seccionProbable, type MensajeIaPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
+import { preferenciasIa, repartirIa, seccionProbable, type MensajeIaPacs, type TextosInforme } from '@ecovita/shared';
 import { Boton, BotonIcono, abrirMenu, toast } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { tituloDe, type Pase } from './PasarAlInforme';
 
 /**
- * Ronda 2 · Una respuesta de la IA: la sección más probable a un toque, lo demás en el menú, y si sirvió o no. Al marcarla se
+ * Ronda 2 · Una respuesta de la IA: la sección más probable ya elegida (siempre se ve antes de entrar), lo demás en el menú, y si sirvió o no. Al marcarla se
  * ofrece recordar cómo la quiere la próxima vez; nada se recuerda sin elegirlo.
  */
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -17,23 +17,23 @@ function elegido(el: HTMLElement | null, html: string) {
   d.appendChild(s.getRangeAt(0).cloneContents());
   return d.querySelector('p, li, ul, ol') ? d.innerHTML : `<p>${d.innerHTML || esc(s.toString())}</p>`;
 }
-export interface Acciones { agregar: (k: SeccionInforme, html: string) => void; pasar: (p: Pase) => void; repartir: (t: TextosInforme) => void; valorar: (id: number, util: boolean | null, preferencia?: string) => Promise<boolean>; repetir?: () => void }
+export interface Acciones { pasar: (p: Pase) => void; repartir: (t: TextosInforme) => void; valorar: (id: number, util: boolean | null, preferencia?: string) => Promise<boolean>; repetir?: () => void }
 
 export function Respuesta({ m, pregunta, editable, acciones: a }: { m: MensajeIaPacs; pregunta: string; /** El asistente puede contestar otra vez. */ editable: boolean; acciones: Acciones }) {
   const ref = useRef<HTMLDivElement>(null), [aprende, setAprende] = useState(false);
-  const entero = repartirIa(m.contenido), k = seccionProbable(pregunta, m.contenido), parte = () => elegido(ref.current, m.contenido);
+  const entero = m.parada ? null : repartirIa(m.contenido), k = seccionProbable(pregunta, m.contenido), parte = () => elegido(ref.current, m.contenido);
   const marcar = (util: boolean) => { const u = m.util === util ? null : util; setAprende(u !== null); void a.valorar(m.id, u); };
   const recordar = async (p: string) => { setAprende(false); if (await a.valorar(m.id, m.util ?? null, p)) toast('ok', 'Lo tendré en cuenta. Está en «Lo que recuerdo».'); };
   return (
     <div className="grid grid-cols-1 gap-2" data-msg="">
       <div ref={ref} className="html-informe" data-html="" dangerouslySetInnerHTML={{ __html: m.contenido }} />
-      {m.parada && <p className="m-0 text-xs text-muted-foreground">La paraste: está incompleta.</p>}
+      {m.parada && <p className="m-0 text-xs text-muted-foreground">Está incompleta.</p>}
       <div className="flex flex-wrap items-center gap-2">
         {entero ? <Boton variante="soft" tamano="sm" className="pointer-coarse:min-h-12" icono="arrow-down-to-line" onClick={() => a.repartir(entero)}>Pasar al informe</Boton>
-          : <Boton variante="soft" tamano="sm" className="h-auto min-h-8 min-w-0 shrink text-left whitespace-normal pointer-coarse:min-h-12" icono="arrow-down-to-line" onMouseDown={(e) => e.preventDefault()} onClick={() => a.agregar(k, parte())}>Agregar a {tituloDe(k)}</Boton>}
+          : <Boton variante="soft" tamano="sm" className="h-auto min-h-8 py-1 min-w-0 shrink text-left whitespace-normal pointer-coarse:min-h-12" icono="arrow-down-to-line" onMouseDown={(e) => e.preventDefault()} onClick={() => a.pasar({ html: parte(), seccion: k, modo: 'agregar', incompleta: m.parada })}>Agregar a {tituloDe(k)}</Boton>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más con esta respuesta" onMouseDown={(e) => e.preventDefault()} onClick={(e) => { const html = parte(); abrirMenu(e.currentTarget, [
-          { ico: 'repeat', txt: 'Reemplazar la sección…', fn: () => a.pasar({ html, seccion: k, modo: 'reemplazar' }) },
-          { ico: 'list-checks', txt: 'Elegir la sección…', fn: () => a.pasar({ html, seccion: k, modo: 'agregar' }) },
+          { ico: 'repeat', txt: 'Reemplazar la sección…', fn: () => a.pasar({ html, seccion: k, modo: 'reemplazar', incompleta: m.parada }) },
+          { ico: 'list-checks', txt: 'Elegir la sección…', fn: () => a.pasar({ html, seccion: k, modo: 'agregar', incompleta: m.parada }) },
           { ico: 'copy', txt: 'Copiar texto', fn: () => { void navigator.clipboard?.writeText(ref.current?.innerText ?? '').then(() => toast('ok', 'Copiado.')); } },
           editable && a.repetir && { ico: 'rotate-ccw', txt: 'Responder otra vez', fn: a.repetir },
         ]); }} />

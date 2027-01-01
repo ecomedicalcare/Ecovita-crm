@@ -15,7 +15,9 @@ const corto = (h: string | null | undefined, n = 900) => texto(h ?? '').slice(0,
 export async function contextoIa(q: Quien, e: Ficha, b: Partial<TextosInforme>, pedido = ''): Promise<ContextoIa> {
   const mem = await listaMemoria(q);
   const lineas: string[] = [];
-  const pref = [...mem.clinica.map((m) => `- (clínica) ${m.texto}`), ...mem.mias.map((m) => `- (médico) ${m.texto}`)].slice(0, 40);
+  // Caben 40: si hay más, al médico le quedan al menos 25, y entre las suyas mandan las más nuevas
+  const mias = mem.mias.slice(-Math.max(25, 40 - mem.clinica.length));
+  const pref = [...mem.clinica.slice(0, 40 - mias.length).map((m) => `- (clínica) ${m.texto}`), ...mias.map((m) => `- (médico) ${m.texto}`)];
   if (pref.length) lineas.push('Preferencias de la clínica y del médico (respétalas salvo que choquen con las reglas de seguridad; las del médico mandan sobre las de la clínica):', ...pref, '');
   const consulta = `${e.tipo} ${e.region} ${e.indicacion} ${pedido} ${texto(b.hallazgos)} ${texto(b.conclusion)}`;
   const docs: { titulo: string; fuente: string; cuerpo: string }[] = buscarBiblioteca(consulta, e.modalidad).map((g) => ({ titulo: g.titulo, fuente: g.fuente, cuerpo: g.texto }));

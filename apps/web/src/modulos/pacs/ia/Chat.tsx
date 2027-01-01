@@ -5,7 +5,7 @@ import { Aviso } from '@/components/ecognia/Bloques';
 import { Chip } from '@/components/ecognia/Chips';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { PasarAlInforme, tituloDe, type Pase } from './PasarAlInforme';
+import { PasarAlInforme, type Pase } from './PasarAlInforme';
 import { Preguntar } from './Preguntar';
 import { Respuesta } from './Respuesta';
 import { TextoVivo } from './TextoVivo';
@@ -16,21 +16,22 @@ import type { ChatIaPacs } from './useChatIa';
  * el estudio y se pueden tener varias. Cada respuesta pasa a una sección del informe (completa o solo lo seleccionado).
  */
 interface P { chat: ChatIaPacs; estudio: { modalidad: string; tipo: string }; textos: () => TextosInforme; aplicar: (k: SeccionInforme, html: string) => void; repartir: (t: TextosInforme) => void; /** Por qué no se puede preguntar ahora. */ motivo: string; txt: string; setTxt: (f: (x: string) => string) => void }
-const BURBUJA = 'rounded-lg border border-border bg-muted p-4 text-sm';
+const BURBUJA = 'rounded-md border border-border bg-muted p-4 text-sm';
 
 export function ChatIa({ chat: c, estudio, textos, aplicar, repartir, motivo, txt, setTxt }: P) {
-  const [editando, setEditando] = useState<number | null>(null), [pase, setPase] = useState<Pase | null>(null);
+  const [editando, setEditando] = useState<number | null>(null), [pase, setPase] = useState<Pase | null>(null), [hubo, setHubo] = useState(false);
   const caja = useRef<HTMLDivElement>(null), abajo = useRef(true), { msgs, vivo, fallo } = c;
   // Sigue el texto que llega, salvo que la persona haya subido a leer
   useEffect(() => { const x = caja.current; if (x && abajo.current) x.scrollTop = x.scrollHeight; }, [msgs, vivo, fallo]);
   const enfocar = () => requestAnimationFrame(() => document.getElementById('ia-chat-pregunta')?.focus());
-  const mandar = async (m: string, desde?: number) => { abajo.current = true; setEditando(null); if (!(await c.mandar(m, desde))) { setTxt((x) => x || m); toast('info', 'La paraste antes de que llegara la respuesta.'); } };
+  /** La pregunta vuelve al campo, delante de lo que se estuviera escribiendo, y si era una edición lo sigue siendo. */
+  const volver = (m: string, desde?: number) => { setTxt((x) => (x.trim() ? `${m}\n${x}` : m)); setEditando(desde ?? null); };
+  const mandar = async (m: string, desde?: number) => { abajo.current = true; setHubo(true); setEditando(null); if (!(await c.mandar(m, desde))) { volver(m, desde); toast('info', 'La paraste antes de que llegara la respuesta.'); } };
   const enviar = () => { const m = txt.trim(); setTxt(() => ''); void mandar(m, editando ?? undefined); };
   const ver = (b: HTMLElement) => abrirMenu(b, [
     ...c.convs.map((x) => ({ ico: 'message-circle', txt: `${(x.titulo || 'Conversación').slice(0, 40)} · ${fechaHora(x.creado)}`, actual: x.id === c.conv, fn: () => { abajo.current = true; setEditando(null); void c.abrir(x.id); } })),
     !!c.conv && { ico: 'trash-2', txt: 'Borrar esta conversación', danger: true, fn: () => void confirmar({ title: '¿Borrar esta conversación?', text: 'El informe no cambia.', confirmButtonText: 'Borrar' }).then((r) => { if (r.isConfirmed) void c.borrar(); }) },
   ]);
-  const agregar = (k: SeccionInforme, html: string) => { aplicar(k, `${textos()[k] || ''}${html}`); toast('ok', `Agregado a ${tituloDe(k)}.`); };
   const t = textos(), ultima = msgs?.at(-1)?.id;
   return (
     <div className="grid grid-cols-1 gap-4">
@@ -51,22 +52,22 @@ export function ChatIa({ chat: c, estudio, textos, aplicar, repartir, motivo, tx
           ) : msgs.map((m, n) => m.rol === 'user' ? (
             <div key={m.id || 'nueva'} className={cn('ml-6 flex items-start gap-2 justify-self-end', editando === m.id && !!m.id && 'opacity-60')}>
               {!!m.id && !vivo && !motivo && <BotonIcono icono="pencil" etiqueta="Editar la pregunta" onClick={() => { setEditando(m.id); setTxt(() => m.contenido); enfocar(); }} />}
-              <p className="m-0 min-w-0 rounded-lg bg-primary p-4 text-sm break-words whitespace-pre-wrap text-primary-foreground">{m.contenido}</p>
+              <p className="m-0 min-w-0 rounded-md bg-primary p-4 text-sm break-words whitespace-pre-wrap text-primary-foreground">{m.contenido}</p>
             </div>
           ) : (
             <div key={m.id} className={BURBUJA}>
-              <Respuesta m={m} pregunta={msgs[n - 1]?.contenido ?? ''} editable={!motivo && !vivo} acciones={{ agregar, pasar: setPase, repartir, valorar: c.valorar,
+              <Respuesta m={m} pregunta={msgs[n - 1]?.contenido ?? ''} editable={!motivo && !vivo} acciones={{ pasar: setPase, repartir, valorar: c.valorar,
                 repetir: m.id === ultima && msgs[n - 1]?.rol === 'user' ? () => void mandar(msgs[n - 1]!.contenido, msgs[n - 1]!.id) : undefined }} />
             </div>
           ))}
         {vivo && <div className={BURBUJA} aria-busy="true">{vivo.texto ? <TextoVivo texto={vivo.texto} />
           : <p className="m-0 flex items-center gap-2 text-muted-foreground [&>svg]:size-4 [&>svg]:animate-pulse motion-reduce:[&>svg]:animate-none"><Icono n={vivo.busca ? 'globe' : 'sparkles'} />{vivo.busca ? 'Buscando en internet…' : 'Pensando…'}</p>}</div>}
         {fallo && <Aviso tono="peligro" titulo="No hubo respuesta" accion={<span className="flex flex-wrap gap-2">
-          <Boton tamano="sm" className="pointer-coarse:min-h-12" icono="rotate-ccw" onClick={c.reintentar}>{fallo.cortada ? 'Volver a abrirla' : 'Intentar de nuevo'}</Boton>
-          {!fallo.cortada && <Boton tamano="sm" className="pointer-coarse:min-h-12" onClick={() => { setTxt((x) => x || fallo.pregunta); c.descartar(); }}>Cambiar la pregunta</Boton>}</span>}>
-          {fallo.msg}{fallo.cortada && ' Puede que ya esté guardada.'}</Aviso>}
+          <Boton tamano="sm" className="pointer-coarse:min-h-12" icono="rotate-ccw" onClick={() => { if (fallo.cambio) volver(fallo.pregunta); void c.reintentar(); }}>{fallo.cambio ? 'Volver a abrirla' : 'Intentar de nuevo'}</Boton>
+          {!fallo.cambio && <Boton tamano="sm" className="pointer-coarse:min-h-12" onClick={() => { volver(fallo.pregunta, fallo.desde); c.descartar(); enfocar(); }}>Cambiar la pregunta</Boton>}</span>}>
+          {fallo.msg}</Aviso>}
       </div>
-      <p role="status" className="sr-only">{vivo ? 'La IA está respondiendo.' : msgs?.at(-1)?.rol === 'assistant' ? 'Respuesta lista.' : ''}</p>
+      <p role="status" className="sr-only">{vivo ? 'La IA está respondiendo.' : hubo && !fallo && msgs?.at(-1)?.rol === 'assistant' ? 'Respuesta lista.' : ''}</p>
       {motivo && <p className="m-0 text-xs text-muted-foreground">{motivo}</p>}
       <Preguntar txt={txt} setTxt={setTxt} editando={editando !== null} dejarDeEditar={() => { setEditando(null); setTxt(() => ''); }} enCamino={!!vivo} parando={!!vivo?.parando} bloqueado={!!motivo || !msgs} mandar={enviar} parar={c.parar} />
       {pase && <PasarAlInforme pase={pase} actuales={t} aplicar={aplicar} onCerrar={() => setPase(null)} />}

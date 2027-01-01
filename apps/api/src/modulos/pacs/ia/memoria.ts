@@ -12,7 +12,7 @@ import { borrador, preparar, uso } from './asistente';
  * vean en lo escrito; nada se guarda hasta que el médico confirma cada una.
  */
 const TIPOS = Object.keys(TIPOS_MEMORIA_IA) as TipoMemoriaIa[];
-const MAX = 60;
+export const MAX_MEMORIA = 60;
 const permiso = (q: Quien) => exigir(puede(q, 'puede_informar_pacs'), 'No tienes permiso para usar el asistente de IA.');
 type Fila = { id: number; usuario_id: number | null; tipo: TipoMemoriaIa; texto: string; origen: 'manual' | 'aprendido'; actualizado: string };
 const aMemoria = (f: Fila): MemoriaIaPacs => ({ id: f.id, ambito: f.usuario_id == null ? 'clinica' : 'medico', tipo: f.tipo, texto: f.texto, origen: f.origen, actualizado: f.actualizado });
@@ -36,7 +36,7 @@ export async function guardarMemoria(q: Quien, i: Entrada, p: Peticion) {
     if (!n) throw err('Ese recuerdo ya no existe.', 404, 'no_existe');
   } else {
     const c = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM pacs.ia_memoria WHERE deleted_at IS NULL AND usuario_id IS NOT DISTINCT FROM :d`, { d: dueno });
-    if ((c?.n ?? 0) >= MAX) throw err(`Hay ${MAX} recuerdos: borra alguno antes de agregar otro.`);
+    if ((c?.n ?? 0) >= MAX_MEMORIA) throw err(`Hay ${MAX_MEMORIA} recuerdos: borra alguno antes de agregar otro.`);
     await ej(`INSERT INTO pacs.ia_memoria (usuario_id, tipo, texto, origen, creado_por) VALUES (:d, :tipo, :t, :o, :u)`, { d: dueno, tipo, t, o: origen, u: q.uid });
   }
   await log(q, 'pacs_ia_memoria', `Memoria IA ${clinica ? 'de la clínica' : 'propia'}: ${id(i.id) ? 'editada' : origen === 'aprendido' ? 'aprendida' : 'agregada'}`, p);

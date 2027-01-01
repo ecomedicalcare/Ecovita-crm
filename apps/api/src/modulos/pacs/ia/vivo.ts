@@ -24,8 +24,9 @@ export async function* eventos<T>(cuerpo: ReadableStream<Uint8Array>): AsyncGene
   yield* leer(resto);
 }
 
-/** Al pararla, el proveedor cobra lo que alcanzó a escribir y pensar, pero ya no lo dice: se calcula un poco de más. */
-export const salidaParada = (texto: string, max: number) => Math.min(max, Math.ceil(texto.length / 2.5) + 1500);
+/** Al pararla, el proveedor cobra lo que alcanzó a escribir y pensar, pero ya no lo dice: se calcula de más, por lo escrito o
+ *  por el tiempo que llevaba (ninguna pasa de unas 100 fichas por segundo), lo que sea mayor. */
+export const salidaParada = (letras: number, max: number, ms: number) => Math.min(max, Math.max(Math.ceil(letras / 2.5) + 1500, Math.ceil(ms / 10)));
 export const entradaDe = (x: { system: string; turnos: { texto: string }[] }) => Math.ceil((x.system.length + x.turnos.reduce((n, t) => n + t.texto.length, 0)) / 2.5);
 
 /** Si se cortó a medias, lo que ya se vio no se repite con la otra IA: se dice que falló. */
@@ -46,5 +47,5 @@ export function soltador(devolver: (t: string) => string, mandar: (t: string) =>
     fin: () => { soltar(cola); cola = ''; },
   };
 }
-/** Una marca que quedó a medias al parar no se guarda. */
-export const sinMarcaPartida = (t: string) => { const i = t.lastIndexOf('['); return i >= 0 && !t.includes(']', i) && t.length - i < 24 && !new RegExp(MARCA.source).test(t.slice(i)) ? t.slice(0, i) : t; };
+/** Una marca que quedó a medias al parar no se guarda: ni la de un dato tapado, ni un campo «[[medida: …», ni una fuente «[F1». */
+export const sinMarcaPartida = (x: string) => { const t = x.replace(/\[\[[^\]]*\]?$/, '').replace(/\[F?\d*$/, ''); const i = t.lastIndexOf('['); return i >= 0 && !t.includes(']', i) && t.length - i < 24 && !new RegExp(MARCA.source).test(t.slice(i)) ? t.slice(0, i) : t; };
