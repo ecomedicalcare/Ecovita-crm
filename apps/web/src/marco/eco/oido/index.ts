@@ -17,6 +17,12 @@ export function modoOido(nube: boolean): ModoOido | null {
   return graba && !(dicta && performance.now() - cayo < DESCANSO_MS) ? 'nube' : dicta ? 'dictado' : null;
 }
 
+/** Ir muy rápido, hablar de más o no dar permiso no es una falla: el dictado haría lo mismo. */
+const NO_ES_FALLA = ['limite', 'oido_largo', 'NotAllowedError', 'NotFoundError', 'NotReadableError'];
+export function anotarFalla(e: unknown) {
+  if (!NO_ES_FALLA.includes((e instanceof ErrorApi ? e.codigo : (e as { name?: string }).name) ?? '')) cayo = performance.now();
+}
+
 /** De -1…1 a 16 bits, que es como lo lee la API. */
 export function aPcm(muestras: Float32Array): Int16Array<ArrayBuffer> {
   const s = new Int16Array(muestras.length);
@@ -29,9 +35,7 @@ export const juntar = (t: string) => t.replace(/(?<!\p{L})(recuerda|recuérda|ac
 export async function entender(muestras: Float32Array): Promise<string> {
   const f = new FormData();
   f.set('audio', new Blob([aPcm(muestras.subarray(0, ECO_OIDO.segundos * ECO_OIDO.hz))], { type: 'application/octet-stream' }), 'voz.pcm');
-  try { return juntar((await api<LoOido>('/api/eco/oir', { method: 'POST', body: f, signal: AbortSignal.timeout(25_000) })).texto); }
-  // Ir muy rápido no es una falla de ElevenLabs
-  catch (e) { if (!(e instanceof ErrorApi && e.codigo === 'limite')) cayo = performance.now(); throw e; }
+  return juntar((await api<LoOido>('/api/eco/oir', { method: 'POST', body: f, signal: AbortSignal.timeout(25_000) })).texto);
 }
 
 /** El modelo de 77 MB que se descargaba antes ya no se usa: se le devuelve el espacio al equipo. */

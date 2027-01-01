@@ -25,9 +25,9 @@ export function Preguntar({ txt, setTxt, editando, dejarDeEditar, enCamino, para
       <Textarea id="ia-chat-pregunta" className="max-h-40 min-h-16 resize-none" rows={2} maxLength={MAX} value={txt} placeholder="Pregunta o pide una sección" aria-label="Mensaje para la IA"
         onChange={(e) => { const v = e.target.value; cambio.current = 0; if (escucha) oido.cancelar(); setTxt(() => v); }}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); enviar(); } }} />
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {conOido && <>
-          <p role="status" className={cn('m-0 mr-auto text-xs text-muted-foreground', !dice && 'sr-only')}>{dice}</p>
+          <p role="status" className={cn('m-0 mr-auto min-w-0 flex-1 basis-48 text-xs text-muted-foreground', !dice && 'sr-only')}>{dice}</p>
           <BotonIcono icono={escucha ? 'square' : 'mic'} etiqueta={escucha ? 'Terminar de dictar' : 'Dictar la pregunta'} aria-pressed={escucha} data-oido="" aria-disabled={espera}
             className={cn('aria-disabled:cursor-default aria-disabled:opacity-50', escucha && 'border-primary text-primary')} onClick={() => { if (!espera) oido.tocar(); }} /></>}
         {enCamino ? <Boton key="parar" variante="soft" icono="square" disabled={parando} onClick={() => { if (!recien()) parar(); }}>{parando ? 'Parando…' : 'Parar'}</Boton>

@@ -28,12 +28,15 @@ test.beforeEach(() => { estado = 200; oidos.length = 0; });
 /** El dictado del navegador: al tocar, «oye» lo que haya en `__dicta` y termina solo. */
 const dictadoFalso = (page: Page) => page.addInitScript(() => {
   class Dictado {
-    onresult?: (e: unknown) => void; onend?: () => void; onerror?: (e: unknown) => void;
+    onstart?: () => void; onresult?: (e: unknown) => void; onend?: () => void; onerror?: (e: unknown) => void;
     start() {
       const t = (window as unknown as { __dicta: string }).__dicta;
+      this.onstart?.();
+      // «mudo»: un navegador que oye y nunca avisa que terminó
+      if (t === 'mudo') return void setTimeout(() => this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'qué citas quedan' } }] }), 300);
       setTimeout(() => { if (t) this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: t } }] }); else this.onerror?.({ error: 'no-speech' }); this.onend?.(); }, 600);
     }
-    stop() { this.onend?.(); }
+    stop() { /* no avisa */ }
     abort() { /* nada */ }
   }
   Object.assign(window, { SpeechRecognition: Dictado, webkitSpeechRecognition: Dictado });
@@ -141,6 +144,12 @@ test('sin clave usa el dictado del navegador, y si ElevenLabs falla también', a
     await dicta('');
     await micro.click();
     await expect(eco.getByText('No te oí.')).toBeVisible();
+    await dicta('mudo');
+    await micro.click();
+    await expect(eco.getByText('Te escucho.')).toBeVisible();
+    await page.waitForTimeout(500);
+    await eco.getByRole('button', { name: 'Terminar de hablar' }).click();
+    await expect(eco.getByText('qué citas quedan')).toBeVisible();
     expect(oidos).toHaveLength(0);
 
     // Con clave, pero la cuenta se quedó sin saldo

@@ -50,12 +50,17 @@ describe('micrófono sin descargas · con qué se entiende', () => {
   it('si ElevenLabs falla, sigue el dictado diez minutos; ir rápido no es una falla', async () => {
     vi.useFakeTimers({ toFake: ['performance'] });
     const a = await montar({ dictado: true, responde: () => new Response('{"error":"no","codigo":"voz_saldo"}', { status: 502 }) });
-    await expect(a.entender(new Float32Array(1600))).rejects.toThrow('no');
+    a.anotarFalla(await a.entender(new Float32Array(1600)).catch((e: unknown) => e));
     expect(a.modoOido(true)).toBe('dictado');
     vi.advanceTimersByTime(10 * 60_000 + 1);
     expect(a.modoOido(true)).toBe('nube');
+    a.anotarFalla(new DOMException('no', 'NotAllowedError'));
+    expect(a.modoOido(true)).toBe('nube');
+    // Lo grabado no se pudo leer en este equipo
+    a.anotarFalla(new DOMException('no', 'EncodingError'));
+    expect(a.modoOido(true)).toBe('dictado');
     const b = await montar({ dictado: true, responde: () => new Response('{"error":"no","codigo":"limite"}', { status: 429 }) });
-    await expect(b.entender(new Float32Array(1600))).rejects.toThrow('no');
+    b.anotarFalla(await b.entender(new Float32Array(1600)).catch((e: unknown) => e));
     expect(b.modoOido(true)).toBe('nube');
   });
 });

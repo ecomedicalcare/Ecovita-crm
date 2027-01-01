@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { escuchar as dictar } from '@/lib/dictado';
 import { ErrorApi } from '@/lib/api';
-import { entender, juntar, modoOido, type ModoOido } from './index';
+import { anotarFalla, entender, juntar, modoOido, type ModoOido } from './index';
 import { grabar } from './microfono';
 
 export type FaseOido = 'reposo' | 'permiso' | 'escucha' | 'entiende';
-const DICTA_MS = 25_000;
+const DICTA_MS = 25_000, CIERRA_MS = 2000;
 const SIN_PERMISO = 'No tengo permiso para usar el micrófono. Actívalo en el candado de la barra de direcciones.', NO_OI = 'No te oí. Acércate al micrófono e inténtalo otra vez.';
 const alGrabar = (e: unknown) => {
   const n = (e as { name?: string }).name;
   if (n === 'NotAllowedError') return SIN_PERMISO;
   if (n === 'NotFoundError') return 'Este equipo no tiene micrófono.';
   if (n === 'NotReadableError') return 'Otro programa está usando el micrófono. Ciérralo e inténtalo otra vez.';
-  if (e instanceof ErrorApi && e.codigo === 'limite') return e.message;
+  if (e instanceof ErrorApi && (e.codigo === 'limite' || e.codigo === 'oido_largo')) return e.message;
   // Lo que ya dijo no se puede pasar al dictado: hay que decirlo otra vez
-  return modoOido(true) === 'dictado' ? 'No pude entenderte con ElevenLabs. Toca el micrófono y dilo otra vez: ahora te entiende el navegador.' : 'No pude entenderte ahora. Inténtalo otra vez o escríbelo.';
+  return modoOido(true) === 'dictado' ? `${e instanceof ErrorApi && e.codigo === 'oido_tope' ? 'Se acabaron los minutos de ElevenLabs de este mes.' : 'No pude entenderte con ElevenLabs.'} Toca el micrófono y dilo otra vez: ahora te entiende el navegador.` : 'No pude entenderte ahora. Inténtalo otra vez o escríbelo.';
 };
 /** Los códigos del dictado del navegador. */
 const AL_DICTAR: Record<string, string> = {
@@ -56,23 +56,28 @@ export function useOido({ modo, alOir, alCambiar, alNivel }: { modo: ModoOido | 
       poner('entiende');
       const texto = await entender(muestras);
       if (vale()) acabar(texto);
-    } catch (e) { if (vale()) { toma.current = null; setAviso(alGrabar(e)); poner('reposo'); } }
+    } catch (e) { anotarFalla(e); if (vale()) { toma.current = null; setAviso(alGrabar(e)); poner('reposo'); } }
   };
   const conDictado = (vale: () => boolean) => {
-    let dicho = '';
+    let dicho = '', reloj: ReturnType<typeof setTimeout> | undefined;
     const fin = (codigo?: string) => {
-      clearTimeout(tope);
+      clearTimeout(reloj);
       if (!vale()) return;
-      toma.current = null;
-      if (dicho) return acabar(juntar(dicho));
+      turno.current++; toma.current = null;
+      // Con un error, lo que llegó está a medias: no se manda
+      if (dicho && (!codigo || codigo === 'no-speech')) return acabar(juntar(dicho));
       setAviso(AL_DICTAR[codigo ?? 'no-speech'] ?? 'No pude entenderte ahora. Inténtalo otra vez o escríbelo.'); poner('reposo');
     };
-    // Algunos navegadores no avisan cuando la persona se calla
-    const tope = setTimeout(() => toma.current?.terminar(), DICTA_MS);
     try {
-      const d = dictar((t) => { dicho = t; }, (_, codigo) => fin(codigo), false);
-      toma.current = { terminar: d.parar, cancelar: () => { clearTimeout(tope); d.cancelar(); } };
-      poner('escucha');
+      const d = dictar((t) => { dicho = t; }, (_, codigo) => fin(codigo), { seguido: false, alEmpezar: () => {
+        if (!vale()) return;
+        poner('escucha');
+        // Algunos navegadores no avisan cuando la persona se calla
+        reloj = setTimeout(() => toma.current?.terminar(), DICTA_MS);
+      } });
+      // Ni cuando terminan: se les da un momento para el texto final y se cierra
+      const terminar = () => { clearTimeout(reloj); d.parar(); reloj = setTimeout(() => { d.cancelar(); fin(); }, CIERRA_MS); };
+      toma.current = { terminar, cancelar: () => { clearTimeout(reloj); d.cancelar(); } };
     } catch { fin('otro'); }
   };
   const empezar = () => {

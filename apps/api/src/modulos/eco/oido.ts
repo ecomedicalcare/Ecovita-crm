@@ -28,6 +28,8 @@ async function pedir(clave: string, audio: Buffer<ArrayBuffer>): Promise<string>
   f.set('file', new Blob([audio], { type: 'application/octet-stream' }), 'voz.pcm');
   const r = await fetch(`${env().ELEVENLABS_BASE_URL}/v1/speech-to-text`, { method: 'POST', headers: { 'xi-api-key': clave }, body: f, signal: AbortSignal.timeout(20_000) }).catch(() => null);
   if (!r) throw new HttpError(502, 'No hubo conexión con ElevenLabs.', 'voz_conexion');
+  // Sin créditos también responde 401: se distingue para no mandar a revisar una clave buena
+  if (r.status === 401 && /quota_exceeded/.test(await r.text().catch(() => ''))) throw new HttpError(...MOTIVO[402]!);
   // Lo que respondió no se enseña ni se guarda: puede traer datos de la cuenta
   if (!r.ok) throw new HttpError(...(MOTIVO[r.status] ?? ([502, `ElevenLabs respondió con un error (${r.status}).`, 'voz_error'] as const)));
   const j = (await r.json().catch(() => null)) as { text?: unknown } | null;

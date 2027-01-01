@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { VOZ_DE_FABRICA, ajustesVozSchema, esSuperAdmin, esferaDe, guardarVozSchema, type AjustesVozEco, type IdentidadEco, type PanelAspecto, type PanelVozEco } from '@ecovita/shared';
+import { ECO_OIDO, VOZ_DE_FABRICA, ajustesVozSchema, esSuperAdmin, esferaDe, guardarVozSchema, type AjustesVozEco, type IdentidadEco, type PanelAspecto, type PanelVozEco } from '@ecovita/shared';
 import { cifrar, descifrar } from '@/lib/cifrado';
 import { HttpError } from '@/lib/http';
 import { ej, tx, uno } from '@/lib/pg';
@@ -41,8 +41,8 @@ export async function elevenLista(): Promise<{ a: AjustesVozEco; clave: string; 
   return clave ? { a, clave, voz } : null;
 }
 
-/** ¿Lo que se dice lo entiende ElevenLabs? Encendido, con clave y con minutos. */
-const oidoEnNube = async (a: AjustesVozEco) => a.oido && a.oido_motor === 'elevenlabs' && !!(await claveEleven()) && (await usadoMs()) < a.oido_tope * 60_000;
+/** ¿Lo que se dice lo entiende ElevenLabs? Encendido, con clave y con minutos para la frase más larga. */
+const oidoEnNube = async (a: AjustesVozEco) => a.oido && a.oido_motor === 'elevenlabs' && !!(await claveEleven()) && (await usadoMs()) + ECO_OIDO.segundos * 1000 <= a.oido_tope * 60_000;
 
 /** Con `uid`, lo que esa persona cambió para sí misma manda sobre lo de la clínica. */
 export async function identidad(uid?: number): Promise<IdentidadEco> {

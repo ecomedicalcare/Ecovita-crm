@@ -57,6 +57,10 @@ describe('lo que se dice al micrófono', () => {
     expect(e).toMatchObject({ codigo }); expect((e as Error).message).not.toContain('Carlos');
     expect(cierre()).toEqual([{ id: 9, estado: queda, motivo: codigo }]);
   });
+  it('un 401 por falta de créditos no culpa a la clave', async () => {
+    pide.mockImplementation(async () => new Response('{"detail":{"status":"quota_exceeded"}}', { status: 401 }));
+    await expect(oir(q, req(64_000))).rejects.toMatchObject({ codigo: 'voz_saldo' });
+  });
   it('sin conexión pudo cobrarse: se cuenta', async () => {
     pide.mockImplementation(async () => { throw new Error('red'); });
     await expect(oir(q, req(64_000))).rejects.toMatchObject({ codigo: 'voz_conexion' });
@@ -70,7 +74,7 @@ describe('lo que sabe cada pantalla', () => {
     const { oido_motor: _m, oido_tope: _t, ...viejos } = VOZ_DE_FABRICA;
     m.cfg.eco_voz = JSON.stringify({ ...viejos, nombre: 'Aura' });
     expect(await identidad()).toMatchObject({ nombre: 'Aura', oido: true, oido_nube: true });
-    m.ms = 300 * 60_000; expect((await identidad()).oido_nube).toBe(false); m.ms = 0;
+    m.ms = 300 * 60_000 - 1000; expect((await identidad()).oido_nube).toBe(false); m.ms = 0;
     con({}, ''); expect(await identidad()).toMatchObject({ oido: true, oido_nube: false });
     con({ oido_motor: 'gratis' }); expect((await identidad()).oido_nube).toBe(false);
   });
