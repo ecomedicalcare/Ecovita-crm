@@ -159,7 +159,7 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 
 ### pacs-4c · Asistente de IA del informe — ✅ hecho (21-nov-2026)
 - [x] **Sugerir con IA** (`pacs-ai.php` modo sugerir): borrador de las 4 secciones con el tipo de estudio, modalidad, región, indicación, edad, sexo y lo ya escrito; se revisa en un modal y se usa por sección o «Usar todo» (avisa si reemplaza lo escrito)
-- [x] **Chat con IA** (modo chat): conversación guardada por estudio (`pacs.ia_mensajes`), búsqueda web cuando aporta, ideas rápidas, «Nueva conversación» (a la papelera), cada respuesta se pasa a una sección (agregar o reemplazar; completa o solo lo seleccionado) o se copia
+- [x] **Chat con IA** (modo chat; cambió en «IA, ronda 2», al final): conversación guardada por estudio (`pacs.ia_mensajes`), búsqueda web cuando aporta, ideas rápidas, «Nueva conversación» (a la papelera), cada respuesta se pasa a una sección (agregar o reemplazar; completa o solo lo seleccionado) o se copia
 - [x] Proveedor, clave y modelo de Configuraciones › IA y APIs (`ia_proveedor`, `anthropic_api_key`, `gemini_api_key`, `claude_modelo`, `gemini_modelo`; los mismos de Evaluación médica). Claude con el SDK oficial (salida JSON con esquema), Gemini por REST
 - [x] Interruptor `pacs_ia_activa` y tope diario `pacs_ia_limite_diario` por médico (contado en la bitácora: cerrar sesión no lo reinicia), con «N de 20 consultas hoy»; `verificar_ia` = «Verificar conexión» en la pestaña Asistente IA
 - [x] Errores del proveedor traducidos (saldo, cuota, saturado, clave) como `pacsTraducirErrorIA`
@@ -884,3 +884,21 @@ esquemas de zod del aviso crítico a la carga inicial (−0,4 KB).
 - **Tope:** `ia_tope_pacs` (US$30 de fábrica), además de las consultas por médico al día. La medición con el banco también gasta de él;
   «Probar la conexión», no.
 - **Chat:** las instrucciones van fijas y solas en `system`; la ficha y la biblioteca, con el último mensaje (se aprovecha la caché).
+
+## IA, ronda 2 · Chat de PACS (aprobada por Carlos el 1-ene-2027)
+- **Un solo panel** al lado de la hoja (`ia/AsistenteIa.tsx`): `Alternar` Redactar · Revisar · Chat. En pantallas de menos de 1280 px va
+  arriba de la hoja.
+- **La respuesta se va escribiendo** (`ia_chat_vivo`, NDJSON). «Parar» conserva lo escrito, lo marca incompleto y cuenta su gasto. Si
+  la persona cierra la página, la respuesta termina y queda guardada. Se puede pedir otra vez la última o cambiar la pregunta.
+- **Los nombres tapados** no se ven nunca a medias: la marca se retiene hasta que llega completa.
+- **Varias conversaciones por estudio** (`pacs.ia_conversaciones`), con su título y su papelera.
+- **Ideas de arranque** según el tipo de estudio y lo que ya está escrito, sin gastar consultas (`shared/pacs/ia-chat.ts`).
+- **Al informe:** «Agregar a …» propone la sección más probable y, como «Reemplazar», enseña antes cómo quedaría. Nada entra sin verlo. Una
+  respuesta incompleta (parada o que llegó al largo máximo) lo dice, también antes de pasarla.
+- **Útil / No útil** en cada respuesta; al marcarla se ofrece recordar cómo la prefiere («Lo que recuerdo»). Nada se recuerda sin elegirlo.
+- **Dictar** usa el reconocimiento de voz de Eco: el audio no sale de la computadora.
+- **Una falla se queda en el chat**, con «Intentar de nuevo» y «Cambiar la pregunta»; la pregunta no se pierde. Si se cortó la conexión,
+  `ia_pedido` dice si aquella pregunta sigue en camino, ya se guardó o nunca llegó, y solo en ese último caso se manda otra vez.
+- **Dos personas en la misma conversación:** editar o repetir no borra lo que otra escribió después (409 «hay_nuevos»); si otra la borra
+  mientras se responde, la respuesta queda en una conversación nueva.
+- La IA sigue sin recibir imágenes. Falta probarla con la clave real. Pruebas: `pacs-ia-chat.test.ts`, `pacs-ia-vivo.test.ts` y flujo 81.

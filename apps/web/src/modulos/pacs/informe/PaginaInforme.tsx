@@ -74,11 +74,10 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
       {s.cancelado ? <Aviso tono="peligro" icono="ban">El estudio está cancelado: el informe es de solo lectura. Reábrelo desde el visor para editarlo.</Aviso>
         : firmado ? <Aviso tono="info" icono="lock">Informe <b>firmado</b>{inf?.firmado ? ` el ${fechaHora(inf.firmado)}` : ''}: es de solo lectura. Para corregirlo usa <b>«Corregir informe firmado»</b>.</Aviso>
         : !p.informar && <Aviso tono="info" icono="eye">Solo lectura: no tienes permiso para informar estudios.</Aviso>}
-      <div className="grid items-start gap-6 rejilla-estudio">
-        <div className="grid min-w-0 gap-6">
+      <div className="grid items-start gap-6 rejilla-informe">
+        <div className="grid min-w-0 gap-6 xl:row-span-2">
           {!ro && <Plantillas estudioId={e.id} firmante={s.firmante} aplicada={s.plantilla} lista={d.plantillas} deModalidad={d.deModalidad} modalidad={e.modalidad} tipo={e.tipo} puedeEditar={p.editar} editores={s.editores} textos={s.textos}
             alAplicar={s.aplicarPlantilla} recargar={recargar} />}
-          {!ro && <AsistenteIa estudioId={e.id} editores={s.editores} textos={s.textos} alCambiar={s.marcar} />}
           <Tarjeta libre clase={SECCION} aria-label="Informe">
             <EditorHoja ref={(r) => { SECCIONES_INFORME.forEach((x) => { s.editores.current[x.k] = r ? r.seccion(x.k) : null; }); }}
               inicial={inf ?? {}} datos={datos} soloLectura={ro} alCambiar={s.marcar} frases={frases ?? []} modalidad={e.modalidad} />
@@ -86,7 +85,9 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
           {(!ro || s.critico) && <Critico activo={s.critico} texto={s.criticoTxt} onActivo={s.setCritico} onTexto={s.setCriticoTxt} bloqueado={ro} />}
           <Firmante medicos={op.medicos} valor={s.firmante} onCambiar={s.setFirmante} bloqueado={ro} />
         </div>
-        <aside className="grid min-w-0 gap-6"><Imagenes e={e} /><MedidasEquipo informes={e.medidas_equipo ?? []} editores={s.editores} alCambiar={s.marcar} soloLectura={ro} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>
+        {/* En pantallas angostas va antes de la hoja, como siempre; al lado, desde 1280 px */}
+        {!ro && <AsistenteIa estudio={e} editores={s.editores} textos={s.textos} alCambiar={s.marcar} clase="max-xl:order-first" />}
+        <aside className="grid min-w-0 gap-6 xl:col-start-2"><Imagenes e={e} /><MedidasEquipo informes={e.medidas_equipo ?? []} editores={s.editores} alCambiar={s.marcar} soloLectura={ro} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>
       </div>
       {(p.informar || firmado) && <Barra id={e.id} aviso={s.aviso} firmado={firmado} cancelado={s.cancelado} puedeReabrir={p.informar}
         guardar={() => void s.guardar(false).catch(() => null)} firmar={() => void s.firmar()} reabrir={() => void s.reabrir().then((ok) => ok && recargar())} previa={() => setPrev(true)} enviar={() => abrirEnvio(e.id, recargar)} puedeEnviar={p.informar} alFirmarEnviar={alFirmarEnviar} setAlFirmarEnviar={setAlFirmarEnviar} />}

@@ -1,6 +1,6 @@
-import { SECCIONES_INFORME, camposDeIa, proveedorIa, type EstadoIaPacs, type MensajeIaPacs, type RespChatIaPacs, type SugerenciaIaPacs, type TextosInforme, type UsoIaPacs } from '@ecovita/shared';
+import { SECCIONES_INFORME, camposDeIa, proveedorIa, type EstadoIaPacs, type SugerenciaIaPacs, type TextosInforme, type UsoIaPacs } from '@ecovita/shared';
 import { permitir } from '@/lib/limites';
-import { ej, sel, uno } from '@/lib/pg';
+import { uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { cfgBool, cfgNum } from '../../acceso/config';
 import { configIa } from '../../evaluaciones/ia';
@@ -9,12 +9,11 @@ import { htmlSeguro } from '../informe/html';
 import type { Identidad } from '../../ia/tapar-clinico';
 import { preguntarPacs } from './llamar';
 import { preguntar } from './proveedor';
-import { PROMPT_CHAT, aHtml, ficha, pedidoSugerir, type Ficha } from './prompts';
-import { citar, contextoIa } from './biblioteca';
+import { aHtml, pedidoSugerir, type Ficha } from './prompts';
+import { contextoIa } from './biblioteca';
 
 /**
- * Asistente del informe: «Sugerir con IA» (borrador de las 4 secciones) y «Chat con IA» (conversación
- * guardada por estudio en pacs.ia_mensajes). Pide puede_informar_pacs, respeta el interruptor pacs_ia_activa y el tope
+ * Asistente del informe: «Sugerir con IA» (borrador de las 4 secciones) y lo común con el chat (chat.ts). Pide puede_informar_pacs, respeta el interruptor pacs_ia_activa y el tope
  * diario pacs_ia_limite_diario por usuario, contado en la bitácora (cerrar sesión no lo reinicia, como en el CRM).
  */
 const ACC = ['pacs_ia', 'pacs_ia_chat', 'pacs_ia_revisar', 'pacs_ia_aprender'];
@@ -71,39 +70,6 @@ export async function sugerir(q: Quien, i: Entrada, p: Peticion): Promise<Sugere
   await log(q, 'pacs_ia', `AI Assist ${modo} [${r.c.proveedor} · ${r.c.modelo}] estudio #${e.id} — ${r.tokens} tokens`, p, e.id);
   const usadas = new Set((Array.isArray(j.fuentes) ? j.fuentes : []).map((x) => s(x).replace(/[^\dF]/gi, '').toUpperCase()));
   return { textos, uso: await uso(q.uid), proveedor: r.c.proveedor, fuentes: ctx.fuentes.filter((f) => usadas.has(f.ref)) };
-}
-
-export async function chat(q: Quien, i: Entrada, p: Peticion): Promise<RespChatIaPacs> {
-  const msg = s(i.mensaje).trim();
-  if (!msg) throw err('Escribe un mensaje.');
-  if (msg.length > 4000) throw err('Mensaje demasiado largo (máximo 4000 caracteres).');
-  const { c, e, quien } = await preparar(q, i.estudio_id);
-  const hist = await sel<{ rol: string; contenido: string }>(`SELECT rol, contenido FROM pacs.ia_mensajes WHERE estudio_id = :id AND deleted_at IS NULL ORDER BY id`, { id: e.id });
-  const turnos = [...hist.slice(-40).map((h) => ({ rol: h.rol === 'assistant' ? 'assistant' as const : 'user' as const, texto: h.contenido })), { rol: 'user' as const, texto: msg }];
-  while (turnos.length && turnos[0]?.rol !== 'user') turnos.shift();
-  const ctx = await contextoIa(q, e, borrador(i), msg);
-  // Las instrucciones van solas y fijas (la caché del proveedor las cobra menos); el caso, con el último mensaje
-  turnos.at(-1)!.texto = `${ctx.texto}Esta es la ficha del estudio sobre el que están conversando:\n${ficha(e, borrador(i))}\n\nEl médico dice:\n${msg}`;
-  const r = await preguntarPacs(q, c, quien, { system: PROMPT_CHAT, turnos, web: true });
-  const resp = citar(camposDeIa(htmlSeguro(aHtml(r.texto)), 'ia-chat-'), ctx.fuentes);
-  await ej(`INSERT INTO pacs.ia_mensajes (estudio_id, rol, contenido, proveedor, tokens, creado_en) VALUES (:id, 'user', :m, :pv, :t, now()), (:id, 'assistant', :r, :pv, :t, now())`,
-    { id: e.id, m: msg, r: resp, pv: r.c.proveedor, t: r.tokens });
-  await log(q, 'pacs_ia_chat', `Chat IA [${r.c.proveedor} · ${r.c.modelo}] estudio #${e.id} — ${r.tokens} tokens`, p, e.id);
-  return { respuesta: resp, uso: await uso(q.uid), proveedor: r.c.proveedor };
-}
-
-/** Historial y limpiar: no llaman al proveedor, no gastan cuota ni dependen del interruptor. */
-export async function historial(q: Quien, estudioId: unknown): Promise<MensajeIaPacs[]> {
-  exigir(puede(q, 'puede_informar_pacs'), 'No tienes permiso para usar el asistente de IA.');
-  const f = await sel<{ rol: string; contenido: string; creado: string }>(`SELECT rol, contenido, to_char(creado_en, 'YYYY-MM-DD HH24:MI:SS') AS creado
-    FROM pacs.ia_mensajes WHERE estudio_id = :id AND deleted_at IS NULL ORDER BY id`, { id: id(estudioId) });
-  return f.map((m) => ({ rol: m.rol === 'assistant' ? 'assistant' : 'user', contenido: m.rol === 'assistant' ? htmlSeguro(m.contenido) : m.contenido, creado: m.creado }));
-}
-export async function limpiar(q: Quien, i: Entrada, p: Peticion) {
-  exigir(puede(q, 'puede_informar_pacs'), 'No tienes permiso para usar el asistente de IA.');
-  const n = await ej(`UPDATE pacs.ia_mensajes SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Conversación reiniciada' WHERE estudio_id = :id AND deleted_at IS NULL`, { id: id(i.estudio_id), u: q.uid });
-  await log(q, 'pacs_ia_limpiar', `Conversación de IA reiniciada (estudio #${id(i.estudio_id)})`, p, id(i.estudio_id));
-  return { ok: true, borrados: n, msg: 'Conversación reiniciada.' };
 }
 
 /** «Verificar conexión» (verificar_ia del CRM): una consulta mínima al proveedor; no cuenta para el tope. */

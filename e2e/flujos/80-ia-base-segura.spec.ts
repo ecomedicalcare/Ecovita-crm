@@ -31,12 +31,12 @@ test('el nombre no sale en el chat de PACS, el gasto se ve y el tope se cambia',
   const e = await s.enviar<{ id: number }>('pacs/crear', { paciente_id: p.id, modalidad: 'ECO', tipo_estudio: 'Ecografía abdominal', medico_interpreta_id: 9001 });
   await cfg({ ia_proveedor: 'claude', anthropic_api_key: 'clave-ficticia-e2e', ia_tope_pacs: 30 });
   try {
-    const r = await s.enviar<{ respuesta: string }>('pacs/ia_chat', { estudio_id: e.id, mensaje: `Resume para Yokasti ${apellido}, cédula 001-7654321-0, tel. 829-555-0177`,
+    const r = await s.enviar<{ respuesta: { contenido: string } }>('pacs/ia_chat', { estudio_id: e.id, mensaje: `Resume para Yokasti ${apellido}, cédula 001-7654321-0, tel. 829-555-0177`,
       contexto: { hallazgos: `<p>Vesícula de paredes delgadas. Comentado con Juana Pérez.</p>` } });
     const salio = recibido.join('\n');
     for (const x of ['Yokasti', apellido, 'Juana', 'Pérez', '7654321', '555-0177']) expect(salio).not.toContain(x);
     expect(salio).toContain('paredes delgadas');
-    expect(r.respuesta).toContain(`Para Yokasti ${apellido}: control en 6 meses.`);
+    expect(r.respuesta.contenido).toContain(`Para Yokasti ${apellido}: control en 6 meses.`);
 
     await entrar(page);
     await page.goto('/configuracion/inteligencia?s=ia');
