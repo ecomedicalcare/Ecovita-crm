@@ -1,3 +1,4 @@
+import { sinFormula } from '@ecovita/shared';
 import type { TDocumentDefinitions, Content } from 'pdfmake/interfaces';
 import { urlArchivo } from '@/lib/archivos';
 
@@ -82,7 +83,7 @@ export async function pdfCitas(d: DatosExport, cols: ColExport[], horizontal: bo
 /** «Exportar a Excel (CSV)»: las mismas columnas, separadas por coma y con BOM (abre bien en Excel con tildes). */
 export function csvCitas(d: DatosExport, cols: ColExport[]) {
   const def = COLUMNAS.filter((c) => cols.includes(c[0]));
-  const q = (s: string) => (/[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  const q = (v: string) => { const s = sinFormula(v); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const filas = [def.map((c) => c[1]), ...d.citas.map((r) => def.map((c) => { const v = celda(c[0], r); return v === '—' ? '' : v; }))];
   const blob = new Blob([`﻿${filas.map((f) => f.map(q).join(',')).join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');

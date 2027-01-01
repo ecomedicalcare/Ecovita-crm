@@ -1,5 +1,5 @@
 import type { DatosBitacora, DetalleBitacora, FilaBitacora, FiltrosBitacora } from '@ecovita/shared';
-import { CAT_INFO } from '@ecovita/shared';
+import { CAT_INFO, sinFormula } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { HojaX, type EstiloX } from '@/lib/xlsx-hoja';
 import { libroX } from '@/lib/xlsx-libro';
@@ -21,7 +21,7 @@ export async function exportar(f: FiltrosBitacora, formato: 'xlsx' | 'csv') {
   const r = await api<{ desde: string; hasta: string; filas: FilaBitacora[] }>(`/api/configuracion/bitacora_exportar?${qs(f)}`, { cache: 'no-store' });
   const nombre = `bitacora_${r.desde}_a_${r.hasta}`;
   if (formato === 'csv') {
-    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = (v: unknown) => `"${sinFormula(v).replace(/"/g, '""')}"`;
     const txt = [COLS.map(([t]) => t), ...r.filas.map((x) => [fh(x.fecha), x.usuario, x.rol, x.modulo, x.accion, CAT_INFO[x.cat][0], x.descripcion, x.ip])].map((l) => l.map(esc).join(',')).join('\r\n');
     guardar(new Blob(['﻿', txt], { type: 'text/csv;charset=utf-8' }), `${nombre}.csv`);
     return r.filas.length;

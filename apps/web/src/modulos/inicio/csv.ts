@@ -1,4 +1,4 @@
-import type { DatosDash, MedicoDash, RecepcionDash } from '@ecovita/shared';
+import { sinFormula, type DatosDash, type MedicoDash, type RecepcionDash } from '@ecovita/shared';
 
 /**
  * Exportar CSV: KPIs del período, la serie de citas y los KPIs de cada módulo, con
@@ -61,7 +61,7 @@ export function exportarCsv(d: DatosDash, privado: boolean) {
     f.push([]);
   }
   if (d.modulos?.ok) for (const m of d.modulos.d) { f.push([m.titulo.toUpperCase()]); for (const k of m.kpis) f.push([k.label, privado && k.fmt === 'money' ? '••••' : k.v]); f.push([]); }
-  const celda = (c: string | number | null) => { const s = c == null ? '' : String(c); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const celda = (c: string | number | null) => { const s = sinFormula(c); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const csv = '﻿' + f.map((r) => r.map(celda).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

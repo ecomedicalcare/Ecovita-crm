@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { VISTAS_PROD, type KpiRep, type ProduccionRep, type VistaProd } from '@ecovita/shared';
+import { VISTAS_PROD, sinFormula, type KpiRep, type ProduccionRep, type VistaProd } from '@ecovita/shared';
 import { Boton, Icono, nf, toast, Cargando } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { api } from '@/lib/api';
@@ -27,7 +27,7 @@ export function PanelProduccion({ f }: { f: FiltroRep }) {
   const poner = (k: VistaProd) => { const n = new URLSearchParams(sp); n.set('vista', k); setSp(n, { replace: true }); };
   const csv = () => {
     if (!d) return;
-    const celda = (x: unknown) => { const s = String(x ?? ''); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const celda = (x: unknown) => { const s = sinFormula(x); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const txt = '﻿' + [[`${VISTAS_PROD.find(([k]) => k === v)?.[1]} · ${d.etiqueta}`], ...filasCsv(d)].map((r) => r.map(celda).join(',')).join('\n');
     guardar(new Blob([txt], { type: 'text/csv;charset=utf-8' }), `reporte_${v}_${d.desde}_a_${d.hasta}.csv`);
     void api('/api/reportes/csv_produccion', { method: 'POST', body: JSON.stringify({ vista: v, etiqueta: d.etiqueta }) }).catch(() => undefined);

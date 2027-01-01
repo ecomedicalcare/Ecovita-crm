@@ -1,4 +1,4 @@
-import { tieneAlgunPermiso, type EstadoCuenta, type LadoCuenta, type LadoEstado, type MovCuenta, redondear2 } from '@ecovita/shared';
+import { tieneAlgunPermiso, type EstadoCuenta, type LadoCuenta, type LadoEstado, type MovCuenta, redondear2, sinFormula } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
@@ -74,7 +74,7 @@ export async function estadoCuenta(q: Quien, sp: URLSearchParams): Promise<Estad
 
 /** CSV del estado de cuenta (Excel lo abre con tildes); queda en la bitácora. */
 export async function estadoCuentaCsv(q: Quien, sp: URLSearchParams, pet: Peticion): Promise<Response> {
-  const e = await estadoCuenta(q, sp), c = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`, n = (v: number) => (v ? v.toFixed(2) : '');
+  const e = await estadoCuenta(q, sp), c = (v: unknown) => `"${sinFormula(v).replace(/"/g, '""')}"`, n = (v: number) => (v ? v.toFixed(2) : '');
   const filas = [['Lado', 'Fecha', 'Tipo', 'Documento', 'Detalle', 'Cargo', 'Abono', 'Saldo'].join(';')];
   for (const [l, r] of [['Por cobrar', e.cobrar], ['Por pagar', e.pagar]] as const) {
     if (!r) continue;

@@ -1,4 +1,4 @@
-import type { ActividadPerfil, HistorialPerfil, RegistroActividad } from '@ecovita/shared';
+import { sinFormula, type ActividadPerfil, type HistorialPerfil, type RegistroActividad } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import { registrarLog } from './registro';
 import type { Peticion } from '../acceso/registro';
@@ -100,7 +100,7 @@ const fechaHoraRd = (iso: string) => {
   );
   return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}:${p.second}`;
 };
-const celdaCsv = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+const celdaCsv = (v: string) => { const t = sinFormula(v); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 const html = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Archivo de exportación (mismo contenido y formato que el CRM). */
@@ -110,7 +110,7 @@ export function exportar(registros: RegistroActividad[], formato: 'csv' | 'xls')
   return (
     '﻿<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;">' +
     '<tr style="background:#0e7490;color:#fff;font-weight:bold;"><td>Fecha</td><td>Módulo</td><td>Acción</td><td>Descripción</td><td>IP</td></tr>' +
-    filas.map((f, i) => `<tr style="background:${i % 2 === 0 ? '#f8fafc' : '#ffffff'};">${f.map((c) => `<td>${html(c)}</td>`).join('')}</tr>`).join('') +
+    filas.map((f, i) => `<tr style="background:${i % 2 === 0 ? '#f8fafc' : '#ffffff'};">${f.map((c) => `<td>${html(sinFormula(c))}</td>`).join('')}</tr>`).join('') +
     '</table>'
   );
 }

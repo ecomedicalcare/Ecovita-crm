@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import type { ConciliacionInv, KpiRep, TipoRepInv } from '@ecovita/shared';
+import { sinFormula, type ConciliacionInv, type KpiRep, type TipoRepInv } from '@ecovita/shared';
 import { Boton, Icono, nf, toast, Cargando, Codigo, Fecha } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { api } from '@/lib/api';
@@ -21,7 +21,7 @@ const OTROS: [TipoRepInv, string, string, string][] = [['vencimientos', 'Lotes p
   ['existencias', 'Existencias valorizadas', 'Cantidad, costo promedio y valor de cada artículo', 'boxes'], ['consumo', 'Consumo por área', 'Lo que gastó cada área o estudio en el período', 'building-2'],
   ['reposicion', 'Reposición', 'Lo que está bajo el mínimo y cuánto pedir', 'shopping-cart'], ['movimientos', 'Movimientos', 'Entradas, salidas y transferencias con su comprobante', 'arrow-left-right'],
   ['conteo', 'Hoja de conteo', 'Para el conteo físico, con o sin cantidades', 'clipboard-check']];
-const csvCelda = (x: unknown) => { const s = String(x ?? ''); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const csvCelda = (x: unknown) => { const s = sinFormula(x); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 
 export function PanelInventario() {
   const { puede } = useAuth(), [sp, setSp] = useSearchParams();

@@ -14,7 +14,7 @@ vi.mock('@/lib/pg', () => {
     uno: vi.fn(async (q: string, p?: Record<string, unknown>) => { corre(q, p); return q.includes('m.usuario_id = :uid') ? m.ficha : null; }),
   };
 });
-vi.mock('@/lib/http', () => ({ HttpError: class extends Error { constructor(public status: number, t: string, public codigo?: string) { super(t); } } }));
+vi.mock('@/lib/http', () => ({ resumenError: (e: unknown) => e, HttpError: class extends Error { constructor(public status: number, t: string, public codigo?: string) { super(t); } } }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgBool: vi.fn(async () => true), cfg: vi.fn(async () => ''), cfgNum: vi.fn(async () => 0), cfgTexto: vi.fn(async () => '') }));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));
 const centro = vi.hoisted(() => vi.fn(async () => { throw new Error('no debía consultarse'); }));

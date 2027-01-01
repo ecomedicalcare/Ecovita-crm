@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { VISTAS_COM, type ComercialRep, type VistaCom } from '@ecovita/shared';
+import { VISTAS_COM, sinFormula, type ComercialRep, type VistaCom } from '@ecovita/shared';
 import { Boton, Icono, toast, usePaleta, Cargando } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { api } from '@/lib/api';
@@ -26,7 +26,7 @@ const KPIS: Record<string, [string, string, string][]> = {
     ['total', 'Total comprado', 'file-text'], ['saldo', 'Por pagar', 'hand-coins']],
 };
 const qs = (f: FiltroRep, v: VistaCom) => new URLSearchParams({ vista: v, rango: f.rango, ...(f.rango === 'custom' ? { desde: f.desde, hasta: f.hasta } : {}) }).toString();
-const csvCelda = (x: unknown) => { const s = String(x ?? ''); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const csvCelda = (x: unknown) => { const s = sinFormula(x); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 
 export function PanelComercial({ f }: { f: FiltroRep }) {
   const { puede } = useAuth(), [sp, setSp] = useSearchParams(), pal = usePaleta().series;

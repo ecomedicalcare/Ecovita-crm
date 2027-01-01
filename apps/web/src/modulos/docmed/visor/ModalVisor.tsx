@@ -60,7 +60,7 @@ export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number
         <button key={x.id} type="button" role="tab" aria-selected={j === i} className={cn('inline-flex min-h-10 flex-none cursor-pointer items-center gap-2 rounded-full border px-4 text-sm text-foreground outline-none focus-visible:ring-3 focus-visible:ring-k/40 active:scale-97 pointer-coarse:min-h-12 [&>svg]:size-4 [&>svg]:text-k', j === i ? 'border-k bg-k/12' : 'border-border bg-card')} style={conK(x.T.color)} onClick={() => setI(j)}>
           <Icono n={x.T.ico} /> {x.T.label} <b>{x.numero}</b></button>))}</div>}
       <div className="relative h-visor overflow-hidden rounded-lg border border-border bg-muted">
-        {d && html ? <iframe ref={fr} key={d.id} title={`Vista de ${d.numero}`} className="block size-full border-0 bg-muted" srcDoc={html} onLoad={(e) => { const doc = e.currentTarget.contentDocument; if (doc) activarDoc(doc, { escalar: true }); }} />
+        {d && html ? <iframe ref={fr} key={d.id} sandbox="allow-same-origin allow-modals" title={`Vista de ${d.numero}`} className="block size-full border-0 bg-muted" srcDoc={html} onLoad={(e) => { const doc = e.currentTarget.contentDocument; if (doc) activarDoc(doc, { escalar: true }); }} />
           : <div className="absolute inset-0 grid place-items-center" role="status" aria-label="Cargando el documento"><span className="size-8 rounded-full border-3 border-primary/25 border-t-primary animable:animate-spin" /></div>}
       </div>
     </Modal>

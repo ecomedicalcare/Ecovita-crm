@@ -1,4 +1,5 @@
 import { tendencia } from './tendencias';
+import { resumenError } from '@/lib/http';
 import type { KpiModulo, ModuloDash, ModuloDashId, RangoInfo } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import { delta } from '../reportes/rango';
@@ -118,14 +119,14 @@ export async function modulosDash(R: RangoInfo, ids: ModuloDashId[], fallas: str
     const d = DEFS[id]!;
     let kpis: KpiModulo[] = [];
     // La tendencia y la distribución son un extra: si fallan, la tarjeta sale igual con sus KPIs
-    const tend = tendencia(id, R, keys, agenda).catch((e) => { console.error(`[dashboard] tendencia ${id}`, e); return { serie: null, dist: null }; });
+    const tend = tendencia(id, R, keys, agenda).catch((e) => { console.error(`[dashboard] tendencia ${id}`, resumenError(e)); return { serie: null, dist: null }; });
     try {
       // count llega como bigint (texto): se pasa a número aquí
       const f = (await uno<Record<string, unknown>>(d.sql, p)) ?? {};
       kpis = d.kpis(Object.fromEntries(Object.entries(f).map(([c, v]) => [c, v === null ? null : Number(v)])));
       if (id === 'medicos' && !agenda) kpis = kpis.filter((x) => x.id === 'activos');
     } catch (e) {
-      console.error(`[dashboard] módulo ${id}`, e);
+      console.error(`[dashboard] módulo ${id}`, resumenError(e));
       fallas.push(`${d.titulo}: no se pudo calcular`);
     }
     return { id, titulo: d.titulo, icono: d.icono, url: d.url, tono: d.tono, kpis, ...(await tend) };

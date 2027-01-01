@@ -1,4 +1,5 @@
 import { KPIS_APPS, tienePermiso, veTotales, type AccessClaims, type ClaveKpiApps, type KpiApps } from '@ecovita/shared';
+import { resumenError } from '@/lib/http';
 import { uno } from '@/lib/pg';
 
 /**
@@ -57,7 +58,7 @@ export async function kpisApps(uid: number, claims: AccessClaims): Promise<KpiAp
   const filas = await Promise.all(
     mias.map((k) =>
       CALCULOS[k.clave](uid).catch((e) => {
-        console.error(`[apps] cifra ${k.clave}`, e);
+        console.error(`[apps] cifra ${k.clave}`, resumenError(e));
         return null;
       }),
     ),

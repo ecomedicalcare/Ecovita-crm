@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { carpetaArchivos, leerArchivo, responderArchivo, tipoReal } from '@/lib/archivos';
+import { sinMetadatos } from '@/lib/metadatos';
 import { uno } from '@/lib/pg';
 import { err } from '../tesoreria/comun';
 
@@ -15,22 +16,6 @@ const MAX_IMG = 8 * 1024 * 1024, MAX_PDF = 5 * 1024 * 1024;
 const dirTmp = (uid: number) => path.join(carpetaArchivos(), 'gastos', 'tmp', String(uid));
 const TOKEN = /^[0-9a-f-]{36}\.(jpg|png|webp|pdf)$/;
 
-/** Quita los segmentos APP1 (EXIF/XMP), APP13 (IPTC) y comentarios de un JPEG. */
-export function sinExif(b: Buffer): Buffer {
-  if (b[0] !== 0xff || b[1] !== 0xd8) return b;
-  const partes: Buffer[] = [b.subarray(0, 2)];
-  let i = 2;
-  while (i + 4 <= b.length && b[i] === 0xff) {
-    const m = b[i + 1]!;
-    if (m === 0xda) break; // empieza la imagen: lo demás se copia tal cual
-    const largo = b.readUInt16BE(i + 2);
-    if (m !== 0xe1 && m !== 0xed && m !== 0xfe) partes.push(b.subarray(i, i + 2 + largo));
-    i += 2 + largo;
-  }
-  partes.push(b.subarray(i));
-  return Buffer.concat(partes);
-}
-
 async function limpiarViejos(dir: string) {
   const ya = Date.now() - 86400_000;
   for (const f of await readdir(dir).catch(() => [] as string[])) {
@@ -43,7 +28,7 @@ export async function guardarTemporal(uid: number, b: Buffer): Promise<{ token: 
   const ext = tipoReal(b);
   if (!ext || !['jpg', 'png', 'webp', 'pdf'].includes(ext)) throw err('Solo se aceptan fotos (JPG, PNG, WEBP) o PDF.', 415, 'archivo');
   if (b.length > (ext === 'pdf' ? MAX_PDF : MAX_IMG)) throw err(ext === 'pdf' ? 'El PDF pesa más de 5 MB.' : 'La foto pesa más de 8 MB.', 413, 'archivo');
-  const datos = ext === 'jpg' ? sinExif(b) : b, dir = dirTmp(uid), token = `${randomUUID()}.${ext}`;
+  const datos = sinMetadatos(b, ext), dir = dirTmp(uid), token = `${randomUUID()}.${ext}`;
   await mkdir(dir, { recursive: true });
   await limpiarViejos(dir);
   await writeFile(path.join(dir, token), datos, { flag: 'wx' });

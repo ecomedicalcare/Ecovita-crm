@@ -88,6 +88,6 @@ function Cuerpo({ d }: { d: DetalleDl }) {
         <div className="flex min-w-0 flex-col gap-0.5 pt-1"><b className="text-sm">{m[1]}</b>{ev.detalle && <span className="text-sm text-muted-foreground">{ev.detalle}</span>}{ev.usuario && <small className="text-xs text-muted-foreground">{ev.usuario}</small>}</div>
         <time className="pt-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">{ev.fecha ? `${dmy(ev.fecha)} ${hora(ev.fecha)}` : ''}</time></li>); })}</ol>
     {d.estado !== 'pendiente' && <details className="overflow-hidden rounded-lg border border-border" onToggle={verPrevia}><summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-muted-foreground [&::-webkit-details-marker]:hidden [&>svg]:size-4"><Icono n="eye" /> Vista previa del PDF</summary>
-      {prev && dz ? <div className="p-2"><VistaPreviaHtml html={prev} repartir={paginar} titulo="Vista previa del PDF" /></div> : prev ? <iframe className="block h-previa-dl w-full border-0 border-t border-border bg-hoja-dl" title="Vista previa del PDF" srcDoc={prev} /> : <Cargando clase="p-4" />}</details>}
+      {prev && dz ? <div className="p-2"><VistaPreviaHtml html={prev} repartir={paginar} titulo="Vista previa del PDF" /></div> : prev ? <iframe className="block h-previa-dl w-full border-0 border-t border-border bg-hoja-dl" title="Vista previa del PDF" sandbox="" srcDoc={prev} /> : <Cargando clase="p-4" />}</details>}
   </div>;
 }
