@@ -1,4 +1,4 @@
-import { idDe, HORAS_VENTANA, VISTAS_CHAT, tienePermiso, type DetalleConversacion, type FilaConversacion, type ListaConversaciones, type MensajeChat, type NotaChat, type VistaChat } from '@ecovita/shared';
+import { CANALES_CHAT, idDe, HORAS_VENTANA, VISTAS_CHAT, tienePermiso, type DetalleConversacion, type FilaConversacion, type ListaConversaciones, type MensajeChat, type NotaChat, type VistaChat } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { num, sel, uno } from '@/lib/pg';
 import type { Quien } from '../agenda/comun';
@@ -34,7 +34,7 @@ export const personasChat = async () => (await sel<{ id: number; nombre: string;
 
 export async function listar(quien: Quien, s: URLSearchParams): Promise<ListaConversaciones> {
   const q = (s.get('q') ?? '').trim().slice(0, 80), digitos = q.replace(/\D/g, ''), pagina = Math.min(idDe(s.get('pagina')) || 1, 100_000), uid = quien.uid;
-  const canal = ['whatsapp', 'instagram'].includes(s.get('canal') ?? '') ? s.get('canal') : '', etiqueta = (s.get('etiqueta') ?? '').trim().slice(0, 30);
+  const canal = CANALES_CHAT.some((x) => x === s.get('canal')) ? s.get('canal') : '', etiqueta = (s.get('etiqueta') ?? '').trim().slice(0, 30);
   const ver = VISTAS_CHAT.find((v) => v === s.get('ver')) ?? 'todas', dicho = q.length > 2, tel = digitos.length > 2;
   const esta = `sistema.sin_tildes(z.texto) LIKE '%' || sistema.sin_tildes(:q) || '%'`;
   const busca = [`sistema.sin_tildes(c.nombre) LIKE '%' || sistema.sin_tildes(:q) || '%'`, ...(tel ? [`(c.canal = 'whatsapp' AND c.contacto LIKE '%' || :digitos || '%')`] : []),
@@ -57,7 +57,7 @@ export async function listar(quien: Quien, s: URLSearchParams): Promise<ListaCon
 }
 
 export const NO_ESTA = () => new HttpError(404, 'Esa conversación ya no está. Las de más de 90 días se borran.', 'id');
-/** Los 10 últimos números, para encontrar al paciente; vacío en Instagram o si esconde su teléfono. */
+/** Los 10 últimos números, para encontrar al paciente; vacío en Instagram, Messenger o si esconde su teléfono. */
 export const diezDe = (canal: string, contacto: string) => { const d = canal === 'whatsapp' ? contacto.replace(/\D/g, '').slice(-10) : ''; return d.length === 10 ? d : ''; };
 export const ES_SU_TELEFONO = (t: string, cols: readonly string[] = ['telefono', 'telefono2']) => `(${cols.map((c) => `right(regexp_replace(coalesce(${t}.${c}, ''), '\\D', '', 'g'), 10) = :d`).join(' OR ')})`;
 

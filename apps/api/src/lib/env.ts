@@ -25,7 +25,7 @@ const esquema = z.object({
   ELEVENLABS_BASE_URL: z.string().url().default('https://api.elevenlabs.io'),
   /** Lista de contraseñas filtradas (Have I Been Pwned). Vacía = no se consulta; las pruebas la vacían. */
   CLAVES_FILTRADAS_URL: z.string().default('https://api.pwnedpasswords.com'),
-  /** eco-8b: direcciones de Meta (WhatsApp e Instagram); solo las pruebas las cambian. */
+  /** eco-8b: direcciones de Meta (WhatsApp y Messenger, e Instagram); solo las pruebas las cambian. */
   META_GRAPH_URL: z.string().url().default('https://graph.facebook.com'),
   META_INSTAGRAM_URL: z.string().url().default('https://graph.instagram.com'),
   /** Verificación humana del login (config.php del CRM): Turnstile si tiene sus dos claves; si no, reCAPTCHA; si no, ninguna. */

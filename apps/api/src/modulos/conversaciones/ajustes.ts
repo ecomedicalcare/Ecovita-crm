@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { NOMBRE_CHAT, esSuperAdmin, guardarCanalSchema, type CanalChat, type PanelCanales } from '@ecovita/shared';
+import { CANALES_CHAT, NOMBRE_CHAT, esSuperAdmin, guardarCanalSchema, type CanalChat, type PanelCanales } from '@ecovita/shared';
 import { cifrar, descifrar } from '@/lib/cifrado';
 import { env } from '@/lib/env';
 import { HttpError } from '@/lib/http';
@@ -8,18 +8,19 @@ import { cfgTexto, recargarConfig } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import type { Quien } from '../agenda/comun';
 import { registrarLog } from '../perfil/registro';
-import { pedirPlantillas, probarInstagram, probarWhatsapp, renovarInstagram, type Cuenta } from './meta';
+import { pedirPlantillas, probarInstagram, probarMessenger, probarWhatsapp, renovarInstagram, type Cuenta } from './meta';
 
-/** eco-8b · Los dos canales, apagados de fábrica. El token y la clave secreta se guardan cifrados y no vuelven a salir. */
+/** eco-8b · Los canales, apagados de fábrica. El token y la clave secreta se guardan cifrados y no vuelven a salir. */
 interface Canal { activo: boolean; cuenta: string; nombre: string; token_en?: string; /** WhatsApp Business: de ahí salen las plantillas. */ negocio?: string }
-interface Guardado { whatsapp: Canal; instagram: Canal; tope: number; verificar: string }
-const AJUSTES = 'canales_chat', TOKEN: Record<CanalChat, string> = { whatsapp: 'canal_wa_token', instagram: 'canal_ig_token' }, SECRETO: Record<CanalChat, string> = { whatsapp: 'canal_wa_secreto', instagram: 'canal_ig_secreto' };
+interface Guardado extends Record<CanalChat, Canal> { tope: number; verificar: string }
+const AJUSTES = 'canales_chat', TOKEN: Record<CanalChat, string> = { whatsapp: 'canal_wa_token', instagram: 'canal_ig_token', messenger: 'canal_ms_token' };
+const SECRETO: Record<CanalChat, string> = { whatsapp: 'canal_wa_secreto', instagram: 'canal_ig_secreto', messenger: 'canal_ms_secreto' };
 const VACIO: Canal = { activo: false, cuenta: '', nombre: '' };
 
 async function ajustes(): Promise<Guardado> {
   let g: Partial<Guardado> = {};
   try { g = (JSON.parse(await cfgTexto(AJUSTES, '{}')) as Partial<Guardado> | null) ?? {}; } catch { /* dañado: apagado */ }
-  return { whatsapp: { ...VACIO, ...g.whatsapp }, instagram: { ...VACIO, ...g.instagram }, tope: g.tope ?? 1000, verificar: g.verificar ?? '' };
+  return { whatsapp: { ...VACIO, ...g.whatsapp }, instagram: { ...VACIO, ...g.instagram }, messenger: { ...VACIO, ...g.messenger }, tope: g.tope ?? 1000, verificar: g.verificar ?? '' };
 }
 /** Vacío si no hay o si cambió la clave de cifrado del servidor. */
 async function secreto(k: string): Promise<string> {
@@ -31,7 +32,7 @@ const guardar = (k: string, x: string, c?: Parameters<typeof ej>[2]) => ej(`INSE
   ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, actualizado_en = now()`, { k, x }, c);
 const enBase = (x: string) => cifrar(Buffer.from(x, 'utf8')).toString('base64');
 
-export const secretos = async () => [...new Set([await secreto(SECRETO.whatsapp), await secreto(SECRETO.instagram)])].filter(Boolean);
+export const secretos = async () => [...new Set(await Promise.all(CANALES_CHAT.map((c) => secreto(SECRETO[c]))))].filter(Boolean);
 export const claveVerificar = async () => (await ajustes()).verificar;
 export const topeMes = async () => (await ajustes()).tope;
 /** La cuenta lista para usarse, o null: apagada o sin conectar. */
@@ -44,7 +45,7 @@ export async function negocioDe(): Promise<{ negocio: string; token: string } | 
   const a = (await ajustes()).whatsapp, c = a.negocio ? await cuentaDe('whatsapp') : null;
   return c ? { negocio: a.negocio!, token: c.token } : null;
 }
-export const encendidos = async (): Promise<CanalChat[]> => { const a = await ajustes(); return (['whatsapp', 'instagram'] as const).filter((c) => a[c].activo); };
+export const encendidos = async (): Promise<CanalChat[]> => { const a = await ajustes(); return CANALES_CHAT.filter((c) => a[c].activo); };
 
 export const INICIO_MES = `date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo'`;
 export const enviadosMes = () => num(`SELECT count(*) FROM sistema.conversacion_mensajes m JOIN sistema.conversaciones c ON c.id = m.conversacion_id
@@ -59,13 +60,13 @@ export async function leerCanales(): Promise<PanelCanales> {
     recargarConfig();
   }
   const uno = async (canal: CanalChat) => ({ canal, activo: a[canal].activo, numero: canal === 'whatsapp' ? a[canal].cuenta : '', negocio: a[canal].negocio ?? '', cuenta: a[canal].nombre, con_token: !!(await secreto(TOKEN[canal])), con_secreto: !!(await secreto(SECRETO[canal])) });
-  const [whatsapp, instagram, enviados_mes] = await Promise.all([uno('whatsapp'), uno('instagram'), enviadosMes()]);
-  return { canales: { whatsapp, instagram }, webhook: `${env().APP_URL.replace(/\/$/, '')}/api/publico/meta`, verificar: a.verificar, tope: a.tope, enviados_mes: Number(enviados_mes) };
+  const [whatsapp, instagram, messenger, enviados_mes] = await Promise.all([uno('whatsapp'), uno('instagram'), uno('messenger'), enviadosMes()]);
+  return { canales: { whatsapp, instagram, messenger }, webhook: `${env().APP_URL.replace(/\/$/, '')}/api/publico/meta`, verificar: a.verificar, tope: a.tope, enviados_mes: Number(enviados_mes) };
 }
 
 /** Guarda un canal. Para encenderlo comprueba con Meta que el token sirve: nunca queda encendido algo que no contesta. */
 export async function guardarCanal(q: Quien, cuerpo: unknown, p: Peticion) {
-  if (!esSuperAdmin(q.claims.rol)) throw new HttpError(403, 'Solo el superadministrador puede conectar WhatsApp e Instagram.', 'sin_permiso');
+  if (!esSuperAdmin(q.claims.rol)) throw new HttpError(403, 'Solo el superadministrador puede conectar los canales.', 'sin_permiso');
   const v = guardarCanalSchema.safeParse(cuerpo);
   if (!v.success) throw new HttpError(422, v.error.issues[0]!.message, String(v.error.issues[0]!.path[0] ?? 'datos'));
   const i = v.data, k = i.canal, a = await ajustes(), token = i.token || (await secreto(TOKEN[k])), clave = i.secreto || (await secreto(SECRETO[k]));
@@ -75,7 +76,7 @@ export async function guardarCanal(q: Quien, cuerpo: unknown, p: Peticion) {
     if (!token) throw new HttpError(422, 'Falta el token de acceso.', 'token');
     if (!clave) throw new HttpError(422, 'Falta la clave secreta de la app: con ella se sabe que el mensaje viene de Meta.', 'secreto');
     if (!env().APP_URL) throw new HttpError(422, 'Falta la dirección de Ecognia en el servidor (APP_URL).', 'activo');
-    const r = k === 'whatsapp' ? await probarWhatsapp(i.numero, token) : await probarInstagram(token);
+    const r = k === 'whatsapp' ? await probarWhatsapp(i.numero, token) : await (k === 'instagram' ? probarInstagram : probarMessenger)(token);
     if (!r.ok) throw new HttpError(422, r.error, 'token');
     // El identificador se comprueba leyendo sus plantillas: si no sirve, se dice aquí y no al escribirle a un paciente
     const t = k === 'whatsapp' && i.negocio ? await pedirPlantillas(token, i.negocio) : null;

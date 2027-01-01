@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Conversaciones: la recepcionista también contesta por Messenger, la mensajería de la página de Facebook, y sus mensajes llegan
+  a la misma bandeja. Viene apagado y se conecta en Configuración, Asistente IA, Recepcionista.
 - Nuevo · Recepcionista: el paciente termina su cita dentro del chat, en la página de reservas, WhatsApp e Instagram, y recibe la
   preparación y cómo llegar. Viene apagado y se enciende en Configuración, Asistente IA, Recepcionista.
 - Nuevo · Recepcionista: por WhatsApp el paciente cambia o cancela su cita, solo desde el mismo teléfono y escribiendo el nombre. Si

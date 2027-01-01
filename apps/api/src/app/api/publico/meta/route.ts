@@ -23,7 +23,7 @@ export async function GET(req: Request) {
 }
 
 /**
- * POST /api/publico/meta — mensajes de WhatsApp e Instagram. Solo entra lo que Meta firmó con la clave secreta de la app. Se
+ * POST /api/publico/meta — mensajes de WhatsApp, Instagram y Messenger. Solo entra lo que Meta firmó con la clave secreta de la app. Se
  * guarda y se contesta 200 enseguida; la recepcionista atiende después. Con un 500, Meta lo vuelve a mandar.
  */
 export async function POST(req: Request) {
@@ -33,8 +33,8 @@ export async function POST(req: Request) {
   let cuerpo: unknown;
   try { cuerpo = JSON.parse(crudo); } catch { return no(400); }
   try {
-    const [wa, ig] = await Promise.all([cuentaDe('whatsapp'), cuentaDe('instagram')]);
-    await recibir(leerLote(cuerpo, { whatsapp: wa?.cuenta ?? null, instagram: !!ig }));
+    const [wa, ig, ms] = await Promise.all([cuentaDe('whatsapp'), cuentaDe('instagram'), cuentaDe('messenger')]);
+    await recibir(leerLote(cuerpo, { whatsapp: wa?.cuenta ?? null, instagram: !!ig, messenger: ms?.cuenta ?? null }));
     return no(200);
   } catch (e) {
     console.error('[meta]', resumenError(e));

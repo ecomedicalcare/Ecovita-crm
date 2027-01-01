@@ -19,12 +19,12 @@ import { atenderSiNo } from './confirmar';
 import { PERSONA, armar, leerAccion, type Accion, type Saliente } from './formato';
 import { PIDE_DATO, RECORDAR, vigente } from './pasos';
 import { respuestaSiNo } from './siNo';
-import { nombreInstagram } from './meta';
+import { nombreInstagram, nombreMessenger } from './meta';
 import { anunciar } from './vivo';
 import type { Entrante, Lote } from './webhook';
 
 /**
- * eco-8b · Atiende lo que escriben por WhatsApp e Instagram con la misma recepcionista de la página de reservas. Un mensaje por
+ * eco-8b · Atiende lo que escriben por WhatsApp, Instagram y Messenger con la misma recepcionista de la página de reservas. Un mensaje por
  * cada uno que llega. Las alarmas se contestan siempre, aunque la conversación la lleve una persona.
  */
 const HORAS_PERSONA = 12, MAX_HORA = 30, VIEJO_MS = 10 * 60_000;
@@ -70,9 +70,9 @@ async function avisarClinica(c: Conversacion, urgente: Alarma = null, callar = f
     `${urgente ? `Escribió algo que puede ser una emergencia. ${sinContestar ? 'No se le ha contestado: llámale o escríbele ya.' : 'La recepcionista ya le indicó llamar al 911.'}` : 'Pidió hablar con alguien de la clínica o necesita ayuda.'}\n\nLee y contesta en Conversaciones${env().APP_URL ? `: ${env().APP_URL.replace(/\/$/, '')}/conversaciones?ver=${c.id}` : '.'}`, !!urgente);
 }
 
-/** Lo que tocó, lo que escribió como número de la lista (Instagram) o su texto. */
+/** Lo que tocó, lo que escribió como número de la lista (Instagram y Messenger) o su texto. */
 export function accionDe(e: Pick<Entrante, 'boton' | 'texto' | 'canal'>, menu: readonly string[] = []): Accion {
-  const n = e.canal === 'instagram' ? /^\s*(\d{1,2})\s*[.)]?\s*$/.exec(e.texto) : null;
+  const n = e.canal !== 'whatsapp' ? /^\s*(\d{1,2})\s*[.)]?\s*$/.exec(e.texto) : null;
   const id = e.boton ?? (n ? menu[Number(n[1]) - 1] : undefined);
   return (id ? leerAccion(id) : null) ?? { que: 'texto', texto: e.texto };
 }
@@ -115,8 +115,8 @@ const bienvenida = (cfg: ConfigReserva, conIa: boolean) => `Le atiende la recepc
 export async function atender(id: number, e: Entrante, nueva = false): Promise<void> {
   const cuenta = await cuentaDe(e.canal), c = await cargar(id);
   if (!cuenta || !c) return;
-  if (nueva && e.canal === 'instagram') {
-    c.nombre = await nombreInstagram(cuenta.token, e.contacto);
+  if (nueva && e.canal !== 'whatsapp') {
+    c.nombre = await (e.canal === 'instagram' ? nombreInstagram(cuenta.token, e.contacto) : nombreMessenger(cuenta, e.contacto));
     if (c.nombre) await ej('UPDATE sistema.conversaciones SET nombre = :n WHERE id = :id', { n: c.nombre, id });
   }
   const grave = e.boton ? null : alarma(e.texto);

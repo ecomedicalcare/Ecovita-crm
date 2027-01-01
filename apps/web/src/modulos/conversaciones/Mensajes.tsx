@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import type { DetalleConversacion, MensajeChat, NotaChat } from '@ecovita/shared';
+import type { CanalChat, DetalleConversacion, MensajeChat, NotaChat } from '@ecovita/shared';
 import { BotonIcono, Icono, confirmar, toast } from '@/kit';
 import { cn } from '@/lib/utils';
 import { BurbujaChat } from '@/components/ecognia/BurbujaChat';
@@ -26,8 +26,11 @@ function Nota({ n }: { n: NotaChat }) {
   );
 }
 
-function Mensaje({ m }: { m: MensajeChat }) {
-  const suyo = m.autor === 'paciente', quien = suyo ? 'Paciente' : m.autor === 'recepcionista' ? 'Recepcionista' : (m.quien ?? 'Desde la app de Instagram');
+/** Lo que alguien contestó fuera de Ecognia. */
+const FUERA: Record<CanalChat, string> = { whatsapp: 'Desde WhatsApp', instagram: 'Desde la app de Instagram', messenger: 'Desde la página de Facebook' };
+
+function Mensaje({ m, canal }: { m: MensajeChat; canal: CanalChat }) {
+  const suyo = m.autor === 'paciente', quien = suyo ? 'Paciente' : m.autor === 'recepcionista' ? 'Recepcionista' : (m.quien ?? FUERA[canal]);
   return (
     <li className={cn('flex max-w-prose min-w-0 flex-col gap-1', suyo ? 'mr-8 items-start self-start' : 'ml-8 items-end self-end')}>
       <BurbujaChat propio={!suyo}>{m.texto}</BurbujaChat>
@@ -45,7 +48,7 @@ export function Mensajes({ d }: { d: DetalleConversacion }) {
       {todo.map((x, i) => (
         <Fragment key={x.k}>
           {(!i || claveDia(todo[i - 1]!.en) !== claveDia(x.en)) && <li className="text-center text-xs text-muted-foreground first-letter:uppercase">{diaDe(x.en)}</li>}
-          {x.m ? <Mensaje m={x.m} /> : <Nota n={x.n!} />}
+          {x.m ? <Mensaje m={x.m} canal={d.canal} /> : <Nota n={x.n!} />}
         </Fragment>
       ))}
     </ol>

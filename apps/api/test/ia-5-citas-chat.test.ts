@@ -89,8 +89,8 @@ describe('reservar por WhatsApp', () => {
   });
 });
 
-it('por Instagram pide el teléfono y la cita queda pendiente', async () => {
-  const c = chat({ canal: 'instagram', contacto: '178900001', nombre: 'ana.fic' });
+it.each(['instagram', 'messenger'])('por %s pide el teléfono y la cita queda pendiente', async (canal) => {
+  const c = chat({ canal, contacto: '178900001', nombre: 'ana.fic' });
   await di(c, HORA, true);
   expect((await di(c, 'Rosa Ficticia'))!.cita!.paso).toBe('tel');
   expect((await di(c, '555'))!.m.texto).toMatch(/10 dígitos/);

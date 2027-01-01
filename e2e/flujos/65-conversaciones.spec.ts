@@ -1,5 +1,5 @@
 /**
- * Flujo 65 · eco-8b: la recepcionista por WhatsApp e Instagram con un Meta de MENTIRA (127.0.0.1:4800). Apagados no entra nada; se
+ * Flujo 65 · eco-8b: la recepcionista por WhatsApp, Instagram y Messenger con un Meta de MENTIRA (127.0.0.1:4800). Apagados no entra nada; se
  * conectan en Configuraciones; contesta, manda el enlace con el turno, avisa de una emergencia, pasa a una persona y la clínica
  * sigue en Conversaciones. Todo ficticio; al terminar quedan apagados.
  */
@@ -8,7 +8,7 @@ import { createServer, type Server } from 'node:http';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { entrar, sesion } from './api';
 
-type Cuerpo = { to?: string; recipient?: string | { id: string }; text?: { body: string }; interactive?: { type: string; body: { text: string }; action: { buttons?: { reply: { id: string; title: string } }[]; sections?: { rows: { id: string; title: string }[] }[]; parameters?: { url: string } } }; message?: { text: string; quick_replies?: { payload: string }[] } };
+type Cuerpo = { to?: string; recipient?: string | { id: string }; text?: { body: string }; interactive?: { type: string; body: { text: string }; action: { buttons?: { reply: { id: string; title: string } }[]; sections?: { rows: { id: string; title: string }[] }[]; parameters?: { url: string } } }; messaging_type?: string; message?: { text: string; quick_replies?: { payload: string }[] } };
 const sufijo = Date.now().toString().slice(-7), NUMERO = '100200300', SECRETO = `secreto-ficticio-${sufijo}`, SERVICIO = `Mamografía ficticia ${sufijo}`;
 const enviados: Cuerpo[] = [];
 let falso: Server, cae = false, n = 0, item = 0;
@@ -20,7 +20,7 @@ test.beforeAll(async ({ request }) => {
     req.on('data', (x) => { c += x; }).on('end', () => {
       const di = (d: object, s = 200) => void res.writeHead(s, { 'content-type': 'application/json' }).end(JSON.stringify(d));
       if (req.headers.authorization !== 'Bearer token-ficticio') return di({ error: { code: 190, message: 'Invalid token' } }, 401);
-      if (req.method === 'GET') return di(req.url!.includes('/me?') ? { user_id: '9001', username: 'clinica.ficticia' } : req.url!.includes('display_phone') ? { display_phone_number: '+1 809-555-0100', verified_name: 'Clínica Ficticia' } : { name: 'Rosa Instagram', username: 'rosa' });
+      if (req.method === 'GET') return di(req.url!.includes('fields=id,name') ? { id: '7001', name: 'Página Ficticia' } : req.url!.includes('first_name') ? { first_name: 'Luz', last_name: 'Messenger' } : req.url!.includes('/me?') ? { user_id: '9001', username: 'clinica.ficticia' } : req.url!.includes('display_phone') ? { display_phone_number: '+1 809-555-0100', verified_name: 'Clínica Ficticia' } : { name: 'Rosa Instagram', username: 'rosa' });
       if (req.url!.includes('subscribed_apps')) return di({ success: true });
       if (cae) return di({ error: { code: 131047, message: 'Re-engagement message' } }, 400);
       enviados.push(JSON.parse(c) as Cuerpo);
@@ -32,7 +32,7 @@ test.beforeAll(async ({ request }) => {
   const s = await sesion(request), cat = await s.enviar('items/guardar_categoria', { nombre: `Conversaciones E2E ${sufijo}`, tipo_item: 'servicio' }), uni = await s.enviar('items/guardar_unidad', { nombre: `Estudio conversación ${sufijo}`, abreviatura: 'est' });
   item = (await s.enviar('items/guardar', { nombre: SERVICIO, tipo_item: 'servicio', categoria_id: cat.id, unidad_id: uni.id, precio: 1800, duracion_minutos: 30, web_visible: true, web_categoria: 'Conversaciones E2E' })).id;
 });
-const apagar = async (request: APIRequestContext) => { const s = await sesion(request); for (const canal of ['whatsapp', 'instagram']) await s.enviar('eco/admin/canal', { canal, activo: false, numero: canal === 'whatsapp' ? NUMERO : '', tope: 1000 }); };
+const apagar = async (request: APIRequestContext) => { const s = await sesion(request); for (const canal of ['whatsapp', 'instagram', 'messenger']) await s.enviar('eco/admin/canal', { canal, activo: false, numero: canal === 'whatsapp' ? NUMERO : '', tope: 1000 }); };
 test.afterAll(async ({ request }) => {
   await apagar(request);
   if (item) await (await sesion(request)).enviar('items/eliminar', { ids: [item], motivo: 'Limpieza de la prueba e2e de Conversaciones' });
@@ -82,8 +82,8 @@ test('se conectan en Configuraciones y no se encienden con un token malo', async
   await entrar(page);
   await page.goto('/configuracion/inteligencia?s=asistente');
   await page.getByRole('tab', { name: 'Recepcionista' }).click();
-  const zona = page.getByRole('region', { name: 'WhatsApp e Instagram' });
-  await expect(zona.getByText('Apagado')).toHaveCount(2);
+  const zona = page.getByRole('region', { name: 'WhatsApp, Instagram y Messenger' });
+  await expect(zona.getByText('Apagado')).toHaveCount(3);
   const m = await conectar(page, 'WhatsApp', 'malo');
   await expect(m.getByText('Meta no acepta el token')).toBeVisible();
   await m.getByLabel('Token de acceso').fill('token-ficticio');
@@ -92,6 +92,8 @@ test('se conectan en Configuraciones y no se encienden con un token malo', async
   await expect(zona.getByText('Conectada con Clínica Ficticia')).toBeVisible();
   await expect(await conectar(page, 'Instagram', 'token-ficticio')).toHaveCount(0);
   await expect(zona.getByText('Encendido')).toHaveCount(2);
+  await expect(await conectar(page, 'Messenger', 'token-ficticio')).toHaveCount(0);
+  await expect(zona.getByText('Conectada con Página Ficticia')).toBeVisible();
   const p = await (await sesion(request)).leer('eco/admin/canales');
   expect(JSON.stringify(p)).not.toMatch(/token-ficticio|secreto-ficticio/);
   const r = await request.get(`/api/publico/meta?hub.mode=subscribe&hub.verify_token=${p.verificar}&hub.challenge=12345`);
@@ -166,6 +168,33 @@ test('por Instagram contesta con opciones numeradas y vale escribir el número',
   expect(dicho(await escribe(request, ig({ text: '1' })))).not.toBe(dicho(r));
   const c = await (await sesion(request)).leer('conversaciones/listar?ver=todas&q=Rosa') as { filas: { nombre: string; canal: string }[] };
   expect(c.filas[0]).toMatchObject({ nombre: 'Rosa Instagram', canal: 'instagram' });
+});
+
+test('por Messenger contesta igual, se filtra en la bandeja y la clínica sigue', async ({ page, request }) => {
+  const PSID = `66${sufijo}`, ms = (x: object, pagina = '7001') => ({ object: 'page', entry: [{ id: pagina, messaging: [{ sender: { id: PSID }, recipient: { id: '7001' }, timestamp: Date.now(), ...x }] }] });
+  const r = await escribe(request, ms({ postback: { title: 'Empezar', payload: 'INICIO' } }));
+  expect(r).toMatchObject({ recipient: { id: PSID }, messaging_type: 'RESPONSE' });
+  expect(dicho(r)).toContain('1. ');
+  expect(dicho(await escribe(request, ms({ message: { mid: `ms-${sufijo}-1`, text: 'quiero hablar con una persona' } })))).toContain('alguien de la clínica');
+  // Lo de otra página no entra
+  const antes = enviados.length;
+  expect((await meta(request, ms({ message: { mid: `ms-${sufijo}-2`, text: 'Hola' } }, '9999'))).status()).toBe(200);
+  await entrar(page);
+  await page.goto('/conversaciones');
+  const lista = page.getByRole('region', { name: 'Lista de conversaciones' });
+  await lista.getByRole('combobox', { name: 'Canal' }).click();
+  await page.getByRole('option', { name: 'Messenger' }).click();
+  await lista.getByRole('button', { name: /Luz Messenger/ }).first().click();
+  const chat = page.getByRole('region', { name: 'Conversación con Luz Messenger' });
+  await chat.getByLabel('Tu respuesta').fill('Buenas, le atiende recepción.');
+  await chat.getByRole('button', { name: 'Enviar' }).click();
+  await expect(chat.getByLabel('Tu respuesta')).toHaveValue('');
+  expect(enviados.length).toBe(antes + 1);
+  expect(enviados.at(-1)).toMatchObject({ recipient: { id: PSID }, message: { text: 'Buenas, le atiende recepción.' } });
+  // Si contestan desde la página de Facebook, queda escrito aquí
+  await meta(request, ms({ sender: { id: '7001' }, recipient: { id: PSID }, message: { mid: `ms-${sufijo}-3`, text: 'Le escribo desde la página', is_echo: true } }));
+  await expect(chat.getByText('Le escribo desde la página')).toBeVisible({ timeout: 15_000 });
+  await expect(chat.getByText(/Desde la página de Facebook/)).toBeVisible();
 });
 
 test('sin el permiso no se leen', async ({ request }) => {

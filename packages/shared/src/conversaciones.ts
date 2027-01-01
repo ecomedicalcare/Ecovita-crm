@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
 /**
- * eco-8b (Carlos, 26-dic-2026): la recepcionista por WhatsApp e Instagram, directo con Meta, y la bandeja donde la clínica lee y
+ * eco-8b (Carlos, 26-dic-2026; Messenger, 1-ene-2027): la recepcionista por WhatsApp, Instagram y Messenger, directo con Meta, y la bandeja donde la clínica lee y
  * contesta. Los datos del paciente no se piden en el chat: la reserva se termina en /reservar.
  */
-export const CANALES_CHAT = ['whatsapp', 'instagram'] as const;
+export const CANALES_CHAT = ['whatsapp', 'instagram', 'messenger'] as const;
 export type CanalChat = (typeof CANALES_CHAT)[number];
-export const NOMBRE_CHAT: Record<CanalChat, string> = { whatsapp: 'WhatsApp', instagram: 'Instagram' };
+export const NOMBRE_CHAT: Record<CanalChat, string> = { whatsapp: 'WhatsApp', instagram: 'Instagram', messenger: 'Messenger' };
+/** «WhatsApp e Instagram», «WhatsApp, Instagram y Messenger». */
+export const nombrarCanales = (c: readonly CanalChat[], tipo: 'conjunction' | 'disjunction' = 'conjunction') => new Intl.ListFormat('es', { type: tipo }).format(c.map((x) => NOMBRE_CHAT[x]));
 /** Meta solo deja contestar gratis o casi gratis mientras no pasen 24 horas del último mensaje del paciente. */
 export const HORAS_VENTANA = 24;
 export const MAX_MENSAJE_CHAT = 900;
@@ -97,7 +99,7 @@ export const contestarChatSchema = z.object({
   texto: z.string().trim().min(1, 'Escribe la respuesta.').max(MAX_MENSAJE_CHAT, `Hasta ${MAX_MENSAJE_CHAT} caracteres.`),
 });
 
-/** Configuración › Asistente IA › Recepcionista › WhatsApp e Instagram. Las claves entran y no vuelven a salir. */
+/** Configuración › Asistente IA › Recepcionista › WhatsApp, Instagram y Messenger. Las claves entran y no vuelven a salir. */
 const clave = z.string().trim().max(1000, 'Es demasiado larga. Revisa que copiaste solo la clave.').regex(/^\S*$/, 'La clave no lleva espacios.').default('');
 export const guardarCanalSchema = z.object({
   canal: z.enum(CANALES_CHAT),

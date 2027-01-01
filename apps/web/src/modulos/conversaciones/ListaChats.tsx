@@ -1,6 +1,7 @@
-import { NOMBRE_CHAT, type FilaConversacion, type ListaConversaciones } from '@ecovita/shared';
+import { CANALES_CHAT, NOMBRE_CHAT, nombrarCanales, type FilaConversacion, type ListaConversaciones } from '@ecovita/shared';
 import { Alternar, BotonEnlace, Paginacion } from '@/kit';
 import { BarraLista, Buscador } from '@/kit/Lista';
+import { Seleccion } from '@/components/ecognia/Campos';
 import { Chip } from '@/components/ecognia/Chips';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { Card } from '@/components/ui/card';
@@ -12,9 +13,9 @@ import { FilaChat } from './FilaChat';
 interface Props { f: Filtros; poner: (f: Filtros) => void; d?: ListaConversaciones; error?: string | null; recargar: () => void; abierta: number; ver: (id: number) => void; className?: string }
 
 function Nada({ f, poner, d }: Pick<Props, 'f' | 'poner'> & { d: ListaConversaciones }) {
-  const canales = d.encendidos.map((c) => NOMBRE_CHAT[c]).join(' e ');
+  const canales = nombrarCanales(d.encendidos);
   if (f.q || f.etiqueta || f.canal) return <Vacio caso="sinResultados" titulo={f.q ? 'Nadie con ese nombre, teléfono o mensaje' : 'Ninguna con ese filtro'} onLimpiar={() => poner({ ...f, q: '', etiqueta: '', canal: '', pagina: 1 })} />;
-  if (!d.encendidos.length && !d.cuentas.todas) return <Vacio icono="messages-square" titulo="WhatsApp e Instagram están apagados" detalle="El superadministrador los conecta en Configuraciones, Asistente IA, Recepcionista." accion={<BotonEnlace href="/configuracion/inteligencia?s=asistente">Abrir Configuraciones</BotonEnlace>} />;
+  if (!d.encendidos.length && !d.cuentas.todas) return <Vacio icono="messages-square" titulo={`${nombrarCanales(CANALES_CHAT)} están apagados`} detalle="El superadministrador los conecta en Configuraciones, Asistente IA, Recepcionista." accion={<BotonEnlace href="/configuracion/inteligencia?s=asistente">Abrir Configuraciones</BotonEnlace>} />;
   if (f.ver === 'pendientes') return <Vacio icono="circle-check" titulo="Nadie espera respuesta" detalle="Cuando un paciente pida hablar con la clínica, aparece aquí." />;
   if (f.ver === 'mias') return <Vacio icono="user-round" titulo="No tienes conversaciones" detalle="Aquí salen las que contestas tú y las que te asignen." />;
   if (f.ver === 'sin_asignar') return <Vacio icono="circle-check" titulo="Todas tienen a alguien" detalle="Las que esperan a la clínica y no son de nadie aparecen aquí." />;
@@ -25,6 +26,8 @@ function Nada({ f, poner, d }: Pick<Props, 'f' | 'poner'> & { d: ListaConversaci
 export function ListaChats({ f, poner, d, error, recargar, abierta, ver, className }: Props) {
   const encendidos = d?.encendidos ?? [], tags = (d?.etiquetas ?? []).filter((e) => e.n || e.nombre === f.etiqueta);
   const filas = d?.filas ?? [], urgentes = filas.filter((c) => c.urgente && c.pendiente), resto = filas.filter((c) => !(c.urgente && c.pendiente));
+  // «Todos» y tres canales ya no caben en un Alternar
+  const canal = { valor: f.canal ?? '', onCambiar: (v: string) => poner({ ...f, canal: v as Filtros['canal'], pagina: 1 }), opciones: [{ valor: '', etiqueta: encendidos.length > 2 ? 'Todos los canales' : 'Todos' }, ...encendidos.map((c) => ({ valor: c as string, etiqueta: NOMBRE_CHAT[c] }))] };
   const grupo = (l: FilaConversacion[], etiqueta: string) => (
     <ul aria-label={etiqueta} className="m-0 list-none divide-y divide-border border-t border-border p-0">
       {l.map((c) => <FilaChat key={c.id} c={c} abierta={c.id === abierta} limite={d!.limite} yo={d!.yo} abrir={() => ver(c.id)} />)}
@@ -35,8 +38,8 @@ export function ListaChats({ f, poner, d, error, recargar, abierta, ver, classNa
     <Card id="lista-chats" className={cn('min-w-0 gap-0 self-start overflow-hidden p-0', className)} role="region" aria-label="Lista de conversaciones">
       <BarraLista etiqueta="Buscar y filtrar conversaciones" clase="gap-2 p-4">
         <Buscador valor={f.q} onCambiar={(q) => poner({ ...f, q, pagina: 1 })} placeholder="Nombre, teléfono o mensaje" etiqueta="Buscar por nombre, teléfono o mensaje" clase="w-full basis-full" />
-        {encendidos.length > 1 && <Alternar className="max-sm:w-fit! max-sm:basis-auto!" etiqueta="Canal" valor={f.canal ?? ''} onCambiar={(v) => poner({ ...f, canal: v as Filtros['canal'], pagina: 1 })}
-          opciones={[{ valor: '', etiqueta: 'Todos' }, ...encendidos.map((c) => ({ valor: c, etiqueta: NOMBRE_CHAT[c] }))]} />}
+        {encendidos.length === 2 && <Alternar className="max-sm:w-fit! max-sm:basis-auto!" etiqueta="Canal" {...canal} />}
+        {encendidos.length > 2 && <Seleccion aria-label="Canal" className="w-full" {...canal} />}
         {!!tags.length && <div role="group" aria-label="Filtrar por etiqueta" className="flex w-full flex-wrap gap-2">
           {tags.map((e) => <Chip key={e.nombre} amplio contador={e.n} seleccionado={f.etiqueta === e.nombre} onClick={() => poner({ ...f, etiqueta: f.etiqueta === e.nombre ? '' : e.nombre, pagina: 1 })}>{e.nombre}</Chip>)}
         </div>}
