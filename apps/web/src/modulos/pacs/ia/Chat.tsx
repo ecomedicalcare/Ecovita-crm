@@ -1,76 +1,75 @@
 import { useEffect, useRef, useState } from 'react';
-import { SECCIONES_INFORME, type MensajeIaPacs, type RespChatIaPacs, type SeccionInforme, type TextosInforme, type UsoIaPacs } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Panel, abrirMenu, confirmar, preguntarDescartar, toast } from '@/kit';
+import { ideasIa, textoPlanoIa, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
+import { Boton, BotonIcono, Icono, abrirMenu, confirmar, fechaHora, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Chip } from '@/components/ecognia/Chips';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { api } from '@/lib/api';
-import { Chip } from '@/components/ecognia/Chips';
-import { Textarea } from '@/components/ui/textarea';
+import { PasarAlInforme, tituloDe, type Pase } from './PasarAlInforme';
+import { Preguntar } from './Preguntar';
+import { Respuesta } from './Respuesta';
+import { TextoVivo } from './TextoVivo';
+import type { ChatIaPacs } from './useChatIa';
 
 /**
- * Chat con IA sobre el estudio (modo «chat» de pacs-ai.php): la conversación se guarda en el estudio y se puede seguir
- * otro día. Cada respuesta se puede pasar a una sección del informe (completa o solo el texto seleccionado, al final o
- * reemplazando) o copiar. Enter envía; Mayús+Enter hace salto de línea. «Nueva conversación» la borra.
+ * Chat con IA sobre el estudio, en el panel al lado de la hoja (plan de mejoras de la IA, ronda 2). Las conversaciones quedan en
+ * el estudio y se pueden tener varias. Cada respuesta pasa a una sección del informe (completa o solo lo seleccionado).
  */
-interface P { abierto: boolean; onCerrar: () => void; estudioId: number; textos: () => TextosInforme; aplicar: (k: SeccionInforme, html: string) => void; ponerUso: (u: UsoIaPacs) => void; restantes: number }
-const IDEAS = ['Redacta el informe completo', 'Sugiere diagnósticos diferenciales', 'Resume el caso para el paciente', '¿Qué estudio adicional pedirías?'];
-const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+interface P { chat: ChatIaPacs; estudio: { modalidad: string; tipo: string }; textos: () => TextosInforme; aplicar: (k: SeccionInforme, html: string) => void; repartir: (t: TextosInforme) => void; /** Por qué no se puede preguntar ahora. */ motivo: string; txt: string; setTxt: (f: (x: string) => string) => void }
+const BURBUJA = 'rounded-lg border border-border bg-muted p-4 text-sm';
 
-export function ChatIa({ abierto, onCerrar, estudioId, textos, aplicar, ponerUso, restantes }: P) {
-  const [msgs, setMsgs] = useState<MensajeIaPacs[] | null>(null), [txt, setTxt] = useState(''), [enviando, setEnviando] = useState(false);
-  const fin = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (abierto && !msgs) void api<MensajeIaPacs[]>(`/api/pacs/ia_historial?id=${estudioId}`, { cache: 'no-store' }).then(setMsgs).catch(() => setMsgs([])); }, [abierto, msgs, estudioId]);
-  useEffect(() => { fin.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [msgs, enviando]);
-  const mandar = async (m = txt.trim()) => {
-    if (!m || enviando) return;
-    setEnviando(true); setTxt(''); setMsgs((x) => [...(x ?? []), { rol: 'user', contenido: m, creado: '' }]);
-    try {
-      const r = await api<RespChatIaPacs>('/api/pacs/ia_chat', { method: 'POST', body: JSON.stringify({ estudio_id: estudioId, mensaje: m, contexto: textos() }) });
-      ponerUso(r.uso); setMsgs((x) => [...(x ?? []), { rol: 'assistant', contenido: r.respuesta, creado: '' }]);
-    } catch (e) { toast('error', (e as Error).message); setMsgs((x) => (x ?? []).slice(0, -1)); setTxt(m); } finally { setEnviando(false); }
-  };
-  const limpiar = async () => {
-    if (!(await confirmar({ title: '¿Empezar una conversación nueva?', text: 'Se borra la conversación de este estudio. El informe no cambia.', confirmButtonText: 'Borrar conversación' })).isConfirmed) return;
-    try { await api('/api/pacs/ia_limpiar', { method: 'POST', body: JSON.stringify({ estudio_id: estudioId }) }); setMsgs([]); } catch (e) { toast('error', (e as Error).message); }
-  };
-  /** Lo seleccionado dentro de la respuesta (si hay) o la respuesta completa. */
-  const elegido = (el: HTMLElement | null, html: string) => {
-    const sel = window.getSelection();
-    if (sel && !sel.isCollapsed && el && el.contains(sel.anchorNode)) { const d = document.createElement('div'); d.appendChild(sel.getRangeAt(0).cloneContents()); return d.innerHTML || `<p>${esc(sel.toString())}</p>`; }
-    return html;
-  };
-  const pasar = (b: HTMLElement, html: string) => {
-    const el = b.closest('[data-msg]')?.querySelector<HTMLElement>('[data-html]') ?? null, h = elegido(el, html);
-    abrirMenu(b, [
-      ...SECCIONES_INFORME.map((x) => ({ ico: 'arrow-down-to-line', txt: `Agregar a ${x.t}`, fn: () => { aplicar(x.k, (textos()[x.k] || '') + h); toast('ok', `Agregado a ${x.t}.`); } })),
-      ...SECCIONES_INFORME.map((x) => ({ ico: 'repeat', txt: `Reemplazar ${x.t}`, fn: () => { aplicar(x.k, h); toast('ok', `${x.t} reemplazada.`); } })),
-      { ico: 'copy', txt: 'Copiar texto', fn: () => { void navigator.clipboard?.writeText(el?.innerText ?? '').then(() => toast('ok', 'Copiado.')); } },
-    ]);
-  };
+export function ChatIa({ chat: c, estudio, textos, aplicar, repartir, motivo, txt, setTxt }: P) {
+  const [editando, setEditando] = useState<number | null>(null), [pase, setPase] = useState<Pase | null>(null);
+  const caja = useRef<HTMLDivElement>(null), abajo = useRef(true), { msgs, vivo, fallo } = c;
+  // Sigue el texto que llega, salvo que la persona haya subido a leer
+  useEffect(() => { const x = caja.current; if (x && abajo.current) x.scrollTop = x.scrollHeight; }, [msgs, vivo, fallo]);
+  const enfocar = () => requestAnimationFrame(() => document.getElementById('ia-chat-pregunta')?.focus());
+  const mandar = async (m: string, desde?: number) => { abajo.current = true; setEditando(null); if (!(await c.mandar(m, desde))) { setTxt((x) => x || m); toast('info', 'La paraste antes de que llegara la respuesta.'); } };
+  const enviar = () => { const m = txt.trim(); setTxt(() => ''); void mandar(m, editando ?? undefined); };
+  const ver = (b: HTMLElement) => abrirMenu(b, [
+    ...c.convs.map((x) => ({ ico: 'message-circle', txt: `${(x.titulo || 'Conversación').slice(0, 40)} · ${fechaHora(x.creado)}`, actual: x.id === c.conv, fn: () => { abajo.current = true; setEditando(null); void c.abrir(x.id); } })),
+    !!c.conv && { ico: 'trash-2', txt: 'Borrar esta conversación', danger: true, fn: () => void confirmar({ title: '¿Borrar esta conversación?', text: 'El informe no cambia.', confirmButtonText: 'Borrar' }).then((r) => { if (r.isConfirmed) void c.borrar(); }) },
+  ]);
+  const agregar = (k: SeccionInforme, html: string) => { aplicar(k, `${textos()[k] || ''}${html}`); toast('ok', `Agregado a ${tituloDe(k)}.`); };
+  const t = textos(), ultima = msgs?.at(-1)?.id;
   return (
-    <Panel abierto={abierto} onCerrar={onCerrar} antesDeCerrar={async () => !txt.trim() || preguntarDescartar('Se perderá la pregunta que escribiste.')} antetitulo="Asistente de IA" iconoAntetitulo="sparkles" nombre="Chat sobre este estudio" ancho
-      meta={<span className="text-muted-foreground">{restantes} {restantes === 1 ? 'consulta disponible' : 'consultas disponibles'} hoy · la conversación queda guardada en el estudio</span>}
-      pie={<form className="flex w-full items-end gap-2 max-xs:flex-col max-xs:items-stretch" onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
-        <Textarea className="max-h-40 min-h-10 min-w-0 flex-1 resize-y" rows={2} maxLength={4000} value={txt} placeholder="Escribe tu pregunta o pide una sección…" aria-label="Mensaje para la IA" data-autofocus
-          onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void mandar(); } }} />
-        <Boton type="submit" variante="primary" icono="send" ocupado={enviando} disabled={!txt.trim() || restantes <= 0}>Enviar</Boton>
-      </form>}>
-      <div className="flex flex-col gap-2" aria-live="polite">
-        {msgs && msgs.length > 0 && <div className="flex justify-end"><Boton variante="ghost" icono="rotate-ccw" onClick={() => void limpiar()}>Nueva conversación</Boton></div>}
-        {!msgs ? <div className="grid gap-2" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-24" /></div> : !msgs.length ? (
-          <div className="flex flex-col items-center gap-4 px-2 py-6 text-center text-sm text-muted-foreground [&>svg]:size-8"><Icono n="message-circle" /><p className="m-0">Pregunta lo que necesites sobre este estudio. La IA ve el tipo de estudio, la indicación, edad y sexo, y lo que ya escribiste; no ve las imágenes ni el nombre del paciente.</p>
-            <div className="flex flex-wrap justify-center gap-2">{IDEAS.map((i) => <Chip key={i} amplio className="pointer-coarse:h-12" disabled={restantes <= 0} onClick={() => void mandar(i)}>{i}</Chip>)}</div></div>
-        ) : msgs.map((m, n) => (
-          <div key={n} data-msg="" className={cn('relative max-w-11/12 rounded-lg p-2 px-4 text-sm', m.rol === 'user' ? 'self-end rounded-br-sm bg-primary text-primary-foreground [&_p]:m-0 [&_p]:break-words [&_p]:whitespace-pre-wrap' : 'self-start rounded-bl-sm border border-border bg-muted pr-12')}>
-            {m.rol === 'assistant' ? <>
-              <div className="html-informe" data-html="" dangerouslySetInnerHTML={{ __html: m.contenido }} />
-              <div className="absolute top-1 right-1"><BotonIcono icono="arrow-down-to-line" etiqueta="Pasar al informe" onClick={(e) => pasar(e.currentTarget, m.contenido)} /></div>
-            </> : <p>{m.contenido}</p>}
-          </div>
-        ))}
-        {enviando && <div className="inline-flex gap-1 self-start rounded-lg rounded-bl-sm border border-border bg-muted p-4 [&>i]:size-2 [&>i]:animate-pulse [&>i]:rounded-full [&>i]:bg-muted-foreground motion-reduce:[&>i]:animate-none" aria-label="La IA está respondiendo"><i /><i /><i /></div>}
-        <div ref={fin} />
+    <div className="grid grid-cols-1 gap-4">
+      <div className="flex items-center gap-2">
+        <p className="m-0 min-w-0 flex-1 truncate text-xs text-muted-foreground">{c.conv ? c.convs.find((x) => x.id === c.conv)?.titulo : 'Conversación nueva'}</p>
+        {c.convs.length > 0 && <BotonIcono icono="history" etiqueta="Conversaciones de este estudio" disabled={!!vivo} onClick={(e) => ver(e.currentTarget)} />}
+        <BotonIcono icono="plus" etiqueta="Nueva conversación" disabled={!!vivo || !msgs?.length} onClick={() => { c.nueva(); setEditando(null); enfocar(); }} />
       </div>
-    </Panel>
+      <div ref={caja} tabIndex={0} role="log" aria-live="off" aria-label="Conversación con la IA" className="ck-scroll grid max-h-96 grid-cols-1 content-start gap-4 overflow-y-auto overscroll-contain"
+        onScroll={(e) => { const x = e.currentTarget; abajo.current = x.scrollHeight - x.scrollTop - x.clientHeight < 48; }}>
+        {c.noAbre ? <Aviso tono="peligro" accion={<Boton tamano="sm" onClick={() => void c.abrir(c.conv)}>Intentar de nuevo</Boton>}>{c.noAbre}</Aviso>
+          : !msgs ? <div className="grid gap-2" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-24" /></div>
+          : !msgs.length && !vivo ? (
+            <div className="grid gap-4">
+              <p className="m-0 text-sm text-muted-foreground">La IA lee el tipo de estudio, la indicación, la edad, el sexo y lo que ya escribiste. No ve las imágenes ni el nombre del paciente.</p>
+              <div className="flex flex-wrap gap-2">{ideasIa(estudio, !!textoPlanoIa(`${t.hallazgos}${t.conclusion}`)).map((i) => <Chip key={i} amplio disabled={!!motivo} onClick={() => void mandar(i)}>{i}</Chip>)}</div>
+            </div>
+          ) : msgs.map((m, n) => m.rol === 'user' ? (
+            <div key={m.id || 'nueva'} className={cn('ml-6 flex items-start gap-2 justify-self-end', editando === m.id && !!m.id && 'opacity-60')}>
+              {!!m.id && !vivo && !motivo && <BotonIcono icono="pencil" etiqueta="Editar la pregunta" onClick={() => { setEditando(m.id); setTxt(() => m.contenido); enfocar(); }} />}
+              <p className="m-0 min-w-0 rounded-lg bg-primary p-4 text-sm break-words whitespace-pre-wrap text-primary-foreground">{m.contenido}</p>
+            </div>
+          ) : (
+            <div key={m.id} className={BURBUJA}>
+              <Respuesta m={m} pregunta={msgs[n - 1]?.contenido ?? ''} editable={!motivo && !vivo} acciones={{ agregar, pasar: setPase, repartir, valorar: c.valorar,
+                repetir: m.id === ultima && msgs[n - 1]?.rol === 'user' ? () => void mandar(msgs[n - 1]!.contenido, msgs[n - 1]!.id) : undefined }} />
+            </div>
+          ))}
+        {vivo && <div className={BURBUJA} aria-busy="true">{vivo.texto ? <TextoVivo texto={vivo.texto} />
+          : <p className="m-0 flex items-center gap-2 text-muted-foreground [&>svg]:size-4 [&>svg]:animate-pulse motion-reduce:[&>svg]:animate-none"><Icono n={vivo.busca ? 'globe' : 'sparkles'} />{vivo.busca ? 'Buscando en internet…' : 'Pensando…'}</p>}</div>}
+        {fallo && <Aviso tono="peligro" titulo="No hubo respuesta" accion={<span className="flex flex-wrap gap-2">
+          <Boton tamano="sm" className="pointer-coarse:min-h-12" icono="rotate-ccw" onClick={c.reintentar}>{fallo.cortada ? 'Volver a abrirla' : 'Intentar de nuevo'}</Boton>
+          {!fallo.cortada && <Boton tamano="sm" className="pointer-coarse:min-h-12" onClick={() => { setTxt((x) => x || fallo.pregunta); c.descartar(); }}>Cambiar la pregunta</Boton>}</span>}>
+          {fallo.msg}{fallo.cortada && ' Puede que ya esté guardada.'}</Aviso>}
+      </div>
+      <p role="status" className="sr-only">{vivo ? 'La IA está respondiendo.' : msgs?.at(-1)?.rol === 'assistant' ? 'Respuesta lista.' : ''}</p>
+      {motivo && <p className="m-0 text-xs text-muted-foreground">{motivo}</p>}
+      <Preguntar txt={txt} setTxt={setTxt} editando={editando !== null} dejarDeEditar={() => { setEditando(null); setTxt(() => ''); }} enCamino={!!vivo} parando={!!vivo?.parando} bloqueado={!!motivo || !msgs} mandar={enviar} parar={c.parar} />
+      {pase && <PasarAlInforme pase={pase} actuales={t} aplicar={aplicar} onCerrar={() => setPase(null)} />}
+    </div>
   );
 }

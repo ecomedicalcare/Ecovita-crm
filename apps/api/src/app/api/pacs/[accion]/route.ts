@@ -7,6 +7,7 @@ import { verArchivo } from '@/modulos/pacs/imagenes/ver';
 import { verSinAsignar } from '@/modulos/pacs/puente/bandeja';
 import { csv } from '@/modulos/pacs/lista/csv';
 import { subir } from '@/modulos/pacs/imagenes/subir';
+import { chatVivo } from '@/modulos/pacs/ia/chat';
 import { guardarCollage } from '@/modulos/pacs/imagenes/collage';
 
 export const runtime = 'nodejs';
@@ -43,8 +44,9 @@ export const POST = conAuth<P>(PERMISO_ENTRADA, async (req, ctx, { accion }) => 
     if (!fd) throw new HttpError(400, 'No se recibió el collage.', 'archivo');
     return json(await guardarCollage(q, fd, p), SIN_CACHE);
   }
-  const f = ESCRIBIR[accion];
-  if (!f) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  const f = ESCRIBIR[accion], vivo = accion === 'ia_chat_vivo';
+  if (!f && !vivo) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  if (vivo || !f) return chatVivo(q, i, p); // la respuesta de la IA, por partes
   return json(await f(i, { q, p, origen: new URL(req.url).origin }), SIN_CACHE);
 });

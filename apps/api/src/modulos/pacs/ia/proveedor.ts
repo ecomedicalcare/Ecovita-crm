@@ -1,9 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk';
+import type { MessageStream } from '@anthropic-ai/sdk/lib/MessageStream';
 import { proveedorIa, type FuenteEco } from '@ecovita/shared';
 import type { ConfigIa } from '../../evaluaciones/ia';
 import { HttpError } from '@/lib/http';
 import { err } from '../comun';
 import { conOpenAi } from './openai';
+import { cortada, entradaDe, eventos, salidaParada, type Oyente } from './vivo';
 
 /**
  * Llamada al proveedor de IA del asistente del informe: Claude con el SDK oficial, ChatGPT (openai.ts) o Gemini por
@@ -11,10 +13,10 @@ import { conOpenAi } from './openai';
  * errores se traducen a mensajes claros.
  */
 export interface Turno { rol: 'user' | 'assistant'; texto: string }
-export interface Pedido { system: string; turnos: Turno[]; esquema?: Record<string, unknown>; web?: boolean; maxTokens?: number; esfuerzo?: 'low' | 'medium' }
+export interface Pedido { system: string; turnos: Turno[]; esquema?: Record<string, unknown>; web?: boolean; maxTokens?: number; esfuerzo?: 'low' | 'medium'; /** Ronda 2: la respuesta por partes y cómo pararla. */ oye?: Oyente }
 /** `entrada` y `salida`: los tokens que se cobran (lo guardado en caché ya viene pesado), para calcular el costo (eco-7). */
 /** Con `web`: cuántas búsquedas se cobran y las páginas que citó (eco-7b). */
-export interface Respuesta { texto: string; tokens: number; entrada: number; salida: number; busquedas?: number; fuentes?: FuenteEco[] }
+export interface Respuesta { texto: string; tokens: number; entrada: number; salida: number; busquedas?: number; fuentes?: FuenteEco[]; /** La persona la paró: `texto` es lo que alcanzó a llegar. */ parada?: boolean }
 
 /** Sin repetir y solo páginas web, hasta 8. */
 const unicas = (f: { titulo?: string | null; url?: string | null }[]): FuenteEco[] =>
@@ -42,7 +44,9 @@ export const deAnthropic = (e: unknown, breve = false) => (e instanceof Anthropi
 
 async function conClaude(c: ConfigIa, x: Pedido): Promise<Respuesta> {
   const cliente = new Anthropic({ apiKey: c.clave, timeout: 120_000, maxRetries: 1 });
-  const u = { entrada: 0, salida: 0, tokens: 0, busquedas: 0 };
+  const u = { entrada: 0, salida: 0, tokens: 0, busquedas: 0 }, max = x.maxTokens ?? 8000, oye = x.oye;
+  let visto = '', dicho = 0, enVivo: MessageStream<null> | null = null;
+  const entradaDeUso = (g: Anthropic.Usage) => Math.ceil((g.input_tokens ?? 0) + (g.cache_creation_input_tokens ?? 0) * 1.25 + (g.cache_read_input_tokens ?? 0) * 0.1);
   try {
     const mensajes: Anthropic.MessageParam[] = x.turnos.map((t, i) => ({ role: t.rol,
       // Lo ya hablado no cambia de un mensaje a otro: se guarda en caché junto con las instrucciones
@@ -50,15 +54,22 @@ async function conClaude(c: ConfigIa, x: Pedido): Promise<Respuesta> {
     let bloques: Anthropic.ContentBlock[] = [];
     // Al buscar, puede hacer una pausa a medias: se le devuelve lo que lleva para que siga
     for (let vuelta = 0; ; vuelta++) {
-      const m = await cliente.messages.create({
-        model: c.modelo, max_tokens: x.maxTokens ?? 8000,
+      const cuerpo = {
+        model: c.modelo, max_tokens: max,
         system: [{ type: 'text', text: x.system, cache_control: { type: 'ephemeral' } }], messages: mensajes,
         output_config: { effort: x.esfuerzo ?? 'medium', ...(x.esquema ? { format: { type: 'json_schema' as const, schema: x.esquema } } : {}) },
         ...(x.web ? { tools: [{ type: 'web_search_20260318' as const, name: 'web_search' as const, max_uses: 3 }] } : {}),
-      });
+      } satisfies Anthropic.MessageCreateParamsNonStreaming;
+      if (oye) {
+        enVivo = cliente.messages.stream(cuerpo, { signal: oye.senal });
+        enVivo.on('text', (t) => { visto += t; dicho += t.length; oye.texto(t); });
+        // Lo dicho antes de buscar sobra, igual que abajo
+        enVivo.on('streamEvent', (ev) => { if (ev.type === 'content_block_start' && ev.content_block.type === 'server_tool_use') { visto = ''; oye.busca(); } });
+      }
+      const m = enVivo ? await enVivo.finalMessage() : await cliente.messages.create(cuerpo);
       const g = m.usage, salida = g.output_tokens ?? 0;
       u.salida += salida; u.tokens += (g.input_tokens ?? 0) + salida; u.busquedas += g.server_tool_use?.web_search_requests ?? 0;
-      u.entrada += Math.ceil((g.input_tokens ?? 0) + (g.cache_creation_input_tokens ?? 0) * 1.25 + (g.cache_read_input_tokens ?? 0) * 0.1);
+      u.entrada += entradaDeUso(g); enVivo = null; dicho = 0;
       bloques = [...bloques, ...m.content];
       // Con esquema, el modelo puede no lograr cumplirlo: se descarta y se pide intentar de nuevo
       if ((m.stop_reason as string) === 'schema_enforcement_failed') throw err('La IA no devolvió un formato válido. Intenta de nuevo.', 502, 'ia_formato');
@@ -73,10 +84,42 @@ async function conClaude(c: ConfigIa, x: Pedido): Promise<Respuesta> {
     if (!texto) throw err('La IA no devolvió texto en su respuesta.', 502, 'ia_vacia');
     return { texto, ...u, fuentes: unicas(partes.flatMap((b) => (b.citations ?? []).flatMap((k) => (k.type === 'web_search_result_location' ? [{ titulo: k.title, url: k.url }] : [])))) };
   } catch (e) {
-    const x = deAnthropic(e);
+    if (oye?.senal.aborted) {
+      const g = enVivo?.currentMessage?.usage, salida = salidaParada('x'.repeat(dicho), max), entrada = u.entrada + (g ? entradaDeUso(g) : entradaDe(x));
+      return { texto: visto.trim(), entrada, salida: u.salida + salida, tokens: entrada + u.salida + salida, busquedas: u.busquedas + (g?.server_tool_use?.web_search_requests ?? 0), parada: true };
+    }
+    if (visto) throw e instanceof HttpError ? e : cortada();
+    const y = deAnthropic(e);
     // Falló en la segunda vuelta: la primera sí se cobró
-    throw u.tokens && x instanceof HttpError ? err(x.message, 502, 'ia_error') : x;
+    throw u.tokens && y instanceof HttpError ? err(y.message, 502, 'ia_error') : y;
   }
+}
+
+interface RespGemini { error?: { message?: string }; usageMetadata?: { totalTokenCount?: number; promptTokenCount?: number };
+  candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] }; groundingMetadata?: { webSearchQueries?: string[]; groundingChunks?: { web?: { uri?: string; title?: string } }[] } }[] }
+
+/** Lo que se cobra de una respuesta parada en OpenAI o Gemini, que no dicen cuánto iba. */
+export function parar(x: Pedido, texto: string): Respuesta {
+  const entrada = entradaDe(x), salida = salidaParada(texto, x.maxTokens ?? 8000);
+  return { texto: texto.trim(), entrada, salida, tokens: entrada + salida, parada: true };
+}
+
+async function geminiVivo(cuerpo: ReadableStream<Uint8Array>, x: Pedido, oye: Oyente): Promise<Respuesta> {
+  let texto = '', uso: RespGemini['usageMetadata'], g: NonNullable<RespGemini['candidates']>[number]['groundingMetadata'], fin = '';
+  try {
+    for await (const j of eventos<RespGemini>(cuerpo)) {
+      if (j.error) throw traducir('gemini', j.error.message ?? '');
+      const k = j.candidates?.[0], t = (k?.content?.parts ?? []).map((p) => p.text ?? '').join('');
+      uso = j.usageMetadata ?? uso; g = k?.groundingMetadata ?? g; fin = k?.finishReason ?? fin;
+      if (t) { texto += t; oye.texto(t); }
+    }
+  } catch (e) {
+    if (oye.senal.aborted) return parar(x, texto);
+    throw texto || !(e instanceof HttpError) ? cortada() : e;
+  }
+  if (!texto.trim()) throw fin && fin !== 'STOP' ? traducir('gemini', fin) : err('La IA no devolvió texto en su respuesta.', 502, 'ia_vacia');
+  const tokens = uso?.totalTokenCount ?? 0, entrada = uso?.promptTokenCount ?? 0;
+  return { texto: texto.trim(), ...(tokens ? { tokens, entrada, salida: Math.max(0, tokens - entrada) } : { ...parar(x, texto), parada: false }), busquedas: g?.webSearchQueries?.length ?? 0 };
 }
 
 async function conGemini(c: ConfigIa, x: Pedido): Promise<Respuesta> {
@@ -86,12 +129,13 @@ async function conGemini(c: ConfigIa, x: Pedido): Promise<Respuesta> {
     generationConfig: { maxOutputTokens: x.maxTokens ?? 8000, temperature: x.esquema ? 0.4 : 0.5, ...(x.esquema ? { responseMimeType: 'application/json' } : {}) },
     ...(x.web ? { tools: [{ google_search: {} }] } : {}),
   };
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.modelo)}:generateContent`, {
-    method: 'POST', signal: AbortSignal.timeout(90_000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.clave }, body: JSON.stringify(cuerpo),
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.modelo)}:`, oye = x.oye;
+  const res = await fetch(oye ? `${url}streamGenerateContent?alt=sse` : `${url}generateContent`, {
+    method: 'POST', signal: oye?.senal ?? AbortSignal.timeout(90_000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.clave }, body: JSON.stringify(cuerpo),
   }).catch(() => null);
-  if (!res) throw err('No hubo conexión con Gemini. Intenta de nuevo.', 502, 'ia_conexion');
-  const j = (await res.json().catch(() => ({}))) as { error?: { message?: string }; usageMetadata?: { totalTokenCount?: number; promptTokenCount?: number };
-    candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] }; groundingMetadata?: { webSearchQueries?: string[]; groundingChunks?: { web?: { uri?: string; title?: string } }[] } }[] };
+  if (!res) { if (oye?.senal.aborted) return parar(x, ''); throw err('No hubo conexión con Gemini. Intenta de nuevo.', 502, 'ia_conexion'); }
+  if (oye && res.ok && res.body) return geminiVivo(res.body, x, oye);
+  const j = (await res.json().catch(() => ({}))) as RespGemini;
   const partes = j.candidates?.[0]?.content?.parts ?? [];
   if (!res.ok || !partes.length) throw traducir('gemini', j.error?.message ?? j.candidates?.[0]?.finishReason ?? `HTTP ${res.status}`, res.ok ? 0 : res.status);
   const texto = partes.map((p) => p.text ?? '').join('\n').trim();

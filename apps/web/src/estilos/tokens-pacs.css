@@ -214,3 +214,10 @@
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
   }
 }
+/* Informe (ronda 2 de la IA): el asistente va arriba a la derecha, al lado de la hoja, y lo demás del estudio debajo */
+@utility rejilla-informe {
+  @media (width >= 80rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+    grid-template-rows: auto 1fr;
+  }
+}

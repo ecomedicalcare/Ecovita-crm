@@ -156,15 +156,17 @@ export async function descargarArchivo(ruta: string, nombrePorDefecto: string, r
   window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/** Un archivo de la API como Blob (imágenes que se dibujan en un PDF, el audio de Eco), con la misma sesión que `api()`. Con `datos` va por POST. */
-export async function apiBlob(ruta: string, reintento = true, datos?: unknown): Promise<Blob> {
+/** La respuesta sin leer, con la misma sesión que `api()`. Con `datos` va por POST. La usan apiBlob y lib/partes.ts. */
+export async function apiCruda(ruta: string, datos?: unknown, { reintento = true, tope = TOPE_LARGO, signal }: { reintento?: boolean; tope?: number; signal?: AbortSignal } = {}): Promise<Response> {
   const headers = new Headers(datos === undefined ? undefined : { 'Content-Type': 'application/json' });
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  const res = await pedir(`${BASE}${ruta}`, { headers, credentials: 'include', ...(datos === undefined ? {} : { method: 'POST', body: JSON.stringify(datos) }) }, TOPE_LARGO);
-  if (res.status === 401 && reintento && (await refrescar())) return apiBlob(ruta, false, datos);
+  const res = await pedir(`${BASE}${ruta}`, { headers, credentials: 'include', signal, ...(datos === undefined ? {} : { method: 'POST', body: JSON.stringify(datos) }) }, tope);
+  if (res.status === 401 && reintento && (await refrescar())) return apiCruda(ruta, datos, { reintento: false, tope, signal });
   if (!res.ok) throw await leerError(res);
-  return res.blob();
+  return res;
 }
+/** Un archivo de la API como Blob (imágenes que se dibujan en un PDF, el audio de Eco). */
+export const apiBlob = async (ruta: string, reintento = true, datos?: unknown): Promise<Blob> => (await apiCruda(ruta, datos, { reintento })).blob();
 
 /**
  * Sube un formulario (archivos) con progreso real (XMLHttpRequest: fetch no informa el avance de la subida), con la

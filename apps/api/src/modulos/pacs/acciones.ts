@@ -26,7 +26,8 @@ import { enviarPaciente } from './envios/enviar';
 import { whatsappEnviado } from './envios/whatsapp';
 import { auto, ejecutar, vistaPrevia } from './retencion/purga';
 import { recordatorioPacs } from './retencion/recordatorio';
-import { chat, estadoIa, historial, limpiar, sugerir, verificar } from './ia/asistente';
+import { estadoIa, sugerir, verificar } from './ia/asistente';
+import { chat, historial, limpiar, parar, valorar } from './ia/chat';
 import { revisar } from './ia/revisar';
 import { crearSesionVisor } from './visor-nube/sesion';
 import { aprender, borrarMemoria, guardarMemoria, listaMemoria } from './ia/memoria';
@@ -93,7 +94,7 @@ export const GET: Record<string, AccionGet> = {
   puente_salud: (_s, { q }) => saludPuente(q), // pacs-d3d: aviso del puente en la lista
   // pacs-4c · asistente de IA
   ia_estado: (_, { q }) => estadoIa(q),
-  ia_historial: (sp, { q }) => historial(q, sp.get('id')),
+  ia_historial: (sp, { q }) => historial(q, sp.get('id'), sp.get('conversacion')),
   ia_memoria: (_, { q }) => listaMemoria(q),
   ia_biblioteca: (_, { q }) => listaBiblioteca(q),
   ia_mediciones: (_, { q }) => mediciones(q),
@@ -154,6 +155,8 @@ export const POST: Record<string, AccionPost> = {
   ia_memoria_guardar: (i, { q, p }) => guardarMemoria(q, i, p),
   ia_memoria_borrar: (i, { q, p }) => borrarMemoria(q, i, p),
   ia_limpiar: (i, { q, p }) => limpiar(q, i, p),
+  ia_parar: (i, { q }) => Promise.resolve(parar(q, i)),
+  ia_valorar: (i, { q, p }) => valorar(q, i, p),
   ia_verificar: (_, { q }) => verificar(q),
   zip_log: async (i, { q, p }) => { await log(q, 'pacs_zip', `ZIP de ${Number(i.n) || 0} informe(s) PACS descargado`, p); return { ok: true }; },
 };
