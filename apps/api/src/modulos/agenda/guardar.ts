@@ -4,7 +4,7 @@ import type { Peticion } from '../acceso/registro';
 import { avisarCambio } from './avisos/cambio';
 import { avisarCreacion } from './avisos/disparos';
 import { duraciones, err, esFecha, exigir, facturaVigente, hayDescEstudio, log, pagada, puede, type Quien } from './comun';
-import { autorInv, consumirCita, devolverCita } from '../inventario/consumo';
+import { autorInv, devolverCita } from '../inventario/consumo';
 import { candadoDia, conflicto, revisarHorario } from './disponibilidad';
 import { recordarSeguro } from '../seguros/ars';
 import { sincronizarReclamo } from '../seguros/reclamos';
@@ -252,16 +252,4 @@ export async function eliminarCita(q: Quien, i: In, p: Peticion) {
   await log(q, 'eliminar_cita', `Cita #${id} (${r.nombre}) a la papelera: ${motivo}`, p, id);
   if (r.completada) await devolverCita(id, await autorInv(q.uid), p); // flu-2 / H15b: sus insumos vuelven al inventario
   return { ok: true as const, msg: 'Cita enviada a la papelera.' };
-}
-
-/** Restaurar desde «Deshacer» (la misma fila vuelve tal cual). */
-export async function restaurarCita(q: Quien, i: In, p: Peticion) {
-  exigir(puede(q, 'puede_eliminar_citas'));
-  const id = Number(i.id) || 0;
-  const r = await uno<{ estado: string }>('UPDATE agenda.citas SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL WHERE id = :id AND deleted_at IS NOT NULL RETURNING estado', { id });
-  if (!r) throw err('Esa cita no está en la papelera.', 404, 'no_encontrado');
-  await log(q, 'restaurar_cita', `Cita #${id} restaurada`, p, id);
-  if (r.estado === 'completada') await consumirCita(id, await autorInv(q.uid), p); // flu-2 / H15b: vuelve a usar sus insumos
-  if (r.estado === 'completada') await tx((c) => sincronizarReclamo(c, id, q.uid)); // fin-9a: y su reclamo a la ARS
-  return { ok: true as const, msg: 'Cita restaurada.' };
 }

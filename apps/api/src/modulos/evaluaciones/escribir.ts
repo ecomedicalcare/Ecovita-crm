@@ -1,4 +1,5 @@
 import { sel } from '@/lib/pg';
+import { volverDeLaPapelera } from '@/lib/borrado';
 import type { Peticion } from '../acceso/registro';
 import { conTab, err, exigir, filtros, log, puede, s, type Quien } from './comun';
 
@@ -40,4 +41,11 @@ export async function eliminarTodo(q: Quien, i: Record<string, unknown>, p: Peti
     FROM clinico.pacientes p WHERE p.id = e.paciente_id AND ${where} RETURNING e.id::int, coalesce(e.codigo, '') AS codigo`, { ...prm, u: q.uid, m: `${MOTIVO} (todo el filtro)` });
   await log(q, 'eliminar_evaluaciones_filtro', `${r.length} evaluación(es) del filtro enviadas a la papelera: ${codigos(r)}`, p);
   return { ok: true, eliminados: r.length };
+}
+
+/** Restaurar desde la Papelera general (pap-2). Sin revisar permisos: los revisa quien llama. */
+export async function devolverEvaluacion(q: Quien, id: number, p: Peticion) {
+  if (!(await volverDeLaPapelera('clinico.evaluaciones', id))) return false;
+  await log(q, 'restaurar_evaluacion', `Evaluación #${id} de vuelta de la papelera`, p, id);
+  return true;
 }

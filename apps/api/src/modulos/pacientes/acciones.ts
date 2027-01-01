@@ -48,3 +48,25 @@ export async function moverPapelera(yo: number, ids: number[], motivo: string, p
   if (!movidos) return { success: false, error: ultimo || 'No se pudo mover a la papelera.' };
   return { success: true, movidos, mensaje: ids.length === 1 ? ultimo : `${movidos} paciente(s) movido(s) a la papelera.${errores ? ` ${errores} con error.` : ''}` };
 }
+
+/**
+ * Restaurar (pap-2, Papelera general): vuelve activo con lo que se fue con él en el mismo borrado (la misma hora de
+ * deleted_at): su historia clínica y, si lo quitó un lote de la nómina, su puesto en la empresa. Lo que se había borrado
+ * antes por su cuenta se queda en la papelera. Sin revisar permisos: los revisa quien llama.
+ */
+export async function devolverPaciente(yo: number, id: number, p: Peticion): Promise<boolean> {
+  const r = await tx(async (c) => {
+    const pac = await uno<{ nombre: string; codigo: string | null }>(`SELECT trim(coalesce(nombre, '') || ' ' || coalesce(apellido, '')) AS nombre, codigo
+      FROM clinico.pacientes WHERE id = :id AND deleted_at IS NOT NULL FOR UPDATE`, { id }, c);
+    if (!pac) return null;
+    const historias = await ej(`UPDATE clinico.historias_clinicas h SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL
+      FROM clinico.pacientes p WHERE p.id = :id AND h.paciente_id = p.id AND h.deleted_at = p.deleted_at`, { id }, c);
+    await ej(`UPDATE ocupacional.empleados e SET deleted_at = NULL FROM clinico.pacientes p WHERE p.id = :id AND e.paciente_id = p.id AND e.deleted_at = p.deleted_at
+      AND NOT EXISTS (SELECT 1 FROM ocupacional.empleados o WHERE o.empresa_id = e.empresa_id AND o.paciente_id = e.paciente_id AND o.deleted_at IS NULL)`, { id }, c);
+    await ej('UPDATE clinico.pacientes SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL, activo = true, actualizado_por = :yo WHERE id = :id', { id, yo }, c);
+    return { ...pac, historias };
+  });
+  if (!r) return false;
+  await registrarLog(yo, 'restaurar', 'pacientes', `Restaurado de la papelera: ${r.nombre} (${r.codigo ?? ''})${r.historias ? ' con su historia clínica' : ''}`, p, { referencia: id });
+  return true;
+}
