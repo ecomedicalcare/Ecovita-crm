@@ -19,7 +19,7 @@ import { ModalEnsenar } from './ModalEnsenar';
 import { VozNombre } from './VozNombre';
 
 /**
- * Configuraciones › Inteligencia › Asistente IA (eco-1, solo superadministrador). Lo que Eco no supo contestar, junto por
+ * Configuración › Inteligencia › Asistente IA (eco-1, solo superadministrador). Lo que Eco no supo contestar, junto por
  * pregunta y por veces, para unirlo a su respuesta; y lo que ya se le enseñó. Las preguntas se guardan sin nombres,
  * cédulas ni teléfonos y se borran a los 90 días (lo hace la API).
  */

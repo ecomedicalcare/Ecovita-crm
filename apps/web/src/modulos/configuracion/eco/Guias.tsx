@@ -11,7 +11,7 @@ import * as api from './api';
 import { hacer, usePaginas } from './comun';
 import { GUIA_EJEMPLO, GUIA_NUEVA, ModalGuia } from './ModalGuia';
 
-/** eco-21 (Carlos, 29-dic-2026) · Configuraciones › Asistente IA › IA de pago: las guías de trabajo que la IA sigue sin que se las repitan. */
+/** eco-21 (Carlos, 29-dic-2026) · Configuración › Asistente IA › IA de pago: las guías de trabajo que la IA sigue sin que se las repitan. */
 function Filas({ l, editar }: { l: GuiaEco[]; editar: (g: GuiaEco) => void }) {
   const { filas, pie } = usePaginas(l);
   const quitar = async (g: GuiaEco) => {

@@ -64,7 +64,7 @@ export async function crearImagen(q: Quien, cuerpo: unknown): Promise<ImagenEco>
   const i = imagenEcoSchema.parse(cuerpo);
   if (!puede(q, 'puede_eco_ia')) throw new HttpError(403, 'Tu usuario no tiene permiso para usar la IA de pago.', 'sin_permiso');
   const { a, c } = await ajustesIa(), p = a.activa && c.clave && a.imagenes ? await pintor(c.proveedor) : null;
-  if (!p) throw new HttpError(409, 'Crear imágenes está apagado, o falta la clave de ChatGPT o de Gemini en Configuraciones › IA y APIs.', 'ia_apagada');
+  if (!p) throw new HttpError(409, 'Crear imágenes está apagado, o falta la clave de ChatGPT o de Gemini en Configuración › IA y APIs.', 'ia_apagada');
   // Un nombre tapado no aporta nada a un dibujo: se quita
   const { propios: [limpia] } = await tapar([i.descripcion]), pedido = limpia!.replace(/\[(?:nombre|número|correo) \d+\]/g, '').replace(/ {2,}/g, ' ').trim();
   const id = await apartar(q, { proveedor: p.k, modelo: p.modelo, costo: p.costo, imagenes: 1 }, a);

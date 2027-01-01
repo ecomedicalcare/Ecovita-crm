@@ -4,8 +4,8 @@ import { BASE, SMS, type TipoCorreo, type TipoSms } from '../agenda/avisos/plant
 import { opcionesDl } from '../medicolegal/opciones';
 
 /**
- * doc-5b (G2): el texto que sale hoy de cada aviso de la Agenda (Configuraciones › Notificaciones o el de siempre) y del
- * correo de Médico-legales (Configuraciones › Legales), convertido a plantilla: la primera versión y «Restaurar».
+ * doc-5b (G2): el texto que sale hoy de cada aviso de la Agenda (Configuración › Notificaciones o el de siempre) y del
+ * correo de Médico-legales (Configuración › Legales), convertido a plantilla: la primera versión y «Restaurar».
  */
 const SMS_DE: Partial<Record<ClaveCorreo, TipoSms>> = { confirmacion: 'confirmada', cancelacion: 'cancelada', agradecimiento: 'completada' };
 /** En el SMS y el WhatsApp de hoy {fecha} es la fecha corta. */

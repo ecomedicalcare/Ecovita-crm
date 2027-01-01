@@ -1,4 +1,4 @@
-/** Monitor de seguridad (seguridad-monitor.php del CRM) de Configuraciones › Seguridad y accesos › Seguridad. */
+/** Monitor de seguridad (seguridad-monitor.php del CRM) de Configuración › Seguridad y accesos › Seguridad. */
 export interface MonitorSeg {
   ahora: string;
   kpi: { fallos24: number; fallosPrev: number; bloqueadas: number; conectados: number; sesiones: number; con2fa: number; activos: number; pendientes: number };

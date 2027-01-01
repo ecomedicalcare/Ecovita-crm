@@ -11,7 +11,7 @@ import type { Peticion } from './registro';
 /**
  * Seleccionar / crear empresa al entrar (pedido de Carlos, 25-nov-2026; como Kontab). Solo el usuario principal: el
  * superadministrador dueño de la instalación (no creado ni invitado por otro usuario, ni registrado desde «Solicitar
- * acceso»). Quien entra invitado por el superadmin no ve este paso. La empresa son los datos de Configuraciones › Mi
+ * acceso»). Quien entra invitado por el superadmin no ve este paso. La empresa son los datos de Configuración › Mi
  * empresa (los del CRM ya migrados aparecen llenos): si existe, se elige; si no, se crea con el RNC (el padrón de la
  * DGII llena la razón social) y queda guardada en Mi empresa y en el Perfil tributario. Varias empresas con datos
  * separados (modelo de suscripción) quedan para el plan a futuro (docs/plan-escritorio-offline.md §6).
@@ -55,7 +55,7 @@ export async function padronEmpresa(q: Quien, rnc: string) {
 
 export async function crearEmpresa(q: Quien, i: Record<string, unknown>, p: Peticion) {
   await exigirPrincipal(q);
-  if (await empresaActual()) throw err('Ya hay una empresa creada: selecciónala. Sus datos se cambian en Configuraciones › Mi empresa.', 409);
+  if (await empresaActual()) throw err('Ya hay una empresa creada: selecciónala. Sus datos se cambian en Configuración › Mi empresa.', 409);
   const t = (k: string, max = 200) => String(i[k] ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
   const doc = documentoFiscal(t('rnc', 20)), tipo = i.tipo === 'cedula' ? 'cedula' : 'rnc';
   if (!doc.tipo || doc.tipo !== tipo) throw err(tipo === 'rnc' ? 'El RNC lleva 9 dígitos.' : 'La cédula lleva 11 dígitos.');
@@ -70,5 +70,5 @@ export async function crearEmpresa(q: Quien, i: Record<string, unknown>, p: Peti
     f('clinic_address', t('direccion', 1000), 'text'), f('clinic_phone', t('telefono', 30)), f('clinic_email', correo)];
   await ponerCfg(q, 'clinica', filas, `Creó la empresa ${razon} (${doc.formato}) al entrar`, p);
   await ponerCfg(q, 'perfil_tributario', [f('fis_tipo_contribuyente', regimen)], `Régimen fiscal de la empresa nueva: ${regimen}`, p);
-  return { mensaje: `Empresa «${razon}» creada. Completa sus logos y demás datos en Configuraciones › Mi empresa.`, empresa: await empresaActual() };
+  return { mensaje: `Empresa «${razon}» creada. Completa sus logos y demás datos en Configuración › Mi empresa.`, empresa: await empresaActual() };
 }

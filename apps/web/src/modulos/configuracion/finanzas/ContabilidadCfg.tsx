@@ -5,7 +5,7 @@ import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import { AYUDA, CAMPOS, NOTA_ICONO } from '../clases';
 
 /**
- * Configuraciones › Finanzas › Contabilidad (fin-8a; «Ajustes» de la Contabilidad del CRM): en un solo lugar, el diario y
+ * Configuración › Finanzas › Contabilidad (fin-8a; «Ajustes» de la Contabilidad del CRM): en un solo lugar, el diario y
  * las cuentas de cada asiento automático (cobros de citas, facturas de venta y sus cobros, gastos pagados, movimientos de caja y banco, cierre del año),
  * si se exige un período abierto, y la IA de Gasto Express (fotos, dictado y tope diario). Las cuentas de Compras están
  * en su propia sección. Si el plan de cuentas está vacío, se ofrece cargar el catálogo base.
@@ -59,7 +59,7 @@ export function ContabilidadCfg() {
           <Interruptor etiqueta="Exigir que la fecha de un asiento tenga su período contable creado" checked={s.b<boolean>('contab_exigir_periodo')} onChange={(e) => s.poner('contab_exigir_periodo', e.target.checked)} />
         </div>
       </Tarjeta>
-      <Tarjeta id="cfgCtbGx" icono="zap" tinte="amber" titulo="Gasto Express con IA" desc="La IA de Configuraciones › IA y APIs; sin IA se lee en el teléfono">
+      <Tarjeta id="cfgCtbGx" icono="zap" tinte="amber" titulo="Gasto Express con IA" desc="La IA de Configuración › IA y APIs; sin IA se lee en el teléfono">
         <div className={CAMPOS}>
           <Interruptor etiqueta="Leer fotos y PDF de comprobantes con IA" checked={s.b<boolean>('gx_ia_activa')} onChange={(e) => s.poner('gx_ia_activa', e.target.checked)} />
           <Interruptor etiqueta="Entender lo dictado o escrito con IA" checked={s.b<boolean>('gx_ia_texto')} onChange={(e) => s.poner('gx_ia_texto', e.target.checked)} />

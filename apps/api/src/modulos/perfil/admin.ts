@@ -85,7 +85,7 @@ export async function passwordTemporal(yo: number, uid: number, pwd: string, pwd
 export async function mandarEnlace(yo: number, uid: number, p: Peticion): Promise<RespuestaPerfil> {
   const u = await usuario(uid);
   if (!u) return { success: false, error: 'Usuario no encontrado.' };
-  if (!(await enviarEnlace(uid, true, p.ip))) return { success: false, error: 'No se pudo enviar el correo. Revisa Configuraciones › Correo SMTP.' };
+  if (!(await enviarEnlace(uid, true, p.ip))) return { success: false, error: 'No se pudo enviar el correo. Revisa Configuración › Correo SMTP.' };
   await logUsuario(yo, 'enviar_reset', `Envió un enlace para restablecer la contraseña a ${u.nombre}`, uid, p);
   return { success: true, mensaje: `Enlace enviado a ${u.email}. Vence en 2 horas y funciona una sola vez.` };
 }

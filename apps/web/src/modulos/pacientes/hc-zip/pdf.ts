@@ -76,7 +76,7 @@ function problemas(e: HcExpediente): Content | null {
   return tabla(['CIE-10', 'Diagnóstico', 'Consultas', 'Desde'], [...m.values()].map((p) => [{ text: p.c || '—', bold: true }, p.n, { text: String(p.v), alignment: 'center' }, fecha(p.f)]), ['auto', '*', 'auto', 'auto']);
 }
 
-/** Firma y sello del médico al pie (solo en el PDF de una consulta y si Configuraciones › Historia Clínica lo deja). */
+/** Firma y sello del médico al pie (solo en el PDF de una consulta y si Configuración › Historia Clínica lo deja). */
 const pieFirma = (f: FirmaConsultaHc): Content => ({
   margin: [0, 34, 0, 0], unbreakable: true,
   columns: [{ width: '*', text: '' },

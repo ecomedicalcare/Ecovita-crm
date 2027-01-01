@@ -27,7 +27,7 @@ export interface PasosObligatorios {
   elegirEmpresa?: boolean;
 }
 
-/** La empresa que usa el sistema (los datos de Configuraciones › Mi empresa). */
+/** La empresa que usa el sistema (los datos de Configuración › Mi empresa). */
 export interface EmpresaSesion { nombre: string; nombre_comercial: string; rnc: string; direccion: string; telefono: string; correo: string; regimen: string; logo: string }
 
 export interface LoginResponse {

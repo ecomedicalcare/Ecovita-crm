@@ -82,7 +82,7 @@ export async function accionCuenta(q: Quien, i: Record<string, unknown>, p: Peti
   else if (a === 'eliminar') {
     if (c.lineas) throw err('La cuenta tiene movimientos: desactívala en vez de eliminarla.');
     if (c.hijos) throw err('La cuenta tiene subcuentas: elimínalas o muévelas primero.');
-    if (c.usada) throw err('La cuenta está elegida en Configuraciones › Contabilidad o Compras: cámbiala allí primero.');
+    if (c.usada) throw err('La cuenta está elegida en Configuración › Contabilidad o Compras: cámbiala allí primero.');
     await ej(`UPDATE contabilidad.cuentas SET deleted_at = now(), deleted_by = :u WHERE id = :id`, { id, u: q.uid });
   } else throw err('Acción no reconocida.');
   await registrarLog(q.uid, `${a}_cuenta`, 'contabilidad', `${a === 'eliminar' ? 'Eliminó' : a === 'activar' ? 'Activó' : 'Desactivó'} la cuenta ${c.codigo} — ${c.nombre}`, p, { referencia: id });

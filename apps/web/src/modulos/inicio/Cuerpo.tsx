@@ -42,7 +42,7 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
       ({ t: `${m.titulo} · ${x.label}`, k: { v: x.v!, prev: null, delta: x.delta, serie: m.serie, fmt: x.fmt === 'dec' ? 'num' : x.fmt, inv: false }, i: m.icono, url: x.url ?? m.url }))) : []),
   ];
   const ver = [...lista, ...relleno].filter((x): x is ItemPulso => !!x).slice(0, 4);
-  // Bullet chart (Stephen Few) para los indicadores con meta (Configuraciones › Metas del panel)
+  // Bullet chart (Stephen Few) para los indicadores con meta (Configuración › Metas del panel)
   const inas = d.agenda?.ok ? d.agenda.d.inasistencia.v : null, ing = K.ingresos?.v ?? null;
   const balas = [
     d.metas.inasistencia && inas !== null && <Bala key="i" titulo="Inasistencia" valor={inas} meta={d.metas.inasistencia} max={Math.max(d.metas.inasistencia * 3, inas * 1.2)} unidad="%" menosEsMejor />,

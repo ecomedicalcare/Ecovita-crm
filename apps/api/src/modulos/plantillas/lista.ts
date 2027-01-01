@@ -4,7 +4,7 @@ import { BASE, SIMBOLOS_FIJOS, olvidarTipos } from '../docmed/tipos';
 import { txt } from '../docmed/util';
 
 /**
- * «Plantillas rápidas» (Configuraciones › Indicación médica, RONDA 52 del CRM): cada plantilla es un tipo de documento.
+ * «Plantillas rápidas» (Configuración › Indicación médica, RONDA 52 del CRM): cada plantilla es un tipo de documento.
  * Su color pinta el PDF y el módulo, su símbolo y título salen en la hoja y sus líneas son las fichas que se tocan al
  * emitir. Receta y General son del sistema (solo color, símbolo y título); las de fábrica no se borran; las propias sí
  * (aquí con deleted_at: los documentos ya emitidos no cambian).

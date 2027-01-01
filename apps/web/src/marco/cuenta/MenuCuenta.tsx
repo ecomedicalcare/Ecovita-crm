@@ -130,7 +130,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
         <Icono n="message-circle-question" />
         <span>Preguntarle a {useNombreEco()}</span>
       </button>
-      {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
+      {item('/ayuda', 'life-buoy', 'Ayuda')}
       {/* Novedades (Carlos, 29-dic-2026): con la cuenta de lo publicado desde la última visita */}
       <Link to="/novedades" className={ITEM_CUENTA} role="menuitem" onClick={() => cerrar(false)}>
         <Icono n="sparkles" />

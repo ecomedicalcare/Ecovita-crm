@@ -9,7 +9,7 @@ import { nombreEco } from '@/marco/eco/identidad';
 import * as api from './api';
 import { Guias } from './Guias';
 
-/** eco-7 · Configuraciones › Asistente IA › IA de pago: encenderla, el modelo, los topes y lo gastado en el mes. */
+/** eco-7 · Configuración › Asistente IA › IA de pago: encenderla, el modelo, los topes y lo gastado en el mes. */
 const usd = (n: number) => `US$${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** «Opus 5.5 · 4 ¢»: corto, para que quepa en el celular. */
 const nombre = (id: string) => id.replace(/^claude-([a-z])([a-z]+)-(\d+)(?:-(\d+))?$/, (_, a: string, b: string, x: string, y?: string) => `${a.toUpperCase()}${b} ${x}${y ? `.${y}` : ''}`);
@@ -35,7 +35,7 @@ function Formulario({ d }: { d: PanelIaEco }) {
         <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
           <Interruptor checked={activa} onChange={(e) => setActiva(e.target.checked)} etiqueta="Permitir la IA de pago" />
           <p className="m-0 text-sm text-muted-foreground">Quien tenga el permiso «Puede preguntarle a la IA de pago» puede conversar con {d.proveedor} de cualquier tema y pedir documentos en PDF. {nombreEco()} sigue contestando sin costo.</p>
-          {!d.con_clave && <p className="m-0 text-sm">Falta la clave de {d.proveedor}. Ponla en Configuraciones › IA y APIs.</p>}
+          {!d.con_clave && <p className="m-0 text-sm">Falta la clave de {d.proveedor}. Ponla en Configuración › IA y APIs.</p>}
         </div>
         <div className="grid grid-cols-2 gap-6 max-sm:grid-cols-1">
           <CampoNumero etiqueta="Tope al mes, entre todos" unidad="US$" decimales valor={mes} onCambiar={setMes} min={M.min} max={M.max} error={eMes} ayuda="Al llegar, la IA se apaga hasta el mes siguiente." />
@@ -53,7 +53,7 @@ function Formulario({ d }: { d: PanelIaEco }) {
             <Interruptor checked={internet && d.busca} disabled={!d.busca} onChange={(e) => setInternet(e.target.checked)} etiqueta={d.busca ? 'Buscar en internet' : 'Buscar en internet (solo con Claude o Gemini)'} />
             <Interruptor checked={imagenes && !!d.imagen} disabled={!d.imagen} onChange={(e) => setImagenes(e.target.checked)} etiqueta="Crear imágenes" />
           </div>
-          <p className="m-0 text-sm text-muted-foreground">{d.imagen ? `Las crea ${d.imagen.proveedor} y cada una cuesta unos ${precio(d.imagen.costo)}.` : 'Claude no crea imágenes. Pon la clave de Gemini o de ChatGPT en Configuraciones › IA y APIs.'}</p>
+          <p className="m-0 text-sm text-muted-foreground">{d.imagen ? `Las crea ${d.imagen.proveedor} y cada una cuesta unos ${precio(d.imagen.costo)}.` : 'Claude no crea imágenes. Pon la clave de Gemini o de ChatGPT en Configuración › IA y APIs.'}</p>
         </div>
         {error && <p role="alert" className="m-0 text-sm text-destructive">{error}</p>}
         <Boton type="submit" variante="primary" className="self-start max-sm:w-full pointer-coarse:min-h-12" ocupado={ocupado}>Guardar</Boton>

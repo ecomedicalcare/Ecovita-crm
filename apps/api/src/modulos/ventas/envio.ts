@@ -14,7 +14,7 @@ import { cabeceraCorreo } from '../marco/identidad';
 /**
  * Enviar la factura o la cotización al cliente (fin-4b) por los proveedores del Communication Hub: correo con el PDF
  * adjunto (lo arma la web) y el enlace de validación; WhatsApp por la API si está configurada o, si no, wa.me con el
- * mensaje listo. Plantillas editables en Configuraciones › Finanzas › Facturación (fin-4c). Cada intento queda en ventas.envios.
+ * mensaje listo. Plantillas editables en Configuración › Finanzas › Facturación (fin-4c). Cada intento queda en ventas.envios.
  */
 export const VT_DEF: Record<string, string> = {
   fact_envio_asunto: '{documento} {numero} — {centro}',

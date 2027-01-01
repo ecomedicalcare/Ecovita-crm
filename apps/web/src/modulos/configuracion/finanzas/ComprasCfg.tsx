@@ -5,7 +5,7 @@ import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import { AYUDA, CAMPOS } from '../clases';
 
 /**
- * Configuraciones › Finanzas › Compras (fin-7c1): las cuentas del asiento de una factura de proveedor (Proveedores por
+ * Configuración › Finanzas › Compras (fin-7c1): las cuentas del asiento de una factura de proveedor (Proveedores por
  * pagar, ITBIS e ISR retenidos), su diario, y lo que se propone al registrar: ITBIS al costo, tipo de bienes del 606,
  * días de crédito y el prefijo del número. Sin cuentas, las compras se guardan igual pero sin asiento.
  */

@@ -137,7 +137,7 @@ export interface DatosDash {
   mios: { disponible: boolean; activo: boolean };
   /** «Mi panel» del usuario y si puede cambiarlo (permiso + lo que fijó Gestionar usuario). */
   mi_panel: MiPanelDash & { puede: boolean };
-  /** Metas de Configuraciones › Mi empresa › Metas del panel (null = sin meta). */
+  /** Metas de Configuración › Mi empresa › Metas del panel (null = sin meta). */
   metas: MetasDash;
   /** Solo el superadmin: qué bloques fallaron y por qué. */
   diagnostico?: string[];

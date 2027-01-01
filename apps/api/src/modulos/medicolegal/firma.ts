@@ -9,7 +9,7 @@ import { construirSnapshot, marcarTitulosNumerados, medicoInfo } from './snapsho
 /**
  * Lo que necesita la pantalla de ver y firmar: documento existente (?doc) o nuevo
  * (?paciente&plantilla&proc&medico&eval), el texto (congelado o la plantilla con los datos), las reglas de
- * Configuraciones › Documentos legales, la clínica, el director y el sello. Ver pide «ver»; firmar pide «crear».
+ * Configuración › Documentos legales, la clínica, el director y el sello. Ver pide «ver»; firmar pide «crear».
  */
 const ahoraLocal = () => new Date().toLocaleString('sv-SE', { timeZone: 'America/Santo_Domingo' }).slice(0, 19);
 

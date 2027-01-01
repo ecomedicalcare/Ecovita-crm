@@ -36,7 +36,7 @@ export async function reemitirEcf(q: Quien, i: Record<string, unknown>, p: Petic
     if (rnc || nombre) await ej(`UPDATE ventas.documentos SET cliente_rnc = coalesce(nullif(:rnc, ''), cliente_rnc), cliente_nombre = coalesce(nullif(:nombre, ''), cliente_nombre)
       WHERE id = :id`, { id, rnc: rnc ? documentoFiscal(rnc).formato || rnc : '', nombre }, t);
     const ncf = await tomarNcf(t, d.tipo_ncf);
-    if (!ncf) throw err('No hay e-NCF disponibles de ese tipo para reenviar: revisa Configuraciones › Finanzas › Comprobantes.', 409, 'sin_ncf');
+    if (!ncf) throw err('No hay e-NCF disponibles de ese tipo para reenviar: revisa Configuración › Finanzas › Comprobantes.', 409, 'sin_ncf');
     await ej(`UPDATE ventas.documentos SET ncf = :ncf, secuencia_id = :sec, codigo_seguridad = NULL, fecha_firma = NULL WHERE id = :id`, { id, ncf: ncf.ncf, sec: ncf.secuenciaId || null }, t);
     const f = await prepararEcf(t, id, q.uid).catch((x: Error) => { throw err(`No se pudo firmar el e-CF: ${x.message}`, 409, 'ecf'); });
     return { numero: d.numero, viejo: e.encf, nuevo: ncf.ncf, codigo: f.codigo, usada: !!e.usada };

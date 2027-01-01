@@ -68,7 +68,7 @@ export function PaginaEmpresa() {
           </button>
         ) : null}
       {emp && !crear && puedeCrear && (
-        <Button type="button" variant="outline" className={NUEVA} onClick={() => avisar('warn', 'Varias empresas, cada una con sus datos aparte, llegan con el modo multiempresa. Hoy los datos de esta se cambian en Configuraciones › Mi empresa.')}>
+        <Button type="button" variant="outline" className={NUEVA} onClick={() => avisar('warn', 'Varias empresas, cada una con sus datos aparte, llegan con el modo multiempresa. Hoy los datos de esta se cambian en Configuración › Mi empresa.')}>
           <Icono n="plus" /> Crear nueva empresa
         </Button>
       )}

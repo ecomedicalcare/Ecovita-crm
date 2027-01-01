@@ -54,7 +54,7 @@ export async function extraerIa(q: Quien, id: number, p: Peticion): Promise<Extr
   return r;
 }
 
-/** Interruptor de Configuraciones › Evaluación médica › Lectura de documentos (solo quien configura el sistema). */
+/** Interruptor de Configuración › Evaluación médica › Lectura de documentos (solo quien configura el sistema). */
 export async function ponerIa(q: Quien, activa: boolean, p: Peticion): Promise<EstadoIaEval> {
   exigir(puede(q, 'puede_configurar_sistema'), 'Solo quien configura el sistema puede cambiar esto.');
   await uno(`INSERT INTO sistema.configuracion (clave, valor, tipo, categoria, actualizado_por) VALUES ('eval_ia_activa', :v, 'bool', 'ia', :u)

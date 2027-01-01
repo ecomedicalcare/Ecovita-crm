@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MARCA } from '@/marco/marca';
 import { useLocation } from 'react-router-dom';
 import { LEGAL_VERSION, LEGAL_VIGENTE, SECCIONES_LEGAL, textoLegal, type BloqueLegal, type DatosLegales } from '@ecovita/shared';
 import { Apilado, Celda, Fila, Lista, Tabla, Icono, PestanasGoo, Tarjeta } from '@/kit';
@@ -50,9 +51,17 @@ export default function PaginaLegal() {
   return (
     <div className="min-h-screen bg-background px-4 pt-4 pb-10 text-foreground sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
       <header data-legal-cabeza className="mx-auto mb-6 flex max-w-5xl flex-wrap items-center gap-4">
-        {logo && <img src={logo} alt="" className="max-h-13 max-w-36 object-contain" onError={(e) => { e.currentTarget.hidden = true; }} />}
+        {/* Capa de la clínica a la izquierda y la plataforma a la derecha (docs/marca-ecognia.md §2; Carlos, 1-ene-2027) */}
+        <div className="flex w-full flex-wrap items-center gap-4 border-b border-border pb-4">
+          {logo ? <img src={logo} alt="" className="max-h-13 max-w-36 object-contain" onError={(e) => { e.currentTarget.hidden = true; }} />
+            : c.clinica && <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-lg bg-primary font-bold text-primary-foreground">{c.clinica.trim().charAt(0).toUpperCase()}</span>}
+          <b className="min-w-0 flex-1 basis-40 wrap-anywhere">{c.clinica}</b>
+          <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+            <img src={MARCA.letra} alt="" className="size-5 object-contain dark:hidden" /><img src={MARCA.letraOscuro} alt="" className="hidden size-5 object-contain dark:block" />
+            Con tecnología de {MARCA.nombre}</span>
+        </div>
         <div className="min-w-0 flex-1 basis-56"><h1 className="m-0 text-2xl wrap-anywhere max-sm:text-xl">Privacidad, datos y términos</h1>
-          <p className="mt-2 mb-0 text-muted-foreground">Cómo {c.clinica || 'la clínica'} cuida la información de pacientes y usuarios. Versión {LEGAL_VERSION}, vigente desde el {fecha(LEGAL_VIGENTE)}.</p></div>
+          <p className="mt-2 mb-0 text-muted-foreground">Cómo {c.clinica || 'la clínica'} cuida tu información: la clínica es la responsable de tus datos y {MARCA.nombre}, la plataforma segura donde se guardan. Versión {LEGAL_VERSION}, vigente desde el {fecha(LEGAL_VIGENTE)}.</p></div>
       </header>
       <Apilado como="section" clase="mx-auto max-w-5xl">
         <PestanasGoo etiqueta="Documentos legales" activa={s.id} onCambiar={cambiar} pestanas={SECCIONES_LEGAL.map((x) => ({ valor: x.id, etiqueta: x.titulo, icono: x.icono }))} />

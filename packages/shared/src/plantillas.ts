@@ -2,7 +2,7 @@ import type { PdfDoc } from './docmed.js';
 import type { TicketAcceso } from './visitas.js';
 
 /**
- * Plantillas (Documentos médicos › Plantillas): reemplaza Configuraciones › Indicación médica del CRM
+ * Plantillas (Documentos médicos › Plantillas): reemplaza Configuración › Indicación médica del CRM
  * (configuracion.php?tab=indicaciones + guardar_indicaciones de configuracion-actions.php) y reúne las plantillas
  * de Certificados y Médico-legales. Mismas claves de configuracion_clinica (indicacion_* · im_envio_* · im_recibo_*).
  */

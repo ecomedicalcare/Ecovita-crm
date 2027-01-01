@@ -56,7 +56,7 @@ export const aprobarLiquidacion = async (x: AprobarLiqEntrada) => { const r = aw
 export const pagarLiquidacion = async (x: PagarLiqEntrada) => { const r = await escribir('pagar-liquidacion', x); invalidar('/api/compras'); invalidar('/api/tesoreria'); invalidar('/api/nomina/'); return r; }; // CON-005: también el IR-17 de Declaraciones
 export const anularLiquidacion = (id: number, motivo: string) => escribir('anular-liquidacion', { id, motivo });
 
-// hon-3b2: comprobante de pago, envío al médico por enlace privado y Configuraciones › Honorarios
+// hon-3b2: comprobante de pago, envío al médico por enlace privado y Configuración › Honorarios
 export const impresionPagoLiquidacion = (id: number) => api<ComprobantePagoLiq>(`/api/honorarios/imprimir-pago-liquidacion?id=${id}`, { cache: 'no-store' });
 export const enviarLiquidacion = (x: EnviarLiqEntrada) => escribir('enviar-liquidacion', x);
 export const CLAVE_CFG_HONORARIOS = '/api/honorarios/config';

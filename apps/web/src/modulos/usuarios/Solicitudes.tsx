@@ -67,7 +67,7 @@ export function Solicitudes({ registroPublico }: { registroPublico: boolean }) {
     <Apilado>
       <Aviso tono="info">
         Personas que pidieron acceso desde «Solicitar acceso» en el login. Solo aparecen aquí cuando ya confirmaron su correo; su cuenta sigue <b>inactiva</b> hasta que la apruebes.
-        {!registroPublico && <> Ahora mismo esa opción está <b>apagada</b> (Configuraciones › Seguridad).</>}
+        {!registroPublico && <> Ahora mismo esa opción está <b>apagada</b> (Configuración › Seguridad).</>}
       </Aviso>
       {error && !d ? <Vacio icono="circle-x" titulo="No se pudieron cargar las solicitudes" detalle={error} error />
         : !d ? <Cargando n={2} />

@@ -159,7 +159,7 @@ export const vistoEcoSchema = z.union([
 export type VistoEco = z.input<typeof vistoEcoSchema>;
 export const ajustarEcoSchema = z.object({ encendidos: z.boolean() });
 
-// ── Configuraciones › Inteligencia › Asistente IA (solo superadministrador) ──
+// ── Configuración › Inteligencia › Asistente IA (solo superadministrador) ──
 export interface PendienteEco {
   /** Preguntas iguales se juntan en una sola fila. */
   clave: string;

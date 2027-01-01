@@ -16,6 +16,12 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · Acceso: nuevos textos del panel de Ecognia («Toda la gestión médica, en un solo sistema»), «Te damos la
+  bienvenida» y el botón «Entrar».
+- Nuevo · Ayuda: tarjeta «Soporte de Ecognia» en Contacto. En Configuración, tarjeta «Acerca de Ecognia».
+- Mejora · Todo Ecognia: se dice «Configuración» y «Ayuda» en todas partes, como en el menú.
+- Mejora · Privacidad: la cabecera muestra la clínica y «Con tecnología de Ecognia», y hay una sección nueva, «Plataforma
+  Ecognia», que explica cómo se protegen los datos.
 - Mejora · Correos de seguridad: los avisos de contraseña, inicio de sesión y verificación en dos pasos llegan con la marca
   y el remitente de Ecognia.
 - Mejora · Correos al paciente: las citas confirmadas, recordatorios y cancelaciones llegan sin emojis, con los datos de

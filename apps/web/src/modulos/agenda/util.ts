@@ -60,7 +60,7 @@ export function estudiosDe(c: CitaAgenda, medico?: number | null) {
 }
 export const dinero = (n: number | null | undefined) => (n == null ? '' : `RD$ ${Number(n).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 
-/** Horario del día: el de Configuraciones › Horarios (o 7:00–19:00 si no hay) y si el día es laborable. */
+/** Horario del día: el de Configuración › Horarios (o 7:00–19:00 si no hay) y si el día es laborable. */
 export function horarioDe(f: string, horarios: HorarioDia[]) {
   const h = horarios.find((x) => x.dia_semana === diaIso(f));
   return { laborable: h ? h.activo : true, inicio: h?.hora_inicio ?? '07:00', fin: h?.hora_fin ?? '19:00', pausa: h?.pausa_inicio && h.pausa_fin ? [h.pausa_inicio, h.pausa_fin] as const : null };

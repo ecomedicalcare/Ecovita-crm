@@ -8,7 +8,7 @@ import { PAPEL, estilo } from './estilo';
  * doc-4b (Carlos, 19-dic-2026): los documentos médico-legales con el encabezado y el pie del motor de bloques. Las piezas
  * son las de la hoja de siempre; el texto firmado se parte en bloques (párrafos, títulos, cada punto de una lista y las
  * tablas por filas) para que `paginar` lo reparta sin cortar nada, y el encabezado y el pie se repiten en cada hoja.
- * El papel lo manda Configuraciones › Legales; del diseño se usan márgenes, letra, interlineado, fondo y marco.
+ * El papel lo manda Configuración › Legales; del diseño se usan márgenes, letra, interlineado, fondo y marco.
  */
 export const PIEZAS_LEGAL: PiezaSistema[] = [...PIEZAS_DL, 'pie'];
 /** La hoja de siempre: todas las piezas en el cuerpo, en su orden, y el pie «clínica · código · Página X de Y». */

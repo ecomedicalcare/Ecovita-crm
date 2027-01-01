@@ -48,7 +48,7 @@ export async function itemDet(id: number): Promise<ItemDet> {
 }
 
 const ORDENES = ['codigo', 'nombre', 'categoria', 'precio_d', 'precio_a', 'stock', 'recientes'];
-/** Preferencias de Configuraciones › Ítems (item_*); sin guardar, los valores de siempre. */
+/** Preferencias de Configuración › Ítems (item_*); sin guardar, los valores de siempre. */
 export async function prefsItems(editar: boolean): Promise<PrefsItems> {
   const t = async (k: string, d: string) => s(await cfg(k, d)) || d;
   const orden = await t('item_orden_defecto', 'codigo'), per = Number(await t('item_por_pagina', '24'));

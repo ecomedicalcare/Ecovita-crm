@@ -63,7 +63,7 @@ export async function accionCatalogo(q: Quien, i: Record<string, unknown>, p: Pe
   if (a === 'activar' || a === 'desactivar') await ej(`UPDATE ${d.tabla} SET estatus = :e WHERE id = :id`, { e: a === 'activar' ? 'activo' : 'inactivo', id });
   else if (a === 'eliminar') {
     if (x.usos) throw err(`Ya se usó ${x.usos} vez(es): desactívalo en vez de eliminarlo.`);
-    if (c === 'diarios' && (await uno(`SELECT 1 AS x FROM sistema.configuracion WHERE clave LIKE '%diario%' AND valor = :v`, { v: String(id) }))) throw err('Ese diario está elegido en Configuraciones › Contabilidad: cámbialo allí primero.');
+    if (c === 'diarios' && (await uno(`SELECT 1 AS x FROM sistema.configuracion WHERE clave LIKE '%diario%' AND valor = :v`, { v: String(id) }))) throw err('Ese diario está elegido en Configuración › Contabilidad: cámbialo allí primero.');
     await ej(`UPDATE ${d.tabla} SET deleted_at = now(), deleted_by = :u WHERE id = :id`, { id, u: q.uid });
   } else throw err('Acción no reconocida.');
   await registrarLog(q.uid, `catalogo_${c}_${a}`, 'contabilidad', `${a} ${d.nombre.toLowerCase()} «${x.nombre}»`, p, { referencia: id });

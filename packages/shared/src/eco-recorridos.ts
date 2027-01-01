@@ -72,7 +72,7 @@ export const anotarRecorridoSchema = z.union([
 ]);
 export type AnotarRecorrido = z.infer<typeof anotarRecorridoSchema>;
 
-// ── Configuraciones › Inteligencia › Asistente IA › Recorridos (solo superadministrador) ──
+// ── Configuración › Inteligencia › Asistente IA › Recorridos (solo superadministrador) ──
 export interface RecorridoDePersona {
   clave: ClaveRecorrido;
   estado: 'terminado' | 'a_medias' | 'sin_ver';

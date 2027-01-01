@@ -104,7 +104,7 @@ export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p:
     const e34 = f.ncf.startsWith('E') || (await cfgTexto('ecf_modo', 'papel')) === 'electronico', codigo = e34 ? 'E34' : 'B04';
     const tipoId = (await uno<{ id: number }>(`SELECT id::int AS id FROM finanzas.ncf_tipos WHERE upper(codigo) = :codigo AND deleted_at IS NULL`, { codigo }, t))?.id ?? 0;
     const ncf = tipoId ? await tomarNcf(t, tipoId) : null;
-    if (!ncf) throw err(`No hay comprobantes ${codigo} disponibles (secuencia agotada, vencida o sin registrar). Revisa Configuraciones › Finanzas › Comprobantes.`, 409, 'sin_ncf');
+    if (!ncf) throw err(`No hay comprobantes ${codigo} disponibles (secuencia agotada, vencida o sin registrar). Revisa Configuración › Finanzas › Comprobantes.`, 409, 'sin_ncf');
     const numero = await siguienteNumero(t, 'nota_credito');
     const nid = (await uno<{ id: number }>(`INSERT INTO ventas.documentos (tipo, estado, numero, ncf, ncf_tipo_id, secuencia_id, contacto_id, paciente_id, cliente_nombre, cliente_rnc,
         cliente_correo, cliente_telefono, fecha, moneda, tasa_cambio, subtotal, descuento, impuestos, total, notas, origen, documento_origen_id, codigo_modificacion, emitida_en, emitida_por, creado_por)

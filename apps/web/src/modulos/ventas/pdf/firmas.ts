@@ -2,7 +2,7 @@ import type { PdfVenta } from '@ecovita/shared';
 import { C, PAPEL, dmy, e, medidas } from '../../docmed/pdf/cuerpo';
 
 /**
- * fac-2 · Modalidad B01/B02 «clásica» (Configuraciones › Facturación): el comprobante de papel lleva donde firma el
+ * fac-2 · Modalidad B01/B02 «clásica» (Configuración › Facturación): el comprobante de papel lleva donde firma el
  * vendedor, «Entregado por» y «Recibido por», y el sello digital «RECIBO PAGADO» con la fecha del cobro y quién lo
  * recibió (decisión de Carlos: sello digital). El e-CF no la usa: su representación impresa es la de la DGII.
  */

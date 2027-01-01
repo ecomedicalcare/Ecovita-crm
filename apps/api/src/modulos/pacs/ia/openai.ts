@@ -3,7 +3,7 @@ import { err } from '../comun';
 import { traducir, type Pedido, type Respuesta } from './proveedor';
 
 /**
- * ia-inf-1 (plan-informe-pacs §C3): ChatGPT por REST (Chat Completions), con la clave y el modelo de Configuraciones ›
+ * ia-inf-1 (plan-informe-pacs §C3): ChatGPT por REST (Chat Completions), con la clave y el modelo de Configuración ›
  * Inteligencia › IA y APIs. Con esquema, la respuesta sale como JSON estricto; la búsqueda web no se usa con OpenAI.
  */
 interface RespOpenAi {

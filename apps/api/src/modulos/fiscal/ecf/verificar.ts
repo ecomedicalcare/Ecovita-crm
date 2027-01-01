@@ -34,7 +34,7 @@ export async function verificarEcf(q: Quien, p: Peticion): Promise<VerificacionE
     : { ok: false, detalle: 'Marca en el paso 1 que la DGII ya te autorizó como emisor electrónico y que tienes el certificado.' });
   await correr(pasos, 'emisor', 'RNC del emisor', async () => {
     const d = documentoFiscal(a.rnc);
-    return d.ok && d.tipo === 'rnc' ? { ok: true, detalle: [a.razon, `RNC ${d.formato}`].filter(Boolean).join(' · ') } : { ok: false, detalle: 'El RNC de la clínica falta o no es válido: corrígelo en Configuraciones › Clínica › Mi empresa.' };
+    return d.ok && d.tipo === 'rnc' ? { ok: true, detalle: [a.razon, `RNC ${d.formato}`].filter(Boolean).join(' · ') } : { ok: false, detalle: 'El RNC de la clínica falta o no es válido: corrígelo en Configuración › Clínica › Mi empresa.' };
   });
   await correr(pasos, 'cifrado', 'Resguardo de las claves', async () => cifradoPropio()
     ? { ok: true, detalle: 'Certificado y claves cifrados con la clave propia del servidor (ECF_CLAVE_CIFRADO).' }

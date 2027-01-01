@@ -9,7 +9,7 @@ import type { Quien } from './acceso';
 
 /**
  * Plantillas de correo a empresas (empresas-2; configuracion-actions.php › listar/guardar/predeterminar/eliminar/probar
- * _plantilla_correo_empresa, Configuraciones › Notificaciones del CRM). Las usan Empresas, el Reporte de salud y
+ * _plantilla_correo_empresa, Configuración › Notificaciones del CRM). Las usan Empresas, el Reporte de salud y
  * Evaluación médica › Enviar a empresas. Permiso: puede_cfg_notificaciones (el mismo del CRM). Eliminar = papelera.
  */
 type Fila = Record<string, unknown>;

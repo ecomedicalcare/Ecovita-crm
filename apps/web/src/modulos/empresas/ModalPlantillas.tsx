@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { APOYO, CAJA } from './clases';
 
 /**
- * Plantillas de correo a empresas (empresas-2; Configuraciones › Notificaciones › «Correo a empresas» del CRM): la
+ * Plantillas de correo a empresas (empresas-2; Configuración › Notificaciones › «Correo a empresas» del CRM): la
  * lista con la predeterminada primero, y el formulario (nombre, asunto, mensaje con {variables}, adjuntar el Reporte de
  * salud y/o las evaluaciones, predeterminada, activa), con «Enviar prueba». Permiso: puede_cfg_notificaciones.
  */

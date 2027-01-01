@@ -9,7 +9,7 @@ import { medico } from './ficha';
 
 /**
  * Datos de la ficha del médico en PDF: el médico, su horario, su firma y su sello «en archivo»,
- * el director médico que la certifica con el sello del centro y las opciones de Configuraciones › Médicos y
+ * el director médico que la certifica con el sello del centro y las opciones de Configuración › Médicos y
  * especialidades (ficha_medica_* y los tamaños de firma/sello). La ve quien puede ver al médico; queda en la bitácora.
  */
 export async function fichaPdf(q: Quien, id: number, p: Peticion): Promise<FichaMedicoPdf | null> {

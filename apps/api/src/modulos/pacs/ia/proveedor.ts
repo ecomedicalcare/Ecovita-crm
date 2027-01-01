@@ -6,7 +6,7 @@ import { conOpenAi } from './openai';
 
 /**
  * Llamada al proveedor de IA del asistente del informe: Claude con el SDK oficial, ChatGPT (openai.ts) o Gemini por
- * REST, con la clave y el modelo de Configuraciones › Inteligencia › IA y APIs. La clave nunca sale del servidor y los
+ * REST, con la clave y el modelo de Configuración › Inteligencia › IA y APIs. La clave nunca sale del servidor y los
  * errores se traducen a mensajes claros.
  */
 export interface Turno { rol: 'user' | 'assistant'; texto: string }
@@ -26,11 +26,11 @@ const otro = (p: string) => (p === 'claude' ? 'otro proveedor' : 'Claude');
 export function traducir(prov: string, msg: string, http = 0) {
   const m = msg.toLowerCase(), n = nombre(prov);
   if (/prepayment|credits are depleted|credit balance|insufficient credit/.test(m) || http === 402)
-    return err(`Se acabó el saldo prepagado de ${n} (créditos de la cuenta del proveedor). Recárgalo o cambia a ${otro(prov)} en Configuraciones › IA y APIs.`, 502, 'ia_saldo');
-  if (/quota/.test(m)) return err(`Se agotó la cuota de ${n} para hoy (límite del proveedor). Espera a que se reinicie o cambia a ${otro(prov)} en Configuraciones › IA y APIs.`, 503, 'ia_cuota');
+    return err(`Se acabó el saldo prepagado de ${n} (créditos de la cuenta del proveedor). Recárgalo o cambia a ${otro(prov)} en Configuración › IA y APIs.`, 502, 'ia_saldo');
+  if (/quota/.test(m)) return err(`Se agotó la cuota de ${n} para hoy (límite del proveedor). Espera a que se reinicie o cambia a ${otro(prov)} en Configuración › IA y APIs.`, 503, 'ia_cuota');
   if (http === 429 || /rate limit/.test(m)) return err(`${n} está recibiendo demasiadas solicitudes. Espera unos segundos y vuelve a intentar.`, 503, 'ia_saturada');
   if ([502, 503, 529].includes(http) || /overloaded|high demand/.test(m)) return err(`${n} está saturado en este momento. Intenta de nuevo en un minuto.`, 503, 'ia_saturada');
-  if (http === 401 || http === 403 || /api key|unauthorized|invalid_api_key/.test(m)) return err(`La clave de ${n} no es válida: revísala en Configuraciones › IA y APIs.`, 502, 'ia_clave');
+  if (http === 401 || http === 403 || /api key|unauthorized|invalid_api_key/.test(m)) return err(`La clave de ${n} no es válida: revísala en Configuración › IA y APIs.`, 502, 'ia_clave');
   return err(`${n} respondió con un error${http ? ` (${http})` : ''}: ${msg.slice(0, 200)}`, 502, 'ia_error');
 }
 

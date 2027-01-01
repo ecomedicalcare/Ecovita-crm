@@ -93,7 +93,7 @@ export const PERSONAL: Tema[] = [
     acciones: [MED], relacionadas: ['usuarios.crear', 'consultorio.vacio'] },
   { ...med, id: 'medicos.especialidad', titulo: 'Agregar una especialidad', permiso: 'puede_cfg_especialidades',
     frases: ['agregar una especialidad', 'crear una especialidad medica', 'lista de especialidades'],
-    texto: 'En Médicos abre **Especialidades** y agrega la que falta. También está en Configuraciones › Servicios y operación.',
+    texto: 'En Médicos abre **Especialidades** y agrega la que falta. También está en Configuración › Servicios y operación.',
     acciones: [MED], relacionadas: ['medicos.crear'] },
 
   { ...tar, id: 'tareas.crear', titulo: 'Crear una tarea',

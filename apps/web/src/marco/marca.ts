@@ -4,6 +4,13 @@
  */
 export const MARCA = {
   nombre: 'Ecognia',
+  /** Textos de marca (docs/marca-ecognia.md §11, Carlos 1-ene-2027) */
+  descriptor: 'Gestión médica integral',
+  lema: 'Tu clínica, conectada.',
+  descripcion:
+    'Ecognia es un sistema de gestión médica integral para clínicas y centros de diagnóstico. Reúne la agenda, la historia clínica, las imágenes médicas, la facturación electrónica, el inventario, la nómina y las finanzas, con inteligencia artificial y la seguridad que exigen los datos de salud.',
+  /** Correo de soporte de la plataforma: vacío hasta que Carlos elija la dirección (no se muestra mientras esté vacío) */
+  soporte: '',
   logo: '/marca/logo-ecognia.svg',
   logoBlanco: '/marca/logo-ecognia-blanco.svg',
   /** Sin el punto de la «i»: en el menú el punto es una luz aparte que viaja desde la E (PuntoLuz.tsx) */

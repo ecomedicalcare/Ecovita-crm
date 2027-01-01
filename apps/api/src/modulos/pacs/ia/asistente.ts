@@ -36,7 +36,7 @@ export async function preparar(q: Quien, estudioId: unknown) {
   exigir(puede(q, 'puede_informar_pacs'), 'No tienes permiso para usar el asistente de IA.');
   if (!(await cfgBool('pacs_ia_activa', true))) throw err('El asistente de IA de PACS está apagado. Se enciende en «Retención, recordatorios e IA».', 403, 'ia_apagada');
   const c = await configIa();
-  if (!c.clave) throw err(`Falta la clave de ${proveedorIa(c.proveedor).empresa} en Configuraciones › Inteligencia › IA y APIs.`, 409, 'ia_sin_clave');
+  if (!c.clave) throw err(`Falta la clave de ${proveedorIa(c.proveedor).empresa} en Configuración › Inteligencia › IA y APIs.`, 409, 'ia_sin_clave');
   const u = await uso(q.uid);
   if (u.restantes <= 0) throw err(`Límite diario de consultas IA alcanzado (${u.limite}/día). Se reinicia mañana a las 00:00.`, 429, 'ia_tope');
   const e = await uno<Ficha>(`SELECT pe.id, coalesce(pe.tipo_estudio, '') AS tipo, pe.modalidad, coalesce(pe.region_anatomica, '') AS region,
@@ -102,7 +102,7 @@ export async function limpiar(q: Quien, i: Entrada, p: Peticion) {
 export async function verificar(q: Quien) {
   exigir(puede(q, 'puede_cfg_pacs') || puede(q, 'puede_informar_pacs'), 'No tienes permiso.');
   const c = await configIa();
-  if (!c.clave) return { ok: false, proveedor: c.proveedor, modelo: c.modelo, msg: `Falta la clave de ${proveedorIa(c.proveedor).empresa} en Configuraciones › Inteligencia › IA y APIs.` };
+  if (!c.clave) return { ok: false, proveedor: c.proveedor, modelo: c.modelo, msg: `Falta la clave de ${proveedorIa(c.proveedor).empresa} en Configuración › Inteligencia › IA y APIs.` };
   const t0 = Date.now();
   try {
     await preguntar(c, { system: 'Responde solo con la palabra OK.', turnos: [{ rol: 'user', texto: 'Prueba de conexión.' }], maxTokens: 2000 });

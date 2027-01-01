@@ -21,7 +21,7 @@ const PlantillasCert = lazy(() => import('../certificados/plantillas/PaginaPlant
 const PlantillasLegales = lazy(() => import('../medicolegal/plantillas/PaginaPlantillasDl'));
 
 /**
- * Documentos médicos › Plantillas. Reemplaza Configuraciones › Indicación médica del CRM (configuracion.php?tab=
+ * Documentos médicos › Plantillas. Reemplaza Configuración › Indicación médica del CRM (configuracion.php?tab=
  * indicaciones, configuracion-indicaciones.js y guardar_indicaciones) y reúne las plantillas de Certificados y
  * Médico-legales. Pestañas según el permiso de cada quien; los cambios de Indicación médica se guardan juntos.
  */

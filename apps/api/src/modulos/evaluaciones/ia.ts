@@ -6,7 +6,7 @@ import { err } from './comun';
 
 /**
  * IA externa OPCIONAL para «Extraer con IA» (decisión de Carlos, 19-nov-2026). Usa la misma configuración del CRM
- * (Configuraciones › IA y APIs: ia_proveedor, anthropic_api_key, gemini_api_key, claude_modelo, gemini_modelo) y su
+ * (Configuración › IA y APIs: ia_proveedor, anthropic_api_key, gemini_api_key, claude_modelo, gemini_modelo) y su
  * propio interruptor eval_ia_activa, apagado de fábrica. Se envía SOLO el documento y una instrucción genérica (ningún
  * dato del paciente aparte de lo que el documento ya trae); la clave nunca sale del servidor.
  */
@@ -18,7 +18,7 @@ async function de<P extends ProveedorIa>(p: DefProveedorIa & { k: P }): Promise<
   return { activa: await cfgBool('eval_ia_activa', false), proveedor: p.k, clave, modelo: (await cfgTexto(p.modelo, p.modeloDef)).trim() || p.modeloDef };
 }
 
-/** El proveedor elegido en Configuraciones › Inteligencia › IA y APIs. */
+/** El proveedor elegido en Configuración › Inteligencia › IA y APIs. */
 export const configIa = async (): Promise<ConfigIa> => de(proveedorIa(await cfgTexto('ia_proveedor', 'claude')));
 
 /**

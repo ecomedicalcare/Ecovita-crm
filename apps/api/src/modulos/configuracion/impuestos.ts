@@ -5,7 +5,7 @@ import { registrarLog } from '../perfil/registro';
 import { err, exigirCfg, s, type Quien } from './comun';
 
 /**
- * Configuraciones › Finanzas › Impuestos (fin-1, docs/plan-finanzas.md): el catálogo de ITBIS, propina, ISC y retenciones
+ * Configuración › Finanzas › Impuestos (fin-1, docs/plan-finanzas.md): el catálogo de ITBIS, propina, ISC y retenciones
  * (finanzas.impuestos). Un solo predeterminado de ventas y uno de compras; lo borrado queda con deleted_at; cada cambio
  * va a la bitácora con el antes y el después.
  */

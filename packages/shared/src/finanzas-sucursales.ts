@@ -12,7 +12,7 @@ export interface Vendedor {
   id: number; usuario_id: number | null; usuario: string; nombre: string; tipo_id: number | null; tipo: string;
   sucursal_id: number | null; sucursal: string; activo: boolean; facturas: number;
 }
-/** Lo que necesita la pantalla de Configuraciones › Finanzas › Sucursales y vendedores. */
+/** Lo que necesita la pantalla de Configuración › Finanzas › Sucursales y vendedores. */
 export interface DatosSucursales {
   sucursales: Sucursal[]; tipos: TipoVendedor[]; vendedores: Vendedor[];
   usuarios: { id: number; nombre: string }[]; almacenes: { id: number; nombre: string }[]; centros: { id: number; nombre: string }[];

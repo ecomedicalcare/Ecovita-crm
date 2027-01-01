@@ -8,7 +8,7 @@ import type { Peticion } from './registro';
 
 /**
  * Correos de seguridad = seg_correo / seg_avisar_usuario de includes/auth_seguridad.php: plantilla de la plataforma Ecognia (no la
- * de la clínica), mismo SMTP de Configuraciones › Correo (claves smtp_* de configuracion_clinica; respaldo MAIL_* del .env).
+ * de la clínica), mismo SMTP de Configuración › Correo (claves smtp_* de configuracion_clinica; respaldo MAIL_* del .env).
  * El texto se escapa siempre. Si el SMTP no está configurado o falla, se anota y devuelve false (nunca rompe la acción).
  */
 const h = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);

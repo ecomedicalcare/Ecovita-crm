@@ -27,7 +27,7 @@ export const UMBRALES_EVAL: UmbralesEval = {
 };
 /** Rango de la diastólica en los umbrales de presión. */
 export const DIAST = [30, 200] as const;
-/** Los umbrales editables (Configuraciones › Evaluación médica): [clave, texto, unidad, mín, máx]. Las de presión son sistólica/diastólica. */
+/** Los umbrales editables (Configuración › Evaluación médica): [clave, texto, unidad, mín, máx]. Las de presión son sistólica/diastólica. */
 export const CAMPOS_UMBRAL: readonly [keyof UmbralesEval, string, string, number, number][] = [
   ['pa_elevada', 'Hipertensión grado 1 desde', 'mmHg', 60, 250], ['pa_e1', 'Hipertensión grado 2 desde', 'mmHg', 60, 250], ['pa_e2', 'Grado 2 severo desde', 'mmHg', 60, 260],
   ['pa_crisis', 'Crisis hipertensiva desde', 'mmHg', 60, 300], ['pa_baja', 'Hipotensión por debajo de', 'mmHg', 40, 140],

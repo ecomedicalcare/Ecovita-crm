@@ -52,7 +52,7 @@ export const MAS: Tema[] = [
     acciones: [{ tipo: 'ir', ruta: '/conversaciones', txt: 'Abrir Conversaciones' }], relacionadas: ['conversaciones.contestar', 'agenda.recordar'] },
   { modulo: 'cfg_finanzas', permiso: 'puede_ver_configuracion', id: 'cfg.sucursal', titulo: 'Agregar una sucursal',
     frases: ['agregar una sucursal', 'tengo dos sucursales', 'nueva sucursal', 'cambiar de sucursal', 'facturar desde otra sucursal', 'agregar un vendedor', 'abrir otro local'],
-    texto: 'En Configuraciones › Finanzas › **Sucursales y vendedores** creas la sucursal y dices quién vende en ella. Después, en cada factura eliges desde cuál sale.',
+    texto: 'En Configuración › Finanzas › **Sucursales y vendedores** creas la sucursal y dices quién vende en ella. Después, en cada factura eliges desde cuál sale.',
     acciones: [{ tipo: 'ir', ruta: '/configuracion/finanzas?s=sucursales', txt: 'Sucursales y vendedores' }], relacionadas: ['ventas.crear'] },
   { modulo: 'basedatos', soloSuper: true, id: 'basedatos.respaldo', titulo: 'Hacer un respaldo de todo',
     frases: ['hacer un respaldo', 'copia de seguridad', 'restaurar la base de datos', 'respaldar la base de datos', 'descargar un respaldo', 'guardar una copia de todo', 'se puede perder la informacion', 'backup'],

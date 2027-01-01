@@ -8,7 +8,7 @@ import { M, exigirGestionar } from './comun';
 import { gestiona } from './liq-leer';
 
 /**
- * Configuraciones › Nómina y personal › Honorarios (hon-3b2, L11): la cuenta de gasto y el concepto de la compra del
+ * Configuración › Nómina y personal › Honorarios (hon-3b2, L11): la cuenta de gasto y el concepto de la compra del
  * médico, y el día de pago sugerido (el vencimiento de la compra). Lo cambia quien gestiona los honorarios.
  */
 const CLAVES = { cuenta_id: 'hon_cuenta_gasto_id', concepto_id: 'hon_concepto_id', dia_pago: 'hon_dia_pago' } as const;

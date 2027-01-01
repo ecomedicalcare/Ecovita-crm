@@ -15,7 +15,7 @@ import { BarraCambios, textoCambios } from '../BarraCambios';
 import * as api from './api';
 import { SaludoEco } from './SaludoEco';
 
-/** eco-12 (Carlos, 26-dic-2026) · Configuraciones › Asistente IA › Esfera y saludo: cómo se ve, cuándo saluda y qué cambia cada quien. */
+/** eco-12 (Carlos, 26-dic-2026) · Configuración › Asistente IA › Esfera y saludo: cómo se ve, cuándo saluda y qué cambia cada quien. */
 const SECCION = 'm-0 text-base font-semibold', APAGADO = 'm-0 text-sm text-muted-foreground';
 const porciento = (v: number) => (v === 1 ? 'Normal' : `${Math.round(v * 100)} %`);
 const redondo = (v: number) => Math.round(v * 100) / 100;
