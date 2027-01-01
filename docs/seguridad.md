@@ -18,7 +18,7 @@ cada fallo y lo guarda Carlos.
 | H-10 | Intentos de 2FA, validaciones públicas y reservas web contados en la memoria del proceso | `seguridad.limites` y `seguridad.tokens_gastados` (migración **018**); sin la tabla, sigue en memoria | `lib/limites.ts` |
 | R-03 | El HTML de médico-legales copiado del CRM se mostraba sin pasar por el saneador de Ecognia | Se sanea también al mostrar; lo guardado y su huella no cambian | `medicolegal/firma.ts`, `pdf.ts`, `plantillas.ts` |
 | R-04 | Los errores de PostgreSQL se escribían enteros en el registro del servidor (con valores de columnas) | `resumenError`: código, tabla, columna, restricción y pila, sin valores | `lib/http.ts` |
-| H-11 | Sin tope de tamaño de las peticiones | 15 MB en el middleware (413) | `src/middleware.ts` |
+| H-11 | Sin tope de tamaño de las peticiones | 15 MB en el proxy de Next (413) | `src/proxy.ts` |
 | H-06 | `sanitize-html` 2.13 y `nodemailer` 6 con avisos | `sanitize-html` 2.18.2 y `nodemailer` 10.6 (probado: el correo con PDF adjunto se arma igual) | `apps/api/package.json` |
 
 ## Cambios de la CSP y de los permisos del navegador
@@ -112,7 +112,7 @@ con datos ficticios. Lo corregido lo cuida `apps/api/test/eco-seguridad.test.ts`
 
 ## Tanda S1: seguridad y servidor (27-dic-2026, auditoría de modales, velocidad y seguridad)
 Lo cuida `apps/api/test/seg-s1.test.ts` y, en el visor en la nube, `tools/pacs-nube/prueba/probar.sh` (28 comprobaciones).
-- **Escrituras solo desde Ecognia** (`middleware.ts`, SEG-L-002): un POST, PUT, PATCH o DELETE a `/api` desde otro sitio da 403, y el login y sus
+- **Escrituras solo desde Ecognia** (`proxy.ts`, SEG-L-002): un POST, PUT, PATCH o DELETE a `/api` desde otro sitio da 403, y el login y sus
   pasos exigen JSON. Libres: `/api/publico/` (reservas de la página web) y `/api/reloj/` (relojes). Una ruta nueva para máquinas sin navegador
   funciona igual (no mandan `Origin`); una para formularios de otra web va bajo `/api/publico/`.
 - **Nada de la API se guarda en cachés** (SEG-C-002): `no-store, private` por defecto; una ruta que quiera caché pone su propio `Cache-Control`.

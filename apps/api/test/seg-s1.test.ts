@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
 import { ipDeEncabezados } from '../src/lib/ip';
 import { hashPassword, necesitaRehash, verificarPassword } from '../src/lib/auth/password';
-import { middleware } from '../src/middleware';
+import { proxy } from '../src/proxy';
 
 /** Tanda S1 de la auditoría del 27-dic-2026 (seguridad y servidor). */
 describe('SEG-L-001 · IP real del visitante', () => {
@@ -40,7 +40,7 @@ describe('LAT-001 · bcrypt en hilo aparte, mismas claves', () => {
 });
 
 const pedir = (ruta: string, init: { method?: string; headers?: Record<string, string> } = {}) =>
-  middleware(new NextRequest(`http://ecognia.test${ruta}`, { method: init.method ?? 'GET', headers: { host: 'ecognia.test', ...init.headers } }));
+  proxy(new NextRequest(`http://ecognia.test${ruta}`, { method: init.method ?? 'GET', headers: { host: 'ecognia.test', ...init.headers } }));
 
 describe('SEG-L-002 · nada se escribe desde otro sitio', () => {
   it('rechaza el login enviado desde otra página', async () => {

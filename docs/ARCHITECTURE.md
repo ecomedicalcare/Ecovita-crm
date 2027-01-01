@@ -8,7 +8,7 @@ Una SPA de React habla con una API de Next.js (solo route handlers) que guarda t
 que comparten ambas viven en `packages/shared`. Un solo sitio IIS sirve la web y la API.
 
 ```text
-Navegador (React 19 SPA) → API Next.js 15 (/api/<modulo>/[accion]) → PostgreSQL 16
+Navegador (React 19 SPA) → API Next.js 16 (/api/<modulo>/[accion]) → PostgreSQL 16
                                    ↘ servicios externos: SMTP (correo), DGII (e-CF), WhatsApp, captcha
 ```
 
@@ -18,7 +18,7 @@ Navegador (React 19 SPA) → API Next.js 15 (/api/<modulo>/[accion]) → Postgre
 | Lenguaje | TypeScript estricto en todo (Node ≥ 20.9; el CI y el servidor usan 26) | Un solo idioma y tipos compartidos |
 | Frontend | React 19 + Vite 6 + React Router 7 (SPA) | Rápida, sin servidor de páginas |
 | Estilo | Tailwind v4 + shadcn/ui (Radix) con el aspecto del kit | Un solo origen de tokens, sin CSS propio |
-| API | Next.js 15 route handlers, `zod` | Rutas delgadas, validación tipada |
+| API | Next.js 16 route handlers, `zod` | Rutas delgadas, validación tipada |
 | Base de datos | PostgreSQL 16 con esquemas por área | Integridad, transacciones, `timestamptz` |
 | Login | JWT propio con `jose` (access 15 min en memoria + refresh 7 días en cookie httpOnly que rota) | Sin terceros; compatible con hashes PHP |
 | Correo | `nodemailer` por SMTP | Lo que tiene la clínica |

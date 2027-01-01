@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 /**
  * CORS para la web (SPA) cuando vive en otro origen (p. ej. crm.dominio → api.dominio).
- * Corre en el runtime edge: aquí no se toca la base de datos ni se valida el JWT.
+ * Next 16 lo llama «proxy» y corre en Node (antes middleware, en edge): igual, aquí no se toca la base de datos ni se valida el JWT.
  */
 const origenes = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
   .split(',')
@@ -12,7 +12,7 @@ const origenes = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
 /**
  * Tope del cuerpo de una petición (auditoría H-11): la más grande legítima es una imagen de PACS, una importación del
  * Vademécum o una firma (15 MB). El collage a 300 ppp puede pesar más: su ruta admite 60 MB. pacs-e1: Next corta en
- * silencio lo que pase de `middlewareClientMaxBodySize` (next.config.ts, 60 MB); por eso los dos topes van juntos.
+ * silencio lo que pase de `proxyClientMaxBodySize` (next.config.ts, 60 MB); por eso los dos topes van juntos.
  */
 const MAX_CUERPO = 15 * 1024 * 1024, MAX_COLLAGE = 60 * 1024 * 1024;
 
@@ -38,7 +38,7 @@ function deOtroSitio(req: NextRequest): boolean {
 /** Lo que el login y sus pasos aceptan: JSON. Un formulario de otro sitio no puede mandar JSON sin pasar por CORS. */
 const SOLO_JSON = /^\/api\/auth\/(login|2fa|llave|registro|recuperar|restablecer|cambiar-contrasena|verificar-correo|acceso)\b/;
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   if (deOtroSitio(req)) return NextResponse.json({ error: 'Esta acción solo se puede hacer desde Ecognia.', codigo: 'otro_sitio' }, { status: 403 });
   if (req.method === 'POST' && SOLO_JSON.test(req.nextUrl.pathname) && !(req.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) {
     return NextResponse.json({ error: 'Formato no admitido.', codigo: 'formato' }, { status: 415 });

@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- API en Next.js 16 (16.5.3; la 15 deja de recibir arreglos el 31-ene-2027): `middleware.ts` pasa a `proxy.ts` y corre en Node,
+  `proxyClientMaxBodySize` en `next.config.ts`. Se compila con `--webpack`: el paquete va por FTP de Linux a Windows y se queda igual que antes.
 - CI y armado del paquete con Node 26, la misma versión que corre el servidor de SmarterASP (26.15.1, visto en `/base-datos`). Antes se probaba con 20.
 - Base de datos: tarjeta «Servidor» con la versión de Node, su programa y la carpeta (`estadoBase().servidor`, solo superadmin), para saber
   con qué versión se prueba. Prueba `basedatos-servidor.test.ts`.

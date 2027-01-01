@@ -2,7 +2,7 @@
 name: ecognia-arquitectura
 description: |
   Cómo está hecho Ecognia (Ecovita-crm) y cómo se escribe y organiza el código de cada módulo: el lenguaje (TypeScript),
-  la web (React 19 + Vite + Tailwind v4 + shadcn), la API (Next.js 15 + PostgreSQL), los tipos compartidos, permisos,
+  la web (React 19 + Vite + Tailwind v4 + shadcn), la API (Next.js 16 + PostgreSQL), los tipos compartidos, permisos,
   migraciones, datos con useConsulta, el kit, los tokens, las pruebas y los límites del repo. ÚSALA SIEMPRE en este repo
   antes de escribir, mover, revisar o explicar código de Ecognia, al crear un módulo nuevo o una pantalla, un endpoint, una
   tabla o una prueba, y en el encargo de cada subagente que toque código. No reemplaza a CLAUDE.md: lo aterriza en código.
@@ -23,7 +23,7 @@ Todo es **TypeScript estricto** en un monorepo de npm workspaces (Node ≥ 20.9)
 | Carpeta | Qué es | Con qué |
 |---|---|---|
 | `packages/shared` (`@ecovita/shared`) | Lo que viaja entre web y API: tipos y esquemas Zod, una sola vez | TypeScript + Zod |
-| `apps/api` (`@ecovita/api`) | La API: rutas delgadas + servicios con SQL | Next.js 15 (route handlers), PostgreSQL (`pg`), JWT |
+| `apps/api` (`@ecovita/api`) | La API: rutas delgadas + servicios con SQL | Next.js 16 (route handlers), PostgreSQL (`pg`), JWT |
 | `apps/web` (`@ecovita/web`) | La aplicación (SPA) | React 19, Vite, React Router, Tailwind v4, shadcn/ui |
 | `sql/pg/NNN-*.sql` | Migraciones de la base | SQL de PostgreSQL, aplicadas con `node tools/sql-pg.mjs` |
 | `e2e/` | Pruebas de punta a punta | Playwright, base ficticia (`e2e/semilla.sql`) |
