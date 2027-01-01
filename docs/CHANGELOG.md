@@ -10,6 +10,10 @@
   `motivo_borrado` en `finanzas.ars` y `finanzas.contactos`, `deleted_by` en `inventario.almacenes` y `clinico.paciente_seguros`,
   `archivado_en` en las 21 tablas (P2), tabla `sistema.papelera_plazos` (P1; la Agenda toma `papelera_citas_dias`) e índices
   parciales. Pruebas: vitest del registro y e2e `86-papelera` (las 16 pestañas con datos ficticios y permisos).
+- Papelera: `POST /api/papelera/borrar_paciente_prueba` (Carlos, 1-ene-2027, mientras el abogado valida los plazos): solo
+  superadmin, con `exigirConfirmacion` y el nombre escrito. `papelera/borrar-prueba.ts` sigue las llaves foráneas desde
+  el paciente, borra de lo hondo hacia arriba en una transacción y quita sus archivos del disco; se niega si toca ventas,
+  contabilidad, reclamos a ARS o citas con asiento. Queda en la bitácora (`paciente_borrado_definitivo`). Menú ⋯ de Pacientes.
 - Papelera pap-0 (sin código de producción): ficha `docs/modulos/papelera.md` con la revisión tabla por tabla de las 16 pestañas,
   `docs/papelera-plazos-legales.md` (borrador de `asesor-legal`: tres clases de protección y protección por estado) y el boceto
   `/kit` › «Boceto: Papelera» (`modulos/kit/papelera/`, datos ficticios). Carlos aprobó el boceto (1-ene-2027).

@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Pacientes: el superadministrador puede borrar para siempre un paciente de prueba desde el menú ⋯ de la fila.
+  Pide su contraseña y escribir el nombre completo; se borra con todo lo suyo, y no se puede si tiene facturas o cobros.
 - Mejora · En vivo: arriba, lo cobrado hoy frente al mismo día de la semana pasada a esta misma hora, los pacientes atendidos,
   quién espera en sala y lo atendido que falta por cobrar. Nuevos bloques «Cómo va el día», «Cobros por hora» y «Citas de hoy
   por hora», aviso si alguien lleva más de 30 minutos en sala, y cada cobro nuevo destella al llegar. La pantalla entra en orden.

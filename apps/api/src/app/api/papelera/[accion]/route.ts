@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
+import { peticionDe } from '@/modulos/acceso/peticion';
+import { borrarPacientePrueba } from '@/modulos/papelera/borrar-prueba';
 import { detalle, lista, resumen } from '@/modulos/papelera/leer';
 
 export const runtime = 'nodejs';
@@ -16,4 +19,17 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
   const r: Record<string, () => Promise<unknown>> = { resumen: () => resumen(q), lista: () => lista(q, s), detalle: () => detalle(q, s) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
+});
+
+/**
+ * POST /api/papelera/:accion — `borrar_paciente_prueba` (Carlos, 1-ene-2027): solo el superadministrador, con la contraseña
+ * confirmada hace menos de 10 minutos, borra para siempre un paciente de prueba y todo lo suyo (nunca lo fiscal).
+ */
+export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
+  if (accion !== 'borrar_paciente_prueba') throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  if (q.claims.rol !== 'superadmin') throw new HttpError(403, 'Solo el superadministrador puede borrar pacientes para siempre.', 'sin_permiso');
+  await exigirConfirmacion(req, ctx);
+  return json(await borrarPacientePrueba(q, i, peticionDe(req)), SIN_CACHE);
 });

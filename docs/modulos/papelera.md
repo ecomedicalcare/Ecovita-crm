@@ -81,6 +81,12 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
   - Usuarios y Empresas solo se ven con la papelera general o siendo superadministrador (eliminarlos es solo suyo hoy).
   - Los plazos legales siguen siendo el borrador de `asesor-legal`: lo revisa un abogado antes de pap-4 (borrar para siempre).
 
+## Borrar pacientes de prueba (Carlos, 1-ene-2027)
+- «Mientras se valida con el abogado, una forma de eliminar los pacientes de prueba, solo superadmin.» Es la única excepción a
+  P2: menú ⋯ de la fila en Pacientes › «Borrar para siempre (prueba)», contraseña confirmada y nombre completo escrito.
+- Borra el paciente y todo lo que cuelga de él (citas, historia, consultas, estudios, documentos) y sus archivos del disco.
+  Nunca lo fiscal: si tiene documentos de venta, citas con asiento o reclamos a la ARS, no borra nada. La bitácora lo guarda.
+
 ## Lista de lo aprobado
 ### Pantalla (boceto en /kit)
 - [ ] Encabezado «Papelera» con el total y cuántos vencen esta semana; «Vaciar vencidos» (con permiso).

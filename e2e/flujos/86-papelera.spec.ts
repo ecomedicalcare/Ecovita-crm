@@ -4,7 +4,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { sesion } from './api';
+import { CLAVE, sesion } from './api';
 
 const sql = (q: string) => execFileSync('psql', ['-qAt', '-v', 'ON_ERROR_STOP=1', '-d', process.env.PGDATABASE!, '-c', q], { encoding: 'utf8' }).trim();
 const PESTANAS = ['agenda', 'pacs', 'evaluacion', 'consultorio', 'historia', 'documentos', 'medico_legales', 'empresas', 'certificados',
@@ -81,4 +81,37 @@ test('sin permisos de papelera no entra; con el de un módulo ve solo esa pesta�
   expect(r.pestanas.map((p: { clave: string }) => p.clave)).toEqual(['certificados']);
   expect((await c.leer('papelera/lista?q=PAP-E2E')).filas.every((f: { pestana: string }) => f.pestana === 'certificados')).toBe(true);
   expect((await request.get('/api/papelera/lista?pestana=pacientes', { headers: c.headers })).status()).toBe(403);
+});
+
+/** Carlos, 1-ene-2027: mientras el abogado valida, el superadministrador borra para siempre los pacientes de PRUEBA. */
+test('borrar para siempre un paciente de prueba: solo superadmin, con contraseña y nombre, y nunca lo fiscal', async ({ request }) => {
+  const pid = sql(`WITH p AS (INSERT INTO clinico.pacientes (nombre, apellido) VALUES ('PAP-E2E Prueba', 'Borrar') RETURNING id),
+    h AS (INSERT INTO clinico.historias_clinicas (paciente_id, numero_expediente) SELECT id, 'PAP-E2E-HC2' FROM p RETURNING id),
+    c AS (INSERT INTO clinico.hc_consultas (historia_clinica_id, motivo_consulta, estado) SELECT id, 'PAP-E2E consulta 2', 'cerrada' FROM h RETURNING id),
+    a AS (INSERT INTO clinico.hc_alergias (historia_clinica_id, agente) SELECT id, 'PAP-E2E polen' FROM h),
+    x AS (INSERT INTO agenda.citas (paciente_id, estudio, fecha, estado) SELECT id, 'PAP-E2E cita 2', now(), 'completada' FROM p),
+    e AS (INSERT INTO clinico.evaluaciones (paciente_id, codigo, estado) SELECT id, 'PAP-E2E-EV2', 'finalizado' FROM p)
+    SELECT id FROM p`);
+  const m = await sesion(request, 'e2e-medico');
+  expect((await request.post('/api/papelera/borrar_paciente_prueba', { headers: m.headers, data: { id: pid, nombre: 'PAP-E2E Prueba Borrar' } })).status()).toBe(403);
+  const s = await sesion(request);
+  // Sin la contraseña confirmada no borra nada
+  const sin = await request.post('/api/papelera/borrar_paciente_prueba', { headers: s.headers, data: { id: pid, nombre: 'PAP-E2E Prueba Borrar' } });
+  expect((await sin.json()).codigo).toBe('confirmar_identidad');
+  const { pase } = await s.enviar('perfil/confirmar', { password: CLAVE });
+  const h = { ...s.headers, 'X-Confirmacion': pase };
+  expect((await request.post('/api/papelera/borrar_paciente_prueba', { headers: h, data: { id: pid, nombre: 'otro nombre' } })).status()).toBe(400);
+  const ok = await request.post('/api/papelera/borrar_paciente_prueba', { headers: h, data: { id: pid, nombre: 'pap-e2e prueba  borrar' } });
+  expect(ok.status(), await ok.text()).toBe(200);
+  expect(sql(`SELECT (SELECT count(*) FROM clinico.pacientes WHERE id = ${pid}) + (SELECT count(*) FROM clinico.historias_clinicas WHERE numero_expediente = 'PAP-E2E-HC2')
+    + (SELECT count(*) FROM clinico.hc_consultas WHERE motivo_consulta = 'PAP-E2E consulta 2') + (SELECT count(*) FROM agenda.citas WHERE estudio = 'PAP-E2E cita 2')
+    + (SELECT count(*) FROM clinico.evaluaciones WHERE codigo = 'PAP-E2E-EV2') + (SELECT count(*) FROM clinico.hc_alergias WHERE agente = 'PAP-E2E polen')`)).toBe('0');
+  expect(sql(`SELECT count(*) FROM sistema.auditoria WHERE accion = 'paciente_borrado_definitivo' AND referencia_id = ${pid}`)).toBe('1');
+  // Con una factura, no se borra nada
+  const fid = sql(`INSERT INTO clinico.pacientes (nombre, apellido) VALUES ('PAP-E2E Fiscal', 'NoBorrar') RETURNING id`);
+  sql(`INSERT INTO ventas.documentos (tipo, estado, paciente_id) VALUES ('cotizacion', 'borrador', ${fid})`);
+  const no = await request.post('/api/papelera/borrar_paciente_prueba', { headers: h, data: { id: fid, nombre: 'PAP-E2E Fiscal NoBorrar' } });
+  expect(no.status()).toBe(409);
+  expect(sql(`SELECT count(*) FROM clinico.pacientes WHERE id = ${fid}`)).toBe('1');
+  sql(`DELETE FROM ventas.documentos WHERE paciente_id = ${fid}; DELETE FROM clinico.pacientes WHERE id = ${fid}`);
 });
