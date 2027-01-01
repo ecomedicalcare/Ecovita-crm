@@ -14,9 +14,11 @@ interface Props {
   onIr: (pagina: number) => void;
   /** «Ir a» (pm-pager__jump del CRM): aparece cuando hay más de 7 páginas. */
   saltar?: boolean;
+  /** En una columna angosta: una cosa debajo de la otra, también en pantalla grande. */
+  estrecha?: boolean;
 }
 
-export function Paginacion({ pagina, paginas, total, desde, hasta, onIr, saltar }: Props) {
+export function Paginacion({ pagina, paginas, total, desde, hasta, onIr, saltar, estrecha }: Props) {
   const p = pagina || 1;
   const n = paginas || 1;
   const numeros = [...new Set([1, n, p - 1, p, p + 1])].filter((x) => x >= 1 && x <= n).sort((a, b) => a - b);
@@ -48,12 +50,12 @@ export function Paginacion({ pagina, paginas, total, desde, hasta, onIr, saltar 
       );
     // En el celular la actual ±1 se queda solo con la actual (las flechas llevan a las vecinas): caben a 48 px
     const vecina = x !== p && x !== 1 && x !== n && Math.abs(x - p) === 1;
-    items.push(boton(x, x, x === p ? 'is-active' : vecina ? 'max-sm:hidden' : '', false, `Página ${x}`));
+    items.push(boton(x, x, x === p ? 'is-active' : vecina ? (estrecha ? 'hidden!' : 'max-sm:hidden') : '', false, `Página ${x}`));
     previo = x;
   }
 
   return (
-    <div className="ck-pager">
+    <div className={`ck-pager ${estrecha ? 'flex! flex-wrap justify-center text-center' : ''}`}>
       <div className="ck-pager__info">
         {total ? (
           <>

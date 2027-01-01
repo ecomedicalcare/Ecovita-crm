@@ -6,7 +6,9 @@ import { decirDia, decirHora, dinero } from '../recepcion/frases';
  * Instagram (allí, además, numeradas, porque en la computadora no se ven). Puro. El `id` de cada opción lleva la acción.
  */
 export interface OpcionChat { id: string; titulo: string; detalle?: string; grupo?: string }
-export interface Saliente { texto: string; opciones: OpcionChat[]; enlace?: { titulo: string; url: string } }
+export interface Saliente { texto: string; opciones: OpcionChat[]; enlace?: { titulo: string; url: string };
+  /** Ronda 3: plantilla aprobada por Meta, para pasadas las 24 horas. `nombres`: cuando sus espacios van con nombre. */
+  plantilla?: { nombre: string; idioma: string; valores: string[]; nombres?: string[] } }
 export type Accion = { que: 'texto'; texto: string } | { que: 'servicio'; id: number } | { que: 'turno'; item: number; fecha: string; hora: string } | { que: 'persona' };
 
 export const PERSONA: OpcionChat = { id: 'p', titulo: 'Hablar con alguien' };
@@ -37,6 +39,9 @@ export function armar(r: RespuestaRecepcion, clinica: ConfigReserva['clinica']):
 
 /** Cuerpo de WhatsApp Cloud API: enlace, hasta 3 botones o lista. */
 export function aWhatsapp(m: Saliente): Record<string, unknown> {
+  const t = m.plantilla;
+  if (t) return { type: 'template', template: { name: t.nombre, language: { code: t.idioma },
+    ...(t.valores.length && { components: [{ type: 'body', parameters: t.valores.map((text, i) => ({ type: 'text', ...(t.nombres && { parameter_name: t.nombres[i] }), text })) }] }) } };
   const inter = (max: number, i: Record<string, unknown>) => ({ type: 'interactive', interactive: { body: { text: recortar(m.texto, max) }, ...i } });
   if (m.enlace) return inter(1024, { type: 'cta_url', action: { name: 'cta_url', parameters: { display_text: recortar(m.enlace.titulo, 20), url: m.enlace.url } } });
   if (!m.opciones.length) return { type: 'text', text: { body: recortar(m.texto, 4096), preview_url: false } };

@@ -110,6 +110,8 @@ test('el chat de PACS: por partes, parar, editar, repetir, cambios a la vista, f
   await expect(charla.getByText(/en 6 meses, respuesta \d+\./)).toHaveCount(2);
 
   // Sin internet la pregunta no se pierde, y al volver la conexión se manda una sola vez
+  // El texto se ve antes de que la respuesta termine, y hasta entonces el campo no manda otra
+  await expect(panel.getByRole('button', { name: 'Enviar' })).toBeVisible();
   await page.context().setOffline(true);
   await campo.fill('Pregunta sin internet'); await campo.press('Enter');
   await expect(charla.getByText('No hubo respuesta')).toBeVisible();

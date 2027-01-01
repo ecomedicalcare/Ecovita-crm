@@ -23,13 +23,15 @@ interface Props {
   nombre: ReactNode;
   meta?: ReactNode;
   ancho?: boolean;
+  /** Al lado de lo que se está mirando: sin velo y sin bloquear la página, para leer o desplazar lo de atrás (ronda 3 de la IA). */
+  junto?: boolean;
   acento?: string;
   pie?: ReactNode;
   className?: string;
   children: ReactNode;
 }
 
-export function Panel({ abierto, onCerrar, antesDeCerrar, sinAvisoCambios, antetitulo, iconoAntetitulo, nombre, meta, ancho, acento, pie, className = '', children }: Props) {
+export function Panel({ abierto, onCerrar, antesDeCerrar, sinAvisoCambios, antetitulo, iconoAntetitulo, nombre, meta, ancho, junto, acento, pie, className = '', children }: Props) {
   const [montado, visible] = useTransicionCapa(abierto);
   const ref = useRef<HTMLElement>(null);
   const [caja, setCaja] = useState<HTMLElement | null>(null);
@@ -60,14 +62,14 @@ export function Panel({ abierto, onCerrar, antesDeCerrar, sinAvisoCambios, antet
   const estilo = acento ? ({ '--ck-acc': acento } as CSSProperties) : undefined;
 
   return (
-    <D.Root open modal onOpenChange={(o) => !o && void cerrar()}>
+    <D.Root open modal={!junto} onOpenChange={(o) => !o && void cerrar()}>
       <D.Portal>
-        <D.Overlay className={`ck-drawer-ov ${visible ? 'is-open' : ''}`} onClick={() => void cerrar()} />
+        {!junto && <D.Overlay className={`ck-drawer-ov ${visible ? 'is-open' : ''}`} onClick={() => void cerrar()} />}
         <D.Content
           asChild
           // ACC-001/ACC-003: la línea de datos (meta) se anuncia con el nombre
           {...(meta ? {} : { 'aria-describedby': undefined })}
-          aria-modal="true"
+          aria-modal={!junto}
           onPointerDownOutside={(e) => e.preventDefault()}
           onInteractOutside={(e) => e.preventDefault()}
           onOpenAutoFocus={(e) => e.preventDefault()}

@@ -27,7 +27,7 @@ const NUMEROS: [RegExp, string][] = [
   [/[\w.+-]+@[\w-]+\.[\w.]*\w/gu, 'correo'],
   [/(?<=\b(?:expediente|exp\.|cédula|cedula|pasaporte|carnet|nss|afiliado)\s*(?:n[oº°]?\.?|número|numero|#|:)?\s*#?)[\p{L}]{0,6}-?\d[\d-]{2,}/giu, 'número'],
   num('(?<!\\d)\\d{3}_?\\d{3}_?\\d{4}_?\\d(?!\\d)'),
-  num('(?<!\\d)(?:\\+?1_?)?\\(?\\d{3}\\)?_{1,2}\\d{3}_\\d{4}(?!\\d)'),
+  num('(?<!\\d)(?:\\+?1_?)?\\(?\\d{3}\\)?_{0,2}\\d{3}_?\\d{4}(?!\\d)'),
   [/(?<!\d)\+?\d{9,}(?!\d)/g, 'número'],
   // Siete cifras con una medida detrás son un rango («120-1500 cm/s»), no un teléfono
   [/(?<![\d-])\d{3}-\d{4}(?![\d-]|\s*(?:mm|cm|m\/s|[uµ]L|ng|ml|cc|mg|g|UI|UH|HU|Hz|ms|lpm|%))/g, 'número'],

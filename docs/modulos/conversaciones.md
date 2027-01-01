@@ -14,6 +14,27 @@ Carlos, 26-dic-2026: «si quiero que conteste por whatsapp y no se si se puede h
 - **Conectar:** Configuraciones › Asistente IA › Recepcionista. Apagados de fábrica; solo el superadministrador. El token se comprueba
   con Meta antes de encender.
 
+## Para un equipo (ronda 3 de la IA, 1-ene-2027)
+- **Pestañas:** Por contestar · Mías · Sin asignar · Todas, con la ayuda del buscador por nombre, teléfono o lo que se dijo. Las urgencias salen
+  aparte y arriba. Cada fila dice cuánto lleva esperando, y se marca al pasar el límite que fija el superadministrador.
+- **Tres columnas** en pantalla grande (lista, conversación, ficha) y una a la vez en el celular.
+- **Ficha:** quién la lleva, etiquetas, paciente, próximas citas y seguro. Si varios pacientes comparten el teléfono, lo avisa.
+- **Nota interna:** solo la ve el personal; nunca sale a Meta ni a la IA.
+- **Después de 24 horas (WhatsApp):** plantillas aprobadas por Meta, con sus datos y el tipo de costo. Necesita el identificador de la cuenta
+  de WhatsApp Business en el canal.
+- **Agendar cita** en un panel al lado, con el nombre y el teléfono puestos, sin tapar la conversación. Cuenta como cita salida del chat.
+- **Al momento:** `novedades` espera hasta que haya un cambio (con respaldo cada 30 segundos).
+- **Cifras de la semana:** tiempo en contestar, resueltas sin una persona y las que terminaron en cita.
+- **Sugerir y resumir con la IA:** apagados de fábrica (Configuraciones › Asistente IA › Recepcionista). Nada se envía solo; avisa si propone un
+  precio que la clínica no tiene. Van con los nombres tapados y por `conTope`.
+
+### Cinco preguntas de seguridad
+1. **¿Quién entra?** `puede_atender_conversaciones` en cada ruta; agendar pide además el permiso de crear citas; los ajustes, solo el superadministrador.
+2. **¿De quién es el dato?** La bandeja es de todo el equipo con ese permiso. Solo se asigna a quien lo tiene y las etiquetas salen de la lista de la clínica.
+3. **¿Qué sale?** Hacia Meta, lo que la persona envía. Hacia la IA (si se enciende), los últimos mensajes con nombres, teléfonos y documentos tapados, sin las notas.
+4. **¿Qué queda anotado?** Asignar, enviar plantilla y pedir ayuda a la IA, con quién y qué conversación, sin el texto.
+5. **¿Cómo se abusa?** El tope mensual de Meta cuenta también las plantillas; y las frena al llegar; cada persona manda hasta 30 por hora y un envío repetido no sale dos veces. La IA, su tope en dólares. Solo se aceptan plantillas aprobadas y con todos sus datos.
+
 ## Reglas
 - Permiso `puede_atender_conversaciones` para leer y contestar; el administrador no lo trae de fábrica.
 - Entra solo lo firmado por Meta (`X-Hub-Signature-256`). Token y clave secreta cifrados; nunca vuelven a la pantalla.
@@ -26,8 +47,8 @@ WhatsApp: 1,000 mensajes gratis al mes por número y después US$0.0113 cada uno
 
 ## Piezas
 `apps/api/src/modulos/conversaciones/`, `api/publico/meta`, `api/conversaciones/[accion]`, tablas `sistema.conversaciones` y
-`sistema.conversacion_mensajes` (migración 165), web `modulos/conversaciones/` y `configuracion/eco/Canales.tsx`. Pruebas:
-`eco-8b-conversaciones.test.ts` y flujo 65 (Meta de mentira en 127.0.0.1:4800).
+`sistema.conversacion_mensajes` (migraciones 165 y 186), web `modulos/conversaciones/` y `configuracion/eco/Canales.tsx`. Pruebas:
+`eco-8b-conversaciones.test.ts` y `ia-3-conversaciones.test.ts` y flujos 65 y 82 (Meta de mentira en 127.0.0.1:4800).
 
 ## Falta
 Probar con cuentas reales. En Instagram, comprobar si Meta exige su revisión de la app para contestar a personas que no tienen un rol en ella.

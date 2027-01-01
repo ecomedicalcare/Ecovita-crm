@@ -48,7 +48,7 @@ export const MAS: Tema[] = [
     acciones: [{ tipo: 'ir', ruta: '/ventas/nueva', txt: 'Nueva factura' }, { tipo: 'recorrido', clave: 'factura_nueva', txt: 'Enséñame cómo' }], relacionadas: ['ventas.crear', 'ventas.nota_credito'] },
   { modulo: 'conversaciones', permiso: 'puede_atender_conversaciones', id: 'conversaciones.escribir', titulo: 'Escribirle a un paciente',
     frases: ['mandarle un mensaje a un paciente', 'escribirle a un paciente', 'mandarle un whatsapp a un paciente', 'hablarle a un paciente por whatsapp', 'enviar un mensaje a un paciente'],
-    texto: 'Si el paciente ya escribió, abre su conversación, contesta y pulsa **Enviar**. WhatsApp solo deja escribir libremente dentro de las 24 horas de su último mensaje. Para una cita, usa el recordatorio de la Agenda.',
+    texto: 'Si el paciente ya escribió, abre su conversación, contesta y pulsa **Enviar**. WhatsApp solo deja escribir libremente dentro de las 24 horas de su último mensaje; después se envía una plantilla aprobada. Para una cita, usa el recordatorio de la Agenda.',
     acciones: [{ tipo: 'ir', ruta: '/conversaciones', txt: 'Abrir Conversaciones' }], relacionadas: ['conversaciones.contestar', 'agenda.recordar'] },
   { modulo: 'cfg_finanzas', permiso: 'puede_ver_configuracion', id: 'cfg.sucursal', titulo: 'Agregar una sucursal',
     frases: ['agregar una sucursal', 'tengo dos sucursales', 'nueva sucursal', 'cambiar de sucursal', 'facturar desde otra sucursal', 'agregar un vendedor', 'abrir otro local'],

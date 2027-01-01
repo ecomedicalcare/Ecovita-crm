@@ -1,8 +1,9 @@
 import { Cargando, FalloLinea } from '@/kit';
 import { FORM } from './clases';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { citaSchema, type OpcionesAgenda } from '@ecovita/shared';
-import { Boton, Icono, Modal, confirmar, preguntarDescartar, toast, useErrores } from '@/kit';
+import { Boton, Icono, Modal, Panel, confirmar, preguntarDescartar, toast, useErrores } from '@/kit';
+import { cn } from '@/lib/utils';
 import { nuevoUuid } from '@/lib/uuid';
 import { cita, enviar, type PacienteCita, type RespGuardar } from '../api';
 import { dinero, diaLargo, h12 } from '../util';
@@ -37,9 +38,11 @@ interface Props {
   op: OpcionesAgenda;
   onCerrar: () => void;
   alGuardar: (id: number) => void;
+  /** En un panel al lado, para no perder de vista la conversación (ronda 3 de la IA). */
+  lateral?: boolean;
 }
 
-export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
+export function ModalCita({ pedido, op, onCerrar, alGuardar, lateral }: Props) {
   const [f, setF] = useState<FormCita>(formVacio);
   const [cargando, setCargando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -151,6 +154,8 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
   useEffect(() => {
     if (!pedido) return;
     const k = (e: KeyboardEvent) => {
+      // Al lado del chat, el atajo es de donde se está escribiendo: enviar un mensaje no guarda la cita
+      if (e.defaultPrevented || (lateral && !(e.target as HTMLElement).closest('.ck-drawer'))) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         void guardar();
@@ -161,85 +166,86 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
   }); // se re-suscribe con el formulario actual
 
   const antesDeCerrar = async () => !sucio.current || (await preguntarDescartar('Se perderán los cambios de la cita.'));
-  return (
-    <Modal
-      abierto={!!pedido}
-      onCerrar={onCerrar}
-      antesDeCerrar={antesDeCerrar}
-      tamano="xl"
-      icono={id ? 'calendar-clock' : 'calendar-plus'}
-      titulo={id ? 'Editar cita' : 'Nueva cita'}
-      subtitulo={f.fecha && f.hora ? `${diaLargo(f.fecha)} · ${h12(f.hora)}` : 'Paciente, cuándo y qué estudios'}
-      onSubmit={(e) => {
-        e.preventDefault();
-        void guardar();
-      }}
-      pie={
-        <>
-          <span className={FORM.pie}>
-            <Icono n="receipt" />{' '}
-            {cobertura(f) > 0 ? (
-              <>
-                Paga el paciente <b>{dinero(pagaPaciente(f))}</b>
-              </>
-            ) : (
-              <>
-                Total <b>{dinero(total(f))}</b>
-              </>
-            )}
-          </span>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            <Boton onClick={() => void antesDeCerrar().then((ok) => ok && onCerrar())}>Cerrar</Boton>
-            <Boton
-              variante="primary"
-              icono="check"
-              ocupado={ocupado}
-              disabled={cargando}
-              onClick={() => void guardar()}
-            >
-              {id ? 'Guardar cambios' : 'Agendar cita'}
-            </Boton>
-          </div>
-        </>
-      }
-    >
-      {cargando ? (
-        <Cargando />
-      ) : (
-        <div className="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-5 lg:items-start">
-          <div className="contents lg:col-span-3 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-            <div className="order-1 min-w-0">
-              <Paciente f={f} poner={poner} elegir={elegir} para={errores.para} />
-            </div>
-            <div className="order-3 min-w-0">
-              <Estudios f={f} poner={poner} op={op} para={errores.para} />
-            </div>
-            <div className="order-4 min-w-0">
-              <Opciones
-                f={f}
-                poner={poner}
-                op={op}
-                editar={!!id}
-                dur={dur}
-                recursos={recursosDe(f, op)}
-                regla={regla}
-                pide={pide}
-                ponerRegla={(r) => {
-                  setRegla(r);
-                  sucio.current = true;
-                }}
-              />
-            </div>
-          </div>
-          <aside
-            aria-label="Cuándo y resumen"
-            className="order-2 flex min-w-0 flex-col gap-4 rounded-2xl bg-muted/50 p-4 lg:sticky lg:top-0 lg:col-span-2"
-          >
-            <Horario f={f} poner={poner} op={op} dur={dur} excluir={id} para={errores.para} />
-            <Resumen f={f} op={op} dur={dur} />
-          </aside>
+  const titulo = id ? 'Editar cita' : 'Nueva cita';
+  const subtitulo = f.fecha && f.hora ? `${diaLargo(f.fecha)} · ${h12(f.hora)}` : 'Paciente, cuándo y qué estudios';
+  const pie = (
+    <>
+      <span className={FORM.pie}>
+        <Icono n="receipt" />{' '}
+        {cobertura(f) > 0 ? (
+          <>
+            Paga el paciente <b>{dinero(pagaPaciente(f))}</b>
+          </>
+        ) : (
+          <>
+            Total <b>{dinero(total(f))}</b>
+          </>
+        )}
+      </span>
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        <Boton onClick={() => void antesDeCerrar().then((ok) => ok && onCerrar())}>Cerrar</Boton>
+        <Boton
+          variante="primary"
+          icono="check"
+          ocupado={ocupado}
+          disabled={cargando}
+          onClick={() => void guardar()}
+        >
+          {id ? 'Guardar cambios' : 'Agendar cita'}
+        </Boton>
+      </div>
+    </>
+  );
+  const cuerpo = cargando ? (
+    <Cargando />
+  ) : (
+    <div className={cn('flex min-w-0 flex-col gap-6', !lateral && 'lg:grid lg:grid-cols-5 lg:items-start')}>
+      <div className={cn('contents', !lateral && 'lg:col-span-3 lg:flex lg:min-w-0 lg:flex-col lg:gap-6')}>
+        <div className="order-1 min-w-0">
+          <Paciente lateral={lateral} f={f} poner={poner} elegir={elegir} para={errores.para} />
         </div>
-      )}
+        <div className="order-3 min-w-0">
+          <Estudios f={f} poner={poner} op={op} para={errores.para} />
+        </div>
+        <div className="order-4 min-w-0">
+          <Opciones
+            f={f}
+            poner={poner}
+            op={op}
+            editar={!!id}
+            dur={dur}
+            recursos={recursosDe(f, op)}
+            regla={regla}
+            pide={pide}
+            ponerRegla={(r) => {
+              setRegla(r);
+              sucio.current = true;
+            }}
+          />
+        </div>
+      </div>
+      <aside
+        aria-label="Cuándo y resumen"
+        className={cn('order-2 flex min-w-0 flex-col gap-4 rounded-2xl bg-muted/50 p-4', !lateral && 'lg:sticky lg:top-0 lg:col-span-2')}
+      >
+        <Horario f={f} poner={poner} op={op} dur={dur} excluir={id} para={errores.para} />
+        <Resumen f={f} op={op} dur={dur} />
+      </aside>
+    </div>
+  );
+  const alEnviar = (e: FormEvent) => {
+    e.preventDefault();
+    void guardar();
+  };
+  if (lateral)
+    return (
+      <Panel junto abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} iconoAntetitulo="calendar-plus" antetitulo={titulo} nombre={[f.nombre, f.apellido].filter(Boolean).join(' ') || 'Paciente'} meta={subtitulo} pie={pie}>
+        <form data-sin-cajas noValidate onSubmit={alEnviar}>{cuerpo}</form>
+      </Panel>
+    );
+  return (
+    <Modal abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} tamano="xl" icono={id ? 'calendar-clock' : 'calendar-plus'} titulo={titulo} subtitulo={subtitulo} onSubmit={alEnviar} pie={pie}>
+      {cuerpo}
     </Modal>
   );
 }

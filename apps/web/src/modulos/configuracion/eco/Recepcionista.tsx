@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
+import { Bandeja } from './Bandeja';
 import { Canales } from './Canales';
 import { GraficaRecepcion } from './GraficaRecepcion';
 import { hacer, usePaginas } from './comun';
@@ -97,6 +98,7 @@ export function Recepcionista() {
       <GraficaRecepcion serie={d.serie} />
       <Formulario d={d} />
       <Canales />
+      <Bandeja />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Alternar etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: 'Sin respuesta' }, { valor: 'respuestas', etiqueta: 'Tus respuestas' }]} />
         <Boton className="max-sm:w-full pointer-coarse:min-h-12" onClick={() => setEdita({ id: 0, clave: '', pregunta: '', respuesta: '' })}>Nueva respuesta</Boton>
