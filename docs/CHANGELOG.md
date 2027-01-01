@@ -6,6 +6,12 @@
 ## 1-ene-2027
 - res-3: prueba mensual de restauración (`modulos/respaldos/probar.ts`, migración 191, acción `probar`, flujo 47). Detalle en
   `docs/plan-respaldos.md` §9.
+- Papelera pap-2 (API, sin pantalla todavía): `POST /api/papelera/restaurar` en los 21 tipos, hasta 100 a la vez.
+  `papelera/restaurar.ts` llama a la función de cada módulo (`devolver…`, separada de la que revisa permisos); `lib/borrado.ts` ›
+  `volverDeLaPapelera`; `agenda/restaurar.ts` y `historia/restaurar.ts` nuevos. Choques por tipo en `tipos-sql.ts`. Las cuentas de
+  usuario solo las restaura quien gestiona usuarios. Sin migración. Al volver una
+  cita completada, su reclamo a la ARS y sus órdenes van en la misma transacción (también en el «Deshacer»); al volver una alergia
+  o vacuna se quita su «no aplica». Pruebas: vitest del registro y e2e `89-papelera-restaurar` y `90-papelera-efectos`.
 - Papelera pap-1 (solo lectura, sin pantalla todavía): registro `TIPOS_PAPELERA` en `packages/shared/src/papelera.ts` (16
   pestañas, 21 tipos, permisos por pestaña), SQL de cada tipo en `apps/api/src/modulos/papelera/tipos-sql.ts` (protección por
   estado: `expediente`, `plazo_anios`, `ninguna`) y `GET /api/papelera/{resumen,lista,detalle}`. Migración **190**:

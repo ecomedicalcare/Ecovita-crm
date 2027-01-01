@@ -1,4 +1,4 @@
-import { TIPOS_PAPELERA } from '@ecovita/shared';
+import { MAX_LOTE_PAPELERA, TIPOS_PAPELERA, puedeRestaurarTipoPapelera, restaurarPapeleraSchema, tipoPapelera } from '@ecovita/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/pg', () => ({ sel: vi.fn(), uno: vi.fn(), ej: vi.fn() }));
@@ -39,5 +39,27 @@ describe('Papelera general: SQL de cada tipo (pap-1)', () => {
     expect(f(25).propio).toBe(false);
     expect(f(2, 8).propio).toBe(false);
     expect(f(2).dias_restantes).toBe(5);
+  });
+});
+
+describe('Papelera general: restaurar (pap-2)', () => {
+  it('«Restaurar elementos» abre todos los tipos menos las cuentas de usuario', () => {
+    const no = TIPOS_PAPELERA.filter((x) => !puedeRestaurarTipoPapelera(['puede_restaurar_citas'], 'recepcion', x)).map((x) => x.clave);
+    expect(no).toEqual(['usuario']);
+    expect(puedeRestaurarTipoPapelera([], 'superadmin', tipoPapelera('usuario')!)).toBe(true);
+  });
+
+  it('lo que cuelga de un paciente, una historia o una consulta no vuelve sin ella', () => {
+    for (const x of TIPOS_PAPELERA) {
+      const s = TIPOS_SQL[x.clave]!, desde = s.desde, ch = Object.keys(s.choques ?? {}).join(' ');
+      if (desde.includes('p.id = x.paciente_id')) expect(ch, x.clave).toContain('restaura primero al paciente');
+      if (desde.includes('h.id = x.historia_clinica_id')) expect(ch, x.clave).toContain('historia clínica está en la papelera');
+    }
+  });
+
+  it('pide de 1 a 100 elementos de tipos que existen', () => {
+    const e = (n: number, tipo = 'cita') => restaurarPapeleraSchema.safeParse({ elementos: Array.from({ length: n }, (_, i) => ({ tipo, id: i + 1 })) }).success;
+    expect([e(0), e(1), e(MAX_LOTE_PAPELERA), e(MAX_LOTE_PAPELERA + 1), e(1, 'factura')]).toEqual([false, true, true, false, false]);
+    expect(restaurarPapeleraSchema.safeParse({}).error?.issues[0]?.message).toBe('No se eligió nada para restaurar.');
   });
 });

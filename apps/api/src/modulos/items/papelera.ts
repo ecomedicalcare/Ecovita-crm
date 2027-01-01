@@ -32,11 +32,16 @@ export async function restaurarItems(q: Quien, i: Record<string, unknown>, p: Pe
   exigir(q, 'puede_editar_items', 'No tienes permiso para restaurar ítems.');
   const ids = idsDe(i.ids ?? i.id);
   if (!ids.length) throw err('No se recibieron ítems.');
+  const k = await devolverItems(q, ids, p);
+  return { n: k, msg: k === 1 ? 'Ítem reactivado.' : `${k} ítem(s) reactivado(s).` };
+}
+/** Sin revisar permisos: los revisa quien llama (esta papelera o la general, pap-2). */
+export async function devolverItems(q: Quien, ids: number[], p: Peticion) {
   const k = await tx(async (c) => {
     await ej("SELECT pg_advisory_xact_lock(hashtext('items_numero'))", {}, c);
     let hechos = 0;
     for (const id of ids) {
-      const r = await uno(`UPDATE finanzas.items SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, estatus = 'activo', activo = true,
+      const r = await uno(`UPDATE finanzas.items SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL, estatus = 'activo', activo = true,
           numero_secuencial = (SELECT coalesce(max(numero_secuencial), 0) + 1 FROM finanzas.items WHERE deleted_at IS NULL) WHERE id = :id AND deleted_at IS NOT NULL RETURNING id`, { id }, c);
       if (r) hechos++;
     }
@@ -44,7 +49,7 @@ export async function restaurarItems(q: Quien, i: Record<string, unknown>, p: Pe
   });
   if (!k) throw err('Ítem no encontrado en la papelera.', 404, 'no_encontrado');
   await log(q, 'item_restaurar', `${k} ítem(s) reactivado(s) desde la papelera`, p);
-  return { n: k, msg: k === 1 ? 'Ítem reactivado.' : `${k} ítem(s) reactivado(s).` };
+  return k;
 }
 
 const USADO = `(EXISTS (SELECT 1 FROM agenda.cita_estudios ce WHERE ce.item_id = i.id)

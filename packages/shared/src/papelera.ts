@@ -53,6 +53,8 @@ export interface TipoPapelera {
   proteccion: ProteccionPapelera;
   /** Pantalla del módulo, para «Ir a su módulo». */
   ruta: string;
+  /** Solo lo restaura quien tiene el permiso de su módulo: ni «Restaurar elementos» ni haberlo borrado alcanzan (pap-2). */
+  soloModulo?: boolean;
 }
 
 const HC: PermisoPedido[] = ['puede_eliminar_historia_clinica'];
@@ -86,7 +88,8 @@ export const TIPOS_PAPELERA: readonly TipoPapelera[] = [
   t('articulo', 'inventario', 'Artículo', ['puede_eliminar_inventario'], 'plazo_anios', '/inventario'),
   t('ars', 'seguros', 'ARS', ['puede_crear_facturas'], 'plazo_anios', '/ars'),
   // Usuarios: solo el superadministrador los gestiona (puede_gestionar_usuarios no se da a nadie más)
-  t('usuario', 'usuarios', 'Usuario', ['puede_gestionar_usuarios'], 'expediente', '/gestionar-usuarios'),
+  // y restaurar una cuenta devuelve el acceso con todos sus permisos: no basta «Restaurar elementos»
+  { ...t('usuario', 'usuarios', 'Usuario', ['puede_gestionar_usuarios'], 'expediente', '/gestionar-usuarios'), soloModulo: true },
   t('contacto', 'contactos', 'Contacto', CONTACTOS, 'plazo_anios', '/contactos'),
 ];
 
@@ -98,7 +101,7 @@ export const esPestanaPapelera = (v: unknown): v is PestanaPapelera => typeof v 
 export const puedeVerTipoPapelera = (permisos: readonly string[], rol: string | null | undefined, x: TipoPapelera) =>
   tieneAlgunPermiso(permisos, rol, ['puede_ver_papelera', ...x.ver]);
 export const puedeRestaurarTipoPapelera = (permisos: readonly string[], rol: string | null | undefined, x: TipoPapelera) =>
-  tieneAlgunPermiso(permisos, rol, ['puede_restaurar_citas', ...x.restaurar]);
+  tieneAlgunPermiso(permisos, rol, x.soloModulo ? x.restaurar : ['puede_restaurar_citas', ...x.restaurar]);
 export const puedeBorrarTipoPapelera = (permisos: readonly string[], rol: string | null | undefined, x: TipoPapelera) =>
   tieneAlgunPermiso(permisos, rol, ['puede_eliminar_permanente', ...x.borrar]);
 /** Pestañas que esta persona ve, en orden. */
@@ -148,3 +151,21 @@ export const filtrosPapeleraSchema = z.object({
   por_pagina: z.coerce.number({ message: 'Elige cuántas filas ver.' }).int().min(5, 'Se ven de 5 a 100 filas.').max(100, 'Se ven de 5 a 100 filas.').default(25),
 });
 export type FiltrosPapelera = z.infer<typeof filtrosPapeleraSchema>;
+
+/** `restaurar` (pap-2): uno o varios elementos, de la misma pestaña o de varias. */
+export const MAX_LOTE_PAPELERA = 100;
+export const restaurarPapeleraSchema = z.object({
+  elementos: z.array(z.object({
+    tipo: z.string().refine((v) => !!tipoPapelera(v), 'Ese tipo de elemento no existe.'),
+    id: z.coerce.number({ message: 'Número de elemento no válido.' }).int('Número de elemento no válido.').positive('Número de elemento no válido.'),
+  }), { message: 'No se eligió nada para restaurar.' }).min(1, 'No se eligió nada para restaurar.').max(MAX_LOTE_PAPELERA, `Se restauran hasta ${MAX_LOTE_PAPELERA} elementos a la vez.`),
+});
+
+export interface RespuestaRestaurarPapelera {
+  /** false si no volvió ninguno (en lote; con uno solo la API responde el error). */
+  ok: boolean;
+  restaurados: { tipo: string; id: number }[];
+  /** Los que no volvieron y por qué (choque, permiso o ya no estaba). */
+  fallidos: { tipo: string; id: number; titulo: string | null; motivo: string }[];
+  msg: string;
+}

@@ -1,5 +1,6 @@
 import { documentoFiscal } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
+import { volverDeLaPapelera } from '@/lib/borrado';
 import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -90,4 +91,11 @@ export async function importarEmpresas(q: Quien, p: Peticion) {
   });
   await registrarLog(q.uid, 'importar_empresas_contactos', 'finanzas', `Empresas como clientes: ${nuevos} nuevas, ${enlazados} enlazadas`, p);
   return { mensaje: emp.length ? `${nuevos} empresa(s) agregada(s) como clientes${enlazados ? ` y ${enlazados} enlazada(s) con un contacto que ya existía` : ''}.` : 'Todas las empresas ya eran clientes.' };
+}
+
+/** Restaurar desde la Papelera general (pap-2). Sin revisar permisos: los revisa quien llama. */
+export async function devolverContacto(uid: number, id: number, p: Peticion) {
+  if (!(await volverDeLaPapelera('finanzas.contactos', id))) return false;
+  await registrarLog(uid, 'contacto_restaurar', 'finanzas', `Contacto #${id} de vuelta de la papelera`, p, { referencia: id });
+  return true;
 }
