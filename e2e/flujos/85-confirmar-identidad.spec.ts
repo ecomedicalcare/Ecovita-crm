@@ -1,15 +1,6 @@
 /** N2-03, N2-09 y N6-09: confirmar la contraseña en lo delicado, código para quitar los dos pasos y cerrar todas las sesiones. */
-import { createHmac } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { CLAVE, entrar, sesion } from './api';
-
-const totp = (b32: string, paso = Math.floor(Date.now() / 30_000)) => {
-  const bits = [...b32].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
-  const k = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => Number.parseInt(b, 2))), m = Buffer.alloc(8);
-  m.writeUInt32BE(paso, 4);
-  const h = createHmac('sha1', k).update(m).digest(), o = h[19]! & 15;
-  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0');
-};
+import { CLAVE, entrar, sesion, totp } from './api';
 
 test('la API pide confirmar y el pase solo vale en su sesión', async ({ request }) => {
   const s = await sesion(request), otra = await sesion(request);

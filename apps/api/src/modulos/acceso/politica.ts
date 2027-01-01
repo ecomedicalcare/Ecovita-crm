@@ -28,8 +28,8 @@ export interface Politica {
 }
 
 export async function politica(): Promise<Politica> {
-  let dosFa = await cfgTexto('seg_2fa_obligatorio', '');
-  if (dosFa === '') dosFa = (await cfgBool('require_2fa_superadmin', false)) ? 'superadmin' : 'ninguno';
+  // De fábrica, a los administradores (Carlos, 1-ene-2027; migración 193)
+  const dosFa = await cfgTexto('seg_2fa_obligatorio', '');
   return {
     inactividadSeg: await cfgNum('session_lifetime', 3600, 300, 86400),
     sesionMaxHoras: await cfgNum('seg_sesion_max_horas', 12, 0, 72),
@@ -42,7 +42,7 @@ export async function politica(): Promise<Politica> {
     pwdEspecial: await cfgBool('pwd_require_special', false),
     pwdSinDatos: await cfgBool('seg_pwd_sin_datos', true),
     pwdVenceDias: await cfgNum('password_expiry_days', 0, 0, 365),
-    dosFaObligatorio: (['ninguno', 'superadmin', 'administradores', 'todos'].includes(dosFa) ? dosFa : 'ninguno') as Politica['dosFaObligatorio'],
+    dosFaObligatorio: (['ninguno', 'superadmin', 'administradores', 'todos'].includes(dosFa) ? dosFa : 'administradores') as Politica['dosFaObligatorio'],
     confianzaDias: await cfgNum('seg_confianza_dias', 30, 0, 90),
     registroPublico: await cfgBool('seg_registro_publico', true),
     avisarRegistro: await cfgBool('seg_avisar_registro', true),
