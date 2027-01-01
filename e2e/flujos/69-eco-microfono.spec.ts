@@ -49,8 +49,11 @@ test('se le pregunta, pide lo que cambia algo con «sí, hazlo», y con «no» n
     await expect(eco.getByRole('button', { name: 'Sí, hazlo' })).toBeVisible({ timeout: 20_000 });
     await expect(eco.getByText(/llamar al laboratorio mañana a las 9/i).first()).toBeVisible();
     // Lo que se oye mal o a medias nunca lo hace
+    // y un «no» corto se oye aunque el equipo vaya lento (las revisiones del micrófono llegan cada 150 ms en vez de cada 60)
+    const lento = await page.evaluate(() => window.setInterval(() => { const t = performance.now(); while (performance.now() - t < 140); }, 150));
     await di('no');
     await expect(eco.getByText('Está bien, no hice nada.')).toBeVisible({ timeout: 20_000 });
+    await page.evaluate((x) => window.clearInterval(x), lento);
     expect(hechas).toHaveLength(0);
     await di('recordar');
     await expect(eco.getByRole('button', { name: 'Sí, hazlo' })).toBeVisible({ timeout: 20_000 });

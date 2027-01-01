@@ -22,6 +22,7 @@
   plantilla aprobada.
 - Nuevo · Conversaciones: los mensajes aparecen al momento y hay cifras de la semana. La IA puede sugerir una respuesta, que nunca se
   envía sola; viene apagada.
+- Arreglo · Asistente de IA: en una computadora lenta, un «sí» o un «no» corto por el micrófono ya se oye.
 - Nuevo · Base de datos: el superadministrador ve con qué versión de Node.js corre Ecognia y en qué carpeta está.
 - Nuevo · Informes de imágenes: el chat con la IA va escribiendo la respuesta delante de ti. Se puede parar, pedir de nuevo o
   cambiar la pregunta, dictarla y tener varias conversaciones por estudio.
