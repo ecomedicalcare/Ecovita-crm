@@ -8,9 +8,9 @@ export type ModoPasoCert = 'auto' | 'manual' | 'mixto';
 export interface DefPasoCert { clave: string; titulo: string; desc: string; modo: ModoPasoCert; que_hacer: string[] }
 export const PASOS_CERT: DefPasoCert[] = [
   { clave: 'requisitos', titulo: 'Requisitos previos', desc: 'RNC activo, acceso a la Oficina Virtual y obligaciones al día', modo: 'mixto',
-    que_hacer: ['RNC activo y correcto en Configuraciones › Mi empresa.', 'Usuario y clave de la Oficina Virtual (OFV) de la DGII.', 'Estar al día con declaraciones y pagos.'] },
+    que_hacer: ['RNC activo y correcto en Configuración › Mi empresa.', 'Usuario y clave de la Oficina Virtual (OFV) de la DGII.', 'Estar al día con declaraciones y pagos.'] },
   { clave: 'certificado', titulo: 'Certificado digital', desc: 'Certificado para procedimientos tributarios, vigente', modo: 'auto',
-    que_hacer: ['Comprar el certificado digital de una entidad autorizada por el INDOTEL, a nombre de quien firma por la empresa.', 'Subirlo en Configuraciones › Finanzas › Facturación electrónica (paso 3).'] },
+    que_hacer: ['Comprar el certificado digital de una entidad autorizada por el INDOTEL, a nombre de quien firma por la empresa.', 'Subirlo en Configuración › Finanzas › Facturación electrónica (paso 3).'] },
   { clave: 'postulacion', titulo: 'Postulación DGII', desc: 'Solicitud para ser emisor electrónico en la OFV', modo: 'manual',
     que_hacer: ['En la OFV: Facturación electrónica › Solicitud de autorización como emisor electrónico.', 'Elegir «software propio» e indicar el nombre del sistema.', 'Anotar aquí el número y la fecha de la solicitud.'] },
   { clave: 'pruebas_datos', titulo: 'Pruebas de datos e-CF', desc: 'El set de pruebas aceptado en el ambiente de Certificación', modo: 'mixto',
@@ -22,7 +22,7 @@ export const PASOS_CERT: DefPasoCert[] = [
   { clave: 'representacion', titulo: 'Representación impresa (PDF)', desc: 'Subir a la OFV un PDF de muestra de cada tipo', modo: 'manual',
     que_hacer: ['Abrir el PDF de una factura de cada tipo emitida en Certificación (Ventas › la factura › PDF › Guardar como PDF).', 'Subirlos en la OFV en la etapa «Representación impresa».'] },
   { clave: 'validacion_rep', titulo: 'Validación rep. impresa', desc: 'La DGII revisa y aprueba los PDF', modo: 'manual',
-    que_hacer: ['Esperar la revisión de la DGII; si pide cambios, ajustar el PDF en Configuraciones › Finanzas › Facturación.'] },
+    que_hacer: ['Esperar la revisión de la DGII; si pide cambios, ajustar el PDF en Configuración › Finanzas › Facturación.'] },
   { clave: 'urls_recepcion', titulo: 'URLs y pruebas de recepción', desc: 'Las direcciones donde otros emisores te envían e-CF', modo: 'mixto',
     que_hacer: ['Registrar en la OFV las URLs de recepción, aprobación comercial y autenticación que se muestran abajo.', 'La DGII envía e-CF de prueba y espera el acuse de recibo.'] },
   { clave: 'urls_produccion', titulo: 'URLs producción', desc: 'Registrar las URLs del ambiente de producción', modo: 'manual',

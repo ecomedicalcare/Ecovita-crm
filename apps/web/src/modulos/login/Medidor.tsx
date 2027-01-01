@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import type { Requisitos } from './api';
 
 /**
- * Medidor de contraseña = montarMedidor / evaluar de login.js, con los requisitos REALES de Configuraciones › Seguridad
+ * Medidor de contraseña = montarMedidor / evaluar de login.js, con los requisitos REALES de Configuración › Seguridad
  * (los manda la API): barra de 4 tramos (Débil, Mejorable, Buena, Excelente) y la lista con cada requisito cumplido.
  */
 export function evaluar(pwd: string, req: Requisitos, ctx: string[]) {

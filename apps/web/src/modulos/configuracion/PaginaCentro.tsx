@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AcercaEcognia } from '@/components/ecognia/AcercaEcognia';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { AREAS_CFG, SECCIONES_HUB, rutaDeTabCrm } from '@ecovita/shared';
 import { Boton, CabeceraPagina, Buscador, Icono, Pagina, Tarjeta, Vacio, confirmar, toast, Reintentar } from '@/kit';
@@ -37,7 +38,7 @@ export default function PaginaCentro() {
   const listos = c?.puesta.filter((p) => p.ok).length ?? 0, total = c?.puesta.length ?? 0;
   return (
     <Pagina>
-      <CabeceraPagina icono="settings" titulo="Configuraciones" sub="Ajustes de la clínica, por área" clase="flex-wrap" claseAcciones="relative w-88 max-w-full max-md:w-full"
+      <CabeceraPagina icono="settings" titulo="Configuración" sub="Ajustes de la clínica, por área" clase="flex-wrap" claseAcciones="relative w-88 max-w-full max-md:w-full"
         acciones={<>
           <Buscador clase="w-full" valor={q} onCambiar={setQ} placeholder="Busca un ajuste: «sello», «logo», «horario»…" etiqueta="Buscar un ajuste" />
           {resultados.length > 0 && <ul className="absolute inset-x-0 top-full z-30 m-0 mt-2 flex list-none flex-col gap-1 rounded-lg border border-border bg-card p-2 shadow-lg">{resultados.map(({ a, s }) => (
@@ -70,6 +71,7 @@ export default function PaginaCentro() {
             <div key={x.id} className="flex items-center justify-between gap-2 text-sm"><span className="min-w-0">{x.descripcion}<small className="block text-xs text-muted-foreground">{`${x.fecha.slice(8, 10)}/${x.fecha.slice(5, 7)} · ${x.fecha.slice(11)}`} · {x.por || '—'}</small></span>
               {x.deshacer && <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={() => void deshacer(x.id, x.descripcion)}>Deshacer</Boton>}</div>))}
       </Tarjeta>
+      <AcercaEcognia />
     </Pagina>
   );
 }

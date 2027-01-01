@@ -2,7 +2,7 @@ import { cfgTexto } from '../acceso/config';
 import { imgPara } from '../docmed/archivo';
 
 /**
- * Opciones del módulo (dlOpcionesDef / dlOpciones · Configuraciones › Documentos legales) ya validadas, datos de la clínica,
+ * Opciones del módulo (dlOpcionesDef / dlOpciones · Configuración › Documentos legales) ya validadas, datos de la clínica,
  * del director y del sello legal.
  */
 const DEF = {

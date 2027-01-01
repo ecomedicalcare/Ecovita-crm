@@ -21,7 +21,7 @@ import { useArrastre } from './arrastre/useArrastre';
 /**
  * Ítems · catálogo de servicios y productos (item.php del CRM, ficha en docs/modulos/item.md): pulso, pestañas con contador,
  * filtros en la URL, tabla o mosaico, selección múltiple, ficha en panel y papelera. Vista, orden y tamaño de página se
- * recuerdan en este navegador (como el CRM); la primera vez salen de Configuraciones › Ítems.
+ * recuerdan en este navegador (como el CRM); la primera vez salen de Configuración › Ítems.
  */
 const leer = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const guardar = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };

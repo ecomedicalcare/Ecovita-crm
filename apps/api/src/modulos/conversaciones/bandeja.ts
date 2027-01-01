@@ -49,7 +49,7 @@ export async function contestarPersona(q: Quien, cuerpo: unknown, p: Peticion) {
   if (!c) throw NO_ESTA();
   if (!d.hasta) throw new HttpError(409, 'Pasaron más de 24 horas desde su último mensaje. Meta ya no deja escribirle por aquí.', 'ventana');
   const cuenta = await cuentaDe(c.canal);
-  if (!cuenta) throw new HttpError(409, 'Este canal está apagado. Se enciende en Configuraciones › Asistente IA › Recepcionista.', 'apagado');
+  if (!cuenta) throw new HttpError(409, 'Este canal está apagado. Se enciende en Configuración › Asistente IA › Recepcionista.', 'apagado');
   // Primero se calla la recepcionista: si el paciente escribe mientras sale el mensaje, no contestan las dos
   await ej(`UPDATE sistema.conversaciones SET estado = 'persona', persona_en = now(), atiende_id = :u WHERE id = :id`, { id, u: q.uid });
   const r = await mandar(cuenta, c, { texto, opciones: [] }, 'persona', q.uid);

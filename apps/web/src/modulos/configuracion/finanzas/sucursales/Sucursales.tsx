@@ -10,7 +10,7 @@ import { FormSucursal, FormTipo, FormVendedor } from './Formularios';
 import { CELDA, CELDA_PRINCIPAL, LOGO_CELDA, VISTAZO } from '../../clases';
 
 /**
- * Configuraciones › Finanzas › Sucursales y vendedores (fac-1, docs/plan-facturacion-sucursales.md): dónde se factura,
+ * Configuración › Finanzas › Sucursales y vendedores (fac-1, docs/plan-facturacion-sucursales.md): dónde se factura,
  * quién vende y de qué tipo. Una sola secuencia NCF para toda la empresa (decisión de Carlos): la sucursal no cambia el NCF.
  * Cada factura guarda su vendedor y su sucursal; el vendedor se enlazará con el empleado de Nómina cuando exista.
  */

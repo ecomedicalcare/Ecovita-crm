@@ -7,7 +7,7 @@ import { hacer } from '../novedades/comun';
 import { CLAVE_CFG_HONORARIOS, cfgHonorarios, guardarCfgHonorarios } from './api';
 
 /**
- * Configuraciones › Nómina y personal › Honorarios (hon-3b2, L11): con qué cuenta de gasto y concepto se registra la
+ * Configuración › Nómina y personal › Honorarios (hon-3b2, L11): con qué cuenta de gasto y concepto se registra la
  * compra del médico al aprobar su liquidación, y el día de pago sugerido (el vencimiento de esa compra).
  */
 export function CfgHonorarios() {

@@ -69,7 +69,7 @@ export function Respaldos() {
           {d.atrasado && !enCurso && <Aviso tono="peligro" titulo="El respaldo no está al día">
             {d.ultimo ? `El último completo es del ${fechaHora(d.ultimo)}.` : 'Todavía no hay ninguno completo.'} Crea uno ahora y revisa el motivo en la lista.</Aviso>}
           <OneDrive nube={d.nube} />
-          {!d.avisa && <Aviso tono="aviso">Nadie recibe un correo si el respaldo falla. Pon el correo del administrador en Configuraciones › Correo SMTP.</Aviso>}
+          {!d.avisa && <Aviso tono="aviso">Nadie recibe un correo si el respaldo falla. Pon el correo del administrador en Configuración › Correo SMTP.</Aviso>}
           <Lista etiqueta="Respaldos hechos">
             <BarraHerramientas>
               <Boton variante={faltaNube ? undefined : 'primary'} icono="save" ocupado={ocupado === 'crear' || enCurso} disabled={!!ocupado || enCurso} onClick={() => void crear()}>{enCurso ? 'Respaldando…' : 'Crear respaldo ahora'}</Boton>

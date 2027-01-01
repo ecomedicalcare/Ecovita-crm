@@ -59,7 +59,7 @@ export async function correrRecordatorios(): Promise<{ ok: boolean; enviados: nu
       await ej(`INSERT INTO agenda.cita_recordatorios (cita_id, disparo_clave, canal, fecha_envio) VALUES (:c, :k, :n, now())`, { c: c.id, k: d.clave, n: d.canal });
       await ej('UPDATE agenda.citas SET ultimo_recordatorio = now() WHERE id = :id', { id: c.id });
       const admin = copia ? await cfgTexto('smtp_admin_email') : '';
-      if (admin) await correo(admin, 'Administración', `⏰ Recordatorio enviado — ${c.nombre}`, `<p>Se envió un recordatorio (<b>${(d.etiqueta || d.clave).replace(/[<>&]/g, '')}</b>) a ${c.nombre.replace(/[<>&]/g, '')} · ${c.estudio.replace(/[<>&]/g, '')} · ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)} · ${d.canal}.</p>`, `Recordatorio enviado a ${c.nombre}`);
+      if (admin) await correo(admin, 'Administración', `Recordatorio enviado · ${c.nombre}`, `<p>Se envió un recordatorio (<b>${(d.etiqueta || d.clave).replace(/[<>&]/g, '')}</b>) a ${c.nombre.replace(/[<>&]/g, '')} · ${c.estudio.replace(/[<>&]/g, '')} · ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)} · ${d.canal}.</p>`, `Recordatorio enviado a ${c.nombre}`);
     }
   }
   return { ok: true, enviados, errores, msg: `Recordatorios: ${enviados} enviados, ${errores} errores.` };

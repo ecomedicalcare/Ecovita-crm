@@ -33,15 +33,15 @@ export const MOMENTOS: MomentoViaje[] = [
 
 /** Texto que se usa si la plantilla queda vacía (el «de siempre», igual al de la Agenda). */
 export const AVISO_DEF: Record<string, string> = {
-  confirm_email_subject: '✅ Cita Confirmada — {clinica}', confirm_email_template: 'Hola {nombre},\n\nSu cita ha sido confirmada:\n\nEstudio: {estudio}\nFecha: {fecha}\nHora: {hora}\n\nLe esperamos.',
-  preparacion_email_subject: '📋 Cómo prepararse para su {estudio} — {clinica}', preparacion_email_template: 'Hola {nombre},\n\nMañana {fecha} a las {hora} es su cita de {estudio}. Para que todo salga bien:\n\n{preparacion}\n\nSi tiene dudas, escríbanos.',
-  reminder_email_subject: '⏰ {etiqueta} — {clinica}', reminder_email_template: 'Hola {nombre},\n\nLe recordamos su cita:\n\nEstudio: {estudio}\nFecha: {fecha}\nHora: {hora}',
-  cancel_email_subject: '❌ Cita Cancelada — {clinica}', cancel_email_template: 'Hola {nombre},\n\nLamentamos informarle que su cita del {fecha} fue cancelada. Para reagendar, contáctenos.',
-  noshow_email_subject: 'Sobre su cita del {fecha} — {clinica}', noshow_email_template: 'Reciba un cordial saludo.\n\nNotamos que no le fue posible asistir a su cita de {estudio}, programada para el {fecha} a las {hora}. Entendemos que pueden surgir imprevistos.\n\nPuede reagendar cuando usted lo desee, comunicándose con nosotros al {telefono}. Con mucho gusto le atenderemos.\n\nAtentamente,\n{clinica}',
+  confirm_email_subject: 'Cita confirmada · {clinica}', confirm_email_template: 'Hola {nombre},\n\nSu cita ha sido confirmada:\n\nEstudio: {estudio}\nFecha: {fecha}\nHora: {hora}\n\nLe esperamos.',
+  preparacion_email_subject: 'Cómo prepararse para su {estudio} · {clinica}', preparacion_email_template: 'Hola {nombre},\n\nMañana {fecha} a las {hora} es su cita de {estudio}. Para que todo salga bien:\n\n{preparacion}\n\nSi tiene dudas, escríbanos.',
+  reminder_email_subject: '{etiqueta} · {clinica}', reminder_email_template: 'Hola {nombre},\n\nLe recordamos su cita:\n\nEstudio: {estudio}\nFecha: {fecha}\nHora: {hora}',
+  cancel_email_subject: 'Cita cancelada · {clinica}', cancel_email_template: 'Hola {nombre},\n\nLamentamos informarle que su cita del {fecha} fue cancelada. Para reagendar, contáctenos.',
+  noshow_email_subject: 'Sobre su cita del {fecha} · {clinica}', noshow_email_template: 'Reciba un cordial saludo.\n\nNotamos que no le fue posible asistir a su cita de {estudio}, programada para el {fecha} a las {hora}. Entendemos que pueden surgir imprevistos.\n\nPuede reagendar cuando usted lo desee, comunicándose con nosotros al {telefono}. Con mucho gusto le atenderemos.\n\nAtentamente,\n{clinica}',
   thank_you_email_subject: '¡Gracias por confiar en {clinica}!', thank_you_email_template: 'Hola {nombre},\n\nGracias por confiar en nosotros para su {estudio} el {fecha}. ¡Esperamos verle pronto!',
-  resultados_email_subject: '📄 Sus resultados de {estudio} están listos', resultados_email_template: 'Hola {nombre},\n\nLos resultados de su {estudio} del {fecha} ya están listos. Puede verlos y descargarlos aquí:\n\n{enlace}\n\nGracias por elegirnos.',
-  encuesta_email_subject: '⭐ ¿Cómo fue su visita a {clinica}?', encuesta_email_template: 'Hola {nombre},\n\n¿Nos ayuda con un minuto? Cuéntenos cómo fue su experiencia en su {estudio}:\n\n{enlace}\n\n¡Gracias!',
-  cumple_email_subject: '🎂 ¡Feliz cumpleaños, {nombre}!', cumple_email_template: 'Hola {nombre},\n\nTodo el equipo de {clinica} le desea un muy feliz cumpleaños. ¡Que tenga un día maravilloso!',
+  resultados_email_subject: 'Sus resultados de {estudio} están listos', resultados_email_template: 'Hola {nombre},\n\nLos resultados de su {estudio} del {fecha} ya están listos. Puede verlos y descargarlos aquí:\n\n{enlace}\n\nGracias por elegirnos.',
+  encuesta_email_subject: '¿Cómo fue su visita a {clinica}?', encuesta_email_template: 'Hola {nombre},\n\n¿Nos ayuda con un minuto? Cuéntenos cómo fue su experiencia en su {estudio}:\n\n{enlace}\n\n¡Gracias!',
+  cumple_email_subject: '¡Feliz cumpleaños, {nombre}!', cumple_email_template: 'Hola {nombre},\n\nTodo el equipo de {clinica} le desea un muy feliz cumpleaños. ¡Que tenga un día maravilloso!',
 };
 /** Datos de ejemplo para las vistas previas. */
 export const EJEMPLO_AVISO = { nombre: 'Ana Ejemplo', estudio: 'Sonografía abdominal', fecha: 'martes, 1 de diciembre de 2026', hora: '9:30 AM', etiqueta: 'Recordatorio (24 h antes)',

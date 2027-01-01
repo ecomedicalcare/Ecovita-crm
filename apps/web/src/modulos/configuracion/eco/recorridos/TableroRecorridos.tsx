@@ -15,7 +15,7 @@ import { ModalPersona } from './ModalPersona';
 import { ModalRecorrido } from './ModalRecorrido';
 import { Personas } from './Personas';
 
-/** eco-11 (Carlos, 26-dic-2026: «que usuario culmino su recorrido») · Configuraciones › Asistente IA › Recorridos. */
+/** eco-11 (Carlos, 26-dic-2026: «que usuario culmino su recorrido») · Configuración › Asistente IA › Recorridos. */
 export function TableroRecorridos({ onGlobito }: { onGlobito: () => void }) {
   const nombre = useNombreEco(), { datos: d, error, recargar } = useConsulta(api.CLAVE_RECORRIDOS, api.panelRecorridos);
   const [persona, setPersona] = useState<number | null>(null), [edita, setEdita] = useState<ClaveRecorrido | null>(null), [ocupado, setOcupado] = useState(false);

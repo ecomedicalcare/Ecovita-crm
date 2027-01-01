@@ -7,7 +7,7 @@ import { Seleccion } from '@/kit';
 /**
  * fac-1: vendedor (con su tipo) y sucursal de la factura, la misma pieza en Ventas, POS y el cobro de la Agenda. Por
  * defecto, quien emite y su sucursal (o la principal); se puede cambiar. «0» = quien emite (si todavía no es vendedor,
- * se registra solo al emitir). Los vendedores y sucursales se administran en Configuraciones › Finanzas.
+ * se registra solo al emitir). Los vendedores y sucursales se administran en Configuración › Finanzas.
  */
 export interface ValVendedor { vendedor_id: number; sucursal_id: number }
 export const CLAVE_OPC_VENTA = '/api/ventas/opciones_venta';

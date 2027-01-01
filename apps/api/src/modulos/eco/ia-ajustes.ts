@@ -8,7 +8,7 @@ import { configIa, type ConfigIa } from '../evaluaciones/ia';
 import { registrarLog } from '../perfil/registro';
 import { BUSCAN, costoTipico } from './ia-precio';
 
-/** eco-7 · Los ajustes de la IA de pago de Eco. El proveedor y la clave son los de Configuraciones › IA y APIs. */
+/** eco-7 · Los ajustes de la IA de pago de Eco. El proveedor y la clave son los de Configuración › IA y APIs. */
 const { mes, dia } = ECO_IA_TOPES;
 export const INICIO_MES = `(date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')`;
 export const INICIO_DIA = `(date_trunc('day', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')`;
@@ -34,7 +34,7 @@ export async function leerIa(): Promise<PanelIaEco> {
 export async function guardarIa(q: Quien, cuerpo: unknown, p: Peticion) {
   if (!esSuperAdmin(q.claims.rol)) throw new HttpError(403, 'Solo el superadministrador puede cambiar la IA de pago.', 'sin_permiso');
   const i = ajustesIaEcoSchema.parse(cuerpo), antes = await ajustesIa(), prov = proveedorIa(antes.c.proveedor);
-  if (i.activa && !antes.c.clave) throw new HttpError(422, `Falta la clave de ${prov.t}. Ponla en Configuraciones › IA y APIs y vuelve a encenderla.`, 'activa');
+  if (i.activa && !antes.c.clave) throw new HttpError(422, `Falta la clave de ${prov.t}. Ponla en Configuración › IA y APIs y vuelve a encenderla.`, 'activa');
   if (i.modelo && !prov.sugeridos.includes(i.modelo)) throw new HttpError(422, 'Elige un modelo de la lista.', 'modelo');
   const v: Record<string, string> = { eco_ia_activa: i.activa ? '1' : '0', eco_ia_tope_mes: String(i.tope_mes), eco_ia_tope_dia: String(i.tope_dia), eco_ia_modelo: i.modelo,
     eco_ia_internet: i.internet ? '1' : '0', eco_ia_imagenes: i.imagenes ? '1' : '0', eco_ia_sola: i.sola ? '1' : '0' };

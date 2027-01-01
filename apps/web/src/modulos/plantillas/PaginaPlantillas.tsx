@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
+import { tituloPestana } from '@/marco/marca';
 import { SECCIONES_CORREO } from '@ecovita/shared';
 import { useSearchParams } from 'react-router-dom';
 import { Boton, CabeceraPagina, Cargando, Cifras, Pagina, PestanasGoo, Vacio, confirmar, nf, type Cifra, type PestanaGoo, Reintentar } from '@/kit';
@@ -20,7 +21,7 @@ const PlantillasCert = lazy(() => import('../certificados/plantillas/PaginaPlant
 const PlantillasLegales = lazy(() => import('../medicolegal/plantillas/PaginaPlantillasDl'));
 
 /**
- * Documentos médicos › Plantillas. Reemplaza Configuraciones › Indicación médica del CRM (configuracion.php?tab=
+ * Documentos médicos › Plantillas. Reemplaza Configuración › Indicación médica del CRM (configuracion.php?tab=
  * indicaciones, configuracion-indicaciones.js y guardar_indicaciones) y reúne las plantillas de Certificados y
  * Médico-legales. Pestañas según el permiso de cada quien; los cambios de Indicación médica se guardan juntos.
  */
@@ -56,7 +57,7 @@ export default function PaginaPlantillas() {
     // BTN-003: el correo y la sección solo viven en la pestaña Correos
     setSp((s) => { s.set('pestana', v); if (v !== 'correos') { s.delete('correo'); s.delete('seccion'); } s.delete('editar'); return s; }, { replace: true });
   };
-  useEffect(() => { document.title = 'Plantillas · Ecognia'; }, []);
+  useEffect(() => { document.title = tituloPestana('Plantillas'); }, []);
   // Ctrl/⌘ S guarda (como enviar el formulario del CRM)
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && b.cambios) { e.preventDefault(); void b.guardar(api.datos); } };

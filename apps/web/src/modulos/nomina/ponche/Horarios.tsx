@@ -24,7 +24,7 @@ export function Bloque({ titulo, icono, accion, children }: { titulo: string; ic
 const fecha = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es-DO', { weekday: 'short', day: 'numeric', month: 'short' });
 const dia = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es-DO', { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** cfg-nom (C2/C3): «personas» (Nómina › Ponche › Horarios) o «turnos» (turnos y sedes, en Configuraciones › Nómina). */
+/** cfg-nom (C2/C3): «personas» (Nómina › Ponche › Horarios) o «turnos» (turnos y sedes, en Configuración › Nómina). */
 export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos' }) {
   const { datos: d, error } = useConsulta(CLAVE_HORARIOS, horarios);
   const [turno, setTurno] = useState<TurnoFila | 'nuevo' | null>(null);
@@ -95,8 +95,8 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
         </Tabla>
       </Bloque>}
       {parte === 'personas' && <p className={APOYO}>{d.feriados.length ? <>Próximos feriados (los de la Agenda): {d.feriados.slice(0, 4).map((f) => `${fecha(f.fecha)} ${f.descripcion}`).join(' · ')}.</>
-        : 'No hay feriados cargados para los próximos 90 días (se cargan en Configuraciones › Horarios).'}
-        {' '}Los turnos y las sedes se crean en Configuraciones › Nómina y personal.</p>}
+        : 'No hay feriados cargados para los próximos 90 días (se cargan en Configuración › Horarios).'}
+        {' '}Los turnos y las sedes se crean en Configuración › Nómina y personal.</p>}
       <ModalTurno t={turno} limite={d.config.horas_semana} onCerrar={() => setTurno(null)} />
       <ModalAsignar a={asignar} d={d} onCerrar={() => setAsignar(null)} />
       <ModalSede s={sede} onCerrar={() => setSede(null)} />

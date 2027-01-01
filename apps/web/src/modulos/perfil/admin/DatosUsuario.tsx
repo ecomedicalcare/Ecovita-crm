@@ -30,7 +30,7 @@ export function DatosUsuario({ d, accion }: { d: DatosPerfil; accion: Accion }) 
     if (cambiaRol) {
       const r = await confirmar({
         title: `¿Cambiar el rol a ${ROLES_USUARIO[f.rol as keyof typeof ROLES_USUARIO]}?`,
-        text: 'Sus permisos se reemplazan por la plantilla de ese rol (Configuraciones › Roles). Lo que tenía personalizado se pierde.',
+        text: 'Sus permisos se reemplazan por la plantilla de ese rol (Configuración › Roles). Lo que tenía personalizado se pierde.',
         confirmButtonText: 'Cambiar el rol',
       });
       if (!r.isConfirmed) return;

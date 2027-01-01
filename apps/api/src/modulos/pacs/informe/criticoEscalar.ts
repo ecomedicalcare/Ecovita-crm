@@ -23,7 +23,7 @@ export async function escalarCriticos(): Promise<{ ok: boolean; msg: string; can
     ORDER BY pc.marcado_en LIMIT 100`, { m: MINUTOS_CRITICO });
   if (!filas.length) return { ok: true, cantidad: 0, msg: 'Sin hallazgos críticos por escalar.' };
   const para = (await cfgTexto('smtp_admin_email', '')).trim();
-  if (!para) return { ok: false, cantidad: 0, msg: 'Falta el correo del administrador (Configuraciones › Correo).' };
+  if (!para) return { ok: false, cantidad: 0, msg: 'Falta el correo del administrador (Configuración › Correo).' };
   const centro = await nombreCentro();
   // Sin nombres de pacientes: el número de estudio basta para abrirlo en Ecognia.
   const lineas = filas.map((f) => `Estudio ${s(f.num)} — ${s(f.hallazgo)} — firmado hace ${Number(f.min)} min`);

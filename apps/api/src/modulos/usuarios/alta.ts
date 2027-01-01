@@ -100,7 +100,7 @@ export async function reenviarInvitacion(yo: number, uid: number, p: Peticion): 
   if (!u) return { success: false, error: 'Usuario no encontrado.' };
   await invalidarTokens(uid, 'invitacion');
   if (!(await enviarInvitacion(uid, { email: u.email, nombre: u.nombre_completo ?? '', username: u.username, rol: u.rol }, p.ip))) {
-    return { success: false, error: 'No se pudo enviar el correo. Revisa Configuraciones › Correo SMTP.' };
+    return { success: false, error: 'No se pudo enviar el correo. Revisa Configuración › Correo SMTP.' };
   }
   await logUsuario(yo, 'reenviar_invitacion', `Reenvió la invitación a ${u.nombre_completo ?? u.username}`, uid, p);
   return { success: true, mensaje: `Invitación reenviada a ${u.email}.` };

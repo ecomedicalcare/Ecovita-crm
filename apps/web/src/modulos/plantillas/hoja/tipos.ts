@@ -27,7 +27,7 @@ export const TIPOS_HOJA: Record<TipoHoja, ConfigHoja> = {
     previa: 'Evaluación de ejemplo con paciente y valores ficticios, y los datos reales del centro.' },
   medicolegal: { etiqueta: 'Legales', titulo: 'documentos médico-legales', nombre: 'Médico-legales', permisos: ['puede_gestionar_plantillas_doc', 'puede_ver_documentos_legales'],
     piezas: PIEZAS_LEGAL, base: disenoLegal, nuevos: 'los documentos médico-legales que se firmen desde ahora',
-    papel: 'Papel: el de Configuraciones › Legales. El texto sale de cada plantilla médico-legal.',
+    papel: 'Papel: el de Configuración › Legales. El texto sale de cada plantilla médico-legal.',
     previa: 'Documento de ejemplo con paciente, texto y firmas ficticios, y los datos reales del centro.' },
 };
 export const ORDEN_HOJA: TipoHoja[] = ['receta', 'informe_pacs', 'imagenes_pacs', 'evaluacion', 'medicolegal'];

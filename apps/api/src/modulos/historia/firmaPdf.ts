@@ -5,7 +5,7 @@ import { comoDataUri } from '../docmed/archivo';
 
 /**
  * Firma y sello del médico al pie del PDF de una sola consulta, como hc-exportar-pdf.php ($sola): solo si está
- * encendido Configuraciones › Historia Clínica › «Firma y sello del médico en la nota de consulta» (hc_pdf_firma_digital).
+ * encendido Configuración › Historia Clínica › «Firma y sello del médico en la nota de consulta» (hc_pdf_firma_digital).
  * Viajan incrustadas (data URI): la ruta de la firma nunca sale (auditoría R-01). Solo de consultas cerradas: un borrador
  * no está firmado y su firma no se entrega.
  */

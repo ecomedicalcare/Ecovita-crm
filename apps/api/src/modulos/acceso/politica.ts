@@ -2,7 +2,7 @@ import { cfg, cfgBool, cfgNum, cfgTexto } from './config';
 import { marcaPropia } from '../marco/marcaPropia';
 
 /**
- * Políticas de acceso = seg_politica de includes/auth_seguridad.php (Configuraciones › Seguridad), con los mismos
+ * Políticas de acceso = seg_politica de includes/auth_seguridad.php (Configuración › Seguridad), con los mismos
  * valores por defecto y los mismos topes. Las constantes de config.php del CRM (MAX_LOGIN_ATTEMPTS, LOGIN_TIMEOUT,
  * TRUSTED_DEVICE_DAYS) no existen aquí: se usan sus valores por defecto (5, 900, 30).
  */

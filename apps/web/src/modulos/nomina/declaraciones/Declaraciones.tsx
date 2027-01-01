@@ -59,7 +59,7 @@ export function Declaraciones() {
             : d.filas.every((f) => f.motivo || f.estado === 'pagada' || (f.estado === 'presentada' && !CON_PAGO.includes(f.tipo)))
               ? (d.filas.some((f) => !f.motivo) ? 'Todo lo de este período está presentado y pagado.' : 'Nada que declarar este mes: cada declaración dice por qué.')
               : 'No hay vencimientos próximos en este período.'}</p>}
-          <p className={APOYO}>Los formatos de la TSS y del SIRLA son de fábrica y están por confirmar: ajústalos en Configuraciones › Nómina y personal › Banco y declaraciones con el instructivo vigente. El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS. El IR-17 suma las retenciones de ISR de todas las compras pagadas en el mes, honorarios incluidos.</p>
+          <p className={APOYO}>Los formatos de la TSS y del SIRLA son de fábrica y están por confirmar: ajústalos en Configuración › Nómina y personal › Banco y declaraciones con el instructivo vigente. El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS. El IR-17 suma las retenciones de ISR de todas las compras pagadas en el mes, honorarios incluidos.</p>
         </Apilado>
         <Tabla etiqueta="Declaraciones del período" cols={COLS} cabeceras={['Declaración', 'Vence', { texto: 'Cantidad', num: true },
           { texto: 'Monto', num: true }, 'Estado']}>

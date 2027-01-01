@@ -55,7 +55,7 @@ export interface DatosPerfil {
   usuario: UsuarioPerfil;
   stats: { acciones: number; hoy: number; sesiones: number };
   seguridad: SeguridadPerfil;
-  /** Requisitos de contraseña de Configuraciones › Seguridad (para el medidor). */
+  /** Requisitos de contraseña de Configuración › Seguridad (para el medidor). */
   requisitos: Record<string, [string, number | boolean]>;
   /** Perfil de médico vinculado a esta cuenta (medicos.admin_user_id), si tiene: Mi perfil, Usuarios y Médicos lo enlazan. */
   medico?: MedicoVinculado | null;
@@ -154,7 +154,7 @@ export interface SeguridadExtra {
   limite: number;
   confianzaDias: number;
   bloqueadaHasta: string | null;
-  /** Reglas de la organización (Configuraciones › Seguridad), en texto. */
+  /** Reglas de la organización (Configuración › Seguridad), en texto. */
   reglas: string[];
 }
 

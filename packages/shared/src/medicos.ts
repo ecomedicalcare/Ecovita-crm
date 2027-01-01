@@ -160,7 +160,7 @@ export const especialidadSchema = z.object({
 /** Título según el sexo (md_titulo). */
 export const tituloMedico = (sexo: string | null | undefined) => (String(sexo ?? '').toUpperCase() === 'F' ? 'Dra.' : 'Dr.');
 
-/** Ficha del médico en PDF con las opciones de Configuraciones › Médicos y especialidades. */
+/** Ficha del médico en PDF con las opciones de Configuración › Médicos y especialidades. */
 export interface FichaMedicoPdf {
   centro: CentroInv; medico: Medico; firma: string | null; sello: string | null; selloCentro: string | null;
   director: { nombre: string; exequatur: string; cmd: string; cargo: string; firma: string | null };

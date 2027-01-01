@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
+import { leerObjeto } from '@/lib/cuerpo';
 import { HttpError, responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { reservarDesdeWeb } from '@/modulos/agenda/web/reserva';
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
     revisarOrigen(req);
     const { ip, ua } = peticionDe(req);
     await frenar('cita', ip, 5, 600);
-    const i: Record<string, unknown> = formulario ? formAObjeto(await req.formData()) : ((await req.json().catch(() => ({}))) as Record<string, unknown>);
+    const i: Record<string, unknown> = formulario ? formAObjeto(await req.formData()) : await leerObjeto(req);
     if (String(i.sitio_web ?? '')) throw new HttpError(400, 'Solicitud no válida.', 'trampa'); // campo trampa para robots
     const img = i.imagen;
     if (img instanceof File && img.size > 0) // la receta adjunta en el formulario de la web: no se guarda, se pide al confirmar

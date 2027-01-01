@@ -18,6 +18,21 @@
 ## 1-ene-2027
 - Nuevo · Base de datos: los respaldos ahora se pueden copiar solos en el OneDrive de la clínica, cifrados, junto con las
   imágenes, los PDF y los demás archivos subidos. Se conecta con un botón y avisa por correo si se atrasa.
+- Mejora · Acceso: nuevos textos del panel de Ecognia («Toda la gestión médica, en un solo sistema»), «Te damos la
+  bienvenida» y el botón «Entrar».
+- Nuevo · Ayuda: tarjeta «Soporte de Ecognia» en Contacto. En Configuración, tarjeta «Acerca de Ecognia».
+- Mejora · Todo Ecognia: se dice «Configuración» y «Ayuda» en todas partes, como en el menú.
+- Mejora · Privacidad: la cabecera muestra la clínica y «Con tecnología de Ecognia», y hay una sección nueva, «Plataforma
+  Ecognia», que explica cómo se protegen los datos.
+- Mejora · Correos de seguridad: los avisos de contraseña, inicio de sesión y verificación en dos pasos llegan con la marca
+  y el remitente de Ecognia.
+- Mejora · Correos al paciente: las citas confirmadas, recordatorios y cancelaciones llegan sin emojis, con los datos de
+  la clínica abajo, tratando al paciente de usted y con la hora como «9:30 a. m.».
+- Nuevo · Todo Ecognia: al compartir el enlace por WhatsApp, correo o Teams sale una tarjeta con el logo y la descripción
+  de Ecognia.
+- Mejora · App instalable: nueva descripción, color de barra de Ecognia y accesos directos al mantener pulsado el ícono.
+- Arreglo · Pestañas: el carnet, la historia clínica y la firma de documentos ya no muestran el nombre ni el expediente
+  del paciente en la pestaña del navegador.
 - Mejora · Acceso: el panel de Ecognia muestra la red neuronal arriba a la derecha y dice «Gestión médica integral» bajo el
   nombre.
 

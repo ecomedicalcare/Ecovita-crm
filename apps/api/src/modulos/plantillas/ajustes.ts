@@ -5,7 +5,7 @@ import { IM_DEF } from '../docmed/envio';
 import { txt } from '../docmed/util';
 
 /**
- * Ajustes de Configuraciones › Indicación médica (guardar_indicaciones de configuracion-actions.php): reglas al emitir,
+ * Ajustes de Configuración › Indicación médica (guardar_indicaciones de configuracion-actions.php): reglas al emitir,
  * papel y PDF, enviar al paciente y recibo QR. Mismas claves de configuracion_clinica, mismos valores por defecto y
  * los mismos límites que el CRM. Lo que se guarda aquí lo leen Recetas, Órdenes, el envío, el recibo y el PDF.
  */

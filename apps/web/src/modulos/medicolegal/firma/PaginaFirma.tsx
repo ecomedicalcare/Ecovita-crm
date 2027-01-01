@@ -54,7 +54,7 @@ const LADO = 'flex flex-col gap-4 xl:sticky xl:top-4 xl:max-h-vivo-dl xl:overflo
 
 function Vista({ d }: { d: PrepFirmaDl }) {
   useSelloVista(d);
-  useEffect(() => { document.title = `${d.plantilla.nombre} — ${d.paciente.nombre}`; }, [d]);
+  useEffect(() => { document.title = `Firma · ${d.plantilla.nombre}`; }, [d]); // sin el nombre del paciente en la pestaña
   return <Pagina><div className="mx-auto flex w-full max-w-330 flex-col gap-6">
     <Arriba d={d} /><div className={REJILLA}><div className="min-w-0"><Papel d={d} e={null} /></div><aside className={LADO} aria-label="Estado del documento"><LadoVista d={d} /></aside></div>
   </div></Pagina>;
@@ -76,7 +76,7 @@ function Firmar({ d, kiosco }: { d: PrepFirmaDl; kiosco: boolean }) {
     const sec = document.getElementById('docFirmaSection'); if (!sec || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver((en) => setPanelVisto(en.some((x) => x.isIntersecting)), { threshold: 0.12 }); io.observe(sec); return () => io.disconnect();
   }, []);
-  useEffect(() => { document.title = `${d.plantilla.nombre} — ${d.paciente.nombre}`; }, [d]);
+  useEffect(() => { document.title = `Firma · ${d.plantilla.nombre}`; }, [d]); // sin el nombre del paciente en la pestaña
   const irPanel = () => {
     const sec = document.getElementById('docFirmaSection'); sec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const pend = sec?.querySelector('.dlf-paso[data-paso]:not(.is-ok):not(.is-opcional)');

@@ -16,8 +16,8 @@ const MODULOS: [string, string][] = [
   ['clipboard-list', 'Historia clínica'],
   ['scan-line', 'PACS e imágenes'],
   ['file-text', 'Recetas y certificados'],
-  ['wallet', 'Finanzas y caja'],
-  ['package', 'Inventario'],
+  ['wallet', 'Facturación electrónica'],
+  ['package', 'Finanzas e inventario'],
 ];
 const GARANTIAS: [string, string][] = [
   ['lock-keyhole', 'Conexión cifrada'],
@@ -47,7 +47,7 @@ export function PanelMarca({ hilo, className }: { hilo: EstadoHilo; className?: 
       <div className="flex flex-col gap-3 lg:my-auto lg:gap-4">
         <h1 className="m-0 flex flex-col gap-1 text-2xl leading-tight font-bold tracking-tight lg:gap-2 lg:text-4xl">
           <span className="text-white">Tu clínica, conectada.</span>
-          <span className="text-menta">Cada dato, cuidado como cada paciente.</span>
+          <span className="text-menta">Toda la gestión médica, en un solo sistema.</span>
         </h1>
         <ul className="m-0 hidden list-none grid-cols-2 gap-2 p-0 lg:grid">
           {MODULOS.map(([i, t]) => (

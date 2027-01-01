@@ -1,4 +1,4 @@
-import { cabeceraCorreo } from '../../marco/identidad';
+import { filasCita, marcoCorreoCita } from './marco-correo';
 import { enlaceCita } from '../web/enlace';
 import { nombreClinica, type CitaAviso, type TipoCorreo, type TipoSms } from './plantillas';
 
@@ -16,10 +16,10 @@ const horaEn = (f: string) => d(f).toLocaleTimeString('en-US', { hour: 'numeric'
 const h = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const TITULO: Record<TipoCorreo, [string, string]> = {
-  confirmacion: ['✅', 'Appointment confirmed'],
-  cancelacion: ['❌', 'Appointment cancelled'],
-  recordatorio: ['⏰', 'Appointment reminder'],
-  agradecimiento: ['💌', 'Thank you for your visit!'],
+  confirmacion: ['', 'Appointment confirmed'],
+  cancelacion: ['', 'Appointment cancelled'],
+  recordatorio: ['', 'Appointment reminder'],
+  agradecimiento: ['', 'Thank you for your visit!'],
   no_show: ['', 'We look forward to seeing you whenever you wish'],
 };
 const CUERPO: Partial<Record<TipoCorreo, string>> = {
@@ -30,26 +30,19 @@ const CUERPO: Partial<Record<TipoCorreo, string>> = {
 };
 
 export async function correoIngles(tipo: TipoCorreo, c: CitaAviso, etiqueta = '') {
-  const [icono, titulo] = TITULO[tipo];
+  const [, titulo] = TITULO[tipo];
   const clinica = await nombreClinica();
   const fecha = fechaLargaEn(c.fecha),
     hora = horaEn(c.fecha);
-  const asunto = `${icono} ${tipo === 'recordatorio' && etiqueta ? etiqueta : titulo} — ${clinica}`.trim();
-  const p = (x: string) => `<p style="margin:8px 0;font-size:15px;color:#555;">${x}</p>`;
+  const asunto = `${tipo === 'recordatorio' && etiqueta ? etiqueta : titulo} · ${clinica}`;
   const extra = CUERPO[tipo];
-  const mensaje =
-    (extra ? p(h(extra)) : '') +
-    p(`📅 <strong>Date:</strong> ${h(fecha)}`) +
-    p(`🕐 <strong>Time:</strong> ${h(hora)}`) +
-    p(`🔬 <strong>Study:</strong> ${h(c.estudio)}`);
+  const mensaje = (extra ? `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#334155">${h(extra)}</p>` : '')
+    + filasCita([['Date', fecha], ['Time', hora], ['Study', c.estudio]]);
   const enlace = c.id > 0 && (tipo === 'confirmacion' || tipo === 'recordatorio') ? enlaceCita(c.id, 'en') : '';
-  const html = `<div lang="en" style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">${await cabeceraCorreo(clinica)}
-<div style="background:linear-gradient(135deg,#0073e6 0%,#005cc5 100%);padding:30px;text-align:center;border-radius:10px 10px 0 0;"><h1 style="color:#fff;margin:0;font-size:26px;">${h(`${icono} ${titulo}`.trim())}</h1></div>
-<div style="background:#f8f9fa;padding:30px;border-radius:0 0 10px 10px;"><p style="font-size:16px;color:#333;">${tipo === 'no_show' ? 'Dear' : 'Hello,'} <strong>${h(c.nombre)}</strong></p>
-<div style="background:#fff;padding:20px;border-radius:8px;margin:20px 0;border-left:4px solid #0073e6;">${mensaje}</div>
-${enlace ? `<p style="text-align:center;margin:24px 0 8px;"><a href="${h(enlace)}" style="display:inline-block;background:#0073e6;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;">Change or cancel my appointment</a></p>
-<p style="font-size:13px;color:#777;text-align:center;margin:0;">If you cannot come, use this button to pick another day and time or cancel it.</p>` : ''}
-<p style="font-size:13px;color:#999;text-align:center;margin-top:20px;">This is an automatic email, please do not reply.</p></div></div>`;
+  const html = await marcoCorreoCita({
+    clinica, titulo, saludo: `${tipo === 'no_show' ? 'Dear' : 'Hello,'} <strong>${h(c.nombre)}</strong>`, cuerpo: mensaje, ingles: true,
+    enlace: enlace ? { url: enlace, texto: 'Change or cancel my appointment', nota: 'If you cannot come, use this button to pick another day and time or cancel it.' } : undefined,
+  });
   const texto = `Hello ${c.nombre},\n\n${titulo}\n${extra ? `${extra}\n` : ''}Date: ${fecha}\nTime: ${hora}\nStudy: ${c.estudio}\n\n${clinica}`;
   return { asunto, html, texto: enlace ? `${texto}\n\nChange or cancel your appointment: ${enlace}` : texto };
 }

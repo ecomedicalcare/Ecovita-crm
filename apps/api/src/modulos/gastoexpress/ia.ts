@@ -5,7 +5,7 @@ import { cfgNum, cfgTexto } from '../acceso/config';
 import { configIaDocumentos, type ConfigIa } from '../evaluaciones/ia';
 
 /**
- * IA de Gasto Express (gxIaConfig / gxIaLlamar del CRM): la misma de Configuraciones › IA y APIs (Claude o Gemini, misma
+ * IA de Gasto Express (gxIaConfig / gxIaLlamar del CRM): la misma de Configuración › IA y APIs (Claude o Gemini, misma
  * clave y modelo), con dos interruptores propios: gx_ia_activa (leer fotos y PDF) y gx_ia_texto (entender lo dictado o
  * escrito; si nunca se guardó, sigue a gx_ia_activa). Respuesta forzada a un esquema JSON y tope diario por persona.
  */
@@ -67,7 +67,7 @@ async function conClaude(c: ConfigIa, sistema: string, texto: string, a: Archivo
     return JSON.parse(t && t.type === 'text' ? t.text : '{}') as Record<string, unknown>;
   } catch (e) {
     if (e instanceof FallaIa) throw e;
-    if (e instanceof Anthropic.AuthenticationError) throw new FallaIa('La clave de la IA no es válida (Configuraciones › IA y APIs).');
+    if (e instanceof Anthropic.AuthenticationError) throw new FallaIa('La clave de la IA no es válida (Configuración › IA y APIs).');
     if (e instanceof Anthropic.RateLimitError) throw new FallaIa('El proveedor de IA está saturado; intenta en un minuto.');
     if (e instanceof Anthropic.APIConnectionError) throw new FallaIa('No hubo conexión con la IA. Intenta de nuevo o completa los datos a mano.');
     if (e instanceof Anthropic.APIError) throw new FallaIa(`La IA no respondió bien (código ${e.status ?? '—'}). Completa los datos a mano.`);
@@ -92,7 +92,7 @@ async function conGemini(c: ConfigIa, sistema: string, texto: string, a: Archivo
       generationConfig: { responseMimeType: 'application/json', responseSchema: gemini(ESQUEMA as unknown as Record<string, unknown>), temperature: 0.1 } }),
   }).catch(() => null);
   if (!res) throw new FallaIa('No hubo conexión con la IA. Intenta de nuevo o completa los datos a mano.');
-  if (res.status === 401 || res.status === 403) throw new FallaIa('La clave de la IA no es válida (Configuraciones › IA y APIs).');
+  if (res.status === 401 || res.status === 403) throw new FallaIa('La clave de la IA no es válida (Configuración › IA y APIs).');
   if (!res.ok) throw new FallaIa(`La IA no respondió bien (código ${res.status}). Completa los datos a mano.`);
   const j = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   try { return JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? '') as Record<string, unknown>; } catch { throw new FallaIa('La IA no devolvió los datos del gasto.'); }

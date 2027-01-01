@@ -8,7 +8,7 @@ import { documentoFactura } from '../../ventas/pdf/hoja';
 import { documentoTicketFactura } from '../../ventas/pdf/ticket';
 
 /**
- * Configuraciones › Facturación: elegir el papel como en el CRM (hojas a escala: Carta, Media carta, A5) y «Así se ve»:
+ * Configuración › Facturación: elegir el papel como en el CRM (hojas a escala: Carta, Media carta, A5) y «Así se ve»:
  * la hoja real de la factura (o cotización) con datos de ejemplo y lo que se está editando, antes de guardar. Usa el mismo
  * `documentoFactura` del PDF, así que lo que se ve es lo que se imprime. Las hojas guardan su tamaño relativo. «Ticket»
  * (imp-1) muestra el voucher térmico de 80 o 58 mm a su ancho real, como e-CF con su QR y código de seguridad.

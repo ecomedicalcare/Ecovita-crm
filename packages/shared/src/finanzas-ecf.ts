@@ -1,6 +1,6 @@
 /**
  * Facturación electrónica (fin-5b, docs/plan-finanzas.md). La clínica factura con NCF de papel (serie B) hasta que ella
- * misma configura y verifica el e-CF en Configuraciones › Finanzas › Facturación electrónica y lo activa: desde ahí cada
+ * misma configura y verifica el e-CF en Configuración › Finanzas › Facturación electrónica y lo activa: desde ahí cada
  * tipo pasa a su electrónico. Dos conectores: directo a la DGII (firma XML con el .p12) o un proveedor por JSON.
  */
 export type ModoFacturacion = 'papel' | 'electronico';

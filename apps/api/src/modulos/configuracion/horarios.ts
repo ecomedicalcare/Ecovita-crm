@@ -78,7 +78,7 @@ export async function guardarHorarios(q: Quien, i: Record<string, unknown>, p: P
       notas.push('horario semanal');
     }
     const borrar = [...new Set((fer.borrar ?? []).map(Number).filter((x) => Number.isInteger(x) && x > 0))];
-    if (borrar.length) nFer += await ej(`UPDATE sistema.dias_festivos SET deleted_at = now(), deleted_by = :uid, motivo_borrado = 'Configuraciones › Horarios'
+    if (borrar.length) nFer += await ej(`UPDATE sistema.dias_festivos SET deleted_at = now(), deleted_by = :uid, motivo_borrado = 'Configuración › Horarios'
         WHERE id IN (:ids) AND deleted_at IS NULL`, { ids: borrar, uid: q.uid || null }, t);
     for (const c of (fer.cambios ?? []).slice(0, 400)) {
       const id = Number(c.id);

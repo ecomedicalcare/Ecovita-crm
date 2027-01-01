@@ -5,7 +5,7 @@ import { registrarLog } from '../perfil/registro';
 import { err, exigirCfg, s, type Quien } from './comun';
 
 /**
- * Configuraciones › Finanzas › Sucursales y vendedores (fac-1, docs/plan-facturacion-sucursales.md). Lo borrado va con
+ * Configuración › Finanzas › Sucursales y vendedores (fac-1, docs/plan-facturacion-sucursales.md). Lo borrado va con
  * deleted_at; lo que ya está en facturas no se borra (se desactiva), para que el impreso y los reportes no pierdan el dato.
  */
 const TAB = 'sucursales';

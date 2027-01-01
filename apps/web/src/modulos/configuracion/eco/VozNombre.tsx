@@ -12,7 +12,7 @@ import * as api from './api';
 import { Pronunciacion } from './Pronunciacion';
 import { VozEleven } from './VozEleven';
 
-/** eco-9 (Carlos, 26-dic-2026) · Configuraciones › Asistente IA › Voz y nombre: cómo se llama Eco, con qué voz habla y cómo dice las siglas. */
+/** eco-9 (Carlos, 26-dic-2026) · Configuración › Asistente IA › Voz y nombre: cómo se llama Eco, con qué voz habla y cómo dice las siglas. */
 const SECCION = 'm-0 text-base font-semibold';
 const APAGADO = 'm-0 text-sm text-muted-foreground';
 const MOTIVOS: Record<MotorVoz, string> = {

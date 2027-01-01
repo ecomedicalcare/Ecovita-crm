@@ -5,7 +5,7 @@ import { VIVO, err, exigir, log, n, puede, s, texto, type Quien } from './comun'
 
 /**
  * Árbol de clasificación e Item Unidad (categoria_*, subcategoria_*, unidad_* de item-actions.php) y las preferencias del
- * catálogo (guardar_items de Configuraciones › Ítems). Borrar deja `deleted_at` (el CRM borraba la fila); solo se permite
+ * catálogo (guardar_items de Configuración › Ítems). Borrar deja `deleted_at` (el CRM borraba la fila); solo se permite
  * si nada lo usa, como el CRM.
  */
 const ed = (q: Quien) => exigir(q, 'puede_editar_items', 'No tienes permiso para cambiar la clasificación.');
@@ -127,9 +127,9 @@ export async function alternarClasif(q: Quien, i: Record<string, unknown>, p: Pe
   return { msg: r.activo ? `«${r.nombre}» activado.` : `«${r.nombre}» desactivado.` };
 }
 
-/** Preferencias del catálogo (Configuraciones › Ítems): pide el permiso de esa sección, como el CRM. */
+/** Preferencias del catálogo (Configuración › Ítems): pide el permiso de esa sección, como el CRM. */
 export async function guardarPrefs(q: Quien, i: Record<string, unknown>, p: Peticion) {
-  if (!puede(q, 'puede_cfg_estudios')) throw err('Necesitas el permiso de Configuraciones › Ítems.', 403, 'sin_permiso');
+  if (!puede(q, 'puede_cfg_estudios')) throw err('Necesitas el permiso de Configuración › Ítems.', 403, 'sin_permiso');
   const ordenes = ['codigo', 'nombre', 'categoria', 'precio_d', 'precio_a', 'stock', 'recientes'], nv = (i.nuevo ?? {}) as Record<string, unknown>;
   const v: Record<string, string> = {
     item_vista_defecto: s(i.vista) === 'mosaico' ? 'mosaico' : 'tabla', item_por_pagina: String([12, 24, 48, 96].includes(n(i.per)) ? n(i.per) : 24),

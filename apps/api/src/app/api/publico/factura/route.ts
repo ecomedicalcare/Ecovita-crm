@@ -1,3 +1,4 @@
+import { leerObjeto } from '@/lib/cuerpo';
 import { ipDe, json, responderError } from '@/lib/http';
 import { conBitacora } from '@/lib/validacion';
 import { peticionDe } from '@/modulos/acceso/peticion';
@@ -18,6 +19,6 @@ export async function GET(req: Request) {
 
 /** POST /api/publico/factura — el cliente acepta una cotización desde su enlace (empresas-5): token, nombre, documento y «Acepto». */
 export async function POST(req: Request) {
-  try { return json(await aceptarCotizacion(await req.json().catch(() => ({})), peticionDe(req)), { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } }); }
+  try { return json(await aceptarCotizacion(await leerObjeto(req), peticionDe(req)), { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } }); }
   catch (e) { return responderError(e); }
 }

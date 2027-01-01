@@ -48,7 +48,7 @@ const esquema = z.object({
   /** Reservas desde la página web: dominios que pueden enviarlas (separados por coma) y página de «gracias» (SUCCESS_URL). */
   WEB_RESERVA_ORIGENES: z.string().default(''),
   WEB_RESERVA_EXITO: z.string().default(''),
-  /** Respaldo del SMTP si Configuraciones › Correo no lo tiene (MAIL_* de config.php). */
+  /** Respaldo del SMTP si Configuración › Correo no lo tiene (MAIL_* de config.php). */
   MAIL_HOST: z.string().default(''),
   MAIL_PORT: z.coerce.number().int().default(587),
   MAIL_ENCRYPTION: z.string().default('tls'),

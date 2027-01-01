@@ -39,7 +39,7 @@ export function FormLogin({ cfg, activo, oscuro, avisar, limpiar, latir, entrar,
   const [recordar, setRecordar] = useState(() => leerRecordado() !== '');
   const [caps, setCaps] = useState(false);
   const [errores, setErrores] = useState<{ u?: boolean; p?: boolean }>({});
-  const btn = useBoton('Ingresar');
+  const btn = useBoton('Entrar');
   const captcha = useRef<CaptchaApi>(null);
   const inUser = useRef<HTMLInputElement>(null);
   const inPass = useRef<HTMLInputElement>(null);
@@ -117,7 +117,7 @@ export function FormLogin({ cfg, activo, oscuro, avisar, limpiar, latir, entrar,
   return (
     <form className={VISTA} id="auLogin" noValidate data-vista="login" hidden={!activo} onSubmit={enviar}>
       <header className={CABEZA}>
-        <h2>Bienvenido de nuevo</h2>
+        <h2>Te damos la bienvenida</h2>
         <p>Ingresa con tu usuario o correo.</p>
       </header>
       <Campo

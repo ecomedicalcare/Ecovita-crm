@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { leerObjeto } from '@/lib/cuerpo';
 import { responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { frenar, revisarOrigen } from '@/modulos/agenda/web/publico';
@@ -25,6 +26,6 @@ export async function POST(req: Request) {
     revisarOrigen(req);
     const p = peticionDe(req);
     await frenar('mi-cita-cambio', p.ip, 10, 600);
-    return NextResponse.json(await accionMiCita(await req.json().catch(() => ({})), p.ip, p.ua), { headers: SIN_CACHE });
+    return NextResponse.json(await accionMiCita(await leerObjeto(req), p.ip, p.ua), { headers: SIN_CACHE });
   } catch (e) { return responderError(e); }
 }

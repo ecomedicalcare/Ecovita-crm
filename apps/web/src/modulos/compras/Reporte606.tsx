@@ -29,7 +29,7 @@ export function Reporte606() {
         { icono: 'percent', etiqueta: 'ITBIS facturado', valor: t ? api.dinero(t.itbis ?? 0) : '—' },
         { icono: 'landmark', etiqueta: 'Retenido (ITBIS + ISR)', valor: t ? api.dinero((t.itbis_retenido ?? 0) + (t.isr_retenido ?? 0)) : '—' }]} />
       {pend > 0 && <Aviso tono="aviso">{pend} registro{pend === 1 ? '' : 's'} con pendientes: no entran en el TXT hasta corregirlos (ábrelos en Compras o en Tesorería › Gastos).</Aviso>}
-      {r && !r.rnc_emisor && <Aviso tono="aviso">Falta el RNC de la clínica en Configuraciones › Mi empresa: sin él no se genera el TXT.</Aviso>}
+      {r && !r.rnc_emisor && <Aviso tono="aviso">Falta el RNC de la clínica en Configuración › Mi empresa: sin él no se genera el TXT.</Aviso>}
       <Lista etiqueta={`606 de ${mesTxt(mes)}`}>
         <BarraLista etiqueta="Elegir el mes">
           <Campo etiqueta="Mes" type="month" className="sm:max-w-48" max={mesActual()} value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} />

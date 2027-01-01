@@ -45,7 +45,7 @@ export function ModalEnvio({ id, onCerrar }: { id: number | null; onCerrar: () =
     const destino = dest[canal].trim();
     if (!destino) return void toast('warn', canal === 'email' ? 'Escribe el correo del paciente.' : 'Escribe el teléfono del paciente.');
     let confirmarN = 1;
-    if (d.receta && j.doble) { // Recetas: doble confirmación (Configuraciones › Indicación médica › Enviar al paciente)
+    if (d.receta && j.doble) { // Recetas: doble confirmación (Configuración › Indicación médica › Enviar al paciente)
       const p1 = await confirmar({ icon: 'warning', title: 'Vas a enviar una receta médica', confirmButtonText: 'Sí, continuar', confirmButtonColor: '#e11d48',
         html: `<div class="text-left text-sm"><p>Por <b>${CANAL[canal].txt}</b> a <b>${esc(destino)}</b>.</p>${d.meds.length ? `<ul class="my-2 pl-5">${d.meds.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}${d.controlado ? '<p class="font-semibold text-destructive-texto">⚠ Contiene medicamentos controlados.</p>' : ''}</div>` });
       if (!p1.isConfirmed) return;
@@ -85,7 +85,7 @@ export function ModalEnvio({ id, onCerrar }: { id: number | null; onCerrar: () =
           {canales.length ? <>
             <Alternar etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as CanalEnvio)} opciones={canales.map((k) => ({ valor: k, etiqueta: CANAL[k].txt, icono: CANAL[k].ico }))} />
             <Panel j={j} canal={canal} valor={dest[canal]} onValor={(v) => setDest((x) => ({ ...x, [canal]: v }))} />
-          </> : <p className={cn(AVISO, 'p-0 text-aviso-texto')}><Icono n="triangle-alert" /> Todos los canales están apagados en Configuraciones › Indicación médica.</p>}
+          </> : <p className={cn(AVISO, 'p-0 text-aviso-texto')}><Icono n="triangle-alert" /> Todos los canales están apagados en Configuración › Indicación médica.</p>}
           <div className="flex flex-wrap gap-2">
             <Boton variante="ghost" tamano="sm" icono="copy" onClick={() => void copiar()}>Copiar enlace</Boton>
             <a href={j.validar} target="_blank" rel="noopener noreferrer" className={clasesBoton('ghost', 'sm')}><Icono n="shield-check" /> Verificación (QR)</a>
@@ -105,7 +105,7 @@ function Panel({ j, canal, valor, onValor }: { j: DatosEnvio; canal: CanalEnvio;
   const c = j.canales[canal], m = j.mensajes, C = CANAL[canal];
   const listo = canal === 'whatsapp' || c.listo;
   const n = m.sms.length, partes = Math.ceil(n / 160) || 1;
-  const nota = canal === 'email' ? (c.listo ? (j.pdf_adjunto ? 'Se envía con el PDF adjunto y el enlace.' : 'Se envía con el enlace de descarga.') : 'Falta configurar el correo en Configuraciones › Notificaciones.')
+  const nota = canal === 'email' ? (c.listo ? (j.pdf_adjunto ? 'Se envía con el PDF adjunto y el enlace.' : 'Se envía con el enlace de descarga.') : 'Falta configurar el correo en Configuración › Notificaciones.')
     : canal === 'whatsapp' ? (j.canales.whatsapp.api ? 'Se envía directo por la API de WhatsApp.' : 'Se abre WhatsApp con el mensaje listo: solo pulsa enviar.')
       : c.listo ? `Se envía por Twilio · ${n} caracteres${partes > 1 ? ` (${partes} SMS)` : ''}.` : 'Twilio no está configurado: se abre la app de mensajes del teléfono con el texto listo.';
   const hora = new Date().toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });

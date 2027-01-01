@@ -1,4 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react';
+import { AcercaEcognia } from '@/components/ecognia/AcercaEcognia';
 import { Link } from 'react-router-dom';
 import { DESCRIPCION_MODULO, PREGUNTAS_AYUDA } from '@ecovita/shared';
 import { Boton, BotonEnlace, CampoArea, Icono, Tarjeta, toast } from '@/kit';
@@ -98,10 +99,11 @@ export function Contacto({ c, admin }: { c: Clinica | undefined; admin: boolean 
           {wa && <li className={fila}><Icono n="message-circle" /><a className={ENLACE} href={`https://wa.me/${wa}`} target="_blank" rel="noopener">{c?.whatsapp}</a></li>}
           {c?.correo && <li className={fila}><Icono n="mail" /><a className={ENLACE} href={`mailto:${c.correo}`}>{c.correo}</a></li>}
           {c?.direccion && <li className={fila}><Icono n="map-pin" /><span>{c.direccion}</span></li>}
-          {c && !c.telefono && !c.correo && !wa && <li className={`${fila} text-muted-foreground`}><Icono n="info" /><span>Los datos de contacto se completan en {admin ? <Link className={ENLACE} to="/configuracion">Configuraciones</Link> : 'Configuraciones'} › Mi empresa.</span></li>}
+          {c && !c.telefono && !c.correo && !wa && <li className={`${fila} text-muted-foreground`}><Icono n="info" /><span>Los datos de contacto se completan en {admin ? <Link className={ENLACE} to="/configuracion">Configuración</Link> : 'Configuración'} › Mi empresa.</span></li>}
         </ul>
-        <p className="m-0 text-sm text-muted-foreground">Para accesos, permisos o cuentas bloqueadas, habla con un administrador del sistema.</p>
+        <p className="m-0 text-sm text-muted-foreground">Para accesos, permisos o cuentas bloqueadas, habla con el administrador de tu centro.</p>
       </Tarjeta>
+      <AcercaEcognia soporte />
       <Tarjeta>
         <h3 className={titulo}><Icono n="bug" /> Reportar un problema</h3>
         <CampoArea etiqueta="Qué pasó" ayuda="Se agregan solos los datos técnicos (pantalla, navegador y fecha). No incluyas datos de pacientes." rows={4} maxLength={1500}

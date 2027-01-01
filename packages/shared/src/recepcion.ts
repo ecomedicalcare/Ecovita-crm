@@ -52,7 +52,7 @@ export const mensajeRecepcionSchema = z.object({
   idioma: z.enum(['es', 'en']).catch('es').default('es'),
 });
 
-/** Configuraciones › Inteligencia › Asistente IA › Recepcionista. */
+/** Configuración › Inteligencia › Asistente IA › Recepcionista. */
 export const ajustesRecepcionSchema = z.object({
   activa: z.boolean(),
   saludo: z.string().trim().max(300, 'Hasta 300 caracteres.'),

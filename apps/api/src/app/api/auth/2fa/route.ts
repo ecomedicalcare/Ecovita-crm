@@ -1,4 +1,5 @@
 import { buscarUsuario } from '@/lib/auth/cuenta';
+import { leerObjeto } from '@/lib/cuerpo';
 import { json, responderError } from '@/lib/http';
 import { emitirSesion } from '@/lib/auth/sesion';
 import { verificarDosPasos } from '@/modulos/acceso/dosPasos';
@@ -15,7 +16,7 @@ export const runtime = 'nodejs';
 export async function POST(req: Request) {
   try {
     const p = peticionDe(req);
-    const d = (await req.json().catch(() => ({}))) as { pendiente?: unknown; codigo?: unknown; confiar?: unknown };
+    const d = (await leerObjeto(req)) as { pendiente?: unknown; codigo?: unknown; confiar?: unknown };
     const r = await verificarDosPasos(String(d.pendiente ?? ''), String(d.codigo ?? '').slice(0, 20), d.confiar === true, p);
     if (!r.ok) return json(r);
     const user = await buscarUsuario(r.uid);

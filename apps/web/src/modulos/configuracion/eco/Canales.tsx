@@ -16,7 +16,7 @@ const detalle = (c: CanalChat, d: PanelCanales) => {
   return [x.cuenta && `Conectada con ${x.cuenta}.`, uso].filter(Boolean).join(' ') || 'Conectada.';
 };
 
-/** eco-8b · Configuraciones › Asistente IA › Recepcionista: por dónde más contesta, directo con Meta. Apagados de fábrica. */
+/** eco-8b · Configuración › Asistente IA › Recepcionista: por dónde más contesta, directo con Meta. Apagados de fábrica. */
 export function Canales() {
   const { datos: d, error, recargar } = useConsulta(api.CLAVE_CANALES, api.panelCanales), [edita, setEdita] = useState<CanalChat | null>(null);
   return (

@@ -12,7 +12,7 @@ import { AYUDA, CAMPOS, CELDA, CELDA_PRINCIPAL, ITEM_TEXTO, LOGO_CELDA, VISTAZO 
 import { FILA_ACTIVAR } from './clases';
 
 /**
- * Configuraciones › Finanzas › Facturación electrónica (fin-5b): el asistente con el que la clínica configura el e-CF
+ * Configuración › Finanzas › Facturación electrónica (fin-5b): el asistente con el que la clínica configura el e-CF
  * por su cuenta y comprueba que todo funciona antes de activarlo. Mientras no se active se factura con la serie B.
  * 1 requisitos · 2 conector y ambiente · 3 certificado o proveedor · 4 secuencias e-NCF · 5 verificar · 6 activar.
  */

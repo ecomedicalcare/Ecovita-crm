@@ -15,7 +15,7 @@ import { Relojes } from './ponche/Relojes';
 import { CfgHonorarios } from './honorarios/CfgHonorarios';
 
 /**
- * Configuraciones › Nómina y personal (cfg-nom, Carlos 16-dic-2026): los ajustes de Nómina viven aquí y solo aquí (C3).
+ * Configuración › Nómina y personal (cfg-nom, Carlos 16-dic-2026): los ajustes de Nómina viven aquí y solo aquí (C3).
  * Son las mismas pantallas que antes estaban en las pestañas Parámetros y Estructura y en Ponche › Horarios, con sus
  * mismos permisos (C5): quien no puede cambiar, las ve en solo lectura.
  */
