@@ -873,3 +873,14 @@ módulos. La medida en línea del zoom (`Escenario.tsx`) sigue siendo la excepci
 **Presupuesto de peso:** `main` quedó en 299,96 KB de 300. Las pantallas de PACS ahora usan piezas del kit (más entradas
 de precarga en el índice), así que `MINUTOS_CRITICO` pasó a `shared/src/pacs/plazo.ts`: la campana ya no arrastra los
 esquemas de zod del aviso crítico a la carga inicial (−0,4 KB).
+
+## IA, ronda 1 · Base segura (Carlos, 31-dic-2026; en producción solo con su sí)
+- **Nombres tapados:** todo lo que va a la IA (informe, indicación, mensaje, historial, memoria, plantillas) sale por
+  `preguntarPacs` (`pacs/ia/llamar.ts`). `taparClinico` (`ia/tapar-clinico.ts`) tapa al paciente del estudio, a otras personas, correos,
+  cédulas, teléfonos y fechas, y deja lo clínico («paredes», «Murphy», «Bosniak»). Si la base no contesta, no sale nada. Ecognia repone los datos
+  al volver. «Aprender de este informe» descarta lo que traiga un dato tapado.
+- **Límite conocido:** el nombre de un tercero que no sea común, no esté registrado como paciente y vaya sin «Sr.», «Dr.» ni
+  apellido conocido puede pasar. Las imágenes no se mandan.
+- **Tope:** `ia_tope_pacs` (US$30 de fábrica), además de las consultas por médico al día. La medición con el banco también gasta de él;
+  «Probar la conexión», no.
+- **Chat:** las instrucciones van fijas y solas en `system`; la ficha y la biblioteca, con el último mensaje (se aprovecha la caché).

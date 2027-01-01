@@ -16,6 +16,11 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · Informes de imágenes: al asistente de IA tampoco le llegan los nombres de otras personas, como el médico que refiere
+  o un familiar. Al volver la respuesta, todo queda en su sitio.
+- Nuevo · Configuración: en IA y APIs se ve cuánto va gastado en el mes por módulo y quién la usa. Cada módulo tiene su tope en
+  dólares y se avisa por correo al 80 %.
+- Nuevo · Configuración: se puede elegir una IA de respaldo para cuando la principal no pueda contestar.
 - Mejora · Bitácora: ahora queda anotado quién abrió la ficha, la historia, una evaluación, una nota o un documento de un
   paciente. Lo anotado no se puede cambiar ni borrar.
 - Nuevo · Avisos de seguridad: avisan si alguien exporta la lista completa de pacientes, exporta fuera de horario o hace

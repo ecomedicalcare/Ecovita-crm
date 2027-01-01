@@ -4,7 +4,8 @@ import { puede, type Quien } from '../agenda/comun';
 import { cfgTexto } from '../acceso/config';
 import { traducir } from '../pacs/ia/proveedor';
 import { ajustesIa } from './ia-ajustes';
-import { apartar, cerrar, fallar } from './ia-uso';
+import { apartar, cerrar, fallar } from '../ia/uso';
+import { topesEco } from './ia-uso';
 import { tapar } from './tapar';
 
 /**
@@ -66,11 +67,11 @@ export async function crearImagen(q: Quien, cuerpo: unknown): Promise<ImagenEco>
   const { a, c } = await ajustesIa(), p = a.activa && c.clave && a.imagenes ? await pintor(c.proveedor) : null;
   if (!p) throw new HttpError(409, 'Crear imágenes está apagado, o falta la clave de ChatGPT o de Gemini en Configuración › IA y APIs.', 'ia_apagada');
   // Un nombre tapado no aporta nada a un dibujo: se quita
-  const { propios: [limpia] } = await tapar([i.descripcion]), pedido = limpia!.replace(/\[(?:nombre|número|correo) \d+\]/g, '').replace(/ {2,}/g, ' ').trim();
-  const id = await apartar(q, { proveedor: p.k, modelo: p.modelo, costo: p.costo, imagenes: 1 }, a);
+  const { propios: [limpia], cuantos } = await tapar([i.descripcion]), pedido = limpia!.replace(/\[(?:nombre|número|correo) \d+\]/g, '').replace(/ {2,}/g, ' ').trim();
+  const id = await apartar({ uid: q.uid, modulo: 'eco', proveedor: p.k, modelo: p.modelo, costo: p.costo, imagenes: 1, tapados: cuantos }, topesEco(a));
   try {
     const imagen = await pintar(p, pedido, i.forma);
-    await cerrar(id, { entrada: 0, salida: 0, costo: p.costo, busquedas: 0 });
+    await cerrar(id, 'eco', a.tope_mes, { entrada: 0, salida: 0, costo: p.costo, busquedas: 0 });
     return { imagen };
   } catch (e) { await fallar(id, e); throw e; }
 }

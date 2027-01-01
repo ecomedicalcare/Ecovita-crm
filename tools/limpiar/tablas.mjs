@@ -82,7 +82,7 @@ export const DUDOSAS = {
   'sistema.eco_guias': 'Se quedan las guías de trabajo que la clínica le escribió a Eco (sin nombres de personas).',
   'sistema.eco_recuerdos': 'Se queda lo que cada usuario le pidió a Eco recordar de su forma de trabajar (sin nombres de personas).',
   'sistema.recepcion_respuestas': 'Se queda lo que se le enseñó a la recepcionista en línea; se borran las preguntas de los pacientes.',
-  'sistema.eco_ia_uso': 'Se queda lo gastado en la IA de pago de Eco (sin el texto ni pacientes), para que el tope del mes siga contando.',
+  'sistema.eco_ia_uso': 'Se queda lo gastado en la IA de pago por módulo (sin el texto ni pacientes), para que el tope del mes siga contando.',
   'sistema.eco_voz_uso': 'Se queda lo gastado en la voz de ElevenLabs (cuántas letras, sin el texto ni pacientes), para que el tope del mes siga contando.',
   'documentos.plantillas': 'Se quedan los diseños de hoja y las paletas; se borran las visitas del portal y los registros de validación del QR.',
 };

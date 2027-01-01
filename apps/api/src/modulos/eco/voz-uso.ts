@@ -1,7 +1,7 @@
 import { HttpError } from '@/lib/http';
 import { ej, tx, uno } from '@/lib/pg';
 import type { Quien } from '../agenda/comun';
-import { INICIO_MES } from './ia-ajustes';
+import { INICIO_MES } from '../ia/uso';
 
 /** eco-9 · Las letras que lee ElevenLabs: se apartan antes de pedir, de una en una, para que varias a la vez no pasen del tope. */
 interface Lectura { voz: string; modelo: string; letras: number }

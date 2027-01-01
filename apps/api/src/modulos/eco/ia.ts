@@ -7,8 +7,9 @@ import { TEMAS, moduloDePagina, temaPorId } from './guia';
 import { ajustesIa } from './ia-ajustes';
 import { pintor } from './ia-imagen';
 import { leerMarcas } from './ia-marcas';
-import { BUSCAN, costoBusqueda, costoUsd } from './ia-precio';
-import { apartar, cerrar, fallar } from './ia-uso';
+import { conTope } from '../ia/uso';
+import { BUSCAN } from './ia-precio';
+import { topesEco } from './ia-uso';
 import { leer, puntuar, type Tema } from './motor';
 import { misRecuerdos } from './memoria';
 import { anotarTemaIa } from './registro';
@@ -100,20 +101,16 @@ export async function preguntarIa(q: Quien, cuerpo: unknown): Promise<RespuestaE
   const ix = await indiceActual(), l = leer(i.texto, ix, hoyRd());
   const ven = TEMAS.filter((t) => t.frases.length && puedeTema(q, t));
   const cerca = puntuar(l, ix, moduloDePagina(i.pagina)).map((x) => x.tema).filter((t) => t.frases.length && puedeTema(q, t)).slice(0, 6);
-  const system = `${reglas(puedeIa, await nombreEco())}\n\nTemas de Ecognia:\n${ven.map((t) => `${t.id}: ${t.titulo}${t.dato ? ' (cifra)' : ''}`).join('\n')}${reglasDeCasa(limpia.slice(0, recuerdos.length), guias.map((_, k) => ({ cuando: limpia[recuerdos.length + k * 2]!, haz: limpia[recuerdos.length + k * 2 + 1]! })))}`;
+  // La IA de respaldo puede no saber buscar en internet: sus reglas lo dicen
+  const nombre = await nombreEco(), busca = (p: string) => puedeIa.internet && BUSCAN.has(p);
+  const system = (web: boolean) => `${reglas({ ...puedeIa, internet: web }, nombre)}\n\nTemas de Ecognia:\n${ven.map((t) => `${t.id}: ${t.titulo}${t.dato ? ' (cifra)' : ''}`).join('\n')}${reglasDeCasa(limpia.slice(0, recuerdos.length), guias.map((_, k) => ({ cuando: limpia[recuerdos.length + k * 2]!, haz: limpia[recuerdos.length + k * 2 + 1]! })))}`;
   turnos.push({ rol: 'user', texto: `${tapado.propios.at(-1)}\n\n(Nota de Ecognia. Hoy es ${hoyRd()}.${cerca.length ? ` Temas parecidos, por si pregunta por Ecognia:\n${cerca.map(detalle).join('\n')}` : ''})` });
 
-  const largo = Math.ceil((system.length + turnos.reduce((n, t) => n + t.texto.length, 0)) / 2.5), web = puedeIa.internet;
-  const id = await apartar(q, { proveedor: c.proveedor, modelo: c.modelo, costo: costoUsd(c.modelo, largo + (web ? PAGINAS : 0), MAX_SALIDA) + (web ? BUSQUEDAS * costoBusqueda(c.proveedor) : 0) }, a);
-  let r: Awaited<ReturnType<typeof llamar>>;
-  try {
-    r = await llamar(c, { system, turnos, web, maxTokens: MAX_SALIDA, esfuerzo: 'medium' });
-    const busquedas = r.busquedas ?? 0;
-    await cerrar(id, { entrada: r.entrada, salida: r.salida, busquedas, costo: costoUsd(c.modelo, r.entrada, r.salida) + busquedas * costoBusqueda(c.proveedor) });
-  } catch (e) {
-    await fallar(id, e);
-    throw e instanceof HttpError && e.codigo === 'ia_rechazo' ? new HttpError(422, 'La IA no quiso contestar eso. Prueba a decirlo de otra forma.', 'ia_rechazo') : e;
-  }
+  const largo = Math.ceil((system(true).length + turnos.reduce((n, t) => n + t.texto.length, 0)) / 2.5);
+  const { r } = await conTope({ uid: q.uid, modulo: 'eco', c, tapados: tapado.cuantos, topes: topesEco(a),
+    techo: (k) => ({ entrada: largo + (busca(k.proveedor) ? PAGINAS : 0), salida: MAX_SALIDA, busquedas: busca(k.proveedor) ? BUSQUEDAS : 0 }),
+    hacer: (k) => llamar(k, { system: system(busca(k.proveedor)), turnos, web: busca(k.proveedor), maxTokens: MAX_SALIDA, esfuerzo: 'medium' }),
+  }).catch((e: unknown) => { throw e instanceof HttpError && e.codigo === 'ia_rechazo' ? new HttpError(422, 'La IA no quiso contestar eso. Prueba a decirlo de otra forma.', 'ia_rechazo') : e; });
 
   const x = leerMarcas(r.texto), t = x.tema ? temaPorId.get(x.tema) : undefined;
   if (t && puedeTema(q, t)) {

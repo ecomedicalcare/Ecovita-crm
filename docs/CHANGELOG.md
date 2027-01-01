@@ -4,6 +4,10 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- IA, ronda 1 «Base segura» (migración 183: `modulo` y `tapados` en `sistema.eco_ia_uso`): toda llamada a la IA de pago pasa por `conTope`
+  (`ia/uso.ts`), con tope mensual por módulo (`ia_tope_pacs|gasto|eval`, `eco_ia_tope_mes`), aviso al 80 % y respaldo (`ia_respaldo`, apagado
+  de fábrica). PACS manda con `preguntarPacs` (`pacs/ia/llamar.ts`), que tapa con `taparClinico`. OpenAI apagó gpt-5 y gpt-5-mini: los modelos
+  sugeridos pasan a gpt-6.1-terra y gpt-6-luna, y los de Gemini a gemini-3.8-flash. Pruebas `ia-1-base-segura.test.ts` y flujo 80.
 - Seguridad (auditoría por niveles, Nivel 6): `acceso/vistas-clinicas.ts` anota quién abre la ficha, la historia, una consulta, una
   evaluación, una nota o un documento médico (una vez cada 10 minutos, sin nombres); `avisos/reglas-seguridad.ts` suma avisos
   de listas completas, exportaciones fuera de horario y volumen por hora; migración 182 (`sistema.auditoria` no admite cambios
@@ -14,8 +18,8 @@
   `tools/avisos-paquetes.mjs` revisa cada lunes los paquetes de producción; `.github/dependabot.yml` solo para fallas; imágenes del
   visor con versión fija; guía `docs/rotacion-claves.md`.
 - Seguridad (auditoría por niveles, Nivel 4): `agenda/avisos/apartar.ts` aparta cada recordatorio y cada resumen diario antes
-  de enviarlo; `pacs/ia/tapar.ts` tapa los datos del paciente en todo pedido del asistente del informe y los devuelve en la
-  respuesta; `lib/tope-envios.ts` pone tope por hora al envío de documentos; mensaje neutro en el tope de reservas en línea.
+  de enviarlo; los pedidos del asistente del informe salen sin los datos del paciente (hoy en `ia/tapar-clinico.ts`, que suma
+  a las demás personas nombradas); `lib/tope-envios.ts` pone tope por hora al envío de documentos; mensaje neutro en el tope de reservas en línea.
 - Seguridad (auditoría por niveles, Nivel 3): `sinFormula` (`packages/shared/src/csv.ts`) en todas las exportaciones CSV;
   `sinMetadatos` (`lib/metadatos.ts`) dentro de `guardarArchivo` y Gasto Express (JPG, PNG y WEBP, conserva la orientación);
   `sandbox` en las vistas previas y `resumenError` en los registros del panel y las cifras.

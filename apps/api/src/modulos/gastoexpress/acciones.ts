@@ -1,3 +1,4 @@
+import { HttpError } from '@/lib/http';
 import type { GxDatos, GxLectura, GxRegla, GxResumen, GxUltimo } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -6,7 +7,7 @@ import { registrarLog } from '../perfil/registro';
 import { dinero, err, exigir, puede, s, type Quien } from '../tesoreria/comun';
 import { clasificar, conceptosGx, origenesGx, origenSugerido } from './clasificar';
 import { descartarTemporal, guardarTemporal } from './comprobante';
-import { FallaIa, iaGx, llamarGx, promptSistema, topeDia, usadasHoy } from './ia';
+import { iaGx, llamarGx, promptSistema, topeDia, usadasHoy } from './ia';
 import { hoyRD, leerTexto, norm, sanear } from './lector';
 
 /**
@@ -57,13 +58,14 @@ export async function leerGx(q: Quien, b: Buffer, p: Peticion): Promise<GxLectur
   if (!ia) return vacio('Sin IA: se leerá en tu teléfono.');
   const tope = await topeDia();
   if ((await usadasHoy(q.uid)) >= tope) return vacio(tope > 0 ? `Llegaste al tope de ${tope} lecturas con IA por hoy. Se leerá en tu teléfono.` : 'La lectura con IA está en 0 por día. Se leerá en tu teléfono.');
-  let d: Record<string, unknown>;
+  let d: Record<string, unknown>, con: string;
   try {
-    d = await llamarGx(ia, promptSistema(await conceptosGx()), `Lee este comprobante y registra el gasto. Hoy es ${hoyRD()}.`, { mime: t.mime, b64: t.datos.toString('base64') });
+    const l = await llamarGx(q.uid, ia, promptSistema(await conceptosGx()), `Lee este comprobante y registra el gasto. Hoy es ${hoyRD()}.`, { mime: t.mime, b64: t.datos.toString('base64') });
+    d = l.r.datos; con = l.c.proveedor;
   } catch (e) {
-    return vacio(e instanceof FallaIa ? `${e.message} Se leerá en tu teléfono.` : 'La IA no respondió bien. Se leerá en tu teléfono.');
+    return vacio(e instanceof HttpError ? `${e.message} Se leerá en tu teléfono.` : 'La IA no respondió bien. Se leerá en tu teléfono.');
   }
-  await registrarLog(q.uid, 'gasto_express_ia', 'tesoreria', `Leyó un comprobante con IA (${ia.proveedor})`, p);
+  await registrarLog(q.uid, 'gasto_express_ia', 'tesoreria', `Leyó un comprobante con IA (${con})`, p);
   return respuesta(d as Partial<GxDatos>, '', 'ia', d.es_comprobante === false ? 'No parece un comprobante. Revisa los datos o toma otra foto.' : null, t.token);
 }
 
@@ -75,11 +77,11 @@ export async function interpretarGx(q: Quien, i: Record<string, unknown>, p: Pet
   const ia = modo === 'ocr' ? null : await iaGx('texto');
   if (ia && (await usadasHoy(q.uid)) < (await topeDia())) {
     try {
-      const d = await llamarGx(ia, promptSistema(await conceptosGx()), `Hoy es ${hoyRD()} (${DIAS[new Date(`${hoyRD()}T12:00:00Z`).getUTCDay()]}). La persona ${modo === 'voz' ? 'dictó' : 'escribió'} este gasto:\n«${txt}»`, null);
-      await registrarLog(q.uid, 'gasto_express_ia', 'tesoreria', `Interpretó un gasto ${modo === 'voz' ? 'dictado' : 'escrito'} con IA (${ia.proveedor})`, p);
+      const { r: { datos: d }, c } = await llamarGx(q.uid, ia, promptSistema(await conceptosGx()), `Hoy es ${hoyRD()} (${DIAS[new Date(`${hoyRD()}T12:00:00Z`).getUTCDay()]}). La persona ${modo === 'voz' ? 'dictó' : 'escribió'} este gasto:\n«${txt}»`, null);
+      await registrarLog(q.uid, 'gasto_express_ia', 'tesoreria', `Interpretó un gasto ${modo === 'voz' ? 'dictado' : 'escrito'} con IA (${c.proveedor})`, p);
       return respuesta(d as Partial<GxDatos>, txt, 'ia', null, tk);
     } catch (e) {
-      return respuesta(leerTexto(txt), txt, 'local', `${e instanceof FallaIa ? e.message : 'La IA no respondió bien.'} Se usó el lector integrado.`, tk);
+      return respuesta(leerTexto(txt), txt, 'local', `${e instanceof HttpError ? e.message : 'La IA no respondió bien.'} Se usó el lector integrado.`, tk);
     }
   }
   return respuesta(leerTexto(txt, modo === 'ocr'), modo === 'ocr' ? '' : txt, 'local', modo === 'ocr' ? 'Leído en tu teléfono: revisa bien los montos.' : null, tk);
