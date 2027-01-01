@@ -1,0 +1,24 @@
+# Revisa una vez por semana los paquetes que llegan a producción. Si aparece una falla alta o crítica que no está
+# anotada en tools/avisos-paquetes.mjs, la corrida queda en rojo y GitHub avisa por correo. No cambia nada.
+name: Avisos de paquetes
+
+on:
+  schedule:
+    - cron: '0 11 * * 1'   # lunes 7:00 a. m. en Santo Domingo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        with:
+          node-version: 20
+      - run: node tools/avisos-paquetes.mjs
