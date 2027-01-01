@@ -12,24 +12,27 @@ import { costoBusqueda, costoUsd } from '../eco/ia-precio';
  */
 export const INICIO_MES = `(date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')`;
 export const INICIO_DIA = `(date_trunc('day', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')`;
+const CUENTA_HOY = `imagenes = 0 AND creado_en >= ${INICIO_DIA} AND (estado <> 'fallo' OR costo_usd > 0)`;
 const CANDADO = 'SELECT pg_advisory_xact_lock(hashtext(\'eco_ia_uso\'))';
 const def = (k: ModuloIa) => MODULOS_IA.find((m) => m.k === k)!;
 export const topeMes = (k: ModuloIa) => cfgNum(def(k).tope, def(k).def, TOPE_IA.min, TOPE_IA.max);
 
 export interface Reserva { /** null: lo pidió un paciente, sin sesión. */ uid: number | null; modulo: ModuloIa; proveedor: string; modelo: string; costo: number; imagenes?: number; tapados?: number }
-/** `dia`: preguntas por persona (solo Eco). `dice`: cómo se explica cada tope a quien preguntó. */
-export interface Topes { mes: number; dia?: number; dice?: { mes: () => Promise<string>; dia: () => Promise<string> } }
+/** `dia`: preguntas por persona. `diaTodos`: las de todo el módulo. `dice`: cómo se explica cada tope a quien preguntó. */
+export interface Topes { mes: number; dia?: number; diaTodos?: number; dice?: { mes?: () => Promise<string>; dia?: () => Promise<string> } }
 
 /** Aparta de una en una. Una imagen gasta del mes, pero no cuenta como pregunta. */
 export async function apartar(x: Reserva, tope: Topes): Promise<number> {
   try {
     return await tx(async (t) => {
       await ej(CANDADO, {}, t);
-      const u = await uno<{ mes: string; hoy: string }>(`SELECT coalesce(sum(costo_usd), 0) AS mes,
-          count(*) FILTER (WHERE usuario_id = :uid AND imagenes = 0 AND creado_en >= ${INICIO_DIA} AND (estado <> 'fallo' OR costo_usd > 0)) AS hoy
+      const u = await uno<{ mes: string; hoy: string; hoy_todos: string }>(`SELECT coalesce(sum(costo_usd), 0) AS mes,
+          count(*) FILTER (WHERE usuario_id = :uid AND ${CUENTA_HOY}) AS hoy, count(*) FILTER (WHERE ${CUENTA_HOY}) AS hoy_todos
         FROM sistema.eco_ia_uso WHERE modulo = :modulo AND creado_en >= ${INICIO_MES}`, { uid: x.uid, modulo: x.modulo }, t);
-      if (tope.dia !== undefined && !x.imagenes && Number(u?.hoy ?? 0) >= tope.dia) throw new HttpError(429, (await tope.dice?.dia()) ?? 'Llegaste a tu tope de hoy.', 'ia_tope_dia');
-      if (Number(u?.mes ?? 0) + x.costo > tope.mes) throw new HttpError(429, (await tope.dice?.mes()) ?? `La IA de ${def(x.modulo).t} llegó a su tope de este mes. El superadministrador puede subirlo en Configuración › IA y APIs.`, 'ia_tope_mes');
+      // N4-13: se cuenta aquí, con el candado, para que varias a la vez tampoco pasen del tope del día
+      const llena = (tope.dia !== undefined && Number(u?.hoy ?? 0) >= tope.dia) || (tope.diaTodos !== undefined && Number(u?.hoy_todos ?? 0) >= tope.diaTodos);
+      if (llena && !x.imagenes) throw new HttpError(429, (await tope.dice?.dia?.()) ?? 'Llegaste a tu tope de hoy.', 'ia_tope_dia');
+      if (Number(u?.mes ?? 0) + x.costo > tope.mes) throw new HttpError(429, (await tope.dice?.mes?.()) ?? `La IA de ${def(x.modulo).t} llegó a su tope de este mes. El superadministrador puede subirlo en Configuración › IA y APIs.`, 'ia_tope_mes');
       const f = await uno<{ id: number }>(`INSERT INTO sistema.eco_ia_uso (usuario_id, modulo, proveedor, modelo, costo_usd, imagenes, tapados)
         VALUES (:uid, :modulo, :proveedor, :modelo, :costo, :imagenes, :tapados) RETURNING id`, { ...x, imagenes: x.imagenes ?? 0, tapados: x.tapados ?? 0 }, t);
       return Number(f?.id);

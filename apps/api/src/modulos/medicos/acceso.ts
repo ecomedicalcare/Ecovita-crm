@@ -7,7 +7,8 @@ import { hayColumna, hayTabla, uno } from '../pacientes/filtros';
  * Quién puede qué en Médicos:
  * · ver todos: superadmin o puede_ver_medicos · ver uno: además, el propio médico (su consultorio)
  * · editar: superadmin, puede_editar_medicos o el propio médico · activar/desactivar: superadmin o puede_editar_medicos
- * · crear médicos para otros y vincular usuarios: solo el superadmin · crear SU propio perfil: cualquiera (md_autoperfil)
+ * · crear médicos para otros y vincular usuarios: solo el superadmin · crear SU propio perfil: cualquiera (md_autoperfil), y queda
+ *   inactivo hasta que lo active otra persona (N2-06)
  * · papelera: superadmin o puede_eliminar_medicos · especialidades: superadmin o Configuración › Médicos y especialidades
  */
 export interface Quien { uid: number; claims: AccessClaims }

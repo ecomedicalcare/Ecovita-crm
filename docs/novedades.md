@@ -18,6 +18,10 @@
 ## 1-ene-2027
 - Nuevo · Recetas y Órdenes: al corregir un documento ya emitido se guarda cómo estaba antes, con la fecha y quién lo corrigió.
   Se ve al abrir el documento, en «Versiones anteriores».
+- Mejora · Mi perfil: si cambias tu correo, el nuevo empieza a valer cuando abres el enlace que te llega. Un error al escribirlo ya no
+  deja la cuenta sin recuperación.
+- Mejora · Médicos: el perfil de médico que una persona crea para sí queda inactivo hasta que alguien del centro lo active. Llega un
+  aviso de seguridad cuando hay uno por activar, y un médico inactivo no puede emitir documentos.
 - Mejora · Seguridad: Ecognia pide tu contraseña antes de crear usuarios, cambiar permisos o accesos, exportar la lista de
   pacientes o bajar varias historias juntas. Después de ponerla no la vuelve a pedir en 10 minutos.
 - Mejora · Mi perfil: para quitar la verificación en dos pasos o crear códigos de respaldo nuevos hace falta también un código.

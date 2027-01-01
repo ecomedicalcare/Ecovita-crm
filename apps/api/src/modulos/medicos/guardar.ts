@@ -64,17 +64,18 @@ export async function crear(quien: Quien, entrada: unknown, p: Peticion): Promis
     if (usuario && (await uno('SELECT id FROM clinico.medicos WHERE usuario_id = :u AND deleted_at IS NULL LIMIT 1', { u: usuario }))) return err('Ese usuario ya tiene un médico vinculado.');
     cols.usuario_id = usuario;
   }
-  cols.activo = true;
+  // N2-06: el que crea cada quien para sí queda inactivo y sin permisos hasta que alguien del centro lo active
+  cols.activo = !propio;
   const id = await tx(async (t) => {
     const res = await fila<{ id: number }>(`INSERT INTO clinico.medicos (${Object.keys(cols).join(', ')}) VALUES (${Object.keys(cols).map((k) => `:${k}`).join(', ')}) RETURNING id`, cols, t);
     const nuevo = Number(res!.id);
     if (d.horarios) await guardarHorarios(nuevo, d.horarios, t);
-    await darPortal(cols.usuario_id, t);
+    if (!propio) await darPortal(cols.usuario_id, t);
     return nuevo;
   });
   if (cols.usuario_id) olvidarEstado(Number(cols.usuario_id));
-  await registrarLog(quien.uid, 'crear_medico', 'medicos', `Médico ID ${id}: ${nombreDe(d)} creado${propio ? ' (perfil propio)' : ''}`, p, { referencia: id, nuevos: cols });
-  return { success: true, id, mensaje: `${tituloMedico(d.sexo)} ${nombreDe(d)} registrado.${propio ? ' Ya puedes ver tus pacientes y tu agenda.' : ''}` };
+  await registrarLog(quien.uid, propio ? 'crear_mi_perfil_medico' : 'crear_medico', 'medicos', `Médico ID ${id}: ${nombreDe(d)} creado${propio ? ' (perfil propio, por activar)' : ''}`, p, { referencia: id, nuevos: cols });
+  return { success: true, id, mensaje: `${tituloMedico(d.sexo)} ${nombreDe(d)} registrado.${propio ? ' Cuando alguien del centro lo active podrás atender y firmar.' : ''}` };
 }
 
 export async function editar(quien: Quien, id: number, entrada: unknown, p: Peticion): Promise<RespuestaMedicos> {
@@ -110,10 +111,15 @@ export async function horario(quien: Quien, id: number, hs: Horario[], p: Petici
 
 export async function alternarActivo(quien: Quien, id: number, p: Peticion): Promise<RespuestaMedicos> {
   exigir(permisos(quien).editarRol);
-  const m = await uno<Record<string, unknown>>('SELECT id, activo, nombre, apellido FROM clinico.medicos WHERE id = :id AND deleted_at IS NULL', { id });
+  const m = await uno<Record<string, unknown>>('SELECT id, activo, nombre, apellido, usuario_id FROM clinico.medicos WHERE id = :id AND deleted_at IS NULL', { id });
   if (!m) return err('Médico no encontrado.');
   const nuevo = Number(m.activo) ? 0 : 1;
-  await q('UPDATE clinico.medicos SET activo = :a WHERE id = :id', { a: !!nuevo, id });
+  if (nuevo && Number(m.usuario_id) === quien.uid) exigir(permisos(quien).admin, 'Tu propio perfil lo activa otra persona del centro.');
+  await tx(async (t) => {
+    await q('UPDATE clinico.medicos SET activo = :a WHERE id = :id', { a: !!nuevo, id }, t);
+    if (nuevo) await darPortal(m.usuario_id, t);
+  });
+  if (m.usuario_id) olvidarEstado(Number(m.usuario_id));
   await registrarLog(quien.uid, 'toggle_medico', 'medicos', `Médico ${nombreDe(m)} -> activo=${nuevo}`, p, { referencia: id });
   return { success: true, activo: !!nuevo, mensaje: nuevo ? 'Médico activado.' : 'Médico desactivado.' };
 }

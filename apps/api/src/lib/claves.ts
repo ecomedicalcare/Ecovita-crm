@@ -7,7 +7,7 @@ import { env } from './env';
  * la suya. Para cambiar un secreto sin sacar a nadie, el viejo se deja un tiempo en su variable `…_ANTERIOR`
  * (docs/rotacion-claves.md): se acepta al leer, pero lo nuevo se firma siempre con el actual.
  */
-export type UsoClave = 'acceso' | 'imagenes' | 'pase-documento' | 'portal' | 'huella-ip' | 'mi-cita';
+export type UsoClave = 'acceso' | 'imagenes' | 'pase-documento' | 'portal' | 'huella-ip' | 'mi-cita' | 'cambio-correo';
 
 export const derivar = (secreto: string, uso: UsoClave) => Buffer.from(hkdfSync('sha256', secreto, 'ecognia', uso, 32));
 

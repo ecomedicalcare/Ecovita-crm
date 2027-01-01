@@ -46,10 +46,23 @@ jobs:
       - name: Instalar, revisar y empaquetar
         if: steps.secretos.outputs.listo == 'true'
         run: |
-          npm ci
+          npm ci --ignore-scripts   # N5-07: ningún paquete ejecuta programas al instalarse
           npm run typecheck
           bash tools/escanear-secretos.sh
           bash tools/empaquetar-smarterasp.sh
+
+      # N5-07: la lista de componentes de cada versión publicada (SBOM), para saber si un aviso nuevo nos toca
+      - name: Lista de componentes (SBOM)
+        if: steps.secretos.outputs.listo == 'true'
+        run: npm sbom --omit=dev --sbom-format=cyclonedx > componentes.json
+
+      - name: Guardar la lista de componentes
+        if: steps.secretos.outputs.listo == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: componentes-${{ github.sha }}
+          path: componentes.json
+          retention-days: 90
 
       - name: Subir por FTP
         if: steps.secretos.outputs.listo == 'true'

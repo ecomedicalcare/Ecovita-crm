@@ -18,7 +18,7 @@ export function SinPerfil({ op, crear }: { op: OpcionesMedicos; crear: () => voi
         {op.autoperfil ? (
           <>
             <Boton variante="primary" tamano="lg" icono="user-round-plus" onClick={crear}>Crear mi perfil</Boton>
-            <p className="m-0 text-xs text-muted-foreground">Queda vinculado a tu usuario. El superadministrador puede revisarlo y editarlo.</p>
+            <p className="m-0 text-xs text-muted-foreground">Queda vinculado a tu usuario. Podrás atender y firmar cuando alguien del centro lo active.</p>
           </>
         ) : (
           <p className="m-0 flex items-center gap-2 text-xs text-muted-foreground"><Icono n="shield-check" /> En este centro los perfiles de médico los crea el superadministrador. Pídele que vincule tu perfil a tu usuario.</p>
