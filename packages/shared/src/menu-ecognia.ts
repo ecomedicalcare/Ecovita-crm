@@ -51,9 +51,10 @@ const NUEVOS: ModuloMenu[] = [
     kw: 'apps aplicaciones vista iconos lanzador modulos inicio celular',
   },
   {
-    // eco-8b (Carlos, 26-dic-2026): lo que escriben los pacientes por WhatsApp, Instagram y Messenger
-    k: 'conversaciones', l: 'Conversaciones', i: 'messages-square', u: 'conversaciones', g: 'Operaciones', p: 'puede_atender_conversaciones',
-    kw: 'conversaciones mensajes chat whatsapp instagram messenger facebook recepcionista contestar bandeja pacientes',
+    // Comunicación (Carlos, 1-ene-2027): la bandeja (eco-8b), la recepcionista y los canales en un solo menú. La clave sigue siendo
+    // `conversaciones`: de ella cuelgan el contador, el color, el recorrido y los favoritos de cada quien
+    k: 'conversaciones', l: 'Comunicación', i: 'messages-square', u: 'comunicacion', act: ['comunicacion', 'conversaciones'], g: 'Operaciones', p: 'puede_atender_conversaciones',
+    kw: 'comunicacion conversaciones canales mensajes chat whatsapp instagram messenger facebook recepcionista contestar bandeja pacientes',
   },
   {
     k: 'recetas', l: 'Recetas', i: 'pill', u: 'recetas', g: GRUPO_DOCUMENTOS, p: PERM_IND,

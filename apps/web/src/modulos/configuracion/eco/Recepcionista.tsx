@@ -8,24 +8,23 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
-import { Bandeja } from './Bandeja';
-import { Canales } from './Canales';
 import { GraficaRecepcion } from './GraficaRecepcion';
 import { hacer, usd, usePaginas } from './comun';
 import { ProbarRecepcion } from './ProbarRecepcion';
 import { ModalRespuesta, type RespuestaEnEdicion } from './ModalRespuesta';
 
-/** eco-8 · Configuración › Asistente IA › Recepcionista: encenderla, quién llama a los pacientes y lo que contesta. */
+/** eco-8 · Comunicación › Recepcionista: encenderla, quién llama a los pacientes y lo que contesta. */
 function Formulario({ d }: { d: PanelRecepcion }) {
   const [a, setA] = useState<AjustesRecepcion>({ activa: d.activa, saludo: d.saludo, usuario_id: d.usuario_id, ia: d.ia, citas: d.citas });
   const [ocupado, setOcupado] = useState(false), [error, setError] = useState('');
+  const sucio = (Object.keys(a) as (keyof AjustesRecepcion)[]).some((k) => a[k] !== d[k]);
   const guardar = async () => {
     setOcupado(true); setError('');
     try { toast('ok', await api.guardarRecepcion(a)); } catch (e) { setError((e as Error).message); } finally { setOcupado(false); }
   };
   return (
     <Card className="gap-6 p-6 max-sm:p-4">
-      <form className="flex flex-col gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <form data-cfg-sucio={sucio ? '' : undefined} className="flex flex-col gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
           <Interruptor checked={a.activa} onChange={(e) => setA({ ...a, activa: e.target.checked })} etiqueta="Recepcionista en la página de reservas" />
           <p className="m-0 text-sm text-muted-foreground">Contesta a los pacientes con tus servicios, precios, horario y turnos libres. No da consejos médicos ni enseña datos de nadie. <a className="text-primary underline dark:text-primary-claro underline-offset-4" href="/reservar?ayuda=1" target="_blank" rel="noopener">Ver la página</a></p>
@@ -108,8 +107,6 @@ export function Recepcionista() {
       <GraficaRecepcion serie={d.serie} />
       <Formulario d={d} />
       <ProbarRecepcion conIa={d.con_ia} encendida={d.ia} />
-      <Canales />
-      <Bandeja />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Alternar etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: 'Sin respuesta' }, { valor: 'respuestas', etiqueta: 'Tus respuestas' }]} />
         <Boton className="max-sm:w-full pointer-coarse:min-h-12" onClick={() => setEdita({ id: 0, clave: '', pregunta: '', respuesta: '' })}>Nueva respuesta</Boton>

@@ -55,7 +55,7 @@ export const ACCIONES = {
     ['h2:Cobertura del catálogo', 'Lo que falta', 'Te dice qué estudios todavía no tienen plantilla.'],
   ],
   conversaciones: [
-    ['radiogroup:Qué conversaciones ver', 'Cuáles ver', 'En Por contestar están los pacientes que piden hablar con una persona.'],
+    ['group:Qué conversaciones ver', 'Cuáles ver', 'En Por contestar están los pacientes que piden hablar con una persona.'],
     ['input:Buscar por nombre', 'Buscar', 'Escribe el nombre o el teléfono y encuentra la conversación.'],
     ['region:Lista de conversaciones', 'Las conversaciones', 'Toca una para leerla y contestar. Cuando termines, se la devuelves a la recepcionista.'],
   ],

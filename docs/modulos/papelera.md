@@ -106,7 +106,7 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 - **Decisiones de Carlos (1-ene-2027, «acepto las recomendaciones»):**
   - Una cita vuelve aunque otra tenga su hora, **como sobrecupo**, solo para quien tiene «Agendar sobrecupo»
     (`puede_agendar_sobrecupo`): `restaurar` acepta `sobrecupo: true`; sin él contesta 409 `hora_ocupada` (o `choque` a quien no puede).
-  - Una cuenta o un ítem **desactivado** antes de borrarse vuelve desactivado. Migración **192** (`usuarios.activo_antes`,
+  - Una cuenta o un ítem **desactivado** antes de borrarse vuelve desactivado. Migración **193** (`usuarios.activo_antes`,
     `items.estatus_antes`); lo que ya estaba en la papelera no lo tenía anotado y vuelve activo, como antes.
 - **Pantalla `/papelera`** (`apps/web/src/modulos/papelera/`), según el boceto aprobado, que sale de `/kit`: «Todo» y una pestaña por
   módulo, filtros, lista con lote, panel Ver y una ventana con lo que no volvió y por qué. En la dirección: `?tab ?q ?por ?vence ?p`.

@@ -3,6 +3,7 @@
  * conectan en Configuraciones; contesta, manda el enlace con el turno, avisa de una emergencia, pasa a una persona y la clínica
  * sigue en Conversaciones. Todo ficticio; al terminar quedan apagados.
  */
+import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
@@ -80,8 +81,11 @@ const conectar = async (page: Page, canal: string, token: string) => {
 };
 test('se conectan en Configuraciones y no se encienden con un token malo', async ({ page, request }) => {
   await entrar(page);
+  // El camino viejo lleva al nuevo
   await page.goto('/configuracion/inteligencia?s=asistente');
   await page.getByRole('tab', { name: 'Recepcionista' }).click();
+  await page.getByRole('link', { name: 'Abrir Canales' }).click();
+  await expect(page).toHaveURL(/\/comunicacion\?s=canales$/);
   const zona = page.getByRole('region', { name: 'WhatsApp, Instagram y Messenger' });
   await expect(zona.getByText('Apagado')).toHaveCount(3);
   const m = await conectar(page, 'WhatsApp', 'malo');
@@ -131,7 +135,7 @@ test('una emergencia va al 911 y el mismo mensaje no se contesta dos veces', asy
 test('pide una persona: la recepcionista se calla y la clínica sigue en Conversaciones', async ({ page, request }) => {
   expect(dicho(await escribe(request, wa(TEL, texto('quiero hablar con una persona'))))).toContain('alguien de la clínica');
   await entrar(page);
-  await page.goto('/conversaciones');
+  await page.goto('/comunicacion');
   const lista = page.getByRole('region', { name: 'Lista de conversaciones' });
   await lista.getByLabel('Buscar por nombre, teléfono o mensaje').fill(TEL.slice(1));
   await lista.getByRole('button', { name: /Ana Ficticia/ }).click();
@@ -180,7 +184,7 @@ test('por Messenger contesta igual, se filtra en la bandeja y la clínica sigue'
   const antes = enviados.length;
   expect((await meta(request, ms({ message: { mid: `ms-${sufijo}-2`, text: 'Hola' } }, '9999'))).status()).toBe(200);
   await entrar(page);
-  await page.goto('/conversaciones');
+  await page.goto('/comunicacion');
   const lista = page.getByRole('region', { name: 'Lista de conversaciones' });
   await lista.getByRole('combobox', { name: 'Canal' }).click();
   await page.getByRole('option', { name: 'Messenger' }).click();
@@ -195,6 +199,35 @@ test('por Messenger contesta igual, se filtra en la bandeja y la clínica sigue'
   await meta(request, ms({ sender: { id: '7001' }, recipient: { id: PSID }, message: { mid: `ms-${sufijo}-3`, text: 'Le escribo desde la página', is_echo: true } }));
   await expect(chat.getByText('Le escribo desde la página')).toBeVisible({ timeout: 15_000 });
   await expect(chat.getByText(/Desde la página de Facebook/)).toBeVisible();
+});
+
+test('un solo menú: el enlace viejo abre la misma conversación y quien solo atiende no ve la configuración', async ({ page, request }) => {
+  const { id } = (await (await sesion(request)).leer('conversaciones/listar?ver=todas&q=Rosa')).filas[0] as { id: number };
+  await entrar(page);
+  await page.goto(`/conversaciones?ver=${id}`);
+  await expect(page).toHaveURL(new RegExp(`/comunicacion\\?ver=${id}$`));
+  await expect(page.getByRole('region', { name: 'Conversación con Rosa Instagram' })).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveText(['Conversaciones', 'Recepcionista', 'Canales']);
+  // Con ajustes a medio cambiar, pregunta antes de soltar la pestaña
+  await page.getByRole('tab', { name: 'Canales' }).click();
+  await page.getByLabel('Avisar cuando espere más de (minutos)').fill('77');
+  await page.getByRole('tab', { name: 'Recepcionista' }).click();
+  await page.getByRole('button', { name: 'Salir sin guardar' }).click();
+  await expect(page).toHaveURL(/s=recepcionista$/);
+  const permiso = (q: string) => execFileSync('psql', ['-qAt', '-v', 'ON_ERROR_STOP=1', '-d', process.env.PGDATABASE!, '-c', q]);
+  permiso("INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT id, 'puede_atender_conversaciones' FROM seguridad.usuarios WHERE usuario = 'e2e-medico' ON CONFLICT DO NOTHING");
+  try {
+    const otra = await page.context().browser()!.newPage({ baseURL: 'http://localhost:5173' });
+    await entrar(otra, 'e2e-medico');
+    await otra.goto('/comunicacion?s=canales');
+    await expect(otra.getByRole('region', { name: 'Lista de conversaciones' })).toBeVisible();
+    await expect(otra.getByRole('tab')).toHaveCount(0);
+    await expect(otra.getByRole('button', { name: /^Configurar/ })).toHaveCount(0);
+    expect((await request.get('/api/eco/admin/canales', { headers: (await sesion(request, 'e2e-medico')).headers })).status()).toBe(403);
+    await otra.close();
+  } finally {
+    permiso("DELETE FROM seguridad.usuario_permisos p USING seguridad.usuarios u WHERE u.id = p.usuario_id AND u.usuario = 'e2e-medico' AND p.permiso = 'puede_atender_conversaciones'");
+  }
 });
 
 test('sin el permiso no se leen', async ({ request }) => {

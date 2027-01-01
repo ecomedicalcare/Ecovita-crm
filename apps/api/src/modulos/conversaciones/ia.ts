@@ -61,7 +61,7 @@ export function preciosDudosos(texto: string, fuentes: string): string[] {
 }
 
 async function pedir(q: Quien, cuerpo: unknown, que: 'sugerir' | 'resumir', p: Peticion) {
-  if (!(await iaBandeja())[que]) throw new HttpError(403, 'Está apagado. El superadministrador lo enciende en Configuración › Asistente IA › Recepcionista.', 'ia_apagada');
+  if (!(await iaBandeja())[que]) throw new HttpError(403, 'Está apagado. El superadministrador lo enciende en Comunicación › Canales.', 'ia_apagada');
   if (!(await permitir(`chat-ia:${q.uid}`, 15, 60))) throw new HttpError(429, 'Vas muy rápido. Espera un momento.', 'limite');
   const d = await abrir(q, idDe((cuerpo as { id?: unknown })?.id));
   if (!d.mensajes.some((m) => m.autor === 'paciente')) throw new HttpError(422, 'El paciente todavía no ha escrito nada.', 'vacia');

@@ -218,7 +218,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > expediente (2ª ed., 2023) pide conservación indefinida y que lo electrónico no se elimine (8.3 y 8.14 g): confirma P2.
 > **pap-2 hecha:** `POST /api/papelera/restaurar` en los 21 tipos (cada uno con la función de su módulo), con cascada, choques y 24 h
 > de quien borró; sin migración. **pap-3 hecha:** pantalla `/papelera`, menú, contador, sobrecupo al restaurar y
-> lo desactivado vuelve desactivado (migración **192**). **Sigue pap-4** (borrar para siempre y vaciar): antes, el abogado valida
+> lo desactivado vuelve desactivado (migración **193**). **Sigue pap-4** (borrar para siempre y vaciar): antes, el abogado valida
 > los plazos y Carlos decide si la evaluación anulada se protege. Leer `docs/modulos/papelera.md` («Hecho en pap-3») y el plan §8.
 
 > **Corte lim-2 HECHO (30-dic) y envíos en producción (31-dic).** Ecognia corre en https://ecognia.ecomedicc.do con la base
@@ -234,7 +234,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 > **Respaldos · res-2 (1-ene).** Copia en OneDrive del respaldo diario y de los archivos subidos, cifrada, desde
 > `/base-datos` (`modulos/respaldos/nube/`, migración 180, `docs/plan-respaldos.md` §8). Usa la app de Microsoft del login y
-> su misma dirección de retorno. Falta que Carlos toque «Conectar OneDrive» en producción. Sigue res-3.
+> su misma dirección de retorno. Conectado en producción el 1-ene. res-3 hecha el mismo día (§9 del plan).
 
 > **`map-1` · Vista aplicaciones (30-dic).** Preferencia `navegacion` (`lateral` | `apps`) en Personalizar › Menú, `data-nav`
 > en `<html>` desde `prepintado.ts`, `marco/navegacion.ts` (`useNavegacion`, `ponerNavegacion`, que pasa por
@@ -277,9 +277,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
 >
+> **Comunicación, ronda 2 · Un solo menú (1-ene-2027).** «Conversaciones» pasa a «Comunicación» (`/comunicacion`) con las pestañas Conversaciones,
+> Recepcionista y Canales; las dos últimas, solo del superadministrador. Sin migración. Detalle en `docs/modulos/conversaciones.md`.
+>
 > **Comunicación, ronda 1 · Messenger (1-ene-2027).** Tercer canal de Conversaciones, igual que Instagram, apagado de fábrica (migración 189).
-> Detalle en `docs/modulos/conversaciones.md`. Falta conectarlo con la página real. Siguen, cada una con el sí de Carlos: un solo menú «Comunicación»,
-> todo en el mismo hilo, Automatizaciones, Plantillas juntas y Campañas.
+> Detalle en `docs/modulos/conversaciones.md`. Falta conectarlo con la página real. Siguen, cada una con el sí de Carlos: todo en el mismo hilo, Automatizaciones, Plantillas juntas y Campañas.
 >
 > **Micrófono de Eco sin descargas (1-ene-2027).** ElevenLabs con la clave de la voz y, de respaldo, el dictado del navegador; opción «Solo
 > gratis» y tope de minutos (migración 188). Detalle en `docs/modulos/eco.md`. Falta probarlo con la clave real y en un iPhone.
@@ -434,7 +436,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > en `/base-datos` › Respaldos y herramienta para restaurar en una base vacía (`docs/restaurar-respaldo.md`). Migración
 > **148** (la 149 es del Consultorio; la siguiente es la 150). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
 > recuperación en producción y descargue un respaldo antes de lim-2 (30-dic), más la copia por FTP de la carpeta privada.
-> res-2 hecha el 1-ene (arriba). Sigue res-3: prueba mensual automática de restaurar.
+> res-2 hecha el 1-ene (arriba). res-3 (prueba mensual automática de restaurar) hecha el 1-ene.
 
 > **Parte B · Evaluación médica, fallas primero (24-dic, Carlos: «tiene varios inconvenientes»).** Lo lleva esta cuenta;
 > **Pacientes lo lleva la otra** (aquí quedó un avance sin PR en la rama `claude/project-thread-xmkxsy`). Corregidas 9
@@ -1361,7 +1363,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 
 ### En curso
 - **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-3 (pantalla) en la rama
-  `claude/project-thread-osglvr`, migración **192**. Se fusiona después del PR 737 (seguridad, migración 191).
+  `claude/project-thread-osglvr`, migración **193**. Se fusiona después del PR 737 (seguridad, migración 192).
   Trampas: los tipos de la general llevan sufijo `General` porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API
   importan con ruta relativa y mockean `@/lib/pg` y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs`; un tipo nuevo
   va en `TIPOS_PAPELERA`, `TIPOS_SQL` y `DEVOLVER`. El PR 737 usa la migración 191 y los flujos 87 y 88.

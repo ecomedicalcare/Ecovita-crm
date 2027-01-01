@@ -9,7 +9,7 @@ import { FinDeNavegacion, Marco } from '@/marco/Marco';
 import { Callado, PantallaCaida } from '@/marco/Fallo';
 import { Eco } from '@/marco/eco/Eco';
 import { PaginaPendiente } from '@/marco/PaginaPendiente';
-import { RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
+import { RedirConversaciones, RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
 import { prepintarMarco } from '@/marco/prepintado';
 import { adelantarArranque } from '@/marco/arranque';
 import { escucharErroresGlobales } from '@/lib/reportarError';
@@ -120,6 +120,7 @@ const router = createBrowserRouter(
         ))}
         {/* Rutas viejas del menú → las nuevas de Documentos médicos */}
         <Route path="/indicaciones" element={<RedirIndicaciones />} />
+        <Route path="/conversaciones" element={<RedirConversaciones />} />
         <Route path="/documentos_legales" element={<RedirMedicoLegales />} />
         <Route path="/documentos-legales" element={<RedirMedicoLegales />} />
         {/* S8 (RES-017): /finanzas no es un módulo; lleva a Reportes › Finanzas en vez de caer en el Inicio sin avisar */}
