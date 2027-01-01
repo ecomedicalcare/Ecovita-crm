@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
+import { GastoIa, RespaldoIa } from './GastoIa';
 import { MedicionBanco } from './MedicionBanco';
 
 /**
@@ -21,8 +22,11 @@ const USOS: { k: keyof Omit<Usos, 'servidor'>; t: string; d: string; ruta: strin
   { k: 'eco', t: 'Asistente IA', d: 'Contesta lo que el asistente no sabe, con permiso y tope', ruta: '/configuracion/inteligencia?s=asistente', icono: 'message-circle' },
 ];
 
+const conClave = (s: Seccion, k: string, servidor: boolean) =>
+  !!(s.d?.extra as { secretos?: Record<string, boolean> } | undefined)?.secretos?.[proveedorIa(k).clave] || (k === 'claude' && servidor);
+
 function TarjetaProveedor({ s, p, elegido, servidor }: { s: Seccion; p: DefProveedorIa; elegido: boolean; servidor: boolean }) {
-  const guardada = !!(s.d?.extra as { secretos?: Record<string, boolean> } | undefined)?.secretos?.[p.clave] || (p.k === 'claude' && servidor);
+  const guardada = conClave(s, p.k, servidor);
   return (
     <Tarjeta icono="key-round" tinte={elegido ? 'violet' : 'blue'} titulo={`${p.t} · ${p.empresa}`} desc={p.nota}
       extra={<Insignia tono={guardada ? 'ok' : 'neutro'}>{elegido ? 'En uso · ' : ''}{guardada ? 'Clave guardada' : 'Sin clave'}</Insignia>}>
@@ -54,8 +58,10 @@ export function IaApis() {
           <Alternar className="self-start" etiqueta="Proveedor de IA" valor={elegido.k} onCambiar={(v) => s.poner('ia_proveedor', v)}
             opciones={PROVEEDORES_IA.map((p) => ({ valor: p.k, etiqueta: p.t }))} />
           <p className="m-0 flex items-start gap-2 text-xs text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-3.5 [&>svg]:flex-none">
-            <Icono n="shield-check" /> La IA recibe el tipo de estudio, la indicación, la edad, el sexo y lo que el médico escribió. Nunca el nombre, la cédula ni las imágenes, y nunca firma ni guarda sola.</p>
+            <Icono n="shield-check" /> En los informes, la IA recibe el tipo de estudio, la indicación, la edad, el sexo y lo que el médico escribió. Los nombres, cédulas, teléfonos y fechas que aparezcan se tapan antes de salir. Nunca recibe las imágenes, y nunca firma ni guarda sola.</p>
         </Tarjeta>
+        <GastoIa s={s} />
+        <RespaldoIa s={s} conClave={(k) => conClave(s, k, !!usos?.servidor)} />
         {orden.map((p) => <TarjetaProveedor key={p.k} s={s} p={p} elegido={p.k === elegido.k} servidor={!!usos?.servidor} />)}
         <Tarjeta icono="plug" tinte="emerald" titulo="Probar la conexión" desc="Una consulta mínima al proveedor con lo GUARDADO; no gasta consultas del día">
           {s.cambios.length > 0 && <p className="m-0 flex items-center gap-2 text-xs text-muted-foreground [&>svg]:size-3.5"><Icono n="info" /> Guarda primero los cambios: la prueba usa la configuración guardada.</p>}

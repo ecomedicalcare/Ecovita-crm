@@ -4,31 +4,23 @@ import { describe, expect, it, vi } from 'vitest';
 const m = vi.hoisted(() => ({ permitir: vi.fn(async (_k: string, _max: number, _s: number) => true) }));
 vi.mock('../src/lib/limites', () => ({ permitir: m.permitir }));
 import { topeEnvios } from '../src/lib/tope-envios';
-import { pedirTapado, tapador } from '../src/modulos/pacs/ia/tapar';
+vi.mock('@/lib/pg', () => ({ sel: async () => [], uno: async () => null, ej: async () => 1 }));
+import { taparClinico } from '../src/modulos/ia/tapar-clinico';
 
-const ANA = { nombres: ['Clara María', 'De los Santos'], documentos: ['001-1234567-8', 'PA 99812'] };
-const r0 = { tokens: 1, entrada: 1, salida: 0 };
+const ANA = { nombre: 'Clara María', apellido: 'De los Santos', cedula: '001-1234567-8', pasaporte: 'PA 99812' };
 
 describe('lo que va a la IA de informes', () => {
   it('no lleva nombre, documento, teléfono ni fecha, y vuelven a su sitio en la respuesta', async () => {
-    let visto = '';
-    const original = 'Paciente Clara SANTOS, cédula 001-1234567-8, pasaporte PA 99812, tel. 809-555-0100, control del 12/03/2026.';
-    const r = await pedirTapado(ANA, { system: 'Redacta.', turnos: [{ rol: 'user', texto: original }] }, async (x) => {
-      visto = `${x.system} ${x.turnos[0]!.texto}`;
-      return { ...r0, texto: x.turnos[0]!.texto };
-    });
-    for (const dato of ['Clara', 'SANTOS', '1234567', '99812', '555-0100', '12/03/2026']) expect(visto).not.toContain(dato);
-    expect(r.texto).toBe(original);
+    const original = 'Paciente Clara SANTOS, cédula 001-1234567-8, pasaporte PA 99812, tel. 809-555-0100, control del 12/03/2026 y del 2026-04-01.';
+    const r = await taparClinico([original], [], ANA), visto = r.propios[0]!;
+    for (const dato of ['Clara', 'SANTOS', '1234567', '99812', '555-0100', '12/03/2026', '2026-04-01']) expect(visto).not.toContain(dato);
+    expect(r.devolver(visto)).toBe(original);
   });
   it('deja la descripción médica como está', async () => {
     const t = 'Los riñones se ven con imagen clara; quiste de 12 x 9 mm, T1-L2, relación 3-5.';
-    let sis = '';
-    const r = await pedirTapado(ANA, { system: 'S', turnos: [{ rol: 'user', texto: t }] }, async (x) => { sis = x.system; return { ...r0, texto: x.turnos[0]!.texto }; });
-    expect(r.texto).toBe(t);
-    expect(tapador(ANA).tapar(t)).toBe(t);
-    expect(sis).toBe('S');
+    expect((await taparClinico([t], [], ANA)).propios[0]).toBe(t);
   });
-  it('sin datos del paciente no falla', () => expect(tapador({ nombres: ['', ''], documentos: ['', ''] }).tapar('Hígado normal.')).toBe('Hígado normal.'));
+  it('sin datos del paciente no falla', async () => expect((await taparClinico(['Hígado normal.'], [], { nombre: '', apellido: '', cedula: '', pasaporte: '' })).propios[0]).toBe('Hígado normal.'));
 });
 
 describe('tope de envíos por hora', () => {

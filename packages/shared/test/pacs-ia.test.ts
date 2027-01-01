@@ -44,7 +44,7 @@ describe('ia-inf-1 · IA y APIs', () => {
   it('las claves son secretas y cada proveedor tiene su modelo de fábrica', () => {
     expect(['anthropic_api_key', 'openai_api_key', 'gemini_api_key'].every(esSecreto)).toBe(true);
     expect(ESQUEMAS_CFG.ia.ia_proveedor).toMatchObject({ d: 'claude', ops: ['claude', 'openai', 'gemini'] });
-    expect(proveedorIa('openai').modeloDef).toBe('gpt-5');
+    expect(proveedorIa('openai').modeloDef).toBe('gpt-6.1-terra');
     expect(proveedorIa('otro').k).toBe('claude');
   });
 });

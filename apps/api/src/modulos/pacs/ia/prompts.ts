@@ -6,7 +6,7 @@ export interface Ficha { id: number; tipo: string; modalidad: string; region: st
 const MODALIDAD: Record<string, string> = { ECO: 'Ecografía', RX: 'Radiografía', TAC: 'Tomografía computarizada (TAC)', RMN: 'Resonancia magnética (RMN)', OTR: 'Otro estudio de imagen' };
 export const texto = (h: string | undefined) => (h ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li)>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim().slice(0, 8000);
 
-/** Datos del estudio, sin nombre ni cédula: solo edad y sexo (no se envía nada que identifique al paciente). */
+/** Datos del estudio, sin nombre ni cédula: solo edad y sexo. Lo que el médico escribió se tapa al salir (llamar.ts). */
 export function ficha(e: Ficha, b: Partial<TextosInforme>): string {
   const l = [`Tipo de estudio: ${e.tipo || '—'}`, `Modalidad: ${MODALIDAD[e.modalidad] ?? e.modalidad}`];
   if (e.region) l.push(`Región anatómica: ${e.region}`);
@@ -36,6 +36,7 @@ Reglas de seguridad, sin excepción:
 - Respeta el lado (derecho o izquierdo) en hallazgos e impresión.
 - Si hay cualquier pista de patología en el pedido, la indicación o lo ya escrito, desarróllala; no la cambies por «normal».
 - No inventes datos del paciente, antecedentes ni estudios previos.
+- Los [nombre 1], [número 1], [correo 1] y [fecha 1] son datos que el sistema tapó. Si los necesitas, cópialos igual, con sus corchetes; no preguntes por ellos ni los señales como error.
 - No escribas la palabra «radiológico» ni sus variantes: di «informe», «estudio» o el nombre de la modalidad.
 
 Formato: HTML simple (solo p, strong, em, ul, ol, li y br), nunca markdown ni tablas.`;

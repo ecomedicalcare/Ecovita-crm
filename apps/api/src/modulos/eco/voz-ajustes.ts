@@ -9,7 +9,7 @@ import type { Quien } from '../agenda/comun';
 import { registrarLog } from '../perfil/registro';
 import { ajustesAspecto, personalDe } from './aspecto-ajustes';
 import { ajustesGlobo } from './globo-ajustes';
-import { INICIO_MES } from './ia-ajustes';
+import { INICIO_MES } from '../ia/uso';
 
 /** eco-9 · El nombre, la personalidad y la voz de Eco. La clave de ElevenLabs se guarda cifrada y nunca sale de la API. */
 const AJUSTES = 'eco_voz', CLAVE = 'eco_voz_clave';

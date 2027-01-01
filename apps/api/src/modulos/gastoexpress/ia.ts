@@ -2,14 +2,18 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { GxConcepto } from '@ecovita/shared';
 import { num } from '@/lib/pg';
 import { cfgNum, cfgTexto } from '../acceso/config';
-import { configIaDocumentos, type ConfigIa } from '../evaluaciones/ia';
+import { configIaDocumentos, tokensDocumento, type ConfigIa } from '../evaluaciones/ia';
+import { conTope, type Gasto } from '../ia/uso';
+import { err } from '../pacs/comun';
+import { deAnthropic, traducir } from '../pacs/ia/proveedor';
 
 /**
  * IA de Gasto Express (gxIaConfig / gxIaLlamar del CRM): la misma de Configuración › IA y APIs (Claude o Gemini, misma
  * clave y modelo), con dos interruptores propios: gx_ia_activa (leer fotos y PDF) y gx_ia_texto (entender lo dictado o
  * escrito; si nunca se guardó, sigue a gx_ia_activa). Respuesta forzada a un esquema JSON y tope diario por persona.
  */
-export class FallaIa extends Error {}
+type Leido = Gasto & { datos: Record<string, unknown> };
+const sinDatos = () => err('La IA no devolvió los datos del gasto.', 502, 'ia_formato');
 
 export async function iaGx(uso: 'foto' | 'texto' | ''): Promise<ConfigIa | null> {
   const foto = (await cfgTexto('gx_ia_activa', '1')) === '1', texto = (await cfgTexto('gx_ia_texto', foto ? '1' : '0')) === '1';
@@ -53,7 +57,7 @@ export function promptSistema(conceptos: GxConcepto[]): string {
 
 type Archivo = { mime: string; b64: string } | null;
 
-async function conClaude(c: ConfigIa, sistema: string, texto: string, a: Archivo): Promise<Record<string, unknown>> {
+async function conClaude(c: ConfigIa, sistema: string, texto: string, a: Archivo): Promise<Leido> {
   const cli = new Anthropic({ apiKey: c.clave, timeout: 60_000, maxRetries: 1 });
   const contenido: Anthropic.ContentBlockParam[] = [];
   if (a) contenido.push(a.mime === 'application/pdf' ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: a.b64 } }
@@ -62,16 +66,11 @@ async function conClaude(c: ConfigIa, sistema: string, texto: string, a: Archivo
   try {
     const m = await cli.messages.create({ model: c.modelo, max_tokens: 2000, system: sistema, output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQUEMA } },
       messages: [{ role: 'user', content: contenido }] });
-    if (m.stop_reason === 'refusal') throw new FallaIa('La IA no quiso leer este comprobante. Completa los datos a mano.');
+    if (m.stop_reason === 'refusal') throw err('La IA no quiso leer este comprobante. Completa los datos a mano.', 422, 'ia_rechazo');
     const t = m.content.find((x) => x.type === 'text');
-    return JSON.parse(t && t.type === 'text' ? t.text : '{}') as Record<string, unknown>;
+    return { datos: JSON.parse(t && t.type === 'text' ? t.text : '{}') as Record<string, unknown>, entrada: m.usage.input_tokens, salida: m.usage.output_tokens };
   } catch (e) {
-    if (e instanceof FallaIa) throw e;
-    if (e instanceof Anthropic.AuthenticationError) throw new FallaIa('La clave de la IA no es válida (Configuración › IA y APIs).');
-    if (e instanceof Anthropic.RateLimitError) throw new FallaIa('El proveedor de IA está saturado; intenta en un minuto.');
-    if (e instanceof Anthropic.APIConnectionError) throw new FallaIa('No hubo conexión con la IA. Intenta de nuevo o completa los datos a mano.');
-    if (e instanceof Anthropic.APIError) throw new FallaIa(`La IA no respondió bien (código ${e.status ?? '—'}). Completa los datos a mano.`);
-    throw new FallaIa('La IA no devolvió los datos del gasto.');
+    throw e instanceof SyntaxError ? sinDatos() : deAnthropic(e, true);
   }
 }
 
@@ -84,18 +83,21 @@ function gemini(e: Record<string, unknown>): Record<string, unknown> {
   return o;
 }
 
-async function conGemini(c: ConfigIa, sistema: string, texto: string, a: Archivo): Promise<Record<string, unknown>> {
+async function conGemini(c: ConfigIa, sistema: string, texto: string, a: Archivo): Promise<Leido> {
   const partes: unknown[] = a ? [{ inline_data: { mime_type: a.mime, data: a.b64 } }, { text: texto }] : [{ text: texto }];
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.modelo)}:generateContent`, {
     method: 'POST', signal: AbortSignal.timeout(60_000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.clave },
     body: JSON.stringify({ system_instruction: { parts: [{ text: sistema }] }, contents: [{ role: 'user', parts: partes }],
-      generationConfig: { responseMimeType: 'application/json', responseSchema: gemini(ESQUEMA as unknown as Record<string, unknown>), temperature: 0.1 } }),
+      generationConfig: { maxOutputTokens: 8000, responseMimeType: 'application/json', responseSchema: gemini(ESQUEMA as unknown as Record<string, unknown>), temperature: 0.1 } }),
   }).catch(() => null);
-  if (!res) throw new FallaIa('No hubo conexión con la IA. Intenta de nuevo o completa los datos a mano.');
-  if (res.status === 401 || res.status === 403) throw new FallaIa('La clave de la IA no es válida (Configuración › IA y APIs).');
-  if (!res.ok) throw new FallaIa(`La IA no respondió bien (código ${res.status}). Completa los datos a mano.`);
-  const j = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-  try { return JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? '') as Record<string, unknown>; } catch { throw new FallaIa('La IA no devolvió los datos del gasto.'); }
+  if (!res) throw err('No hubo conexión con la IA. Intenta de nuevo o completa los datos a mano.', 502, 'ia_conexion');
+  if (!res.ok) throw traducir('gemini', ((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? '', res.status, true);
+  const j = (await res.json()) as { usageMetadata?: { totalTokenCount?: number; promptTokenCount?: number }; candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  const entrada = j.usageMetadata?.promptTokenCount ?? 0, salida = Math.max(0, (j.usageMetadata?.totalTokenCount ?? 0) - entrada);
+  try { return { datos: JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? '') as Record<string, unknown>, entrada, salida }; } catch { throw sinDatos(); }
 }
 
-export const llamarGx = (c: ConfigIa, sistema: string, texto: string, a: Archivo) => (c.proveedor === 'gemini' ? conGemini : conClaude)(c, sistema, texto, a);
+/** Pasa por el tope de Gasto Express y, si la principal falla, por la de respaldo (las dos que leen documentos). */
+export const llamarGx = (uid: number, c: ConfigIa, sistema: string, texto: string, a: Archivo) => conTope({ uid, modulo: 'gasto', c, sirve: ['claude', 'gemini'],
+  techo: (k) => ({ entrada: Math.ceil((sistema.length + texto.length) / 2.5) + 1000 + (a ? tokensDocumento(a.mime, Buffer.from(a.b64, 'base64')) : 0), salida: k.proveedor === 'gemini' ? 8000 : 2000, busquedas: 0 }),
+  hacer: (k) => (k.proveedor === 'gemini' ? conGemini : conClaude)(k, sistema, texto, a) });

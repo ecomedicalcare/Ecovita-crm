@@ -5,6 +5,8 @@ import { esSuper } from '../../configuracion/comun';
 import { configIa, type ConfigIa } from '../../evaluaciones/ia';
 import { err, exigir, log, s, type Quien } from '../comun';
 import { htmlSeguro } from '../informe/html';
+import { conTope } from '../../ia/uso';
+import { techoDe } from './llamar';
 import { preguntar } from './proveedor';
 import { aHtml, pedidoSugerir, type Ficha } from './prompts';
 import { textoGuias } from './biblioteca';
@@ -22,12 +24,14 @@ function leerJson(t: string): Record<string, unknown> | null {
   try { return JSON.parse(limpio) as Record<string, unknown>; } catch { const m = limpio.match(/\{[\s\S]+\}/); try { return m ? (JSON.parse(m[0]) as Record<string, unknown>) : null; } catch { return null; } }
 }
 
-async function unCaso(c: ConfigIa, caso: CasoBancoIa): Promise<{ r: ResultadoCasoIa; tokens: number }> {
+async function unCaso(uid: number, c: ConfigIa, caso: CasoBancoIa): Promise<{ r: ResultadoCasoIa; tokens: number }> {
   const base = { id: caso.id, tipo: caso.tipo, clase: caso.clase };
   const f: Ficha = { id: 0, tipo: caso.tipo, modalidad: caso.modalidad, region: '', indicacion: caso.indicacion ?? '', sexo: '', edad: null, lado: caso.lado ?? '' };
   try {
     const modo = caso.clase === 'patologica' ? 'hallazgo' : 'redactar';
-    const r = await preguntar(c, pedidoSugerir(f, {}, modo, caso.pedido, textoGuias(`${caso.tipo} ${caso.pedido}`, caso.modalidad)));
+    const x = pedidoSugerir(f, {}, modo, caso.pedido, textoGuias(`${caso.tipo} ${caso.pedido}`, caso.modalidad));
+    // Gasta del tope de PACS; sin respaldo, que mide la IA elegida
+    const { r } = await conTope({ uid, modulo: 'pacs', c, sirve: [], techo: techoDe(x), hacer: (k) => preguntar(k, x) });
     const j = leerJson(r.texto);
     if (!j) return { r: { ...base, ok: false, fallas: [{ regla: 'formato', detalle: 'La respuesta no fue un JSON válido' }] }, tokens: r.tokens };
     const textos = Object.fromEntries(SECCIONES_INFORME.map((x) => [x.k, camposDeIa(htmlSeguro(aHtml(s(j[x.k]))), `b-${x.k}-`)])) as TextosInforme;
@@ -36,11 +40,11 @@ async function unCaso(c: ConfigIa, caso: CasoBancoIa): Promise<{ r: ResultadoCas
   } catch (e) { return { r: { ...base, ok: false, fallas: [], error: e instanceof Error ? e.message.slice(0, 200) : String(e) }, tokens: 0 }; }
 }
 
-async function correr(id: number, c: ConfigIa) {
+async function correr(uid: number, id: number, c: ConfigIa) {
   const cola = [...BANCO_IA];
   const trabajador = async () => {
     for (let caso = cola.shift(); caso; caso = cola.shift()) {
-      const { r, tokens } = await unCaso(c, caso);
+      const { r, tokens } = await unCaso(uid, c, caso);
       await ej(`UPDATE pacs.ia_mediciones SET hechos = hechos + 1, aprobados = aprobados + :a, tokens = tokens + :t, resultados = resultados || :r::jsonb WHERE id = :id`,
         { id, a: r.ok ? 1 : 0, t: tokens, r: JSON.stringify([r]) });
     }
@@ -72,6 +76,6 @@ export async function medir(q: Quien, p: Peticion) {
   const r = await uno<{ id: number }>(`INSERT INTO pacs.ia_mediciones (proveedor, modelo, total, creado_por) VALUES (:p, :m, :t, :u) RETURNING id::int`,
     { p: c.proveedor, m: c.modelo, t: BANCO_IA.length, u: q.uid });
   await log(q, 'pacs_ia_medir', `Medición del asistente con el banco (${BANCO_IA.length} casos) [${c.proveedor} · ${c.modelo}]`, p, r!.id);
-  void correr(r!.id, c); // en segundo plano: la pantalla consulta el avance
+  void correr(q.uid, r!.id, c); // en segundo plano: la pantalla consulta el avance
   return { ok: true, id: r!.id, msg: `Midiendo ${BANCO_IA.length} casos con ${c.modelo}…` };
 }
