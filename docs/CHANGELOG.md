@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Papelera pap-0 (sin código de producción): ficha `docs/modulos/papelera.md` con la revisión tabla por tabla de las 16 pestañas,
+  `docs/papelera-plazos-legales.md` (borrador de `asesor-legal`: tres clases de protección y protección por estado) y el boceto
+  `/kit` › «Boceto: Papelera» (`modulos/kit/papelera/`, datos ficticios). Carlos aprobó el boceto (1-ene-2027).
 - En vivo y Panel TV rehechos (pedido de Carlos: datos útiles para administración, gráficas e interacción). Sin migración.
   `tablero/dia.ts` (`diaClinica`: estados con sala de espera, espera, citas por hora y semana pasada; sin nombres ni montos)
   lo usan `/api/avisos/en_vivo` (campo `dia`, con `puede_ver_citas`) y `/api/dashboard/tv` (`DatosDash.dia`). Cobros de En vivo

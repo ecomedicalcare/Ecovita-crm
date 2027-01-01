@@ -1,0 +1,100 @@
+# Papelera general (`papelera`)
+
+> Ficha de pap-0 (1-ene-2027). Plan: [`../plan-papelera.md`](../plan-papelera.md) (v2, P1–P5 aprobadas por Carlos el
+> 1-ene-2027). Plazos legales: [`../papelera-plazos-legales.md`](../papelera-plazos-legales.md) (borrador de `asesor-legal`,
+> lo revisa un abogado). Boceto (aprobado por Carlos el 1-ene-2027): `/kit` › «Boceto: Papelera» (`apps/web/src/modulos/kit/papelera/`).
+
+## Origen
+- Pedido de Carlos (1-ene-2027): el módulo que falta, **Papelera**, con **una pestaña por cada módulo que permite
+  eliminar**: Agenda, PACS, Evaluación médica, Consultorio, Historia clínica, Recetas/órdenes/referimientos, Médico-legales,
+  Empresas, Certificados, Pacientes, Notas de evolución, Ítems, Inventario, Seguros, Usuarios y Contactos.
+- El CRM anterior solo sirve de antecedente (copiaba a tablas aparte; de ahí salen los 4 permisos). No se porta nada.
+- Permisos que ya existen (grupo «Papelera general»): `puede_ver_papelera`, `puede_restaurar_citas` («Restaurar
+  elementos»), `puede_eliminar_permanente`, `puede_vaciar_papelera`. Hoy el menú la tiene oculta y `papelera_total` solo
+  suma citas y pacientes.
+
+## Destino en Ecognia
+| Parte | Archivo(s) |
+|---|---|
+| Registro de tipos y Zod | `packages/shared/src/papelera.ts` (`TIPOS_PAPELERA`) |
+| Servicio | `apps/api/src/modulos/papelera/` (`comun.ts`, `leer.ts`, `escribir.ts`, `vencidos.ts`) |
+| Endpoints | `apps/api/src/app/api/papelera/[accion]/route.ts` (`resumen`, `lista`, `detalle`, `restaurar`, `borrar`, `vaciar`) |
+| Datos | `sql/pg/NNN-papelera.sql`: columnas que faltan (abajo), índices parciales `WHERE deleted_at IS NOT NULL`, plazos por pestaña |
+| Pantalla | `apps/web/src/modulos/papelera/` (`PaginaPapelera.tsx`, `api.ts`, `usePapelera.ts`, `PanelVer.tsx`) |
+| Registro | entrada `papelera` en `apps/web/src/modulos/registro.ts`, permiso `puede_ver_papelera` o el de la pestaña |
+| Kit | `AvisoDeshacer` (aviso al borrar con «Deshacer») |
+
+## Revisión tabla por tabla (pap-0)
+Leído de `sql/pg/*.sql` (columnas) y de cada `UPDATE … SET deleted_at` en `apps/api/src/modulos` (quién y motivo).
+«by» = guarda `deleted_by`; «mot» = guarda `motivo_borrado`. ✗ = la columna no existe o el módulo no la llena.
+
+| Pestaña | Tabla principal | by | mot | Vuelven con él (cascada) | Archivos | Protección (plazos legales §6) | Falta para la papelera |
+|---|---|---|---|---|---|---|---|
+| Agenda | `agenda.citas`, `agenda.lista_espera` | ✓ | ✓ | `cita_estudios`, `cita_pagos` pendientes, recordatorios | — | Por **estado**: atendida o facturada no se borra para siempre | `lista_espera` hoy no se borra (solo cambia de estado): entra solo si se le agrega borrar; el Zafacón (`papelera_citas_dias`) pasa a ser esta pestaña |
+| PACS | `pacs.estudios` | ✓ | ✓ | `archivos`, `informes`, `informes_versiones`, `entregas` | Imágenes y collages (carpeta privada) | Informe firmado: nunca. Imágenes: 10 años desde el estudio | `pacs/retencion/purga.ts` trae 60 meses: subir a 120; la papelera no duplica esa purga |
+| Evaluación médica | `clinico.evaluaciones` | ✓ | ✓ | `evaluacion_archivos` | Adjuntos | Expediente: nunca (finalizada). Borrador: 30 días | Restaurar (hoy «por revisar») |
+| Consultorio | `clinico.hc_consultas` | ✓ | ✓ | `hc_signos_vitales`, `hc_tratamientos` | — | Expediente: nunca. Hoy solo se descartan borradores | Restaurar; decidir si una consulta cerrada se puede enviar (hoy no) |
+| Historia clínica | `historias_clinicas`, `hc_alergias`, `hc_vacunas`, `hc_antecedentes_*`, `hc_adendas` | ✓ | ✓ | — | — | Expediente: nunca | Restaurar antecedentes (hoy solo alergias y vacunas) |
+| Recetas y órdenes | `documentos.indicaciones` | ✓ | ✓ | `indicacion_medicamentos`, `indicacion_envios` | PDF de envío | Emitida: nunca. Borrador: 30 días | `documentos.recetas` es la tabla copiada vieja: confirmar si queda algo antes de listarla |
+| Médico-legales | `documentos.medico_legales` | ✓ | ✗ | `medico_legal_eventos` | Firmas (privadas) | Firmado: nunca. Sin firmar: 30 días | Guardar `motivo_borrado` (la columna existe, el módulo no la llena) |
+| Empresas | `ocupacional.empresas` | ✓ | ✓ | `tarifario`, `plantillas_correo`; los empleados quedan vinculados | Logo | Con facturas: 10 años. Sin nada: 30 días | — |
+| Certificados | `documentos.certificados` | ✓ | ✓ | `certificado_envios`, `certificado_historial` | Firma y sello del PDF | Emitido: nunca. Borrador: 30 días | Su ventana fija de 60 días pasa a ser el plazo de la pestaña |
+| Pacientes | `clinico.pacientes` | ✓ | ✓ | `historias_clinicas`, seguros | Foto, documentos | Con expediente o facturas: se **bloquea**, no se borra (L172 art. 15). Sin nada: 30 días | Choque por cédula; `paciente_seguros` no tiene `deleted_by` |
+| Notas de evolución | `clinico.notas_evolucion` | ✓ | ✓ | `notas_evolucion_adjuntos` | Adjuntos | Finalizada: nunca (se anula). Borrador: 30 días | Restaurar; las notas de control no se envían (ya es así) |
+| Ítems | `finanzas.items` | ✓ | ✓ | — | Imagen | Usado en facturas: 10 años. Nunca usado: 30 días | Su papelera propia se quita (P4) |
+| Inventario | `inventario.articulos` | ✓ | ✓ | — | — | Con movimientos: 10 años | `inventario.almacenes` no tiene `deleted_at` (solo `activo`): migración |
+| Seguros | `finanzas.ars` | ✓ | ✗ | `ars_tarifas` | — | Con reclamos o lotes: 10 años (por confirmar) | Hoy no se puede borrar una ARS (solo desactivar): agregar «Enviar a la papelera» y `motivo_borrado` |
+| Usuarios | `seguridad.usuarios` | ✓ | ✓ | permisos, sesiones | Firma y foto | Con bitácora o firmas: nunca | `usuarios/papelera.ts` borra en firme hoy: pasa por la regla de protección |
+| Contactos | `finanzas.contactos` | ✓ | ✗ | — | — | Con compras u órdenes: 10 años (ya no deja borrar si tiene) | Agregar `motivo_borrado` |
+
+Fuera de las 16 (no las nombró Carlos; quedan como están): Tareas, Médicos, Vademécum, plantillas, Nómina, Finanzas y
+Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se anula.
+
+## Cambios al plan que salen de pap-0
+1. **Tres clases de protección**, no dos (plazos legales §6): `expediente` (nunca se destruye; al vencer se archiva),
+   `plazo_anios` (10 años desde el estudio u operación: imágenes, empresas con facturas, inventario con movimientos,
+   ARS con reclamos) y `ninguna` (los días de la pestaña, 30 de fábrica).
+2. **La protección depende del estado**, no solo del tipo: borrador libre; emitido, firmado, atendido o facturado protegido.
+3. Un paciente con expediente no se borra para siempre: se **bloquea** (queda fuera de todo, sigue en la base).
+4. Destruir expediente digitalizado, si algún día se hace, es un acto del comité con acta (RT 7.6.5), nunca el cron.
+5. Tres módulos necesitan migración antes de pap-1: `motivo_borrado` en `medico_legales` (llenarlo), `finanzas.ars` y
+   `finanzas.contactos`; `deleted_at`/`deleted_by` en `inventario.almacenes` y `deleted_by` en `clinico.paciente_seguros`.
+
+## Lista de lo aprobado
+### Pantalla (boceto en /kit)
+- [ ] Encabezado «Papelera» con el total y cuántos vencen esta semana; «Vaciar vencidos» (con permiso).
+- [ ] `PestanasGoo`: «Todo» + las 16 pestañas en el orden del menú, con contador; las vacías se ven con 0 (P5); solo las
+      que el usuario puede ver; la pestaña en la URL (`?tab=`).
+- [ ] Filtros: buscar (nombre, código, paciente), quién lo borró, «Vence esta semana».
+- [ ] Lista del kit (`Tabla`): casilla, Elemento (título, código, paciente, marca «Expediente»), Borrado por (quién,
+      cuándo, motivo), Se borra en (ámbar la última semana, rojo el último día; «Se archiva en…» si es expediente), Acciones.
+- [ ] Acciones por fila: Ver, Restaurar, ⋯ (Ir a su módulo, Borrar para siempre). Lo protegido no ofrece borrar.
+- [ ] Lote: N elegidos → Restaurar · Borrar para siempre (salta lo protegido y lo dice) · Quitar selección.
+- [ ] Panel Ver en solo lectura: qué era, quién, cuándo, motivo, plazo, qué vuelve con él, choque que impide restaurar,
+      aviso «lo borraste tú hace menos de 24 h» (P3).
+- [ ] Borrar para siempre pide escribir el nombre (o «BORRAR» en lote) y, en pap-4, la identidad de acciones delicadas.
+- [ ] Estados: cargando con la forma de la lista, vacío por pestaña, filtro sin resultados, error con reintento.
+
+### Acciones (API `papelera/[accion]`)
+- [ ] `resumen` · `lista` · `detalle` — `puede_ver_papelera` o el permiso de la pestaña.
+- [ ] `restaurar` (cascada y choques) — `puede_restaurar_citas` o el de la pestaña; quien borró, 24 h (P3).
+- [ ] `borrar` y `vaciar` (con archivos) — `puede_eliminar_permanente` / `puede_vaciar_papelera`; nunca lo protegido.
+- [ ] Todo a la bitácora (enviar, restaurar, borrar, vaciar, exportar).
+
+### En cada módulo (pap-5)
+- [ ] Aviso con «Deshacer» al borrar; el botón «Papelera» lleva a su pestaña; se quitan las papeleras propias (P4).
+
+### Diseño
+- [ ] Celular · [ ] Tablet · [ ] Escritorio · [ ] Claro · [ ] Oscuro
+
+## Diseño normalizado al kit
+Zafacón de la Agenda, modales de papelera de Empresas, Ítems, Usuarios, Certificados, PACS, Recetas y Médico-legales →
+una sola pantalla con `PestanasGoo`, `Lista`/`Tabla`, `Panel` y `confirmar` del kit.
+
+## Diferencias aceptadas
+- P4: cada módulo pierde su papelera propia; su botón lleva a su pestaña aquí.
+- El expediente clínico no se destruye desde la papelera (P2); al vencer se archiva.
+
+## Notas para soporte
+- La papelera no copia nada: lista `deleted_at IS NOT NULL` de cada tabla del registro `TIPOS_PAPELERA`.
+- Restaurar llama a la función del módulo cuando existe; no se duplica la lógica.
