@@ -1,6 +1,6 @@
 # Plan de la Papelera general (una pestaña por módulo)
 
-> **Estado: propuesta v2 (1-ene-2027), reemplaza la del 29-nov.** Pedido de Carlos (1-ene): crear el módulo que falta,
+> **Estado: aprobado v2 (1-ene-2027; Carlos aprobó P1–P5 tal como se recomiendan), reemplaza la del 29-nov.** Pedido de Carlos (1-ene): crear el módulo que falta,
 > **Papelera**, que abarque todos los módulos que permiten eliminar, **cada uno con su pestaña**. Se revisó cómo lo hacía
 > el CRM anterior y cómo lo hacen los CRM modernos (§2). Rondas `pap-0` … `pap-6` (§8). Decisiones P1–P5 (§9).
 
@@ -114,7 +114,7 @@ Barra lote:  N elegidos → Restaurar · Borrar para siempre
 ## 8. Rondas
 | Ronda | Contenido | Hecho cuando |
 |---|---|---|
-| **pap-0** | Ficha `docs/modulos/papelera.md`; revisar tabla por tabla las 16 pestañas (`deleted_at`, `deleted_by`, motivo, hijos, archivos); `asesor-legal`: plazos del expediente; boceto en `/kit` | Carlos aprueba el boceto y P1–P5 |
+| **pap-0** | Ficha `docs/modulos/papelera.md`; revisar tabla por tabla las 16 pestañas (`deleted_at`, `deleted_by`, motivo, hijos, archivos); `asesor-legal`: plazos del expediente; boceto en `/kit` | Carlos aprueba el boceto (P1–P5 ya aprobadas) |
 | **pap-1** | Registro `TIPOS_PAPELERA`, migración y API (resumen, lista, detalle). Solo leer | `revisar-rutas` en verde; cada pestaña lista con datos ficticios |
 | **pap-2** | Restaurar en todas las pestañas (cascada y choques); lo que falta en Evaluación, Notas, Consultorio, Historia, Inventario, Seguros y Contactos | Prueba por tipo: borrar → restaurar → queda igual |
 | **pap-3** | Página `/papelera`: pestañas, filtros, lista, lote, panel Ver, estados; menú y contador | Responsive 240–1440, claro y oscuro; `auditar-kit` sin ✗ |
@@ -125,7 +125,7 @@ Barra lote:  N elegidos → Restaurar · Borrar para siempre
 Al cerrar: `probador-botones`, `escritor-pruebas-modulo`, `auditor-contratos`, `guardian-espaciado`, `perfeccionador-ecognia`
 (revisar) y su línea en `docs/novedades.md`.
 
-## 9. Decisiones para Carlos
+## 9. Decisiones (aprobadas por Carlos el 1-ene-2027: las cinco recomendadas)
 - **P1. Plazo:** 30 días de fábrica para todas las pestañas, ajustable de 1 a 365 por pestaña. *Recomendado.*
 - **P2. Expediente clínico:** se envía a la papelera y se restaura, pero nunca se destruye antes del plazo legal; al vencer
   su plazo de papelera queda archivado. *Recomendado.*
