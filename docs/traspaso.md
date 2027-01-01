@@ -211,7 +211,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 ## 6. Dónde quedamos (28-dic-2026)
 
 > **Papelera general (1-ene-2027):** plan v2 aprobado (P1–P5). pap-0 hecha: `docs/modulos/papelera.md`,
-> `docs/papelera-plazos-legales.md` y boceto en `/kit` › «Boceto: Papelera». Carlos aprobó el boceto: sigue pap-1.
+> `docs/papelera-plazos-legales.md` y boceto en `/kit` › «Boceto: Papelera» (Carlos lo aprobó). **pap-1 hecha (PR 741):**
+> registro `TIPOS_PAPELERA` (16 pestañas, 21 tipos), migración **190**, `GET /api/papelera/{resumen,lista,detalle}` y,
+> por pedido de Carlos mientras el abogado valida los plazos, **borrar para siempre pacientes de prueba** (solo superadmin,
+> contraseña y nombre escrito, nunca lo fiscal; Pacientes › menú ⋯). Investigación legal del 1-ene: el reglamento del
+> expediente (2ª ed., 2023) pide conservación indefinida y que lo electrónico no se elimine (8.3 y 8.14 g): confirma P2.
+> **Sigue pap-2** (restaurar en todas las pestañas, con cascada y choques); luego pap-3 (pantalla `/papelera`).
+> Para seguir en otra cuenta: `git fetch origin main`, leer `docs/modulos/papelera.md` («Hecho en pap-1») y el plan §8.
 
 > **Corte lim-2 HECHO (30-dic) y envíos en producción (31-dic).** Ecognia corre en https://ecognia.ecomedicc.do con la base
 > `db_ab9605_ecognia` (copia de `ecotest`, vaciada: 149 tablas, quedan los 262 pacientes reales). Respaldo
@@ -1352,6 +1358,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Papelera general (1-ene-2027, hilo «Construir la base de la Papelera»):** pap-1 en el PR 741 (rama
+  `claude/project-thread-0f4j9x`, migración **190**, fusión automática). Al fusionarse queda libre: la otra cuenta puede
+  tomar **pap-2** (restaurar) desde `main`. Trampas: los tipos de la general llevan sufijo `General` (`FilaPapeleraGeneral`…)
+  porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API importan con ruta relativa y mockean `@/lib/pg`
+  y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs` o el e2e queda rojo.
 - **CSS viejo a Tailwind (28-dic, hilo «Pasar el CSS viejo a Tailwind»):** rama `claude/project-thread-iyc9rj`.
   Medición en `docs/auditoria/informes/2026-12-28-css-viejo.md` (`tools/auditoria/css-viejo-medir.mjs`): ≈ 7.000 reglas
   escritas a mano, muchas movidas a `estilos/tokens-*.css` como `@utility` (el contador `css-tope` no las veía). Tandas

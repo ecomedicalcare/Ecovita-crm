@@ -115,7 +115,7 @@ Barra lote:  N elegidos → Restaurar · Borrar para siempre
 | Ronda | Contenido | Hecho cuando |
 |---|---|---|
 | **pap-0** ✅ (Carlos aprobó el boceto el 1-ene-2027) | Ficha `docs/modulos/papelera.md` (con los cambios al plan que salieron de la revisión y de `docs/papelera-plazos-legales.md`); revisar tabla por tabla las 16 pestañas (`deleted_at`, `deleted_by`, motivo, hijos, archivos); `asesor-legal`: plazos del expediente; boceto en `/kit` | Carlos aprueba el boceto (P1–P5 ya aprobadas) |
-| **pap-1** | Registro `TIPOS_PAPELERA`, migración y API (resumen, lista, detalle). Solo leer | `revisar-rutas` en verde; cada pestaña lista con datos ficticios |
+| **pap-1** ✅ | Registro `TIPOS_PAPELERA`, migración y API (resumen, lista, detalle). Solo leer | `revisar-rutas` en verde; cada pestaña lista con datos ficticios (e2e `86-papelera`) |
 | **pap-2** | Restaurar en todas las pestañas (cascada y choques); lo que falta en Evaluación, Notas, Consultorio, Historia, Inventario, Seguros y Contactos | Prueba por tipo: borrar → restaurar → queda igual |
 | **pap-3** | Página `/papelera`: pestañas, filtros, lista, lote, panel Ver, estados; menú y contador | Responsive 240–1440, claro y oscuro; `auditar-kit` sin ✗ |
 | **pap-4** | Borrar para siempre y vaciar (con archivos y confirmación escrita); nada protegido ni fiscal | Prueba de que lo protegido no ofrece el botón ni la API lo acepta |
