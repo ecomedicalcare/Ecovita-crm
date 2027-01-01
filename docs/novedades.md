@@ -14,12 +14,12 @@
 - Mejora · Vista Aplicaciones: los demás módulos irán recibiendo su menú propio, uno a la vez.
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
+
+## 1-ene-2027
 - Nuevo · Informes de imágenes: el chat con la IA va escribiendo la respuesta delante de ti. Se puede parar, pedir de nuevo o
   cambiar la pregunta, dictarla y tener varias conversaciones por estudio.
 - Mejora · Informes de imágenes: el asistente de IA está en un solo panel al lado del informe. Antes de pasar un texto enseña
   cómo queda, y se le puede decir si una respuesta sirvió para que recuerde cómo la prefieres.
-
-## 1-ene-2027
 - Nuevo · Bitácora: cada día se sella con una huella. Si alguien altera los registros por fuera de Ecognia, sale un aviso.
 - Mejora · Informes de imágenes: al asistente de IA tampoco le llegan los nombres de otras personas, como el médico que refiere
   o un familiar. Al volver la respuesta, todo queda en su sitio.

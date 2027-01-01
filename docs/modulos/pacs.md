@@ -885,7 +885,7 @@ esquemas de zod del aviso crítico a la carga inicial (−0,4 KB).
   «Probar la conexión», no.
 - **Chat:** las instrucciones van fijas y solas en `system`; la ficha y la biblioteca, con el último mensaje (se aprovecha la caché).
 
-## IA, ronda 2 · Chat de PACS (Carlos, 1-ene-2027; en producción solo con su sí)
+## IA, ronda 2 · Chat de PACS (aprobada por Carlos el 1-ene-2027)
 - **Un solo panel** al lado de la hoja (`ia/AsistenteIa.tsx`): `Alternar` Redactar · Revisar · Chat. En pantallas de menos de 1280 px va
   arriba de la hoja.
 - **La respuesta se va escribiendo** (`ia_chat_vivo`, NDJSON). «Parar» conserva lo escrito, lo marca incompleto y cuenta su gasto. Si

@@ -267,7 +267,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > las 87 `@keyframes` únicas de módulo.
 >
 > **IA, ronda 2 · Chat de PACS (1-ene-2027).** Respuesta por partes, varias conversaciones, útil/no útil, dictado y un solo panel
-> (migración 185). Se publica solo con el sí de Carlos. Falta probarla con la clave real. Detalle al final de `docs/modulos/pacs.md`.
+> (migración 185, PR 723, aprobada por Carlos). Falta probarla con la clave real. Detalle al final de `docs/modulos/pacs.md`.
 > Siguen las rondas 3 a 12 del plan, cada una con su aprobación.
 >
 > **IA, ronda 1 · Base segura (1-ene-2027).** Nombres tapados en la IA de PACS, tope mensual por módulo con aviso al 80 %, pantalla de
