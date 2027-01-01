@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Arreglo · Acceso: al terminar un bloqueo por intentos fallidos, la cuenta vuelve a tener todos sus intentos.
+- Mejora · Configuración: en Seguridad se avisa si falta la clave que cifra la verificación en dos pasos.
 - Mejora · Acceso: nuevos textos del panel de Ecognia («Toda la gestión médica, en un solo sistema»), «Te damos la
   bienvenida» y el botón «Entrar».
 - Nuevo · Ayuda: tarjeta «Soporte de Ecognia» en Contacto. En Configuración, tarjeta «Acerca de Ecognia».

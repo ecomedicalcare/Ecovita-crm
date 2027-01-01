@@ -16,6 +16,16 @@ export const avisoBloqueado = (min: number) =>
 
 export type Fantasma = { codigo: 'bloqueada'; error: string; recien: boolean } | null;
 
+/** Fallos después del último «bloqueo»: igual que una cuenta real, que al vencer el suyo empieza de cero. */
+async function fallosDesdeBloqueo(k: string): Promise<number> {
+  const r = await uno<{ n: number }>(
+    `SELECT count(*)::int AS n FROM seguridad.limites WHERE clave = :k AND creado_en > now() - interval '1 day'
+        AND creado_en > coalesce((SELECT max(creado_en) FROM seguridad.limites WHERE clave = :kb), '-infinity')`,
+    { k: k.slice(0, 200), kb: `${k}:bloq`.slice(0, 200) },
+  ).catch(() => undefined);
+  return r ? Number(r.n) : intentos(k, 86_400);
+}
+
 /** Antes de responder «incorrectos» a un usuario que no existe: ¿ya está «bloqueado» o lo bloquea este fallo? */
 export async function fallarFantasma(usuario: string): Promise<Fantasma> {
   const pol = await politica();
@@ -28,7 +38,7 @@ export async function fallarFantasma(usuario: string): Promise<Fantasma> {
   if (bloq) return { codigo: 'bloqueada', error: avisoBloqueado(Math.max(1, Math.ceil(Number(bloq.seg) / 60))), recien: false };
 
   await permitir(k, 1_000_000, 86_400);
-  if ((await intentos(k, 86_400)) < pol.maxIntentos) return null;
+  if ((await fallosDesdeBloqueo(k)) < pol.maxIntentos) return null;
   await permitir(`${k}:bloq`, 1_000_000, pol.bloqueoSeg);
   return { codigo: 'bloqueada', error: avisoBloqueoNuevo(Math.max(1, Math.round(pol.bloqueoSeg / 60))), recien: true };
 }

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const filas = vi.hoisted(() => [] as Record<string, unknown>[]);
 // El alias @/ no se resuelve en vitest: cada ruta se simula (o se apunta al archivo real) por las dos vías
 const { pg, lim } = vi.hoisted(() => ({ pg: () => ({ ej: vi.fn(async () => 1), uno: vi.fn(async () => filas.shift()), num: vi.fn(async () => 0), sel: vi.fn(async () => []) }),
-  lim: () => ({ permitir: vi.fn(async () => true) }) }));
+  lim: () => ({ permitir: vi.fn(async () => true), intentos: vi.fn(async () => 0) }) }));
 vi.mock('@/lib/pg', pg); vi.mock('../src/lib/pg', pg);
 vi.mock('@/lib/limites', lim); vi.mock('../src/lib/limites', lim);
 vi.mock('../src/lib/env', () => ({ env: () => ({ JWT_ACCESS_SECRET: 'x'.repeat(40) }) }));
