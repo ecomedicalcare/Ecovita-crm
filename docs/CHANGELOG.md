@@ -8,6 +8,10 @@
   reglas no entienden (`seQuedoCorta`), por `conTope` (tope `ia_tope_recepcion`, US$5) y `taparClinico`; `conTope` acepta modelo por proveedor y
   uso sin usuario. Ajuste `recepcion_ia` apagado. `recepcion_probar` y `recepcion_banco` en `/api/eco/admin`. Aviso de privacidad 2027.01.1.
   Pruebas `ia-4-recepcion.test.ts` y flujo 83.
+- Resumen diario al administrador (Carlos: «no me funcionó»): la fila «Resumen diario» de Avisos al administrador
+  guardaba `send_daily_summary_admin`, que nada leía; ahora es `admin_digest_enabled`. Fuera `send_admin_email` (sin uso).
+  `resumenDiario` suelta `admin_digest_last_sent` si no salió por ningún canal (reintento en la próxima vuelta) y guarda
+  `admin_digest_ultimo`; `extraHub` manda `automaticos` y `resumenUltimo` a la tarjeta. Prueba resumen-diario-reintento.
 - API en Next.js 16 (16.5.3; la 15 deja de recibir arreglos el 31-ene-2027): `middleware.ts` pasa a `proxy.ts` y corre en Node,
   `proxyClientMaxBodySize` en `next.config.ts`. Se compila con `--webpack`: el paquete va por FTP de Linux a Windows y se queda igual que antes.
 - IA, ronda 3 «Conversaciones para un equipo» (migración 186): asignar, notas, etiquetas, espera con límite, búsqueda en mensajes,

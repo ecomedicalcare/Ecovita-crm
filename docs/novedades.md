@@ -19,6 +19,10 @@
 - Nuevo · Recepcionista: puede entender frases como «una sono de la barriga, el sábado temprano» con ayuda de la IA. Los precios y las
   horas salen siempre de Ecognia. Viene apagada y se enciende en Configuración, Asistente IA.
 - Nuevo · Recepcionista: se puede conversar con ella en Configuración antes de encenderla y ver qué entendió de cada frase.
+- Arreglo · Configuración: en Avisos al administrador, el interruptor «Resumen diario» ahora sí enciende el resumen
+  de cada mañana (es el mismo de su tarjeta) y se quitó «Correo al administrador», que no hacía nada.
+- Mejora · Configuración: la tarjeta del resumen diario dice cuándo salió el último y avisa si los envíos automáticos
+  de la Agenda están apagados; si un envío falla, se vuelve a intentar a la media hora.
 - Nuevo · Conversaciones: cada conversación puede tener una persona que la lleva, etiquetas y notas internas que el paciente no ve. Se
   busca también por lo que dijo y se ve cuánto lleva esperando.
 - Nuevo · Conversaciones: la cita se crea al lado, sin salir del mensaje. Pasadas 24 horas se puede escribir por WhatsApp con una

@@ -23,12 +23,14 @@ import { CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
  * el estudio de correos con la vista previa real y
  * (hub-2) SMS, WhatsApp, el resumen diario, el panel de envíos y el correo a empresas.
  */
-type Info = { listo: Record<'email' | 'whatsapp' | 'sms', boolean>; mes: Record<'email' | 'whatsapp' | 'sms', { n: number; e: number }>; clinica: string; remitente: string; correo: string; telefono: string; admin: string; whatsappClinica: string };
+type Info = { listo: Record<'email' | 'whatsapp' | 'sms', boolean>; mes: Record<'email' | 'whatsapp' | 'sms', { n: number; e: number }>; clinica: string; remitente: string; correo: string; telefono: string; admin: string; whatsappClinica: string; automaticos: boolean; resumenUltimo: string };
 const CANALES: ['send_patient_email' | 'send_whatsapp' | 'send_sms', 'email' | 'whatsapp' | 'sms', string, string][] = [
   ['send_patient_email', 'email', 'mail', 'Correo'], ['send_whatsapp', 'whatsapp', 'message-circle', 'WhatsApp'], ['send_sms', 'sms', 'smartphone', 'SMS']];
-const ADMIN: [string, string, string][] = [['send_admin_email', 'Correo al administrador', 'Resumen diario y alertas del sistema'], ['notify_admin_new_booking_email', 'Nueva cita web → correo', 'Cuando un paciente agenda desde el sitio web'],
+// «Resumen diario» es el mismo interruptor que el de su tarjeta (antes era otro que nada leía; 1-ene-2027). Se quitó
+// «Correo al administrador» (send_admin_email): tampoco lo leía nada.
+const ADMIN: [string, string, string][] = [['notify_admin_new_booking_email', 'Nueva cita web → correo', 'Cuando un paciente agenda desde el sitio web'],
   ['notify_admin_new_booking_whatsapp', 'Nueva cita web → WhatsApp', 'Al WhatsApp de la clínica'], ['notify_admin_reminder_email', 'Copia de cada recordatorio', 'Al correo del administrador'],
-  ['send_daily_summary_admin', 'Resumen diario', 'Las citas del día, cada mañana']];
+  ['admin_digest_enabled', 'Resumen diario', 'Las citas confirmadas del día, cada mañana (se ajusta en su tarjeta, más abajo)']];
 
 export function Notificaciones() {
   const s = useSeccion('notificaciones'), [correo, setCorreo] = useState(MOMENTOS[0]!.k);
@@ -65,7 +67,7 @@ export function Notificaciones() {
         <Correos s={s} activo={correo} setActivo={setCorreo} info={e} />
         <Sms s={s} clinica={e.clinica} />
         <Whatsapp s={s} telefono={e.whatsappClinica} clinica={e.clinica} />
-        <Resumen s={s} telefono={e.whatsappClinica} admin={e.admin} />
+        <Resumen s={s} telefono={e.whatsappClinica} admin={e.admin} automaticos={e.automaticos} ultimo={e.resumenUltimo} />
         <AvisosEquipo />
         <AjustesAvisos />
         <Envios />
