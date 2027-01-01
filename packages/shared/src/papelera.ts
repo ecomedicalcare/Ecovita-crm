@@ -4,7 +4,6 @@
  * su propia tabla. Aquí vive el registro TIPOS_PAPELERA (qué pestaña, quién la ve y qué protección tiene); el SQL de cada
  * tipo está en la API (`apps/api/src/modulos/papelera/tipos-sql.ts`). Añadir un módulo = una entrada aquí y otra allá.
  */
-import { z } from 'zod';
 import { tieneAlgunPermiso, type PermisoPedido } from './permisos.js';
 
 /** Las 16 pestañas, en el orden del menú (P5: se ven todas, aunque tengan 0). */
@@ -104,6 +103,8 @@ export const puedeRestaurarTipoPapelera = (permisos: readonly string[], rol: str
   tieneAlgunPermiso(permisos, rol, x.soloModulo ? x.restaurar : ['puede_restaurar_citas', ...x.restaurar]);
 export const puedeBorrarTipoPapelera = (permisos: readonly string[], rol: string | null | undefined, x: TipoPapelera) =>
   tieneAlgunPermiso(permisos, rol, ['puede_eliminar_permanente', ...x.borrar]);
+/** Con cualquiera de estos se abre `/papelera`: los de la general y los de cada módulo (registro, menú y contador). */
+export const PERMISOS_VER_PAPELERA: readonly PermisoPedido[] = [...new Set<PermisoPedido>(['puede_ver_papelera', ...TIPOS_PAPELERA.flatMap((x) => x.ver)])];
 /** Pestañas que esta persona ve, en orden. */
 export const pestanasVisiblesPapelera = (permisos: readonly string[], rol: string | null | undefined): PestanaPapelera[] =>
   PESTANAS_PAPELERA.filter((p) => tiposDePestana(p).some((x) => puedeVerTipoPapelera(permisos, rol, x)));
@@ -121,11 +122,19 @@ export interface FilaPapeleraGeneral {
   proteccion: ProteccionFila;
   /** P3: la borró esta persona hace menos de 24 h. */
   propio: boolean;
+  /** Esta persona la puede restaurar (por permiso o por ser suya de hace menos de 24 h). */
+  puede_restaurar: boolean;
 }
+
+/** Cómo se nombra una fila donde no se ve la lista (confirmar, lector de pantalla, lo que no volvió): hay muchas «Sonografía». */
+export const nombreFilaPapelera = (f: Pick<FilaPapeleraGeneral, 'titulo' | 'paciente' | 'subtitulo'>) =>
+  [f.titulo, f.paciente !== f.titulo && f.paciente, f.subtitulo].filter(Boolean).join(' · ');
 
 export interface ResumenPapeleraGeneral {
   pestanas: { clave: PestanaPapelera; etiqueta: string; total: number; vencen_semana: number; dias: number }[];
   total: number; vencen_semana: number;
+  /** Quienes borraron algo de lo que esta persona ve (filtro «quién lo borró»). */
+  personas: { id: number; nombre: string }[];
 }
 
 export interface ListaPapeleraGeneral { filas: FilaPapeleraGeneral[]; total: number; pagina: number; paginas: number; por_pagina: number }
@@ -138,34 +147,18 @@ export interface DetallePapeleraGeneral {
   arrastra: { etiqueta: string; n: number }[];
   /** Lo que impide restaurar a ciegas (la misma cédula ya activa…). */
   choques: string[];
+  /** Lo único que la frena es que otra cita tomó su hora, y esta persona puede agendar sobrecupos (Carlos, 1-ene-2027). */
+  sobrecupo: boolean;
   puede_restaurar: boolean; puede_borrar: boolean; ruta: string;
 }
 
-/** Filtros de `lista` (la misma regla en la pantalla y en la API). */
-export const filtrosPapeleraSchema = z.object({
-  pestana: z.enum(['todo', ...PESTANAS_PAPELERA], { message: 'Esa pestaña de la papelera no existe.' }).default('todo'),
-  q: z.string().trim().max(100, 'La búsqueda admite hasta 100 caracteres.').default(''),
-  por: z.coerce.number({ message: 'Persona no válida.' }).int().positive('Persona no válida.').optional(),
-  vence_pronto: z.preprocess((v) => v === true || v === '1' || v === 'true', z.boolean()).default(false),
-  pagina: z.coerce.number({ message: 'Página no válida.' }).int().min(1, 'Página no válida.').default(1),
-  por_pagina: z.coerce.number({ message: 'Elige cuántas filas ver.' }).int().min(5, 'Se ven de 5 a 100 filas.').max(100, 'Se ven de 5 a 100 filas.').default(25),
-});
-export type FiltrosPapelera = z.infer<typeof filtrosPapeleraSchema>;
-
-/** `restaurar` (pap-2): uno o varios elementos, de la misma pestaña o de varias. */
-export const MAX_LOTE_PAPELERA = 100;
-export const restaurarPapeleraSchema = z.object({
-  elementos: z.array(z.object({
-    tipo: z.string().refine((v) => !!tipoPapelera(v), 'Ese tipo de elemento no existe.'),
-    id: z.coerce.number({ message: 'Número de elemento no válido.' }).int('Número de elemento no válido.').positive('Número de elemento no válido.'),
-  }), { message: 'No se eligió nada para restaurar.' }).min(1, 'No se eligió nada para restaurar.').max(MAX_LOTE_PAPELERA, `Se restauran hasta ${MAX_LOTE_PAPELERA} elementos a la vez.`),
-});
-
+/** Código del 409 cuando lo único que frena la cita es su hora y quien la pide puede agendar sobrecupos. */
+export const HORA_OCUPADA_PAPELERA = 'hora_ocupada';
 export interface RespuestaRestaurarPapelera {
   /** false si no volvió ninguno (en lote; con uno solo la API responde el error). */
   ok: boolean;
   restaurados: { tipo: string; id: number }[];
   /** Los que no volvieron y por qué (choque, permiso o ya no estaba). */
-  fallidos: { tipo: string; id: number; titulo: string | null; motivo: string }[];
+  fallidos: { tipo: string; id: number; titulo: string | null; motivo: string; /** Volvería como sobrecupo, y esta persona puede. */ sobrecupo: boolean }[];
   msg: string;
 }

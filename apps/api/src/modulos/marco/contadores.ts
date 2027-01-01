@@ -1,5 +1,6 @@
-import { CLAVES_CONTADORES, MINUTOS_CRITICO, type ContadoresMenu } from '@ecovita/shared';
+import { CLAVES_CONTADORES, MINUTOS_CRITICO, type AccessClaims, type ContadoresMenu } from '@ecovita/shared';
 import { num, uno } from '@/lib/pg';
+import { tiposVisibles, unionTipos } from '../papelera/comun';
 
 /**
  * Contadores del menú lateral = obtenerContadoresSidebar de includes/sidebar.php, sobre PostgreSQL: mismas claves,
@@ -8,6 +9,8 @@ import { num, uno } from '@/lib/pg';
  */
 const TTL_MS = 5 * 60 * 1000;
 let cacheGeneral: { datos: Omit<ContadoresMenu, 'tareas_hoy' | 'tareas_vencidas'>; hasta: number } | null = null;
+/** Papelera (pap-3): cada quien cuenta solo las pestañas que ve; quienes ven las mismas comparten el número. */
+const cachePapelera = new Map<string, { n: number; hasta: number }>();
 const cacheTareas = new Map<number, { hoy: number; vencidas: number; hasta: number }>();
 
 const CONSULTAS: Partial<Record<keyof ContadoresMenu, string>> = {
@@ -40,16 +43,10 @@ const CONSULTAS: Partial<Record<keyof ContadoresMenu, string>> = {
   conversaciones_pendientes: 'SELECT count(*) FROM sistema.conversaciones WHERE pendiente',
   citas_sin_cobrar_hoy:
     "SELECT count(*) FROM agenda.citas WHERE fecha::date = current_date AND estado = 'completada' AND costo_final > 0 AND pagado_at IS NULL AND asiento_id IS NULL AND metodo_pago_id IS NULL AND deleted_at IS NULL",
-  // Papelera unificada: en PostgreSQL lo borrado queda en su tabla con deleted_at
-  papelera_total: `SELECT (SELECT count(*) FROM agenda.citas WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM clinico.pacientes WHERE deleted_at IS NOT NULL)
-    + (SELECT count(*) FROM clinico.medicos WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM seguridad.usuarios WHERE deleted_at IS NOT NULL)
-    + (SELECT count(*) FROM documentos.certificados WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM documentos.recetas WHERE deleted_at IS NOT NULL)
-    + (SELECT count(*) FROM documentos.indicaciones WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM sistema.auditoria WHERE deleted_at IS NOT NULL)
-    + (SELECT count(*) FROM pacs.estudios WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM clinico.notas_evolucion WHERE deleted_at IS NOT NULL)`,
 };
 
 /** pacs-m2: un aviso crítico nuevo o avisado se ve en la campana al instante, sin esperar los 5 minutos de caché. */
-export function olvidarContadores() { cacheGeneral = null; }
+export function olvidarContadores() { cacheGeneral = null; cachePapelera.clear(); }
 
 /** Un count(*) o null si falla (en el CRM el error se ignora y queda en 0). */
 async function contar(sql: string, r?: Record<string, unknown>): Promise<number | null> {
@@ -97,7 +94,19 @@ async function tareas(usuarioId: number) {
   return r;
 }
 
-export async function contadoresMenu(usuarioId: number): Promise<ContadoresMenu> {
-  const [g, t] = await Promise.all([generales(), tareas(usuarioId)]);
-  return { ...g, tareas_hoy: t.hoy, tareas_vencidas: t.vencidas };
+async function papelera(usuarioId: number, claims?: AccessClaims): Promise<number> {
+  const tipos = claims ? tiposVisibles({ uid: usuarioId, claims }) : [];
+  if (!tipos.length) return 0;
+  const clave = tipos.map((x) => x.clave).join(), c = cachePapelera.get(clave);
+  if (c && c.hasta > Date.now()) return c.n;
+  const n = (await contar(`SELECT count(*) FROM (${unionTipos(tipos)}) u`));
+  // Si falla no se guarda: el 0 quedaría cinco minutos para todos los que ven lo mismo
+  if (n === null) return 0;
+  cachePapelera.set(clave, { n, hasta: Date.now() + TTL_MS });
+  return n;
+}
+
+export async function contadoresMenu(usuarioId: number, claims?: AccessClaims): Promise<ContadoresMenu> {
+  const [g, t, p] = await Promise.all([generales(), tareas(usuarioId), papelera(usuarioId, claims)]);
+  return { ...g, tareas_hoy: t.hoy, tareas_vencidas: t.vencidas, papelera_total: p };
 }

@@ -16,6 +16,10 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Papelera: en el menú, Gestión, un solo lugar con lo eliminado en cada módulo, una pestaña para cada uno. Se busca por nombre,
+  código o paciente, se ve quién lo borró, cuándo y por qué, y se restaura uno o varios a la vez.
+- Mejora · Papelera: una cita puede volver a su hora aunque ya la tenga otra, como sobrecupo, si tienes ese permiso. Y una cuenta o
+  un ítem que estaba desactivado vuelve desactivado.
 - Nuevo · Base de datos: una vez al mes Ecognia prueba sola que el respaldo se puede restaurar, sin tocar los datos de la clínica, y
   avisa por correo si falla. También se puede pedir con el botón «Probar restauración».
 - Nuevo · Pacientes: el superadministrador puede borrar para siempre un paciente de prueba desde el menú ⋯ de la fila.

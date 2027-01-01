@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PESTANAS_PAPELERA, TIPOS_PAPELERA, filtrosPapeleraSchema, pestanasVisiblesPapelera, puedeBorrarTipoPapelera,
+  PESTANAS_PAPELERA, TIPOS_PAPELERA, pestanasVisiblesPapelera, puedeBorrarTipoPapelera,
   puedeRestaurarTipoPapelera, tipoPapelera, tiposDePestana,
+  PERMISOS_VER_PAPELERA,
 } from '../src/papelera';
+import { filtrosPapeleraSchema } from '../src/papelera-esquemas';
+import { MODULOS_MENU_ECOGNIA } from '../src/menu-ecognia';
 
 describe('Papelera general: registro TIPOS_PAPELERA (pap-1)', () => {
   it('cada una de las 16 pestañas tiene al menos un tipo y no hay claves repetidas', () => {
@@ -41,5 +44,13 @@ describe('Papelera general: registro TIPOS_PAPELERA (pap-1)', () => {
     expect(filtrosPapeleraSchema.parse({ vence_pronto: '1' }).vence_pronto).toBe(true);
     expect(filtrosPapeleraSchema.safeParse({ pestana: 'facturas' }).success).toBe(false);
     expect(filtrosPapeleraSchema.safeParse({ por_pagina: '500' }).success).toBe(false);
+  });
+
+  it('el módulo se abre con la papelera general o con el permiso de cualquiera de sus pestañas (menú = pantalla)', () => {
+    const menu = MODULOS_MENU_ECOGNIA.find((m) => m.k === 'papelera')!;
+    expect(menu.oculto).toBeUndefined();
+    expect(menu.p).toEqual(PERMISOS_VER_PAPELERA);
+    for (const p of PERMISOS_VER_PAPELERA) if (p !== 'puede_gestionar_usuarios') expect(pestanasVisiblesPapelera([p], 'recepcion').length, p).toBeGreaterThan(0);
+    expect(PERMISOS_VER_PAPELERA).not.toContain('puede_restaurar_citas');
   });
 });

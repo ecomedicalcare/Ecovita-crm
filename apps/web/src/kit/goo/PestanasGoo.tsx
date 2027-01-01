@@ -240,7 +240,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
                 {p.icono && (secciones ? <span className={ICONO_SECCIONES}><Icono n={p.icono} /></span> : <Icono n={p.icono} />)}
                 {p.bandera && <Bandera pais={p.bandera} />}
                 {secciones && celular && p.corta ? <span aria-label={p.etiqueta}>{p.corta}</span> : <span>{p.etiqueta}</span>}
-                <span className={`ck-goo__n ${Number(n) > 0 ? 'has' : ''}`}>{n != null && n !== 0 ? n : ''}</span>
+                <span className={`ck-goo__n ${Number(n) > 0 ? 'has' : ''}`}>{/* En el celular la insignia es roja, de «algo que atender»: un 0 ahí no dice nada */}{n != null && n !== 0 && !(secciones && celular && n === '0') ? n : ''}</span>
                 {p.aviso && <i className="ck-goo__dot" data-k={p.aviso} />}
               </button>
             );

@@ -7,6 +7,8 @@
 export interface TipoSql {
   desde: string;
   titulo: string; subtitulo: string; codigo: string;
+  /** Nombre escrito en la propia fila, para cuando no tiene ficha de paciente (la cita que se agendó solo con el nombre). */
+  nombrePaciente?: string;
   /** Cuando se cumple, la fila es expediente: nunca se destruye (P2). */
   expediente?: { si: string; motivo: string };
   /** Cuando se cumple, se destruye solo 10 años después de `desde` (fecha SQL). */
@@ -49,7 +51,7 @@ const hc = (tabla: string, titulo: string, subtitulo = 'NULL', choques: Record<s
 export const TIPOS_SQL: Record<string, TipoSql> = {
   cita: {
     desde: `agenda.citas x ${PAC}`,
-    titulo: "coalesce(nullif(x.estudio, ''), 'Cita')", subtitulo: FECHA('x.fecha'), codigo: 'NULL',
+    titulo: "coalesce(nullif(x.estudio, ''), 'Cita')", subtitulo: FECHA('x.fecha'), codigo: 'NULL', nombrePaciente: 'x.nombre',
     expediente: { si: "(x.estado = 'completada' OR x.venta_id IS NOT NULL OR x.pagado_at IS NOT NULL)", motivo: 'La cita se atendió o se facturó.' },
     arrastra: { 'Estudios de la cita': 'SELECT count(*) FROM agenda.cita_estudios ce WHERE ce.cita_id = x.id AND ce.deleted_at IS NULL' },
     choques: { ...SIN_PACIENTE, 'Su factura ya tiene otra cita activa.': 'x.venta_id IS NOT NULL AND EXISTS (SELECT 1 FROM agenda.citas o WHERE o.venta_id = x.venta_id AND o.id <> x.id AND o.deleted_at IS NULL)' },

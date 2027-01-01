@@ -217,8 +217,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > contraseña y nombre escrito, nunca lo fiscal; Pacientes › menú ⋯). Investigación legal del 1-ene: el reglamento del
 > expediente (2ª ed., 2023) pide conservación indefinida y que lo electrónico no se elimine (8.3 y 8.14 g): confirma P2.
 > **pap-2 hecha:** `POST /api/papelera/restaurar` en los 21 tipos (cada uno con la función de su módulo), con cascada, choques y 24 h
-> de quien borró; sin migración. **Sigue pap-3** (pantalla `/papelera` según el boceto de `/kit`, menú y contador).
-> Para seguir en otra cuenta: `git fetch origin main`, leer `docs/modulos/papelera.md` («Hecho en pap-2») y el plan §8.
+> de quien borró; sin migración. **pap-3 hecha:** pantalla `/papelera`, menú, contador, sobrecupo al restaurar y
+> lo desactivado vuelve desactivado (migración **193**). **Sigue pap-4** (borrar para siempre y vaciar): antes, el abogado valida
+> los plazos y Carlos decide si la evaluación anulada se protege. Leer `docs/modulos/papelera.md` («Hecho en pap-3») y el plan §8.
 
 > **Corte lim-2 HECHO (30-dic) y envíos en producción (31-dic).** Ecognia corre en https://ecognia.ecomedicc.do con la base
 > `db_ab9605_ecognia` (copia de `ecotest`, vaciada: 149 tablas, quedan los 262 pacientes reales). Respaldo
@@ -1361,8 +1362,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-2 (restaurar) en la rama
-  `claude/project-thread-osglvr`, sin migración, fusión automática. Al fusionarse sigue **pap-3** (pantalla) desde `main`.
+- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-3 (pantalla) en la rama
+  `claude/project-thread-osglvr`, migración **193**.
   Trampas: los tipos de la general llevan sufijo `General` porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API
   importan con ruta relativa y mockean `@/lib/pg` y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs`; un tipo nuevo
   va en `TIPOS_PAPELERA`, `TIPOS_SQL` y `DEVOLVER`. El PR 737 usa la migración 192 y los flujos 87 y 88.
