@@ -1,4 +1,4 @@
--- 184 · Plan de mejoras de la IA, ronda 2 (Carlos, 1-ene-2027). Idempotente.
+-- 185 · Plan de mejoras de la IA, ronda 2 (Carlos, 1-ene-2027). Idempotente.
 -- Chat de PACS: varias conversaciones por estudio y cada respuesta marcada como útil o no útil.
 CREATE TABLE IF NOT EXISTS pacs.ia_conversaciones (
   id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
