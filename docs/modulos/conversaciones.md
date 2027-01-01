@@ -22,7 +22,7 @@ Carlos, 26-dic-2026: «si quiero que conteste por whatsapp y no se si se puede h
 - **Nota interna:** solo la ve el personal; nunca sale a Meta ni a la IA.
 - **Después de 24 horas (WhatsApp):** plantillas aprobadas por Meta, con sus datos y el tipo de costo. Necesita el identificador de la cuenta
   de WhatsApp Business en el canal.
-- **Agendar cita** en un panel al lado, con el nombre y el teléfono puestos, sin tapar la conversación. La cita queda ligada a ella.
+- **Agendar cita** en un panel al lado, con el nombre y el teléfono puestos, sin tapar la conversación. Cuenta como cita salida del chat.
 - **Al momento:** `novedades` espera hasta que haya un cambio (con respaldo cada 30 segundos).
 - **Cifras de la semana:** tiempo en contestar, resueltas sin una persona y las que terminaron en cita.
 - **Sugerir y resumir con la IA:** apagados de fábrica (Configuraciones › Asistente IA › Recepcionista). Nada se envía solo; avisa si propone un
@@ -33,7 +33,7 @@ Carlos, 26-dic-2026: «si quiero que conteste por whatsapp y no se si se puede h
 2. **¿De quién es el dato?** La bandeja es de todo el equipo con ese permiso. Solo se asigna a quien lo tiene y las etiquetas salen de la lista de la clínica.
 3. **¿Qué sale?** Hacia Meta, lo que la persona envía. Hacia la IA (si se enciende), los últimos mensajes con nombres, teléfonos y documentos tapados, sin las notas.
 4. **¿Qué queda anotado?** Asignar, enviar plantilla y pedir ayuda a la IA, con quién y qué conversación, sin el texto.
-5. **¿Cómo se abusa?** El tope mensual de Meta cuenta también las plantillas; la IA, su tope en dólares. Solo se aceptan plantillas aprobadas y con todos sus datos.
+5. **¿Cómo se abusa?** El tope mensual de Meta cuenta también las plantillas; y las frena al llegar; cada persona manda hasta 30 por hora y un envío repetido no sale dos veces. La IA, su tope en dólares. Solo se aceptan plantillas aprobadas y con todos sus datos.
 
 ## Reglas
 - Permiso `puede_atender_conversaciones` para leer y contestar; el administrador no lo trae de fábrica.

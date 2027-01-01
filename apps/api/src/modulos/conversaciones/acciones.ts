@@ -8,9 +8,10 @@ import type { Quien } from '../agenda/comun';
 import { olvidarContadores } from '../marco/contadores';
 import { registrarLog } from '../perfil/registro';
 import { tareaRecepcion } from '../recepcion/mensaje';
-import { cuentaDe } from './ajustes';
+import { permitir } from '@/lib/limites';
+import { cuentaDe, enviadosMes, topeMes } from './ajustes';
 import { NO_ESTA, abrir, personasChat } from './bandeja';
-import { SIN_ESPERA, cargar, mandar } from './datos';
+import { cargar, mandar, soltar } from './datos';
 import type { Saliente } from './formato';
 import { ajustesBandeja } from './panel';
 import { leerPlantillas } from './plantillas';
@@ -26,7 +27,8 @@ const anotar = (q: Quien, accion: string, id: number, que: string, p: Peticion) 
 /** El cambio se ve en todas las pantallas y en la campana. */
 const listo = (mensaje: string) => { olvidarContadores(); anunciar(); return { ok: true as const, mensaje }; };
 
-async function mandarPersona(q: Quien, d: DetalleConversacion, m: Saliente, p: Peticion, que: string) {
+const ultimoVisto = (d: DetalleConversacion) => d.mensajes.filter((m) => m.autor === 'paciente').at(-1)?.id ?? 0;
+async function mandarPersona(q: Quien, d: DetalleConversacion, m: Saliente, p: Peticion, que: string, visto = 0) {
   const c = await cargar(d.id), cuenta = c && (await cuentaDe(c.canal));
   if (!c) throw NO_ESTA();
   if (!cuenta) throw new HttpError(409, 'Este canal está apagado. Se enciende en Configuración › Asistente IA › Recepcionista.', 'apagado');
@@ -35,14 +37,14 @@ async function mandarPersona(q: Quien, d: DetalleConversacion, m: Saliente, p: P
   const r = await mandar(cuenta, c, m, 'persona', q.uid, d.espera ? Math.max(0, Math.round((Date.now() - new Date(d.espera).getTime()) / 1000)) : null);
   await anotar(q, 'enviar', d.id, r.ok ? que : 'el mensaje no salió', p);
   if (!r.ok) { anunciar(); throw new HttpError(502, r.error, 'envio'); }
-  await ej(`UPDATE sistema.conversaciones SET ${SIN_ESPERA} WHERE id = :id`, { id: d.id });
+  await soltar(d.id, visto || ultimoVisto(d));
   return listo('Enviado.');
 }
 
 export async function contestarPersona(q: Quien, cuerpo: unknown, p: Peticion) {
-  const { id, texto } = leer(contestarChatSchema, cuerpo), d = await abrir(q, id);
+  const { id, texto, visto } = leer(contestarChatSchema, cuerpo), d = await abrir(q, id);
   if (!d.hasta) throw new HttpError(409, 'Pasaron más de 24 horas desde su último mensaje. Meta ya no deja escribirle por aquí.', 'ventana');
-  return mandarPersona(q, d, { texto, opciones: [] }, p, 'mensaje enviado');
+  return mandarPersona(q, d, { texto, opciones: [] }, p, 'mensaje enviado', visto);
 }
 
 /** Pasadas las 24 horas: una plantilla aprobada por Meta. El texto sale de la plantilla de Meta, no de lo que manda la pantalla. */
@@ -52,18 +54,22 @@ export async function mandarPlantilla(q: Quien, cuerpo: unknown, p: Peticion) {
   const t = (await leerPlantillas()).plantillas.find((x) => x.nombre === v.nombre && x.idioma === v.idioma);
   if (!t) throw new HttpError(404, 'Esa plantilla ya no está aprobada en Meta.', 'nombre');
   if (t.campos.length !== v.campos.length) throw new HttpError(422, 'Llena todos los espacios.', 'campos');
+  // Cada plantilla puede costar: el tope del mes también la frena, y nadie manda decenas seguidas
+  if (Number(await enviadosMes()) >= (await topeMes())) throw new HttpError(409, 'Se llegó al tope de mensajes de WhatsApp de este mes. El superadministrador lo cambia en Configuración › Asistente IA › Recepcionista.', 'tope');
+  if (!(await permitir(`chat-plantilla:${q.uid}`, 30, 3600))) throw new HttpError(429, 'Llegaste al máximo de plantillas por hora. Inténtalo más tarde.', 'limite');
   return mandarPersona(q, d, { texto: llenarPlantilla(t, v.campos), opciones: [], plantilla: { nombre: t.nombre, idioma: t.idioma, valores: v.campos, nombres: t.nombrados ? t.campos : undefined } }, p, `plantilla «${t.nombre}» enviada`);
 }
 
 const CAMBIOS = {
   tomar: [`estado = 'persona', persona_en = now(), atiende_id = :u`, 'La recepcionista ya no contesta aquí. Contesta tú.', 'la atiende una persona'],
-  devolver: [`estado = 'auto', persona_en = NULL, atiende_id = NULL, ${SIN_ESPERA}`, 'La recepcionista vuelve a contestar.', 'vuelve a la recepcionista'],
-  atendida: [SIN_ESPERA, 'Marcada como atendida.', 'marcada como atendida'],
+  devolver: [`estado = 'auto', persona_en = NULL, atiende_id = NULL`, 'La recepcionista vuelve a contestar.', 'vuelve a la recepcionista'],
+  atendida: [`ultimo_en = ultimo_en`, 'Marcada como atendida.', 'marcada como atendida'],
 } as const;
 export type Cambio = keyof typeof CAMBIOS;
 export async function cambiar(q: Quien, que: Cambio, cuerpo: unknown, p: Peticion) {
   const id = idDe((cuerpo as { id?: unknown })?.id), [set, mensaje, log] = CAMBIOS[que];
   if (!(await ej(`UPDATE sistema.conversaciones SET ${set} WHERE id = :id`, { id, ...(que === 'tomar' && { u: q.uid }) }))) throw NO_ESTA();
+  if (que !== 'tomar') await soltar(id, idDe((cuerpo as { visto?: unknown }).visto) || Number.MAX_SAFE_INTEGER);
   await anotar(q, 'editar', id, log, p);
   return listo(mensaje);
 }
@@ -83,14 +89,12 @@ export async function asignar(q: Quien, cuerpo: unknown, p: Peticion) {
 }
 
 export async function etiquetar(q: Quien, cuerpo: unknown, p: Peticion) {
-  const { id, etiquetas } = leer(etiquetarChatSchema, cuerpo), c = await uno<{ etiquetas: string[] }>('SELECT etiquetas FROM sistema.conversaciones WHERE id = :id', { id });
-  if (!c) throw NO_ESTA();
-  // Solo las de la lista de la clínica, o las que ya tenía
-  const valen = new Set([...(await ajustesBandeja()).etiquetas, ...c.etiquetas]), nuevas = [...new Set(etiquetas)];
-  if (nuevas.some((e) => !valen.has(e))) throw new HttpError(422, 'Esa etiqueta ya no está en la lista.', 'etiquetas');
-  await ej('UPDATE sistema.conversaciones SET etiquetas = :e::text[] WHERE id = :id', { id, e: nuevas });
-  await anotar(q, 'editar', id, nuevas.length ? `etiquetas: ${nuevas.join(', ')}` : 'sin etiquetas', p);
-  return listo('Etiquetas guardadas.');
+  const { id, etiqueta: e, poner } = leer(etiquetarChatSchema, cuerpo);
+  if (poner && !(await ajustesBandeja()).etiquetas.includes(e)) throw new HttpError(422, 'Esa etiqueta ya no está en la lista.', 'etiqueta');
+  // De una en una: si dos personas etiquetan a la vez, no se pierde la de ninguna
+  if (!(await ej(`UPDATE sistema.conversaciones SET etiquetas = array_remove(etiquetas, :e::text)${poner ? ' || ARRAY[:e::text]' : ''} WHERE id = :id`, { id, e }))) throw NO_ESTA();
+  await anotar(q, 'editar', id, `etiqueta «${e}» ${poner ? 'puesta' : 'quitada'}`, p);
+  return listo(poner ? 'Etiqueta puesta.' : 'Etiqueta quitada.');
 }
 
 export async function ponerNota(q: Quien, cuerpo: unknown, p: Peticion) {
@@ -101,7 +105,7 @@ export async function ponerNota(q: Quien, cuerpo: unknown, p: Peticion) {
 }
 /** Cada quien quita las suyas. */
 export async function quitarNota(q: Quien, cuerpo: unknown, p: Peticion) {
-  const n = idDe((cuerpo as { nota?: unknown })?.nota), f = await uno<{ id: number }>('DELETE FROM sistema.conversacion_notas WHERE id = :n AND usuario_id = :u RETURNING conversacion_id::int AS id', { n, u: q.uid });
+  const n = idDe((cuerpo as { nota?: unknown })?.nota), f = await uno<{ id: number }>('UPDATE sistema.conversacion_notas SET deleted_at = now() WHERE id = :n AND usuario_id = :u AND deleted_at IS NULL RETURNING conversacion_id::int AS id', { n, u: q.uid });
   if (!f) throw new HttpError(404, 'Esa nota ya no está, o la escribió otra persona.', 'nota');
   await anotar(q, 'eliminar', f.id, 'nota interna quitada', p);
   return listo('Nota quitada.');

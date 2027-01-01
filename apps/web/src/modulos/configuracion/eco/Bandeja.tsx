@@ -33,7 +33,7 @@ function Formulario({ d }: { d: PanelBandeja }) {
           <Interruptor checked={ia.sugerir} disabled={!d.con_ia && !ia.sugerir} onChange={(ev) => setIa({ ...ia, sugerir: ev.target.checked })} etiqueta="La IA sugiere respuestas" />
           <Interruptor checked={ia.resumir} disabled={!d.con_ia && !ia.resumir} onChange={(ev) => setIa({ ...ia, resumir: ev.target.checked })} etiqueta="La IA resume la conversación al tomarla" />
         </div>
-        {d.con_ia ? <p className="m-0 text-sm text-muted-foreground">Al usarlas, los mensajes de esa conversación salen hacia el proveedor de la IA con los nombres, cédulas, teléfonos y correos tapados. Lo sugerido nunca se envía solo. Este mes van {usd(d.gastado)} de {usd(d.tope)}.</p>
+        {d.con_ia ? <p className="m-0 text-sm text-muted-foreground">Al usarlas, los mensajes de esa conversación salen hacia el proveedor de la IA con los nombres, cédulas, teléfonos y correos tapados. Lo demás que escriba el paciente, como una dirección o de qué se queja, sí sale. Lo sugerido nunca se envía solo. Este mes van {usd(d.gastado)} de {usd(d.tope)}.</p>
           : <Aviso tono="info" titulo="Falta la clave de una IA" accion={<BotonEnlace tamano="sm" href="/configuracion/inteligencia?s=ia">Abrir IA y claves</BotonEnlace>}>Sin ella no se pueden encender las sugerencias ni los resúmenes.</Aviso>}
       </div>
       {e.general && <Aviso tono="peligro" titulo="No se guardó">{e.general}</Aviso>}

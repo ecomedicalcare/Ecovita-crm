@@ -1,6 +1,7 @@
 import { idDe } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { idempotente } from '@/lib/idempotencia';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { asignar, cambiar, contestarPersona, etiquetar, mandarPlantilla, ponerNota, quitarNota } from '@/modulos/conversaciones/acciones';
 import { abrir, listar } from '@/modulos/conversaciones/bandeja';
@@ -35,5 +36,6 @@ export const POST = conAuth<P>('puede_atender_conversaciones', async (req, ctx, 
     tomar: () => cambiar(q, 'tomar', i, p), devolver: () => cambiar(q, 'devolver', i, p), atendida: () => cambiar(q, 'atendida', i, p), asignar: () => asignar(q, i, p), etiquetar: () => etiquetar(q, i, p),
     nota: () => ponerNota(q, i, p), nota_quitar: () => quitarNota(q, i, p), sugerir: () => sugerir(q, i, p), resumir: () => resumir(q, i, p) };
   if (!Object.hasOwn(w, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion]!(), SIN_CACHE);
+  // Un envío repetido por la red no le llega dos veces al paciente
+  return json(await (accion === 'contestar' || accion === 'plantilla' ? idempotente(req, ctx.usuarioId, `conversaciones.${accion}`, i, w[accion]!) : w[accion]!()), SIN_CACHE);
 });

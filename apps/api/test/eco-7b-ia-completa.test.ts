@@ -34,6 +34,9 @@ describe('lo que se tapa', () => {
     for (const x of ['15/01/2027', '12,500.00', '\n']) expect(s).toContain(x);
     expect(r.devolver(s)).toBe(t);
   });
+  it('un teléfono escrito con un solo espacio o guion también se tapa', async () => {
+    for (const t of ['809-5550100', '809 5550100', '(829)5550100', '809 555 0100']) expect((await tapar([`mi número es ${t} gracias`])).propios[0]).toBe('mi número es [número 1] gracias');
+  });
   it('la paciente sin registrar, si la pregunta dice que lo es', async () => {
     expect(await uno('escribe a la señora Xiomarita de los Palotes sobre su cita')).toBe('escribe a la señora [nombre 1] sobre su cita');
     expect(await uno('una nota para María Quisqueyana')).not.toMatch(/María|Quisqueyana/);

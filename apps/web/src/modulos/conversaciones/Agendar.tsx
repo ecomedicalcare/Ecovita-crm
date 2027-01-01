@@ -18,8 +18,11 @@ export function Agendar({ d, paciente, onCerrar }: { d: DetalleConversacion; pac
   const { datos: gente, error: sinPaciente } = useConsulta(`/api/agenda/pacientes?q=&id=${pid}`, () => (pid ? agenda.pacientes('', pid) : Promise.resolve([])), { activa: sabe });
   const listo = !!op && sabe && (!!gente || !!sinPaciente), p = gente?.[0];
   useEffect(() => { if (error) { toast('error', error); onCerrar(); } }, [error]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Se eligió a alguien y no se pudo leer: nunca se abre con el nombre de quien escribe
+  const sinEl = listo && !!pid && !p;
+  useEffect(() => { if (sinEl) { toast('error', 'No se pudo leer el expediente de ese paciente. Inténtalo de nuevo.'); onCerrar(); } }, [sinEl]); // eslint-disable-line react-hooks/exhaustive-deps
   const pedido = useMemo<PedidoCita | null>(() => {
-    if (!listo) return null;
+    if (!listo || sinEl) return null;
     const [nombre = '', ...resto] = d.nombre.trim().split(/\s+/);
     return { fecha: op.hoy, canal: 'conversaciones', prefill: p ? prefillDe(p) : { nombre, apellido: resto.join(' '), telefono: d.telefono ?? '' } };
   }, [listo]); // eslint-disable-line react-hooks/exhaustive-deps

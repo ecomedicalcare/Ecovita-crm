@@ -8,13 +8,16 @@ import type { Aviso, Eco, Entrante } from './webhook';
 /** eco-8b · Lo que se guarda de cada conversación. */
 export interface Conversacion {
   id: number; canal: CanalChat; contacto: string; nombre: string; estado: 'auto' | 'persona'; pendiente: boolean; avisada: boolean;
-  contexto: Partial<ContextoRecepcion> & { menu?: string[] }; persona_en: Date | null;
+  contexto: Partial<ContextoRecepcion> & { menu?: string[] }; persona_en: Date | null; atiende_id: number | null;
 }
-export const CAMPOS = `id::int, canal, contacto, nombre, estado, pendiente, avisada, contexto, persona_en`;
+export const CAMPOS = `id::int, canal, contacto, nombre, estado, pendiente, avisada, contexto, persona_en, atiende_id::int`;
 const DIAS = 90;
 /** Espera a alguien de la clínica (se cuenta desde la primera vez que hizo falta) y deja de esperar. */
 export const ESPERA = 'pendiente = true, espera_desde = coalesce(espera_desde, now())';
 export const SIN_ESPERA = 'pendiente = false, espera_desde = NULL, urgente = false';
+/** Deja de esperar, salvo por lo que el paciente escribió después de lo último que se había visto (`visto`): eso sigue por contestar. */
+export const soltar = (id: number, visto: number) => ej(`UPDATE sistema.conversaciones c SET pendiente = c.pendiente AND n.en IS NOT NULL, urgente = c.urgente AND n.en IS NOT NULL, espera_desde = CASE WHEN c.pendiente THEN n.en END
+  FROM (SELECT min(creado_en) AS en FROM sistema.conversacion_mensajes WHERE conversacion_id = :id AND autor = 'paciente' AND id > :visto) n WHERE c.id = :id`, { id, visto });
 export const cargar = (id: number) => uno<Conversacion>(`SELECT ${CAMPOS} FROM sistema.conversaciones WHERE id = :id`, { id });
 
 /** Guarda el mensaje; null si ya estaba (Meta repite lo que cree que no llegó). */

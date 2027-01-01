@@ -46,7 +46,7 @@ export function ListaChats({ f, poner, d, error, recargar, abierta, ver, classNa
         : !filas.length ? <Nada f={f} poner={poner} d={d} />
           : urgentes.length ? <><h2 className={cn(rotulo, 'text-destructive-texto')}>Urgentes</h2>{grupo(urgentes, 'Urgentes')}{!!resto.length && <><h2 className={rotulo}>Las demás</h2>{grupo(resto, 'Las demás')}</>}</>
             : grupo(filas, 'Conversaciones')}
-      {d && d.paginas > 1 && <Paginacion pagina={d.pagina} paginas={d.paginas} total={d.total} desde={(d.pagina - 1) * 25 + 1} hasta={(d.pagina - 1) * 25 + d.filas.length} onIr={(n) => poner({ ...f, pagina: n })} />}
+      {d && d.paginas > 1 && <Paginacion estrecha pagina={d.pagina} paginas={d.paginas} total={d.total} desde={(d.pagina - 1) * 25 + 1} hasta={(d.pagina - 1) * 25 + d.filas.length} onIr={(n) => poner({ ...f, pagina: n })} />}
     </Card>
   );
 }

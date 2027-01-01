@@ -21,6 +21,9 @@ export const refrescar = () => { invalidar(`${B}listar`); invalidar(`${B}abrir`)
 /** Petición que se queda abierta: el servidor contesta en cuanto algo cambia (ronda 3). */
 export const novedades = (v: string, signal: AbortSignal) => api<{ v: string }>(`${B}novedades?v=${encodeURIComponent(v)}`, { signal });
 
+/** El último mensaje del paciente que está en pantalla: si llega otro mientras se contesta, sigue por contestar. */
+export const visto = (d: DetalleConversacion) => d.mensajes.filter((m) => m.autor === 'paciente').at(-1)?.id ?? 0;
+
 type Accion = 'contestar' | 'plantilla' | 'tomar' | 'devolver' | 'atendida' | 'asignar' | 'etiquetar' | 'nota' | 'nota_quitar';
 export async function enviar(accion: Accion, datos: Record<string, unknown>): Promise<string> {
   try {

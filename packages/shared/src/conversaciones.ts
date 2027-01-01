@@ -56,7 +56,7 @@ export const ETIQUETAS_CHAT_DEF = ['Precio', 'Seguro', 'Cita', 'Resultados', 'Re
 const idChat = z.number().int().positive();
 export const notaChatSchema = z.object({ id: idChat, texto: z.string().trim().min(1, 'Escribe la nota.').max(MAX_NOTA_CHAT, `Hasta ${MAX_NOTA_CHAT} caracteres.`) });
 export const asignarChatSchema = z.object({ id: idChat, usuario: z.number().int().positive().nullable() });
-export const etiquetarChatSchema = z.object({ id: idChat, etiquetas: z.array(z.string().trim().min(1).max(30)).max(MAX_ETIQUETAS_CHAT) });
+export const etiquetarChatSchema = z.object({ id: idChat, etiqueta: z.string().trim().min(1).max(30), poner: z.boolean() });
 
 /** Plantillas aprobadas por Meta: lo único que se puede mandar pasadas las 24 horas. `campos`: los huecos, en orden. */
 export interface PlantillaChat { nombre: string; idioma: string; categoria: 'UTILITY' | 'MARKETING' | 'AUTHENTICATION'; titulo: string; texto: string; pie: string; campos: string[]; nombrados: boolean }
@@ -91,6 +91,8 @@ export interface SemanaConversaciones {
 }
 
 export const contestarChatSchema = z.object({
+  /** El último mensaje del paciente que se había visto: si llegó otro después, sigue por contestar. */
+  visto: z.number().int().nonnegative().optional(),
   id: z.number().int().positive(),
   texto: z.string().trim().min(1, 'Escribe la respuesta.').max(MAX_MENSAJE_CHAT, `Hasta ${MAX_MENSAJE_CHAT} caracteres.`),
 });

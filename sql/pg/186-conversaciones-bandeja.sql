@@ -13,8 +13,12 @@ CREATE TABLE IF NOT EXISTS sistema.conversacion_notas (
   conversacion_id bigint NOT NULL REFERENCES sistema.conversaciones (id) ON DELETE CASCADE,
   usuario_id      bigint REFERENCES seguridad.usuarios (id) ON DELETE SET NULL,
   texto           text NOT NULL,
-  creado_en       timestamptz NOT NULL DEFAULT now()
+  creado_en       timestamptz NOT NULL DEFAULT now(),
+  deleted_at      timestamptz
 );
+ALTER TABLE sistema.conversacion_notas ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+-- Buscar en lo que se dijo sin recorrer toda la tabla
+CREATE INDEX IF NOT EXISTS conversacion_mensajes_buscar_idx ON sistema.conversacion_mensajes USING gin (sistema.sin_tildes(texto) gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS conversacion_notas_hilo_idx ON sistema.conversacion_notas (conversacion_id, id);
 CREATE INDEX IF NOT EXISTS conversacion_notas_usuario_idx ON sistema.conversacion_notas (usuario_id) WHERE usuario_id IS NOT NULL;
 -- Sugerir y resumir con la IA de pago, con su propio tope al mes

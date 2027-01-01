@@ -77,7 +77,7 @@ describe('mensajes al momento', () => {
 
 describe('lo que propone la IA', () => {
   it('avisa de un precio que la clínica no tiene', () => {
-    const fuentes = 'Mamografía: RD$1,800.00\nPACIENTE: me dijeron 2,500 pesos';
+    const fuentes = 'Mamografía: RD$1,800.00\nCLÍNICA: antes eran 2,500 pesos';
     expect(preciosDudosos('Cuesta RD$1,800 y antes 2500 pesos.', fuentes)).toEqual([]);
     expect(preciosDudosos('Cuesta RD$1,200.', fuentes)).toEqual(['RD$1,200']);
   });
@@ -91,4 +91,28 @@ it('los ajustes: el límite es obligatorio y las etiquetas tienen tope', () => {
   const a = { limite: 30, etiquetas: ['Precio'], sugerir: false, resumir: false };
   expect(ajustesBandejaSchema.safeParse(a).success).toBe(true);
   for (const x of [{ limite: 0 }, { limite: 1.5 }, { etiquetas: Array.from({ length: 13 }, (_, i) => `e${i}`) }]) expect(ajustesBandejaSchema.safeParse({ ...a, ...x }).success).toBe(false);
+});
+
+describe('lo que encontró la revisión', () => {
+  it('soltar solo suelta lo que ya se había visto', async () => {
+    const pg = await import('@/lib/pg'), { soltar } = await import('../src/modulos/conversaciones/datos');
+    await soltar(7, 90);
+    const [sql, p] = vi.mocked(pg.ej).mock.calls.at(-1)!;
+    expect(p).toEqual({ id: 7, visto: 90 });
+    expect(sql).toMatch(/autor = 'paciente' AND id > :visto/);
+    expect(sql).toMatch(/urgente = c\.urgente AND n\.en IS NOT NULL/);
+  });
+  it('un médico solo ve sus citas en la ficha, como en la Agenda', async () => {
+    const pg = await import('@/lib/pg'), { ficha } = await vi.importActual<typeof import('../src/modulos/conversaciones/ficha')>('../src/modulos/conversaciones/ficha');
+    const q = (rol: string) => ({ uid: 5, claims: { rol, permisos: ['puede_ver_citas'] } }) as never;
+    for (const [rol, limita] of [['medico', true], ['recepcion', false]] as const) {
+      vi.mocked(pg.uno).mockImplementation(async (sql: string) => (sql.includes('clinico.medicos') ? { id: 33 } : { canal: 'whatsapp', contacto: '18095550100' }) as never);
+      vi.mocked(pg.sel).mockClear();
+      await ficha(q(rol), 1);
+      const citas = vi.mocked(pg.sel).mock.calls.find(([s]) => s.includes('agenda.citas'))!;
+      expect(citas[0].includes('c.medico_id = :m')).toBe(limita);
+      expect((citas[1] as { m?: number }).m).toBe(limita ? 33 : undefined);
+    }
+    vi.mocked(pg.uno).mockImplementation(async () => null);
+  });
 });

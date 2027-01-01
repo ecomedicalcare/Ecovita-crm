@@ -46,7 +46,10 @@ export async function listar(quien: Quien, s: URLSearchParams): Promise<ListaCon
     // Las urgencias primero; en «Por contestar», después quien más lleva esperando
     sel<Fila>(`${campos(hallado)} ${donde} ORDER BY (c.pendiente AND c.urgente) DESC${ver === 'pendientes' ? ', c.espera_desde NULLS LAST' : ''}, c.ultimo_en DESC, c.id DESC LIMIT ${POR_PAGINA} OFFSET ${(pagina - 1) * POR_PAGINA}`, p), encendidos(),
     sel<{ nombre: string; n: number }>(`SELECT e AS nombre, count(*)::int AS n FROM sistema.conversaciones c, unnest(c.etiquetas) AS e WHERE ${DONDE[ver]} GROUP BY e`, ver === 'mias' ? { uid } : {}), ajustesBandeja(), personasChat()]);
-  return { filas: filas.map((f) => { const x = fila(f); return { ...x, hallado: f.hallado && corto(f.ultimo) !== corto(f.hallado) ? pedazo(f.hallado, q) : null }; }), total: Number(total), pagina, paginas: Math.max(1, Math.ceil(Number(total) / POR_PAGINA)),
+  // Con varias personas contestando, la última página se puede vaciar: se enseña la que ahora es la última
+  const paginas = Math.max(1, Math.ceil(Number(total) / POR_PAGINA));
+  if (pagina > paginas) { const otra = new URLSearchParams(s); otra.set('pagina', String(paginas)); return listar(quien, otra); }
+  return { filas: filas.map((f) => { const x = fila(f); return { ...x, hallado: f.hallado && corto(f.ultimo) !== corto(f.hallado) ? pedazo(f.hallado, q) : null }; }), total: Number(total), pagina, paginas,
     pendientes: n!.pendientes, cuentas: n!, encendidos: enc, limite: a.limite, personas, yo: uid,
     // Las de la clínica en su orden y, al final, las que se quitaron de la lista pero alguna conversación todavía lleva
     etiquetas: [...a.etiquetas.map((nombre) => ({ nombre, n: tags.find((t) => t.nombre === nombre)?.n ?? 0 })), ...tags.filter((t) => !a.etiquetas.includes(t.nombre))] };
@@ -65,7 +68,7 @@ export async function abrir(quien: Quien, id: number): Promise<DetalleConversaci
     sel<MensajeChat>(`SELECT * FROM (SELECT m.id::int, m.autor, ${QUIEN} AS quien, m.texto, m.estado, m.error, m.creado_en AS en
       FROM sistema.conversacion_mensajes m LEFT JOIN seguridad.usuarios u ON u.id = m.usuario_id WHERE m.conversacion_id = :id ORDER BY m.id DESC LIMIT 200) z ORDER BY id`, { id }),
     sel<NotaChat>(`SELECT n.id::int, ${QUIEN} AS quien, n.usuario_id IS NOT DISTINCT FROM :uid AS mia, n.texto, n.creado_en AS en
-      FROM sistema.conversacion_notas n LEFT JOIN seguridad.usuarios u ON u.id = n.usuario_id WHERE n.conversacion_id = :id ORDER BY n.id DESC LIMIT 100`, { id, uid: quien.uid }),
+      FROM sistema.conversacion_notas n LEFT JOIN seguridad.usuarios u ON u.id = n.usuario_id WHERE n.conversacion_id = :id AND n.deleted_at IS NULL ORDER BY n.id DESC LIMIT 100`, { id, uid: quien.uid }),
     iaBandeja(),
     // Tanda L (29-dic-2026): el paciente con ese teléfono, para abrir su ficha o agendarle desde aquí
     d ? uno<{ id: number; nombre: string; otros: number }>(`SELECT p.id::int AS id, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS nombre, (count(*) OVER ())::int - 1 AS otros FROM clinico.pacientes p

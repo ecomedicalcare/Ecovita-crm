@@ -23,7 +23,7 @@ async function pedir<T>(url: string, token: string, init: RequestInit = {}): Pro
     const d = (await r.json().catch(() => ({}))) as T & Fallo;
     return r.ok && !d.error ? { ok: true, d } : { ok: false, error: decirError(d.error?.code ?? 0, d.error?.message ?? `HTTP ${r.status}`, r.status) };
   } catch {
-    return { ok: false, error: 'No se pudo conectar con Meta. Vuelve a intentarlo.' };
+    return { ok: false, error: 'No se pudo conectar con Meta o tardó demasiado. Si era un mensaje, comprueba que no haya salido antes de repetirlo.' };
   }
 }
 const wa = (ruta: string) => `${env().META_GRAPH_URL}/${VERSION}/${ruta}`, ig = (ruta: string) => `${env().META_INSTAGRAM_URL}/${VERSION}/${ruta}`;

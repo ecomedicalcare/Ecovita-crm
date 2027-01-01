@@ -9,6 +9,7 @@ import { pacientes, type PacienteCita } from '../api';
 import { AvisoDup } from './AvisoDup';
 import { cedulaValida } from '@ecovita/shared';
 import type { ErrorCampo, FormCita, Poner } from './estado';
+import { cn } from '@/lib/utils';
 
 // ag-1b: el lector de Pacientes (cámara + OCR) solo se descarga al abrirlo
 const ModalLector = lazy(() => import('../../pacientes/lector/ModalLector').then((m) => ({ default: m.ModalLector })));
@@ -70,7 +71,10 @@ export function Paciente({
   poner,
   elegir,
   para,
+  lateral,
 }: {
+  /** En el panel de al lado: dos columnas, que tres no caben */
+  lateral?: boolean;
   f: FormCita;
   poner: Poner;
   elegir: (p: PacienteCita | null) => void;
@@ -160,7 +164,7 @@ export function Paciente({
           />
         </CajaBusqueda>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+      <div className={cn('grid gap-4 sm:grid-cols-2', !lateral && 'md:grid-cols-3')}>
         <Campo
           etiqueta="Nombre"
           obligatorio

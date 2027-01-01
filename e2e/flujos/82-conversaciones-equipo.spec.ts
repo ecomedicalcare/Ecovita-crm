@@ -107,7 +107,13 @@ test('un equipo atiende la bandeja sin salir de la conversación', async ({ page
   await expect(cita.getByLabel(/^Nombre/)).toHaveValue('Elena');
   await expect(cita.getByLabel(/^Teléfono/)).not.toHaveValue('');
   await expect(chat.getByText('Le confirmo la cobertura hoy.')).toBeVisible();
-  await page.keyboard.press('Escape');
+  // Con la cita al lado se sigue contestando, y el atajo de enviar no guarda la cita
+  await chat.getByLabel('Tu respuesta').fill('Le busco un turno.');
+  await page.keyboard.press('Control+Enter');
+  await expect(chat.getByText('Le busco un turno.')).toBeVisible();
+  await expect(cita.getByLabel(/^Nombre/)).toHaveValue('Elena');
+  await expect(cita.getByText(/obligatori|Elige la hora\./)).toHaveCount(0);
+  await cita.getByRole('button', { name: 'Cerrar' }).first().click();
   await expect(cita).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Cifras de la semana' }).click();
@@ -125,7 +131,7 @@ test('las plantillas llegan de Meta y lo que no se puede, no pasa', async ({ req
   await s.enviar('conversaciones/plantilla', { id, nombre: 'aviso_general', idioma: 'es', campos: ['Elena', 'su estudio'] });
   expect(JSON.parse(enviados.at(-1)!)).toMatchObject({ type: 'template', template: { name: 'aviso_general', components: [{ parameters: [{ parameter_name: 'nombre', text: 'Elena' }, { parameter_name: 'asunto', text: 'su estudio' }] }] } });
   await s.enviar('conversaciones/asignar', { id, usuario: 99_999_999 }, 422);
-  await s.enviar('conversaciones/etiquetar', { id, etiquetas: ['Inventada'] }, 422);
+  await s.enviar('conversaciones/etiquetar', { id, etiqueta: 'Inventada', poner: true }, 422);
   // Apagado el resumen, no se llama a la IA
   const antes = aLaIa.length;
   await s.enviar('conversaciones/resumir', { id }, 403);

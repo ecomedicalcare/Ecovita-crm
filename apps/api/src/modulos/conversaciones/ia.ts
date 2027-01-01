@@ -48,7 +48,7 @@ async function datosClinica(): Promise<string> {
     c.ars.length && `Seguros que acepta: ${c.ars.slice(0, 40).map((a) => a.nombre).join(', ')}`,
     r.length && `Respuestas de la clínica:\n${r.slice(0, 30).map((x) => `- ${x.pregunta}: ${x.respuesta.replace(/\s+/g, ' ').slice(0, 300)}`).join('\n')}`].filter(Boolean).join('\n');
 }
-/** Un precio que no está en los datos de la clínica ni en la conversación: hay que comprobarlo antes de enviar. */
+/** Un precio que no está en los datos de la clínica ni lo dijo la clínica (lo que diga el paciente no cuenta): hay que comprobarlo antes de enviar. */
 export function preciosDudosos(texto: string, fuentes: string): string[] {
   const montos = (t: string) => [...t.matchAll(/(?:RD\$|US\$|\$)\s*(\d[\d,.]*)|(\d[\d,.]*)\s*(?:pesos|dólares)/gi)].map((m) => ({ dicho: m[0].trim().replace(/[.,]$/, ''), n: Number((m[1] ?? m[2])!.replace(/[.,]$/, '').replace(/,/g, '')) }));
   const hay = new Set(montos(fuentes).map((x) => x.n));
@@ -68,12 +68,12 @@ async function pedir(q: Quien, cuerpo: unknown, que: 'sugerir' | 'resumir', p: P
   const texto = tapado.devolver(r.texto).replace(/\*\*/g, '').trim();
   if (!texto || r.cortada) throw new HttpError(502, 'La IA no terminó la respuesta. Inténtalo de nuevo.', 'ia_error');
   await registrarLog(q.uid, `ia_${que}`, 'conversaciones', `Conversación #${d.id}: ${que === 'sugerir' ? 'respuesta sugerida por la IA' : 'resumen de la IA'}`, p, { referencia: d.id });
-  return { d, datos, hilo, texto };
+  return { d, datos, texto };
 }
 
 export async function sugerir(q: Quien, cuerpo: unknown, p: Peticion) {
-  const { texto, datos, hilo } = await pedir(q, cuerpo, 'sugerir', p);
+  const { texto, datos, d } = await pedir(q, cuerpo, 'sugerir', p);
   // Una marca que la IA inventó no le llega al paciente
-  return { texto: texto.replace(new RegExp(MARCA.source, 'g'), '').replace(/ {2,}/g, ' ').slice(0, 900), revisar: preciosDudosos(texto, `${datos}\n${hilo}`) };
+  return { texto: texto.replace(new RegExp(MARCA.source, 'g'), '').replace(/ {2,}/g, ' ').slice(0, 900), revisar: preciosDudosos(texto, `${datos}\n${transcribir(d.mensajes.filter((m) => m.autor !== 'paciente'), 200)}`) };
 }
 export const resumir = async (q: Quien, cuerpo: unknown, p: Peticion) => ({ puntos: (await pedir(q, cuerpo, 'resumir', p)).texto.split('\n').map((l) => l.replace(/^[-•\s]+/, '').trim()).filter(Boolean).slice(0, 6) });

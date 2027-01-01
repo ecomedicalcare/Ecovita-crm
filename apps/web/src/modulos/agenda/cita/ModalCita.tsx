@@ -154,6 +154,8 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar, lateral }: Props) {
   useEffect(() => {
     if (!pedido) return;
     const k = (e: KeyboardEvent) => {
+      // Al lado del chat, el atajo es de donde se está escribiendo: enviar un mensaje no guarda la cita
+      if (e.defaultPrevented || (lateral && !(e.target as HTMLElement).closest('.ck-drawer'))) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         void guardar();
@@ -200,7 +202,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar, lateral }: Props) {
     <div className={cn('flex min-w-0 flex-col gap-6', !lateral && 'lg:grid lg:grid-cols-5 lg:items-start')}>
       <div className={cn('contents', !lateral && 'lg:col-span-3 lg:flex lg:min-w-0 lg:flex-col lg:gap-6')}>
         <div className="order-1 min-w-0">
-          <Paciente f={f} poner={poner} elegir={elegir} para={errores.para} />
+          <Paciente lateral={lateral} f={f} poner={poner} elegir={elegir} para={errores.para} />
         </div>
         <div className="order-3 min-w-0">
           <Estudios f={f} poner={poner} op={op} para={errores.para} />
