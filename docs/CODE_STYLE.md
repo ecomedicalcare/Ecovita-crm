@@ -6,7 +6,7 @@
 ## Lenguaje y herramientas
 - TypeScript en modo estricto en web, API y shared.
 - Formato: Prettier (`.prettierrc.json`; hoy solo se exige en `components/`, `estilos/` y `lib/utils.ts`).
-- Linter: ESLint (`eslint.config.mjs` en la web; `next lint` en la API).
+- Linter: ESLint (`eslint.config.mjs` en la web; la API se revisa con tipos y pruebas: Next 16 quitó `next lint`).
 - Mapa del código: graphify (`graphify def/callers/outline`) antes de leer o buscar.
 
 ## Nombres (en español)
@@ -42,5 +42,5 @@
 ## Qué falta por reforzar
 1. **Prettier no cubre todo**: solo tres carpetas; ampliarlo a `modulos/` por módulo (cuando pase su ronda twm-*)
    para no generar un PR gigante.
-2. **La API usa `next lint`**, que Next marca como obsoleto: pasar a ESLint directo con la misma configuración.
+2. **La API no tiene linter**: Next 16 quitó `next lint`. Falta ponerle ESLint directo con la configuración de la web.
 3. No hay regla escrita de nombres para pruebas (`*.test.ts`, `NN-tema.spec.ts`): queda anotada en `TESTING.md`.

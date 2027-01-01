@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- API en Next.js 16 (16.5.3; la 15 deja de recibir arreglos el 31-ene-2027): `middleware.ts` pasa a `proxy.ts` y corre en Node,
+  `proxyClientMaxBodySize` en `next.config.ts`. Se compila con `--webpack`: el paquete va por FTP de Linux a Windows y se queda igual que antes.
 - IA, ronda 3 «Conversaciones para un equipo» (migración 186): asignar, notas, etiquetas, espera con límite, búsqueda en mensajes,
   plantillas de Meta (`conversaciones/plantillas.ts`), avisos al momento (`vivo.ts`), ficha, cifras, y sugerir/resumir apagados de fábrica
   (`ia.ts`, por `conTope` y `taparClinico`). Kit: `Panel junto` (sin velo ni bloqueo), `ModalCita lateral` y `Paginacion estrecha`. `invalidar` vuelve a pedir lo que iba en camino. Pruebas `ia-3-conversaciones.test.ts` y flujo 82.

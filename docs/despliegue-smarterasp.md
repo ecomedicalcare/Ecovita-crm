@@ -5,7 +5,7 @@ también sirve la web (React), así que no hace falta CORS y la cookie de sesió
 
 ## Antes de empezar: comprobar el hosting
 
-1. **Versión de Node en iisnode.** Next.js 15 necesita Node **18.18 o superior**. El servidor corre la **26** (se ve en
+1. **Versión de Node en iisnode.** Next.js 16 necesita Node **20.9 o superior**. El servidor corre la **26** (se ve en
    `/base-datos` › Servidor; el panel de SmarterASP no la dice) y el CI prueba con la misma: si el servidor cambia de
    versión, se cambia `node-version` en `.github/workflows/`. No se guarda nada en el panel «Aplicación Node.js»: el sitio usa
    su propio `web.config` y el panel podría reemplazarlo.
