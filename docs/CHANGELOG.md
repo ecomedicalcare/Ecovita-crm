@@ -8,6 +8,9 @@
   `citas.ts` (reservar y lista de espera) y `miCita.ts` (cambiar y cancelar), con el estado en `contexto.cita`. `reservar()` es la única puerta de
   las reservas en línea; nueva ruta `POST /api/publico/recepcion/cita` con las defensas y el cupo de `/api/publico/cita`. Pruebas
   `ia-5-citas-chat.test.ts` y flujo 84.
+- Contraseñas filtradas (N1-04 de la auditoría de seguridad): `acceso/filtradas.ts` consulta Have I Been Pwned al final de
+  `validarPassword` (salen 5 caracteres de la huella SHA-1; 3 s de espera; si no responde, deja pasar). `esFraseLarga` en shared (15 o más)
+  exime de mayúsculas, números y símbolos en la API y en `Medidor`. `CLAVES_FILTRADAS_URL` vacía lo apaga. Prueba `claves-filtradas.test.ts`.
 - IA, ronda 4 «Frases libres» (migración 187: módulo `recepcion` en `eco_ia_uso`, `recepcion_uso.con_ia`): `recepcion/ia.ts` interpreta lo que las
   reglas no entienden (`seQuedoCorta`), por `conTope` (tope `ia_tope_recepcion`, US$5) y `taparClinico`; `conTope` acepta modelo por proveedor y
   uso sin usuario. Ajuste `recepcion_ia` apagado. `recepcion_probar` y `recepcion_banco` en `/api/eco/admin`. Aviso de privacidad 2027.01.1.

@@ -55,13 +55,13 @@ export function Seguridad() {
           <div className="flex min-w-0 flex-col gap-4">
             <Tarjeta id="cfgSegPwd" icono="key-round" tinte="amber" titulo="Contraseñas" desc="Se aplican al crear, cambiar o restablecer cualquier contraseña">
               <div className="grid gap-4">
-                <Num s={s} k="pwd_min_length" l="Longitud mínima" min={8} max={64} suf="caracteres" h="Mínimo 8. Una frase larga es más segura que símbolos raros. Recomendado: 10–12." />
+                <Num s={s} k="pwd_min_length" l="Longitud mínima" min={8} max={64} suf="caracteres" h="Mínimo 8. Recomendado: 10–12. Una frase de 15 caracteres o más no necesita mayúsculas, números ni símbolos." />
                 <Num s={s} k="password_expiry_days" l="Pedir cambio cada" min={0} max={365} suf="días" h="0 = nunca (lo que recomiendan hoy las guías de seguridad, si hay 2 pasos activos)." />
               </div>
               {sw(s, 'pwd_require_uppercase', 'Mayúsculas y minúsculas', 'Al menos una de cada (A-z)')}
               {sw(s, 'pwd_require_numbers', 'Números', 'Al menos un dígito (0-9)')}
               {sw(s, 'pwd_require_special', 'Caracteres especiales', 'Al menos uno de: ! @ # $ % …')}
-              {sw(s, 'seg_pwd_sin_datos', 'Sin datos personales', 'No puede contener el usuario, el nombre ni el correo. Siempre se rechazan las contraseñas más comunes.')}
+              {sw(s, 'seg_pwd_sin_datos', 'Sin datos personales', 'No puede contener el usuario, el nombre ni el correo. Siempre se rechazan las más comunes y las que ya se filtraron en internet.')}
               <PwdEjemplo s={s} />
             </Tarjeta>
             <Tarjeta id="cfgSeg2fa" icono="smartphone" tinte="violet" titulo="Verificación en dos pasos" desc="Código de una app del teléfono además de la contraseña">

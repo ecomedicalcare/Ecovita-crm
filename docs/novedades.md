@@ -20,6 +20,8 @@
   preparación y cómo llegar. Viene apagado y se enciende en Configuración, Asistente IA, Recepcionista.
 - Nuevo · Recepcionista: por WhatsApp el paciente cambia o cancela su cita, solo desde el mismo teléfono y escribiendo el nombre. Si
   no hay hora, queda en la lista de espera de la Agenda.
+- Mejora · Contraseñas: al crear o cambiar una, Ecognia rechaza las que ya se filtraron en internet. Una frase de 15 caracteres
+  o más vale sin mayúsculas, números ni símbolos.
 - Nuevo · Recepcionista: puede entender frases como «una sono de la barriga, el sábado temprano» con ayuda de la IA. Los precios y las
   horas salen siempre de Ecognia. Viene apagada y se enciende en Configuración, Asistente IA.
 - Nuevo · Recepcionista: se puede conversar con ella en Configuración antes de encenderla y ver qué entendió de cada frase.
