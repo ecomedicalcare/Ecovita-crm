@@ -43,8 +43,8 @@ function ModalConectar({ abierto, onCerrar }: { abierto: boolean; onCerrar: () =
 function resumen(n: EstadoNube) {
   const { copiados, total } = n.archivos;
   const cuantos = total == null ? `${nf(copiados)} archivos copiados` : `${nf(Math.min(copiados, total))} de ${nf(total)} archivos copiados`;
-  if (n.copiando) return `Copiando ahora. ${cuantos}.`;
-  return n.completa ? `Última copia completa: ${fechaHora(n.completa)}. ${cuantos}.` : `La primera copia no ha terminado. ${cuantos}.`;
+  if (n.copiando) return `Copiando ahora: ${cuantos}.`;
+  return n.completa ? `Última copia completa: ${fechaHora(n.completa)} (${cuantos}).` : `La primera copia no ha terminado: ${cuantos}.`;
 }
 
 export function OneDrive({ nube }: { nube: EstadoNube }) {
@@ -87,8 +87,8 @@ export function OneDrive({ nube }: { nube: EstadoNube }) {
               : <Boton icono="cloud-upload" ocupado={nube.copiando || ocupado} disabled={nube.copiando || ocupado} onClick={() => void hacer('nube-copiar', 'Copia en curso. Puedes seguir trabajando.')}>{nube.copiando ? 'Copiando…' : 'Copiar ahora'}</Boton>}
             <Boton icono="link-2-off" disabled={ocupado} onClick={() => void quitar()}>Desconectar</Boton>
           </div>}>
-          <span className="grid gap-2">
-            <span className="break-words">{nube.conexion.cuenta}</span>
+          <span className="grid grid-cols-1 gap-2">
+            <span className="min-w-0 wrap-anywhere">{nube.conexion.cuenta}</span>
             <span>{resumen(nube)}</span>
             {nube.error && <span>{nube.error}</span>}
           </span>

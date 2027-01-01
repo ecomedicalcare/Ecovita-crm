@@ -35,6 +35,9 @@ export function Respaldos() {
   if (enCurso !== corriendo) setCorriendo(enCurso); // mientras corre se consulta cada 3 s
   if (d && d.nube.copiando !== copiando) setCopiando(d.nube.copiando);
 
+  // Una sola acción principal: mientras falte la copia fuera del servidor, es conectarla
+  const faltaNube = !!d && (d.nube.reconectar || (d.nube.disponible && !d.nube.conexion));
+
   // Al terminar se dice el resultado, aunque la persona esté en otra parte de la página
   const antes = useRef(false), ultima = d?.lista[0];
   useEffect(() => {
@@ -69,7 +72,7 @@ export function Respaldos() {
           {!d.avisa && <Aviso tono="aviso">Nadie recibe un correo si el respaldo falla. Pon el correo del administrador en Configuraciones › Correo SMTP.</Aviso>}
           <Lista etiqueta="Respaldos hechos">
             <BarraHerramientas>
-              <Boton variante="primary" icono="save" ocupado={ocupado === 'crear' || enCurso} disabled={!!ocupado || enCurso} onClick={() => void crear()}>{enCurso ? 'Respaldando…' : 'Crear respaldo ahora'}</Boton>
+              <Boton variante={faltaNube ? undefined : 'primary'} icono="save" ocupado={ocupado === 'crear' || enCurso} disabled={!!ocupado || enCurso} onClick={() => void crear()}>{enCurso ? 'Respaldando…' : 'Crear respaldo ahora'}</Boton>
               <Boton icono="key-round" onClick={() => setModal(true)}>Cambiar la clave</Boton>
               <span className="self-center text-sm text-muted-foreground">Clave actual: <b className="font-mono">{d.clave.huella}</b></span>
             </BarraHerramientas>
