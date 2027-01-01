@@ -216,8 +216,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > por pedido de Carlos mientras el abogado valida los plazos, **borrar para siempre pacientes de prueba** (solo superadmin,
 > contraseña y nombre escrito, nunca lo fiscal; Pacientes › menú ⋯). Investigación legal del 1-ene: el reglamento del
 > expediente (2ª ed., 2023) pide conservación indefinida y que lo electrónico no se elimine (8.3 y 8.14 g): confirma P2.
-> **Sigue pap-2** (restaurar en todas las pestañas, con cascada y choques); luego pap-3 (pantalla `/papelera`).
-> Para seguir en otra cuenta: `git fetch origin main`, leer `docs/modulos/papelera.md` («Hecho en pap-1») y el plan §8.
+> **pap-2 hecha:** `POST /api/papelera/restaurar` en los 21 tipos (cada uno con la función de su módulo), con cascada, choques y 24 h
+> de quien borró; sin migración. **Sigue pap-3** (pantalla `/papelera` según el boceto de `/kit`, menú y contador).
+> Para seguir en otra cuenta: `git fetch origin main`, leer `docs/modulos/papelera.md` («Hecho en pap-2») y el plan §8.
 
 > **Corte lim-2 HECHO (30-dic) y envíos en producción (31-dic).** Ecognia corre en https://ecognia.ecomedicc.do con la base
 > `db_ab9605_ecognia` (copia de `ecotest`, vaciada: 149 tablas, quedan los 262 pacientes reales). Respaldo
@@ -1360,11 +1361,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Papelera general (1-ene-2027, hilo «Construir la base de la Papelera»):** pap-1 en el PR 741 (rama
-  `claude/project-thread-0f4j9x`, migración **190**, fusión automática). Al fusionarse queda libre: la otra cuenta puede
-  tomar **pap-2** (restaurar) desde `main`. Trampas: los tipos de la general llevan sufijo `General` (`FilaPapeleraGeneral`…)
-  porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API importan con ruta relativa y mockean `@/lib/pg`
-  y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs` o el e2e queda rojo.
+- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-2 (restaurar) en la rama
+  `claude/project-thread-osglvr`, sin migración, fusión automática. Al fusionarse sigue **pap-3** (pantalla) desde `main`.
+  Trampas: los tipos de la general llevan sufijo `General` porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API
+  importan con ruta relativa y mockean `@/lib/pg` y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs`; un tipo nuevo
+  va en `TIPOS_PAPELERA`, `TIPOS_SQL` y `DEVOLVER`. El PR 737 usa la migración 191 y los flujos 87 y 88.
 - **CSS viejo a Tailwind (28-dic, hilo «Pasar el CSS viejo a Tailwind»):** rama `claude/project-thread-iyc9rj`.
   Medición en `docs/auditoria/informes/2026-12-28-css-viejo.md` (`tools/auditoria/css-viejo-medir.mjs`): ≈ 7.000 reglas
   escritas a mano, muchas movidas a `estilos/tokens-*.css` como `@utility` (el contador `css-tope` no las veía). Tandas

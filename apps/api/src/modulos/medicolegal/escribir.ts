@@ -187,7 +187,12 @@ export async function papelera(q: Quien, i: I, p: Peticion) {
 export async function restaurar(q: Quien, i: I, p: Peticion) {
   exigir(puede(q, 'puede_eliminar_documentos_legales'));
   const ids = (Array.isArray(i.ids) ? i.ids : s(i.ids).split(',')).map(Number).filter((x) => x > 0);
-  const rows = await sel<{ id: number }>(`UPDATE documentos.medico_legales SET deleted_at = NULL, deleted_by = NULL WHERE id IN (:ids) AND deleted_at IS NOT NULL RETURNING id::int`, { ids: ids.length ? ids : [0] });
-  await log(q, 'restaurar', `${rows.length} documento(s) legales restaurados`, p);
-  return { ok: true, msg: `${rows.length} documento(s) restaurado(s).` };
+  const n = await devolverLegales(q, ids, p);
+  return { ok: true, msg: `${n} documento(s) restaurado(s).` };
+}
+/** Sin revisar permisos: los revisa quien llama (esta papelera o la general, pap-2). */
+export async function devolverLegales(q: Quien, ids: number[], p: Peticion) {
+  const rows = await sel<{ id: number }>(`UPDATE documentos.medico_legales SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL WHERE id IN (:ids) AND deleted_at IS NOT NULL RETURNING id::int`, { ids: ids.length ? ids : [0] });
+  if (rows.length) await log(q, 'restaurar', `${rows.length} documento(s) legales restaurados`, p, rows.length === 1 ? rows[0]!.id : undefined);
+  return rows.length;
 }

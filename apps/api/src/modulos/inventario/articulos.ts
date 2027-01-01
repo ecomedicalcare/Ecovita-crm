@@ -1,5 +1,6 @@
 import { CATALOGO_INV, catCanon, catInfo } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
+import { volverDeLaPapelera } from '@/lib/borrado';
 import type { Peticion } from '../acceso/registro';
 import { err, exigir, fecha, log, n, nn, s, texto, type Quien } from './comun';
 import { proveedorId } from './proveedores';
@@ -98,6 +99,13 @@ export async function eliminarArticulos(q: Quien, i: Record<string, unknown>, p:
   const aviso = conStock.length ? ` ${conStock.length} con existencias no se eliminaron (${conStock.slice(0, 3).map((x) => `«${x.nombre}»`).join(', ')}${conStock.length > 3 ? '…' : ''}): primero regístrales una salida por merma, vencido o ajuste.` : '';
   if (!borrados && conStock.length) throw err(`No se eliminó nada.${aviso}`, 409, 'con_stock');
   return { eliminados: borrados, con_stock: conStock.length, msg: `${borrados === 1 ? 'Artículo enviado' : `${borrados} artículos enviados`} a la papelera (su historial se conserva).${aviso}` };
+}
+
+/** Restaurar desde la Papelera general (pap-2): vuelve en cero, como se fue. Sin revisar permisos: los revisa quien llama. */
+export async function devolverArticulo(q: Quien, id: number, p: Peticion) {
+  if (!(await volverDeLaPapelera('inventario.articulos', id))) return false;
+  await log(q, 'restaurar', `Artículo #${id} de vuelta de la papelera`, p, id);
+  return true;
 }
 
 /** Catálogo sugerido: todo o nada, sin repetir nombres, con códigos de la secuencia. */
