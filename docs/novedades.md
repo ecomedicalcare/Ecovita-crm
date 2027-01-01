@@ -18,6 +18,9 @@
 ## 1-ene-2027
 - Nuevo · Conversaciones: la recepcionista también contesta por Messenger, la mensajería de la página de Facebook, y sus mensajes llegan
   a la misma bandeja. Viene apagado y se conecta en Configuración, Asistente IA, Recepcionista.
+- Mejora · Aviso de privacidad: ahora dice que los mensajes también pueden pasar por Instagram y Messenger.
+- Mejora · Asistente: hablarle con el micrófono ya no descarga ningún archivo. Lo que dices lo pasa a texto ElevenLabs, si la clínica
+  puso su clave, o el dictado gratis del navegador. Se elige en Configuración, Asistente IA, Voz y nombre.
 - Nuevo · Recepcionista: el paciente termina su cita dentro del chat, en la página de reservas, WhatsApp e Instagram, y recibe la
   preparación y cómo llegar. Viene apagado y se enciende en Configuración, Asistente IA, Recepcionista.
 - Nuevo · Recepcionista: por WhatsApp el paciente cambia o cancela su cita, solo desde el mismo teléfono y escribiendo el nombre. Si

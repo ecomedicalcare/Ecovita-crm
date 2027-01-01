@@ -9,6 +9,7 @@ import { disponible, preguntarEco, preguntarIa } from '@/modulos/eco/ia';
 import { crearImagen } from '@/modulos/eco/ia-imagen';
 import { leerMemoria } from '@/modulos/eco/memoria';
 import { globo } from '@/modulos/eco/globo';
+import { oir } from '@/modulos/eco/oido';
 import { anotarRecorrido, misRecorridos } from '@/modulos/eco/recorridos';
 import { ajustar, marcarVisto, novedades } from '@/modulos/eco/novedades';
 import { resumenEco } from '@/modulos/eco/resumen';
@@ -37,8 +38,13 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
   return json({ ...await inicio(q, (new URL(req.url).searchParams.get('pagina') ?? '').slice(0, 200)), ia: await disponible(q) }, SIN_CACHE);
 });
 
-/** POST /api/eco/{preguntar|opinar|visto|ajustar|mio|hacer|ia|imagen} — una pregunta (o un tema tocado), si la respuesta sirvió, un aviso ya visto y encender o apagar los avisos propios; `mio` guarda su voz, su globito y dónde ve la esfera; `hacer` ejecuta lo que la persona ya aprobó con «Sí, hazlo» (o lo deshace), con los permisos de su módulo; `ia` conversa con la IA de pago e `imagen` crea la que ella describió (permiso puede_eco_ia, con tope); `recorrido` anota por dónde va en uno, si lo terminó y si le sirvió; `voz` lee con ElevenLabs un paso de un recorrido o un texto firmado por la API. */
+/** POST /api/eco/{preguntar|opinar|visto|ajustar|mio|hacer|ia|imagen} — una pregunta (o un tema tocado), si la respuesta sirvió, un aviso ya visto y encender o apagar los avisos propios; `mio` guarda su voz, su globito y dónde ve la esfera; `hacer` ejecuta lo que la persona ya aprobó con «Sí, hazlo» (o lo deshace), con los permisos de su módulo; `ia` conversa con la IA de pago e `imagen` crea la que ella describió (permiso puede_eco_ia, con tope); `recorrido` anota por dónde va en uno, si lo terminó y si le sirvió; `voz` lee con ElevenLabs un paso de un recorrido o un texto firmado por la API; `oir` convierte en texto lo que dijo al micrófono, con ElevenLabs y con tope. */
 export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
+  // Lo que se dijo al micrófono: es un audio, no JSON
+  if (accion === 'oir') {
+    if (!(await permitir(`eco-oir:${ctx.usuarioId}`, 20, 60))) throw new HttpError(429, 'Vas muy rápido. Espera un momento.', 'limite');
+    return json(await oir({ uid: ctx.usuarioId, claims: ctx.claims }, req), SIN_CACHE);
+  }
   const i = (await req.json().catch(() => ({}))) as unknown, q = { uid: ctx.usuarioId, claims: ctx.claims };
   // eco-9 · Un audio por frase: su propio límite, para que un recorrido narrado no gaste el de las preguntas
   if (accion === 'voz') {

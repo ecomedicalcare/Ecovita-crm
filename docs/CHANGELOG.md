@@ -6,7 +6,11 @@
 ## 1-ene-2027
 - Comunicación, ronda 1 «Messenger» (migración 189; canal `messenger`, apagado): mismo webhook `/api/publico/meta` (`object: 'page'`, solo la página
   conectada), `directo()` en `conversaciones/webhook.ts` para Instagram y Messenger, postback «Empezar» como saludo y entregas. Envío con
-  `messaging_type: RESPONSE`. Pruebas en `eco-8b-conversaciones.test.ts` y flujo 65.
+  `messaging_type: RESPONSE`. Aviso de privacidad 2027.01.3: nombra Instagram y Messenger. Pruebas en `eco-8b-conversaciones.test.ts` y flujo 65.
+- Micrófono de Eco sin descargas (Carlos: «no debería de ser así»; migración 188 `eco_oido_uso`): fuera Whisper (77 MB), `copiar-oido.mjs` y
+  `tempest-whisper-base`. `POST /api/eco/oir` (`eco/oido.ts`, `oido-uso.ts`) manda el audio a ElevenLabs (`scribe_v3`), con tope de minutos; sin
+  clave, sin minutos o si falla, el dictado del navegador (`lib/dictado.ts`, el de Gasto Express). Ajustes `oido_motor` y `oido_tope`.
+  `borrarLoViejo` suelta los 77 MB del equipo. Aviso de privacidad 2027.01.2. Pruebas `eco-oido.test.ts`, `eco-13-oido.test.ts` y flujo 69.
 - IA, ronda 5 «Citas en el chat» (sin migración; ajuste `recepcion_citas`, apagado): pasos fijos sin IA en `conversaciones/pasos.ts` (puro),
   `citas.ts` (reservar y lista de espera) y `miCita.ts` (cambiar y cancelar), con el estado en `contexto.cita`. `reservar()` es la única puerta de
   las reservas en línea; nueva ruta `POST /api/publico/recepcion/cita` con las defensas y el cupo de `/api/publico/cita`. Pruebas

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ECO_VOZ, MODELOS_ELEVEN, type AjustesVozEco, type VozEleven as Voz } from '@ecovita/shared';
-import { Boton, Campo, CampoNumero, Interruptor, Seleccion } from '@/kit';
+import { Boton, CampoNumero, Interruptor, Seleccion } from '@/kit';
 import * as api from './api';
+import { ClaveEleven, type ClaveDe } from './ClaveEleven';
 
-/** eco-9 · Lo de ElevenLabs: la clave (nunca vuelve a la pantalla), la voz de esta personalidad, el modelo y el tope del mes. */
-interface P { a: AjustesVozEco; poner: (x: Partial<AjustesVozEco>) => void; clave: string; setClave: (c: string) => void; conClave: boolean; guardada: boolean; quitada: boolean; onQuitar: (si: boolean) => void }
+/** eco-9 · Lo de ElevenLabs: la clave, la voz de esta personalidad, el modelo y el tope del mes. */
+interface P extends ClaveDe { a: AjustesVozEco; poner: (x: Partial<AjustesVozEco>) => void; conClave: boolean }
 const GRUPO = { f: 'Mujer', m: 'Hombre' } as const;
 
 export function VozEleven({ a, poner, clave, setClave, conClave, guardada, quitada, onQuitar }: P) {
@@ -20,14 +21,10 @@ export function VozEleven({ a, poner, clave, setClave, conClave, guardada, quita
   if (elegida && !lista.some((v) => v.id === elegida.id)) opciones.unshift({ valor: elegida.id, etiqueta: elegida.nombre, grupo: 'Elegida' });
   return (
     <div className="grid grid-cols-2 gap-6 max-sm:grid-cols-1">
-      <div className="col-span-full flex flex-col gap-2">
-        <Campo etiqueta="Clave de ElevenLabs" type="password" autoComplete="new-password" spellCheck={false} value={clave} maxLength={200} placeholder={guardada ? 'Guardada. Escribe otra para cambiarla.' : quitada ? 'Se quitará al guardar' : 'sk_…'} error={error || null}
-          ayuda="Se guarda cifrada y no vuelve a verse. El plan gratis de ElevenLabs no permite uso comercial." onChange={(e) => { setClave(e.target.value); setError(''); }} />
-        <div className="flex flex-wrap gap-2">
+      <div className="col-span-full">
+        <ClaveEleven clave={clave} setClave={(c) => { setClave(c); setError(''); }} guardada={guardada} quitada={quitada} onQuitar={(si) => { onQuitar(si); if (si) setVoces(null); }} error={error}>
           <Boton tamano="sm" icono="refresh-cw" className="pointer-coarse:min-h-12" ocupado={ocupado} disabled={!conClave} onClick={() => void buscar()}>Traer mis voces</Boton>
-          {guardada && <Boton tamano="sm" variante="ghost" icono="trash-2" className="pointer-coarse:min-h-12" onClick={() => { onQuitar(true); setVoces(null); }}>Quitar la clave</Boton>}
-          {quitada && !clave && <Boton tamano="sm" variante="ghost" icono="rotate-ccw" className="pointer-coarse:min-h-12" onClick={() => onQuitar(false)}>Deshacer</Boton>}
-        </div>
+        </ClaveEleven>
       </div>
       <Seleccion etiqueta={`Voz de ${a.nombre || 'esta personalidad'}`} valor={elegida?.id ?? ''} deshabilitada={!opciones.length} placeholder={voces && !voces.length ? 'Tu cuenta no tiene voces' : 'Elige una voz'} opciones={opciones}
         ayuda="Cada personalidad recuerda la suya." onCambiar={(id) => { const v = lista.find((x) => x.id === id); if (v) poner({ eleven: { ...a.eleven, [a.personaje]: { id, nombre: v.nombre } } }); }} />

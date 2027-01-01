@@ -66,12 +66,12 @@ test('tocar un espacio vacío cierra a Eco; tocar un dato o con algo escrito, no
   let eco = await abrir(page);
   await expect(eco.locator('[data-clave]').first()).toBeVisible();
   await page.waitForTimeout(800);
-  const vacio = async () => { const c = (await eco.getByText('Lo que escribes o dices no sale de Ecognia.').boundingBox())!; await page.mouse.click(8, c.y - 200); };
+  const vacio = async () => { const c = (await eco.getByText('Lo que escribes no sale de Ecognia.').boundingBox())!; await page.mouse.click(8, c.y - 200); };
   await eco.getByRole('textbox', { name: 'Escribe tu pregunta' }).fill('algo');
   await vacio();
   await expect(eco).toBeVisible();
   await eco.getByRole('textbox', { name: 'Escribe tu pregunta' }).fill('');
-  await eco.getByText('Lo que escribes o dices no sale de Ecognia.').click();
+  await eco.getByText('Lo que escribes no sale de Ecognia.').click();
   await expect(eco).toBeVisible();
   await vacio();
   await expect(eco).toBeHidden();

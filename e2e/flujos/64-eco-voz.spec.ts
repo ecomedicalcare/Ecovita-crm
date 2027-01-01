@@ -87,7 +87,7 @@ test('cambia de nombre y de voz en todas partes, con ElevenLabs y con respaldo',
 
     // ElevenLabs: la clave se pega, trae las voces y no vuelve a la pantalla
     await ir();
-    await page.getByRole('radio', { name: 'ElevenLabs' }).click();
+    await page.getByRole('radiogroup', { name: 'Con qué voz habla' }).getByRole('radio', { name: 'ElevenLabs' }).click();
     await page.getByLabel('Clave de ElevenLabs').fill('sk_ficticia_e2e');
     await page.getByRole('button', { name: 'Traer mis voces' }).click();
     await page.getByRole('combobox', { name: 'Voz de Aura' }).click();
