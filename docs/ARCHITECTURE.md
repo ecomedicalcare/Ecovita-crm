@@ -15,7 +15,7 @@ Navegador (React 19 SPA) → API Next.js 15 (/api/<modulo>/[accion]) → Postgre
 ## Tecnología elegida
 | Pieza | Elegido | Por qué |
 |---|---|---|
-| Lenguaje | TypeScript estricto en todo (Node ≥ 20.9) | Un solo idioma y tipos compartidos |
+| Lenguaje | TypeScript estricto en todo (Node ≥ 20.9; el CI y el servidor usan 26) | Un solo idioma y tipos compartidos |
 | Frontend | React 19 + Vite 6 + React Router 7 (SPA) | Rápida, sin servidor de páginas |
 | Estilo | Tailwind v4 + shadcn/ui (Radix) con el aspecto del kit | Un solo origen de tokens, sin CSS propio |
 | API | Next.js 15 route handlers, `zod` | Rutas delgadas, validación tipada |
