@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Corrección: un mes que no existe (por ejemplo «2026-13») da 400 y no un error 500 en Honorarios, Nómina y cobros de empresas.
+  La prueba del flujo 15 lo destapó al empezar 2027. Prueba `meses-validos.test.ts`.
 - Seguridad (auditoría por niveles, Nivel 5): el despliegue comprueba `/api/health` antes de etiquetar la versión;
   `tools/avisos-paquetes.mjs` revisa cada lunes los paquetes de producción; `.github/dependabot.yml` solo para fallas; imágenes del
   visor con versión fija; guía `docs/rotacion-claves.md`.

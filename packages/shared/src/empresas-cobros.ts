@@ -32,7 +32,7 @@ export interface PendienteFacturar {
 export const facturarSchema = z.object({
   modo: z.enum(['jornada', 'mes']),
   jornada_id: z.coerce.number().int().min(0).default(0),
-  mes: z.string().regex(/^\d{4}-\d{2}$/, 'Elige el mes.').or(z.literal('')).default(''),
+  mes: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Elige el mes.').or(z.literal('')).default(''),
   orden_compra: z.string().trim().max(60).default(''),
   notas: z.string().trim().max(800).default(''),
 }).superRefine((d, c) => {
