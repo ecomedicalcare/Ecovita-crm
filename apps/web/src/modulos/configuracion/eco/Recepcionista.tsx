@@ -33,7 +33,7 @@ function Formulario({ d }: { d: PanelRecepcion }) {
         </div>
         <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
           <Interruptor checked={a.ia} disabled={!d.con_ia && !a.ia} onChange={(e) => setA({ ...a, ia: e.target.checked })} etiqueta="La IA ayuda a entender frases libres" />
-          {d.con_ia ? <p className="m-0 text-sm text-muted-foreground">Solo se usa cuando la recepcionista no entiende sola, aquí y en WhatsApp o Instagram. La IA interpreta la frase; los precios y las horas salen siempre de Ecognia. Nombres, cédulas, teléfonos y correos salen tapados; lo demás que escriba el paciente, como una dirección o de qué se queja, sí sale hacia el proveedor de la IA. Este mes van {usd(d.gastado)} de {usd(d.tope)}{d.entendidas > 0 && ` y en 30 días entendió ${d.entendidas} ${d.entendidas === 1 ? 'frase' : 'frases'}`}.</p>
+          {d.con_ia ? <p className="m-0 text-sm text-muted-foreground">Solo se usa cuando la recepcionista no entiende sola, en la página y en WhatsApp o Instagram. La IA interpreta la frase; los precios y las horas salen siempre de Ecognia. Nombres, cédulas, teléfonos y correos salen tapados; lo demás que escriba el paciente, como una dirección o de qué se queja, sí sale hacia el proveedor de la IA. Este mes van {usd(d.gastado)} de {usd(d.tope)}{d.entendidas > 0 && ` y en 30 días entendió ${d.entendidas} ${d.entendidas === 1 ? 'frase' : 'frases'}`}.</p>
             : <Aviso tono="info" titulo="Falta la clave de una IA" accion={<BotonEnlace tamano="sm" href="/configuracion/inteligencia?s=ia">Abrir IA y claves</BotonEnlace>}>Sin ella, la recepcionista entiende solo con sus reglas.</Aviso>}
         </div>
         <CampoArea etiqueta="Saludo" rows={2} maxLength={300} value={a.saludo} onChange={(e) => setA({ ...a, saludo: e.target.value })} ayuda="Opcional. Si lo dejas vacío, saluda con el texto predeterminado." />
@@ -43,7 +43,7 @@ function Formulario({ d }: { d: PanelRecepcion }) {
         {error && <Aviso tono="peligro" icono="circle-alert" titulo="No se guardó">{error}</Aviso>}
         <div className="flex flex-wrap gap-2 max-sm:*:w-full pointer-coarse:*:min-h-12">
           <Boton type="submit" variante="primary" ocupado={ocupado}>Guardar</Boton>
-          {d.activa && <BotonEnlace icono="external-link" href="/reservar?ayuda=1" target="_blank" rel="noopener noreferrer" title="Abre la página de reservas con la recepcionista, como la ve un paciente">Probar aquí</BotonEnlace>}
+          {d.activa && <BotonEnlace icono="external-link" href="/reservar?ayuda=1" target="_blank" rel="noopener noreferrer" title="Abre la página de reservas con la recepcionista, como la ve un paciente">Ver como paciente</BotonEnlace>}
         </div>
       </form>
     </Card>

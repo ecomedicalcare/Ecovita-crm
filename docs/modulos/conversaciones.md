@@ -3,7 +3,8 @@
 Carlos, 26-dic-2026: «si quiero que conteste por whatsapp y no se si se puede hacer que conteste por instagram». Eligió «Directo con Meta».
 
 ## Qué hace
-- **La misma recepcionista de `/reservar`** contesta por WhatsApp e Instagram con reglas propias, sin IA. Se presenta como asistente
+- **La misma recepcionista de `/reservar`** contesta por WhatsApp e Instagram con reglas propias; si se enciende en
+  Asistente IA › Recepcionista, la IA interpreta la frase que las reglas no entienden (ronda 4, `docs/modulos/eco.md`). Se presenta como asistente
   automática, no da consejos médicos ni datos de nadie y trata de usted.
 - **Reservar:** enseña horas libres y manda el enlace `/reservar?item=&fecha=&hora=`, que abre «Sus datos» con el turno elegido. Los
   datos del paciente nunca se piden en el chat.

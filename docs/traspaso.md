@@ -266,6 +266,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
 >
+> **IA, ronda 4 · Frases libres en la recepcionista (1-ene-2027).** La IA interpreta lo que las reglas no entienden, apagada de fábrica, con
+> prueba y banco de frases en Configuración (migración 187). Detalle en `docs/modulos/eco.md`. Falta pasar el banco con la clave real.
+>
 > **IA, ronda 3 · Conversaciones para un equipo (1-ene-2027).** Bandeja de tres columnas, asignar, notas, etiquetas, plantillas de Meta,
 > cita al lado y cifras (migración 186, PR 726). Detalle en `docs/modulos/conversaciones.md`. Falta verlo con las cuentas reales de Meta.
 >

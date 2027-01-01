@@ -23,7 +23,7 @@ function Banco() {
   return (
     <div className="flex flex-col gap-4 border-t border-border pt-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0 flex-1 basis-60"><h4 className="m-0 text-sm font-semibold">Frases de prueba</h4><p className="m-0 text-sm text-muted-foreground">Frases reales de pacientes con la respuesta correcta ya escrita. Pásalas al cambiar de IA para comparar. Cada pasada gasta a lo sumo unos centavos.</p></div>
+        <div className="min-w-0 flex-1 basis-60"><h4 className="m-0 text-sm font-semibold">Frases de prueba</h4><p className="m-0 text-sm text-muted-foreground">Frases como las que escribe un paciente, con la respuesta correcta ya decidida. Pásalas al cambiar de IA para comparar. Cada pasada gasta a lo sumo unos centavos.</p></div>
         <Boton className="max-sm:w-full pointer-coarse:min-h-12" ocupado={ocupado} onClick={() => void pasar()}>Pasar las frases</Boton>
       </div>
       {error && <Aviso tono="peligro" titulo="No se pudieron pasar">{error}</Aviso>}

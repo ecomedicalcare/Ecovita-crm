@@ -129,8 +129,8 @@ export async function atender(id: number, e: Entrante, nueva = false): Promise<v
   }
 
   const cfg = await configReserva(), { m, contexto, persona, grave: vista } = await pensar(cfg, c, e);
-  if (!c.avisada) m.texto = `${bienvenida(cfg)}\n\n${m.texto}`;
-  await ej('UPDATE sistema.conversaciones SET contexto = :x::jsonb, avisada = true WHERE id = :id', { id, x: JSON.stringify(contexto) });
+  if (!c.avisada && !vista) m.texto = `${bienvenida(cfg)}\n\n${m.texto}`;
+  await ej('UPDATE sistema.conversaciones SET contexto = :x::jsonb, avisada = avisada OR :a WHERE id = :id', { id, x: JSON.stringify(contexto), a: !vista });
   if (vista) await avisarClinica(c, vista);
   if (persona) await avisarClinica(c, null, true);
   if (!(await mandar(cuenta, c, m, 'recepcionista')).ok && !persona) await avisarClinica(c);

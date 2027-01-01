@@ -16,6 +16,9 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Recepcionista: puede entender frases como «una sono de la barriga, el sábado temprano» con ayuda de la IA. Los precios y las
+  horas salen siempre de Ecognia. Viene apagada y se enciende en Configuración, Asistente IA.
+- Nuevo · Recepcionista: se puede conversar con ella en Configuración antes de encenderla y ver qué entendió de cada frase.
 - Nuevo · Conversaciones: cada conversación puede tener una persona que la lleva, etiquetas y notas internas que el paciente no ve. Se
   busca también por lo que dijo y se ve cuánto lleva esperando.
 - Nuevo · Conversaciones: la cita se crea al lado, sin salir del mensaje. Pasadas 24 horas se puede escribir por WhatsApp con una

@@ -89,6 +89,9 @@ Se responden en la ficha del módulo o en el PR, en una línea cada una (auditor
 - **Recepcionista en línea (`/api/publico/recepcion` y `/recepcion/mensaje`, eco-8):** sin sesión. Contesta con el catálogo, el horario y las
   horas libres, nunca con datos de pacientes ni de citas. Revisa el origen; 40 preguntas y 3 mensajes cada 10 min por IP; «Que me llamen»
   pide además la verificación humana. Cuerpo de 20 KB como máximo.
+  Con la IA encendida (ronda 4, apagada de fábrica), la frase que las reglas no entienden sale con nombres, cédulas, teléfonos y correos tapados,
+  entre marcas de dato; lo que vuelve se valida contra el catálogo y no se le enseña al paciente. 15 por persona cada 10 min, 400 al día y tope
+  del mes en dólares; al pasarse contestan las reglas. Un fallo se anota sin la frase. La prueba y el banco son solo del superadministrador.
 - **WhatsApp e Instagram (`/api/publico/meta`, eco-8b):** solo entra lo que Meta firmó (HMAC-SHA256 con la clave secreta de la app, comparado en
   tiempo constante) y, en WhatsApp, solo lo del número conectado. Cuerpo de 1 MB como máximo; lo repetido se ignora. El token y la clave se guardan cifrados
   y no vuelven a la pantalla. 30 mensajes por hora por persona, tope mensual y una sola tarea urgente cada 15 min mientras siga pendiente.
