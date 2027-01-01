@@ -1,6 +1,7 @@
 import { noLlego, nuevoUsuarioSchema, type ListaUsuarios } from '@ecovita/shared';
 import { json } from '@/lib/http';
 import { politica, requisitosPassword } from '@/modulos/acceso/politica';
+import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import { cuerpo } from '@/modulos/perfil/ruta';
 import { soloSuperadmin } from '@/modulos/perfil/rutaAdmin';
 import { crearUsuario } from '@/modulos/usuarios/alta';
@@ -24,7 +25,9 @@ export const GET = soloSuperadmin(async (req, { usuarioId }) => {
 });
 
 /** POST /api/usuarios — crear: invitación por correo o contraseña temporal (crearUsuario del CRM). */
-export const POST = soloSuperadmin(async (req, { usuarioId, p }) => {
+export const POST = soloSuperadmin(async (req, ctx) => {
+  const { usuarioId, p } = ctx;
+  await exigirConfirmacion(req, ctx);
   const b = await cuerpo(req);
   const d = nuevoUsuarioSchema.safeParse(b);
   // FRM-011 (28-dic-2026): 400 y en español; un campo que no llegó decía «Required» con un 200

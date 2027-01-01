@@ -1,6 +1,7 @@
 import { guardarPermisosSchema } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import { json } from '@/lib/http';
+import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import { cuerpo } from '@/modulos/perfil/ruta';
 import { rutaAdmin } from '@/modulos/perfil/rutaAdmin';
 import { guardarPermisos } from '@/modulos/usuarios/edicion';
@@ -15,7 +16,9 @@ export const GET = rutaAdmin(async (_req, { id }) => {
 });
 
 /** PUT /api/usuarios/:id/permisos {valores} — guarda sus permisos (solo claves del catálogo, con dependencias). */
-export const PUT = rutaAdmin(async (req, { usuarioId, id, p }) => {
+export const PUT = rutaAdmin(async (req, ctx) => {
+  const { usuarioId, id, p } = ctx;
+  await exigirConfirmacion(req, ctx);
   const d = guardarPermisosSchema.safeParse(await cuerpo(req));
   if (!d.success) return json({ success: false, error: 'Datos no válidos.' });
   return json(await guardarPermisos(usuarioId, id, d.data.valores, p));

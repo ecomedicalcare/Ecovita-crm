@@ -1,5 +1,6 @@
 import { plantillaSchema, type PlantillasRoles } from '@ecovita/shared';
 import { json } from '@/lib/http';
+import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import { cuerpo } from '@/modulos/perfil/ruta';
 import { soloSuperadmin } from '@/modulos/perfil/rutaAdmin';
 import { guardarPlantillaRol, restaurarPlantilla } from '@/modulos/usuarios/edicion';
@@ -18,7 +19,9 @@ export const GET = soloSuperadmin(async () => {
 });
 
 /** POST /api/usuarios/plantillas {accion: guardar|restaurar, rol, valores?, aplicarATodos?} */
-export const POST = soloSuperadmin(async (req, { usuarioId, p }) => {
+export const POST = soloSuperadmin(async (req, ctx) => {
+  const { usuarioId, p } = ctx;
+  await exigirConfirmacion(req, ctx);
   const d = plantillaSchema.safeParse(await cuerpo(req));
   if (!d.success) return json({ success: false, error: 'Datos no válidos.' });
   const x = d.data;
