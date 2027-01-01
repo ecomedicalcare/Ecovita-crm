@@ -2,7 +2,7 @@ import { sel } from '@/lib/pg';
 import { cfgBool, cfgTexto } from '../../acceso/config';
 import type { Peticion } from '../../acceso/registro';
 import { ahoraRd, exigir, hoyRd, log, puede, type Quien } from '../comun';
-import { apartarDia } from './apartar';
+import { apartarDia, soltarDia } from './apartar';
 import { correo, sms, whatsapp } from './canales';
 import { horaCorta } from './plantillas';
 
@@ -53,6 +53,13 @@ export async function resumenDiario(prueba = false): Promise<{ ok: boolean; cant
     (r.ok ? ok : mal).push(r.ok ? canal : `${canal} (${r.error ?? 'error'})`);
   }
   const msg = `${cantidad} cita(s) — enviado por: ${ok.length ? ok.join(', ') : 'ninguno'}${mal.length ? ` · falló: ${mal.join(', ')}` : ''}`;
+  if (!prueba) {
+    // Si no salió por ningún canal, se suelta el día para que la próxima vuelta del cron lo intente de nuevo (antes quedaba
+    // marcado como enviado y no se reintentaba hasta mañana). El resultado se guarda para verlo en la tarjeta del resumen.
+    const reintenta = !ok.length && mal.length > 0;
+    if (reintenta) await soltarDia('admin_digest_last_sent', hoy);
+    await apartarDia('admin_digest_ultimo', `${ahoraRd().slice(0, 16)} · ${msg}${reintenta ? ' · se reintenta en la próxima vuelta' : ''}`, 'notificaciones');
+  }
   return { ok: !mal.length || !!ok.length, cantidad, enviados: ok, errores: mal, msg };
 }
 
