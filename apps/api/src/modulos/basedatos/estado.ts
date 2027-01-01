@@ -6,10 +6,13 @@ import { estadoEsquema, type EstadoMigracion } from './esquema';
  * /migracion; se separó para poder borrar la copia del sistema anterior sin perder la instalación de las migraciones.
  */
 export interface Conexion { ok: boolean; version?: string; base?: string; usuario?: string; zona?: string; error?: string }
-export interface EstadoBase { configurado: boolean; conexion: Conexion; esquema: EstadoMigracion[] }
+/** El Node que corre Ecognia en el hosting: el panel de SmarterASP no dice la versión (Carlos, 1-ene-2027). */
+export interface Servidor { node: string; programa: string; carpeta: string }
+export interface EstadoBase { servidor: Servidor; configurado: boolean; conexion: Conexion; esquema: EstadoMigracion[] }
 
 export async function estadoBase(): Promise<EstadoBase> {
-  const r: EstadoBase = { configurado: pgConfigurado(), conexion: { ok: false }, esquema: [] };
+  const servidor = { node: process.versions.node, programa: process.execPath, carpeta: process.cwd() };
+  const r: EstadoBase = { servidor, configurado: pgConfigurado(), conexion: { ok: false }, esquema: [] };
   if (!r.configurado) return r;
   try {
     const [v] = await q<{ version: string; base: string; usuario: string; zona: string }>(

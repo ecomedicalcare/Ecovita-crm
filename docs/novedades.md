@@ -16,6 +16,7 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Base de datos: el superadministrador ve con qué versión de Node.js corre Ecognia y en qué carpeta está.
 - Nuevo · Bitácora: cada día se sella con una huella. Si alguien altera los registros por fuera de Ecognia, sale un aviso.
 - Mejora · Informes de imágenes: al asistente de IA tampoco le llegan los nombres de otras personas, como el médico que refiere
   o un familiar. Al volver la respuesta, todo queda en su sitio.
