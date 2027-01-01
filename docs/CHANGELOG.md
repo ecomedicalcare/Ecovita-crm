@@ -4,6 +4,12 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- En vivo y Panel TV rehechos (pedido de Carlos: datos útiles para administración, gráficas e interacción). Sin migración.
+  `tablero/dia.ts` (`diaClinica`: estados con sala de espera, espera, citas por hora y semana pasada; sin nombres ni montos)
+  lo usan `/api/avisos/en_vivo` (campo `dia`, con `puede_ver_citas`) y `/api/dashboard/tv` (`DatosDash.dia`). Cobros de En vivo
+  suman `horas`, `antes_a_esta_hora` (`avisos/envivo-horas.ts`) y `por_cobrar`. Pieza nueva `components/ecognia/BarraDia`
+  (en /kit). TV: `inicio/tv/useRotacion.ts` (puntos con progreso, deslizar), `CifraTv` (cuenta), `tarjetasTv.tsx`; utilidades
+  `progreso-panel-tv`, `tramo-vivo` y `animate-vivo-nuevo` en `tokens-dashboard.css`. Prueba `envivo-dia.test.ts`.
 - Comunicación, ronda 1 «Messenger» (migración 189; canal `messenger`, apagado): mismo webhook `/api/publico/meta` (`object: 'page'`, solo la página
   conectada), `directo()` en `conversaciones/webhook.ts` para Instagram y Messenger, postback «Empezar» como saludo y entregas. Envío con
   `messaging_type: RESPONSE`. Aviso de privacidad 2027.01.3: nombra Instagram y Messenger. Pruebas en `eco-8b-conversaciones.test.ts` y flujo 65.

@@ -1,3 +1,4 @@
+import { BarraDia } from '@/components/ecognia/BarraDia';
 import { toast } from '@/kit';
 import { BarrasEstado, MapaCalor, TarjetaGrafica } from '@/kit/graficas';
 import { AreaApilada } from '@/kit/graficas/AreaApilada';
@@ -47,6 +48,9 @@ export function MuestraGraficas() {
       </TarjetaGrafica>
       <TarjetaGrafica clave="kit:area" icono="chart-line" titulo="AreaApilada" sub="Citas por canal · cada parte sobre la anterior; el globo da el total" sinVista>
         {() => <AreaApilada etiquetas={MESES} series={CANALES} etiqueta="Citas por canal, julio a diciembre (ejemplo)" formato={enCitas} />}
+      </TarjetaGrafica>
+      <TarjetaGrafica clave="kit:dia" icono="users" titulo="BarraDia" sub="Citas de hoy, cada una en su paso (En vivo y Panel TV)" sinVista>
+        {() => <BarraDia pasos={{ completada: 9, en_atencion: 2, en_sala: 3, por_llegar: 6, no_show: 1 }} />}
       </TarjetaGrafica>
     </div>
   );

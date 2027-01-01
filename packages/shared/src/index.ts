@@ -188,6 +188,7 @@ export * from './eco-esfera.js';
 export * from './id.js';
 export * from './novedades.js';
 export * from './avisos.js';
+export * from './dia-clinica.js';
 export * from './csv.js';
 export * from './clave.js';
 export * from './zod-falta.js';
