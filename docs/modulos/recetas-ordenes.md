@@ -29,7 +29,7 @@ Fuente: `indicaciones.php`, `indicaciones-actions.php`, `indicaciones-pdf.php`, 
 Fuentes: `includes/indicaciones_envio.php`, `indicaciones-recibo.php`, `indicaciones-pdf-masivo.php`, el bloque de enlaces de
 `indicaciones.php` y `Im.Envio` / `Visor` de `assets/js/indicaciones.js`.
 - [x] **Versiones anteriores** (1-ene-2027, auditoría de seguridad): al corregir un documento se guarda entero como estaba; se lee desde el
-      visor. Guardar sin cambios no crea otra versión, y una guardada no se cambia ni se borra (migración 189).
+      visor. Guardar sin cambios no crea otra versión, y una guardada no se cambia ni se borra (migración 190).
 - [x] **Enviar al paciente** (botón ✈ en cada fila, en el expediente y en el menú ⋯): correo con el **PDF adjunto** (mismo diseño) y
       el enlace, WhatsApp (API si está configurada; si no, abre WhatsApp con el mensaje listo) y SMS (Twilio; si no, la app de
       mensajes). Vista previa del mensaje tal como llega (correo con asunto y adjunto, burbuja de WhatsApp en negrita, SMS con

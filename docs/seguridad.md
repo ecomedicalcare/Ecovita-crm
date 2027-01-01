@@ -95,8 +95,8 @@ Se responden en la ficha del módulo o en el PR, en una línea cada una (auditor
 - **Citas en el chat (`/api/publico/recepcion/cita`, ronda 5; apagado de fábrica):** mismas defensas y mismo cupo que `/api/publico/cita` (origen,
   5 cada 10 min por IP, trampa y verificación humana). Por WhatsApp, cambiar o cancelar pide que la cita sea del teléfono que escribe (comprobado
   por Meta) y que coincida el nombre; los botones viejos se vuelven a comprobar. Lo escrito durante esos pasos no va a la IA.
-- **WhatsApp e Instagram (`/api/publico/meta`, eco-8b):** solo entra lo que Meta firmó (HMAC-SHA256 con la clave secreta de la app, comparado en
-  tiempo constante) y, en WhatsApp, solo lo del número conectado. Cuerpo de 1 MB como máximo; lo repetido se ignora. El token y la clave se guardan cifrados
+- **WhatsApp, Instagram y Messenger (`/api/publico/meta`, eco-8b):** solo entra lo que Meta firmó (HMAC-SHA256 con la clave secreta de la app, comparado en
+  tiempo constante) y, en WhatsApp y Messenger, solo lo del número o la página conectados. Cuerpo de 1 MB como máximo; lo repetido se ignora. El token y la clave se guardan cifrados
   y no vuelven a la pantalla. 30 mensajes por hora por persona, tope mensual y una sola tarea urgente cada 15 min mientras siga pendiente.
 - **Eco (`/api/eco/*`):** cada respuesta y cada acción revisa el permiso de su tema en la API; lo de Configuraciones es solo del superadministrador.
   La IA de pago no ejecuta nada: propone y la persona confirma con sus propios permisos. Lo que escribe se pinta como texto, nunca como HTML, y

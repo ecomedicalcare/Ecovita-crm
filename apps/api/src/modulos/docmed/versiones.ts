@@ -6,7 +6,7 @@ import { signosLeer } from './util';
 
 /**
  * Versiones anteriores de una receta u orden (auditoría, Nivel 4): antes de corregirla se guarda entera como estaba, en
- * la misma transacción, porque el paciente puede tener ya esa hoja impresa. Una versión guardada no se cambia (migración 189).
+ * la misma transacción, porque el paciente puede tener ya esa hoja impresa. Una versión guardada no se cambia (migración 190).
  */
 const SQL = `SELECT i.estado, i.paciente_id::int, i.medico_ref_id::int, i.fecha_emision::text AS fecha, coalesce(i.cuerpo, '') AS cuerpo, i.diagnostico, i.signos,
     (SELECT trim(coalesce(p.nombre, '') || ' ' || coalesce(p.apellido, '')) FROM clinico.pacientes p WHERE p.id = i.paciente_id) AS paciente,

@@ -22,6 +22,9 @@
   deja la cuenta sin recuperación.
 - Mejora · Médicos: el perfil de médico que una persona crea para sí queda inactivo hasta que alguien del centro lo active. Llega un
   aviso de seguridad cuando hay uno por activar, y un médico inactivo no puede emitir documentos.
+- Nuevo · Conversaciones: la recepcionista también contesta por Messenger, la mensajería de la página de Facebook, y sus mensajes llegan
+  a la misma bandeja. Viene apagado y se conecta en Configuración, Asistente IA, Recepcionista.
+- Mejora · Aviso de privacidad: ahora dice que los mensajes también pueden pasar por Instagram y Messenger.
 - Mejora · Seguridad: Ecognia pide tu contraseña antes de crear usuarios, cambiar permisos o accesos, exportar la lista de
   pacientes o bajar varias historias juntas. Después de ponerla no la vuelve a pedir en 10 minutos.
 - Mejora · Mi perfil: para quitar la verificación en dos pasos o crear códigos de respaldo nuevos hace falta también un código.

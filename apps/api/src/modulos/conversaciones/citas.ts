@@ -1,4 +1,4 @@
-import type { ConfigReserva, ContextoRecepcion } from '@ecovita/shared';
+import { NOMBRE_CHAT, type ConfigReserva, type ContextoRecepcion } from '@ecovita/shared';
 import { env } from '@/lib/env';
 import { HttpError } from '@/lib/http';
 import { intentos, permitir } from '@/lib/limites';
@@ -18,16 +18,16 @@ import { respuestaSiNo } from './siNo';
 import type { Entrante } from './webhook';
 
 /**
- * Ronda 5 (Carlos, 1-ene-2027) · Reservar, cambiar, cancelar y la lista de espera sin salir de WhatsApp o Instagram. Son pasos
+ * Ronda 5 (Carlos, 1-ene-2027) · Reservar, cambiar, cancelar y la lista de espera sin salir de WhatsApp, Instagram o Messenger. Son pasos
  * fijos, sin IA: lo que el paciente escribe aquí (su nombre, su teléfono) nunca se manda a ninguna. Por WhatsApp el teléfono lo
- * verifica Meta y la cita queda confirmada; por Instagram lo escribe la persona y la clínica la confirma.
+ * verifica Meta y la cita queda confirmada; por Instagram y Messenger lo escribe la persona y la clínica la confirma.
  */
 export interface Respuesta { m: Saliente; /** `null`: se terminó. */ cita: EstadoCita | null; ctx?: Partial<ContextoRecepcion>; /** Sigue alguien de la clínica. */ persona?: boolean }
 export type Cfg = ConfigReserva;
 export const QUIERO = { id: 't:Quiero una cita', titulo: 'Quiero una cita' };
 /** El teléfono de quien escribe, si Meta lo verifica y no lo esconde: 10 dígitos de aquí o el número completo de otro país. */
 export const telefonoPropio = (c: Pick<Conversacion, 'canal' | 'contacto'>): string | null => (c.canal === 'whatsapp' && /^\d{10,15}$/.test(c.contacto) ? c.contacto.replace(/^1(?=\d{10}$)/, '') : null);
-export const nombreCanal = (c: Pick<Conversacion, 'canal'>) => `el chat de ${c.canal === 'whatsapp' ? 'WhatsApp' : 'Instagram'}`;
+export const nombreCanal = (c: Pick<Conversacion, 'canal'>) => `el chat de ${NOMBRE_CHAT[c.canal]}`;
 const dicho = (texto: string, opciones: Saliente['opciones'] = []): Saliente => ({ texto, opciones });
 const acabar = (texto: string, opciones: Saliente['opciones'] = [QUIERO]): Respuesta => ({ m: dicho(texto, opciones), cita: null });
 

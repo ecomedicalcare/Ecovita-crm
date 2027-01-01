@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CANALES_CHAT, NOMBRE_CHAT, type CanalChat, type PanelCanales } from '@ecovita/shared';
+import { CANALES_CHAT, NOMBRE_CHAT, nombrarCanales, type CanalChat, type PanelCanales } from '@ecovita/shared';
 import { Boton } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -9,6 +9,7 @@ import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { ModalCanal } from './ModalCanal';
 
+const TITULO = nombrarCanales(CANALES_CHAT);
 const detalle = (c: CanalChat, d: PanelCanales) => {
   const x = d.canales[c];
   if (!x.activo) return c === 'whatsapp' ? 'Meta regala 1,000 mensajes al mes. Después cobra poco más de un centavo de dólar por cada uno.' : 'Meta no cobra por estos mensajes.';
@@ -20,9 +21,9 @@ const detalle = (c: CanalChat, d: PanelCanales) => {
 export function Canales() {
   const { datos: d, error, recargar } = useConsulta(api.CLAVE_CANALES, api.panelCanales), [edita, setEdita] = useState<CanalChat | null>(null);
   return (
-    <Card className="gap-6 p-6 max-sm:p-4" role="region" aria-label="WhatsApp e Instagram">
+    <Card className="gap-6 p-6 max-sm:p-4" role="region" aria-label={TITULO}>
       <div className="flex flex-col gap-2">
-        <h3 className="m-0 text-base font-semibold">WhatsApp e Instagram</h3>
+        <h3 className="m-0 text-base font-semibold">{TITULO}</h3>
         <p className="m-0 text-sm text-muted-foreground">La misma recepcionista contesta por tus mensajes. Para reservar, le manda al paciente el enlace con el turno ya elegido. Quien tenga el permiso «Atender conversaciones» los lee y contesta en Conversaciones.</p>
       </div>
       {!d ? (error ? <Vacio caso="error" titulo="No se pudieron cargar los canales" detalle={error} onReintentar={recargar} /> : <Skeleton className="h-32" />)

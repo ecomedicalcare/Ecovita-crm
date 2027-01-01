@@ -18,7 +18,7 @@ type P = { accion: string };
 
 /**
  * GET /api/conversaciones/listar?ver=pendientes|mias|sin_asignar|todas&q=&canal=&etiqueta=&pagina=, /abrir?id=, /ficha?id=, /rapidas, /plantillas y
- * /semana — lo que escriben los pacientes por WhatsApp e Instagram (eco-8b). /novedades?v= se queda abierta hasta 25 segundos y
+ * /semana — lo que escriben los pacientes por WhatsApp, Instagram y Messenger (eco-8b). /novedades?v= se queda abierta hasta 25 segundos y
  * contesta en cuanto algo cambia (ronda 3): no lleva datos.
  */
 export const GET = conAuth<P>('puede_atender_conversaciones', async (req, ctx, { accion }) => {

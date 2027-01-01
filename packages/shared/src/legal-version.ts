@@ -1,5 +1,5 @@
 /** Versiones del centro legal. Aparte de los textos (legal.ts): el marco solo necesita la versión y así los textos no viajan en la carga inicial. */
-export const LEGAL_VERSION = '2027.01.2';
+export const LEGAL_VERSION = '2027.01.3';
 export const LEGAL_VIGENTE = '2027-01-01';
 /**
  * Versión de cada texto que el usuario acepta o ve al entrar (migración 080). Subir TERMINOS_VERSION obliga a todos a

@@ -1,16 +1,17 @@
 # Conversaciones (eco-8b)
 
 Carlos, 26-dic-2026: «si quiero que conteste por whatsapp y no se si se puede hacer que conteste por instagram». Eligió «Directo con Meta».
+El 1-ene-2027 pidió unir WhatsApp, Instagram, Messenger y la recepcionista en un solo módulo, construido dentro de Ecognia; Messenger es la ronda 1.
 
 ## Qué hace
-- **La misma recepcionista de `/reservar`** contesta por WhatsApp e Instagram con reglas propias; si se enciende en
+- **La misma recepcionista de `/reservar`** contesta por WhatsApp, Instagram y Messenger con reglas propias; si se enciende en
   Asistente IA › Recepcionista, la IA interpreta la frase que las reglas no entienden (ronda 4, `docs/modulos/eco.md`). Se presenta como asistente
   automática, no da consejos médicos ni datos de nadie y trata de usted.
 - **Reservar:** enseña horas libres y manda el enlace `/reservar?item=&fecha=&hora=`, que abre «Sus datos» con el turno elegido. Los
   datos del paciente nunca se piden en el chat.
 - **Citas dentro del chat (ronda 5, 1-ene-2027):** con el interruptor encendido, por WhatsApp se reserva sin salir: pide el nombre, enseña el
   aviso de privacidad y confirma con un botón; la cita usa el teléfono desde el que se escribe. «Cambiar o cancelar mi cita» busca solo las citas de
-  ese teléfono y pide el nombre antes de enseñar algo. Sin horas libres, guarda en la lista de espera. Por Instagram el teléfono lo escribe
+  ese teléfono y pide el nombre antes de enseñar algo. Sin horas libres, guarda en la lista de espera. Por Instagram y Messenger el teléfono lo escribe
   la persona, así que la cita queda por confirmar y no se pueden cambiar citas. Estos pasos son fijos, sin IA (`pasos.ts`, `citas.ts`, `miCita.ts`), y una emergencia los interrumpe siempre.
 - **Emergencias:** manda al 911 siempre, aunque la conversación la lleve una persona, y avisa a la clínica.
 - **Una persona:** si el paciente la pide, la recepcionista se calla 12 horas y le llega la tarea a quien atiende los avisos.
@@ -18,6 +19,16 @@ Carlos, 26-dic-2026: «si quiero que conteste por whatsapp y no se si se puede h
   «Marcar atendida». Se escribe hasta 24 horas después del último mensaje del paciente (regla de Meta).
 - **Conectar:** Configuraciones › Asistente IA › Recepcionista. Apagados de fábrica; solo el superadministrador. El token se comprueba
   con Meta antes de encender.
+
+## Messenger (Comunicación, ronda 1, 1-ene-2027)
+- Funciona igual que Instagram: opciones numeradas, el teléfono lo escribe la persona y la cita queda por confirmar. Sin costo de Meta y sin plantillas:
+  pasadas las 24 horas hay que esperar a que vuelva a escribir.
+- Solo entra lo de la página conectada. «Empezar» abre como un saludo; otro botón de la página vale como si lo hubiera escrito. Lo que alguien conteste desde la página de Facebook queda en la bandeja y calla
+  a la recepcionista; por eso hay que apagar las respuestas automáticas de Meta Business Suite.
+- El token se comprueba al encender: averigua la página y se suscribe a sus mensajes (`messages`, `messaging_postbacks`, `message_echoes`, `message_deliveries`).
+- El nombre sale del perfil o, si Meta no lo da, de la conversación de la página.
+- **Cinco preguntas de seguridad:** el mismo permiso y la misma firma que los otros canales; el dato es del equipo de la bandeja; sale hacia Meta solo lo
+  que se contesta; queda anotado quién enciende o apaga, sin las claves; contra el abuso, 30 mensajes por hora por persona y lo repetido se ignora.
 
 ## Para un equipo (ronda 3 de la IA, 1-ene-2027)
 - **Pestañas:** Por contestar · Mías · Sin asignar · Todas, con la ayuda del buscador por nombre, teléfono o lo que se dijo. Las urgencias salen
@@ -48,12 +59,12 @@ Carlos, 26-dic-2026: «si quiero que conteste por whatsapp y no se si se puede h
 - Se borra todo a los 90 días.
 
 ## Costos (Meta, 26-dic-2026)
-WhatsApp: 1,000 mensajes gratis al mes por número y después US$0.0113 cada uno en RD. Instagram: sin costo.
+WhatsApp: 1,000 mensajes gratis al mes por número y después US$0.0113 cada uno en RD. Instagram y Messenger: sin costo.
 
 ## Piezas
 `apps/api/src/modulos/conversaciones/`, `api/publico/meta`, `api/conversaciones/[accion]`, tablas `sistema.conversaciones` y
-`sistema.conversacion_mensajes` (migraciones 165 y 186), web `modulos/conversaciones/` y `configuracion/eco/Canales.tsx`. Pruebas:
+`sistema.conversacion_mensajes` (migraciones 165, 186 y 189), web `modulos/conversaciones/` y `configuracion/eco/Canales.tsx`. Pruebas:
 `eco-8b-conversaciones.test.ts` y `ia-3-conversaciones.test.ts` y flujos 65 y 82 (Meta de mentira en 127.0.0.1:4800).
 
 ## Falta
-Probar con cuentas reales. En Instagram, comprobar si Meta exige su revisión de la app para contestar a personas que no tienen un rol en ella.
+Probar con cuentas reales. En Instagram y Messenger, comprobar si Meta exige su revisión de la app para contestar a personas que no tienen un rol en ella.

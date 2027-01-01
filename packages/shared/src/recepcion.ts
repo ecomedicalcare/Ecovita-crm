@@ -4,7 +4,7 @@ import type { ConfigReserva, ServicioWeb } from './reserva-web.js';
 /**
  * eco-8 (Carlos, 26-dic-2026): la recepcionista de la página de reservas. Contesta con reglas propias; la IA, si se enciende, solo interpreta. Los datos del
  * paciente nunca se piden en la conversación: la reserva se termina en el formulario de siempre o, con `citas` encendido, en
- * uno corto dentro del chat (WhatsApp e Instagram: pasos fijos que la IA nunca lee), siempre con su consentimiento.
+ * uno corto dentro del chat (WhatsApp, Instagram y Messenger: pasos fijos que la IA nunca lee), siempre con su consentimiento.
  */
 const FECHA = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).default('');
 export const contextoRecepcionSchema = z.object({

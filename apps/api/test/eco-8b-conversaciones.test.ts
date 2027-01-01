@@ -1,6 +1,6 @@
-/** eco-8b · WhatsApp e Instagram: la firma de Meta, lo que llega, los límites de cada canal y lo que se guarda. Puro, sin base ni red. */
+/** eco-8b · WhatsApp, Instagram y Messenger: la firma de Meta, lo que llega, los límites de cada canal y lo que se guarda. Puro, sin base ni red. */
 import { createHmac } from 'node:crypto';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RespuestaRecepcion } from '@ecovita/shared';
 vi.mock('@/lib/pg', () => ({ sel: vi.fn(async () => []), ej: vi.fn(async () => 1), uno: vi.fn(async () => null), num: vi.fn(async () => 0), tx: vi.fn() }));
 vi.mock('@/lib/claves', () => import('../src/lib/claves'));
@@ -18,7 +18,7 @@ vi.mock('../src/modulos/recepcion/uso', () => ({ anotarUso: vi.fn() }));
 const { aInstagram, aWhatsapp, armar, leerAccion, recortarBytes, textoInstagram } = await import('../src/modulos/conversaciones/formato');
 const { firmaValida, leerLote } = await import('../src/modulos/conversaciones/webhook');
 const { accionDe, enlaceReserva, telefonoDe } = await import('../src/modulos/conversaciones/atender');
-const { decirError } = await import('../src/modulos/conversaciones/meta');
+const { decirError, enviarA, nombreMessenger, probarMessenger } = await import('../src/modulos/conversaciones/meta');
 
 describe('la firma de Meta', () => {
   const cuerpo = '{"a":"ñ"}', firma = (s: string) => `sha256=${createHmac('sha256', s).update(cuerpo, 'utf8').digest('hex')}`;
@@ -30,7 +30,8 @@ describe('la firma de Meta', () => {
 
 const wa = (value: object, numero = '555') => ({ object: 'whatsapp_business_account', entry: [{ changes: [{ field: 'messages', value: { metadata: { phone_number_id: numero }, ...value } }] }] });
 const ig = (m: object, sender = '77') => ({ object: 'instagram', entry: [{ messaging: [{ sender: { id: sender }, recipient: { id: '9' }, timestamp: 1_790_000_000_000, message: { mid: 'm1', ...m } }] }] });
-const ON = { whatsapp: '555', instagram: true };
+const ON = { whatsapp: '555', instagram: true, messenger: '9' };
+const ms = (x: object, pagina = '9') => ({ object: 'page', entry: [{ id: pagina, messaging: [{ sender: { id: '88' }, recipient: { id: '9' }, timestamp: 1_790_000_000_000, ...x }] }] });
 describe('lo que llega', () => {
   it('un WhatsApp con teléfono', () => {
     const [e] = leerLote(wa({ contacts: [{ wa_id: '18095550100', user_id: 'DO.1', profile: { name: 'Ana Ficticia' } }], messages: [{ id: 'w1', from: '18095550100', from_user_id: 'DO.1', timestamp: '1790000000', type: 'text', text: { body: 'Hola' } }] }), ON).entrantes;
@@ -46,8 +47,8 @@ describe('lo que llega', () => {
   it('nada de otro número, de un canal apagado ni de un cuerpo raro', () => {
     const m = { messages: [{ id: '1', from: '1', type: 'text', text: { body: 'x' } }] };
     expect(leerLote(wa(m, '999'), ON).entrantes).toEqual([]);
-    expect(leerLote(wa(m), { whatsapp: null, instagram: true }).entrantes).toEqual([]);
-    expect(leerLote(ig({ text: 'x' }), { whatsapp: '555', instagram: false }).entrantes).toEqual([]);
+    expect(leerLote(wa(m), { ...ON, whatsapp: null }).entrantes).toEqual([]);
+    expect(leerLote(ig({ text: 'x' }), { ...ON, instagram: false }).entrantes).toEqual([]);
     for (const x of [null, [], 'x', { object: 'instagram', entry: [null, { messaging: 3 }] }]) expect(leerLote(x, ON).entrantes).toEqual([]);
   });
   it('Instagram: mensaje, respuesta rápida, lo escrito desde la app y lo borrado', () => {
@@ -55,6 +56,22 @@ describe('lo que llega', () => {
     expect(leerLote(ig({ text: '1. Servicios', quick_reply: { payload: 'p' } }), ON).entrantes[0]!.boton).toBe('p');
     expect(leerLote(ig({ text: 'Le escribo yo', is_echo: true }), ON)).toMatchObject({ entrantes: [], ecos: [{ contacto: '9', texto: 'Le escribo yo' }] });
     expect(leerLote(ig({ is_deleted: true }), ON).borrados).toEqual(['m1']);
+  });
+  it('Messenger: mensaje, respuesta rápida, «Empezar», lo escrito desde la página y lo entregado', () => {
+    expect(leerLote(ms({ message: { mid: 'f1', text: 'Hola' } }), ON).entrantes[0]).toMatchObject({ canal: 'messenger', contacto: '88', externo: 'f1', texto: 'Hola', boton: null, adjunto: false });
+    expect(leerLote(ms({ message: { mid: 'f2', text: '1. Servicios', quick_reply: { payload: 'p' } } }), ON).entrantes[0]!.boton).toBe('p');
+    expect(leerLote(ms({ message: { mid: 'f3', attachments: [{ type: 'image' }] } }), ON).entrantes[0]).toMatchObject({ texto: '[Foto]', adjunto: true });
+    expect(leerLote(ms({ postback: { title: 'Empezar', payload: 'LO_QUE_SEA' } }), ON).entrantes[0]).toMatchObject({ externo: '88:1790000000000', texto: 'Empezar', boton: 't:Hola' });
+    // Un menú que la página ya tenía: lo que dice el botón cuenta como escrito (pide una persona, una emergencia…)
+    expect(leerLote(ms({ postback: { mid: 'f6', title: 'Quiero hablar con una persona', payload: 'MENU_2' } }), ON).entrantes[0]).toMatchObject({ externo: 'f6', texto: 'Quiero hablar con una persona', boton: null });
+    expect(leerLote(ms({ sender: { id: '9' }, recipient: { id: '88' }, message: { mid: 'f4', text: 'Le escribo yo', is_echo: true } }), ON)).toMatchObject({ entrantes: [], ecos: [{ canal: 'messenger', contacto: '88', externo: 'f4' }] });
+    expect(leerLote(ms({ delivery: { mids: ['s1', 's2'], watermark: 1 } }), ON)).toMatchObject({ entrantes: [], avisos: [{ externo: 's1', estado: 'entregado' }, { externo: 's2', estado: 'entregado' }] });
+    expect(leerLote(ms({ read: { watermark: 1 } }), ON)).toEqual({ entrantes: [], avisos: [], ecos: [], borrados: [] });
+  });
+  it('Messenger: nada de otra página ni con el canal apagado', () => {
+    const m = { message: { mid: 'f5', text: 'x' } };
+    expect(leerLote(ms(m, '10'), ON).entrantes).toEqual([]);
+    expect(leerLote(ms(m), { ...ON, messenger: null }).entrantes).toEqual([]);
   });
 });
 
@@ -108,8 +125,37 @@ describe('qué tocó', () => {
     const menu = ['s:1', 'p'];
     expect(accionDe({ canal: 'instagram', boton: null, texto: ' 2. ' }, menu)).toEqual({ que: 'persona' });
     expect(accionDe({ canal: 'instagram', boton: null, texto: '9' }, menu)).toEqual({ que: 'texto', texto: '9' });
+    expect(accionDe({ canal: 'messenger', boton: null, texto: '2' }, menu)).toEqual({ que: 'persona' });
     expect(accionDe({ canal: 'whatsapp', boton: null, texto: '2' }, menu)).toEqual({ que: 'texto', texto: '2' });
   });
   it('el teléfono se lee como aquí', () => expect([telefonoDe('18095550100'), telefonoDe('34600000000'), telefonoDe('DO.2')]).toEqual(['(809) 555-0100', '+34600000000', null]));
-  it('los errores de Meta se dicen claros', () => { expect(decirError(131047, 'x', 400)).toContain('24 horas'); expect(decirError(190, 'x', 400)).toContain('token'); });
+  it('los errores de Meta se dicen claros', () => { expect(decirError(131047, 'x', 400)).toContain('24 horas'); expect(decirError(190, 'x', 400)).toContain('token');
+    expect(decirError(1545041, 'x', 400)).toContain('24 horas'); expect(decirError(10, '(#10) This message is sent outside of allowed window.', 400)).toContain('24 horas');
+    expect(decirError(10, '(#10) Application does not have permission for this action', 403)).toContain('permiso'); expect(decirError(200, 'This person is not receiving messages', 400)).not.toContain('token'); expect(decirError(210, 'x', 403)).toContain('página'); });
+});
+
+describe('lo que se le pide a Meta por Messenger', () => {
+  const pedidos: { url: string; cuerpo: Record<string, unknown> | null }[] = [];
+  const contesta = (f: (url: string) => object) => vi.stubGlobal('fetch', vi.fn(async (url: string, i: RequestInit) => { pedidos.push({ url, cuerpo: i.body ? JSON.parse(String(i.body)) as Record<string, unknown> : null }); return new Response(JSON.stringify(f(url))); }));
+  beforeEach(() => { pedidos.length = 0; });
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const cuenta = { canal: 'messenger', cuenta: '9', token: 't' } as const;
+  it('contesta como la página y dice que es una respuesta', async () => {
+    contesta(() => ({ message_id: 's1' }));
+    expect(await enviarA(cuenta, '88', { texto: 'Hola', opciones: [{ id: 'p', titulo: 'Hablar con alguien' }] })).toEqual({ ok: true, id: 's1' });
+    expect(pedidos[0]).toMatchObject({ url: 'http://m/v26.0/9/messages', cuerpo: { recipient: { id: '88' }, messaging_type: 'RESPONSE', message: { quick_replies: [{ content_type: 'text', payload: 'p' }] } } });
+  });
+  it('al conectar averigua la página y se suscribe a sus mensajes', async () => {
+    contesta((u) => (u.includes('/me?') ? { id: '9', name: 'Clínica Ficticia' } : { success: true }));
+    expect(await probarMessenger('t')).toEqual({ ok: true, cuenta: '9', nombre: 'Clínica Ficticia' });
+    expect(pedidos[1]!.url).toMatch(/\/9\/subscribed_apps\?subscribed_fields=messages,messaging_postbacks,message_echoes/);
+  });
+  it('el nombre sale del perfil o, si Meta no lo da, de la conversación', async () => {
+    contesta(() => ({ first_name: 'Luz', last_name: 'Ficticia' }));
+    expect(await nombreMessenger(cuenta, '88')).toBe('Luz Ficticia');
+    contesta((u) => (u.includes('conversations') ? { data: [{ participants: { data: [{ id: '9', name: 'Clínica' }, { id: '88', name: 'Luz F.' }] } }] } : { error: { code: 10, message: 'permission' } }));
+    expect(await nombreMessenger(cuenta, '88')).toBe('Luz F.');
+    contesta(() => ({ error: { code: 100, message: 'x' } }));
+    expect(await nombreMessenger(cuenta, '88')).toBe('');
+  });
 });

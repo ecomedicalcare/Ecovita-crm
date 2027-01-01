@@ -1,4 +1,4 @@
--- 189 · Versión anterior de cada receta u orden que se corrige (Carlos, 1-ene-2027; auditoría de seguridad, Nivel 4). Idempotente.
+-- 190 · Versión anterior de cada receta u orden que se corrige (Carlos, 1-ene-2027; auditoría de seguridad, Nivel 4). Idempotente.
 -- Al corregir un documento emitido se guarda entero como estaba: lo que el paciente ya se llevó impreso se puede volver a ver.
 -- La 188 es de otra ronda en curso.
 

@@ -8,11 +8,14 @@
   el perfil de médico propio nace inactivo y sin permisos, lo activa otra persona (`medicos/guardar.ts`) y avisa (`crear_mi_perfil_medico`); `ES_FIRMABLE`
   pide médico activo. N4-13, `Topes.diaTodos` y `dia` se cuentan con el candado en `apartar`. N5-07, `npm ci --ignore-scripts` en GitHub y lista de
   componentes (SBOM) en cada despliegue. N8-05, `docs/plazos-seguridad.md`. Pruebas `seguridad-cuentas-ia.test.ts` y flujo 87.
-- Seguridad, tercera parte (migración 189 `documentos.indicacion_versiones`): N4-03, `docmed/versiones.ts` guarda la receta u orden entera antes de
+- Seguridad, tercera parte (migración 190 `documentos.indicacion_versiones`): N4-03, `docmed/versiones.ts` guarda la receta u orden entera antes de
   corregirla, en la misma transacción; no se cambia ni se borra; se lee en `GET /api/docmed/versiones`. N2-07, `lib/claves.ts` (una clave por uso,
   HKDF) y `JWT_ACCESS_SECRET_ANTERIOR`, `JWT_REFRESH_SECRET_ANTERIOR`, `MI_CITA_SECRET_ANTERIOR` para cambiar secretos sin sacar a nadie. N3-12 y N8-04, `lib/salida.ts`:
   toda llamada a una dirección de Configuración usa `salir()`. N3-09, `conTope` en `conAuth`. N8-01, `lib/auth/rechazos.ts`. N8-02, tope del padrón.
   N8-03, N4-07 y N2-11. `SALIDA_LOCAL=1` solo en las pruebas. Pruebas `seguridad-claves-salida.test.ts` y flujo 86.
+- Comunicación, ronda 1 «Messenger» (migración 189; canal `messenger`, apagado): mismo webhook `/api/publico/meta` (`object: 'page'`, solo la página
+  conectada), `directo()` en `conversaciones/webhook.ts` para Instagram y Messenger, postback «Empezar» como saludo y entregas. Envío con
+  `messaging_type: RESPONSE`. Aviso de privacidad 2027.01.3: nombra Instagram y Messenger. Pruebas en `eco-8b-conversaciones.test.ts` y flujo 65.
 - Seguridad, segunda etapa (N2-03, N2-09, N6-09, N1-07): `acceso/confirmacion.ts` (`exigirConfirmacion`, pase de 10 min atado a la persona y
   a su sesión, cabecera `X-Confirmacion`) en crear o editar usuarios, permisos, plantillas de rol, aprobar solicitudes, quitar dos pasos,
   contraseña temporal, CSV de pacientes e historias en lote. En la web lo resuelve `lib/confirmacion.ts` desde `api()`: una ruta nueva solo

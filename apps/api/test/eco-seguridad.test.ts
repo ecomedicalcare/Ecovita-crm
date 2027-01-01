@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/env', () => ({ env: () => ({ APP_URL: 'https://clinica.ejemplo' }) }));
 vi.mock('@/lib/http', () => ({ resumenError: String, HttpError: class extends Error { constructor(public status: number, m: string, public codigo?: string) { super(m); } } }));
-const base = vi.hoisted(() => ({ filas: [] as { id: number; clave: string }[], n: 0, pendiente: true }));
+const base = vi.hoisted(() => ({ filas: [] as { id: number; clave: string }[], n: 0, pendiente: true, canal: 'whatsapp' }));
 const tarda = vi.hoisted(() => () => new Promise((ok) => { setTimeout(ok, 1); }));
 const pgFalso = vi.hoisted(() => () => ({
   sel: vi.fn(async () => []), tx: vi.fn(),
@@ -11,7 +11,7 @@ const pgFalso = vi.hoisted(() => () => ({
   uno: vi.fn(async (sql: string, r: { k?: string }) => {
     await tarda();
     if (sql.includes('INSERT INTO seguridad.limites')) { base.filas.push({ id: ++base.n, clave: r.k! }); return { id: base.n }; }
-    return sql.includes('sistema.conversaciones') ? { id: 1, canal: 'whatsapp', contacto: '18095550100', nombre: 'Ana Ficticia', estado: 'auto', pendiente: base.pendiente, avisada: true, contexto: {}, persona_en: null } : { id: 1 };
+    return sql.includes('sistema.conversaciones') ? { id: 1, canal: base.canal, contacto: '18095550100', nombre: 'Ana Ficticia', estado: 'auto', pendiente: base.pendiente, avisada: true, contexto: {}, persona_en: null } : { id: 1 };
   }),
   ej: vi.fn(async (sql: string, r: { id?: number; k?: string }) => {
     if (sql.includes('INSERT INTO seguridad.limites')) base.filas.push({ id: ++base.n, clave: r.k! });
@@ -35,7 +35,7 @@ vi.mock('../src/modulos/recepcion/mensaje', () => ({ tareaRecepcion: vi.fn() }))
 vi.mock('../src/modulos/recepcion/ajustes', () => ({ quienRecibe: vi.fn(async () => 7), citasEnChat: vi.fn(async () => false), iaRecepcion: vi.fn(async () => null) }));
 vi.mock('../src/modulos/recepcion/uso', () => ({ anotarUso: vi.fn() }));
 vi.mock('../src/modulos/conversaciones/citas', () => ({ atenderCita: vi.fn(), empezarMiCita: vi.fn() }));
-vi.mock('../src/modulos/conversaciones/meta', () => ({ enviarA: vi.fn(async () => ({ ok: true, id: 'x' })), nombreInstagram: vi.fn() }));
+vi.mock('../src/modulos/conversaciones/meta', () => ({ enviarA: vi.fn(async () => ({ ok: true, id: 'x' })), nombreInstagram: vi.fn(), nombreMessenger: vi.fn() }));
 vi.mock('../src/modulos/conversaciones/ajustes', () => ({ cuentaDe: vi.fn(async () => ({ canal: 'whatsapp', cuenta: '1', token: 't' })), enviadosMes: vi.fn(async () => 0), topeMes: vi.fn(async () => 1000), claveVerificar: vi.fn(async () => 'clave-de-prueba'), secretos: vi.fn(async () => ['s']) }));
 const { idDe } = await import('@ecovita/shared');
 const { leerObjeto, leerTexto } = await import('../src/lib/cuerpo');
@@ -44,7 +44,7 @@ const { nombrados } = await vi.importActual<typeof import('../src/lib/pg')>('../
 const { atender } = await import('../src/modulos/conversaciones/atender');
 const { tareaRecepcion } = await import('../src/modulos/recepcion/mensaje');
 const { GET, POST } = await import('../src/app/api/publico/meta/route');
-beforeEach(() => { base.filas = []; base.pendiente = true; vi.mocked(tareaRecepcion).mockClear(); });
+beforeEach(() => { base.canal = 'whatsapp'; base.filas = []; base.pendiente = true; vi.mocked(tareaRecepcion).mockClear(); });
 
 /** Un cuerpo que llega por partes y sin decir cuánto mide; cuenta lo que se llegó a leer. */
 const porPartes = (partes: number, bytes: number) => {
@@ -101,5 +101,11 @@ describe('emergencias repetidas', () => {
     base.pendiente = false;
     for (let i = 0; i < 2; i++) await atender(1, e('tengo dolor de pecho'));
     expect(tareaRecepcion).toHaveBeenCalledTimes(2);
+  });
+  it('en una conversación nueva, el 911 sale antes de preguntarle el nombre a Meta', async () => {
+    const { enviarA, nombreMessenger } = await import('../src/modulos/conversaciones/meta');
+    base.canal = 'messenger'; vi.mocked(enviarA).mockClear();
+    await atender(1, { ...e('tengo dolor de pecho'), canal: 'messenger', contacto: '88' }, true);
+    expect(vi.mocked(enviarA).mock.invocationCallOrder[0]!).toBeLessThan(vi.mocked(nombreMessenger).mock.invocationCallOrder[0]!);
   });
 });
