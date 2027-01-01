@@ -1,8 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { SignJWT, createRemoteJWKSet, jwtVerify } from 'jose';
-import { cookies } from 'next/headers';
 import { env } from '@/lib/env';
-import { cookieSegura } from '@/lib/auth/sesion';
+import { borrarCookie, leerCookie, ponerCookie } from '@/lib/auth/galletas';
 import { ej } from '@/lib/pg';
 import { config, identidadDe, type Identidad, type Proveedor } from './proveedores';
 
@@ -39,7 +38,7 @@ export async function iniciar(p: Proveedor, req: Request, uid = 0, onedrive = fa
     .setExpirationTime(Math.floor(Date.now() / 1000) + VIGENCIA_S)
     .sign(clave());
   // Lax: tiene que viajar en la vuelta, que llega desde el sitio del proveedor
-  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: await cookieSegura(), sameSite: 'lax', path: `/api/auth/${p}`, maxAge: VIGENCIA_S });
+  await ponerCookie(COOKIE, token, { sameSite: 'lax', path: `/api/auth/${p}`, maxAge: VIGENCIA_S });
   const u = new URL(c.autorizar);
   u.search = new URLSearchParams({
     client_id: c.clienteId,
@@ -63,9 +62,8 @@ export type Vuelta = { ok: true; identidad: Identidad; uid: number; permiso?: Pe
 /** Vuelta: comprueba el estado, canjea el código y verifica el id_token. Gasta la cookie pase lo que pase. */
 export async function completar(p: Proveedor, req: Request): Promise<Vuelta> {
   const q = new URL(req.url).searchParams;
-  const jar = await cookies();
-  const guardado = jar.get(COOKIE)?.value ?? '';
-  jar.delete({ name: COOKIE, path: `/api/auth/${p}` });
+  const guardado = (await leerCookie(COOKIE)) ?? '';
+  await borrarCookie(COOKIE, `/api/auth/${p}`);
   const c = config(p);
   if (!c) return { ok: false, motivo: 'fallo' };
   let s;

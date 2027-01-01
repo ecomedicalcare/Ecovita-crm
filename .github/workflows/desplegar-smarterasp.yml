@@ -1,6 +1,6 @@
 # Despliega Ecovita-crm (rama main) por FTP al subdominio de SmarterASP (web + API en un solo sitio iisnode).
 # Secretos del repo (Settings → Secrets and variables → Actions): FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
-# Opcionales: FTP_SERVER_DIR (carpeta del subdominio en el FTP, por defecto "/") y FTP_PROTOCOL (ftps por defecto).
+# Opcionales: FTP_SERVER_DIR (carpeta del subdominio en el FTP, por defecto "/"). La subida va siempre cifrada (FTPS).
 name: Desplegar en SmarterASP
 
 on:
@@ -58,7 +58,7 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}  # ftps (cifrado); si SmarterASP lo rechaza, crea el secreto FTP_PROTOCOL=ftp
+          protocol: ftps  # siempre cifrado (N1-08): sin opción de FTP abierto, que dejaría a la vista la clave
           local-dir: deploy/sitio/
           server-dir: ${{ secrets.FTP_SERVER_DIR || '/' }}
           # Por defecto la acción omite node_modules; aquí hace falta subirlo.
@@ -74,11 +74,9 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || '/' }}
-          FTP_PROTOCOL: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
         run: |
           DIR="${FTP_SERVER_DIR%/}/"
-          TLS="--ssl-reqd"; [ "$FTP_PROTOCOL" = "ftp" ] && TLS=""
-          curl -sS $TLS --netrc-file <(printf 'machine %s login %s password %s\n' "$FTP_SERVER" "$FTP_USERNAME" "$FTP_PASSWORD") \
+          curl -sS --ssl-reqd --netrc-file <(printf 'machine %s login %s password %s\n' "$FTP_SERVER" "$FTP_USERNAME" "$FTP_PASSWORD") \
             -T deploy/reinicio.txt "ftp://${FTP_SERVER}${DIR}reinicio.txt"
           echo "Marca subida: $(cat deploy/reinicio.txt)"
 

@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { ej, uno } from '@/lib/pg';
-import { cookieSegura } from '@/lib/auth/sesion';
+import { cookieSegura, nombresCookie, nombresLeer } from '@/lib/auth/galletas';
 import { politica } from './politica';
 import type { Peticion } from './registro';
 
@@ -22,7 +22,8 @@ function leerCookie(req: Request, nombre: string): string | null {
 
 export async function esDeConfianza(req: Request, uid: number): Promise<boolean> {
   if ((await politica()).confianzaDias <= 0) return false;
-  const valor = leerCookie(req, COOKIE_CONFIANZA);
+  // Con https lleva «__Host-»: solo este sitio la puede poner (N1-10)
+  const valor = nombresLeer(COOKIE_CONFIANZA, await cookieSegura(), '__Host-').map((n) => leerCookie(req, n)).find(Boolean);
   if (!valor) return false;
   let decodificado = '';
   try {
@@ -56,6 +57,6 @@ export async function guardarConfianza(uid: number, p: Peticion): Promise<string
     { uid, hash: createHash('sha256').update(token).digest('hex'), device: (p.ua || 'Navegador').slice(0, 255), ip: p.ip, dias },
   );
   const valor = Buffer.from(`${uid}:${token}`).toString('base64');
-  const seguro = (await cookieSegura()) ? '; Secure' : '';
-  return `${COOKIE_CONFIANZA}=${encodeURIComponent(valor)}; Max-Age=${86400 * dias}; Path=/; HttpOnly; SameSite=Lax${seguro}`;
+  const seguro = await cookieSegura();
+  return `${nombresCookie(COOKIE_CONFIANZA, seguro, '__Host-')[0]}=${encodeURIComponent(valor)}; Max-Age=${86400 * dias}; Path=/; HttpOnly; SameSite=Lax${seguro ? '; Secure' : ''}`;
 }

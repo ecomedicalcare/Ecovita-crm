@@ -8,6 +8,9 @@
   `citas.ts` (reservar y lista de espera) y `miCita.ts` (cambiar y cancelar), con el estado en `contexto.cita`. `reservar()` es la única puerta de
   las reservas en línea; nueva ruta `POST /api/publico/recepcion/cita` con las defensas y el cupo de `/api/publico/cita`. Pruebas
   `ia-5-citas-chat.test.ts` y flujo 84.
+- Seguridad, primera etapa (N1-08, N1-09, N1-10): `lib/auth/galletas.ts` pone las cookies de acceso con `__Secure-` y la del dispositivo de
+  confianza con `__Host-` cuando hay https; las de antes valen hasta el 1-feb-2027 y luego se ignoran. Para borrar una se usa `borrarCookie`
+  (`delete()` no sirve con prefijo). `img-src` ya no admite otros sitios. El despliegue va siempre por FTPS. Prueba `galletas.test.ts`.
 - Contraseñas filtradas (N1-04 de la auditoría de seguridad): `acceso/filtradas.ts` consulta Have I Been Pwned al final de
   `validarPassword` (salen 5 caracteres de la huella SHA-1; 3 s de espera; si no responde, deja pasar). `esFraseLarga` en shared (15 o más)
   exime de mayúsculas, números y símbolos en la API y en `Medidor`. `CLAVES_FILTRADAS_URL` vacía lo apaga. Prueba `claves-filtradas.test.ts`.
