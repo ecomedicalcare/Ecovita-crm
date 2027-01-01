@@ -1,4 +1,4 @@
-/** Migración 193: los administradores activan los dos pasos al entrar y no siguen sin guardar sus códigos. Datos ficticios. */
+/** Migración 194: los administradores activan los dos pasos al entrar y no siguen sin guardar sus códigos. Datos ficticios. */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, request as red, test, type APIRequestContext } from '@playwright/test';
@@ -24,7 +24,7 @@ test.afterAll(async () => {
 });
 
 test('la migración sube el mínimo a los administradores y no baja lo que ya era más estricto', () => {
-  const m = readFileSync('sql/pg/193-dos-pasos-administradores.sql', 'utf8');
+  const m = readFileSync('sql/pg/194-dos-pasos-administradores.sql', 'utf8');
   const con = (v: string) => sql(`BEGIN; UPDATE sistema.configuracion SET valor = '${v}' WHERE clave = 'seg_2fa_obligatorio'; ${m} SELECT valor FROM sistema.configuracion WHERE clave = 'seg_2fa_obligatorio'; ROLLBACK;`);
   expect(['', 'ninguno', 'superadmin', 'administradores', 'todos'].map(con)).toEqual(['administradores', 'administradores', 'administradores', 'administradores', 'todos']);
 });

@@ -1,5 +1,5 @@
 import {
-  ANIOS_CONSERVACION, HORAS_DESHACER_PROPIO, NOMBRES_PESTANA_PAPELERA, TIPOS_PAPELERA, puedeVerTipoPapelera,
+  ANIOS_CONSERVACION, HORAS_DESHACER_PROPIO, NOMBRES_PESTANA_PAPELERA, TIPOS_PAPELERA, puedeRestaurarTipoPapelera, puedeVerTipoPapelera, tipoPapelera,
   type AccessClaims, type FilaPapeleraGeneral, type PestanaPapelera, type ProteccionPapelera, type TipoPapelera,
 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
@@ -38,7 +38,7 @@ export function selectTipo(x: TipoPapelera): string {
   const exp = s.expediente?.si ?? 'false', plazo = s.plazo?.si ?? 'false';
   return `SELECT ${lit(x.clave)}::text AS tipo, ${lit(x.pestana)}::text AS pestana, x.id::int AS id,
     (${s.titulo})::text AS titulo, (${s.subtitulo})::text AS subtitulo, (${s.codigo})::text AS codigo,
-    p.id::int AS paciente_id, nullif(trim(coalesce(p.nombre, '') || ' ' || coalesce(p.apellido, '')), '') AS paciente,
+    p.id::int AS paciente_id, coalesce(nullif(trim(coalesce(p.nombre, '') || ' ' || coalesce(p.apellido, '')), ''), ${s.nombrePaciente ? `nullif(trim(${s.nombrePaciente}), '')` : 'NULL'}) AS paciente,
     x.deleted_at, x.deleted_by::int AS borrado_por_id, nullif(${s.motivo ?? 'x.motivo_borrado'}, '') AS motivo,
     CASE WHEN ${exp} THEN 'expediente' WHEN ${plazo} THEN 'plazo_anios' ELSE 'ninguna' END AS clase,
     CASE WHEN ${exp} THEN ${lit(s.expediente?.motivo ?? '')} WHEN ${plazo} THEN ${lit(s.plazo?.motivo ?? '')} END AS clase_motivo,
@@ -62,11 +62,16 @@ export interface FilaBd {
   motivo: string | null; clase: ProteccionPapelera; clase_motivo: string | null; destruible_desde: Date | null; vence_en: Date;
 }
 
+/** Con permiso (el general o el del módulo) o lo que uno mismo borró hace menos de 24 h (P3), salvo lo que es solo de su módulo. */
+export const puedeRestaurarFila = (q: Quien, x: TipoPapelera, propio: boolean) =>
+  puedeRestaurarTipoPapelera(q.claims.permisos, q.claims.rol, x) || (propio && !x.soloModulo);
+
 const iso = (d: Date | string | null) => (d == null ? null : new Date(d).toISOString());
 const DIA_MS = 86_400_000;
 
 export function aFila(r: FilaBd, q: Quien, ahora = Date.now()): FilaPapeleraGeneral {
   const borrado = new Date(r.deleted_at).getTime(), vence = new Date(r.vence_en).getTime();
+  const propio = r.borrado_por_id === q.uid && ahora - borrado < HORAS_DESHACER_PROPIO * 3_600_000;
   return {
     tipo: r.tipo, pestana: r.pestana, id: r.id,
     titulo: r.titulo || NOMBRES_PESTANA_PAPELERA[r.pestana], subtitulo: r.subtitulo, codigo: r.codigo,
@@ -74,6 +79,6 @@ export function aFila(r: FilaBd, q: Quien, ahora = Date.now()): FilaPapeleraGene
     borrado_en: iso(r.deleted_at)!, borrado_por_id: r.borrado_por_id, borrado_por: r.borrado_por, motivo: r.motivo,
     vence_en: iso(r.vence_en)!, dias_restantes: Math.max(0, Math.ceil((vence - ahora) / DIA_MS)),
     proteccion: { clase: r.clase, motivo: r.clase_motivo, destruible_desde: iso(r.destruible_desde) },
-    propio: r.borrado_por_id === q.uid && ahora - borrado < HORAS_DESHACER_PROPIO * 3_600_000,
+    propio, puede_restaurar: puedeRestaurarFila(q, tipoPapelera(r.tipo)!, propio),
   };
 }

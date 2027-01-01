@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Papelera pap-3: pantalla `/papelera` (`modulos/papelera/`), menú y ruta con `PERMISOS_VER_PAPELERA`, `papelera_total` por persona,
+  `sobrecupo` en `restaurar`, migración 193 (`activo_antes`, `estatus_antes`). Esquemas Zod en `papelera-esquemas.ts` para que el
+  menú no cargue Zod al entrar. Prueba e2e `91-papelera-pantalla`. El boceto sale de `/kit`.
 - res-3: prueba mensual de restauración (`modulos/respaldos/probar.ts`, migración 191, acción `probar`, flujo 47). Detalle en
   `docs/plan-respaldos.md` §9.
 - Papelera pap-2 (API, sin pantalla todavía): `POST /api/papelera/restaurar` en los 21 tipos, hasta 100 a la vez.
@@ -22,10 +25,10 @@
   HKDF) y `JWT_ACCESS_SECRET_ANTERIOR`, `JWT_REFRESH_SECRET_ANTERIOR`, `MI_CITA_SECRET_ANTERIOR` para cambiar secretos sin sacar a nadie. N3-12 y N8-04, `lib/salida.ts`:
   toda llamada a una dirección de Configuración usa `salir()`. N3-09, `conTope` en `conAuth`. N8-01, `lib/auth/rechazos.ts`. N8-02, tope del padrón.
   N8-03, N4-07 y N2-11. `SALIDA_LOCAL=1` solo en las pruebas. Pruebas `seguridad-claves-salida.test.ts` y flujo 87.
-- Seguridad, quinta parte (migración **193**): los dos pasos son obligatorios para `superadmin` y `admin` (Carlos, 1-ene-2027). La migración sube
+- Seguridad, quinta parte (migración **194**): los dos pasos son obligatorios para `superadmin` y `admin` (Carlos, 1-ene-2027). La migración sube
   `seg_2fa_obligatorio` si estaba vacío, en `ninguno` o en `superadmin`; no toca `todos`. Mismo valor de fábrica en `politica.ts` y en shared. Al activarlos en la
   entrada, `RequireAuth` ya no manda a «Seleccionar empresa» antes de enseñar los códigos de respaldo, que salen una sola vez. En las pruebas, la
-  semilla los apaga y `preparar-base.sh` anota la 193. Flujo 91.
+  semilla los apaga y `preparar-base.sh` anota la 194. Flujo 92.
 - Papelera pap-1 (solo lectura, sin pantalla todavía): registro `TIPOS_PAPELERA` en `packages/shared/src/papelera.ts` (16
   pestañas, 21 tipos, permisos por pestaña), SQL de cada tipo en `apps/api/src/modulos/papelera/tipos-sql.ts` (protección por
   estado: `expediente`, `plazo_anios`, `ninguna`) y `GET /api/papelera/{resumen,lista,detalle}`. Migración **190**:

@@ -35,7 +35,7 @@ export async function datosMarco(usuarioId: number, claims?: AccessClaims): Prom
   const vePos = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_ver_facturas'); // pos-4
   const vePonche = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_gestionar_ponche'); // pon-4b
   const veHon = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_gestionar_honorarios'); // hon-2a (A4)
-  const [clinica, pie, contadores, foto, avisos, ncf, pos, ponche, hon, rec] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId),
+  const [clinica, pie, contadores, foto, avisos, ncf, pos, ponche, hon, rec] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId, claims), fotoDe(usuarioId),
     veCuota ? avisosCuota() : Promise.resolve([]), veNcf ? avisosNcf() : Promise.resolve([]), vePos ? avisosPos() : Promise.resolve([]),
     vePonche ? avisosPonche().catch((e: unknown) => { console.error('[marco] avisos del ponche', (e as Error).message); return []; }) : Promise.resolve([]),
     // hon-4b: también las objeciones que hizo el médico desde «Mis honorarios»

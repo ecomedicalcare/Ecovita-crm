@@ -28,7 +28,7 @@ export interface Politica {
 }
 
 export async function politica(): Promise<Politica> {
-  // De fábrica, a los administradores (Carlos, 1-ene-2027; migración 193)
+  // De fábrica, a los administradores (Carlos, 1-ene-2027; migración 194)
   const dosFa = await cfgTexto('seg_2fa_obligatorio', '');
   return {
     inactividadSeg: await cfgNum('session_lifetime', 3600, 300, 86400),

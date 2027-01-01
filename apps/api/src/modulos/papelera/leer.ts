@@ -3,7 +3,7 @@ import {
 } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { aFila, err, exigirAlguna, sqlDe, tiposVisibles, unionTipos, type FilaBd, type Quien } from './comun';
-import { choquesDe, puedeRestaurarFila } from './restaurar';
+import { choquesDe, puedeSobrecupo } from './restaurar';
 
 /**
  * Lecturas de la Papelera general (pap-1): resumen (contadores por pestaña), lista (una pestaña o «todo», paginada) y
@@ -14,17 +14,25 @@ import { choquesDe, puedeRestaurarFila } from './restaurar';
 export async function resumen(q: Quien): Promise<ResumenPapeleraGeneral> {
   exigirAlguna(q);
   const tipos = tiposVisibles(q);
-  const filas = await sel<{ pestana: string; total: number; semana: number }>(
-    `SELECT u.pestana, count(*)::int AS total, count(*) FILTER (WHERE u.vence_en < now() + interval '7 days')::int AS semana
-     FROM (${unionTipos(tipos)}) u GROUP BY u.pestana`);
+  const grupos = await sel<{ pestana: string; total: number; semana: number; quien: number | null; nombre: string | null }>(
+    `SELECT u.pestana, u.borrado_por_id AS quien, max(u.borrado_por) AS nombre, count(*)::int AS total,
+       count(*) FILTER (WHERE u.vence_en < now() + interval '7 days')::int AS semana
+     FROM (${unionTipos(tipos)}) u GROUP BY u.pestana, u.borrado_por_id`);
+  const por = new Map<string, { total: number; semana: number }>(), personas = new Map<number, string>();
+  for (const g of grupos) {
+    const a = por.get(g.pestana) ?? { total: 0, semana: 0 };
+    por.set(g.pestana, { total: a.total + g.total, semana: a.semana + g.semana });
+    if (g.quien && g.nombre) personas.set(g.quien, g.nombre);
+  }
   const plazos = await sel<{ pestana: string; dias: number }>('SELECT pestana, dias FROM sistema.papelera_plazos');
-  const por = new Map(filas.map((f) => [f.pestana, f])), dias = new Map(plazos.map((p) => [p.pestana, Number(p.dias)]));
+  const dias = new Map(plazos.map((p) => [p.pestana, Number(p.dias)]));
   const visibles = new Set(tipos.map((x) => x.pestana));
   const pestanas = PESTANAS_PAPELERA.filter((p) => visibles.has(p)).map((clave) => ({
     clave, etiqueta: NOMBRES_PESTANA_PAPELERA[clave], total: por.get(clave)?.total ?? 0, vencen_semana: por.get(clave)?.semana ?? 0,
     dias: dias.get(clave) ?? DIAS_PAPELERA.defecto,
   }));
-  return { pestanas, total: pestanas.reduce((a, p) => a + p.total, 0), vencen_semana: pestanas.reduce((a, p) => a + p.vencen_semana, 0) };
+  return { pestanas, total: pestanas.reduce((a, p) => a + p.total, 0), vencen_semana: pestanas.reduce((a, p) => a + p.vencen_semana, 0),
+    personas: [...personas].map(([id, nombre]) => ({ id, nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) };
 }
 
 /** Una pestaña (o todas las permitidas), con búsqueda, quién borró, «vence esta semana» y páginas. */
@@ -64,7 +72,7 @@ export async function detalle(q: Quien, s: URLSearchParams): Promise<DetallePape
   const extra = arrastra.length
     ? await uno<Record<string, number>>(`SELECT ${arrastra.map(([, c], i) => `(${c})::int AS a${i}`).join(', ')} FROM ${sq.desde.split(' ')[0]} x WHERE x.id = :id`, { id })
     : null;
-  const choques = await choquesDe(x.clave, id);
+  const { fijos, hora } = await choquesDe(x.clave, id);
   const permisos = q.claims.permisos, rol = q.claims.rol, pr = fila.proteccion;
   const destruible = pr.clase === 'ninguna' || (pr.clase === 'plazo_anios' && !!pr.destruible_desde && Date.parse(pr.destruible_desde) <= Date.now());
   const quien = fila.borrado_por ? `${fila.borrado_por} · ` : '';
@@ -80,8 +88,8 @@ export async function detalle(q: Quien, s: URLSearchParams): Promise<DetallePape
   return {
     fila, datos,
     arrastra: arrastra.map(([etiqueta], i) => ({ etiqueta, n: Number(extra?.[`a${i}`] ?? 0) })).filter((a) => a.n > 0),
-    choques,
-    puede_restaurar: puedeRestaurarFila(q, x, fila.propio),
+    choques: [...fijos, ...(hora ? [hora] : [])], sobrecupo: !!hora && !fijos.length && puedeSobrecupo(q),
+    puede_restaurar: fila.puede_restaurar,
     puede_borrar: destruible && puedeBorrarTipoPapelera(permisos, rol, x),
     ruta: x.ruta,
   };

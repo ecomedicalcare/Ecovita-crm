@@ -1,3 +1,4 @@
+import { HORA_OCUPADA_PAPELERA } from '@ecovita/shared';
 import { tx, uno, type Cliente } from '@/lib/pg';
 import { volverDeLaPapelera } from '@/lib/borrado';
 import type { Peticion } from '../acceso/registro';
@@ -21,19 +22,20 @@ async function huecoDe(id: number, c?: Cliente): Promise<Hueco | null> {
 export async function horaTomada(id: number, c?: Cliente, hueco?: Hueco | null): Promise<string | null> {
   const h = hueco === undefined ? await huecoDe(id, c) : hueco;
   const x = h && (await conflicto(h.inicio, h.dur, h.meds, id, c, h.recs));
-  return x ? `Su hora ya la tiene otra cita (${x.nombre}, ${x.fecha}).` : null;
+  // «2027-02-20 18:56» → 20/02/2027 18:56, como el resto de la pantalla
+  return x ? `Su hora ya la tiene otra cita (${x.nombre}, ${x.fecha.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')}).` : null;
 }
 
 /**
  * Sin revisar permisos: los revisa quien llama. `cuidarHora`: si otra cita tomó su hora, no vuelve. El reclamo a la ARS y las
  * órdenes que nacen de él vuelven en la misma transacción: o vuelve todo o nada. Devuelve lo que haya que avisar.
  */
-export async function devolverCita(q: Quien, id: number, p: Peticion, cuidarHora = false): Promise<string> {
+export async function devolverCita(q: Quien, id: number, p: Peticion, cuidarHora = false, sobrecupo = false): Promise<string> {
   const r = await tx(async (c) => {
     const h = cuidarHora ? await huecoDe(id, c) : null;
     if (h) await candadoDia(c, h.inicio);
     const choque = h && (await horaTomada(id, c, h));
-    if (choque) throw err(choque, 409, 'choque');
+    if (choque) throw err(choque, 409, HORA_OCUPADA_PAPELERA);
     const x = await uno<{ estado: string }>('SELECT estado FROM agenda.citas WHERE id = :id AND deleted_at IS NOT NULL FOR UPDATE', { id }, c);
     if (!x) throw err('Esa cita no está en la papelera.', 404, 'no_encontrado');
     await volverDeLaPapelera('agenda.citas', id, c);
@@ -42,7 +44,7 @@ export async function devolverCita(q: Quien, id: number, p: Peticion, cuidarHora
     await ordenesDeArs(c, id, q.uid); // fin-13c: y las órdenes de lo que la ARS cubre al 100 %, que se anularon al borrarla
     return { completada: true, aviso: rec?.aviso ?? '' };
   });
-  await log(q, 'restaurar_cita', `Cita #${id} restaurada`, p, id);
+  await log(q, 'restaurar_cita', `Cita #${id} restaurada${sobrecupo ? ' como sobrecupo' : ''}`, p, id);
   if (!r.completada) return '';
   // flu-2 / H15b: vuelve a usar sus insumos. La cita ya volvió: si esto falla se avisa, no se da por perdido en silencio
   const insumos = await consumirCita(id, await autorInv(q.uid), p).then(() => '', (e) => {

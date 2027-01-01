@@ -46,7 +46,7 @@
 - [x] 2FA: 5 min, 5 intentos, cada fallo suma a la cuenta, código no reutilizable, respaldo de un solo uso con aviso por correo.
 - [x] Dispositivo de confianza: tabla `dispositivos_confianza` y cookie `ecomed_trusted_device` (con https, `__Host-ecomed_trusted_device`).
 - [x] Pasos obligatorios: contraseña temporal o vencida, 2FA exigida por rol (la API responde `paso_pendiente` hasta cumplirlos).
-      Desde el 1-ene-2027 la 2FA es obligatoria para administradores (migración 193); la pantalla espera a «Ya los guardé» antes de seguir.
+      Desde el 1-ene-2027 la 2FA es obligatoria para administradores (migración 194); la pantalla espera a «Ya los guardé» antes de seguir.
 - [x] Sesión: inactividad (`session_lifetime`) y tope de horas (`seg_sesion_max_horas`) al renovar; cuenta desactivada → fuera.
 - [x] Registro en `activity_logs`: login, logout, cuenta_bloqueada, bloqueo_omitido, 2fa_respaldo, registro, registro_duplicado.
 - [x] Solicitar acceso: 3 por red por hora, tiempo mínimo, usuario ocupado, correo existente sin revelarlo, cuenta inactiva + correo de confirmación.

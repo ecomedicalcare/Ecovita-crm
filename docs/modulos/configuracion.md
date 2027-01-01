@@ -116,7 +116,7 @@
       avisos, contraseñas (con el ejemplo vivo de lo que pide) y verificación en dos pasos (Nadie / Superadmin /
       Administradores / Todo el personal, confiar en el dispositivo). Mismas claves y topes que lee la política de acceso de
       Ecognia; se guarda también `require_2fa_superadmin` por compatibilidad. Desde el 1-ene-2027 viene en «Administradores»
-      (Carlos; migración 193).
+      (Carlos; migración 194).
 - [x] Permisos (solo superadministrador): una tarjeta por rol con el anillo de permisos, cuántas cuentas lo usan y sus
       módulos; «Editar permisos por defecto» lleva a Usuarios › Permisos por defecto.
 - [x] **Bitácora (pestaña nueva, Carlos 24-nov-2026)** = «Ver logs» del CRM sobre la auditoría única: rango (hoy, 7/30/90
