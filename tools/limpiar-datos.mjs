@@ -81,9 +81,9 @@ try {
   const puente = fks.filter((f) => queda.has(f.desde) && borra.has(f.hacia));
   for (const f of puente) await db.query(`ALTER TABLE ${q(f.desde)} DROP CONSTRAINT "${f.nombre}"`);
   // La bitácora solo crece (migración 182): su candado se abre para este vaciado y se vuelve a cerrar en la misma transacción
-  await db.query('ALTER TABLE sistema.auditoria DISABLE TRIGGER USER');
+  for (const t of ['auditoria', 'auditoria_sellos']) await db.query(`ALTER TABLE sistema.${t} DISABLE TRIGGER USER`);
   await db.query(`TRUNCATE ${borrar.map(q).join(', ')} RESTART IDENTITY`);
-  await db.query('ALTER TABLE sistema.auditoria ENABLE TRIGGER USER');
+  for (const t of ['auditoria', 'auditoria_sellos']) await db.query(`ALTER TABLE sistema.${t} ENABLE TRIGGER USER`);
   for (const f of puente) await db.query(`ALTER TABLE ${q(f.desde)} ADD CONSTRAINT "${f.nombre}" ${f.def}`);
   await db.query(`INSERT INTO sistema.auditoria (accion, modulo, descripcion) VALUES ('arranque_limpio', 'sistema', $1)`,
     [`Arranque limpio (lim-2): ${borrar.length} tablas vaciadas; quedan pacientes, seguros, configuración y catálogos. Respaldo: ${path.basename(respaldo)}`]);

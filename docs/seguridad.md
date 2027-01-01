@@ -45,6 +45,14 @@ cada fallo y lo guarda Carlos.
 2. `.env.production`: `COOKIE_SECURE=true` (con HTTPS). `COOKIE_SAMESITE` no hace falta: por defecto `strict`.
 3. Revisar que la consola del navegador no muestre «Content Security Policy» en el login con reCAPTCHA/Turnstile real. En local no se pudo probar porque no hay claves.
 
+## Cinco preguntas antes de construir algo nuevo
+Se responden en la ficha del módulo o en el PR, en una línea cada una (auditoría de seguridad, Nivel 7):
+1. **¿Quién entra?** Qué permiso pide cada acción y qué ve quien no lo tiene.
+2. **¿De quién es el dato?** Si alguien cambia el número en la dirección o en la petición, ¿qué le impide ver o tocar lo ajeno?
+3. **¿Qué sale de Ecognia?** Correo, WhatsApp, IA, enlace público o exportación: qué datos lleva, a quién y cuánto dura.
+4. **¿Qué queda anotado?** Quién lo hizo, cuándo y sobre qué, sin poner datos del paciente en el registro del servidor.
+5. **¿Cómo se abusa?** Repetirlo mil veces, mandarlo dos veces a la vez o mandar un archivo raro: qué lo frena.
+
 ## Lista de seguridad de cada módulo nuevo
 - Cada ruta con `conAuth('puede_…')` y cada acción con su permiso en el servicio (no solo en la pantalla).
 - Exportaciones (CSV, Excel, ZIP, PDF masivo) con `registrarLog` (cuántos y con qué filtros).
