@@ -56,7 +56,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
   const pedido = Math.min(Math.max((Number(sp.get('paso')) || 1) - 1, 0), PASOS.length - 1);
   const tope = pasoPermitido(elegido, !!fecha && !!hora);
   const paso = Math.min(pedido, tope);
-  /** eco-8b: el turno que la recepcionista dio por WhatsApp o Instagram llega en el enlace. */
+  /** eco-8b: el turno que la recepcionista dio por WhatsApp, Instagram o Messenger llega en el enlace. */
   const turno = turnoDe(sp);
   const irA = (n: number, reemplazar = false) => setSp(n ? { paso: String(n + 1) } : {}, { replace: reemplazar });
   // Entrar directo a un paso que todavía no se puede abrir (o recargar a mitad) devuelve al que falta.

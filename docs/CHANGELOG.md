@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Comunicación, ronda 1 «Messenger» (migración 189; canal `messenger`, apagado): mismo webhook `/api/publico/meta` (`object: 'page'`, solo la página
+  conectada), `directo()` en `conversaciones/webhook.ts` para Instagram y Messenger, postback «Empezar» como saludo y entregas. Envío con
+  `messaging_type: RESPONSE`. Aviso de privacidad 2027.01.3: nombra Instagram y Messenger. Pruebas en `eco-8b-conversaciones.test.ts` y flujo 65.
 - Seguridad, segunda etapa (N2-03, N2-09, N6-09, N1-07): `acceso/confirmacion.ts` (`exigirConfirmacion`, pase de 10 min atado a la persona y
   a su sesión, cabecera `X-Confirmacion`) en crear o editar usuarios, permisos, plantillas de rol, aprobar solicitudes, quitar dos pasos,
   contraseña temporal, CSV de pacientes e historias en lote. En la web lo resuelve `lib/confirmacion.ts` desde `api()`: una ruta nueva solo

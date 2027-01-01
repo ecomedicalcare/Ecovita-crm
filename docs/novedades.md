@@ -16,6 +16,9 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Conversaciones: la recepcionista también contesta por Messenger, la mensajería de la página de Facebook, y sus mensajes llegan
+  a la misma bandeja. Viene apagado y se conecta en Configuración, Asistente IA, Recepcionista.
+- Mejora · Aviso de privacidad: ahora dice que los mensajes también pueden pasar por Instagram y Messenger.
 - Mejora · Seguridad: Ecognia pide tu contraseña antes de crear usuarios, cambiar permisos o accesos, exportar la lista de
   pacientes o bajar varias historias juntas. Después de ponerla no la vuelve a pedir en 10 minutos.
 - Mejora · Mi perfil: para quitar la verificación en dos pasos o crear códigos de respaldo nuevos hace falta también un código.

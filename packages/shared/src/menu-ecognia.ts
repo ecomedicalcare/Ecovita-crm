@@ -50,9 +50,9 @@ const NUEVOS: ModuloMenu[] = [
     kw: 'apps aplicaciones vista iconos lanzador modulos inicio celular',
   },
   {
-    // eco-8b (Carlos, 26-dic-2026): lo que escriben los pacientes por WhatsApp e Instagram
+    // eco-8b (Carlos, 26-dic-2026): lo que escriben los pacientes por WhatsApp, Instagram y Messenger
     k: 'conversaciones', l: 'Conversaciones', i: 'messages-square', u: 'conversaciones', g: 'Operaciones', p: 'puede_atender_conversaciones',
-    kw: 'conversaciones mensajes chat whatsapp instagram recepcionista contestar bandeja pacientes',
+    kw: 'conversaciones mensajes chat whatsapp instagram messenger facebook recepcionista contestar bandeja pacientes',
   },
   {
     k: 'recetas', l: 'Recetas', i: 'pill', u: 'recetas', g: GRUPO_DOCUMENTOS, p: PERM_IND,

@@ -3,7 +3,7 @@ import { decirDia, decirHora, dinero } from '../recepcion/frases';
 
 /**
  * eco-8b · La respuesta de la recepcionista, dicha como la enseña cada canal: botones y listas en WhatsApp, respuestas rápidas en
- * Instagram (allí, además, numeradas, porque en la computadora no se ven). Puro. El `id` de cada opción lleva la acción.
+ * Instagram y Messenger (allí, además, numeradas, porque en la computadora no se ven). Puro. El `id` de cada opción lleva la acción.
  */
 export interface OpcionChat { id: string; titulo: string; detalle?: string; grupo?: string }
 export interface Saliente { texto: string; opciones: OpcionChat[]; enlace?: { titulo: string; url: string };
@@ -68,7 +68,7 @@ export function recortarBytes(s: string, max: number): string {
   while (bytes(r.join('')) > max - 3) r = r.slice(0, -Math.max(1, Math.ceil((bytes(r.join('')) - max + 3) / 4)));
   return `${r.join('').trimEnd()}…`;
 }
-/** Cómo se lee una opción en la lista numerada de Instagram. */
+/** Cómo se lee una opción en la lista numerada de Instagram y Messenger (Messenger admite más letras; sirve el mismo corte). */
 const renglon = (o: OpcionChat, n: number) => `${n}. ${o.grupo ? `${o.grupo}, ` : ''}${o.titulo}${o.detalle ? ` (${o.detalle})` : ''}`;
 export function textoInstagram(m: Saliente): string {
   if (m.enlace) return `${recortarBytes(m.texto, 990 - bytes(m.enlace.url))}\n\n${m.enlace.url}`;
@@ -85,4 +85,4 @@ export function aInstagram(m: Saliente): Record<string, unknown> {
 export const sinEnlaceCita = (t: string) => t.replace(/\S*\/mi-cita\?c=\S*/g, '[enlace de la cita]');
 /** Lo que queda escrito en la bandeja de la clínica. */
 export const textoGuardado = (m: Saliente, canal: CanalChat) =>
-  canal === 'instagram' ? textoInstagram(m) : `${m.texto}${m.enlace ? `\n\n${m.enlace.url}` : m.opciones.length ? `\n\n${m.opciones.map((o) => `• ${o.grupo ? `${o.grupo}, ` : ''}${o.titulo}`).join('\n')}` : ''}`;
+  canal !== 'whatsapp' ? textoInstagram(m) : `${m.texto}${m.enlace ? `\n\n${m.enlace.url}` : m.opciones.length ? `\n\n${m.opciones.map((o) => `• ${o.grupo ? `${o.grupo}, ` : ''}${o.titulo}`).join('\n')}` : ''}`;

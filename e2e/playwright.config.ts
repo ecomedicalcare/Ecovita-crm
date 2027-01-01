@@ -21,7 +21,7 @@ for (const [k, v] of Object.entries(env)) process.env[k] ??= v;
 process.env.ANTHROPIC_BASE_URL = 'http://127.0.0.1:4600';
 // eco-9: ElevenLabs también es de mentira (flujo 64)
 process.env.ELEVENLABS_BASE_URL = 'http://127.0.0.1:4700';
-// eco-8b: WhatsApp e Instagram de mentira (flujo 65)
+// eco-8b: WhatsApp, Instagram y Messenger de mentira (flujo 65)
 process.env.META_GRAPH_URL = 'http://127.0.0.1:4800';
 process.env.META_INSTAGRAM_URL = 'http://127.0.0.1:4800';
 // res-2: el permiso de Microsoft (de servidor a servidor) y OneDrive, de mentira (flujo 78)
