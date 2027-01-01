@@ -5,6 +5,7 @@ import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
+import type { PoolClient } from 'pg';
 import { respaldosQueSobran, tocaPrueba } from '@ecovita/shared';
 import { carpetaArchivos } from '@/lib/archivos';
 import { HttpError, resumenError } from '@/lib/http';
@@ -44,7 +45,7 @@ export async function apartar(tipo: 'auto' | 'manual', uid: number | null): Prom
   await cerrarCortados();
   const f = await uno<{ id: number }>(
     `INSERT INTO sistema.respaldos (tipo, huella, creado_por) VALUES (:tipo, :h, :uid)
-     ON CONFLICT (estado) WHERE estado = 'en_curso' DO NOTHING RETURNING id`, { tipo, h: clave.huella, uid });
+     ON CONFLICT DO NOTHING RETURNING id`, { tipo, h: clave.huella, uid });
   if (!f) throw new HttpError(409, 'Ya hay un respaldo en curso. Espera a que termine.', 'en_curso');
   return { id: f.id, publica: clave.publica };
 }
@@ -59,7 +60,7 @@ const huellaArchivo = async (ruta: string) => {
 export async function correr(id: number, publica: string, conPrueba = false): Promise<boolean> {
   const dir = carpetaRespaldos(), nombre = `ecognia-${fechaTexto(new Date()).replace(/[-:]/g, '').replace(' ', '-')}-${id}.eco`;
   const temporal = path.join(dir, `${nombre}.tmp`), tot: Totales = { tablas: 0, filas: 0 };
-  let ultimo = Date.now(), llave: Llave | undefined;
+  let ultimo = Date.now(), llave: Llave | undefined, probando = false;
   const latido = () => {
     if (Date.now() - ultimo < 30_000) return;
     ultimo = Date.now();
@@ -71,19 +72,16 @@ export async function correr(id: number, publica: string, conPrueba = false): Pr
     await ej('UPDATE sistema.respaldos SET archivo = :nombre WHERE id = :id', { id, nombre }); // si se corta, se sabe qué borrar
     const h = createHash('sha256');
     const medir = new Transform({ transform(b: Buffer, _e, ok) { h.update(b); ok(null, b); } });
-    const c = await pg().connect();
-    try {
-      await pipeline(Readable.from(exportar(c, tot, latido)), createGzip({ level: 6 }), cifrador(publica, (l) => { llave = l; }), medir, createWriteStream(temporal, { flags: 'wx', mode: 0o600 }));
-    } finally {
-      c.release();
-    }
+    await conConexion((c) => pipeline(Readable.from(exportar(c, tot, latido)), createGzip({ level: 6 }), cifrador(publica, (l) => { llave = l; }), medir, createWriteStream(temporal, { flags: 'wx', mode: 0o600 })));
     // Se vuelve a leer del disco: un archivo a medias no cuenta como respaldo
     const sha = h.digest('hex');
     if ((await huellaArchivo(temporal)) !== sha) throw new Error('El archivo guardado no coincide con lo que se escribió.');
     const { size } = await stat(temporal);
     await rename(temporal, path.join(dir, nombre));
-    const n = await ej(`UPDATE sistema.respaldos SET estado = 'listo', bytes = :size, sha256 = :sha, tablas = :t, filas = :f, fin_en = now(), latido_en = now()
-      WHERE id = :id AND estado = 'en_curso'`, { id, size, sha, t: tot.tablas, f: tot.filas });
+    probando = conPrueba || await leTocaPrueba();
+    // «Listo» y «probando» en el mismo paso: nadie puede empezar otro respaldo entre los dos
+    const n = await ej(`UPDATE sistema.respaldos SET estado = 'listo', prueba = :prueba, prueba_en = CASE WHEN :prueba::text IS NULL THEN NULL ELSE now() END, bytes = :size, sha256 = :sha, tablas = :t, filas = :f, fin_en = now(), latido_en = now()
+      WHERE id = :id AND estado = 'en_curso'`, { id, size, sha, prueba: probando ? 'en_curso' : null, t: tot.tablas, f: tot.filas });
     if (!n) throw new Error('Tardó demasiado sin dar señal y se dio por cortado.');
   } catch (e) {
     console.error('[respaldos]', resumenError(e));
@@ -91,31 +89,41 @@ export async function correr(id: number, publica: string, conPrueba = false): Pr
     const motivo = codigo === 'ENOSPC' ? 'No queda espacio en el disco del servidor.' : codigo ? `No se pudo completar (código ${codigo}).` : (e as Error).message.slice(0, 300);
     await ej("UPDATE sistema.respaldos SET estado = 'error', error = :motivo, fin_en = now() WHERE id = :id", { id, motivo }).catch(() => undefined);
     await quitarFallidos().catch(() => undefined);
+    llave?.clave.fill(0);
     return false;
   }
   await limpiar().catch((e: unknown) => console.warn('[respaldos] limpieza:', resumenError(e)));
-  await probarSiToca(id, path.join(dir, nombre), llave!, tot, latido, conPrueba).catch((e: unknown) => console.warn('[respaldos] prueba:', resumenError(e)));
+  if (probando) await hacerPrueba(id, path.join(dir, nombre), llave!, tot, latido).catch((e: unknown) => console.warn('[respaldos] prueba:', resumenError(e)));
+  llave?.clave.fill(0);
   return true;
 }
 
-async function probarSiToca(id: number, ruta: string, llave: Llave, tot: Totales, latido: () => void, pedida: boolean) {
+/** ¿Le toca la prueba a este respaldo? La última que se intentó y cómo salió lo dicen. */
+const leTocaPrueba = async () => {
+  const u = await uno<{ en: Date; bien: boolean }>("SELECT prueba_en AS en, prueba = 'bien' AS bien FROM sistema.respaldos WHERE prueba IN ('bien', 'mal', 'no_pudo') ORDER BY prueba_en DESC LIMIT 1");
+  return tocaPrueba(u ?? null);
+};
+
+/** res-3: `mal` = el respaldo no sirve; `no_pudo` = la prueba no se pudo hacer (la base o el disco), y se repite. */
+async function hacerPrueba(id: number, ruta: string, llave: Llave, tot: Totales, latido: () => void) {
+  let prueba = 'bien', motivo: string | null = null;
   try {
-    const u = await uno<{ en: Date }>("SELECT prueba_en AS en FROM sistema.respaldos WHERE prueba = 'bien' ORDER BY prueba_en DESC LIMIT 1");
-    if (!pedida && !tocaPrueba(u?.en ?? null)) return;
-    await ej("UPDATE sistema.respaldos SET prueba = 'en_curso', prueba_en = now(), latido_en = now() WHERE id = :id", { id });
-    let motivo: string | null = null;
-    try {
-      const c = await pg().connect();
-      try { await probar(c, ruta, llave, tot, latido); } finally { c.release(); }
-    } catch (e) {
-      console.error('[respaldos] prueba:', resumenError(e));
-      const codigo = (e as { code?: string }).code;
-      motivo = e instanceof ErrorPrueba ? e.message : `No se pudo completar${codigo ? ` (código ${codigo})` : ''}.`;
-    }
-    await ej('UPDATE sistema.respaldos SET prueba = :p, prueba_en = now(), prueba_error = :motivo WHERE id = :id', { id, p: motivo ? 'mal' : 'bien', motivo });
-  } finally {
-    llave.clave.fill(0);
+    await conConexion((c) => probar(c, ruta, llave, tot, latido));
+  } catch (e) {
+    console.error('[respaldos] prueba:', resumenError(e));
+    // 22xxx y 23xxx: los datos no vuelven a entrar en su tabla, así que lo que falla es el respaldo
+    const codigo = (e as { code?: string }).code, datos = /^2[23]/.test(codigo ?? '');
+    prueba = e instanceof ErrorPrueba || datos ? 'mal' : 'no_pudo';
+    motivo = e instanceof ErrorPrueba ? e.message : `${datos ? 'Hay datos que no vuelven a entrar en su tabla' : 'La prueba no se pudo completar'}${codigo ? ` (código ${codigo})` : ''}.`;
   }
+  await ej('UPDATE sistema.respaldos SET prueba = :prueba, prueba_en = now(), prueba_error = :motivo WHERE id = :id', { id, prueba, motivo });
+}
+
+/** Una conexión propia. Si algo falla se cierra de verdad: una con la transacción a medias no puede volver al pool. */
+async function conConexion(fn: (c: PoolClient) => Promise<void>) {
+  const c = await pg().connect();
+  let bien = false;
+  try { await fn(c); bien = true; } finally { c.release(!bien); }
 }
 
 /** Borra del disco lo que dejaron los respaldos fallidos o cortados. Nunca toca un archivo que no esté en la tabla. */

@@ -25,6 +25,7 @@ function EstadoFila({ r }: { r: Respaldo }) {
       {r.prueba === 'bien' && <Insignia tono="ok">Restauración probada</Insignia>}
       {r.prueba === 'en_curso' && <Insignia tono="info" punto>Probando</Insignia>}
       {r.prueba === 'mal' && <Insignia tono="peligro">No pasó la prueba</Insignia>}
+      {r.prueba === 'no_pudo' && <Insignia tono="aviso">Sin probar</Insignia>}
       {r.enNube && <Insignia tono="info">En OneDrive</Insignia>}
     </span>
   );
@@ -34,6 +35,7 @@ function EstadoFila({ r }: { r: Respaldo }) {
 const resultado = (r: Respaldo): ['ok' | 'error', string] =>
   r.estado !== 'listo' ? ['error', `El respaldo falló. ${r.error ?? ''}`]
     : r.prueba === 'mal' ? ['error', `El respaldo no pasó la prueba de restauración. ${r.pruebaError ?? ''}`]
+      : r.prueba === 'no_pudo' ? ['error', `El respaldo está listo, pero no se pudo probar. ${r.pruebaError ?? ''} Se repite sola con el próximo.`]
       : ['ok', r.prueba === 'bien' ? 'Respaldo listo y probado: se restaura bien.' : 'Respaldo listo.'];
 
 export function Respaldos() {
@@ -79,6 +81,7 @@ export function Respaldos() {
             {d.ultimo ? `El último completo es del ${fechaHora(d.ultimo)}.` : 'Todavía no hay ninguno completo.'} Crea uno ahora y revisa el motivo en la lista.</Aviso>}
           {d.prueba.falla && <Aviso tono="peligro" titulo="El respaldo no pasó la prueba de restauración">
             {`Falló el ${fechaHora(d.prueba.falla.en)}. ${d.prueba.falla.error} Se repite sola con el próximo respaldo, o pruébala ahora.`}</Aviso>}
+          {!d.prueba.falla && d.prueba.atrasada && <Aviso tono="aviso">Hace más de un mes que no se completa una prueba de restauración. Toca «Probar restauración».</Aviso>}
           <OneDrive nube={d.nube} />
           {!d.avisa && <Aviso tono="aviso">Nadie recibe un correo si el respaldo falla. Pon el correo del administrador en Configuración › Correo SMTP.</Aviso>}
           <Lista etiqueta="Respaldos hechos">
@@ -86,8 +89,10 @@ export function Respaldos() {
               <Boton variante={faltaNube ? undefined : 'primary'} icono="save" ocupado={ocupado === 'crear' || enCurso} disabled={!!ocupado || enCurso} onClick={() => void crear('crear')}>{enCurso ? 'Respaldando…' : 'Crear respaldo ahora'}</Boton>
               <Boton icono="shield-check" ocupado={ocupado === 'probar'} disabled={!!ocupado || enCurso} onClick={() => void crear('probar')}>Probar restauración</Boton>
               <Boton icono="key-round" onClick={() => setModal(true)}>Cambiar la clave</Boton>
-              <span className="self-center text-sm text-muted-foreground">Clave actual: <b className="font-mono">{d.clave.huella}</b></span>
-              <span className="self-center text-sm text-muted-foreground">{d.prueba.bien ? `Última restauración probada: ${fechaHora(d.prueba.bien)}` : 'Una vez al mes se prueba sola la restauración.'}</span>
+              <span className="grid self-center text-sm text-muted-foreground">
+                <span>Clave actual: <b className="font-mono">{d.clave.huella}</b></span>
+                <span>{d.prueba.bien ? `Última restauración probada: ${fechaHora(d.prueba.bien)}` : 'Una vez al mes se prueba sola la restauración.'}</span>
+              </span>
             </BarraHerramientas>
             {d.lista.length ? (
               <Tabla etiqueta="Respaldos hechos" cols="minmax(10rem,1.4fr) minmax(8rem,1.4fr) minmax(5rem,.7fr) minmax(5rem,.7fr) minmax(6rem,.8fr) 6rem"

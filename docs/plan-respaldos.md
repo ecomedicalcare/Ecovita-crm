@@ -93,4 +93,6 @@
   mientras se hace; por eso se prueba un respaldo recién hecho y no uno viejo.
 - **Lo que no prueba:** que la clave guardada por la clínica sea la correcta (para eso, `tools/restaurar-respaldo.mjs ARCHIVO.eco`),
   ni armar la base entera desde cero, que se prueba en cada PR (flujo 47).
-- **Aviso:** insignia en la lista, aviso rojo en la pantalla y un correo al día.
+- **Resultados:** bien, mal (el respaldo no sirve) o «sin probar» (la base o el disco no dejaron hacerla; se repite sola). No
+  empieza otro respaldo mientras corre una prueba.
+- **Aviso:** insignia en la lista, aviso rojo en la pantalla y un correo al día si salió mal, o si pasan 35 días sin una buena.

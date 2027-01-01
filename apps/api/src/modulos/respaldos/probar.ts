@@ -64,7 +64,7 @@ type Marca = { tabla?: string; columnas?: [string, string][]; fin?: true; porTab
 
 async function empezar(c: PoolClient, nombre: string, columnas: [string, string][]): Promise<Abierta> {
   await c.query('BEGIN');
-  await c.query("SET LOCAL statement_timeout = 0; SET LOCAL idle_in_transaction_session_timeout = 0; SET LOCAL lock_timeout = '30s'; SET LOCAL TIME ZONE 'UTC'; SET LOCAL DateStyle = 'ISO, YMD'; SET LOCAL IntervalStyle = 'postgres'");
+  await c.query("SET LOCAL statement_timeout = '90s'; SET LOCAL lock_timeout = '30s'; SET LOCAL TIME ZONE 'UTC'; SET LOCAL DateStyle = 'ISO, YMD'; SET LOCAL IntervalStyle = 'postgres'");
   await c.query(`CREATE UNLOGGED TABLE ${PRUEBA} (LIKE ${completo(nombre)} INCLUDING ALL)`);
   // Las reglas NOT VALID toleran filas viejas que no las cumplen; la copia las trae exigiéndolas a todas
   const viejas = await sel<{ n: string }>("SELECT conname::text AS n FROM pg_constraint WHERE conrelid = to_regclass(:t) AND contype = 'c' AND NOT convalidated", { t: completo(nombre) }, c);
@@ -75,7 +75,7 @@ async function empezar(c: PoolClient, nombre: string, columnas: [string, string]
     RETURNING to_json(ARRAY[${cols.map((x) => `${x}::text`).join(', ')}])::text AS f` };
 }
 
-/** Lanza si algo no cuadra. `c` es una conexión propia; `esperado` es lo que contó la exportación. */
+/** Lanza si algo no cuadra. `c` es una conexión propia, que se cierra si esto lanza (no vuelve al pool); `esperado` es lo que contó la exportación. */
 export async function probar(c: PoolClient, ruta: string, llave: Llave, esperado: Totales, latido: () => void): Promise<void> {
   // Primero el sello del archivo entero: nada de lo que trae se usa antes de saber que es auténtico
   const [todo, sellar] = await descifrador(ruta, llave);

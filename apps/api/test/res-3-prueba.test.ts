@@ -71,10 +71,12 @@ describe('res-3: prueba de restauración', () => {
     const menos = await respaldo(lineasBien(50).filter((_, i) => i !== 5));
     await expect(probar(base().c, menos.ruta, menos.llave, esperado, nada)).rejects.toThrow('debe traer 50 filas y trae 49');
   });
-  it('toca una vez al mes, o enseguida si nunca salió bien', () => {
+  it('toca una vez al mes, o enseguida si la última no salió bien', () => {
     const ahora = Date.parse('2027-02-01T06:00:00Z'), hace = (d: number) => new Date(ahora - d * 86_400_000);
     expect(tocaPrueba(null, ahora)).toBe(true);
-    expect(tocaPrueba(hace(29), ahora)).toBe(false);
-    expect(tocaPrueba(hace(30), ahora)).toBe(true);
+    expect(tocaPrueba({ en: hace(29), bien: true }, ahora)).toBe(false);
+    expect(tocaPrueba({ en: hace(30), bien: true }, ahora)).toBe(true);
+    // La última falló ayer: se repite, aunque la anterior buena sea reciente
+    expect(tocaPrueba({ en: hace(1), bien: false }, ahora)).toBe(true);
   });
 });

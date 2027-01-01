@@ -1,4 +1,4 @@
-import { HORAS_AVISO, tocaRespaldo, type EstadoPrueba } from '@ecovita/shared';
+import { DIAS_AVISO_PRUEBA, HORAS_AVISO, tocaRespaldo, type EstadoPrueba } from '@ecovita/shared';
 import { resumenError } from '@/lib/http';
 import { fechaTexto, pgConfigurado, uno } from '@/lib/pg';
 import { avisarPorCorreo } from './aviso';
@@ -19,10 +19,14 @@ export async function resumen(): Promise<Resumen> {
 
 /** La última prueba que terminó: bien (con su fecha) o la falla que hay que mirar. */
 export async function estadoPrueba(): Promise<EstadoPrueba> {
-  const [bien, ultima] = await Promise.all(['bien', 'mal'].map((p) => uno<{ en: Date; error: string | null }>(
-    'SELECT prueba_en AS en, prueba_error AS error FROM sistema.respaldos WHERE prueba = :p ORDER BY prueba_en DESC LIMIT 1', { p })));
+  const [[bien, ultima], clave] = await Promise.all([
+    Promise.all(['bien', 'mal'].map((p) => uno<{ en: Date; error: string | null }>(
+      'SELECT prueba_en AS en, prueba_error AS error FROM sistema.respaldos WHERE prueba = :p ORDER BY prueba_en DESC LIMIT 1', { p }))),
+    uno<{ en: Date | null }>('SELECT min(creado_en) AS en FROM sistema.respaldo_claves'),
+  ]);
+  const desde = bien?.en ?? clave?.en;
   const falla = ultima && (!bien || ultima.en > bien.en) ? { en: ultima.en.toISOString(), error: ultima.error ?? '' } : null;
-  return { bien: bien?.en.toISOString() ?? null, falla };
+  return { bien: bien?.en.toISOString() ?? null, falla, atrasada: !!desde && Date.now() - desde.getTime() > DIAS_AVISO_PRUEBA * 86_400_000 };
 }
 
 /** Atrasado = el último intento falló, o pasaron 26 h desde el último listo (o desde que existe la clave). */
@@ -55,11 +59,13 @@ async function avisar(claveDesde: Date) {
     `El respaldo automático de Ecognia no está al día.\nÚltima copia completa: ${hora(r.ultimo)}.\nEntra a Base de datos › Respaldos para ver el motivo y crear uno a mano.`);
 }
 
-/** res-3: la última prueba de restauración falló. Cada noche se repite hasta que salga bien. */
+/** res-3: la última prueba de restauración falló, o lleva demasiado sin poder hacerse. Cada noche se repite hasta que salga bien. */
 export async function avisarPrueba() {
-  const { falla } = await estadoPrueba();
+  const { falla, atrasada } = await estadoPrueba();
   if (falla) await avisarPorCorreo('respaldo_prueba_aviso', 'El respaldo no pasó la prueba de restauración',
     `La última prueba de restauración falló el ${hora(new Date(falla.en))}.\n${falla.error}\nSe repite sola con el próximo respaldo. Entra a Base de datos › Respaldos para probar ahora.`);
+  else if (atrasada) await avisarPorCorreo('respaldo_prueba_aviso', 'Falta la prueba de restauración del respaldo',
+    `Hace más de ${DIAS_AVISO_PRUEBA} días que no se completa una prueba de restauración.\nEntra a Base de datos › Respaldos y toca «Probar restauración».`);
 }
 
 /** res-2: la copia en OneDrive, después del respaldo del día, y el aviso si lleva más de 26 horas sin completarse. */
