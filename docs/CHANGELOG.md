@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Papelera pap-3: pantalla `/papelera` (`modulos/papelera/`), menú y ruta con `PERMISOS_VER_PAPELERA`, `papelera_total` por persona,
+  `sobrecupo` en `restaurar`, migración 192 (`activo_antes`, `estatus_antes`). Esquemas Zod en `papelera-esquemas.ts` para que el
+  menú no cargue Zod al entrar. Prueba e2e `91-papelera-pantalla`. El boceto sale de `/kit`.
 - Papelera pap-2 (API, sin pantalla todavía): `POST /api/papelera/restaurar` en los 21 tipos, hasta 100 a la vez.
   `papelera/restaurar.ts` llama a la función de cada módulo (`devolver…`, separada de la que revisa permisos); `lib/borrado.ts` ›
   `volverDeLaPapelera`; `agenda/restaurar.ts` y `historia/restaurar.ts` nuevos. Choques por tipo en `tipos-sql.ts`. Las cuentas de

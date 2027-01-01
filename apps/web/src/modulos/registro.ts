@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { cargar } from './cargarPantalla';
 import { estadoVista, precargar } from '@/lib/consulta';
-import { AREAS_CFG, AREA_HUB, FILTROS_EMP0, type PermisoPedido } from '@ecovita/shared';
+import { AREAS_CFG, AREA_HUB, FILTROS_EMP0, PERMISOS_VER_PAPELERA, type PermisoPedido } from '@ecovita/shared';
 /**
  * Registro de módulos MIGRADOS: de aquí salen las rutas (main.tsx). Migrar un módulo = crear su carpeta en
  * src/modulos/<modulo>/ y agregar UNA entrada aquí. El menú lateral NO se arma aquí: sale del catálogo del CRM
@@ -42,6 +42,7 @@ export const MODULOS: Modulo[] = [
   { clave: 'ars', ruta: '/ars', permiso: 'puede_ver_facturas', Pagina: cargar(() => import('./seguros/PaginaArs'), 'default') }, { clave: 'ayuda', ruta: '/ayuda', Pagina: cargar(() => import('./ayuda/PaginaAyuda'), 'default') }, // fin-9a · sl-1
   // Novedades (Carlos, 29-dic-2026): cada mejora publicada; sin permiso, como la ayuda
   { clave: 'novedades', ruta: '/novedades', Pagina: cargar(() => import('./novedades/PaginaNovedades'), 'default') },
+  { clave: 'papelera', ruta: '/papelera', permiso: PERMISOS_VER_PAPELERA, datos: conApi(() => import('./papelera/api'), (c) => { const k = c.claveLista(c.FILTROS0); precargar(c.CLAVE_RESUMEN, c.resumen); precargar(k, () => c.lista(k)); }), Pagina: cargar(() => import('./papelera/PaginaPapelera'), 'default') }, // pap-3
   { clave: 'contactos', ruta: '/contactos', permiso: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const, datos: conApi(() => import('./contactos/api'), (c) => { const k = c.claveLista('todos', '', 1); precargar(k, () => c.lista(k)); }), Pagina: cargar(() => import('./contactos/PaginaContactos'), 'default') },
   { clave: 'contactos', ruta: '/contactos/:id/estado', permiso: ['puede_ver_facturas', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/EstadoCuenta'), 'default') },
   ...([['/tesoreria', 'l'], ['/tesoreria/:tipo/:id', 'c'], ['/tesoreria/conciliacion', 'k'], ['/tesoreria/conciliacion/:id', 'k']] as const).map(([ruta, m]) => ({ clave: 'tesoreria', ruta, permiso: 'puede_ver_contabilidad' as const, Pagina: m === 'l' ? cargar(() => import('./tesoreria/PaginaTesoreria'), 'default') : m === 'k' ? cargar(() => import('./tesoreria/PaginaConciliacion'), 'default') : cargar(() => import('./tesoreria/PaginaCuenta'), 'default') })),

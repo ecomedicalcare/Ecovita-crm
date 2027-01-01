@@ -2,7 +2,7 @@
 
 > Ficha de pap-0 (1-ene-2027). Plan: [`../plan-papelera.md`](../plan-papelera.md) (v2, P1–P5 aprobadas por Carlos el
 > 1-ene-2027). Plazos legales: [`../papelera-plazos-legales.md`](../papelera-plazos-legales.md) (borrador de `asesor-legal`,
-> lo revisa un abogado). Boceto (aprobado por Carlos el 1-ene-2027): `/kit` › «Boceto: Papelera» (`apps/web/src/modulos/kit/papelera/`).
+> lo revisa un abogado). El boceto aprobado (1-ene-2027) ya es la pantalla (pap-3).
 
 ## Origen
 - Pedido de Carlos (1-ene-2027): el módulo que falta, **Papelera**, con **una pestaña por cada módulo que permite
@@ -97,14 +97,27 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 - **Permisos:** el general, el del módulo, o lo propio en 24 h (P3). Sin permiso se contesta lo mismo exista o no el elemento.
 - **Diferencia con el plan §6 (por confirmar con Carlos):** «Restaurar elementos» no restaura **cuentas de usuario**, porque devuelve
   el acceso con todos sus permisos. Solo lo hace quien gestiona usuarios (`soloModulo` en el registro).
-- **Por decidir con Carlos (hoy se queda como estaba):**
-  - Una cita agendada como **sobrecupo** no vuelve desde la Papelera mientras la otra siga a esa hora; el «Deshacer» de la Agenda sí
-    la devuelve. Propuesta: dejar que quien tiene permiso de sobrecupo la restaure igual.
-  - Una **cuenta o un ítem que estaba desactivado** antes de borrarse vuelve activo. Propuesta: que vuelva como estaba.
-  - Una **evaluación anulada** no cuenta como expediente protegido (la nota anulada sí): decidirlo antes de pap-4.
-- **Pendiente:** dos personas que crean y restauran la misma cédula en el mismo instante podrían dejar dos fichas (pap-3 o pap-4);
+- **Por decidir con Carlos:** una **evaluación anulada** no cuenta como expediente protegido (la nota anulada sí): antes de pap-4.
+- **Pendiente:** dos personas que crean y restauran la misma cédula en el mismo instante podrían dejar dos fichas (pap-4);
   con la retención automática de PACS encendida, un estudio viejo que se restaura vuelve a la papelera en la siguiente
   pasada (pap-6). Seguros todavía no tiene «Enviar a la papelera» (pap-5).
+
+## Hecho en pap-3 (1-ene-2027)
+- **Decisiones de Carlos (1-ene-2027, «acepto las recomendaciones»):**
+  - Una cita vuelve aunque otra tenga su hora, **como sobrecupo**, solo para quien tiene «Agendar sobrecupo»
+    (`puede_agendar_sobrecupo`): `restaurar` acepta `sobrecupo: true`; sin él contesta 409 `hora_ocupada` (o `choque` a quien no puede).
+  - Una cuenta o un ítem **desactivado** antes de borrarse vuelve desactivado. Migración **192** (`usuarios.activo_antes`,
+    `items.estatus_antes`); lo que ya estaba en la papelera no lo tenía anotado y vuelve activo, como antes.
+- **Pantalla `/papelera`** (`apps/web/src/modulos/papelera/`), según el boceto aprobado, que sale de `/kit`: «Todo» y una pestaña por
+  módulo, filtros, lista con lote, panel Ver y una ventana con lo que no volvió y por qué. En la dirección: `?tab ?q ?por ?vence ?p`.
+- **Menú:** Gestión › Papelera, con `PERMISOS_VER_PAPELERA` (la general o el permiso de cualquier pestaña), igual en menú y ruta.
+- **Contador:** `papelera_total` cuenta solo las pestañas que ve cada persona, con el mismo registro.
+- La cita que se agendó solo con un nombre muestra ese nombre. En el celular, el 0 de las pestañas no lleva insignia roja.
+- **Pendiente para pap-5 y pap-6:** el «Deshacer» y el Zafacón de la Agenda siguen devolviendo la cita a una hora ocupada sin pedir
+  el permiso de sobrecupo (es su función de siempre; al pasar a esta papelera quedan con la misma regla). Usuarios dice 90 días y la
+  Agenda usa `papelera_citas_dias`, pero la Papelera usa `sistema.papelera_plazos`: un solo plazo antes de borrar vencidos (pap-4).
+  Al borrar desde un módulo, el contador del menú tarda hasta 5 minutos.
+- «Borrar para siempre» y «Vaciar vencidos» no salen todavía: llegan con pap-4.
 
 ## Borrar pacientes de prueba (Carlos, 1-ene-2027)
 - «Mientras se valida con el abogado, una forma de eliminar los pacientes de prueba, solo superadmin.» Es la única excepción a
@@ -115,17 +128,17 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 ## Lista de lo aprobado
 ### Pantalla (boceto en /kit)
 - [ ] Encabezado «Papelera» con el total y cuántos vencen esta semana; «Vaciar vencidos» (con permiso).
-- [ ] `PestanasGoo`: «Todo» + las 16 pestañas en el orden del menú, con contador; las vacías se ven con 0 (P5); solo las
+- [x] `PestanasGoo`: «Todo» + las 16 pestañas en el orden del menú, con contador; las vacías se ven con 0 (P5); solo las
       que el usuario puede ver; la pestaña en la URL (`?tab=`).
-- [ ] Filtros: buscar (nombre, código, paciente), quién lo borró, «Vence esta semana».
-- [ ] Lista del kit (`Tabla`): casilla, Elemento (título, código, paciente, marca «Expediente»), Borrado por (quién,
+- [x] Filtros: buscar (nombre, código, paciente), quién lo borró, «Vence esta semana».
+- [x] Lista del kit (`Tabla`): casilla, Elemento (título, código, paciente, marca «Expediente»), Borrado por (quién,
       cuándo, motivo), Se borra en (ámbar la última semana, rojo el último día; «Se archiva en…» si es expediente), Acciones.
 - [ ] Acciones por fila: Ver, Restaurar, ⋯ (Ir a su módulo, Borrar para siempre). Lo protegido no ofrece borrar.
 - [ ] Lote: N elegidos → Restaurar · Borrar para siempre (salta lo protegido y lo dice) · Quitar selección.
-- [ ] Panel Ver en solo lectura: qué era, quién, cuándo, motivo, plazo, qué vuelve con él, choque que impide restaurar,
+- [x] Panel Ver en solo lectura: qué era, quién, cuándo, motivo, plazo, qué vuelve con él, choque que impide restaurar,
       aviso «lo borraste tú hace menos de 24 h» (P3).
 - [ ] Borrar para siempre pide escribir el nombre (o «BORRAR» en lote) y, en pap-4, la identidad de acciones delicadas.
-- [ ] Estados: cargando con la forma de la lista, vacío por pestaña, filtro sin resultados, error con reintento.
+- [x] Estados: cargando con la forma de la lista, vacío por pestaña, filtro sin resultados, error con reintento.
 
 ### Acciones (API `papelera/[accion]`)
 - [x] `resumen` · `lista` · `detalle` — `puede_ver_papelera` o el permiso de la pestaña (pap-1).
@@ -137,7 +150,7 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 - [ ] Aviso con «Deshacer» al borrar; el botón «Papelera» lleva a su pestaña; se quitan las papeleras propias (P4).
 
 ### Diseño
-- [ ] Celular · [ ] Tablet · [ ] Escritorio · [ ] Claro · [ ] Oscuro
+- [x] Celular · [x] Tablet · [x] Escritorio · [x] Claro · [x] Oscuro
 
 ## Diseño normalizado al kit
 Zafacón de la Agenda, modales de papelera de Empresas, Ítems, Usuarios, Certificados, PACS, Recetas y Médico-legales →

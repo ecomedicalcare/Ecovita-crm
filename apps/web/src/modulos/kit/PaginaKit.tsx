@@ -21,8 +21,6 @@ const MuestraComunes = lazy(() => import('./comunes/MuestraComunes'));
 const MuestraTiempo = lazy(() => import('./MuestraTiempo'));
 // Controles de ui-2 con todos sus estados (fase 3, 10-dic-2026).
 const MuestraControles = lazy(() => import('./controles/MuestraControles'));
-// Boceto de la Papelera general (pap-0, 1-ene-2027), para que Carlos lo apruebe antes de construirla.
-const MuestraPapelera = lazy(() => import('./papelera/MuestraPapelera'));
 
 /**
  * Muestra del kit visual (solo superadmin): todas las piezas de crm-kit en una página, para comparar
@@ -73,7 +71,6 @@ export function PaginaKit() {
             { valor: 'comparar', etiqueta: 'Kit vs shadcn', icono: 'git-compare' },
             { valor: 'comunes', etiqueta: 'Piezas comunes', icono: 'shapes' },
             { valor: 'tiempo', etiqueta: 'Fecha y hora', icono: 'calendar-clock' },
-            { valor: 'papelera', etiqueta: 'Boceto: Papelera', icono: 'trash-2' },
           ]}
           paneles={{
             base: <MuestraBase />,
@@ -108,11 +105,6 @@ export function PaginaKit() {
             tiempo: (
               <Suspense fallback={null}>
                 <MuestraTiempo />
-              </Suspense>
-            ),
-            papelera: (
-              <Suspense fallback={null}>
-                <MuestraPapelera />
               </Suspense>
             ),
           }}
