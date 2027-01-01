@@ -6,7 +6,7 @@
 /** Se quedan (catálogos, configuración y la ficha de los pacientes). */
 export const QUEDA = {
   agenda: ['recursos'],
-  clinico: ['pacientes', 'paciente_seguros', 'especialidades', 'medicos', 'medico_horarios', 'medico_ausencias', 'vacunas_catalogo', 'medico_ars'],
+  clinico: ['pacientes', 'paciente_seguros', 'especialidades', 'medicos', 'medico_horarios', 'medico_ausencias', 'medico_autorizados', 'vacunas_catalogo', 'medico_ars'],
   contabilidad: ['bancos', 'caja_chica', 'centros_costo', 'conceptos', 'cuentas', 'diarios', 'gasto_reglas', 'tipos_pago'],
   documentos: ['certificado_idiomas', 'certificado_plantillas', 'indicacion_plantillas', 'medicamentos', 'medico_legal_plantillas', 'vademecum', 'paletas', 'plantillas'],
   finanzas: ['ars', 'ars_tarifas', 'contactos', 'ecf_certificacion', 'ecf_secretos', 'impuestos', 'item_categorias', 'item_subcategorias', 'item_unidades',
