@@ -7,6 +7,8 @@
 - IA, ronda 2 «Chat de PACS» (migración 185: `pacs.ia_conversaciones`; `ia_mensajes` con `conversacion_id`, `parada`, `util`):
   `POST /api/pacs/ia_chat_vivo` contesta por partes en NDJSON (`pacs/ia/vivo.ts`, `apiPartes` en la web), `ia_parar` e `ia_valorar`;
   panel único Redactar · Revisar · Chat en `rejilla-informe`. IIS necesita `flushResponse="true"` (`tools/iisnode-web.config`).
+- Seguridad (auditoría por niveles, Nivel 5): `tools/iisnode-web.config` admite solo los métodos que usa Ecognia, fija 61 MB por petición
+  (antes cortaba IIS en unos 28.6 MB) y oculta `archivos-privados`. Prueba `seg-n5-servidor.test.ts`.
 - Seguridad (auditoría por niveles, Nivel 7): `avisos/sello-bitacora.ts` y migración 184 (`sistema.auditoria_sellos`): huella diaria
   encadenada de la bitácora y aviso si un sello no cuadra; «Cinco preguntas antes de construir algo nuevo» en `docs/seguridad.md`.
 - IA, ronda 1 «Base segura» (migración 183: `modulo` y `tapados` en `sistema.eco_ia_uso`): toda llamada a la IA de pago pasa por `conTope`
