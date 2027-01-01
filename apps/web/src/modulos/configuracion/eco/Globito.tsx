@@ -16,7 +16,7 @@ import { hacer, usePaginas } from './comun';
 import { MENSAJE_NUEVO, ModalMensaje } from './ModalMensaje';
 import { UbicacionEco } from './UbicacionEco';
 
-/** eco-10 (Carlos, 26-dic-2026) · Configuraciones › Asistente IA › Globito: dónde vive Eco, cuándo habla y los mensajes de la clínica. */
+/** eco-10 (Carlos, 26-dic-2026) · Configuración › Asistente IA › Globito: dónde vive Eco, cuándo habla y los mensajes de la clínica. */
 const SECCION = 'm-0 text-base font-semibold', APAGADO = 'm-0 text-sm text-muted-foreground';
 const MODOS: Record<ModoGlobo, string> = {
   emergente: 'Sale un momento, se va y vuelve con otro mensaje.',

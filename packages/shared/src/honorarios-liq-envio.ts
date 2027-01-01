@@ -5,7 +5,7 @@ import type { ImpresionLiqHonorario } from './honorarios-liq-html.js';
 import type { ConstanciaRetencion } from './honorarios-constancia.js';
 
 /**
- * hon-3b2 (L11, L12 y el envío de L6, aprobadas por Carlos el 16-dic-2026): Configuraciones › Honorarios, el comprobante
+ * hon-3b2 (L11, L12 y el envío de L6, aprobadas por Carlos el 16-dic-2026): Configuración › Honorarios, el comprobante
  * de pago con la constancia de retención y el envío al médico por un enlace privado de un solo uso (como el volante).
  */
 export const configHonorariosSchema = z.object({

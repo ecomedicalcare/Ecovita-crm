@@ -11,7 +11,7 @@ import { marcaPropia } from './marcaPropia';
  */
 const TTL_MS = 10 * 60 * 1000;
 let cache: { datos: DatosClinica; hasta: number } | null = null;
-/** Olvida la caché (Configuraciones › Mi empresa acaba de guardar). */
+/** Olvida la caché (Configuración › Mi empresa acaba de guardar). */
 export const olvidarCache = () => { cache = null; };
 
 const CLAVES = [

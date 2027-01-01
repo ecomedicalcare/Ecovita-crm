@@ -131,7 +131,7 @@ export function TarjetaReglas({ x }: { x: SeguridadExtra }) {
         ))}
       </ul>
       {usuario?.rol === 'superadmin' && (
-        <BotonEnlace className="w-full" icono="sliders-horizontal" href={`${rutaDeClave('configuracion')}?tab=seguridad`}>Editar en Configuraciones › Seguridad</BotonEnlace>
+        <BotonEnlace className="w-full" icono="sliders-horizontal" href={`${rutaDeClave('configuracion')}?tab=seguridad`}>Editar en Configuración › Seguridad</BotonEnlace>
       )}
     </Caja>
   );

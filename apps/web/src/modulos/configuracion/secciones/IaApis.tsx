@@ -9,7 +9,7 @@ import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import { MedicionBanco } from './MedicionBanco';
 
 /**
- * ia-inf-1 (plan-informe-pacs §C3): Configuraciones › Inteligencia › IA y APIs, solo superadministrador. Proveedor del
+ * ia-inf-1 (plan-informe-pacs §C3): Configuración › Inteligencia › IA y APIs, solo superadministrador. Proveedor del
  * asistente (Claude, ChatGPT o Gemini), la clave de cada uno (nunca se muestra; vacío = se conserva), el modelo, la
  * prueba de conexión con lo guardado y qué módulos usan la IA (cada uno se enciende en su propia sección).
  */

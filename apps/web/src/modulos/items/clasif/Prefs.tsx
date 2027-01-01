@@ -4,7 +4,7 @@ import { Alternar, BotonAvance, Campo, Interruptor, Rotulo, Seleccion, toast } f
 import { enviar } from '../api';
 import { err } from '../util';
 
-/** Preferencias del catálogo (Configuraciones › Ítems): cómo abre la lista, con qué valores empieza un ítem nuevo y el arrastre. */
+/** Preferencias del catálogo (Configuración › Ítems): cómo abre la lista, con qué valores empieza un ítem nuevo y el arrastre. */
 export function PrefsClasif({ op, puede }: { op: OpcionesItems; puede: boolean }) {
   const [p, setP] = useState<PrefsItems>(op.prefs);
   useEffect(() => setP(op.prefs), [op.prefs]);
@@ -14,7 +14,7 @@ export function PrefsClasif({ op, puede }: { op: OpcionesItems; puede: boolean }
   const deUno = (v: string) => Number(v) || 0;
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0" disabled={!puede}>
-      {!puede && <p className="m-0 text-sm text-muted-foreground">Necesitas el permiso de Configuraciones › Ítems para cambiarlas.</p>}
+      {!puede && <p className="m-0 text-sm text-muted-foreground">Necesitas el permiso de Configuración › Ítems para cambiarlas.</p>}
       <h4 className={H}>La lista</h4>
       <div className="grid grid-cols-it-campos-3 gap-4">
         <div className="grid gap-2"><Rotulo>Vista</Rotulo><Alternar etiqueta="Vista" valor={p.vista} onCambiar={(v) => setP({ ...p, vista: v as PrefsItems['vista'] })}

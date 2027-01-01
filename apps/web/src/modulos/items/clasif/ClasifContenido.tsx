@@ -8,7 +8,7 @@ import { UnidadesClasif } from './Unidades';
 
 /**
  * Clasificación, numeración y preferencias del catálogo: salud del catálogo, árbol de categorías y subcategorías, unidades
- * y preferencias. ui-marco-1 (I1, Carlos 16-dic-2026): vive en Configuraciones › Maestros › Ítems.
+ * y preferencias. ui-marco-1 (I1, Carlos 16-dic-2026): vive en Configuración › Maestros › Ítems.
  */
 export function ClasifContenido({ op, editar, cfg }: { op: OpcionesItems | undefined; editar: boolean; cfg: boolean }) {
   const [tab, setTab] = useState('salud');

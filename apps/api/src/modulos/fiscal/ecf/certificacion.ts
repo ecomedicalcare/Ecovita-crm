@@ -19,7 +19,7 @@ const ESTADOS: EstadoPasoCert[] = ['pendiente', 'en_curso', 'listo'];
 
 async function autos(): Promise<{ a: Record<string, PasoCert['auto']>; conteo: ConteoCert[]; amb: Certificacion['ambiente']; modo: Certificacion['modo'] }> {
   const aj = await ajustesEcf(), rnc = documentoFiscal(aj.rnc);
-  let cert: PasoCert['auto'] = { ok: false, detalle: 'No hay certificado: súbelo en Configuraciones › Finanzas › Facturación electrónica.' };
+  let cert: PasoCert['auto'] = { ok: false, detalle: 'No hay certificado: súbelo en Configuración › Finanzas › Facturación electrónica.' };
   const b = await leerSecreto('certificado');
   if (b) try { const i = abrirP12(b, (await leerSecreto('clave_certificado'))?.toString('utf8') ?? '').info; cert = { ok: i.dias >= 0, detalle: `${i.titular} · vence ${i.hasta.slice(0, 10)}${i.dias < 0 ? ' (vencido)' : ''}` }; }
   catch (e) { cert = { ok: false, detalle: (e as Error).message }; }
@@ -31,7 +31,7 @@ async function autos(): Promise<{ a: Record<string, PasoCert['auto']>; conteo: C
     : { ok: pend ? null : true, detalle: `${ac} aceptado(s) en Certificación: ${conteo.map((x) => `${x.tipo} ${x.aceptados}${x.rechazados ? ` (${x.rechazados} rechazado)` : ''}`).join(' · ')}${pend ? ` · ${pend} esperando a la DGII` : ''}` };
   return {
     a: {
-      requisitos: rnc.ok && rnc.tipo === 'rnc' ? { ok: true, detalle: `RNC ${rnc.formato} · ${aj.razon}` } : { ok: false, detalle: 'Falta el RNC válido en Configuraciones › Mi empresa.' },
+      requisitos: rnc.ok && rnc.tipo === 'rnc' ? { ok: true, detalle: `RNC ${rnc.formato} · ${aj.razon}` } : { ok: false, detalle: 'Falta el RNC válido en Configuración › Mi empresa.' },
       certificado: cert, pruebas_datos: datos, simulacion: datos,
       urls_recepcion: { ok: null, detalle: 'La recepción de e-CF de otros emisores se habilita en la próxima ronda (fin-6b).' },
       completada: aj.ambiente === 'produccion' && aj.modo === 'electronico' ? { ok: true, detalle: 'Facturando e-CF en Producción.' } : { ok: null, detalle: `Ambiente actual: ${aj.ambiente}; facturación ${aj.modo === 'electronico' ? 'electrónica activa' : 'con NCF de papel'}.` },
@@ -86,5 +86,5 @@ export async function cambiarAmbiente(q: Quien, amb: string, p: Peticion) {
   // Otro ambiente = otra verificación: se vuelve al papel hasta probar la conexión y activar de nuevo (no se factura a ciegas)
   await ponerCfg(q, 'facturacion_electronica', [{ clave: 'ecf_ambiente', valor: amb, tipo: 'string' }, ...(antes.modo === 'electronico' ? [{ clave: 'ecf_modo', valor: 'papel', tipo: 'string' as const }] : [])],
     `Cambió el ambiente del e-CF a ${amb}`, p);
-  return { mensaje: `Ambiente: ${amb}. Prueba la conexión con la DGII y activa la facturación electrónica en Configuraciones › Finanzas › Facturación electrónica.` };
+  return { mensaje: `Ambiente: ${amb}. Prueba la conexión con la DGII y activa la facturación electrónica en Configuración › Finanzas › Facturación electrónica.` };
 }

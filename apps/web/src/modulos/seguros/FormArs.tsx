@@ -44,7 +44,7 @@ export function FormArs({ inicial, editable, onCerrar, onGuardado }: { inicial: 
           {campo('correo', 'Correo', 'autorizaciones@ars.com', 'email')}
           <CampoArea className="sm:col-span-full" etiqueta="Notas" rows={2} value={f.notas} disabled={!editable} onChange={(e) => poner('notas', e.target.value)} />
         </div>
-        {f.publica && <Aviso tono="info">A una ARS del Estado se le factura con comprobante gubernamental y pide el RPE de la clínica (Configuraciones › Mi empresa).</Aviso>}
+        {f.publica && <Aviso tono="info">A una ARS del Estado se le factura con comprobante gubernamental y pide el RPE de la clínica (Configuración › Mi empresa).</Aviso>}
       </div>
     </Modal>
   );

@@ -32,7 +32,7 @@ export const contestarChatSchema = z.object({
   texto: z.string().trim().min(1, 'Escribe la respuesta.').max(MAX_MENSAJE_CHAT, `Hasta ${MAX_MENSAJE_CHAT} caracteres.`),
 });
 
-/** Configuraciones › Asistente IA › Recepcionista › WhatsApp e Instagram. Las claves entran y no vuelven a salir. */
+/** Configuración › Asistente IA › Recepcionista › WhatsApp e Instagram. Las claves entran y no vuelven a salir. */
 const clave = z.string().trim().max(1000, 'Es demasiado larga. Revisa que copiaste solo la clave.').regex(/^\S*$/, 'La clave no lleva espacios.').default('');
 export const guardarCanalSchema = z.object({
   canal: z.enum(CANALES_CHAT),

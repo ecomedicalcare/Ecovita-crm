@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       throw new HttpError(401, 'Sesión revocada', 'refresh_reutilizado');
     }
 
-    // Inactividad y tope absoluto de Configuraciones › Seguridad (requiereAutenticacion del CRM): la última renovación
+    // Inactividad y tope absoluto de Configuración › Seguridad (requiereAutenticacion del CRM): la última renovación
     // marca la última actividad y la primera de la familia, la hora en que entró.
     const pol = await politica();
     const inicio = await inicioFamilia(claims.fam);

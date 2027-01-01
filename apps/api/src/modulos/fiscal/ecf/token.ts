@@ -10,7 +10,7 @@ import { leerSecreto } from './secretos';
  */
 export async function certificadoActual(): Promise<P12> {
   const b = await leerSecreto('certificado');
-  if (!b) throw new Error('No hay certificado digital: súbelo en Configuraciones › Finanzas › Facturación electrónica.');
+  if (!b) throw new Error('No hay certificado digital: súbelo en Configuración › Finanzas › Facturación electrónica.');
   return abrirP12(b, (await leerSecreto('clave_certificado'))?.toString('utf8') ?? '');
 }
 

@@ -21,7 +21,7 @@ export async function recordatorioPacs(prueba = false): Promise<{ ok: boolean; m
   }
   const dias = Math.max(1, Math.trunc(Number(await cfgTexto('pacs_recordatorio_dias', '3'))) || 3);
   const para = (await cfgTexto('smtp_admin_email', '')).trim();
-  if (!para) return { ok: false, cantidad: 0, msg: 'Falta el correo del administrador (Configuraciones › Correo).' };
+  if (!para) return { ok: false, cantidad: 0, msg: 'Falta el correo del administrador (Configuración › Correo).' };
   const filas = await sel<F>(`SELECT pe.numero_estudio AS num, pe.modalidad, coalesce(pe.tipo_estudio, '') AS tipo, coalesce(pe.urgente, false) AS urg,
       trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS pac, (current_date - (pe.fecha_solicitud AT TIME ZONE 'America/Santo_Domingo')::date)::int AS dias
     FROM pacs.estudios pe JOIN clinico.pacientes p ON p.id = pe.paciente_id

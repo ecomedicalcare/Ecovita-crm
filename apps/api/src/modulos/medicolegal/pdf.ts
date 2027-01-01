@@ -58,7 +58,7 @@ export async function enviarCorreo(q: Quien, i: Record<string, unknown>, p: Peti
   const html = pub?.html ?? `<p>Estimado(a) ${esc(d.paciente.nombre)},</p>${parr.map((x) => `<p>${esc(x)}</p>`).join('')}<p style="color:#64748b;font-size:12px">Si usted no esperaba este correo, por favor ignórelo y avísenos.</p>`;
   const nombre = `${d.tipo_doc.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑüÜ ._-]+/g, '').trim() || 'Documento'} ${d.fecha.slice(8, 10)}-${d.fecha.slice(5, 7)}-${d.fecha.slice(0, 4)}.pdf`;
   const r = await correo(email, d.paciente.nombre, asunto, html, pub?.texto ?? parr.join('\n\n'), [{ filename: nombre, content: b, contentType: 'application/pdf' }]);
-  if (!r.ok) throw err('No se pudo enviar el correo. Revisa Configuraciones › Correo (SMTP).', 502, 'smtp');
+  if (!r.ok) throw err('No se pudo enviar el correo. Revisa Configuración › Correo (SMTP).', 502, 'smtp');
   await evento(id, 'correo', `Enviado por correo (…@${email.split('@')[1]})`, q.uid);
   await log(q, 'enviar_email', `Doc #${id} enviado por correo (PDF adjunto) a ${email}`, p, id);
   return { ok: true, msg: 'Correo enviado con el PDF adjunto.' };

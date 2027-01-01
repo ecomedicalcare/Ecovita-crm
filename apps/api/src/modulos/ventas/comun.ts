@@ -5,7 +5,7 @@ import { cfgTexto } from '../acceso/config';
 
 /**
  * Piezas comunes de Ventas (fin-4): los permisos del CRM (Ver facturas, Facturar, Anular facturas) y la numeración interna
- * por tipo y año (FAC-2026-00001, COT-…, REC-…) con los prefijos de Configuraciones › Finanzas › Comprobantes; se toma
+ * por tipo y año (FAC-2026-00001, COT-…, REC-…) con los prefijos de Configuración › Finanzas › Comprobantes; se toma
  * dentro de la transacción del documento (sin huecos ni números repetidos).
  */
 export interface Quien { uid: number; claims: AccessClaims }

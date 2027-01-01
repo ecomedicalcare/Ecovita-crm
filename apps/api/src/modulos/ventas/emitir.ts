@@ -28,8 +28,8 @@ async function tipoNcfPara(t: Parameters<typeof uno>[2], d: { ncf_tipo_id: numbe
   if (codigo && ecf) codigo = ecfDe(codigo);
   const r = await uno<{ id: number; codigo: string; electronico: boolean }>(`SELECT id::int AS id, upper(codigo) AS codigo, electronico FROM finanzas.ncf_tipos
     WHERE deleted_at IS NULL AND ${d.ncf_tipo_id ? 'id = :id' : 'upper(codigo) = upper(:c)'}`, { id: d.ncf_tipo_id, c: codigo }, t);
-  if (!r) throw err(`El tipo de comprobante ${codigo ?? ''} no existe: revísalo en Configuraciones › Finanzas › Comprobantes.`);
-  if (r.electronico && !ecf) throw err(`El ${r.codigo} es electrónico y la facturación electrónica no está activa: actívala en Configuraciones › Finanzas › Facturación electrónica o usa el NCF de papel.`);
+  if (!r) throw err(`El tipo de comprobante ${codigo ?? ''} no existe: revísalo en Configuración › Finanzas › Comprobantes.`);
+  if (r.electronico && !ecf) throw err(`El ${r.codigo} es electrónico y la facturación electrónica no está activa: actívala en Configuración › Finanzas › Facturación electrónica o usa el NCF de papel.`);
   if (!r.electronico && ecf) throw err(`La facturación electrónica está activa: el ${r.codigo} (papel) ya no se emite, usa el ${ecfDe(r.codigo)}.`);
   return r.id;
 }
@@ -51,7 +51,7 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEm
     const tipoId = pre?.ncf ? (await uno<{ id: number }>(`SELECT id::int AS id FROM finanzas.ncf_tipos WHERE upper(codigo) = :c AND deleted_at IS NULL`, { c: pre.ncf.ncf.slice(0, 3).toUpperCase() }, t))?.id ?? 0
       : await tipoNcfPara(t, d);
     const ncf = pre?.ncf ? { ncf: pre.ncf.ncf, secuenciaId: pre.ncf.secuenciaId ?? 0 } : await tomarNcf(t, tipoId);
-    if (!ncf) throw err('No hay comprobantes disponibles de ese tipo (secuencia agotada, vencida o pausada). Revisa Configuraciones › Finanzas › Comprobantes.', 409, 'sin_ncf');
+    if (!ncf) throw err('No hay comprobantes disponibles de ese tipo (secuencia agotada, vencida o pausada). Revisa Configuración › Finanzas › Comprobantes.', 409, 'sin_ncf');
     const numero = pre?.numero ?? (await siguienteNumero(t, 'factura'));
     // El paciente pasa a ser cliente en Contactos (una sola vez) para su estado de cuenta
     let contacto = d.contacto_id;

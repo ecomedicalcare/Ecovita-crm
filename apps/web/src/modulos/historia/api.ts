@@ -49,7 +49,7 @@ export async function pdf(pid: number, consultaId?: number) {
   const [d, { default: pdfMake }, vfsMod, { documentoHc }, f] = await Promise.all([
     api<RespuestaHcMasivo>('/api/pacientes/hc-masivo', { method: 'POST', body: JSON.stringify({ ids: [pid] }) }),
     import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts'), import('../pacientes/hc-zip/pdf'),
-    // Una sola consulta: firma y sello del médico al pie (Configuraciones › Historia Clínica)
+    // Una sola consulta: firma y sello del médico al pie (Configuración › Historia Clínica)
     consultaId ? api<{ firma: FirmaConsultaHc | null }>(`/api/historia/firma_consulta?id=${consultaId}`).catch(() => ({ firma: null })) : Promise.resolve({ firma: null }),
   ]);
   const e = d.expedientes[0];

@@ -15,7 +15,7 @@ import { rangoRep } from './rango';
 const NOTA: Record<VistaProd, string> = {
   medicos: 'Lo cobrado en el período (Ventas, POS y Agenda, sin contar dos veces), repartido por médico y estudio. Es el mismo total del recibo de cierre de la Agenda.',
   margen: 'Cobrado menos el costo de los insumos según la receta de cada estudio en Inventario (costo promedio de hoy) y menos los honorarios médicos: los de las liquidaciones y, lo que no está liquidado, estimado con la regla vigente.',
-  turnos: 'Turnos abiertos en el período. «Fuera de tolerancia» = la diferencia pasa lo permitido en Configuraciones › Caja.',
+  turnos: 'Turnos abiertos en el período. «Fuera de tolerancia» = la diferencia pasa lo permitido en Configuración › Caja.',
   metodos: 'Los mismos cobros y anulaciones del recibo de cierre, agrupados por método. Lo cobrado en otra moneda cuenta en pesos con la tasa de su factura.',
 };
 const k = (key: string, t: string, v: number, fmt: 'money' | 'num' | 'pct', icono: string, extra: { nota?: string; tono?: 'ok' | 'mal' } = {}) => ({ k: key, t, v: r2(v), fmt, icono, ...extra });

@@ -29,7 +29,7 @@ export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {
   if (!est) return null;
   const ponerUso = (u: UsoIaPacs) => setEst((e) => (e ? { ...e, ...u } : e));
   const listo = est.activa && est.configurada && est.restantes > 0;
-  const motivo = !est.activa ? 'El asistente de IA está apagado (Retención, recordatorios e IA).' : !est.configurada ? 'Falta la clave del proveedor en Configuraciones › Inteligencia › IA y APIs.'
+  const motivo = !est.activa ? 'El asistente de IA está apagado (Retención, recordatorios e IA).' : !est.configurada ? 'Falta la clave del proveedor en Configuración › Inteligencia › IA y APIs.'
     : est.restantes <= 0 ? `Se alcanzó el límite de hoy (${est.limite}). Se repone a medianoche.` : '';
   const m = MODOS_IA.find((x) => x.k === modo)!;
   const pedir = async () => {

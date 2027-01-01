@@ -3,7 +3,7 @@
  * obtenerContadoresSidebar y obtenerFotoPerfilUsuarioActual de includes/sidebar.php y permisos.php del CRM.
  */
 
-/** Marca de la clínica (Configuraciones › Clínica). Rutas relativas al CRM PHP: se muestran con urlCrm. */
+/** Marca de la clínica (Configuración › Clínica). Rutas relativas al CRM PHP: se muestran con urlCrm. */
 export interface DatosClinica {
   nombreCom: string;
   rnc: string;

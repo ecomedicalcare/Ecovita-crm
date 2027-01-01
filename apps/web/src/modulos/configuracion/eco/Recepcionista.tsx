@@ -13,7 +13,7 @@ import { GraficaRecepcion } from './GraficaRecepcion';
 import { hacer, usePaginas } from './comun';
 import { ModalRespuesta, type RespuestaEnEdicion } from './ModalRespuesta';
 
-/** eco-8 · Configuraciones › Asistente IA › Recepcionista: encenderla, quién llama a los pacientes y lo que contesta. */
+/** eco-8 · Configuración › Asistente IA › Recepcionista: encenderla, quién llama a los pacientes y lo que contesta. */
 function Formulario({ d }: { d: PanelRecepcion }) {
   const [a, setA] = useState<AjustesRecepcion>({ activa: d.activa, saludo: d.saludo, usuario_id: d.usuario_id });
   const [ocupado, setOcupado] = useState(false), [error, setError] = useState('');

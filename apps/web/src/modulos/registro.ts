@@ -32,7 +32,7 @@ export const MODULOS: Modulo[] = [
   { clave: 'dashboard', ruta: '/', datos: conApi(() => import('./inicio/datos'), (d) => { const k = d.clavePanel(estadoVista('dashboard', d.FILTRO_PANEL0)); precargar(k, () => d.traerPanel(k), d.FRESCO_PANEL_MS); }), Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
   { clave: 'apps', ruta: '/apps', Pagina: cargar(() => import('./apps/PaginaApps'), 'PaginaApps') }, // vista aplicaciones (app-4)
   ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...[...AREAS_CFG, AREA_HUB].map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, Pagina: P,
-    // cfg-nom (C4/C5): a Configuraciones › Nómina y personal entra también quien ve Nómina (desde su botón «Configurar»)
+    // cfg-nom (C4/C5): a Configuración › Nómina y personal entra también quien ve Nómina (desde su botón «Configurar»)
     permiso: k === 'cfg_nomina' ? ['puede_ver_configuracion', 'puede_ver_nomina'] as const : 'puede_ver_configuracion' as const })),
   { clave: 'conversaciones', ruta: '/conversaciones', permiso: 'puede_atender_conversaciones', datos: conApi(() => import('./conversaciones/api'), (c) => { const k = c.claveLista(estadoVista('conversaciones', c.INICIO)); precargar(k, () => c.listar(k)); }), Pagina: cargar(() => import('./conversaciones/PaginaConversaciones'), 'PaginaConversaciones') }, // eco-8b
   { clave: 'item', ruta: '/item', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/PaginaItems'), 'default') },

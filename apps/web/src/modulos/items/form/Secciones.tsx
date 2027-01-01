@@ -55,7 +55,7 @@ export function SeccionesItem({ f, op, poner, errores }: { f: FormItem; op: Opci
         {serv && <div className="grid content-start gap-2"><Campo etiqueta="Duración en la agenda (min)" type="number" inputMode="numeric" min={0} value={f.duracion_minutos} onChange={(x) => poner({ duracion_minutos: x.target.value })} />
           <Rapido etiqueta="Duración rápida" vals={[15, 20, 30, 45, 60]} act={Number(f.duracion_minutos)} poner={(v) => poner({ duracion_minutos: String(v) })} fmt={String} /></div>}
         {serv && <Seleccion etiqueta="Sala o equipo que usa" valor={f.recurso_id ? String(f.recurso_id) : ''} onCambiar={(v) => poner({ recurso_id: Number(v) || 0 })}
-          ayuda="La Agenda no da dos citas a la vez en el mismo. Se configuran en Configuraciones › Horarios y feriados."
+          ayuda="La Agenda no da dos citas a la vez en el mismo. Se configuran en Configuración › Horarios y feriados."
           opciones={opc('Ninguno', (op.recursos ?? []).map((r) => ({ valor: String(r.id), etiqueta: `${r.tipo === 'sala' ? 'Sala' : 'Equipo'}: ${r.nombre}` })))} />}
         {serv && <div className="grid content-start gap-2"><Rotulo>Se agenda</Rotulo>
           <Interruptor etiqueta="Crea su cita al facturarlo" checked={f.requiere_cita} disabled={!!f.mapeo_region} onChange={(x) => poner({ requiere_cita: x.target.checked })} />

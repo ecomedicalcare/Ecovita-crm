@@ -188,3 +188,24 @@ Si una auditoría encuentra algo de la columna «Antes», es un hallazgo **Impor
 
 **Cómo se reporta:** con el formato de `docs/auditoria/estandares/_formato.md`, en el área del agente que lo encontró, y
 con el estándar «`docs/marca-ecognia.md` §N».
+
+## 11. Textos de marca, pestaña y metadatos (Carlos, 1-ene-2027)
+
+Propuesta aprobada: https://claude.ai/artifact/DZukBpUzyCYRwzAq5g7Lrg. Se escriben iguales en todas partes.
+
+| Pieza | Texto |
+|---|---|
+| Descriptor (bajo el nombre) | Gestión médica integral |
+| Lema | Tu clínica, conectada. |
+| Frase de apoyo | Toda la gestión médica, en un solo sistema. |
+| Descripción corta (metadatos, app, Google y Microsoft) | Ecognia, sistema de gestión médica integral: agenda, historia clínica, imágenes, facturación electrónica y finanzas en un solo lugar. |
+| Descripción larga (Acerca de Ecognia) | Ecognia es un sistema de gestión médica integral para clínicas y centros de diagnóstico. Reúne la agenda, la historia clínica, las imágenes médicas, la facturación electrónica, el inventario, la nómina y las finanzas, con inteligencia artificial y la seguridad que exigen los datos de salud. |
+| Pie de plataforma | © año Ecognia · Gestión médica integral |
+| Pie en lo de la clínica | Con tecnología de Ecognia |
+
+- **Pestaña:** «Página · Ecognia» (`tituloPestana`) dentro del sistema y «Página · Clínica» en lo que abre el paciente.
+  **Nunca** el nombre de un paciente ni su expediente en la pestaña: queda en el historial y se ve al compartir pantalla.
+- **Tarjeta al compartir:** `index.html` lleva las etiquetas Open Graph y `public/marca/og-ecognia.jpg` (1200 × 630).
+  `robots.txt` solo deja leer la portada y esa imagen a los lectores de vista previa; los buscadores siguen fuera.
+- **App instalable:** `manifest.webmanifest` con la descripción corta, la noche `#0B1530` como color y cuatro accesos
+  directos (Nueva cita, Agenda de hoy, Buscar paciente, Cobrar). El turquesa `#0EA5A4` ya no se usa.

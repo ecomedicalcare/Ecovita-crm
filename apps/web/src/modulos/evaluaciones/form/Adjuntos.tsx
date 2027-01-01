@@ -51,7 +51,7 @@ export function Adjuntos({ d, categoria, ro, aplicar }: { d: FormEval; categoria
   const iaConfig = async () => {
     const on = !ia?.permitida;
     if (!(await confirmar({ title: on ? '¿Permitir la lectura con IA externa?' : '¿Apagar la lectura con IA externa?', icon: 'question', confirmButtonText: on ? 'Permitir' : 'Apagar',
-      html: on ? 'Aparecerá «Extraer con IA» en los reportes de Evaluación médica. Usa el proveedor y la clave de Configuraciones › IA y APIs.' : 'Solo quedará la lectura propia del sistema.' })).isConfirmed) return;
+      html: on ? 'Aparecerá «Extraer con IA» en los reportes de Evaluación médica. Usa el proveedor y la clave de Configuración › IA y APIs.' : 'Solo quedará la lectura propia del sistema.' })).isConfirmed) return;
     try { await api.ponerIa(on); invalidar(api.CLAVE_IA); toast('ok', on ? 'Lectura con IA permitida' : 'Lectura con IA apagada'); } catch (e) { toast('error', (e as Error).message); }
   };
   return (

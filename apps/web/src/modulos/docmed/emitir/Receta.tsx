@@ -22,7 +22,7 @@ const corto = (f: string) => f.replace('cada ', 'c/').replace(' horas', 'h');
 export function Receta({ meds, setMeds, max, alertaCtrl, avisar, invalidos }: Props) {
   const lista = useRef<HTMLOListElement>(null);
   const agregar = (m: Partial<Med>) => {
-    if (meds.length >= max) return avisar('warn', `Máximo ${max} medicamento${max === 1 ? '' : 's'} por receta (Configuraciones › Indicación médica).`);
+    if (meds.length >= max) return avisar('warn', `Máximo ${max} medicamento${max === 1 ? '' : 's'} por receta (Configuración › Indicación médica).`);
     if (m.es_controlado && alertaCtrl) avisar('warn', `«${m.nombre_medicamento}» es un medicamento controlado.`);
     setMeds([...meds, nuevoMed(m)]);
     setTimeout(() => lista.current?.querySelector<HTMLInputElement>('li:last-child [data-f="dosis"]')?.focus(), 350); // después de que se cierre «Escribir a mano»

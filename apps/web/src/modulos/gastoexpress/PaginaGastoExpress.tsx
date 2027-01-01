@@ -43,7 +43,7 @@ export default function PaginaGastoExpress() {
             {r && <Insignia>{r.mes.n} gasto{r.mes.n === 1 ? '' : 's'}</Insignia>}
             {ia && <Insignia icono="sparkles">{ia}</Insignia>}
           </div>
-          {r && !r.diario_listo && <Aviso tono="aviso">Falta elegir el diario de gastos en Configuraciones › Contabilidad: los gastos se guardan, pero sin asiento.</Aviso>}
+          {r && !r.diario_listo && <Aviso tono="aviso">Falta elegir el diario de gastos en Configuración › Contabilidad: los gastos se guardan, pero sin asiento.</Aviso>}
         </Tarjeta>
         {/* Mientras carga se ve ya el bloque de captura (sin saltos al llegar los datos); sin permiso se quita */}
         {(!r || r.puede_crear) && <section className="grid grid-cols-1 gap-4 xs:grid-cols-2 md:grid-cols-gx-captura" aria-label="Registrar un gasto">

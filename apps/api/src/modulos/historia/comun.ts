@@ -9,7 +9,7 @@ import { registrarLog } from '../perfil/registro';
 
 /**
  * Piezas comunes de Historia clínica: quién está conectado y qué médico firma por él, reglas de
- * acceso (autor, notas privadas, borradores), opciones de Configuraciones › Historia clínica y numeración del expediente.
+ * acceso (autor, notas privadas, borradores), opciones de Configuración › Historia clínica y numeración del expediente.
  */
 export interface Quien { uid: number; claims: AccessClaims; med: MedicoHc | null }
 export const puede = (q: Pick<Quien, 'claims'>, p: PermisoPedido) => tienePermiso(q.claims.permisos, q.claims.rol, p);

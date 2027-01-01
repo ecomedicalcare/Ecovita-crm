@@ -17,7 +17,7 @@ export interface Enviado extends Intento { proveedor?: string; slot?: number }
 export async function enrutar(canal: CanalProv, intento: (p: Prov) => Promise<Intento>): Promise<Enviado> {
   const { lista } = await enOrden(canal);
   const nombre = NOMBRE_CANAL[canal];
-  if (!lista.length) return { ok: false, error: canal === 'correo' ? 'El correo (SMTP) no está configurado (Configuraciones › Correo)' : `${nombre} no está configurado (Configuración › Notificaciones)` };
+  if (!lista.length) return { ok: false, error: canal === 'correo' ? 'El correo (SMTP) no está configurado (Configuración › Correo)' : `${nombre} no está configurado (Configuración › Notificaciones)` };
   const errores: string[] = [];
   let agotados = 0;
   const siguienteDe = (i: number) => lista[i + 1]?.nombre ?? null;

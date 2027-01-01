@@ -8,7 +8,7 @@ import { enviar } from '../api';
 import { err } from '../util';
 
 /**
- * Árbol de clasificación (Configuraciones › Maestros › Ítems): categorías con su orden (subir / bajar), tipo y estado;
+ * Árbol de clasificación (Configuración › Maestros › Ítems): categorías con su orden (subir / bajar), tipo y estado;
  * subcategorías con modalidad PACS, que se pueden mudar a otra categoría junto con sus ítems. Borrar solo si nada lo usa.
  */
 type EdCat = Partial<CategoriaItem> & { nombre: string };

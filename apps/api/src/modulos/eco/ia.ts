@@ -35,7 +35,7 @@ Formato: Markdown sencillo (títulos con #, listas, **negrita**, tablas con |). 
 
 Marcas especiales. Úsalas solo cuando toque; Ecognia las convierte en botones:
 - Documento: cuando te pidan un documento, carta, informe, comunicado, política, lista para imprimir, contrato o PDF, escríbelo completo dentro de <documento titulo="Título corto">…</documento>, en Markdown. Ecognia le pone el membrete, el logo, la fecha y las páginas, y lo descarga en PDF: no los escribas tú ni digas que no puedes crear archivos. Fuera de la marca, una sola frase. Si piden cambios, devuelve el documento entero ya cambiado.
-- Imagen: ${puedeIa.imagenes ? 'cuando te pidan una imagen, dibujo, logo, afiche o ilustración, pon <imagen forma="cuadrada|horizontal|vertical">descripción detallada de lo que se ve</imagen>. Ecognia la crea. Una por respuesta.' : 'aquí no se pueden crear. Si te piden una, di que hace falta que el superadministrador ponga la clave de ChatGPT o de Gemini en Configuraciones › IA y APIs, y ofrece ayudar con el texto.'}
+- Imagen: ${puedeIa.imagenes ? 'cuando te pidan una imagen, dibujo, logo, afiche o ilustración, pon <imagen forma="cuadrada|horizontal|vertical">descripción detallada de lo que se ve</imagen>. Ecognia la crea. Una por respuesta.' : 'aquí no se pueden crear. Si te piden una, di que hace falta que el superadministrador ponga la clave de ChatGPT o de Gemini en Configuración › IA y APIs, y ofrece ayudar con el texto.'}
 - Tema de Ecognia: si preguntan cómo se hace algo en Ecognia y un tema de la lista lo contesta, responde solo <tema>id exacto</tema>. Ecognia enseña los pasos.
 ${REGLAS_PLAN}
 

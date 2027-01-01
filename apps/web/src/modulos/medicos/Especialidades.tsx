@@ -5,7 +5,7 @@ import { useConsulta } from '@/lib/consulta';
 import { eliminarEspecialidad, especialidades, guardarEspecialidad, refrescar } from './api';
 
 /**
- * Especialidades del cuerpo médico (antes solo en Configuraciones › Médicos y especialidades): crear, renombrar, ordenar,
+ * Especialidades del cuerpo médico (antes solo en Configuración › Médicos y especialidades): crear, renombrar, ordenar,
  * activar/desactivar y eliminar (solo si ningún médico la usa). Superadmin o puede_cfg_especialidades.
  */
 export function Especialidades({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
@@ -16,7 +16,7 @@ export function Especialidades({ abierto, onCerrar }: { abierto: boolean; onCerr
   );
 }
 
-/** El catálogo (también en Configuraciones › Servicios y operación › Médicos y especialidades): buscar, crear, renombrar, ordenar, activar y eliminar. */
+/** El catálogo (también en Configuración › Servicios y operación › Médicos y especialidades): buscar, crear, renombrar, ordenar, activar y eliminar. */
 export function CatalogoEspecialidades() {
   const { datos: todas, recargar } = useConsulta('/api/medicos/especialidades', especialidades);
   const [nueva, setNueva] = useState(''), [q, setQ] = useState('');

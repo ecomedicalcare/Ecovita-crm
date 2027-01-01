@@ -2,7 +2,7 @@
  * sl-3 · Centro legal (privacidad.php del CRM, mejorado con docs/legal/marco-email-marketing.md y docs/plan-soporte-legal.md).
  * Texto versionado: cada cambio sube la versión y la fecha. **Borrador técnico pendiente de revisión por un abogado
  * dominicano** (decisión 3 del plan: hasta su visto bueno se publica el texto actual, mejorado). Las variables {clinica},
- * {rnc}, {correo}, {telefono} y {direccion} salen de Configuraciones › Mi empresa. «**texto**» se muestra en negrita.
+ * {rnc}, {correo}, {telefono} y {direccion} salen de Configuración › Mi empresa. «**texto**» se muestra en negrita.
  */
 export type BloqueLegal =
   | { t: 'p'; x: string }
@@ -14,7 +14,7 @@ export interface SeccionLegal { id: string; icono: string; titulo: string; para:
 
 export const SECCIONES_LEGAL: SeccionLegal[] = [
   { id: 'privacidad', icono: 'shield-check', titulo: 'Aviso de privacidad', para: 'Pacientes, acompañantes y usuarios', bloques: [
-    { t: 'p', x: '**{clinica}**{rnc} es responsable de la información que se registra en este sistema de gestión clínica. La usamos para prestar atención médica y administrar la clínica, y la tratamos con confidencialidad.' },
+    { t: 'p', x: '**{clinica}**{rnc} es responsable de la información que se registra en **Ecognia**, el sistema de gestión médica integral que usa la clínica. La usamos para prestar atención médica y administrar la clínica, y la tratamos con confidencialidad.' },
     { t: 'h', x: 'Qué información tratamos' },
     { t: 'lista', items: [
       '**Pacientes:** identificación y contacto, historia clínica, estudios e imágenes, resultados, certificados, recetas, citas, seguro médico (ARS) y facturación. Los datos de salud son **datos sensibles** y reciben la máxima protección.',
@@ -34,6 +34,21 @@ export const SECCIONES_LEGAL: SeccionLegal[] = [
     { t: 'p', x: 'Algunos **proveedores técnicos** procesan datos solo para prestarnos su servicio y bajo confidencialidad: alojamiento del sistema y de las copias de seguridad, correo, WhatsApp y SMS, y servicios de inteligencia artificial que ayudan a redactar o leer documentos. Algunos están **fuera de la República Dominicana**; por eso te lo informamos y lo hacemos con las medidas de seguridad de la sección «Protección de datos» (Ley 172-13, art. 80). A la inteligencia artificial solo se envía lo necesario para cada tarea.' },
     { t: 'h', x: 'Menores de edad' },
     { t: 'p', x: 'Los datos de menores se registran y se entregan a su madre, padre o tutor, conforme al Código para la Protección de Niños, Niñas y Adolescentes (Ley 136-03). Nunca reciben comunicaciones promocionales.' },
+  ] },
+  // Identidad Ecognia (Carlos, 1-ene-2027): los dos papeles, la clínica responsable y Ecognia encargada (Ley 172-13)
+  { id: 'plataforma', icono: 'server-cog', titulo: 'Plataforma Ecognia', para: 'Pacientes, usuarios y auditores', bloques: [
+    { t: 'p', x: '**Ecognia** es el sistema de gestión médica integral donde **{clinica}** registra y cuida tu información. La clínica decide qué datos se registran y para qué: es la **responsable**. Ecognia los guarda y procesa solo por encargo de la clínica, como **encargado del tratamiento** (Ley 172-13), y no los usa para fines propios ni los vende.' },
+    { t: 'h', x: 'Cómo protege Ecognia la información' },
+    { t: 'lista', items: [
+      '**Conexión cifrada** en cada acceso al sistema.',
+      '**Cuentas personales** con contraseña segura y verificación en dos pasos.',
+      '**Permisos por rol:** cada persona ve solo lo que su trabajo necesita.',
+      '**Bitácora:** cada acceso, cambio y exportación queda registrado.',
+      '**Copias de seguridad** periódicas y protegidas con clave.',
+      '**Archivos clínicos y firmas** que nunca son públicos: solo se abren con una sesión autorizada o un enlace privado.',
+    ] },
+    { t: 'h', x: 'Tus solicitudes' },
+    { t: 'p', x: 'Para ver, corregir o borrar tus datos, o para cualquier duda, contacta a **{clinica}** por {correo}{telefono}. La clínica atiende tu solicitud y Ecognia le da las herramientas para cumplirla.' },
   ] },
   { id: 'datos', icono: 'database', titulo: 'Protección de datos', para: 'Pacientes, personal y auditores', bloques: [
     { t: 'p', x: 'Tratamos los datos conforme a la **Constitución (arts. 44 y 70)**, la **Ley 172-13** de protección de datos personales y la **Ley 42-01** General de Salud, que protege la confidencialidad de la información clínica.' },

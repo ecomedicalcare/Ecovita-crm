@@ -128,7 +128,7 @@ export async function datosDash(q: Quien, g: URLSearchParams, solo?: readonly Ta
   return { datos, tiempos };
 }
 
-/** Metas del panel (Configuraciones › Mi empresa › Metas del panel): 0 = sin meta. */
+/** Metas del panel (Configuración › Mi empresa › Metas del panel): 0 = sin meta. */
 async function metasDash(): Promise<DatosDash['metas']> {
   const m = async (k: string, max: number) => (await cfgNum(k, 0, 0, max).catch(() => 0)) || null;
   const [citas_dia, inasistencia, ingreso_mes, ocupacion, informe_horas] = await Promise.all([m('dash_meta_citas_dia', 2000),

@@ -35,7 +35,7 @@ async function cuentas(c: Cliente, tipo: ConPago, impuesto: number) {
     : null;
   const faltan = [
     tipo === 'tss_am' && !tss && '«TSS por pagar»', tipo === 'tss_am' && !inf && '«INFOTEP por pagar»',
-    tipo === 'ir3' && !isr && '«ISR retenido por pagar»', tipo === 'ir17' && !isr && '«ISR retenido» de Compras (Configuraciones › Finanzas › Compras)', impuesto > 0 && !gb && '«Gastos bancarios»', !diario && 'el diario de caja y bancos',
+    tipo === 'ir3' && !isr && '«ISR retenido por pagar»', tipo === 'ir17' && !isr && '«ISR retenido» de Compras (Configuración › Finanzas › Compras)', impuesto > 0 && !gb && '«Gastos bancarios»', !diario && 'el diario de caja y bancos',
   ].filter(Boolean);
   if (faltan.length) throw new HttpError(400, `Falta en Contabilidad › Catálogo base: ${faltan.join(', ')}.`, 'contabilidad');
   return { tss, inf, isr, gb, diario: diario! };

@@ -116,7 +116,7 @@ export async function enviar(q: Quien, i: Record<string, unknown>, p: Peticion, 
   const canal = String(i.canal ?? '') as CanalEnvio;
   if (!['email', 'whatsapp', 'sms'].includes(canal)) throw err('Canal no válido.');
   const c = await canales();
-  if (!c[canal].on) throw err('Este canal está apagado en Configuraciones › Indicación médica.');
+  if (!c[canal].on) throw err('Este canal está apagado en Configuración › Indicación médica.');
   if (d.estado === 'anulada') throw err('El documento está anulado: no se puede enviar.');
   if (d.vig.estado === 'vencida') throw err('El documento está vencido: el enlace de descarga ya no funciona. Emite uno nuevo con «Repetir».');
   const rx = esReceta(d);

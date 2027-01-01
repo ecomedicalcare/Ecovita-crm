@@ -6,7 +6,7 @@ import { r2 } from '../tesoreria/comun';
 /**
  * Asientos de Compras (fin-7c1). Registrar la factura: Debe gasto (+ ITBIS adelantable aparte si no va al costo) ·
  * Haber Proveedores por pagar (lo que se le debe) + ITBIS y ISR retenidos (lo que se le debe a la DGII). Pagar: Debe
- * Proveedores · Haber caja/banco. Las cuentas salen de Configuraciones › Finanzas › Compras; si falta alguna, la factura
+ * Proveedores · Haber caja/banco. Las cuentas salen de Configuración › Finanzas › Compras; si falta alguna, la factura
  * se guarda igual, sin asiento, y se avisa (no se inventan cuentas). Todo en la transacción de quien llama.
  */
 type F = Record<string, unknown>;
@@ -24,9 +24,9 @@ export async function cuentasCompras(c?: Cliente): Promise<CuentasCompras> {
 /** Crea el asiento de la factura; devuelve el número o el aviso de por qué no se pudo. */
 export async function asentarFactura(c: Cliente, f: F, uid: number): Promise<{ numero?: string; aviso?: string }> {
   const k = await cuentasCompras(c), id = Number(f.id);
-  if (!k.diario || !k.cxp) return { aviso: 'Sin asiento: falta elegir el diario y la cuenta de Proveedores en Configuraciones › Finanzas › Compras.' };
+  if (!k.diario || !k.cxp) return { aviso: 'Sin asiento: falta elegir el diario y la cuenta de Proveedores en Configuración › Finanzas › Compras.' };
   const itbis = r2(Number(f.itbis)), retI = r2(Number(f.itbis_retenido)), retR = r2(Number(f.isr_retenido)), aPagar = r2(Number(f.a_pagar)), total = r2(Number(f.total));
-  if ((retI > 0 && !k.retItbis) || (retR > 0 && !k.retIsr)) return { aviso: 'Sin asiento: falta la cuenta de ITBIS o ISR retenido en Configuraciones › Finanzas › Compras.' };
+  if ((retI > 0 && !k.retItbis) || (retR > 0 && !k.retIsr)) return { aviso: 'Sin asiento: falta la cuenta de ITBIS o ISR retenido en Configuración › Finanzas › Compras.' };
   const con = f.concepto_id ? await uno<{ cta: number | null }>(`SELECT cuenta_id::int AS cta FROM contabilidad.conceptos WHERE id = :id`, { id: f.concepto_id }, c) : null;
   const gasto = Number(f.cuenta_id) || con?.cta || k.gastos;
   if (!gasto) return { aviso: 'Sin asiento: elige la cuenta del gasto (o una «Cuenta de gastos general» en Contabilidad).' };

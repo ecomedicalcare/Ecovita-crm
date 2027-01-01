@@ -7,7 +7,7 @@ import { registrarLog } from '../perfil/registro';
 import { TEMAS, temaPorId } from './guia';
 import { claveDe, olvidarFrases } from './registro';
 
-/** eco-1 · Configuraciones › Inteligencia › Asistente IA: qué no supo contestar y a qué tema corresponde (solo superadmin). */
+/** eco-1 · Configuración › Inteligencia › Asistente IA: qué no supo contestar y a qué tema corresponde (solo superadmin). */
 const GRUPO: Record<string, string> = { general: 'General', agenda: 'Agenda', pacientes: 'Pacientes', facturacion: 'Ventas y Caja' };
 
 export async function leerAdmin(): Promise<AdminEco> {

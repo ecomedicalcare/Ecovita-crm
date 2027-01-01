@@ -39,7 +39,7 @@ export function PaginaLogin() {
   const codigo = params.get('ok') ?? params.get('error') ?? '';
   const inicial = MENSAJES[codigo];
   const { aviso, avisar, limpiar } = useAviso(inicial ? { tipo: inicial[0], msg: inicial[1], n: 0 } : null);
-  useHojaAcceso(tituloPestana('Acceso'));
+  useHojaAcceso(tituloPestana('Iniciar sesión'));
 
   useEffect(() => {
     void pedirConfig().then(setCfg).catch(() => setCfg({
@@ -152,7 +152,7 @@ export function PaginaLogin() {
             <Link to="/privacidad#cookies">Cookies</Link>
           </p>
           <footer className="mt-auto flex items-center justify-between gap-3 pt-1.5 text-xs text-muted-foreground">
-            <span>© {new Date().getFullYear()} {MARCA.nombre} · Todos los derechos reservados</span>
+            <span>© {new Date().getFullYear()} {MARCA.nombre} · Gestión médica integral</span>
             <Button type="button" variant="outline" size="icon" id="auTheme" className="size-11 flex-none rounded-lg" aria-label="Cambiar entre tema claro y oscuro" onClick={cambiarTema}>
               <Icono n="moon" className="size-4 dark:hidden" />
               <Icono n="sun" className="hidden size-4 dark:inline-block" />

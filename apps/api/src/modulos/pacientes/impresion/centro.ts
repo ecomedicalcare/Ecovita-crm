@@ -12,7 +12,7 @@ const TTL_MS = 10 * 60 * 1000;
 const CLAVES = ['clinic_name', 'clinic_nombre_com', 'clinic_specialty', 'clinic_especialidad', 'clinic_address', 'clinic_phone', 'clinic_whatsapp',
   'clinic_website', 'clinic_email', 'clinic_rnc', 'clinic_logo_path', 'clinic_logo_white_path', 'hc_pdf_membrete', 'hc_texto_pie_pdf'];
 let cache: { datos: CentroDoc; hasta: number } | null = null;
-/** Olvida la caché (Configuraciones › Mi empresa acaba de guardar). */
+/** Olvida la caché (Configuración › Mi empresa acaba de guardar). */
 export const olvidarCache = () => { cache = null; };
 
 const limpiar = (p: string) => p.replace(/\\/g, '/').replace(/^\/+/, '');

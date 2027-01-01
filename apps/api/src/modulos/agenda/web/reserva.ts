@@ -216,7 +216,7 @@ async function avisos(id: number, r: Reserva, fecha: string, hora: string, estad
   }
 }
 
-/** Aviso a la administración (correo y WhatsApp de «nueva cita», según Configuraciones › Notificaciones). */
+/** Aviso a la administración (correo y WhatsApp de «nueva cita», según Configuración › Notificaciones). */
 export async function avisarAdmin(id: number, asunto: string, txt: string) {
   const admin = (await cfgTexto('smtp_admin_email', '')).trim();
   if (admin && (await cfgBool('notify_admin_new_booking_email', true)))

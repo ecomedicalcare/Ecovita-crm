@@ -69,7 +69,7 @@ export async function reporte606(q: Quien, periodo0: string | null): Promise<Rep
 /** El TXT del 606 (cabecera 606|RNC|AAAAMM|cantidad y una línea por registro listo), para la herramienta de la DGII. */
 export async function txt606(q: Quien, periodo: string | null, p: Peticion): Promise<Response> {
   const r = await reporte606(q, periodo);
-  if (!r.rnc_emisor) throw err('Falta el RNC de la clínica en Configuraciones › Mi empresa.');
+  if (!r.rnc_emisor) throw err('Falta el RNC de la clínica en Configuración › Mi empresa.');
   const m = (n: number) => (n ? n.toFixed(2) : '');
   const ok = r.filas.filter((f) => !f.problemas.length);
   const lineas = [`606|${r.rnc_emisor}|${r.periodo.replace('-', '')}|${ok.length}`, ...ok.map((f) => [f.rnc, f.tipo_id, f.tipo_bienes, f.ncf, f.ncf_modificado, ymd(f.fecha), f.fecha_pago ? ymd(f.fecha_pago) : '',

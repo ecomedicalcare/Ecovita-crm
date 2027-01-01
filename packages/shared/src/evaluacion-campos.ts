@@ -108,7 +108,7 @@ export const SECCIONES_EVAL: readonly [string, string, string][] = [
   ['estudios', 'Estudios complementarios', 'flask-conical'], ['diagnostico', 'Diagnósticos y post-evaluación', 'clipboard-check'], ['obs', 'Conclusión y declaración', 'pen-line'], ['cierre', 'Médico, empresa y vigencia', 'badge-check'],
 ];
 
-/** Textos de siempre (Configuraciones › Evaluación médica los cambia), con {clinica}, {paciente} y {empresa}. */
+/** Textos de siempre (Configuración › Evaluación médica los cambia), con {clinica}, {paciente} y {empresa}. */
 export const TEXTOS_EVAL = {
   eval_texto_declaracion: 'Declaro que la información suministrada es veraz y completa según mi conocimiento. Confirmo que he tenido la oportunidad de informar mis antecedentes médicos, medicamentos actuales y alergias relevantes.',
   eval_texto_autorizacion: 'Yo, {paciente}, autorizo voluntariamente a {clinica} a remitir los resultados médicos específicamente identificados para esta evaluación al destinatario que se indica a continuación. Declaro que he sido informado(a) sobre la finalidad de esta autorización y que puedo solicitar aclaraciones antes de firmarla.',

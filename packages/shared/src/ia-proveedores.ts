@@ -1,5 +1,5 @@
 /**
- * ia-inf-1 (plan-informe-pacs §C3): proveedores de IA de Configuraciones › Inteligencia › IA y APIs. Claude es el de
+ * ia-inf-1 (plan-informe-pacs §C3): proveedores de IA de Configuración › Inteligencia › IA y APIs. Claude es el de
  * fábrica; ChatGPT (OpenAI) y Gemini son opcionales. Las claves viven solo en el servidor (CFG_SECRETOS) y el modelo se
  * puede escribir a mano: las sugerencias son solo atajos.
  */

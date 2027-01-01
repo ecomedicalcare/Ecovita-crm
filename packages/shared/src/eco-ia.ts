@@ -37,7 +37,7 @@ export const ajustesIaEcoSchema = z.object({
   tope_mes: z.coerce.number({ message: 'Escribe el tope en dólares.' }).min(1, 'El tope va de US$1 a US$500.').max(500, 'El tope va de US$1 a US$500.'),
   /** Preguntas por persona al día. */
   tope_dia: z.coerce.number({ message: 'Escribe cuántas preguntas.' }).int('Escribe un número entero.').min(1, 'De 1 a 200 preguntas.').max(200, 'De 1 a 200 preguntas.'),
-  /** '' = el modelo de Configuraciones › IA y APIs. */
+  /** '' = el modelo de Configuración › IA y APIs. */
   modelo: z.string().trim().max(80).regex(/^[\w.:-]*$/, 'Ese modelo no es válido.'),
   /** eco-7b · Puede buscar en internet y crear imágenes. */
   internet: z.boolean().default(true),
@@ -49,7 +49,7 @@ export type AjustesIaEco = z.infer<typeof ajustesIaEcoSchema>;
 
 export interface PanelIaEco extends AjustesIaEco {
   proveedor: string;
-  /** Hay clave del proveedor en Configuraciones › IA y APIs (o en el servidor). */
+  /** Hay clave del proveedor en Configuración › IA y APIs (o en el servidor). */
   con_clave: boolean;
   modelo_general: string;
   /** Lo que cuesta, más o menos, una pregunta con cada modelo (dólares); null = Ecognia no conoce su precio y cuenta de más. */

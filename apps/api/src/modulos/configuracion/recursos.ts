@@ -6,7 +6,7 @@ import { registrarLog } from '../perfil/registro';
 import { exigirCfg, type Quien } from './comun';
 
 /**
- * ag-1c parte 2 · salas y equipos (Configuraciones › Mi empresa › Horarios y feriados): la lista que eligen los ítems
+ * ag-1c parte 2 · salas y equipos (Configuración › Mi empresa › Horarios y feriados): la lista que eligen los ítems
  * (Finanzas › Ítems). Se cambia con el permiso de Horarios. Se desactiva en vez de borrar: los ítems y citas lo conservan.
  */
 export const listarRecursos = (todos = false) => sel<RecursoAgenda>(`SELECT r.id::int AS id, r.nombre, r.tipo, coalesce(r.notas, '') AS notas, r.activo,

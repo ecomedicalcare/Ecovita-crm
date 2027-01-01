@@ -20,7 +20,7 @@ export const METODO_CFG: Record<MetodoCobro, [string, string]> = {
   efectivo: ['vta_cuenta_cobro_efectivo_id', 'efectivo'], tarjeta: ['vta_cuenta_cobro_tarjeta_id', 'tarjeta'], transferencia: ['vta_cuenta_cobro_banco_id', 'transferencia'],
   cheque: ['vta_cuenta_cobro_banco_id', 'cheque'], seguro: ['vta_cuenta_cobro_seguro_id', 'seguro (ARS)'], otro: ['vta_cuenta_cobro_banco_id', 'otros métodos'],
 };
-export const AJ = 'Configuraciones › Finanzas › Contabilidad';
+export const AJ = 'Configuración › Finanzas › Contabilidad';
 
 export async function diario(c: Cliente) {
   const did = (await k('vta_diario_id')) || (await k('diario_ingresos_caja_id'));

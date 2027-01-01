@@ -81,7 +81,7 @@ export function imprimirRecibo(r: Recibo) {
     <div class="pie">Gracias por su visita.<br>Este recibo no es un comprobante fiscal.</div></div>`, r.papel.ancho);
 }
 
-/** Cuerpo del ticket de turno (también lo usa la vista previa en vivo de Configuraciones › Horarios). */
+/** Cuerpo del ticket de turno (también lo usa la vista previa en vivo de Configuración › Horarios). */
 export const cuerpoTicket = (t: Ticket) => `<div class="rc">${encabezado(t.papel)}<hr class="hr">
     <div class="c s">SU TURNO</div><div class="c turno">${e(t.turno)}</div>
     ${t.nombre ? `<div class="c t">${e(t.nombre)}</div>` : ''}<hr class="hr"><div class="kv">

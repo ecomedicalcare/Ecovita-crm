@@ -7,7 +7,7 @@ import { EnlaceCorreos } from '../../plantillas/correos/EnlaceCorreos';
 import { ANCHO, AYUDA, CAMPOS, CON_PREVIA, MONO } from '../clases';
 
 /**
- * Configuraciones › Finanzas › Facturación y Caja (fin-4c): el PDF de la factura, la validez de las cotizaciones y los
+ * Configuración › Finanzas › Facturación y Caja (fin-4c): el PDF de la factura, la validez de las cotizaciones y los
  * mensajes al enviarlas; y las reglas de la Caja (turno obligatorio, fondo sugerido, diferencia tolerada, arqueo).
  */
 const VARS = '{cliente} {documento} {numero} {total} {vence} {enlace} {centro} {telefono_centro}';

@@ -30,7 +30,7 @@ const Honorarios = lazy(() => import('./honorarios/Honorarios').then((m) => ({ d
 /**
  * /nomina (nom-1): plantilla de página (plan-nomina §0.4): título → tarjetas de cifra → pestañas con «Resumen» → filtros →
  * contenido. Pestañas: Empleados (lista y ficha), Quincenas (cálculo, nom-3), Declaraciones (TSS, IR-3, IR-13, DGT-3 y DGT-4, nom-7d), Novedades y Préstamos (nom-2), Ausencias (vacaciones, licencias y permisos, nom-8v). cfg-nom (Carlos 16-dic-2026): Estructura y
- * Parámetros pasaron a Configuraciones › Nómina y personal (botón «Configurar»). En Novedades y Préstamos las
+ * Parámetros pasaron a Configuración › Nómina y personal (botón «Configurar»). En Novedades y Préstamos las
  * cifras de arriba son las suyas. Ponche (pon-1): horarios, sedes y reglas; las marcas llegan en pon-2. Honorarios (hon-1):
  * acuerdos por médico, solo con puede_ver_honorarios.
  */
@@ -44,7 +44,7 @@ const PESTANAS: { valor: Pestana; etiqueta: string; corta?: string; icono: strin
   { valor: 'reportes', etiqueta: 'Reportes', icono: 'chart-column' },
 ];
 
-/** cfg-nom: pestaña vieja → sección de Configuraciones › Nómina y personal. */
+/** cfg-nom: pestaña vieja → sección de Configuración › Nómina y personal. */
 const CFG_VIEJA: Record<string, string> = { parametros: 'ley', estructura: 'estructura' };
 
 export function PaginaNomina() {

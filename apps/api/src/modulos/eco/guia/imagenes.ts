@@ -41,7 +41,7 @@ export const IMAGENES: Tema[] = [
     acciones: [PAC], relacionadas: ['pacs.enviar'] },
   { ...pac, id: 'pacs.sin_asignar', titulo: 'Imágenes que llegaron sin paciente', permiso: 'puede_editar_pacs',
     frases: ['imagenes sin asignar', 'no aparecen las imagenes del ecografo', 'el equipo no manda las imagenes', 'las imagenes llegaron sin paciente', 'asignar imagenes a un paciente', 'conectar el ecografo'],
-    texto: 'Lo que manda el equipo sin reconocer al paciente queda en PACS, menú **⋯**, **Imágenes sin asignar**. Ahí las pasas a su estudio. Si no llega nada, revisa que la computadora del puente esté encendida; se ajusta en Configuraciones › Servicios y operación › **PACS**.',
+    texto: 'Lo que manda el equipo sin reconocer al paciente queda en PACS, menú **⋯**, **Imágenes sin asignar**. Ahí las pasas a su estudio. Si no llega nada, revisa que la computadora del puente esté encendida; se ajusta en Configuración › Servicios y operación › **PACS**.',
     acciones: [PAC], relacionadas: ['pacs.crear'] },
   { ...pac, id: 'pacs.plantillas', titulo: 'Plantillas de informe', permiso: 'puede_editar_pacs',
     frases: ['plantillas de informe', 'crear plantilla de sonografia', 'texto normal para un informe', 'frases rapidas del informe'],

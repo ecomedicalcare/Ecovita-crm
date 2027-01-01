@@ -99,7 +99,7 @@ export async function reabrir(q: Quien, i: Fila, p: Peticion) {
   return { ok: true, msg: 'Evaluación reabierta: corrígela y vuelve a firmarla.' };
 }
 
-/* ── umbrales del motor (Configuraciones › Evaluación médica) ── */
+/* ── umbrales del motor (Configuración › Evaluación médica) ── */
 export async function umbrales(): Promise<UmbralesEval> {
   // tipo «json»: cfg() ya lo devuelve como objeto; con cfgTexto salía «[object Object]» y siempre valían los de fábrica
   const v = await cfg('eval_umbrales', {});

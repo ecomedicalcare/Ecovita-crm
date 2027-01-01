@@ -1,5 +1,5 @@
 {
- "total": 475,
+ "total": 474,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -197,7 +197,6 @@
   "apps/api/src/modulos/acceso/tokens.ts": 1,
   "apps/api/src/modulos/acceso/totp.ts": 1,
   "apps/api/src/modulos/acceso/verificacionCorreo.ts": 1,
-  "apps/api/src/modulos/agenda/avisos/plantillas.ts": 1,
   "apps/api/src/modulos/agenda/avisos/programados.ts": 1,
   "apps/api/src/modulos/agenda/avisos/resumenDiario.ts": 1,
   "apps/api/src/modulos/agenda/cierre.ts": 1,

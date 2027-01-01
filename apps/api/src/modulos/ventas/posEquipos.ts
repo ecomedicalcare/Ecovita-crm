@@ -71,7 +71,7 @@ async function bloqueNcf(c: Cliente, equipo: number, codigo: string, n: number, 
       upper(s.serie) AS serie, (${ULTIMO} + 1)::float AS siguiente, s.hasta::float AS hasta, s.vence_el::text AS vence
     FROM finanzas.ncf_secuencias s JOIN finanzas.ncf_tipos t ON t.id = s.ncf_tipo_id WHERE upper(t.codigo) = :c AND NOT coalesce(t.electronico, false) AND s.activo
       AND s.deleted_at IS NULL AND ${ULTIMO} < s.hasta AND (s.vence_el IS NULL OR s.vence_el >= ${HOY}) ORDER BY s.vence_el NULLS LAST, s.desde LIMIT 1 FOR UPDATE OF s`, { c: codigo }, c);
-  if (!sq) return `No hay NCF ${codigo} disponibles para reservar (revisa Configuraciones › Finanzas › Comprobantes).`;
+  if (!sq) return `No hay NCF ${codigo} disponibles para reservar (revisa Configuración › Finanzas › Comprobantes).`;
   const fin = Math.min(sq.hasta, sq.siguiente + n - 1);
   await ej(`UPDATE finanzas.ncf_secuencias SET actual = :f WHERE id = :id`, { f: fin, id: sq.id }, c);
   await ej(`INSERT INTO ventas.pos_bloques (equipo_id, tipo, ncf_tipo_id, secuencia_id, serie, desde, hasta, vence_el, creado_por) VALUES (:e, 'ncf', :t, :s, :se, :d, :h, :v::date, :u)`,

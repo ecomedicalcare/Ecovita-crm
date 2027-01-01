@@ -4,7 +4,7 @@ import { cfgNum } from '../acceso/config';
 
 /**
  * rep-4 · Caja: cierres de turno del período (por la fecha en que se abrieron), con lo esperado, lo contado, la diferencia
- * y si pasó la tolerancia de Configuraciones › Caja; quién aprobó y cuántos reconteos. Quien no supervisa caja solo ve los
+ * y si pasó la tolerancia de Configuración › Caja; quién aprobó y cuántos reconteos. Quien no supervisa caja solo ve los
  * suyos (como Ventas › Caja). Más lo cobrado en otra moneda y las devoluciones (notas de crédito) del período.
  */
 const TZ = `'America/Santo_Domingo'`;
