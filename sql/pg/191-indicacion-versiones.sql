@@ -1,6 +1,5 @@
--- 190 · Versión anterior de cada receta u orden que se corrige (Carlos, 1-ene-2027; auditoría de seguridad, Nivel 4). Idempotente.
+-- 191 · Versión anterior de cada receta u orden que se corrige (Carlos, 1-ene-2027; auditoría de seguridad, Nivel 4). Idempotente.
 -- Al corregir un documento emitido se guarda entero como estaba: lo que el paciente ya se llevó impreso se puede volver a ver.
--- La 188 es de otra ronda en curso.
 
 CREATE TABLE IF NOT EXISTS documentos.indicacion_versiones (
   id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -21,6 +20,8 @@ BEGIN
   IF TG_OP = 'UPDATE' AND NEW.creado_por IS NULL
      AND (NEW.id, NEW.indicacion_id, NEW.version, NEW.contenido, NEW.creado_en) IS NOT DISTINCT FROM (OLD.id, OLD.indicacion_id, OLD.version, OLD.contenido, OLD.creado_en)
   THEN RETURN NEW; END IF;
+  -- Papelera › borrar un paciente de prueba (solo superadministrador): lo marca dentro de su transacción (borrar-prueba)
+  IF TG_OP = 'DELETE' AND current_setting('ecognia.borrar_prueba', true) = 'si' THEN RETURN OLD; END IF;
   RAISE EXCEPTION 'Una versión guardada no se cambia ni se borra (%).', TG_OP USING ERRCODE = 'insufficient_privilege';
 END $$;
 DROP TRIGGER IF EXISTS indicacion_versiones_fijas ON documentos.indicacion_versiones;

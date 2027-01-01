@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import type { FilaPaciente, FiltrosPacientes } from '@ecovita/shared';
+import { esSuperAdmin, type FilaPaciente, type FiltrosPacientes } from '@ecovita/shared';
 import { useNavigate } from 'react-router-dom';
 import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Cargando, confirmar, EnVivo, FranjaResumen, hayCapaAbierta, money, nf, Pagina, Seccion, toast, useYaAbierto } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
@@ -27,7 +27,8 @@ const ModalNuevoPaciente = lazy(() => import('./form/ModalNuevoPaciente').then((
 const esc = (s: string) => s.replace(/[<>&"]/g, '');
 
 export function PaginaPacientes() {
-  const { puede: tiene } = useAuth();
+  const { puede: tiene, usuario } = useAuth();
+  const superadmin = esSuperAdmin(usuario?.rol);
   const puede = {
     editar: tiene('puede_editar_pacientes'), eliminar: tiene('puede_eliminar_pacientes'), crear: tiene('puede_crear_pacientes'),
     hc: tiene('puede_ver_historia_clinica'), crearHc: tiene('puede_crear_historia_clinica'), citas: tiene('puede_crear_citas'),
@@ -96,6 +97,18 @@ export function PaginaPacientes() {
     if (!c.isConfirmed) return false;
     try { return responder(await api.papelera(ids, String(c.value ?? ''))); } catch { toast('error', 'No se pudo conectar con el servidor.'); return false; }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Carlos, 1-ene-2027: mientras el abogado valida los plazos, el superadministrador puede borrar pacientes de PRUEBA
+  const borrarPrueba = useCallback(async (p: FilaPaciente) => {
+    const c = await confirmar({
+      title: '¿Borrar para siempre?', icon: 'warning', confirmButtonText: 'Borrar para siempre', confirmButtonColor: '#dc2626',
+      html: `Solo para pacientes de <b>prueba</b>. Se borran <b>${esc(p.nombreCompleto)}</b> y todo lo suyo (citas, historia, estudios, documentos y archivos). No se puede deshacer.<br><small>Lo fiscal no se borra: si tiene facturas o cobros, no se podrá.</small>`,
+      input: 'text', inputLabel: 'Escribe su nombre completo para confirmar', inputPlaceholder: p.nombreCompleto, inputAttributes: { maxlength: '200', autocomplete: 'off' },
+      inputValidator: (v) => (v.trim().replace(/\s+/g, ' ').toLowerCase() === p.nombreCompleto.trim().replace(/\s+/g, ' ').toLowerCase() ? null : 'El nombre no coincide.'),
+    });
+    if (!c.isConfirmed) return;
+    try { toast('ok', (await api.borrarPrueba(p.id, String(c.value ?? ''))).msg); refrescar(); }
+    catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo borrar.'); }
+  }, [refrescar]);
 
   return (
     <Pagina clase="min-h-0 p-0">
@@ -127,7 +140,7 @@ export function PaginaPacientes() {
           d={lista.datos} error={lista.error} recargar={lista.recargar} f={f} puede={puede} limpiar={() => poner({ ...api.FILTROS_INICIO, orden: f.orden })}
           irPagina={(page) => { poner({ page }); ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
           rapida={setRapida} abrir={(p) => abrirFicha(p.id, navegar)} editar={(p) => navegar(`/pacientes/${p.id}/editar`)} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
-          papeleraVarios={(ids) => aPapelera(ids)}
+          papeleraVarios={(ids) => aPapelera(ids)} borrarPrueba={superadmin ? (p) => void borrarPrueba(p) : undefined}
         />
       </Seccion>
 

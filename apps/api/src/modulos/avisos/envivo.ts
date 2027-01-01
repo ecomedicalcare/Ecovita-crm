@@ -1,7 +1,9 @@
-import { METODOS_COBRO, redondear2, type EnVivo } from '@ecovita/shared';
+import { METODOS_COBRO, tienePermiso, redondear2, type EnVivo } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { movimientos } from '../agenda/dinero';
+import { diaClinica } from '../tablero/dia';
 import { temasDe, type Quien } from './comun';
+import { porHora } from './envivo-horas';
 
 /**
  * Pantalla «En vivo» (av-2, plan §4.7; como la app del dueño de Toast y el «Quién está trabajando» de Square): lo de hoy
@@ -27,8 +29,12 @@ export async function enVivo(q: Quien): Promise<EnVivo> {
 
   if (temas.includes('cobros')) tareas.push((async () => {
     // Total y métodos de la misma fuente que el cierre (cobros de Ventas y de citas sin factura, menos lo anulado)
-    const [hoy, ultimos] = await Promise.all([
-      uno<{ d: string }>(`SELECT to_char(${HOY}, 'YYYY-MM-DD') AS d`).then((x) => movimientos(x!.d, x!.d)),
+    const dias = (await uno<{ d: string; a: string; t: string }>(`SELECT to_char(${HOY}, 'YYYY-MM-DD') AS d, to_char(${HOY} - 7, 'YYYY-MM-DD') AS a,
+      to_char(now() AT TIME ZONE '${ZONA}', 'HH24:MI:SS') AS t`))!;
+    const [hoy, antes, ultimos, pend] = await Promise.all([
+      movimientos(dias.d, dias.d),
+      // El mismo día de la semana pasada: se compara contra lo cobrado hasta esta misma hora
+      movimientos(dias.a, dias.a),
       sel<{ id: number; hora: string; monto: number; moneda: string; metodo: string; cliente: string; cajero: string; documento: string }>(`SELECT * FROM (
           SELECT c.id::int AS id, to_char(c.fecha AT TIME ZONE '${ZONA}', 'HH24:MI') AS hora, c.monto::float AS monto, d.moneda, c.metodo, d.cliente_nombre AS cliente,
             ${nombreUsuario('c.creado_por')} AS cajero, coalesce(d.ncf, d.numero, '') AS documento, c.fecha AS t
@@ -39,14 +45,20 @@ export async function enVivo(q: Quien): Promise<EnVivo> {
           FROM agenda.cita_pagos p JOIN agenda.citas ci ON ci.id = p.cita_id WHERE p.deleted_at IS NULL AND p.anulado_en IS NULL AND ${esHoy('p.creado_en')}
             AND NOT EXISTS (SELECT 1 FROM ventas.documentos vd WHERE vd.cita_id = p.cita_id AND vd.tipo = 'factura' AND vd.estado <> 'anulada' AND vd.deleted_at IS NULL)
         ) x ORDER BY t DESC LIMIT 25`),
+      // Atendidas hoy y sin cobrar (misma regla que el Resumen de la Agenda)
+      uno<{ n: number; m: number }>(`SELECT count(*)::int AS n, coalesce(sum(c.costo_final), 0)::float AS m FROM agenda.citas c
+        WHERE c.deleted_at IS NULL AND ${esHoy('c.fecha')} AND c.estado = 'completada' AND c.pagado_at IS NULL AND c.costo_final > 0`),
     ]);
     const metodos = METODOS_COBRO.map(([k]) => {
       const f = hoy.filter((m) => m.metodo === k);
       return { metodo: k as string, total: redondear2(f.reduce((a, m) => a + m.monto, 0)), cobros: f.filter((m) => m.monto > 0).length };
     }).filter((m) => m.cobros > 0 || m.total !== 0);
     r.cobros = { total: redondear2(metodos.reduce((a, m) => a + m.total, 0)), cantidad: hoy.filter((m) => m.monto > 0).length, metodos,
-      ultimos: ultimos.map(({ t: _t, ...x }: typeof ultimos[number] & { t?: unknown }) => ({ ...x, cliente: abreviar(x.cliente) })) };
+      ultimos: ultimos.map(({ t: _t, ...x }: typeof ultimos[number] & { t?: unknown }) => ({ ...x, cliente: abreviar(x.cliente) })),
+      ...porHora(hoy, antes, dias.t), por_cobrar: { citas: pend?.n ?? 0, monto: redondear2(pend?.m ?? 0) } };
   })());
+
+  if (tienePermiso(q.claims.permisos, q.claims.rol, 'puede_ver_citas')) tareas.push(diaClinica().then((x) => { r.dia = x; }));
 
   if (temas.includes('anulaciones')) tareas.push((async () => {
     r.excepciones = await sel<{ tipo: string; hora: string; monto: number; detalle: string; quien: string }>(`

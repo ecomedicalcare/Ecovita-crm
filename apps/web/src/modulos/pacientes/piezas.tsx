@@ -25,6 +25,8 @@ export interface AccionesFila {
   editar: (p: FilaPaciente) => void;
   desactivar: (p: FilaPaciente) => void;
   papelera: (p: FilaPaciente) => void;
+  /** Solo el superadministrador: borrar para siempre un paciente de prueba (Carlos, 1-ene-2027). */
+  borrarPrueba?: (p: FilaPaciente) => void;
 }
 
 const CARA = 'relative grid place-items-center rounded-full object-cover font-extrabold text-white';
@@ -93,5 +95,6 @@ export function menuPaciente(btn: HTMLElement, p: FilaPaciente, puede: Permisos,
     puede.eliminar && '-',
     puede.eliminar && { txt: 'Desactivar', ico: 'user-x', fn: () => acc.desactivar(p) },
     puede.eliminar && { txt: 'Mover a la papelera', ico: 'trash-2', danger: true, fn: () => acc.papelera(p) },
+    !!acc.borrarPrueba && { txt: 'Borrar para siempre (prueba)', ico: 'trash', danger: true, fn: () => acc.borrarPrueba?.(p) },
   ]);
 }

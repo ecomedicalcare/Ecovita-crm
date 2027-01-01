@@ -1,10 +1,10 @@
 /**
- * Flujo 86 · Versión anterior de una receta corregida (auditoría de seguridad, Nivel 4): al corregir se guarda entera
+ * Flujo 87 · Versión anterior de una receta corregida (auditoría de seguridad, Nivel 4): al corregir se guarda entera
  * como estaba, guardar sin cambios no crea otra y se lee desde el visor. Datos FICTICIOS.
  */
 import { expect, test } from '@playwright/test';
 import type { DocFila, PaginaDocs, VersionDoc } from '@ecovita/shared';
-import { entrar, hoy, sesion } from './api';
+import { CLAVE, entrar, hoy, sesion } from './api';
 
 test('corregir una receta guarda cómo estaba y se puede leer', async ({ page, request }) => {
   const s = await sesion(request), apellido = `Version ${Date.now().toString(36)}`;
@@ -33,4 +33,9 @@ test('corregir una receta guarda cómo estaba y se puede leer', async ({ page, r
   const v = page.getByRole('dialog', { name: /Versiones anteriores/ });
   await expect(v).toContainText('1 tableta');
   await expect(v).toContainText('Versión 1');
+
+  // Un paciente de prueba se puede borrar entero, con las versiones guardadas de sus recetas
+  const { pase } = await s.enviar('perfil/confirmar', { password: CLAVE });
+  const borrar = await request.post('/api/papelera/borrar_paciente_prueba', { headers: { ...s.headers, 'X-Confirmacion': pase }, data: { id: pac.id, nombre: `Prueba ${apellido}` } });
+  expect(borrar.status(), await borrar.text()).toBe(200);
 });

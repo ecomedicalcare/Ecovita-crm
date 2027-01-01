@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { tienePermiso, type PermisoPedido } from './permisos.js';
+import type { DiaClinica } from './dia-clinica.js';
 
 /**
  * Avisos al celular (plan docs/plan-avisos-tiempo-real.md, aprobado por Carlos el 30-dic-2026 «con los ajustes»).
@@ -97,7 +98,15 @@ export interface EnVivo {
     total: number; cantidad: number;
     metodos: { metodo: string; total: number; cobros: number }[];
     ultimos: { id: number; hora: string; monto: number; moneda: string; metodo: string; cliente: string; cajero: string; documento: string }[];
+    /** Cobrado en cada hora de hoy y en la misma hora del mismo día de la semana pasada. */
+    horas: { h: number; hoy: number; antes: number }[];
+    /** Lo cobrado el mismo día de la semana pasada hasta esta misma hora (comparación justa a media jornada). */
+    antes_a_esta_hora: number;
+    /** Citas de hoy ya atendidas que no se han cobrado. */
+    por_cobrar: { citas: number; monto: number };
   };
+  /** Cómo avanza el día (con el permiso de ver citas). */
+  dia?: DiaClinica;
   excepciones?: { tipo: string; hora: string; monto: number; detalle: string; quien: string }[];
   caja?: { numero: string; usuario: string; estado: string; abierta: string; diferencia: number | null }[];
   asistencia?: { nombre: string; entrada: string; salida: string; dentro: boolean }[];

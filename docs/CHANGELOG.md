@@ -7,12 +7,31 @@
 - Seguridad, cuarta parte (sin migración): N4-12, `perfil/cambioCorreo.ts` (enlace firmado de 24 h; `verificar-correo` atiende los dos tipos). N2-06,
   el perfil de médico propio nace inactivo y sin permisos, lo activa otra persona (`medicos/guardar.ts`) y avisa (`crear_mi_perfil_medico`); `ES_FIRMABLE`
   pide médico activo. N4-13, `Topes.diaTodos` y `dia` se cuentan con el candado en `apartar`. N5-07, `npm ci --ignore-scripts` en GitHub y lista de
-  componentes (SBOM) en cada despliegue. N8-05, `docs/plazos-seguridad.md`. Pruebas `seguridad-cuentas-ia.test.ts` y flujo 87.
-- Seguridad, tercera parte (migración 190 `documentos.indicacion_versiones`): N4-03, `docmed/versiones.ts` guarda la receta u orden entera antes de
+  componentes (SBOM) en cada despliegue. N8-05, `docs/plazos-seguridad.md`. Pruebas `seguridad-cuentas-ia.test.ts` y flujo 88.
+- Seguridad, tercera parte (migración 191 `documentos.indicacion_versiones`): N4-03, `docmed/versiones.ts` guarda la receta u orden entera antes de
   corregirla, en la misma transacción; no se cambia ni se borra; se lee en `GET /api/docmed/versiones`. N2-07, `lib/claves.ts` (una clave por uso,
   HKDF) y `JWT_ACCESS_SECRET_ANTERIOR`, `JWT_REFRESH_SECRET_ANTERIOR`, `MI_CITA_SECRET_ANTERIOR` para cambiar secretos sin sacar a nadie. N3-12 y N8-04, `lib/salida.ts`:
   toda llamada a una dirección de Configuración usa `salir()`. N3-09, `conTope` en `conAuth`. N8-01, `lib/auth/rechazos.ts`. N8-02, tope del padrón.
-  N8-03, N4-07 y N2-11. `SALIDA_LOCAL=1` solo en las pruebas. Pruebas `seguridad-claves-salida.test.ts` y flujo 86.
+  N8-03, N4-07 y N2-11. `SALIDA_LOCAL=1` solo en las pruebas. Pruebas `seguridad-claves-salida.test.ts` y flujo 87.
+- Papelera pap-1 (solo lectura, sin pantalla todavía): registro `TIPOS_PAPELERA` en `packages/shared/src/papelera.ts` (16
+  pestañas, 21 tipos, permisos por pestaña), SQL de cada tipo en `apps/api/src/modulos/papelera/tipos-sql.ts` (protección por
+  estado: `expediente`, `plazo_anios`, `ninguna`) y `GET /api/papelera/{resumen,lista,detalle}`. Migración **190**:
+  `motivo_borrado` en `finanzas.ars` y `finanzas.contactos`, `deleted_by` en `inventario.almacenes` y `clinico.paciente_seguros`,
+  `archivado_en` en las 21 tablas (P2), tabla `sistema.papelera_plazos` (P1; la Agenda toma `papelera_citas_dias`) e índices
+  parciales. Pruebas: vitest del registro y e2e `86-papelera` (las 16 pestañas con datos ficticios y permisos).
+- Papelera: `POST /api/papelera/borrar_paciente_prueba` (Carlos, 1-ene-2027, mientras el abogado valida los plazos): solo
+  superadmin, con `exigirConfirmacion` y el nombre escrito. `papelera/borrar-prueba.ts` sigue las llaves foráneas desde
+  el paciente, borra de lo hondo hacia arriba en una transacción y quita sus archivos del disco; se niega si toca ventas,
+  contabilidad, reclamos a ARS o citas con asiento. Queda en la bitácora (`paciente_borrado_definitivo`). Menú ⋯ de Pacientes.
+- Papelera pap-0 (sin código de producción): ficha `docs/modulos/papelera.md` con la revisión tabla por tabla de las 16 pestañas,
+  `docs/papelera-plazos-legales.md` (borrador de `asesor-legal`: tres clases de protección y protección por estado) y el boceto
+  `/kit` › «Boceto: Papelera» (`modulos/kit/papelera/`, datos ficticios). Carlos aprobó el boceto (1-ene-2027).
+- En vivo y Panel TV rehechos (pedido de Carlos: datos útiles para administración, gráficas e interacción). Sin migración.
+  `tablero/dia.ts` (`diaClinica`: estados con sala de espera, espera, citas por hora y semana pasada; sin nombres ni montos)
+  lo usan `/api/avisos/en_vivo` (campo `dia`, con `puede_ver_citas`) y `/api/dashboard/tv` (`DatosDash.dia`). Cobros de En vivo
+  suman `horas`, `antes_a_esta_hora` (`avisos/envivo-horas.ts`) y `por_cobrar`. Pieza nueva `components/ecognia/BarraDia`
+  (en /kit). TV: `inicio/tv/useRotacion.ts` (puntos con progreso, deslizar), `CifraTv` (cuenta), `tarjetasTv.tsx`; utilidades
+  `progreso-panel-tv`, `tramo-vivo` y `animate-vivo-nuevo` en `tokens-dashboard.css`. Prueba `envivo-dia.test.ts`.
 - Comunicación, ronda 1 «Messenger» (migración 189; canal `messenger`, apagado): mismo webhook `/api/publico/meta` (`object: 'page'`, solo la página
   conectada), `directo()` en `conversaciones/webhook.ts` para Instagram y Messenger, postback «Empezar» como saludo y entregas. Envío con
   `messaging_type: RESPONSE`. Aviso de privacidad 2027.01.3: nombra Instagram y Messenger. Pruebas en `eco-8b-conversaciones.test.ts` y flujo 65.
