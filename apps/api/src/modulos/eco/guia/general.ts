@@ -44,7 +44,7 @@ export const GENERAL: Tema[] = [
     pasos: ['Abre a Eco.', 'Toca la **campana** de arriba para apagarlos o encenderlos, junto con mis mensajes. Solo cambia para ti.'], relacionadas: ['general.eco'] },
   { ...base, id: 'general.hablarle', titulo: 'Hablarle a Eco por voz',
     frases: ['hablarle a eco por voz', 'hablar con eco', 'usar el microfono con eco', 'eco no me escucha', 'preguntar por voz', 'microfono de eco', 'dictarle a eco'],
-    texto: 'Toca el micrófono junto al campo y háblame. Te entiendo en tu propio equipo: lo que dices no se graba ni sale de él. La primera vez se descargan 77 MB. Lo que cambia algo siempre te lo enseño antes: di «sí, hazlo» o toca el botón.',
+    texto: 'Toca el micrófono junto al campo y háblame. No hay que descargar nada. Lo que dices lo pasa a texto ElevenLabs o tu navegador, según lo que eligió la clínica, y Ecognia no guarda el audio. Lo que cambia algo siempre te lo enseño antes: di «sí, hazlo» o toca el botón.',
     pasos: ['Abre a Eco y toca el micrófono, al lado de **Preguntar**.', 'Si el navegador lo pide, permite usar el micrófono.', 'Di tu pregunta. Al callarte, la mando.'], relacionadas: ['general.eco', 'general.eco_a_tu_manera'] },
   { ...base, id: 'general.eco_a_tu_manera', titulo: 'Ajustar a Eco para ti',
     frases: ['silenciar la voz de eco', 'ocultar el globito para mi', 'esconder la esfera de eco', 'no quiero ver la esfera', 'ajustar a eco a mi manera', 'que eco no hable en voz alta', 'cambiar donde veo la esfera'],

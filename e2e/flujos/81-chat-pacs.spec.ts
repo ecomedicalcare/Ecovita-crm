@@ -127,6 +127,8 @@ test('el chat de PACS: por partes, parar, editar, repetir, cambios a la vista, f
   await panel.getByRole('button', { name: 'Nueva conversación' }).click();
   await campo.fill('Segunda charla'); await campo.press('Enter');
   await expect(charla.getByText(/en 6 meses, respuesta \d+\./)).toHaveCount(1);
+  // Se guarda al terminar la respuesta, no al verse el texto
+  await expect(panel.getByRole('button', { name: 'Enviar' })).toBeVisible();
   const h = await s.leer<{ conversaciones: unknown[]; mensajes: { parada?: boolean }[] }>(`pacs/ia_historial?id=${e.id}`);
   expect(h.conversaciones).toHaveLength(2);
   await panel.getByRole('button', { name: 'Conversaciones de este estudio' }).click();

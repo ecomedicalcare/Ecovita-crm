@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Apilado, Boton, CampoArea, Icono, MiniMedidor, Modal } from '@/kit';
 import { cn } from '@/lib/utils';
 import { NOTA } from '../tesoreria/clases';
-import { escuchar } from './captura';
+import { escuchar } from '@/lib/dictado';
 
 /**
  * Las tres capas de captura del CRM: el escaneo (pasos subir → leer → clasificar con su barra), el dictado (orbe que

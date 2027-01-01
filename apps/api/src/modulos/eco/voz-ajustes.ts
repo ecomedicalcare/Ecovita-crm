@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { VOZ_DE_FABRICA, ajustesVozSchema, esSuperAdmin, esferaDe, guardarVozSchema, type AjustesVozEco, type IdentidadEco, type PanelAspecto, type PanelVozEco } from '@ecovita/shared';
+import { ECO_OIDO, VOZ_DE_FABRICA, ajustesVozSchema, esSuperAdmin, esferaDe, guardarVozSchema, type AjustesVozEco, type IdentidadEco, type PanelAspecto, type PanelVozEco } from '@ecovita/shared';
 import { cifrar, descifrar } from '@/lib/cifrado';
 import { HttpError } from '@/lib/http';
 import { ej, tx, uno } from '@/lib/pg';
@@ -9,6 +9,7 @@ import type { Quien } from '../agenda/comun';
 import { registrarLog } from '../perfil/registro';
 import { ajustesAspecto, personalDe } from './aspecto-ajustes';
 import { ajustesGlobo } from './globo-ajustes';
+import { ultimaFalla, usadoMs } from './oido-uso';
 import { INICIO_MES } from '../ia/uso';
 
 /** eco-9 · El nombre, la personalidad y la voz de Eco. La clave de ElevenLabs se guarda cifrada y nunca sale de la API. */
@@ -40,17 +41,20 @@ export async function elevenLista(): Promise<{ a: AjustesVozEco; clave: string; 
   return clave ? { a, clave, voz } : null;
 }
 
+/** ¿Lo que se dice lo entiende ElevenLabs? Encendido, con clave y con minutos para la frase más larga. */
+const oidoEnNube = async (a: AjustesVozEco) => a.oido && a.oido_motor === 'elevenlabs' && !!(await claveEleven()) && (await usadoMs()) + ECO_OIDO.segundos * 1000 <= a.oido_tope * 60_000;
+
 /** Con `uid`, lo que esa persona cambió para sí misma manda sobre lo de la clínica. */
 export async function identidad(uid?: number): Promise<IdentidadEco> {
   const [a, { esfera, personal }, { sitio }, mio] = await Promise.all([ajustesVoz(), ajustesAspecto(), ajustesGlobo(), uid ? personalDe(uid) : null]);
   const serie = createHash('sha256').update(JSON.stringify([a.eleven[a.personaje]?.id, a.modelo, a.nombre, a.pronunciacion])).digest('base64url').slice(0, 12);
-  return { serie, nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion, sitio: { ...sitio, ...mio?.sitio }, esfera: esferaDe(esfera, a.personaje), callada: !!mio?.sin_voz, personal, oido: a.oido };
+  return { serie, nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion, sitio: { ...sitio, ...mio?.sitio }, esfera: esferaDe(esfera, a.personaje), callada: !!mio?.sin_voz, personal, oido: a.oido, oido_nube: await oidoEnNube(a) };
 }
 
 export async function leerVoz(): Promise<PanelVozEco> {
-  const [ajustes, clave, u] = await Promise.all([ajustesVoz(), claveEleven(), uno<{ letras: string; repetidas: string }>(`SELECT coalesce(sum(letras) FILTER (WHERE estado <> 'fallo'), 0) AS letras,
+  const [ajustes, clave, ms, falla, u] = await Promise.all([ajustesVoz(), claveEleven(), usadoMs(), ultimaFalla(), uno<{ letras: string; repetidas: string }>(`SELECT coalesce(sum(letras) FILTER (WHERE estado <> 'fallo'), 0) AS letras,
     count(*) FILTER (WHERE estado = 'guardado') AS repetidas FROM sistema.eco_voz_uso WHERE creado_en >= ${INICIO_MES}`)]);
-  return { ajustes, con_clave: !!clave, uso: { letras: Number(u?.letras ?? 0), repetidas: Number(u?.repetidas ?? 0) } };
+  return { ajustes, con_clave: !!clave, uso: { letras: Number(u?.letras ?? 0), repetidas: Number(u?.repetidas ?? 0) }, oido: { minutos: Math.ceil(ms / 60_000), falla } };
 }
 
 export async function guardarVoz(q: Quien, cuerpo: unknown, p: Peticion) {
