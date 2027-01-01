@@ -1,4 +1,5 @@
 import { sel, uno } from '@/lib/pg';
+import { volverDeLaPapelera } from '@/lib/borrado';
 import type { Peticion } from '../acceso/registro';
 import { CONTROL, DESDE, err, exigir, filtrosDe, log, puede, s, where, type Quien } from './comun';
 
@@ -47,4 +48,11 @@ export async function eliminarNotas(q: Quien, i: In, p: Peticion) {
   if (!r.length) throw err('Nota no encontrada.', 404, 'no_encontrado');
   await log(q, 'eliminar_nota', `${r.length === 1 ? `Nota ${r[0]!.codigo}` : `${r.length} notas`} enviada(s) a la papelera`, p, ids.length === 1 ? ids[0] : undefined);
   return { ok: true, n: r.length, msg: r.length === 1 ? `Nota ${r[0]!.codigo} enviada a la papelera.` : `${r.length} notas enviadas a la papelera.` };
+}
+
+/** Restaurar desde la Papelera general (pap-2). Sin revisar permisos: los revisa quien llama. */
+export async function devolverNota(q: Quien, id: number, p: Peticion) {
+  if (!(await volverDeLaPapelera('clinico.notas_evolucion', id))) return false;
+  await log(q, 'restaurar_nota', `Nota #${id} de vuelta de la papelera`, p, id);
+  return true;
 }

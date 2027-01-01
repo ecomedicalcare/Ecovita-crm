@@ -57,8 +57,13 @@ export async function restaurarEmp(q: Quien, ids: unknown, p: Peticion) {
   exigir(permisosEmp(q).eliminar, 'Solo el superadministrador restaura empresas.');
   const lista = (Array.isArray(ids) ? ids : []).map(Number).filter((x) => Number.isInteger(x) && x > 0).slice(0, 200);
   if (!lista.length) throw new HttpError(400, 'No se eligió ninguna empresa.', 'sin_ids');
-  const r = await sel<{ id: number; nombre: string }>(`UPDATE ocupacional.empresas SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL
-    WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NOT NULL RETURNING id::int, nombre`, { ids: lista });
-  await registrarLog(q.uid, 'restaurar', 'empresas', `${r.length} empresa(s) restaurada(s): ${r.map((x) => x.nombre).join(', ')}`, p);
+  const r = await devolverEmpresas(q, lista, p);
   return { restauradas: r.length, mensaje: r.length === 1 ? `«${r[0]!.nombre}» restaurada.` : `${r.length} empresas restauradas.` };
+}
+/** Sin revisar permisos: los revisa quien llama (esta papelera o la general, pap-2). */
+export async function devolverEmpresas(q: Quien, ids: number[], p: Peticion) {
+  const r = await sel<{ id: number; nombre: string }>(`UPDATE ocupacional.empresas SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL
+    WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NOT NULL RETURNING id::int, nombre`, { ids });
+  if (r.length) await registrarLog(q.uid, 'restaurar', 'empresas', `${r.length} empresa(s) restaurada(s): ${r.map((x) => x.nombre).join(', ')}`, p);
+  return r;
 }

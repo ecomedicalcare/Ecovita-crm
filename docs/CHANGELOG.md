@@ -14,6 +14,12 @@
   HKDF) y `JWT_ACCESS_SECRET_ANTERIOR`, `JWT_REFRESH_SECRET_ANTERIOR`, `MI_CITA_SECRET_ANTERIOR` para cambiar secretos sin sacar a nadie. N3-12 y N8-04, `lib/salida.ts`:
   toda llamada a una dirección de Configuración usa `salir()`. N3-09, `conTope` en `conAuth`. N8-01, `lib/auth/rechazos.ts`. N8-02, tope del padrón.
   N8-03, N4-07 y N2-11. `SALIDA_LOCAL=1` solo en las pruebas. Pruebas `seguridad-claves-salida.test.ts` y flujo 87.
+- Papelera pap-2 (API, sin pantalla todavía): `POST /api/papelera/restaurar` en los 21 tipos, hasta 100 a la vez.
+  `papelera/restaurar.ts` llama a la función de cada módulo (`devolver…`, separada de la que revisa permisos); `lib/borrado.ts` ›
+  `volverDeLaPapelera`; `agenda/restaurar.ts` y `historia/restaurar.ts` nuevos. Choques por tipo en `tipos-sql.ts`. Las cuentas de
+  usuario solo las restaura quien gestiona usuarios. Sin migración. Al volver una
+  cita completada, su reclamo a la ARS y sus órdenes van en la misma transacción (también en el «Deshacer»); al volver una alergia
+  o vacuna se quita su «no aplica». Pruebas: vitest del registro y e2e `89-papelera-restaurar` y `90-papelera-efectos`.
 - Papelera pap-1 (solo lectura, sin pantalla todavía): registro `TIPOS_PAPELERA` en `packages/shared/src/papelera.ts` (16
   pestañas, 21 tipos, permisos por pestaña), SQL de cada tipo en `apps/api/src/modulos/papelera/tipos-sql.ts` (protección por
   estado: `expediente`, `plazo_anios`, `ninguna`) y `GET /api/papelera/{resumen,lista,detalle}`. Migración **190**:

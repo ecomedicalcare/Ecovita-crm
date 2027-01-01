@@ -91,7 +91,7 @@ export async function restaurar(yo: number, ids: number[], p: Peticion): Promise
     );
     if (choca) continue;
     await ej(
-      'UPDATE seguridad.usuarios SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, activo = true, intentos_fallidos = 0, bloqueado_hasta = NULL, actualizado_por = :yo WHERE id = :id',
+      'UPDATE seguridad.usuarios SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL, activo = true, intentos_fallidos = 0, bloqueado_hasta = NULL, actualizado_por = :yo WHERE id = :id',
       { id, yo },
     );
     n++;

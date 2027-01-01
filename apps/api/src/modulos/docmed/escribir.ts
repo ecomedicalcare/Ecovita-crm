@@ -179,10 +179,15 @@ export async function papelera(q: Quien, i: In, p: Peticion) {
 export async function restaurar(q: Quien, i: In, p: Peticion) {
   exigir(puede(q, 'puede_restaurar_indicaciones'), 'No tienes permiso para restaurar documentos.');
   const ids = [...new Set((Array.isArray(i.ids) ? i.ids : [i.id]).map(Number).filter((x) => x > 0))].slice(0, 200);
-  const r = await sel<{ id: number; numero_indicacion: string }>(`UPDATE documentos.indicaciones SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL
+  const r = await devolverIndicaciones(q, ids, p);
+  if (!r.length) throw err('No se puede restaurar: ya no está en la papelera o su consulta se descartó.', 409, 'sin_consulta');
+  return { ok: true as const, msg: r.length === 1 ? `${r[0]!.numero_indicacion} restaurado.` : `${r.length} documentos restaurados.` };
+}
+/** Sin revisar permisos: los revisa quien llama (esta papelera o la general, pap-2). */
+export async function devolverIndicaciones(q: Quien, ids: number[], p: Peticion) {
+  const r = await sel<{ id: number; numero_indicacion: string }>(`UPDATE documentos.indicaciones SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL
       WHERE id IN (:ids) AND deleted_at IS NOT NULL
     AND (consulta_id IS NULL OR EXISTS (SELECT 1 FROM clinico.hc_consultas k WHERE k.id = consulta_id AND k.deleted_at IS NULL)) RETURNING id::int, numero_indicacion`, { ids: ids.length ? ids : [0] });
   for (const x of r) await log(q, 'restaurar', `Documento ${x.numero_indicacion} restaurado de la papelera`, p, x.id);
-  if (!r.length) throw err('No se puede restaurar: ya no está en la papelera o su consulta se descartó.', 409, 'sin_consulta');
-  return { ok: true as const, msg: r.length === 1 ? `${r[0]!.numero_indicacion} restaurado.` : `${r.length} documentos restaurados.` };
+  return r;
 }

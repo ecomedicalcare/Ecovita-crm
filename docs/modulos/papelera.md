@@ -81,6 +81,31 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
   - Usuarios y Empresas solo se ven con la papelera general o siendo superadministrador (eliminarlos es solo suyo hoy).
   - Los plazos legales siguen siendo el borrador de `asesor-legal`: lo revisa un abogado antes de pap-4 (borrar para siempre).
 
+## Hecho en pap-2 (1-ene-2027)
+- **API** `POST /api/papelera/restaurar` `{ elementos: [{ tipo, id }] }`, de 1 a 100 y de varias pestañas a la vez. Con uno solo
+  contesta el error; en lote vuelve lo que puede y dice en `fallidos` qué no volvió y por qué. Un doble clic no falla.
+- **Cada tipo vuelve con la función de su módulo** (`papelera/restaurar.ts` › `DEVOLVER`): sus efectos y su bitácora son los
+  mismos que en el módulo (el ítem toma el siguiente número). Se escribió la que faltaba en Pacientes, PACS, Evaluación, Notas, Consultorio, Historia, Inventario, Seguros y Contactos.
+- **Cascada:** el paciente vuelve con la historia que se fue en el mismo borrado (y su puesto en la empresa si lo quitó un lote de
+  nómina). Lo borrado antes por su cuenta se queda. En un lote, el paciente, la historia y la consulta van primero.
+- **Choques** (en `detalle` y al restaurar): su paciente, historia, consulta o evaluación sigue en la papelera; documento, RNC,
+  código, nombre, usuario o correo que ya usa otro activo; la hora de la cita que ya tomó otra; la orden con otro registro o con
+  la factura anulada; la nota de una consulta de control.
+- **Nada vuelve a medias:** la cita completada vuelve con su reclamo a la ARS y con las órdenes y estudios de lo que la ARS cubre al
+  100 %, en la misma transacción; también con el «Deshacer» de la Agenda. Si no se pueden descontar sus insumos, se avisa.
+- **Alergias y vacunas:** al volver, quitan la marca «Niega alergias» (o «sin vacunas») que se haya puesto mientras tanto.
+- **Permisos:** el general, el del módulo, o lo propio en 24 h (P3). Sin permiso se contesta lo mismo exista o no el elemento.
+- **Diferencia con el plan §6 (por confirmar con Carlos):** «Restaurar elementos» no restaura **cuentas de usuario**, porque devuelve
+  el acceso con todos sus permisos. Solo lo hace quien gestiona usuarios (`soloModulo` en el registro).
+- **Por decidir con Carlos (hoy se queda como estaba):**
+  - Una cita agendada como **sobrecupo** no vuelve desde la Papelera mientras la otra siga a esa hora; el «Deshacer» de la Agenda sí
+    la devuelve. Propuesta: dejar que quien tiene permiso de sobrecupo la restaure igual.
+  - Una **cuenta o un ítem que estaba desactivado** antes de borrarse vuelve activo. Propuesta: que vuelva como estaba.
+  - Una **evaluación anulada** no cuenta como expediente protegido (la nota anulada sí): decidirlo antes de pap-4.
+- **Pendiente:** dos personas que crean y restauran la misma cédula en el mismo instante podrían dejar dos fichas (pap-3 o pap-4);
+  con la retención automática de PACS encendida, un estudio viejo que se restaura vuelve a la papelera en la siguiente
+  pasada (pap-6). Seguros todavía no tiene «Enviar a la papelera» (pap-5).
+
 ## Borrar pacientes de prueba (Carlos, 1-ene-2027)
 - «Mientras se valida con el abogado, una forma de eliminar los pacientes de prueba, solo superadmin.» Es la única excepción a
   P2: menú ⋯ de la fila en Pacientes › «Borrar para siempre (prueba)», contraseña confirmada y nombre completo escrito.
@@ -104,7 +129,7 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 
 ### Acciones (API `papelera/[accion]`)
 - [x] `resumen` · `lista` · `detalle` — `puede_ver_papelera` o el permiso de la pestaña (pap-1).
-- [ ] `restaurar` (cascada y choques) — `puede_restaurar_citas` o el de la pestaña; quien borró, 24 h (P3).
+- [x] `restaurar` (cascada y choques) — `puede_restaurar_citas` o el de la pestaña; quien borró, 24 h (P3) (pap-2).
 - [ ] `borrar` y `vaciar` (con archivos) — `puede_eliminar_permanente` / `puede_vaciar_papelera`; nunca lo protegido.
 - [ ] Todo a la bitácora (enviar, restaurar, borrar, vaciar, exportar).
 

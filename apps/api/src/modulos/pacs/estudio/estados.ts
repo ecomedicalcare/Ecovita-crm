@@ -2,6 +2,7 @@ import { fin13Activo } from '../../clinico/ordenes';
 import { exigirNoAnulado } from '../../clinico/anular';
 import { ESTADOS_PACS, ESTADO_PACS, type EstadoPacs } from '@ecovita/shared';
 import { ej, num, tx, uno } from '@/lib/pg';
+import { volverDeLaPapelera } from '@/lib/borrado';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 
@@ -91,4 +92,11 @@ async function entregarAMano(q: Quien, e: { id: number; numero: string }, destin
   });
   await log(q, 'pacs_estado', `Estudio ${e.numero} → Entregado (a mano: ${destino || 'en persona'})`, p, e.id);
   return { ok: true, estado: 'entregado' as const, msg: 'Estudio marcado como entregado.' };
+}
+
+/** Restaurar desde la Papelera general (pap-2): vuelve con sus imágenes y su informe. Sin revisar permisos: los revisa quien llama. */
+export async function devolverEstudio(q: Quien, estudioId: number, p: Peticion) {
+  if (!(await volverDeLaPapelera('pacs.estudios', estudioId))) return false;
+  await log(q, 'pacs_estudio_restaurar', `Estudio #${estudioId} de vuelta de la papelera`, p, estudioId);
+  return true;
 }
