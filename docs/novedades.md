@@ -11,17 +11,17 @@
 > «En camino» es lo que falta por mejorar o se está haciendo; se quita de ahí cuando se publica.
 
 ## En camino
+- Mejora · Vista Aplicaciones: los demás módulos irán recibiendo su menú propio, uno a la vez.
+- Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
+- Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
+
+## 1-ene-2027
 - Nuevo · Conversaciones: cada conversación puede tener una persona que la lleva, etiquetas y notas internas que el paciente no ve. Se
   busca también por lo que dijo y se ve cuánto lleva esperando.
 - Nuevo · Conversaciones: la cita se crea al lado, sin salir del mensaje. Pasadas 24 horas se puede escribir por WhatsApp con una
   plantilla aprobada.
 - Nuevo · Conversaciones: los mensajes aparecen al momento y hay cifras de la semana. La IA puede sugerir una respuesta, que nunca se
   envía sola; viene apagada.
-- Mejora · Vista Aplicaciones: los demás módulos irán recibiendo su menú propio, uno a la vez.
-- Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
-- Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
-
-## 1-ene-2027
 - Nuevo · Base de datos: el superadministrador ve con qué versión de Node.js corre Ecognia y en qué carpeta está.
 - Nuevo · Informes de imágenes: el chat con la IA va escribiendo la respuesta delante de ti. Se puede parar, pedir de nuevo o
   cambiar la pregunta, dictarla y tener varias conversaciones por estudio.
