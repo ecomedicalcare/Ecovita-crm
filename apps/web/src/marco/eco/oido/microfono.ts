@@ -1,6 +1,6 @@
 /**
- * eco-13 · Graba lo que dice la persona hasta que se calla (o toca el botón). Lo grabado solo existe en memoria: no se guarda ni
- * se manda a ningún sitio.
+ * eco-13 · Graba lo que dice la persona hasta que se calla (o toca el botón). Lo grabado solo existe en memoria: se manda a pasar a
+ * texto (`index.ts`) y se olvida.
  */
 const CADA_MS = 60, CALLADO_MS = 1400, SIN_VOZ_MS = 7000, TOPE_MS = 25_000, HABLO_MS = 180, HZ = 16_000;
 export interface Grabacion {

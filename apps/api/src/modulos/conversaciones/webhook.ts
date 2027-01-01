@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CanalChat, EstadoMensajeChat } from '@ecovita/shared';
+import { leerAccion } from './formato';
 
 /** eco-8b · Lo que manda Meta: revisar la firma y sacar los mensajes. Puro. */
 export function firmaValida(crudo: string, firma: string | null, secretos: readonly string[]): boolean {
@@ -17,7 +18,7 @@ export interface Entrante {
   adjunto: boolean; en: Date;
 }
 export interface Aviso { externo: string; estado: EstadoMensajeChat; error: string | null }
-export interface Eco { contacto: string; externo: string; texto: string }
+export interface Eco { canal: CanalChat; contacto: string; externo: string; texto: string }
 export interface Lote { entrantes: Entrante[]; avisos: Aviso[]; ecos: Eco[]; borrados: string[] }
 
 type O = Record<string, unknown>;
@@ -50,22 +51,34 @@ function whatsapp(cuerpo: O, numero: string, r: Lote) {
   }
 }
 
-function instagram(cuerpo: O, r: Lote) {
+/** Instagram y Messenger mandan lo mismo. `pagina`: en Messenger solo entra lo de la página conectada. */
+function directo(canal: 'instagram' | 'messenger', cuerpo: O, r: Lote, pagina = '') {
   for (const e of l(cuerpo.entry)) for (const x of l(e.messaging)) {
+    if (pagina && t(e.id) !== pagina) continue;
+    for (const mid of Array.isArray(o(x.delivery).mids) ? (o(x.delivery).mids as unknown[]) : []) if (t(mid)) r.avisos.push({ externo: t(mid), estado: 'entregado', error: null });
+    // «Empezar» abre la conversación como un saludo; otro botón de la página (menú, preguntas) vale como si lo hubiera escrito
+    const p = o(x.postback);
+    if (x.postback && t(o(x.sender).id)) {
+      const quien = t(o(x.sender).id), titulo = t(p.title) || 'Empezar', accion = t(p.payload);
+      const boton = leerAccion(accion) ? accion : /^(empezar|comenzar|get started)$/i.test(titulo.trim()) ? 't:Hola' : null;
+      r.entrantes.push({ canal, externo: t(p.mid) || `${quien}:${t(x.timestamp)}`, contacto: quien, meta: null, nombre: '', boton, adjunto: false, texto: titulo.slice(0, MAX), en: fecha(Number(x.timestamp)) });
+      continue;
+    }
     const m = o(x.message), externo = t(m.mid), de = t(o(x.sender).id), dicho = t(m.text), ad = l(m.attachments)[0];
     if (!externo || !de) continue;
     if (m.is_deleted) { r.borrados.push(externo); continue; }
-    // Lo que sale de la cuenta también llega: si no lo mandó Ecognia, lo escribió alguien desde la app de Instagram
-    if (m.is_echo) { r.ecos.push({ contacto: t(o(x.recipient).id), externo, texto: (dicho || '[Adjunto]').slice(0, MAX) }); continue; }
+    // Lo que sale de la cuenta también llega: si no lo mandó Ecognia, lo escribió alguien desde Instagram o desde la página
+    if (m.is_echo) { r.ecos.push({ canal, contacto: t(o(x.recipient).id), externo, texto: (dicho || '[Adjunto]').slice(0, MAX) }); continue; }
     if (!dicho && !ad && !m.is_unsupported) continue;
-    r.entrantes.push({ canal: 'instagram', externo, contacto: de, meta: null, nombre: '', boton: t(o(m.quick_reply).payload) || null, adjunto: !dicho,
+    r.entrantes.push({ canal, externo, contacto: de, meta: null, nombre: '', boton: t(o(m.quick_reply).payload) || null, adjunto: !dicho,
       texto: (dicho || `[${ADJUNTO[t(ad?.type)] ?? 'Mensaje que no se puede leer aquí'}]`).slice(0, MAX), en: fecha(Number(x.timestamp)) });
   }
 }
 
-export function leerLote(cuerpo: unknown, encendidos: { whatsapp: string | null; instagram: boolean }): Lote {
+export function leerLote(cuerpo: unknown, encendidos: { whatsapp: string | null; instagram: boolean; messenger: string | null }): Lote {
   const c = o(cuerpo), r: Lote = { entrantes: [], avisos: [], ecos: [], borrados: [] };
   if (c.object === 'whatsapp_business_account' && encendidos.whatsapp) whatsapp(c, encendidos.whatsapp, r);
-  if (c.object === 'instagram' && encendidos.instagram) instagram(c, r);
+  if (c.object === 'instagram' && encendidos.instagram) directo('instagram', c, r);
+  if (c.object === 'page' && encendidos.messenger) directo('messenger', c, r, encendidos.messenger);
   return r;
 }

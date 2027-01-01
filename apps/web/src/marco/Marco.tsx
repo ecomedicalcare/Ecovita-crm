@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { ORDEN_CELULAR } from '@/kit/goo/secciones';
 
 /** Barra del módulo de la vista aplicaciones (map-3): perezosa, solo la baja quien navega así (presupuesto de peso). */
+const ConfirmarIdentidad = lazy(() => import('./cuenta/ConfirmarIdentidad').then((m) => ({ default: m.ConfirmarIdentidad })));
 const BarraModulo = lazy(() => import('./apps/BarraModulo').then((m) => ({ default: m.BarraModulo })));
 
 /** Margen del contenido junto al menú lateral; la vista aplicaciones (map-1) va sin él, a todo el ancho. */
@@ -99,6 +100,7 @@ export function Marco() {
         <Callado nombre="crear"><CrearPerezosa /></Callado>
         <Callado nombre="eco"><Eco /></Callado>
         <SinConexion />
+        <Callado nombre="confirmar"><Suspense fallback={null}><ConfirmarIdentidad /></Suspense></Callado>
         <Callado nombre="privacidad"><AvisoPrivacidad /></Callado>
       </ProveedorBarra>
     </DatosMarcoCtx.Provider>

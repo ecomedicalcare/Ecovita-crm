@@ -1,4 +1,4 @@
-/** IA ronda 5 · Reservar, cambiar, cancelar y esperar dentro de WhatsApp e Instagram. Con la agenda de mentira; datos ficticios. */
+/** IA ronda 5 · Reservar, cambiar, cancelar y esperar dentro de WhatsApp, Instagram y Messenger. Con la agenda de mentira; datos ficticios. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConfigReserva } from '@ecovita/shared';
 import { citaPorChatSchema } from '@ecovita/shared';
@@ -89,8 +89,8 @@ describe('reservar por WhatsApp', () => {
   });
 });
 
-it('por Instagram pide el teléfono y la cita queda pendiente', async () => {
-  const c = chat({ canal: 'instagram', contacto: '178900001', nombre: 'ana.fic' });
+it.each(['instagram', 'messenger'])('por %s pide el teléfono y la cita queda pendiente', async (canal) => {
+  const c = chat({ canal, contacto: '178900001', nombre: 'ana.fic' });
   await di(c, HORA, true);
   expect((await di(c, 'Rosa Ficticia'))!.cita!.paso).toBe('tel');
   expect((await di(c, '555'))!.m.texto).toMatch(/10 dígitos/);

@@ -33,7 +33,7 @@ export async function responder(cuerpo: unknown, ip = ''): Promise<RespuestaRece
 
 /** `entendio`: lo que se sacó de la frase. `aviso`: por qué la IA no ayudó. `alarma`: la que vio la IA y las reglas no. */
 export interface Contestada { r: RespuestaRecepcion; tema: string | null; como: ComoEntendio; entendio: Entendido | null; aviso: string; alarma: Alarma }
-/** La misma cabeza para la página, WhatsApp e Instagram (eco-8b). `llamada`: ese canal puede pasar con una persona. */
+/** La misma cabeza para la página, WhatsApp, Instagram y Messenger (eco-8b). `llamada`: ese canal puede pasar con una persona. */
 export async function contestar(cfg: ConfigReserva, { texto, contexto, elige, idioma }: { texto: string; contexto: ContextoRecepcion; elige: number; idioma?: 'es' | 'en' }, llamada: boolean, { ia, prueba, citas }: { ia?: PedidoIa | null; prueba?: boolean; /** Ronda 5: reserva y lista de espera en el chat. */ citas?: boolean } = {}): Promise<Contestada> {
   const en = idioma === 'en', D = en ? EN : ES;
   const anotarUso = prueba ? async () => undefined : anotar;

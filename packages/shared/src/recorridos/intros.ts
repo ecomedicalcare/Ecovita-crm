@@ -50,7 +50,7 @@ export const INTROS: Readonly<Record<ClaveRecorrido, string>> = {
   item_nuevo: 'Aquí agregas un servicio o un producto a tu catálogo.',
   precios_masivos: 'Aquí cambias muchos precios de una sola vez.',
   plantillas_informe: 'Aquí guardas los textos que repites en los informes, para no escribirlos cada vez.',
-  conversaciones: 'Aquí llegan los mensajes de WhatsApp y de Instagram de tus pacientes.',
+  conversaciones: 'Aquí llegan los mensajes de WhatsApp, Instagram y Messenger de tus pacientes.',
   basedatos: 'Aquí cuidas la información del centro: la conexión y sus copias de respaldo.',
   cfg_empresa: 'Aquí va lo que identifica a tu clínica en cada documento.',
   cfg_documentos: 'Aquí decides cómo se llenan y cómo salen tus documentos clínicos.',

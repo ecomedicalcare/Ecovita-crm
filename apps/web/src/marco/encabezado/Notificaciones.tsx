@@ -73,7 +73,7 @@ function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoN
   // Tareas pendientes del usuario (pedido de Carlos, 19-nov-2026): las vencidas primero, en rojo
   if (v('tareas_vencidas') > 0) n.push({ id: 'tar_venc', tipo: 'sistema', icono: 'list-todo', tono: 'danger', texto: <>{b(v('tareas_vencidas'), 'tarea vencida', 'tareas vencidas')} sin completar</>, sub: 'Tareas · Vencidas', ruta: ruta('tareas'), ts: ahora - 240000 });
   if (v('tareas_hoy') > 0) n.push({ id: 'tar_hoy', tipo: 'sistema', icono: 'list-checks', tono: 'warn', texto: <>{b(v('tareas_hoy'), 'tarea pendiente', 'tareas pendientes')} para hoy</>, sub: 'Hoy · Tareas', ruta: ruta('tareas'), ts: ahora - 270000 });
-  // eco-8b: pacientes que esperan respuesta por WhatsApp o Instagram
+  // eco-8b: pacientes que esperan respuesta por WhatsApp, Instagram o Messenger
   if (v('conversaciones_pendientes') > 0) n.push({ id: 'conv_pend', tipo: 'sistema', icono: 'messages-square', tono: 'warn', texto: <>{b(v('conversaciones_pendientes'), 'paciente espera', 'pacientes esperan')} respuesta</>, sub: 'Conversaciones', ruta: ruta('conversaciones'), ts: ahora - 60000 });
   // pacs-m2 · F1: hallazgos críticos sin aviso registrado; lleva a la bandeja filtrada (los de más de 60 min, aparte)
   if (v('pacs_criticos') > 0) n.push({ id: 'pacs_crit', tipo: 'clinico', icono: 'triangle-alert', tono: 'danger', texto: <>{b(v('pacs_criticos'), 'hallazgo crítico sin avisar', 'hallazgos críticos sin avisar')}</>,

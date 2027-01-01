@@ -7,9 +7,9 @@ import { hashPassword } from '@/lib/auth/password';
 import { avisarUsuario } from '../acceso/correo';
 import { dosFaRequerido, politica } from '../acceso/politica';
 import { segLog, type Peticion } from '../acceso/registro';
-import { verificarTotp } from '../acceso/totp';
-import { fallo, verificarActual } from './actual';
-import { cifrarSecreto } from '@/lib/auth/secreto2fa';
+import { verificarRespaldo, verificarTotp } from '../acceso/totp';
+import { codigoFallido, fallo, verificarActual } from './actual';
+import { cifrarSecreto, descifrarSecreto } from '@/lib/auth/secreto2fa';
 
 /**
  * Verificación en dos pasos desde el perfil (iniciar_2fa, confirmar_2fa, desactivar_2fa, regenerar_codigos_respaldo).
@@ -98,12 +98,26 @@ export async function confirmar2fa(uid: number, token: string, codigoCrudo: stri
   return { success: true, mensaje: 'Verificación en dos pasos activada.', codigos };
 }
 
-export async function desactivar2fa(uid: number, pwd: string, p: Peticion): Promise<RespuestaPerfil> {
-  const u = await cuenta(uid);
-  if (!u) return { success: false, error: 'No se pudo cargar tu perfil.' };
-  if (dosFaRequerido(await politica(), u.rol)) return { success: false, error: 'La política de seguridad de la organización exige la verificación en dos pasos para tu rol.' };
+/**
+ * N2-09 (auditoría de seguridad): con la contraseña no basta para quitar los dos pasos ni para sacar códigos de respaldo nuevos;
+ * hace falta también el código de la app o uno de respaldo. Un código malo cuenta como un intento fallido de entrar.
+ */
+async function verificarAmbos(uid: number, pwd: string, codigo: string, p: Peticion): Promise<RespuestaPerfil | null> {
   const v = await verificarActual(uid, pwd, p);
   if (v !== 'ok') return fallo(v, 'Contraseña incorrecta.');
+  const u = await uno<{ s: string | null; r: string | null }>('SELECT dosfa_secreto AS s, dosfa_respaldo::text AS r FROM seguridad.usuarios WHERE id = :uid', { uid });
+  if (await verificarTotp(uid, descifrarSecreto(u?.s ?? ''), codigo)) return null;
+  if (codigo.trim() && u?.r && (await verificarRespaldo(codigo, u.r)) !== null) return null;
+  return fallo(await codigoFallido(uid, p), 'Código incorrecto. Si lo acabas de usar para entrar, espera al siguiente.');
+}
+
+export async function desactivar2fa(uid: number, pwd: string, codigo: string, p: Peticion): Promise<RespuestaPerfil> {
+  const u = await cuenta(uid);
+  if (!u) return { success: false, error: 'No se pudo cargar tu perfil.' };
+  if (Number(u.activo) !== 1) return { success: false, error: 'La verificación en dos pasos no está activa.' };
+  if (dosFaRequerido(await politica(), u.rol)) return { success: false, error: 'La política de seguridad de la organización exige la verificación en dos pasos para tu rol.' };
+  const mal = await verificarAmbos(uid, pwd, codigo, p);
+  if (mal) return mal;
   await ej('UPDATE seguridad.usuarios SET dosfa_secreto = NULL, dosfa_activo = false, dosfa_respaldo = NULL WHERE id = :uid', { uid });
   await ej('DELETE FROM seguridad.dispositivos_confianza WHERE usuario_id = :uid', { uid });
   await segLog('desactivar_2fa', 'Desactivó la verificación en dos pasos', uid, p);
@@ -111,11 +125,11 @@ export async function desactivar2fa(uid: number, pwd: string, p: Peticion): Prom
   return { success: true, mensaje: 'Verificación en dos pasos desactivada.' };
 }
 
-export async function regenerarCodigos(uid: number, pwd: string, p: Peticion): Promise<RespuestaPerfil> {
+export async function regenerarCodigos(uid: number, pwd: string, codigo: string, p: Peticion): Promise<RespuestaPerfil> {
   const u = await cuenta(uid);
   if (!u || Number(u.activo) !== 1) return { success: false, error: 'La verificación en dos pasos no está activa.' };
-  const v = await verificarActual(uid, pwd, p);
-  if (v !== 'ok') return fallo(v, 'Contraseña incorrecta.');
+  const mal = await verificarAmbos(uid, pwd, codigo, p);
+  if (mal) return mal;
   const codigos = generarCodigos();
   await ej('UPDATE seguridad.usuarios SET dosfa_respaldo = :c::jsonb WHERE id = :uid', { c: await hashear(codigos), uid });
   await segLog('regenerar_codigos_2fa', 'Regeneró sus códigos de respaldo de 2FA', uid, p);

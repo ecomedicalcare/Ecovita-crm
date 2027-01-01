@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { NOTA, RENGLONES, SUB, TITULO } from '../tesoreria/clases';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
-import { hayDictado } from './captura';
+import { hayDictado } from '@/lib/dictado';
 import { CapaEscaneo, ModalTexto, ModalVoz } from './Capturas';
 import { HojaGasto } from './HojaGasto';
 import { Reglas } from './Reglas';

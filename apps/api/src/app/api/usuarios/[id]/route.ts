@@ -2,6 +2,7 @@ import { datosUsuarioSchema } from '@ecovita/shared';
 import { HttpError, json } from '@/lib/http';
 import { uno } from '@/lib/pg';
 import { cfgNum } from '@/modulos/acceso/config';
+import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import { actualizarDe } from '@/modulos/perfil/admin';
 import { leerPerfil } from '@/modulos/perfil/leer';
 import { permisosDe } from '@/modulos/usuarios/permisos';
@@ -20,7 +21,9 @@ export const GET = rutaAdmin(async (_req, { id }) => {
 });
 
 /** PUT /api/usuarios/:id — nombre, correo, teléfono y rol (actualizarUsuario del CRM). */
-export const PUT = rutaAdmin(async (req, { usuarioId, id, p }) => {
+export const PUT = rutaAdmin(async (req, ctx) => {
+  const { usuarioId, id, p } = ctx;
+  await exigirConfirmacion(req, ctx); // aquí se cambian el correo y el rol
   const d = datosUsuarioSchema.safeParse(await cuerpo(req));
   if (!d.success) return json({ success: false, error: d.error.issues[0]?.message ?? 'Datos no válidos.' });
   return json(await actualizarDe(usuarioId, id, d.data, p));

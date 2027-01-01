@@ -1,5 +1,6 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { centroCfg } from '@/modulos/configuracion/centro';
 import { guardarClinica, leerClinica, quitarImagenClinica, selloLegal, subirImagenClinica } from '@/modulos/configuracion/clinica';
@@ -42,7 +43,7 @@ export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acc
     guardar_clinica: () => guardarClinica(q, i, p), subir_imagen: () => subirImagenClinica(q, i, p), quitar_imagen: () => quitarImagenClinica(q, i, p),
     sello_legal: () => selloLegal(q, i, p), guardar_horarios: () => guardarHorarios(q, i, p),
     guardar_turnos: () => guardarTurnos(q, i, p), enlace_turnos: () => enlaceTurnos(q, p), prueba_turnos: () => pruebaTurnos(q, p), guardar_seccion: () => guardarSeccion(q, i, p), deshacer: () => deshacerCambio(q, i.id, p),
-    accion_seguridad: () => accionSeg(q, i, p), probar_canal: () => probarCanal(q, i, p), guardar_prefijos: () => guardarPrefijos(q, i, p),
+    accion_seguridad: async () => { if (i.accion === 'cerrar_todas') await exigirConfirmacion(req, ctx); return accionSeg(q, i, p); }, probar_canal: () => probarCanal(q, i, p), guardar_prefijos: () => guardarPrefijos(q, i, p),
     verificar_whatsapp: () => verificarWhatsapp(q, p), probar_resumen: () => resumenDiarioPrueba(q, p),
     probar_proveedor: () => probarProveedor(q, i, p), reactivar_proveedor: () => reactivarProveedor(q, i, p),
     guardar_impuesto: () => guardarImpuesto(q, i, p), accion_impuesto: () => accionImpuesto(q, i, p),

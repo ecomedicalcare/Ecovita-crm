@@ -16,7 +16,7 @@ const Semana = lazy(() => import('./Semana').then((m) => ({ default: m.Semana })
 const VISTAS: [VistaChat, string, string][] = [['pendientes', 'Por contestar', 'clock'], ['mias', 'Mías', 'user-round'], ['sin_asignar', 'Sin asignar', 'inbox'], ['todas', 'Todas', 'messages-square']];
 
 /**
- * Conversaciones (eco-8b, Carlos 26-dic-2026): lo que los pacientes escriben por WhatsApp e Instagram. La recepcionista contesta;
+ * Conversaciones (eco-8b, Carlos 26-dic-2026): lo que los pacientes escriben por WhatsApp, Instagram y Messenger. La recepcionista contesta;
  * aquí se lee, se sigue la conversación y se le devuelve. Ronda 3 (1-ene-2027): en pantalla grande, tres columnas (lista,
  * conversación y ficha del paciente); en el celular se ve la lista o la conversación (`?ver=`), no las dos.
  */
@@ -33,7 +33,7 @@ export function PaginaConversaciones() {
   const ver = (id: number) => setSp(id ? { ver: String(id) } : {}, { replace: !!abierta && !!id });
   return (
     <Pagina>
-      <CabeceraPagina icono="messages-square" titulo="Conversaciones" clase={cn(abierta && 'max-lg:hidden!')} sub="Lo que tus pacientes escriben por WhatsApp e Instagram. La recepcionista contesta y tú sigues cuando haga falta."
+      <CabeceraPagina icono="messages-square" titulo="Conversaciones" clase={cn(abierta && 'max-lg:hidden!')} sub="Lo que tus pacientes escriben por WhatsApp, Instagram y Messenger. La recepcionista contesta y tú sigues cuando haga falta."
         acciones={<Boton icono="chart-column" className="pointer-coarse:min-h-12" onClick={() => setSemana(true)}>Cifras de la semana</Boton>} />
       <PestanasGoo etiqueta="Qué conversaciones ver" controla="lista-chats" className={cn(abierta && 'max-lg:hidden!')} activa={f.ver} onCambiar={(v) => setF({ ...f, ver: v as VistaChat, pagina: 1 })}
         pestanas={VISTAS.map(([valor, etiqueta, icono]) => ({ valor, etiqueta, icono, contador: valor !== 'todas' && d?.cuentas[valor] ? d.cuentas[valor] : undefined }))} />

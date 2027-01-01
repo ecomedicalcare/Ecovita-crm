@@ -4,7 +4,7 @@ import { decirDia, decirHora, dinero } from '../recepcion/frases';
 import { recortar, type OpcionChat, type Saliente } from './formato';
 
 /**
- * Ronda 5 (Carlos, 1-ene-2027) · Lo que dice y entiende la reserva dentro de WhatsApp e Instagram. Puro: se prueba sin base ni red.
+ * Ronda 5 (Carlos, 1-ene-2027) · Lo que dice y entiende la reserva dentro de WhatsApp, Instagram y Messenger. Puro: se prueba sin base ni red.
  * El estado vive en el servidor; un botón viejo no confirma lo que ya cambió, porque lleva el día y la hora que enseñaba.
  */
 export type Paso = 'nombre' | 'tel' | 'seguro' | 'hora' | 'resumen' | 'e_nombre' | 'e_tel' | 'dato' | 'cual' | 'mia' | 'cancelar' | 'dia' | 'mover';

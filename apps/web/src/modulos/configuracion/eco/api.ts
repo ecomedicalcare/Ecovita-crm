@@ -62,7 +62,7 @@ export const descartarRecepcion = (clave: string) => enviar('recepcion_descartar
 export const probarRecepcion = (p: PruebaRecepcion) => api<RespuestaPrueba>(`${B}recepcion_probar`, { method: 'POST', body: JSON.stringify(p) });
 export const pasarBanco = async () => { const r = await api<ResultadoBanco>(`${B}recepcion_banco`, { method: 'POST', body: '{}' }); invalidar(B); return r; };
 
-/** eco-8b: la recepcionista por WhatsApp e Instagram. */
+/** eco-8b: la recepcionista por WhatsApp, Instagram y Messenger. */
 export const CLAVE_CANALES = `${B}canales`;
 export const panelCanales = () => api<PanelCanales>(CLAVE_CANALES);
 export const guardarCanal = async (c: GuardarCanal) => { const m = await enviar('canal', c); invalidar('/api/conversaciones/'); return m; };

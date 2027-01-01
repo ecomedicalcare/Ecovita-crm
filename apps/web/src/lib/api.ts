@@ -1,4 +1,5 @@
 import type { ApiError, LoginResponse } from '@ecovita/shared';
+import { confirmacion } from './confirmacion';
 import { nuevoUuid } from './uuid';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -29,6 +30,7 @@ export const tokens = {
   set(t: string | null) {
     const habia = !!accessToken;
     accessToken = t;
+    if (!t) confirmacion.olvidar();
     if (t && !habia) { const fns = alEntrarFns; alEntrarFns = []; fns.forEach((fn) => fn()); }
   },
   /** Una vez, apenas haya sesión (o ya, si la hay): el arranque pide los datos de la pantalla sin esperar a dibujarla. */
@@ -126,6 +128,7 @@ async function llamar<T>(ruta: string, init: RequestInit, reintento: boolean): P
   // Un archivo (FormData) lleva su propio Content-Type con el separador: no se fuerza JSON
   if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+  confirmacion.poner(headers);
 
   const res = await pedir(`${BASE}${ruta}`, { ...init, headers, credentials: 'include' }, !init.method || init.method === 'GET' ? TOPE_LEER : TOPE_LARGO);
 
@@ -136,7 +139,7 @@ async function llamar<T>(ruta: string, init: RequestInit, reintento: boolean): P
     accessToken = null;
     alExpirar?.();
   }
-  if (!res.ok) throw await leerError(res);
+  if (!res.ok) { const e = await leerError(res); if (await confirmacion.pedir(e)) return llamar<T>(ruta, init, reintento); throw e; }
   return (await res.json()) as T;
 }
 
@@ -144,9 +147,10 @@ async function llamar<T>(ruta: string, init: RequestInit, reintento: boolean): P
 export async function descargarArchivo(ruta: string, nombrePorDefecto: string, reintento = true, tope = TOPE_LARGO): Promise<void> {
   const headers = new Headers();
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+  confirmacion.poner(headers);
   const res = await pedir(`${BASE}${ruta}`, { headers, credentials: 'include' }, tope);
   if (res.status === 401 && reintento && (await refrescar())) return descargarArchivo(ruta, nombrePorDefecto, false, tope);
-  if (!res.ok) throw await leerError(res);
+  if (!res.ok) { const e = await leerError(res); if (await confirmacion.pedir(e)) return descargarArchivo(ruta, nombrePorDefecto, reintento, tope); throw e; }
   const nombre = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? nombrePorDefecto;
   const a = document.createElement('a');
   // El tope también corre mientras baja el contenido: si se corta aquí, se dice en español
