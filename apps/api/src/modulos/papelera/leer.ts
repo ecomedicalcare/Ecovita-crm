@@ -1,13 +1,13 @@
 import {
-  DIAS_PAPELERA, NOMBRES_PESTANA_PAPELERA, PESTANAS_PAPELERA, filtrosPapeleraSchema, puedeBorrarTipoPapelera,
-  puedeRestaurarTipoPapelera, tipoPapelera, tiposDePestana, type DetallePapeleraGeneral, type ListaPapeleraGeneral, type ResumenPapeleraGeneral,
+  DIAS_PAPELERA, NOMBRES_PESTANA_PAPELERA, PESTANAS_PAPELERA, filtrosPapeleraSchema, puedeBorrarTipoPapelera, tipoPapelera, tiposDePestana, type DetallePapeleraGeneral, type ListaPapeleraGeneral, type ResumenPapeleraGeneral,
 } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { aFila, err, exigirAlguna, sqlDe, tiposVisibles, unionTipos, type FilaBd, type Quien } from './comun';
+import { choquesDe, puedeRestaurarFila } from './restaurar';
 
 /**
  * Lecturas de la Papelera general (pap-1): resumen (contadores por pestaña), lista (una pestaña o «todo», paginada) y
- * detalle (panel Ver). Solo leen: restaurar y borrar llegan en pap-2 y pap-4.
+ * detalle (panel Ver). Solo leen: restaurar está en restaurar.ts y borrar llega en pap-4.
  */
 
 /** Contadores de cada pestaña que esta persona ve (P5: las vacías salen con 0). */
@@ -61,12 +61,10 @@ export async function detalle(q: Quien, s: URLSearchParams): Promise<DetallePape
   if (!f) throw err('Ese elemento ya no está en la papelera.', 404, 'no_encontrado');
   const fila = aFila(f, q), sq = sqlDe(x.clave);
   const arrastra = Object.entries(sq.arrastra ?? {});
-  const choques = Object.entries(sq.choques ?? {});
-  const extra = arrastra.length || choques.length
-    ? await uno<Record<string, number | boolean>>(`SELECT ${[
-      ...arrastra.map(([, c], i) => `(${c})::int AS a${i}`), ...choques.map(([, c], i) => `coalesce((${c}), false) AS c${i}`),
-    ].join(', ')} FROM ${sq.desde.split(' ')[0]} x WHERE x.id = :id`, { id })
+  const extra = arrastra.length
+    ? await uno<Record<string, number>>(`SELECT ${arrastra.map(([, c], i) => `(${c})::int AS a${i}`).join(', ')} FROM ${sq.desde.split(' ')[0]} x WHERE x.id = :id`, { id })
     : null;
+  const choques = await choquesDe(x.clave, id);
   const permisos = q.claims.permisos, rol = q.claims.rol, pr = fila.proteccion;
   const destruible = pr.clase === 'ninguna' || (pr.clase === 'plazo_anios' && !!pr.destruible_desde && Date.parse(pr.destruible_desde) <= Date.now());
   const quien = fila.borrado_por ? `${fila.borrado_por} · ` : '';
@@ -82,8 +80,8 @@ export async function detalle(q: Quien, s: URLSearchParams): Promise<DetallePape
   return {
     fila, datos,
     arrastra: arrastra.map(([etiqueta], i) => ({ etiqueta, n: Number(extra?.[`a${i}`] ?? 0) })).filter((a) => a.n > 0),
-    choques: choques.filter((_, i) => extra?.[`c${i}`] === true).map(([t]) => t),
-    puede_restaurar: fila.propio || puedeRestaurarTipoPapelera(permisos, rol, x),
+    choques,
+    puede_restaurar: puedeRestaurarFila(q, x, fila.propio),
     puede_borrar: destruible && puedeBorrarTipoPapelera(permisos, rol, x),
     ruta: x.ruta,
   };

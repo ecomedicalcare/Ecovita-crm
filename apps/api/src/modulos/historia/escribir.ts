@@ -1,6 +1,7 @@
 import { CONDICIONES_FAMILIARES, CONDICIONES_PERSONALES, ESTADOS_CIVILES, HABITOS, SEVERIDADES, TIPOS_ALERGIA } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, tx, uno, type Cliente } from '@/lib/pg';
+import { volverDeLaPapelera } from '@/lib/borrado';
 import type { Peticion } from '../acceso/registro';
 import { exigir, log, puede, siguienteExpediente, tiposSangre, type Quien } from './comun';
 import { hcPorId, pacientePorId } from './expediente';
@@ -23,6 +24,11 @@ export async function quitarNoAplica(hc: Record<string, unknown>, sec: string, c
   if (!na.includes(sec)) return;
   const resto = na.filter((x) => x !== sec);
   await ej('UPDATE clinico.historias_clinicas SET secciones_no_aplica = :na::jsonb WHERE id = :id', { na: resto.length ? JSON.stringify(resto) : null, id: hc.id }, c);
+}
+/** Lo mismo cuando solo se tiene el número de la historia (al devolver una alergia o una vacuna de la papelera). */
+export async function yaAplica(hid: number, sec: string, c?: Cliente) {
+  const hc = await uno('SELECT id, secciones_no_aplica FROM clinico.historias_clinicas WHERE id = :hid', { hid }, c);
+  if (hc) await quitarNoAplica(hc, sec, c);
 }
 export const tocar = (hid: number, uid: number, c?: Cliente) =>
   ej('UPDATE clinico.historias_clinicas SET actualizado_por = :uid, actualizado_en = now() WHERE id = :hid', { uid, hid }, c);
@@ -148,8 +154,10 @@ export async function quitar(q: Quien, que: keyof typeof TABLAS, i: In, p: Petic
   const a = await uno<Record<string, unknown>>(`SELECT x.id, x.historia_clinica_id, x.${campo} AS nombre, hc.numero_expediente FROM clinico.${tabla} x
       JOIN clinico.historias_clinicas hc ON hc.id = x.historia_clinica_id WHERE x.id = :id AND x.deleted_at IS ${restaurar ? 'NOT ' : ''}NULL`, { id: Number(i.id) || 0 });
   if (!a) throw err(`${rot} no encontrada.`, 404, 'no_encontrado');
-  if (restaurar) await ej(`UPDATE clinico.${tabla} SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL WHERE id = :id`, { id: a.id });
-  else await ej(`UPDATE clinico.${tabla} SET deleted_at = now(), deleted_by = :uid, motivo_borrado = 'Quitada del expediente' WHERE id = :id`, { id: a.id, uid: q.uid });
+  if (restaurar) {
+    await volverDeLaPapelera(`clinico.${tabla}`, Number(a.id));
+    await yaAplica(Number(a.historia_clinica_id), `${que}s`);
+  } else await ej(`UPDATE clinico.${tabla} SET deleted_at = now(), deleted_by = :uid, motivo_borrado = 'Quitada del expediente' WHERE id = :id`, { id: a.id, uid: q.uid });
   await tocar(Number(a.historia_clinica_id), q.uid);
   await log(q, `${que}_${restaurar ? 'restaurar' : 'eliminar'}`, `${rot} «${a.nombre}» ${restaurar ? 'devuelta' : 'quitada'} · ${a.numero_expediente}`, p, Number(a.historia_clinica_id));
   return { ok: true as const, id: Number(a.id), msg: `${rot} ${restaurar ? 'devuelta' : 'quitada'}.` };

@@ -98,6 +98,8 @@
   del paciente en la pestaña del navegador.
 - Mejora · Acceso: el panel de Ecognia muestra la red neuronal arriba a la derecha y dice «Gestión médica integral» bajo el
   nombre.
+- Arreglo · Agenda: al deshacer el borrado de una cita que paga la ARS, vuelven también su reclamo y sus estudios.
+- Arreglo · Historia clínica: al devolver una alergia o una vacuna quitada, el expediente deja de decir que el paciente no tiene.
 
 ## 31-dic-2026
 - Mejora · Configuración: en Correo, SMS y WhatsApp, los campos de usuario y clave dicen entre paréntesis qué va en cada

@@ -1,6 +1,7 @@
 import type { Ars, SeguroPaciente } from '@ecovita/shared';
 import { documentoFiscal } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
+import { volverDeLaPapelera } from '@/lib/borrado';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { err, exigir, s, type Quien } from '../ventas/comun';
@@ -56,4 +57,11 @@ export async function recordarSeguro(c: Cliente, pacienteId: number, arsId: numb
       VALUES (:p, :a, :n, :pl, NOT EXISTS (SELECT 1 FROM clinico.paciente_seguros WHERE paciente_id = :p AND deleted_at IS NULL), :u)
     ON CONFLICT (paciente_id, ars_id) WHERE deleted_at IS NULL DO UPDATE SET numero_afiliado = EXCLUDED.numero_afiliado, plan = coalesce(EXCLUDED.plan, paciente_seguros.plan)`,
   { p: pacienteId, a: arsId, n: afiliado, pl: plan || null, u: uid }, c);
+}
+
+/** Restaurar desde la Papelera general (pap-2). Sin revisar permisos: los revisa quien llama. */
+export async function devolverArs(uid: number, id: number, p: Peticion) {
+  if (!(await volverDeLaPapelera('finanzas.ars', id))) return false;
+  await registrarLog(uid, 'restaurar_ars', 'finanzas', `ARS #${id} de vuelta de la papelera`, p, { referencia: id });
+  return true;
 }
