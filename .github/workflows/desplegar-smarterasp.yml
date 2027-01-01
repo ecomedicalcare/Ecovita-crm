@@ -82,6 +82,23 @@ jobs:
             -T deploy/reinicio.txt "ftp://${FTP_SERVER}${DIR}reinicio.txt"
           echo "Marca subida: $(cat deploy/reinicio.txt)"
 
+      # Si Ecognia no responde, el trabajo queda en rojo (GitHub avisa por correo) y la versión no se etiqueta como buena.
+      - name: Comprobar que Ecognia responde
+        if: steps.secretos.outputs.listo == 'true'
+        env:
+          BASE: ${{ vars.ECOGNIA_URL }}
+        run: |
+          if [ -z "$BASE" ]; then echo "::warning::Falta la variable ECOGNIA_URL: no se comprueba."; exit 0; fi
+          sleep 20   # da tiempo a que iisnode vea reinicio.txt
+          for i in $(seq 1 12); do
+            codigo=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$BASE/api/health" || true)
+            echo "Intento $i: HTTP $codigo"
+            if [ "$codigo" = "200" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::Ecognia no responde después de publicar. Volver atrás: docs/DEPLOYMENT.md, «Si sale mal»."
+          exit 1
+
       - name: Etiquetar la versión publicada (para volver atrás)
         if: steps.secretos.outputs.listo == 'true' && success()
         run: |

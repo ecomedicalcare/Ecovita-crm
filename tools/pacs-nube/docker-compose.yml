@@ -4,7 +4,7 @@
 # túnel: el servidor no abre ningún puerto (el cortafuegos de Hetzner los cierra todos). Uso: ver LEEME.md.
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine  # fijada, como las demás: se sube de versión en una ronda revisada
     restart: unless-stopped
     environment:
       POSTGRES_DB: orthanc
@@ -44,7 +44,7 @@ services:
     # Sin «ports»: solo Caddy le habla, por la red interna.
 
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine  # fijada
     restart: unless-stopped
     depends_on: [orthanc]
     ports:
@@ -63,7 +63,7 @@ services:
 
   # ── Solo para probar en local, sin cuentas: una cubeta S3 de mentira y una Ecognia de mentira ──
   s3-prueba:
-    image: chrislusf/seaweedfs:latest
+    image: chrislusf/seaweedfs:4.60  # fijada (solo pruebas)
     command: server -s3 -dir=/tmp -s3.config=/s3.json
     volumes:
       - ./prueba/s3.json:/s3.json:ro

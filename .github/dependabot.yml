@@ -1,0 +1,12 @@
+# Dependabot abre un PR solo cuando un paquete tiene una falla de seguridad conocida (tope 0 = sin PR de versiones nuevas).
+# Hace falta encender «Dependabot alerts» y «Dependabot security updates» en Settings › Advanced Security.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0

@@ -10,7 +10,7 @@ export const TIPOS_REP_HON = ['medicos', 'estudios'] as const;
 export type TipoRepHon = (typeof TIPOS_REP_HON)[number];
 export const NOMBRE_REP_HON: Record<TipoRepHon, string> = { medicos: 'Honorarios por médico', estudios: 'Honorarios por estudio' };
 
-const MES = /^\d{4}-\d{2}$/;
+const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
 export const reporteHonSchema = z.object({
   tipo: z.enum(TIPOS_REP_HON).default('medicos'),
   desde: z.string().regex(MES, 'Elige el mes de inicio.'),
