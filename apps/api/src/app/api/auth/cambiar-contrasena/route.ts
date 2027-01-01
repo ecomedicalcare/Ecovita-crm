@@ -1,7 +1,7 @@
-import { cookies } from 'next/headers';
 import { buscarUsuario } from '@/lib/auth/cuenta';
 import { conAuth } from '@/lib/auth/guard';
 import { verificarRefresh } from '@/lib/auth/jwt';
+import { leerCookie } from '@/lib/auth/galletas';
 import { COOKIE_REFRESH, borrarCookieRefresh, emitirSesion } from '@/lib/auth/sesion';
 import { leerObjeto } from '@/lib/cuerpo';
 import { json } from '@/lib/http';
@@ -18,7 +18,7 @@ export const runtime = 'nodejs';
 export const POST = conAuth(null, async (req, { usuarioId }) => {
   const p = peticionDe(req);
   const d = (await leerObjeto(req)) as { actual?: unknown; password?: unknown; password2?: unknown };
-  const rt = (await cookies()).get(COOKIE_REFRESH)?.value;
+  const rt = await leerCookie(COOKIE_REFRESH);
   const familia = rt ? await verificarRefresh(rt).then((c) => c.fam).catch(() => undefined) : undefined;
   const r = await cambiarObligatoria(usuarioId, String(d.actual ?? ''), String(d.password ?? ''), String(d.password2 ?? ''), familia, p);
   if (!r.success) return json(r);

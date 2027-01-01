@@ -1,8 +1,8 @@
-import { cookies } from 'next/headers';
 import { buscarUsuario, inicioFamilia, reclamarSesion, sesionPorJti } from '@/lib/auth/cuenta';
 import { tx } from '@/lib/pg';
 import { HttpError, ipDe, json, responderError } from '@/lib/http';
 import { hashJti, verificarRefresh } from '@/lib/auth/jwt';
+import { leerCookie } from '@/lib/auth/galletas';
 import { COOKIE_REFRESH, borrarCookieRefresh, emitirSesion, revocarFamilia } from '@/lib/auth/sesion';
 import { politica } from '@/modulos/acceso/politica';
 
@@ -14,7 +14,7 @@ export const runtime = 'nodejs';
  */
 export async function POST(req: Request) {
   try {
-    const token = (await cookies()).get(COOKIE_REFRESH)?.value;
+    const token = await leerCookie(COOKIE_REFRESH);
     if (!token) throw new HttpError(401, 'Sin sesión', 'sin_refresh');
 
     let claims;

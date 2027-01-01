@@ -1,6 +1,6 @@
-import { cookies } from 'next/headers';
 import { esSuperAdmin } from '@ecovita/shared';
 import { verificarPaseImagen } from '@/lib/auth/jwt';
+import { leerCookie } from '@/lib/auth/galletas';
 import { COOKIE_IMG, permisosDe } from '@/lib/auth/sesion';
 import { HttpError, json } from '@/lib/http';
 import { puedeVer, resolverImagen, responderImagen } from '@/lib/imagenes';
@@ -30,7 +30,7 @@ async function permisosVivos(fam: string, uid: number, rol: string): Promise<str
 
 export async function GET(req: Request) {
   try {
-    const token = (await cookies()).get(COOKIE_IMG)?.value;
+    const token = await leerCookie(COOKIE_IMG);
     if (!token) throw new HttpError(401, 'Sin sesión.', 'sin_sesion');
     const pase = await verificarPaseImagen(token).catch(() => { throw new HttpError(401, 'Sesión vencida.', 'sin_sesion'); });
     const uid = Number(pase.sub);

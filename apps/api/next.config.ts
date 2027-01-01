@@ -39,7 +39,9 @@ const config: NextConfig = {
       `script-src 'self' 'wasm-unsafe-eval' https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com${hashesReporteAnual()}`,
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
-      "img-src 'self' data: blob: https:",
+      // N1-09: ninguna imagen de otro sitio. El dominio va además de 'self' por las vistas previas aisladas (srcdoc), donde
+      // algún navegador no reconoce 'self'
+      "img-src 'self' https://ecognia.ecomedicc.do data: blob:",
       "connect-src 'self'",
       "frame-src 'self' blob: https://www.google.com https://recaptcha.google.com https://challenges.cloudflare.com",
       "worker-src 'self' blob:",
