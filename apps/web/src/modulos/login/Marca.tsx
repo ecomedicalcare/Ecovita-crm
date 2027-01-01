@@ -35,7 +35,7 @@ export function PanelMarca({ hilo, className }: { hilo: EstadoHilo; className?: 
         className,
       )}
     >
-      <RedMarca className="absolute top-0 right-0 -z-10 hidden sm:block sm:h-32 sm:w-2/5 lg:h-52 lg:w-1/2" />
+      <RedMarca className="absolute top-0 right-0 -z-10 h-14 w-1/4 sm:h-32 sm:w-2/5 lg:h-52 lg:w-1/2" />
       <div className="flex items-center gap-3">
         {/* La «E» sola, sin contenedor (Carlos, 12-dic-2026), como en el menú lateral y el encabezado del celular */}
         <img data-logo-acceso src={MARCA.letraOscuro} alt="" className="size-11 shrink-0 object-contain lg:size-12" />
