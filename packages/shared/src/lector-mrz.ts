@@ -150,7 +150,7 @@ export function leerMrz(texto: string, hoy = new Date()): LecturaDoc | null {
     if (n) l.datos[campo] = n;
     if (!n || !(okCrudo || okNum)) marcar(l, campo, 'El número del documento no cuadra con su dígito de control: compáralo con el documento.');
   }
-  // Pasaporte dominicano: el «número personal» de la zona de lectura es la cédula (402-3135855-3); se toma si cuadra con la JCE
+  // Pasaporte dominicano: el «número personal» de la zona de lectura es la cédula; se toma si cuadra con la JCE
   if (z.tipo === 'TD3' && let_(nac) === 'DOM') { const ced = cedulaTd1('', opcional); if (ced) l.datos.cedula = ced; }
   const { apellido, nombre } = nombres(nom);
   if (apellido) l.datos.apellido = apellido; else marcar(l, 'apellido');
