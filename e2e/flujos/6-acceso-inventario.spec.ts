@@ -66,6 +66,18 @@ test.describe('acceso · inventario de funciones', () => {
     });
   }
 
+  // 1-ene-2027: el foco automático llegaba 0,3 s tarde y se llevaba a «Usuario» a quien ya escribía la contraseña
+  test('/login: el foco automático no interrumpe a quien ya está escribiendo', async ({ page }) => {
+    // Un equipo lento: lo que iba a los 300 ms llega a los 1,5 s, cuando la persona ya está en la contraseña
+    await page.addInitScript(() => { const st = window.setTimeout; window.setTimeout = ((f: TimerHandler, ms?: number, ...a: unknown[]) => st(f, ms === 300 ? 1500 : ms, ...a)) as typeof window.setTimeout; });
+    await page.goto('/login');
+    await page.locator('#auPass').focus();
+    await page.waitForTimeout(2000);
+    await expect(page.locator('#auPass')).toBeFocused();
+    await page.reload();
+    await expect(page.locator('#auUser')).toBeFocused();
+  });
+
   test('empresa: tras entrar se elige la empresa por su inicial y se llega al CRM', async ({ page }) => {
     await page.goto('/login');
     await page.locator('#auUser').fill(USUARIO);

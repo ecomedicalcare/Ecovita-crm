@@ -14,7 +14,7 @@ import { esMio, exigir, exigirVer, type Quien } from './acceso';
 type Firma = { uid: number; claims: AccessClaims };
 
 /** Condición SQL: médicos (alias `m`) a nombre de los que :uid puede emitir. */
-const ES_FIRMABLE = `(m.usuario_id = :uid OR EXISTS (SELECT 1 FROM clinico.medico_autorizados a WHERE a.medico_id = m.id AND a.usuario_id = :uid AND a.deleted_at IS NULL))`;
+const ES_FIRMABLE = `(m.activo AND (m.usuario_id = :uid OR EXISTS (SELECT 1 FROM clinico.medico_autorizados a WHERE a.medico_id = m.id AND a.usuario_id = :uid AND a.deleted_at IS NULL)))`;
 
 /** Los médicos a nombre de los que puede emitir; null = todos (superadministrador). */
 export async function firmables(q: Firma): Promise<Set<number> | null> {
@@ -26,8 +26,9 @@ export async function firmables(q: Firma): Promise<Set<number> | null> {
 export async function exigirFirma(q: Firma, medico: unknown): Promise<void> {
   const id = Number(medico) || 0;
   if (!id || esSuperAdmin(q.claims.rol)) return;
-  const m = await uno<{ nombre: string; si: boolean }>(`SELECT trim(concat_ws(' ', m.nombre, m.apellido)) AS nombre, ${ES_FIRMABLE} AS si FROM clinico.medicos m WHERE m.id = :id`, { id, uid: q.uid });
+  const m = await uno<{ nombre: string; si: boolean; activo: boolean }>(`SELECT trim(concat_ws(' ', m.nombre, m.apellido)) AS nombre, ${ES_FIRMABLE} AS si, m.activo FROM clinico.medicos m WHERE m.id = :id`, { id, uid: q.uid });
   if (m?.si) return;
+  if (m?.activo === false) throw new HttpError(403, `El perfil de ${m.nombre} está inactivo. Se activa en Médicos, en su ficha.`, 'firma_no_autorizada');
   throw new HttpError(403, `No tienes autorización para emitir a nombre de ${m?.nombre || 'este médico'}. Se da en Médicos, en su ficha, pestaña «Foto, firma y sello».`, 'firma_no_autorizada');
 }
 

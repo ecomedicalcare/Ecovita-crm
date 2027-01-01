@@ -88,6 +88,7 @@ export const MENSAJES: Record<string, ['ok' | 'warn' | 'err', string]> = {
   logout_sin_confirmar: ['warn', 'No pudimos confirmar el cierre de sesión con el servidor. Si usas un equipo compartido, vuelve a entrar con internet y cierra sesión otra vez.'],
   clave_actualizada: ['ok', 'Tu contraseña se actualizó. Ya puedes iniciar sesión.'],
   correo_verificado: ['ok', 'Correo confirmado. Te avisaremos cuando un administrador apruebe tu acceso.'],
+  correo_cambiado: ['ok', 'Correo confirmado. Desde ahora los avisos y enlaces de tu cuenta llegan ahí.'],
   sesion_revocada: ['warn', 'Tu sesión fue cerrada desde otro dispositivo o por un administrador.'],
   sesion_expirada: ['warn', 'Tu sesión se cerró por inactividad. Vuelve a iniciar sesión.'],
   cuenta_inactiva: ['err', 'Tu cuenta fue desactivada. Contacta al administrador del sistema.'],

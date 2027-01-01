@@ -87,7 +87,7 @@
 - [ ] Guía del CRM (solo superadmin, en su perfil): avance de los recorridos de Eco por rol, persona y recorrido → con Eco
 
 ### Acciones sobre la propia cuenta
-- [x] `actualizar_perfil` — nombre (obligatorio, máx. 120), correo válido, teléfono; cambiar el propio correo pide la contraseña actual; actualiza la sesión
+- [x] `actualizar_perfil` — nombre (obligatorio, máx. 120), correo válido, teléfono; cambiar el propio correo pide la contraseña actual y se confirma con el enlace que llega al nuevo; actualiza la sesión
 - [x] `cambiar_password` — actual + nueva + confirmar; valida la política (`seg_validar_password`), guarda, cierra las otras sesiones, log y aviso por correo
 - [x] `desvincular_google` — pide contraseña; `google_id = NULL`; log y aviso
 - [x] `iniciar_2fa` — no si ya está activa; secreto nuevo; QR dibujado en el navegador (nunca a un servicio externo) y clave para escribir a mano

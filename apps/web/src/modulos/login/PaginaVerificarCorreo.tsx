@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 import { TEXTO } from './clases';
 
 /**
- * Confirmar el correo de «Solicitar acceso» = verificar-correo.php: muestra el correo y el nombre y, con «Confirmar mi
+ * Confirmar el correo de «Solicitar acceso», o el correo nuevo pedido en Mi perfil = verificar-correo.php: muestra el correo y el nombre y, con «Confirmar mi
  * correo», lo confirma y vuelve al login con el aviso. Si el enlace venció o ya se usó: «Enlace no válido».
  */
-type Datos = { valido: true; email: string; nombre: string } | { valido: false };
+type Datos = { valido: true; email: string; nombre: string; cambio?: true } | { valido: false };
 
 export function PaginaVerificarCorreo() {
   const [params] = useSearchParams();
@@ -24,7 +24,7 @@ export function PaginaVerificarCorreo() {
   if (!datos.valido) {
     return (
       <TarjetaAcceso titulo="Enlace no válido" icono="mail-x" tono="err" sub="Este enlace de confirmación venció o ya se usó." aviso={null}>
-        <p className={TEXTO}>Si ya confirmaste tu correo, solo falta que un administrador apruebe tu solicitud. Si el enlace venció, vuelve a solicitar acceso desde la pantalla de inicio.</p>
+        <p className={TEXTO}>Si pediste acceso y ya confirmaste tu correo, solo falta que un administrador apruebe tu solicitud. Si venció, vuelve a pedir el acceso o, si estabas cambiando tu correo, pide el cambio otra vez en Mi perfil.</p>
       </TarjetaAcceso>
     );
   }
@@ -39,7 +39,7 @@ export function PaginaVerificarCorreo() {
   return (
     <TarjetaAcceso titulo="Confirma tu correo" icono="mail-check" tono="ok" sub={datos.email} aviso={null}>
       <p className={TEXTO}>
-        Hola, <strong>{datos.nombre}</strong>. Confirma que este correo es tuyo para enviar tu solicitud de acceso al administrador.
+        Hola, <strong>{datos.nombre}</strong>. {datos.cambio ? 'Confirma que este correo es tuyo y será el de tu cuenta.' : 'Confirma que este correo es tuyo para enviar tu solicitud de acceso al administrador.'}
       </p>
       <form onSubmit={confirmar}>
         <Button type="submit" aria-busy={enviando || undefined} className="h-12 w-full rounded-lg text-base font-bold aria-busy:pointer-events-none aria-busy:opacity-80">

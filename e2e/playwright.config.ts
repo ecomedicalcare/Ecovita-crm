@@ -8,6 +8,7 @@ import { defineConfig } from '@playwright/test';
 const env = {
   PGHOST: '127.0.0.1', PGPORT: '5432', PGUSER: 'eco', PGPASSWORD: 'eco', PGDATABASE: 'e2e',
   DB_HOST: '127.0.0.1', DB_NAME: 'no_se_usa', DB_USER: 'no_se_usa', DB_PASSWORD: '',
+  SALIDA_LOCAL: '1', // el simulador de la DGII corre en 127.0.0.1
   JWT_ACCESS_SECRET: 'e2e-acceso-ficticio-solo-para-pruebas-0123456789', JWT_REFRESH_SECRET: 'e2e-renovacion-ficticia-solo-para-pruebas-012345',
   COOKIE_SECURE: 'false', CORS_ORIGINS: 'http://localhost:5173', APP_URL: 'http://localhost:5173', NEXT_TELEMETRY_DISABLED: '1',
   // acc-2/acc-3: claves ficticias para que aparezcan los botones y se pruebe la ida (nunca llegan a Google ni a Microsoft)

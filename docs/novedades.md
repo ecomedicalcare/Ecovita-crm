@@ -20,6 +20,13 @@
   avisa por correo si falla. También se puede pedir con el botón «Probar restauración».
 - Nuevo · Pacientes: el superadministrador puede borrar para siempre un paciente de prueba desde el menú ⋯ de la fila.
   Pide su contraseña y escribir el nombre completo; se borra con todo lo suyo, y no se puede si tiene facturas o cobros.
+- Nuevo · Recetas y Órdenes: al corregir un documento ya emitido se guarda cómo estaba antes, con la fecha y quién lo corrigió.
+  Se ve al abrir el documento, en «Versiones anteriores».
+- Mejora · Mi perfil: si cambias tu correo, el nuevo empieza a valer cuando abres el enlace que te llega. Un error al escribirlo ya no
+  deja la cuenta sin recuperación.
+- Arreglo · Entrada: en un equipo lento, el cursor ya no salta al campo «Usuario» cuando alguien está escribiendo su contraseña.
+- Mejora · Médicos: el perfil de médico que una persona crea para sí queda inactivo hasta que alguien del centro lo active. Llega un
+  aviso de seguridad cuando hay uno por activar, y un médico inactivo no puede emitir documentos.
 - Mejora · En vivo: arriba, lo cobrado hoy frente al mismo día de la semana pasada a esta misma hora, los pacientes atendidos,
   quién espera en sala y lo atendido que falta por cobrar. Nuevos bloques «Cómo va el día», «Cobros por hora» y «Citas de hoy
   por hora», aviso si alguien lleva más de 30 minutos en sala, y cada cobro nuevo destella al llegar. La pantalla entra en orden.

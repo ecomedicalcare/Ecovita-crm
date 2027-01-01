@@ -2,21 +2,19 @@ import type { DatosPerfilEntrada, RespuestaPerfil } from '@ecovita/shared';
 import { ej, num, uno } from '@/lib/pg';
 import { registrarLog } from './registro';
 import { cuentaDe, guardarPassword } from '../acceso/contrasena';
-import { avisarUsuario, enviarCorreo } from '../acceso/correo';
+import { avisarUsuario } from '../acceso/correo';
 import { validarPassword } from '../acceso/password';
 import { politica } from '../acceso/politica';
 import { segLog, type Peticion } from '../acceso/registro';
 import { fallo, verificarActual } from './actual';
+import { pedirCambio } from './cambioCorreo';
 
 /**
  * Acciones sobre la propia cuenta de perfil.php: actualizar_perfil, cambiar_password (Google y Microsoft: acceso/externo/perfil.ts). Mismos textos,
- * mismas reglas: cambiar TU correo pide tu contraseña y avisa a la dirección anterior; la contraseña nueva cumple la
+ * mismas reglas: cambiar TU correo pide tu contraseña y se confirma desde el correo nuevo (cambioCorreo.ts); la contraseña nueva cumple la
  * política y cierra tus otras sesiones (esta sigue abierta).
  */
 const log = (uid: number, accion: string, modulo: string, desc: string, p: Peticion) => registrarLog(uid, accion, modulo, desc, p);
-
-const fechaRd = () =>
-  new Intl.DateTimeFormat('es-DO', { timeZone: 'America/Santo_Domingo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date());
 
 export async function actualizarDatos(uid: number, d: DatosPerfilEntrada, p: Peticion): Promise<RespuestaPerfil> {
   const antes = await uno<{ email: string; nombre: string | null }>('SELECT email, nombre FROM seguridad.usuarios WHERE id = :uid', { uid });
@@ -29,20 +27,17 @@ export async function actualizarDatos(uid: number, d: DatosPerfilEntrada, p: Pet
     if (v !== 'ok') return fallo(v, 'Para cambiar tu correo escribe tu contraseña actual correctamente.');
   }
   try {
-    await ej('UPDATE seguridad.usuarios SET nombre = :nombre, email = :email, telefono = :tel, actualizado_por = :uid WHERE id = :uid', {
-      nombre: d.nombre, email: d.email, tel: d.telefono.slice(0, 20), uid,
+    await ej('UPDATE seguridad.usuarios SET nombre = :nombre, telefono = :tel, actualizado_por = :uid WHERE id = :uid', {
+      nombre: d.nombre, tel: d.telefono.slice(0, 20), uid,
     });
-  } catch (e) {
-    return { success: false, error: /email/i.test((e as Error).message) ? 'Ese correo ya está registrado.' : 'No se pudo actualizar el usuario.' };
+  } catch {
+    return { success: false, error: 'No se pudo actualizar el usuario.' };
   }
   await log(uid, 'editar', 'usuarios', `Actualizó los datos de ${d.nombre}`, p);
-  // Cambio de correo: se avisa a la dirección ANTERIOR (si alguien tomó la cuenta, el dueño se entera)
-  if (cambiaEmail && (await politica()).avisarCambios) {
-    await enviarCorreo(antes.email, antes.nombre ?? '', 'Se cambió el correo de tu cuenta', 'Correo de la cuenta actualizado', [
-      `Se cambió el correo de tu cuenta de Ecognia a ${d.email}. Desde ahora los avisos y enlaces llegarán allí.`,
-      `Fecha: ${fechaRd()} · Desde la red ${p.ip}.`,
-      'Si no fuiste tú, avisa de inmediato al administrador del sistema.',
-    ]);
+  if (cambiaEmail) {
+    const error = await pedirCambio(uid, d.email, p);
+    if (error) return { success: false, error };
+    return { success: true, mensaje: `Te enviamos un enlace a ${d.email}. Tu correo cambia cuando lo abras.` };
   }
   return { success: true, mensaje: 'Perfil actualizado correctamente.' };
 }

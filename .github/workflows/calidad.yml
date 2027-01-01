@@ -23,7 +23,7 @@ jobs:
           cache: npm
 
       - name: Instalar
-        run: npm ci
+        run: npm ci --ignore-scripts   # N5-07: ningún paquete ejecuta programas al instalarse
 
       - name: Límite de 300 líneas por archivo
         run: npm run limite-lineas
@@ -94,7 +94,7 @@ jobs:
           cache: npm
 
       - name: Instalar
-        run: npm ci
+        run: npm ci --ignore-scripts   # N5-07: ningún paquete ejecuta programas al instalarse
 
       - name: Compilar web y API
         env:

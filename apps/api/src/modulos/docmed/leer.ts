@@ -1,5 +1,5 @@
 import type { DocEditar, DocFila, ExpedienteDocs, MedDoc, MedVademecum, OpcionesDocs, PacienteDocsFila, PaginaDocs } from '@ecovita/shared';
-import { sel, uno } from '@/lib/pg';
+import { sel, uno, type Cliente } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { EDAD, JOIN_MED, SQL_MED, VENCE, err, puede, titulo, vigDefecto, type Quien } from './comun';
 import { buscarPaciente } from '../pacientes/buscar';
@@ -98,10 +98,10 @@ export async function pacientes(f: F): Promise<PaginaDocs<PacienteDocsFila>> {
   return { items, total, page, pages, desde_n: total ? off + 1 : 0, hasta_n: Math.min(total, off + POR) };
 }
 
-export async function medsDe(ids: number[]): Promise<Map<number, MedDoc[]>> {
+export async function medsDe(ids: number[], c?: Cliente): Promise<Map<number, MedDoc[]>> {
   const m = new Map<number, MedDoc[]>();
   if (!ids.length) return m;
-  for (const x of await sel<Record<string, unknown>>(`SELECT * FROM documentos.indicacion_medicamentos WHERE indicacion_id IN (:ids) AND deleted_at IS NULL ORDER BY orden, id`, { ids })) {
+  for (const x of await sel<Record<string, unknown>>(`SELECT * FROM documentos.indicacion_medicamentos WHERE indicacion_id IN (:ids) AND deleted_at IS NULL ORDER BY orden, id`, { ids }, c)) {
     const l = m.get(Number(x.indicacion_id)) ?? [];
     l.push({ vademecum_id: x.vademecum_id == null ? null : Number(x.vademecum_id), nombre_medicamento: String(x.nombre_medicamento ?? ''), principio_activo: String(x.principio_activo ?? ''),
       concentracion: String(x.concentracion ?? ''), forma_farmaceutica: String(x.forma_farmaceutica ?? ''), es_controlado: !!x.es_controlado, dosis: String(x.dosis ?? ''),

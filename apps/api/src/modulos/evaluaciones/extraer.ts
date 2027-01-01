@@ -6,7 +6,7 @@ import type { Peticion } from '../acceso/registro';
 import { cfgNum, recargarConfig } from '../acceso/config';
 import { exigir, err, log, puede, type Quien } from './comun';
 import { filaArchivo } from './archivos';
-import { conTope } from '../ia/uso';
+import { conTope, topeMes } from '../ia/uso';
 import { configIaDocumentos, llamarIa, tokensDocumento } from './ia';
 
 /**
@@ -45,11 +45,12 @@ export async function extraerIa(q: Quien, id: number, p: Peticion): Promise<Extr
   const tope = await cfgNum('eval_ia_tope_dia', 50, 1, 1000);
   const hoy = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM sistema.auditoria WHERE accion = 'extraer_ia_eval' AND creado_en >= date_trunc('day', now())`);
   if ((hoy?.n ?? 0) >= tope) throw err(`Se alcanzó el tope diario de ${tope} lecturas con IA.`, 429, 'ia_tope');
+  const lleno = `Se alcanzó el tope diario de ${tope} lecturas con IA.`;
   const a = await filaArchivo(id);
   if (a.categoria === 'otro') throw err('Elige la categoría del estudio (audiometría, espirometría, laboratorio o rayos X).', 400);
   const b = await leerArchivo(a.ruta);
   if (b.length > 20 * 1024 * 1024) throw err('El archivo es muy grande para la IA.', 413, 'archivo');
-  const { r: { datos: r }, c: usada } = await conTope({ uid: q.uid, modulo: 'eval', c, sirve: ['claude', 'gemini'],
+  const { r: { datos: r }, c: usada } = await conTope({ uid: q.uid, modulo: 'eval', c, sirve: ['claude', 'gemini'], topes: { mes: await topeMes('eval'), diaTodos: tope, dice: { dia: async () => lleno } },
     techo: () => ({ entrada: tokensDocumento(a.ext, b) + 1000, salida: 8000, busquedas: 0 }), hacer: (k) => llamarIa(k, a.categoria, b, a.ext) });
   r.encontrados = contar(r);
   await log(q, 'extraer_ia_eval', `Lectura con IA (${usada.proveedor} · ${usada.modelo}) de «${a.nombre}» (${a.categoria}): ${r.encontrados} dato(s)`, p, a.evalId);

@@ -40,6 +40,12 @@ export interface DocEditar {
   id: number; numero: string; tipo: string; estado: string; paciente_id: number; paciente: string; cedula: string; edad: number | null;
   medico_id: number | null; medico: string; fecha_emision: string; cuerpo: string; diagnostico: string | null; signos: SignosDoc | null; medicamentos: MedDoc[]; vig: VigenciaDoc;
 }
+/** Lo que dice una receta u orden; se guarda entero antes de cada corrección (migración 189). */
+export interface ContenidoDoc {
+  paciente_id: number; paciente: string; medico_id: number | null; medico: string; fecha_emision: string; cuerpo: string; diagnostico: string | null;
+  signos: SignosDoc | null; medicamentos: MedDoc[];
+}
+export interface VersionDoc { version: number; contenido: ContenidoDoc; corregida: string; por: string | null }
 export interface OpcionesDocs {
   tipos: TipoDoc[]; medicos: { id: number; nombre: string; especialidad: string | null }[]; medicoDef: number | null; hoy: string;
   /** Médicos a nombre de los que puede emitir; null = todos (1-ene-2027). `medicos` sigue completo para los filtros. */
@@ -62,6 +68,8 @@ export interface PdfDoc {
     firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
   /** doc-3: diseño de bloques con el que salió (null: la hoja de siempre). */
   diseno?: PlantillaDoc | null;
+  /** Cuántas versiones anteriores tiene (solo con sesión). */
+  correcciones?: number;
 }
 /** Validación pública del QR: lo mismo que muestra el CRM. */
 export interface ValidacionDoc {

@@ -1,3 +1,4 @@
+import { salir } from '@/lib/salida';
 import type { Prov } from './proveedores';
 
 /**
@@ -38,9 +39,9 @@ async function vonage(p: Prov, to: string, texto: string): Promise<Intento> {
 
 async function infobip(p: Prov, to: string, texto: string): Promise<Intento> {
   try {
-    const r = await fetch(`https://${p.host}/sms/2/text/advanced`, { method: 'POST', signal: tiempo(),
+    const r = await salir(`https://${p.host}/sms/2/text/advanced`, { method: 'POST', signal: tiempo(),
       headers: { Authorization: `App ${p.clave}`, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ messages: [{ from: p.origen, destinations: [{ to: to.slice(1) }], text: texto }] }) });
+      body: JSON.stringify({ messages: [{ from: p.origen, destinations: [{ to: to.slice(1) }], text: texto }] }) }, { dominios: ['infobip.com'] });
     const d = (await r.json().catch(() => ({}))) as { messages?: { messageId?: string; status?: { groupName?: string; name?: string; description?: string } }[]; requestError?: { serviceException?: { text?: string } } };
     const st = d.messages?.[0]?.status;
     if (r.ok && st && st.groupName !== 'REJECTED') return { ok: true, id: d.messages?.[0]?.messageId ?? null };

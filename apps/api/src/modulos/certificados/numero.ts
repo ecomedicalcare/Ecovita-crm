@@ -49,5 +49,5 @@ export async function codigoCorto(c?: Cliente) {
     const k = Array.from({ length: 7 }, () => A[randomInt(A.length)]).join('');
     if (!(await uno(`SELECT 1 FROM documentos.certificados WHERE codigo_corto = :k LIMIT 1`, { k }, c))) return k;
   }
-  return Math.random().toString(16).slice(2, 9).toUpperCase();
+  throw new Error('No se encontró un código corto libre.'); // 10 choques seguidos entre 27 mil millones: algo anda mal
 }

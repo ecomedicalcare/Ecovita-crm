@@ -10,6 +10,7 @@ import { prellenar } from '@/modulos/docmed/recibo';
 import { anular, editar, emitir, papelera, repetir, restaurar } from '@/modulos/docmed/escribir';
 import { enPapelera, pulso } from '@/modulos/docmed/pulso';
 import { datosPdf } from '@/modulos/docmed/pdf';
+import { versiones } from '@/modulos/docmed/versiones';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -29,6 +30,7 @@ export const GET = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { accio
     pacientes: () => pacientes(f),
     expediente: () => leerYAnotar(q.uid, 'documentos_ver', peticionDe(req), expediente(pid, s.get('ambito') ?? ''), () => pid),
     documento: () => leerYAnotar(q.uid, 'documento_ver', peticionDe(req), documento(id), () => id),
+    versiones: () => leerYAnotar(q.uid, 'documento_ver', peticionDe(req), versiones(id), () => id),
     buscar_pacientes: async () => ({ rows: await buscarPacientes(s.get('q') ?? '') }),
     buscar_meds: async () => ({ rows: await buscarMeds(s.get('q') ?? '') }),
     papelera: async () => { exigir(puede(q, 'puede_ver_papelera_indicaciones') || puede(q, 'puede_restaurar_indicaciones'), 'No puedes ver la papelera.'); return { rows: await enPapelera(s.get('ambito') ?? '') }; },
