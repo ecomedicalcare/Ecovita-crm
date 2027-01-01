@@ -51,8 +51,9 @@ export function MonitorSeg() {
       extra={<BotonIcono icono="refresh-cw" etiqueta="Actualizar ahora" onClick={() => recargar()} />}>
       {!d ? <div className="min-h-200" aria-busy="true"><Cargando n={3} /></div> : <div className="flex min-w-0 flex-col gap-4">
         <TarjetasCifra cifras={cifras} etiqueta="Seguridad de un vistazo" />
-        {(d.sin2faExigido.length > 0 || d.kpi.pendientes > 0) && <p className="m-0 flex items-start gap-2 rounded-md border border-aviso/35 bg-aviso/12 px-4 py-4 text-sm [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-aviso-texto"><Icono n="triangle-alert" /><span>
+        {(d.faltaClave2fa || d.sin2faExigido.length > 0 || d.kpi.pendientes > 0) && <p className="m-0 flex items-start gap-2 rounded-md border border-aviso/35 bg-aviso/12 px-4 py-4 text-sm [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-aviso-texto"><Icono n="triangle-alert" /><span>
           {d.sin2faExigido.length > 0 && <>Deben activar la verificación en 2 pasos y aún no la tienen: <b>{d.sin2faExigido.join(', ')}</b>. </>}
+          {d.faltaClave2fa && <>Falta la clave <b>DOSFA_CLAVE</b> en el servidor: la verificación en 2 pasos se guarda sin cifrar. </>}
           {d.kpi.pendientes > 0 && <>Hay <b>{d.kpi.pendientes}</b> {d.kpi.pendientes === 1 ? 'solicitud' : 'solicitudes'} de acceso esperando en Usuarios › Solicitudes.</>}</span></p>}
         <TarjetaGrafica clave="cfg-seg-14d" icono="activity" titulo="Últimos 14 días" sub="Ingresos e intentos fallidos por día">
           {(vista, giro) => <BarrasSeries vista={vista} giro={giro} etiqueta="Ingresos e intentos fallidos de los últimos 14 días" etiquetas={d.serie.map((x) => x.d.slice(8))}

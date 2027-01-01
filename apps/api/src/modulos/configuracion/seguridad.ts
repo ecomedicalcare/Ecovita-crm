@@ -1,5 +1,6 @@
 import type { MonitorSeg } from '@ecovita/shared';
 import { ej, num, sel, uno } from '@/lib/pg';
+import { env } from '@/lib/env';
 import { olvidarEstado } from '@/lib/auth/estado';
 import { dosFaRequerido, politica } from '../acceso/politica';
 import { segLog, type Peticion } from '../acceso/registro';
@@ -54,7 +55,7 @@ export async function monitorSeg(q: Quien): Promise<MonitorSeg> {
   const sin2fa = (await sel<F>(`SELECT coalesce(nullif(nombre, ''), usuario) AS n, rol FROM seguridad.usuarios WHERE deleted_at IS NULL AND activo AND NOT coalesce(dosfa_activo, false)`))
     .filter((r) => dosFaRequerido(pol, s(r.rol))).map((r) => s(r.n)).slice(0, 8);
   return {
-    ahora: new Date().toISOString(), inactividadMin: Math.round(pol.inactividadSeg / 60), sin2faExigido: sin2fa, serie, intentos, redes, bloqueadas, sesiones,
+    ahora: new Date().toISOString(), inactividadMin: Math.round(pol.inactividadSeg / 60), sin2faExigido: sin2fa, faltaClave2fa: !env().DOSFA_CLAVE, serie, intentos, redes, bloqueadas, sesiones,
     kpi: { fallos24: await num(`SELECT count(*) FROM seguridad.intentos_acceso WHERE tipo = 'login' AND creado_en >= now() - interval '24 hours'`),
       fallosPrev: await num(`SELECT count(*) FROM seguridad.intentos_acceso WHERE tipo = 'login' AND creado_en >= now() - interval '48 hours' AND creado_en < now() - interval '24 hours'`),
       bloqueadas: bloqueadas.length, conectados: new Set(sesiones.map((x) => x.uid)).size, sesiones: sesiones.length, con2fa: Number(u?.d ?? 0), activos: Number(u?.a ?? 0), pendientes: Number(u?.p ?? 0) },

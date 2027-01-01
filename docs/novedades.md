@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Arreglo · Acceso: al terminar un bloqueo por intentos fallidos, la cuenta vuelve a tener todos sus intentos.
+- Mejora · Configuración: en Seguridad se avisa si falta la clave que cifra la verificación en dos pasos.
 - Nuevo · Base de datos: los respaldos ahora se pueden copiar solos en el OneDrive de la clínica, cifrados, junto con las
   imágenes, los PDF y los demás archivos subidos. Se conecta con un botón y avisa por correo si se atrasa.
 - Mejora · Acceso: nuevos textos del panel de Ecognia («Toda la gestión médica, en un solo sistema»), «Te damos la

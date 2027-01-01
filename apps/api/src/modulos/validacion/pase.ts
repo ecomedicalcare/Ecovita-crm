@@ -1,16 +1,17 @@
 import { z } from 'zod';
 import { leerCodigo, TIPOS_CON_DESCARGA, type PaseValidacion, type TipoValidacion } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
-import { permitir } from '@/lib/limites';
+import { intentos, permitir } from '@/lib/limites';
 import { uno } from '@/lib/pg';
 import { anotarValidacion, crearPase } from '@/lib/validacion';
 
 /**
  * «¿Es usted el paciente?» (qr-1, Q3): el paciente confirma su fecha de nacimiento y recibe un pase de 30 minutos para
- * descargar el documento desde la validación. 5 intentos cada 10 minutos por conexión.
+ * descargar el documento desde la validación. 5 intentos cada 10 minutos por conexión y 10 fechas erradas al día por documento.
  * qr-2b (V6, Carlos, 18-dic-2026): si la visita del documento ya tiene ticket de acceso, se descarga solo en el portal
  * con la clave; los documentos de antes del ticket conservan este pase.
  */
+const MAX_DOC = 10;
 const Entrada = z.object({ codigo: z.string().min(4).max(140), nacimiento: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
 
 /** Fecha de nacimiento del paciente del documento ('' si no la tiene; null si el documento no existe). */
@@ -60,6 +61,12 @@ export async function pedirPase(cuerpo: unknown, ip: string): Promise<PaseValida
     await anotarValidacion(c.tipo, 'portal', ip, 'pase');
     throw new HttpError(409, 'Este documento se descarga en el portal del paciente con la clave de su ticket de acceso.', 'portal');
   }
+  // Auditoría de seguridad (1-ene-2027): también por documento, para que no se prueben fechas desde varias conexiones
+  const doc = `pase-doc:${c.tipo}:${token}`;
+  if ((await intentos(doc, 86_400)) >= MAX_DOC) {
+    await anotarValidacion(c.tipo, 'limite', ip, 'pase');
+    throw new HttpError(429, 'Demasiados intentos con este documento. Pídalo al centro médico o inténtelo mañana.', 'limite');
+  }
   const r = await uno<{ f: string | null }>(SQL[c.tipo]!, { t: token });
   if (!r) { await anotarValidacion(c.tipo, 'no_encontrado', ip, 'pase'); throw new HttpError(404, 'No encontramos este documento.', 'no_encontrado'); }
   if (!r.f) {
@@ -67,6 +74,7 @@ export async function pedirPase(cuerpo: unknown, ip: string): Promise<PaseValida
     throw new HttpError(409, 'Este documento no se puede descargar aquí. Pídalo al centro médico.', 'sin_nacimiento');
   }
   if (r.f !== e.data.nacimiento) {
+    await permitir(doc, MAX_DOC, 86_400);
     await anotarValidacion(c.tipo, 'no_coincide', ip, 'pase');
     throw new HttpError(403, 'La fecha de nacimiento no coincide con la del documento.', 'no_coincide');
   }

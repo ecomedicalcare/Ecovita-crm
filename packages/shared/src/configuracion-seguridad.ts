@@ -3,6 +3,8 @@ export interface MonitorSeg {
   ahora: string;
   kpi: { fallos24: number; fallosPrev: number; bloqueadas: number; conectados: number; sesiones: number; con2fa: number; activos: number; pendientes: number };
   sin2faExigido: string[];
+  /** El servidor no tiene DOSFA_CLAVE: los secretos de la verificación en 2 pasos se guardan sin cifrar. */
+  faltaClave2fa: boolean;
   serie: { d: string; fallos: number; ingresos: number }[];
   bloqueadas: { id: number; nombre: string; usuario: string; hasta: string; intentos: number }[];
   intentos: { usuario: string; nombre: string | null; ip: string; motivo: string; fecha: string }[];

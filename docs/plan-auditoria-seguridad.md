@@ -1,6 +1,6 @@
 # Auditoría de seguridad de Ecognia — de lo simple a lo complejo
 
-> **Estado (31-dic-2026): EN CURSO.** Carlos pidió ejecutarlo. Nivel 0 entregado y aprobado; sigue el Nivel 1. Los informes
+> **Estado (1-ene-2027): EN CURSO.** Carlos pidió ejecutarlo. Niveles 0, 1 y 2 entregados y aprobados; sigue el Nivel 3. Los informes
 > son privados y los guarda Carlos: aquí no van hallazgos.
 >
 > **Cómo usar este documento:** pégalo completo en Claude Code dentro del repo. Trabaja por **niveles**: el Nivel 0 son puertas abiertas que se cierran en horas; cada nivel siguiente es más profundo y costoso. No avances de nivel hasta aprobar el informe del anterior.

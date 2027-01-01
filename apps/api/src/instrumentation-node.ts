@@ -29,6 +29,12 @@ export async function protegerAlArrancar() {
   }
 }
 
+/** Auditoría de seguridad (1-ene-2027): sin DOSFA_CLAVE, los secretos de la verificación en dos pasos se guardan sin cifrar. */
+export async function avisarClavesFaltantes() {
+  const { env } = await import('./lib/env');
+  if (process.env.NODE_ENV === 'production' && !env().DOSFA_CLAVE) console.warn('[claves] falta DOSFA_CLAVE en el servidor (docs/despliegue-smarterasp.md)');
+}
+
 /** fin-5c1: cada minuto revisa la cola de envío de e-CF a la DGII (pendientes, reintentos y TrackId por consultar). */
 export function iniciarColaEcf() {
   const t = setInterval(() => {
