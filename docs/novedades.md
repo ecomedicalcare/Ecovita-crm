@@ -20,6 +20,7 @@
   Se ve al abrir el documento, en «Versiones anteriores».
 - Mejora · Mi perfil: si cambias tu correo, el nuevo empieza a valer cuando abres el enlace que te llega. Un error al escribirlo ya no
   deja la cuenta sin recuperación.
+- Arreglo · Entrada: en un equipo lento, el cursor ya no salta al campo «Usuario» cuando alguien está escribiendo su contraseña.
 - Mejora · Médicos: el perfil de médico que una persona crea para sí queda inactivo hasta que alguien del centro lo active. Llega un
   aviso de seguridad cuando hay uno por activar, y un médico inactivo no puede emitir documentos.
 - Nuevo · Pacientes: el superadministrador puede borrar para siempre un paciente de prueba desde el menú ⋯ de la fila.

@@ -8,6 +8,7 @@
   el perfil de médico propio nace inactivo y sin permisos, lo activa otra persona (`medicos/guardar.ts`) y avisa (`crear_mi_perfil_medico`); `ES_FIRMABLE`
   pide médico activo. N4-13, `Topes.diaTodos` y `dia` se cuentan con el candado en `apartar`. N5-07, `npm ci --ignore-scripts` en GitHub y lista de
   componentes (SBOM) en cada despliegue. N8-05, `docs/plazos-seguridad.md`. Pruebas `seguridad-cuentas-ia.test.ts` y flujo 88.
+  Login: el foco automático de los 300 ms respeta a quien ya está en un campo (`FormLogin.tsx`, prueba en el flujo 6).
 - Seguridad, tercera parte (migración 191 `documentos.indicacion_versiones`): N4-03, `docmed/versiones.ts` guarda la receta u orden entera antes de
   corregirla, en la misma transacción; no se cambia ni se borra; se lee en `GET /api/docmed/versiones`. N2-07, `lib/claves.ts` (una clave por uso,
   HKDF) y `JWT_ACCESS_SECRET_ANTERIOR`, `JWT_REFRESH_SECRET_ANTERIOR`, `MI_CITA_SECRET_ANTERIOR` para cambiar secretos sin sacar a nadie. N3-12 y N8-04, `lib/salida.ts`:

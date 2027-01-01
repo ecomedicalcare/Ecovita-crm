@@ -47,7 +47,10 @@ export function FormLogin({ cfg, activo, oscuro, avisar, limpiar, latir, entrar,
 
   useEffect(() => {
     if (!activo) return;
-    const t = window.setTimeout(() => (usuario ? inPass.current : inUser.current)?.focus({ preventScroll: true }), 300);
+    const t = window.setTimeout(() => {
+      const en = document.activeElement; // quien ya está en un campo sigue ahí: si no, parte de su contraseña caía en «Usuario»
+      if (en !== inUser.current && en !== inPass.current) (usuario ? inPass.current : inUser.current)?.focus({ preventScroll: true });
+    }, 300);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activo]);
