@@ -19,7 +19,7 @@ import { atenderSiNo } from './confirmar';
 import { PERSONA, armar, leerAccion, type Accion, type Saliente } from './formato';
 import { PIDE_DATO, RECORDAR, vigente } from './pasos';
 import { respuestaSiNo } from './siNo';
-import { nombreInstagram, nombreMessenger } from './meta';
+import { nombreInstagram, nombreMessenger, type Cuenta } from './meta';
 import { anunciar } from './vivo';
 import type { Entrante, Lote } from './webhook';
 
@@ -112,14 +112,20 @@ async function pensar(cfg: ConfigReserva, c: Conversacion, e: Entrante, citas: b
 const textoPersona = (cfg: ConfigReserva) => `Le paso con alguien de la clínica, que le contesta por aquí en cuanto pueda. ${textoHorario(cfg.horario)}\n\nSi es una emergencia, llame al 911.`;
 const bienvenida = (cfg: ConfigReserva, conIa: boolean) => `Le atiende la recepcionista en línea${cfg.clinica.nombre ? ` de ${cfg.clinica.nombre}` : ''}, una asistente automática${conIa ? '; una inteligencia artificial puede ayudar a entender lo que escribe' : ''}. No envíe por aquí datos médicos.${env().APP_URL ? ` Aviso de privacidad: ${env().APP_URL.replace(/\/$/, '')}/privacidad` : ''}`;
 
+/** Instagram y Messenger no mandan el nombre con el mensaje: se pregunta la primera vez. */
+async function ponerNombre(cuenta: Cuenta, c: Conversacion) {
+  if (c.canal === 'whatsapp') return;
+  c.nombre = await (c.canal === 'instagram' ? nombreInstagram(cuenta.token, c.contacto) : nombreMessenger(cuenta, c.contacto));
+  if (c.nombre) await ej('UPDATE sistema.conversaciones SET nombre = :n WHERE id = :id', { n: c.nombre, id: c.id });
+  anunciar();
+}
+
 export async function atender(id: number, e: Entrante, nueva = false): Promise<void> {
   const cuenta = await cuentaDe(e.canal), c = await cargar(id);
   if (!cuenta || !c) return;
-  if (nueva && e.canal !== 'whatsapp') {
-    c.nombre = await (e.canal === 'instagram' ? nombreInstagram(cuenta.token, e.contacto) : nombreMessenger(cuenta, e.contacto));
-    if (c.nombre) await ej('UPDATE sistema.conversaciones SET nombre = :n WHERE id = :id', { n: c.nombre, id });
-  }
   const grave = e.boton ? null : alarma(e.texto);
+  // Una emergencia se contesta antes de preguntarle a Meta cómo se llama
+  if (nueva && !grave) await ponerNombre(cuenta, c);
   // Llegó tarde (el servidor estuvo apagado): una respuesta automática ya no viene al caso
   if (Date.now() - e.en.getTime() > VIEJO_MS) return avisarClinica(c, grave, false, true);
   const recientes = Number(await num(`SELECT count(*) FROM sistema.conversacion_mensajes WHERE conversacion_id = :id AND autor = 'paciente' AND creado_en > now() - interval '1 hour'`, { id }));
@@ -128,6 +134,7 @@ export async function atender(id: number, e: Entrante, nueva = false): Promise<v
     await anotarUso('emergencia', grave);
     await avisarClinica(c, grave);
     await mandar(cuenta, c, { opciones: [], texto: grave === 'crisis' ? `${TEXTO_CRISIS}\n\n${LINEA_SALUD_MENTAL.nombre}: ${LINEA_SALUD_MENTAL.numero}` : TEXTO_EMERGENCIA }, 'recepcionista');
+    if (nueva) await ponerNombre(cuenta, c);
     return;
   }
   const conPersona = c.estado === 'persona' && Date.now() - (c.persona_en?.getTime() ?? 0) < HORAS_PERSONA * 3600_000;

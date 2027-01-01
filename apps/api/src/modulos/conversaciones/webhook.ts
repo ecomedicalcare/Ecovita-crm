@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CanalChat, EstadoMensajeChat } from '@ecovita/shared';
+import { leerAccion } from './formato';
 
 /** eco-8b · Lo que manda Meta: revisar la firma y sacar los mensajes. Puro. */
 export function firmaValida(crudo: string, firma: string | null, secretos: readonly string[]): boolean {
@@ -55,11 +56,12 @@ function directo(canal: 'instagram' | 'messenger', cuerpo: O, r: Lote, pagina = 
   for (const e of l(cuerpo.entry)) for (const x of l(e.messaging)) {
     if (pagina && t(e.id) !== pagina) continue;
     for (const mid of Array.isArray(o(x.delivery).mids) ? (o(x.delivery).mids as unknown[]) : []) if (t(mid)) r.avisos.push({ externo: t(mid), estado: 'entregado', error: null });
-    // «Empezar» de Messenger: abre la conversación como un saludo
+    // «Empezar» abre la conversación como un saludo; otro botón de la página (menú, preguntas) vale como si lo hubiera escrito
     const p = o(x.postback);
     if (x.postback && t(o(x.sender).id)) {
-      const quien = t(o(x.sender).id);
-      r.entrantes.push({ canal, externo: t(p.mid) || `${quien}:${t(x.timestamp)}`, contacto: quien, meta: null, nombre: '', boton: 't:Hola', adjunto: false, texto: (t(p.title) || 'Empezar').slice(0, MAX), en: fecha(Number(x.timestamp)) });
+      const quien = t(o(x.sender).id), titulo = t(p.title) || 'Empezar', accion = t(p.payload);
+      const boton = leerAccion(accion) ? accion : /^(empezar|comenzar|get started)$/i.test(titulo.trim()) ? 't:Hola' : null;
+      r.entrantes.push({ canal, externo: t(p.mid) || `${quien}:${t(x.timestamp)}`, contacto: quien, meta: null, nombre: '', boton, adjunto: false, texto: titulo.slice(0, MAX), en: fecha(Number(x.timestamp)) });
       continue;
     }
     const m = o(x.message), externo = t(m.mid), de = t(o(x.sender).id), dicho = t(m.text), ad = l(m.attachments)[0];

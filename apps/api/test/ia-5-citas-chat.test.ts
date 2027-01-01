@@ -1,4 +1,4 @@
-/** IA ronda 5 · Reservar, cambiar, cancelar y esperar dentro de WhatsApp e Instagram. Con la agenda de mentira; datos ficticios. */
+/** IA ronda 5 · Reservar, cambiar, cancelar y esperar dentro de WhatsApp, Instagram y Messenger. Con la agenda de mentira; datos ficticios. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConfigReserva } from '@ecovita/shared';
 import { citaPorChatSchema } from '@ecovita/shared';

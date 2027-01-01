@@ -12,7 +12,7 @@ export function decirError(code: number, msg: string, estado: number): string {
   // Un token de persona no sirve para contestar como la página
   if (code === 210 || /page access token/i.test(msg)) return 'Ese token no es de una página de Facebook. Genera el de tu página.';
   if (code === 190 || estado === 401) return 'Meta no acepta el token: venció o se cambió. Genera uno nuevo en Configuraciones.';
-  if (code === 200 || (code === 10 && /permission/i.test(msg))) return 'Al token le falta un permiso de Meta. Genera uno nuevo con los permisos de la guía.';
+  if ((code === 10 || code === 200) && /permission/i.test(msg)) return 'Al token le falta un permiso de Meta. Genera uno nuevo con los permisos de la guía.';
   if ([10, 131047, 1545041, 2534022].includes(code)) return 'Pasaron más de 24 horas desde su último mensaje. Meta ya no deja escribirle por aquí.';
   if (code === 131042) return 'Meta necesita un método de pago en la cuenta de WhatsApp.';
   if ([4, 613, 80007, 130429, 131048, 131056].includes(code) || estado === 429) return 'Meta frenó los envíos por un momento. Vuelve a intentarlo en unos minutos.';
@@ -22,9 +22,9 @@ export function decirError(code: number, msg: string, estado: number): string {
   if (code === 131026) return 'Este número no puede recibir mensajes de WhatsApp.';
   return `Meta no lo envió: ${msg}`.slice(0, 300);
 }
-async function pedir<T>(url: string, token: string, init: RequestInit = {}): Promise<{ ok: true; d: T } | { ok: false; error: string }> {
+async function pedir<T>(url: string, token: string, init: RequestInit = {}, ms = 15_000): Promise<{ ok: true; d: T } | { ok: false; error: string }> {
   try {
-    const r = await fetch(url, { ...init, signal: AbortSignal.timeout(15_000), headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+    const r = await fetch(url, { ...init, signal: AbortSignal.timeout(ms), headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
     const d = (await r.json().catch(() => ({}))) as T & Fallo;
     return r.ok && !d.error ? { ok: true, d } : { ok: false, error: decirError(d.error?.code ?? 0, d.error?.message ?? `HTTP ${r.status}`, r.status) };
   } catch {
@@ -75,16 +75,18 @@ export async function pedirPlantillas(token: string, negocio: string) {
   const r = await pedir<{ data?: PlantillaMeta[] }>(wa(`${encodeURIComponent(negocio)}/message_templates?fields=name,language,status,category,parameter_format,components&status=APPROVED&limit=200`), token);
   return r.ok ? { ok: true as const, d: r.d.data ?? [] } : r;
 }
+/** El nombre no puede atrasar la respuesta: si Meta tarda, la conversación sigue sin él. */
+const NOMBRE_MS = 4000;
 export async function nombreInstagram(token: string, persona: string): Promise<string> {
-  const r = await pedir<{ name?: string; username?: string }>(ig(`${encodeURIComponent(persona)}?fields=name,username`), token);
+  const r = await pedir<{ name?: string; username?: string }>(ig(`${encodeURIComponent(persona)}?fields=name,username`), token, {}, NOMBRE_MS);
   return r.ok ? (r.d.name || (r.d.username ? `@${r.d.username}` : '')).slice(0, 120) : '';
 }
 /** El perfil pide un permiso aparte; si Meta no lo da, el nombre sale de la conversación de la página. */
 export async function nombreMessenger(c: Cuenta, persona: string): Promise<string> {
-  const p = await pedir<{ first_name?: string; last_name?: string }>(wa(`${encodeURIComponent(persona)}?fields=first_name,last_name`), c.token);
+  const p = await pedir<{ first_name?: string; last_name?: string }>(wa(`${encodeURIComponent(persona)}?fields=first_name,last_name`), c.token, {}, NOMBRE_MS);
   const nombre = p.ok ? [p.d.first_name, p.d.last_name].filter(Boolean).join(' ') : '';
   if (nombre) return nombre.slice(0, 120);
-  const r = await pedir<{ data?: { participants?: { data?: { id?: string; name?: string }[] } }[] }>(wa(`${c.cuenta}/conversations?platform=messenger&user_id=${encodeURIComponent(persona)}&fields=participants`), c.token);
+  const r = await pedir<{ data?: { participants?: { data?: { id?: string; name?: string }[] } }[] }>(wa(`${c.cuenta}/conversations?platform=messenger&user_id=${encodeURIComponent(persona)}&fields=participants`), c.token, {}, NOMBRE_MS);
   return r.ok ? (r.d.data?.[0]?.participants?.data?.find((x) => x.id === persona)?.name ?? '').slice(0, 120) : '';
 }
 /** El token de Instagram dura 60 días; Meta lo cambia por otro sin que nadie entre. */

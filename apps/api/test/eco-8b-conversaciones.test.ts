@@ -61,6 +61,8 @@ describe('lo que llega', () => {
     expect(leerLote(ms({ message: { mid: 'f2', text: '1. Servicios', quick_reply: { payload: 'p' } } }), ON).entrantes[0]!.boton).toBe('p');
     expect(leerLote(ms({ message: { mid: 'f3', attachments: [{ type: 'image' }] } }), ON).entrantes[0]).toMatchObject({ texto: '[Foto]', adjunto: true });
     expect(leerLote(ms({ postback: { title: 'Empezar', payload: 'LO_QUE_SEA' } }), ON).entrantes[0]).toMatchObject({ externo: '88:1790000000000', texto: 'Empezar', boton: 't:Hola' });
+    // Un menú que la página ya tenía: lo que dice el botón cuenta como escrito (pide una persona, una emergencia…)
+    expect(leerLote(ms({ postback: { mid: 'f6', title: 'Quiero hablar con una persona', payload: 'MENU_2' } }), ON).entrantes[0]).toMatchObject({ externo: 'f6', texto: 'Quiero hablar con una persona', boton: null });
     expect(leerLote(ms({ sender: { id: '9' }, recipient: { id: '88' }, message: { mid: 'f4', text: 'Le escribo yo', is_echo: true } }), ON)).toMatchObject({ entrantes: [], ecos: [{ canal: 'messenger', contacto: '88', externo: 'f4' }] });
     expect(leerLote(ms({ delivery: { mids: ['s1', 's2'], watermark: 1 } }), ON)).toMatchObject({ entrantes: [], avisos: [{ externo: 's1', estado: 'entregado' }, { externo: 's2', estado: 'entregado' }] });
     expect(leerLote(ms({ read: { watermark: 1 } }), ON)).toEqual({ entrantes: [], avisos: [], ecos: [], borrados: [] });
@@ -128,7 +130,7 @@ describe('qué tocó', () => {
   it('el teléfono se lee como aquí', () => expect([telefonoDe('18095550100'), telefonoDe('34600000000'), telefonoDe('DO.2')]).toEqual(['(809) 555-0100', '+34600000000', null]));
   it('los errores de Meta se dicen claros', () => { expect(decirError(131047, 'x', 400)).toContain('24 horas'); expect(decirError(190, 'x', 400)).toContain('token');
     expect(decirError(1545041, 'x', 400)).toContain('24 horas'); expect(decirError(10, '(#10) This message is sent outside of allowed window.', 400)).toContain('24 horas');
-    expect(decirError(10, '(#10) Application does not have permission for this action', 403)).toContain('permiso'); expect(decirError(210, 'x', 403)).toContain('página'); });
+    expect(decirError(10, '(#10) Application does not have permission for this action', 403)).toContain('permiso'); expect(decirError(200, 'This person is not receiving messages', 400)).not.toContain('token'); expect(decirError(210, 'x', 403)).toContain('página'); });
 });
 
 describe('lo que se le pide a Meta por Messenger', () => {

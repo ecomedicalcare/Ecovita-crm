@@ -23,7 +23,7 @@ El 1-ene-2027 pidió unir WhatsApp, Instagram, Messenger y la recepcionista en u
 ## Messenger (Comunicación, ronda 1, 1-ene-2027)
 - Funciona igual que Instagram: opciones numeradas, el teléfono lo escribe la persona y la cita queda por confirmar. Sin costo de Meta y sin plantillas:
   pasadas las 24 horas hay que esperar a que vuelva a escribir.
-- Solo entra lo de la página conectada. «Empezar» abre como un saludo. Lo que alguien conteste desde la página de Facebook queda en la bandeja y calla
+- Solo entra lo de la página conectada. «Empezar» abre como un saludo; otro botón de la página vale como si lo hubiera escrito. Lo que alguien conteste desde la página de Facebook queda en la bandeja y calla
   a la recepcionista; por eso hay que apagar las respuestas automáticas de Meta Business Suite.
 - El token se comprueba al encender: averigua la página y se suscribe a sus mensajes (`messages`, `messaging_postbacks`, `message_echoes`, `message_deliveries`).
 - El nombre sale del perfil o, si Meta no lo da, de la conversación de la página.
