@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import type { Turno } from './useEco';
 
 /** Un botón a donde lleva la respuesta. */
-export const iconoAccion = (a: AccionEco) => ({ cita: 'calendar-plus', recorrido: 'route', preguntas: 'list-checks', ir: 'arrow-right', modulo: 'arrow-right' })[a.tipo];
+export const iconoAccion = (a: AccionEco) => ({ cita: 'calendar-plus', recorrido: 'route', preguntas: 'list-checks', memoria: 'brain', ir: 'arrow-right', modulo: 'arrow-right' })[a.tipo];
 
 /**
  * eco-17 · Un texto que se va escribiendo: salen las primeras `hasta` palabras y lo demás ya tiene su sitio, así nada brinca. Entiende

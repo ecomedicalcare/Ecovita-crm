@@ -18,6 +18,8 @@
 ## 1-ene-2027
 - Nuevo · Base de datos: los respaldos ahora se pueden copiar solos en el OneDrive de la clínica, cifrados, junto con las
   imágenes, los PDF y los demás archivos subidos. Se conecta con un botón y avisa por correo si se atrasa.
+- Mejora · Acceso: el panel de Ecognia muestra la red neuronal arriba a la derecha y dice «Gestión médica integral» bajo el
+  nombre.
 
 ## 31-dic-2026
 - Mejora · Configuración: en Correo, SMS y WhatsApp, los campos de usuario y clave dicen entre paréntesis qué va en cada
@@ -74,6 +76,10 @@
   ya no se factura ni se agenda.
 - Mejora · PACS › Mapa vascular: el mapa se abre solo en el estudio de su Doppler y empieza con lo que se cobró
   (venoso, arterial o ambos). Al firmar sin el mapa cobrado, Ecognia avisa antes.
+- Nuevo · Asistente IA: Eco recuerda cómo te gusta trabajar («recuerda que prefiero las tareas a las 8»); lo ves y lo borras
+  cuando quieras, y solo lo ves tú. Se aplica con la IA de pago.
+- Nuevo · Configuraciones: guías de trabajo en Asistente IA › IA de pago: escribes qué hacer cuando pasa algo, por ejemplo
+  si alguien falta a su cita, y Eco lo sigue sin que se lo repitan.
 - Arreglo · PACS: el mapeo ya no crea un estudio vacío propio al completar la cita.
 - Nuevo · Vista Aplicaciones: Facturación tiene su propio menú arriba (Documentos, Caja, Equipos, Clientes, Informes
   y Configuración) y el botón «Nueva factura»; al tocar su nombre se ven los otros módulos de Finanzas. En el celular

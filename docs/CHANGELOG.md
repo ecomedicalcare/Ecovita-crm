@@ -4,7 +4,7 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
-- res-2: copia de respaldos y archivos en OneDrive (`modulos/respaldos/nube/`, migración 179, flujo 78 con
+- res-2: copia de respaldos y archivos en OneDrive (`modulos/respaldos/nube/`, migración 180, flujo 78 con
   `tools/simulador-onedrive.mjs`). `iniciar`/`completar` del login de Microsoft aceptan `onedrive` (pase de un solo uso). Env nuevas solo para
   pruebas: `MICROSOFT_LOGIN_URL` y `GRAPH_BASE_URL`. Detalle en `docs/plan-respaldos.md` §8.
 

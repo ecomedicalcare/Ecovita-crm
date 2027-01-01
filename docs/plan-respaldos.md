@@ -69,7 +69,7 @@
   `Files.ReadWrite.AppFolder` (más `offline_access`), así que Ecognia ve nada más que su carpeta (`Aplicaciones/Ecognia`; se llama como la app registrada en
   Microsoft).
   Antes de guardar la conexión sube un archivo de prueba, lo comprueba y lo borra. No acepta cuentas personales.
-- **Permiso:** va cifrado en `sistema.respaldo_nube` (migración 179, `lib/cifrado.ts`) y se renueva solo. Si Microsoft lo
+- **Permiso:** va cifrado en `sistema.respaldo_nube` (migración 180, `lib/cifrado.ts`) y se renueva solo. Si Microsoft lo
   retira (cambio de contraseña, secreto vencido), la pantalla y el correo piden volver a conectar.
 - **Qué se copia** (`modulos/respaldos/nube/`): cada respaldo de la base a `base/`, con la misma regla 7/4/12; y cada
   archivo nuevo o cambiado de la carpeta privada a `archivos/`, en el mismo sobre cifrado, con un nombre que no dice nada

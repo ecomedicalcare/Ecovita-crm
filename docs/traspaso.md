@@ -222,7 +222,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > `public` (crearlo antes de `pg_restore`).
 
 > **Respaldos · res-2 (1-ene).** Copia en OneDrive del respaldo diario y de los archivos subidos, cifrada, desde
-> `/base-datos` (`modulos/respaldos/nube/`, migración 179, `docs/plan-respaldos.md` §8). Usa la app de Microsoft del login y
+> `/base-datos` (`modulos/respaldos/nube/`, migración 180, `docs/plan-respaldos.md` §8). Usa la app de Microsoft del login y
 > su misma dirección de retorno. Falta que Carlos toque «Conectar OneDrive» en producción. Sigue res-3.
 
 > **`map-1` · Vista aplicaciones (30-dic).** Preferencia `navegacion` (`lateral` | `apps`) en Personalizar › Menú, `data-nav`
@@ -265,6 +265,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > en el CI (`npm run movimiento-tope`), catálogo en /kit › Movimiento, pieza `Relleno`, utilidades `dur-control/panel/entrada`,
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
+>
+> **`eco-21` · Memoria y guías de Eco (31-dic).** Eco recuerda cómo trabaja cada persona (`eco/memoria.ts`) y la IA sigue las guías
+> de la clínica (`eco/guias.ts`, Configuraciones › Asistente IA › IA de pago). Migración 179. Aprobada por Carlos el 31-dic; falta probarla con su clave de Claude. PR #667.
 >
 > **`mov-2`, `mov-8` · Transiciones delicadas (29/30-dic, PR #652, #666, #668).** Auditores MOT/VIS; fundido de 150 ms solo al
 > volver a un módulo ya visto (`marco/cruce.ts`, `CRUCE = false` lo quita; cambia en parte lo que Carlos decidió el 27-dic);

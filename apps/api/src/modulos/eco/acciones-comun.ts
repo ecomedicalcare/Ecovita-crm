@@ -16,6 +16,7 @@ const PERMISOS: Record<string, readonly string[]> = {
   tarea_crear: ['puede_ver_tareas'], tareas_crear: ['puede_ver_tareas'], tarea_quitar: ['puede_ver_tareas'], tareas_quitar: ['puede_ver_tareas'], tarea_hecha: TAREAS, tarea_mover: TAREAS, tarea_reabrir: TAREAS, tarea_devolver: TAREAS,
   cita_confirmar: ESTADO, cita_llegada: ESTADO, cita_pendiente: ESTADO, cita_sin_llegada: ESTADO, cita_cancelar: ESTADO, cita_reabrir: ESTADO,
   cita_crear: [...AGENDA, 'puede_crear_citas', 'puede_ver_pacientes'], cita_quitar: [...AGENDA, 'puede_eliminar_citas'],
+  recuerdo_guardar: ['puede_eco_ia'], recuerdo_devolver: ['puede_eco_ia'], recuerdo_olvidar: [], recuerdo_quitar: [], recuerdos: [],
   paciente_crear: ['puede_ver_pacientes', 'puede_crear_pacientes'], paciente_quitar: ['puede_ver_pacientes', 'puede_eliminar_pacientes'],
 };
 export function permite(q: Quien, que: string): boolean {

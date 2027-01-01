@@ -64,6 +64,17 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   - Lo que cambia algo va de último y espera el «Sí, hazlo». Varias tareas (hasta 20) se crean y se deshacen de una vez.
   - Registrar a un paciente nunca pasa solo a la IA: ese nombre todavía no está en la base y no se puede reconocer para taparlo.
   - Un plan que no se entiende se descarta y contesta Eco. Los nombres de pacientes nunca se dicen en voz alta.
+- **Memoria y guías (eco-21, Carlos, 29-dic-2026):** las dos se le dan a la IA de pago al final de sus reglas (`reglasDeCasa`), sin cambiar
+  permisos, cuidados ni el «Sí, hazlo». Al guardarlas se rechaza todo lo que parezca nombre, cédula, teléfono o correo, y al salir se
+  tapa otra vez. Lo que Eco contesta solo, sin la IA, no las usa.
+  - **Lo que recuerda de cada persona** (`eco/memoria.ts`, hasta 30): «recuerda que prefiero…», «olvida lo de…», «¿qué recuerdas de mí?», sin
+    gastar IA; o el modal «Lo que recuerdo de ti», desde «Eco a tu manera». Solo lo ve su dueño; a la bitácora va que cambió, no lo
+    que dice, y lo olvidado se borra de verdad a los 90 días. Si trae un día, una hora o un «tengo que» es una tarea. La IA puede proponer recordar algo si se lo piden, nunca sola.
+  - **Guías de trabajo** (`eco/guias.ts`, hasta 20, superadministrador): cuándo, qué hay que hacer y qué paneles la usan. Si una pregunta
+    trae las palabras de «Cuando…», pasa a la IA aunque Eco sepa contestarla (con «Que ayude sola» encendido), y cuenta como una
+    pregunta. Una orden que Eco ya entendió («cancela la cita…») se queda con Eco. La respuesta dice qué guía siguió.
+    «Prueba con una pregunta», en la guía, dice si esa pregunta la activa (`toca`: tiempos verbales, el «no» y de qué se habla).
+  - `{espacio}` en el título de una tarea pone un espacio libre de la Agenda, uno distinto por paciente y después de la hora de llamar. No queda reservado.
 - **Hablarle por voz (eco-13, Carlos, 26-dic-2026):** el botón del micrófono, junto a «Preguntar». Graba hasta 1.4 s de silencio (o un
   toque, o 25 s) y lo entiende el propio equipo: **el audio nunca sale de él ni se guarda**. No se usa el dictado del navegador porque
   manda la voz a Google o a Apple.

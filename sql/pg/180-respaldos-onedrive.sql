@@ -1,4 +1,4 @@
--- 179 · res-2 (docs/plan-respaldos.md): copia de los respaldos y de los archivos subidos en el OneDrive de la clínica.
+-- 180 · res-2 (docs/plan-respaldos.md): copia de los respaldos y de los archivos subidos en el OneDrive de la clínica.
 -- Todo sale ya cifrado del servidor con la clave pública de sistema.respaldo_claves. Idempotente.
 CREATE TABLE IF NOT EXISTS sistema.respaldo_nube (
   id            smallint    PRIMARY KEY DEFAULT 1 CHECK (id = 1),   -- una sola conexión
