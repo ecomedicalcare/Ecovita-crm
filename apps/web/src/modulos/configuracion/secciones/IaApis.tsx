@@ -16,7 +16,7 @@ import { MedicionBanco } from './MedicionBanco';
  */
 interface Usos { pacs: boolean; evaluaciones: boolean; gasto: boolean; eco: boolean; servidor: boolean }
 const USOS: { k: keyof Omit<Usos, 'servidor'>; t: string; d: string; ruta: string; icono: string }[] = [
-  { k: 'pacs', t: 'Asistente del informe (PACS)', d: '«Sugerir con IA» y «Chat con IA» al redactar', ruta: '/configuracion/servicios?s=pacs', icono: 'monitor' },
+  { k: 'pacs', t: 'Asistente del informe (PACS)', d: 'Redactar, revisar y chat al lado del informe', ruta: '/configuracion/servicios?s=pacs', icono: 'monitor' },
   { k: 'evaluaciones', t: 'Evaluación médica', d: '«Extraer con IA» lee audiometrías, espirometrías y análisis', ruta: '/configuracion/documentos?s=evaluaciones', icono: 'heart-pulse' },
   { k: 'gasto', t: 'Gasto Express', d: 'Lee la foto o el texto del comprobante', ruta: '/configuracion/finanzas?s=contabilidad', icono: 'zap' },
   { k: 'eco', t: 'Asistente IA', d: 'Contesta lo que el asistente no sabe, con permiso y tope', ruta: '/configuracion/inteligencia?s=asistente', icono: 'message-circle' },

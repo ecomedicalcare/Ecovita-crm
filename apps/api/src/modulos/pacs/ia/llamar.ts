@@ -2,8 +2,9 @@ import { MARCA } from '../../eco/tapar';
 import { conTope } from '../../ia/uso';
 import { taparClinico, type Identidad } from '../../ia/tapar-clinico';
 import type { ConfigIa } from '../../evaluaciones/ia';
-import type { Quien } from '../comun';
+import { err, type Quien } from '../comun';
 import { preguntar, type Pedido } from './proveedor';
+import { sinMarcaPartida, soltador, type Oyente } from './vivo';
 
 /** Las páginas que puede traer una búsqueda, para apartar de más y nunca de menos. */
 const PAGINAS = 45_000, BUSQUEDAS = 3, MAX_SALIDA = 8000;
@@ -18,13 +19,30 @@ export const techoDe = (x: Pedido) => (c: ConfigIa) => {
  * que va en la conversación (informe, indicación, mensaje, historial, memoria y plantillas), pasa por el tope de PACS y por la
  * IA de respaldo, y al volver pone los datos reales. `crudo` trae las marcas: sirve para saber si se coló un dato del paciente.
  */
-export async function preguntarPacs(q: Quien, c: ConfigIa, quien: Identidad, x: Pedido) {
+export const preguntarPacs = (q: Quien, c: ConfigIa, quien: Identidad, x: Pedido) => responder(q, c, quien, x);
+
+type PorPartes = (devolver: (t: string) => string) => { oye: Oyente; fin: () => void };
+async function responder(q: Quien, c: ConfigIa, quien: Identidad, x: Pedido, partes?: PorPartes) {
   const mios = x.turnos.filter((t) => t.rol === 'user'), suyos = x.turnos.filter((t) => t.rol !== 'user');
   const tapado = await taparClinico(mios.map((t) => t.texto), suyos.map((t) => t.texto), quien);
   let m = 0, s = 0;
   const limpio: Pedido = { ...x, turnos: x.turnos.map((t) => ({ rol: t.rol, texto: (t.rol === 'user' ? tapado.propios[m++] : tapado.ajenos[s++])! })) };
+  const vivo = partes?.(tapado.devolver);
+  // La paró antes de que saliera: no se mandó ni se cobra nada
+  if (vivo?.oye.senal.aborted) return { texto: '', crudo: '', tokens: 0, entrada: 0, salida: 0, parada: true, c };
+  if (vivo) limpio.oye = vivo.oye;
   const { r, c: usada } = await conTope({ uid: q.uid, modulo: 'pacs', c, tapados: tapado.cuantos, techo: techoDe(limpio), hacer: (k) => preguntar(k, limpio) });
-  return { ...r, c: usada, crudo: r.texto, texto: tapado.devolver(r.texto) };
+  vivo?.fin();
+  return { ...r, c: usada, crudo: r.texto, texto: tapado.devolver(r.parada || r.cortada ? sinMarcaPartida(r.texto) : r.texto) };
+}
+
+/** Ronda 2 · Lo mismo, por partes: `oye.texto` recibe el texto ya con los datos reales. Pasados 3 minutos se da por perdida. */
+const ESPERA = 180_000;
+export async function preguntarPacsVivo(q: Quien, c: ConfigIa, quien: Identidad, x: Pedido, oye: Oyente) {
+  const corte = AbortSignal.timeout(ESPERA), senal = AbortSignal.any([oye.senal, corte]);
+  const r = await responder(q, c, quien, x, (devolver) => { const s = soltador(devolver, oye.texto); return { ...s, oye: { texto: s.texto, busca: () => { s.vaciar(); oye.busca(); }, senal } }; });
+  if (r.parada && !oye.senal.aborted) throw err('La IA tardó demasiado en responder. Inténtalo de nuevo.', 504, 'ia_error');
+  return r;
 }
 /** Si un texto trae un dato que se tapó. */
 export const conMarca = (t: string) => new RegExp(MARCA.source).test(t);
