@@ -74,7 +74,7 @@ export function saludoToca(s: AjustesSaludo, fecha: string, h: number, suyos: Re
 }
 
 /** Lo que cada persona cambia para sí misma. Un equipo que no está en `sitio` sigue a la clínica. */
-export const personalEcoSchema = z.object({ sin_voz: z.boolean(), sin_globo: z.boolean(), sitio: z.record(z.enum(EQUIPOS_ECO), z.enum(SITIOS_ECO)) });
+export const personalEcoSchema = z.object({ sin_voz: z.boolean(), sin_globo: z.boolean(), sitio: z.partialRecord(z.enum(EQUIPOS_ECO), z.enum(SITIOS_ECO)) });
 export type PersonalEco = { sin_voz: boolean; sin_globo: boolean; sitio: Partial<Record<EquipoEco, SitioEco>> };
 export const PERSONAL_DE_FABRICA: PersonalEco = { sin_voz: false, sin_globo: false, sitio: {} };
 /** `clinica`: dónde la puso la clínica; `globo`: si la clínica lo tiene encendido. */

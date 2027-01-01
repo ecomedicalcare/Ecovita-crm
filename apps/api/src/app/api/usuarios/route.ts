@@ -1,4 +1,4 @@
-import { nuevoUsuarioSchema, type ListaUsuarios } from '@ecovita/shared';
+import { noLlego, nuevoUsuarioSchema, type ListaUsuarios } from '@ecovita/shared';
 import { json } from '@/lib/http';
 import { politica, requisitosPassword } from '@/modulos/acceso/politica';
 import { cuerpo } from '@/modulos/perfil/ruta';
@@ -25,12 +25,12 @@ export const GET = soloSuperadmin(async (req, { usuarioId }) => {
 
 /** POST /api/usuarios — crear: invitación por correo o contraseña temporal (crearUsuario del CRM). */
 export const POST = soloSuperadmin(async (req, { usuarioId, p }) => {
-  const d = nuevoUsuarioSchema.safeParse(await cuerpo(req));
+  const b = await cuerpo(req);
+  const d = nuevoUsuarioSchema.safeParse(b);
   // FRM-011 (28-dic-2026): 400 y en español; un campo que no llegó decía «Required» con un 200
   if (!d.success) {
     const i = d.error.issues[0];
-    const falta = i?.code === 'invalid_type' && i.received === 'undefined';
-    const error = falta ? `Falta el campo «${CAMPOS[String(i.path[0])] ?? String(i.path[0])}».` : (i?.message ?? 'Revisa los datos del usuario.');
+    const error = i && noLlego(i, b) ? `Falta el campo «${CAMPOS[String(i.path[0])] ?? String(i.path[0])}».` : (i?.message ?? 'Revisa los datos del usuario.');
     return json({ success: false, error, campo: i?.path[0] }, { status: 400 });
   }
   return json(await crearUsuario(usuarioId, d.data, p));

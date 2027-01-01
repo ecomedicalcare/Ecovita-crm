@@ -60,5 +60,5 @@ export const aceptarCotizacionSchema = z.object({
   token: z.string().regex(/^[a-f0-9]{32,64}$/, 'El enlace no es válido.'),
   nombre: z.string().trim().min(5, 'Escribe tu nombre completo.').max(120),
   documento: z.string().trim().min(5, 'Escribe tu cédula o pasaporte.').max(30),
-  acepto: z.literal(true, { errorMap: () => ({ message: 'Marca «Acepto la cotización».' }) }),
+  acepto: z.literal(true, { error: 'Marca «Acepto la cotización».' }),
 });
