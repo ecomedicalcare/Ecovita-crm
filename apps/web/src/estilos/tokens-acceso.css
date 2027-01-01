@@ -10,6 +10,10 @@
   /* Menta: el hilo neuronal y los detalles sobre la noche */
   --color-menta: #5eead4;
   --color-menta-suave: #a7f3d0;
+  /* Red neuronal de la esquina del panel (RedMarca.tsx): hilos aguamarina → índigo claro y nodos cielo */
+  --color-red-1: #2dd4bf;
+  --color-red-2: #818cf8;
+  --color-red-nodo: #7dd3fc;
   /* El hilo cuando falla (rojo claro) y cuando entra (verde claro), legibles sobre la noche */
   --color-hilo-error: #fca5a5;
   --color-hilo-ok: #86efac;

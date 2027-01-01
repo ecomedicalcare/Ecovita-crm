@@ -3,10 +3,12 @@ import { MARCA } from '@/marco/marca';
 import { cn } from '@/lib/utils';
 import { Icono } from '@/kit';
 import { HiloPanel } from './HiloNeuronal';
+import { RedMarca } from './RedMarca';
 
 /**
  * Panel de marca del login: el login es de la plataforma, así que siempre lleva Ecognia (docs/marca-ecognia.md §2 y §7b):
- * la «E», el lema, la frase, las áreas del CRM, el hilo neuronal y las garantías, sobre la noche Ecognia.
+ * la «E», el lema, la frase, las áreas del CRM, el hilo neuronal y las garantías, sobre la noche Ecognia. Arriba a la
+ * derecha, la red neuronal de la imagen para compartir (RedMarca; Carlos, 1-ene-2027).
  * Fondo de la pantalla: la red neuronal Ecognia (useHojaAcceso), como en el resto del CRM.
  */
 const MODULOS: [string, string][] = [
@@ -33,12 +35,13 @@ export function PanelMarca({ hilo, className }: { hilo: EstadoHilo; className?: 
         className,
       )}
     >
+      <RedMarca className="absolute top-0 right-0 -z-10 h-14 w-1/4 sm:h-32 sm:w-2/5 lg:h-52 lg:w-1/2" />
       <div className="flex items-center gap-3">
         {/* La «E» sola, sin contenedor (Carlos, 12-dic-2026), como en el menú lateral y el encabezado del celular */}
         <img data-logo-acceso src={MARCA.letraOscuro} alt="" className="size-11 shrink-0 object-contain lg:size-12" />
         <span>
           <b className="block text-lg font-bold tracking-wider">{MARCA.nombre}</b>
-          <small className="mt-1 block text-xs font-bold tracking-widest text-menta-suave uppercase">CRM clínico</small>
+          <small className="mt-1 block text-xs font-bold tracking-widest text-menta-suave uppercase">Gestión médica integral</small>
         </span>
       </div>
       <div className="flex flex-col gap-3 lg:my-auto lg:gap-4">
