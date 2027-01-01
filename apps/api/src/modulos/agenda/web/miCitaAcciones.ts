@@ -33,14 +33,14 @@ const historial = (c: Cliente, id: number, accion: string, e1: string | null, e2
     c,
   );
 
-export async function accionMiCita(i: unknown, ip: string, ua: string) {
+export async function accionMiCita(i: unknown, ip: string, ua: string, desde = 'el enlace de su correo') {
   const p = MiCitaAccionSchema.safeParse(i);
   if (!p.success) throw err([...new Set(p.error.issues.map((x) => x.message))].join('\n'));
   const id = idDeToken(p.data.c);
-  return p.data.accion === 'cancelar' ? cancelar(id, ip, ua) : cambiar(id, p.data.fecha, p.data.hora, ip, ua);
+  return p.data.accion === 'cancelar' ? cancelar(id, ip, ua, desde) : cambiar(id, p.data.fecha, p.data.hora, ip, ua, desde);
 }
 
-async function cancelar(id: number, ip: string, ua: string) {
+async function cancelar(id: number, ip: string, ua: string, desde: string) {
   const f = await tx(async (c) => {
     const f = await bloquear(id, c);
     await ej(`UPDATE agenda.citas SET estado = 'cancelada', fecha_actualizacion = now() WHERE id = :id`, { id }, c);
@@ -50,7 +50,7 @@ async function cancelar(id: number, ip: string, ua: string) {
       'cambiar_estado',
       f.estado,
       'cancelada',
-      'Cancelada por el paciente desde el enlace de su correo',
+      `Cancelada por el paciente desde ${desde}`,
     );
     return f;
   });
@@ -58,7 +58,7 @@ async function cancelar(id: number, ip: string, ua: string) {
     0,
     'cita_web_cancelar',
     'agenda',
-    `Cita #${id} cancelada por el paciente desde su enlace`,
+    `Cita #${id} cancelada por el paciente desde ${desde}`,
     { ip, ua },
     { referencia: id },
   );
@@ -78,7 +78,7 @@ async function cancelar(id: number, ip: string, ua: string) {
 }
 
 export const MAX_CAMBIOS_PACIENTE = 3;
-async function cambiar(id: number, fecha: string, hora: string, ip: string, ua: string) {
+async function cambiar(id: number, fecha: string, hora: string, ip: string, ua: string, desde: string) {
   const inicio = `${fecha} ${hora}`;
   const dia = await revisarDia(fecha);
   if (dia.length) throw err(dia.join('\n'));
@@ -87,9 +87,9 @@ async function cambiar(id: number, fecha: string, hora: string, ip: string, ua: 
   if (f0.inicio === inicio) throw err('Esa ya es la hora de tu cita. Elige otro día u otra hora.');
   const fuera = await revisarHorario(inicio, f0.dur, f0.meds);
   if (fuera) throw err(`${fuera}. Elige otra hora.`);
-  // SEG-AG-008: como máximo MAX_CAMBIOS_PACIENTE cambios por cita desde el enlace (cada uno manda correos)
+  // SEG-AG-008: como máximo MAX_CAMBIOS_PACIENTE cambios por cita, sumando el enlace y el chat (cada uno manda correos)
   const hechos = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.historial_citas WHERE cita_id = :id AND accion = 'mover' AND usuario_id IS NULL
-      AND comentario LIKE '%desde el enlace de su correo%'`, { id });
+      AND comentario LIKE '%(el paciente, desde %'`, { id });
   if ((hechos?.n ?? 0) >= MAX_CAMBIOS_PACIENTE) throw err(`Ya cambió esta cita ${MAX_CAMBIOS_PACIENTE} veces. Para otro cambio, llame a la clínica.`, 429, 'limite');
   const f = await tx(async (c) => {
     await candadoDia(c, fecha); // el mismo candado del día que la Agenda y la reserva web
@@ -107,7 +107,7 @@ async function cambiar(id: number, fecha: string, hora: string, ip: string, ua: 
       { id },
       c,
     );
-    await historial(c, id, 'mover', null, null, `${f.inicio} → ${inicio} (el paciente, desde el enlace de su correo)`);
+    await historial(c, id, 'mover', null, null, `${f.inicio} → ${inicio} (el paciente, desde ${desde})`);
     return f;
   });
   await registrarLog(

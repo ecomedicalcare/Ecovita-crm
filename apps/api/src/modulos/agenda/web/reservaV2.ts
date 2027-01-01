@@ -96,3 +96,12 @@ export async function guardarV2(c: Cliente, id: number, v: ReservaV2, ip: string
       c,
     );
 }
+
+/** Ronda 5 · Lo mismo para la cita reservada en el chat: ARS, WhatsApp, idioma y los consentimientos que aceptó al confirmar. */
+export async function guardarChat(c: Cliente, id: number, x: { ars: number; whatsapp: boolean; idioma: 'es' | 'en'; recordatorios: boolean }, ip: string, ua: string) {
+  await ej(`UPDATE agenda.citas SET telefono_whatsapp = :w, idioma = :idi,
+      ars_id = (SELECT id FROM finanzas.ars WHERE id = :ars AND activa AND deleted_at IS NULL) WHERE id = :id`, { id, w: x.whatsapp, idi: x.idioma, ars: x.ars || null }, c);
+  for (const [t, ok] of [['privacidad', true], ['recordatorios_whatsapp', x.recordatorios]] as const)
+    await ej(`INSERT INTO agenda.cita_consentimientos (cita_id, tipo, aceptado, version, ip, navegador) VALUES (:id, :t, :ok, :ver, :ip, :ua)
+      ON CONFLICT (cita_id, tipo) DO NOTHING`, { id, t, ok, ver: LEGAL_VERSION, ip, ua: ua.slice(0, 300) }, c);
+}

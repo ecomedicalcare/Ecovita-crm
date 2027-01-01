@@ -19,6 +19,7 @@ const TEMAS_EN: [Exclude<Tema, null>, RegExp][] = [
   ['medico', /\b(which (doctor|doctors|specialist)|what doctors?|who (sees|will see|attends)|specialt\w+|dr|doctor)\b/],
   ['horario', /\b(hours|opening|open|close|closing|what time (do you|does it)|until what time|holidays?)\b/],
   ['servicios', /\b((what|which) (services|studies|tests|exams)|what do you (do|offer)|services you|list of (services|studies)|all (the )?services)\b/],
+  ['espera', /\b(wait(ing)? ?list|(let me know|notify me|tell me) (if|when) .{0,30}(opens?|free|available|cancels?))\b/],
   ['reservar', /\b(appointment|appointments|book|booking|schedule|reserve|reservation|slot|slots|availability|available|free times?|see free times)\b/],
   ['contacto', /\b(phone|telephone|whatsapp|number|email|contact|call)\b/],
 ];

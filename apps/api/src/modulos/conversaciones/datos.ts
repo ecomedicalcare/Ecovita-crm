@@ -2,13 +2,14 @@ import type { CanalChat, ContextoRecepcion } from '@ecovita/shared';
 import { ej, num, tx, uno } from '@/lib/pg';
 import { enviarA, type Cuenta, type Envio } from './meta';
 import { textoGuardado, type Saliente } from './formato';
+import type { EstadoCita } from './pasos';
 import { anunciar } from './vivo';
 import type { Aviso, Eco, Entrante } from './webhook';
 
 /** eco-8b · Lo que se guarda de cada conversación. */
 export interface Conversacion {
   id: number; canal: CanalChat; contacto: string; nombre: string; estado: 'auto' | 'persona'; pendiente: boolean; avisada: boolean;
-  contexto: Partial<ContextoRecepcion> & { menu?: string[] }; persona_en: Date | null; atiende_id: number | null;
+  contexto: Partial<ContextoRecepcion> & { menu?: string[]; cita?: EstadoCita }; persona_en: Date | null; atiende_id: number | null;
 }
 export const CAMPOS = `id::int, canal, contacto, nombre, estado, pendiente, avisada, contexto, persona_en, atiende_id::int`;
 const DIAS = 90;

@@ -6,6 +6,7 @@ import { Aviso } from '@/components/ecognia/Bloques';
 import { enlacesClinica, type ClinicaReserva } from '../clinica';
 import { BurbujaChat } from '@/components/ecognia/BurbujaChat';
 import { diaLargo } from '../fechas';
+import type { CitaHecha } from './useRecepcion';
 
 /** UI-IA-002 (auditoría 29-dic-2026): un número de 10 dígitos lleva +1 (plan de numeración de RD); uno corto se marca tal cual. */
 const telLinea = (n: string) => { const d = n.replace(/\D/g, ''); return d.length === 10 ? `tel:+1${d}` : `tel:${d}`; };
@@ -37,7 +38,7 @@ function Contacto({ clinica, llamada }: { clinica: ClinicaReserva | null; llamad
  * eco-8 · Una respuesta de la recepcionista: el texto y lo que se puede tocar. Los servicios, los turnos y las preguntas
  * solo se tocan en la última; en las anteriores queda el texto, para que nadie reserve un turno de una respuesta vieja.
  */
-export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llamada }: {
+export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llamada, esperar, cita }: {
   r: RespuestaRecepcion;
   cfg: Pick<ConfigReserva, 'clinica'>;
   ultima: boolean;
@@ -45,6 +46,8 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
   preguntar: (texto: string, elige?: number) => void;
   elegirTurno: (item: number, fecha: string, hora: string) => void;
   llamada: () => void;
+  esperar: () => void;
+  cita?: CitaHecha;
 }) {
   if (r.urgente)
     return (
@@ -87,6 +90,9 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
           </div>
         </section>
       ))}
+      {cita?.preparacion && <Aviso tono="info" icono="clipboard-list" titulo={t('Preparación')}>{cita.preparacion}</Aviso>}
+      {cita && <BotonEnlace variante="ghost" className="h-12 justify-self-start" href={`/mi-cita?c=${encodeURIComponent(cita.codigo)}`}><Icono n="pencil" /> {t('Cambiar o cancelar')}</BotonEnlace>}
+      {ultima && r.espera && <Boton variante="ghost" className={`${OPCION} justify-self-start`} onClick={esperar}><Icono n="bell" /> {t('Avisarme si se libera un horario')}</Boton>}
       <Contacto clinica={r.contacto ? cfg.clinica : null} llamada={ultima && r.llamada ? llamada : undefined} />
       {ultima && r.opciones.length > 0 && (
         <div className="flex flex-wrap gap-2">

@@ -9,9 +9,12 @@ export interface OpcionChat { id: string; titulo: string; detalle?: string; grup
 export interface Saliente { texto: string; opciones: OpcionChat[]; enlace?: { titulo: string; url: string };
   /** Ronda 3: plantilla aprobada por Meta, para pasadas las 24 horas. `nombres`: cuando sus espacios van con nombre. */
   plantilla?: { nombre: string; idioma: string; valores: string[]; nombres?: string[] } }
-export type Accion = { que: 'texto'; texto: string } | { que: 'servicio'; id: number } | { que: 'turno'; item: number; fecha: string; hora: string } | { que: 'persona' };
+export type Accion = { que: 'texto'; texto: string } | { que: 'servicio'; id: number } | { que: 'turno'; item: number; fecha: string; hora: string } | { que: 'persona' }
+  /** Ronda 5: un botón de la reserva, de «mi cita» o de la lista de espera. Lo que vale lo decide el estado guardado, no el botón. */
+  | { que: 'cita'; id: string };
 
 export const PERSONA: OpcionChat = { id: 'p', titulo: 'Hablar con alguien' };
+export const ESPERAR: OpcionChat = { id: 'c:espera', titulo: 'Lista de espera' };
 /** El botón de WhatsApp admite 20 letras: las preguntas largas llevan un nombre corto. */
 const CORTO: Record<string, string> = { '¿Qué servicios tienen?': 'Servicios', '¿Cuál es su horario?': 'Horario', '¿Dónde están?': 'Dirección', '¿Qué preparación lleva?': 'Preparación' };
 export const recortar = (s: string, max: number) => (s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`);
@@ -19,6 +22,7 @@ export const recortar = (s: string, max: number) => (s.length <= max ? s : `${s.
 export function leerAccion(id: string): Accion | null {
   if (id === 'p') return { que: 'persona' };
   if (id.startsWith('t:')) return { que: 'texto', texto: id.slice(2) };
+  if (/^c:[\w:-]{1,60}$/.test(id)) return { que: 'cita', id: id.slice(2) };
   const s = /^s:(\d{1,9})$/.exec(id), h = /^h:(\d{1,9}):(\d{4}-\d{2}-\d{2}):(\d{2}:\d{2})$/.exec(id);
   if (s) return { que: 'servicio', id: Number(s[1]) };
   return h ? { que: 'turno', item: Number(h[1]), fecha: h[2]!, hora: h[3]! } : null;
@@ -33,7 +37,7 @@ export function armar(r: RespuestaRecepcion, clinica: ConfigReserva['clinica']):
   const horas: OpcionChat[] = dias.flatMap((d) => d.horas.slice(0, porDia).map((h) => ({ id: `h:${r.contexto.item}:${d.fecha}:${h}`, titulo: decirHora(h), grupo: decirDia(d.fecha) })));
   const lista = [...servicios, ...horas], resto = r.opciones.map((t) => ({ id: `t:${t}`, titulo: CORTO[t] ?? t }));
   // WhatsApp admite 10 filas: primero lo que se pidió, después las preguntas
-  const opciones = [...lista.slice(0, 9), ...(r.llamada ? [PERSONA] : []), ...resto].slice(0, lista.length ? 10 : r.urgente ? 0 : 3);
+  const opciones = [...lista.slice(0, r.espera ? 8 : 9), ...(r.espera ? [ESPERAR] : []), ...(r.llamada ? [PERSONA] : []), ...resto].slice(0, lista.length ? 10 : r.urgente ? 0 : 3);
   return { texto: lineas.join('\n\n'), opciones };
 }
 

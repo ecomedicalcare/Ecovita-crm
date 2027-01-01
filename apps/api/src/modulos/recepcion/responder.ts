@@ -28,16 +28,16 @@ export async function responder(cuerpo: unknown, ip = ''): Promise<RespuestaRece
   const cfg = await configReserva();
   if (!cfg.recepcion) throw new HttpError(409, D.apagada, 'apagada');
   const c = await iaRecepcion();
-  return (await contestar(cfg, p.data, cfg.recepcion.llamada, { ia: c && { c, quien: ip } })).r;
+  return (await contestar(cfg, p.data, cfg.recepcion.llamada, { citas: cfg.recepcion.citas, ia: c && { c, quien: ip } })).r;
 }
 
 /** `entendio`: lo que se sacó de la frase. `aviso`: por qué la IA no ayudó. `alarma`: la que vio la IA y las reglas no. */
 export interface Contestada { r: RespuestaRecepcion; tema: string | null; como: ComoEntendio; entendio: Entendido | null; aviso: string; alarma: Alarma }
 /** La misma cabeza para la página, WhatsApp e Instagram (eco-8b). `llamada`: ese canal puede pasar con una persona. */
-export async function contestar(cfg: ConfigReserva, { texto, contexto, elige, idioma }: { texto: string; contexto: ContextoRecepcion; elige: number; idioma?: 'es' | 'en' }, llamada: boolean, { ia, prueba }: { ia?: PedidoIa | null; prueba?: boolean } = {}): Promise<Contestada> {
+export async function contestar(cfg: ConfigReserva, { texto, contexto, elige, idioma }: { texto: string; contexto: ContextoRecepcion; elige: number; idioma?: 'es' | 'en' }, llamada: boolean, { ia, prueba, citas }: { ia?: PedidoIa | null; prueba?: boolean; /** Ronda 5: reserva y lista de espera en el chat. */ citas?: boolean } = {}): Promise<Contestada> {
   const en = idioma === 'en', D = en ? EN : ES;
   const anotarUso = prueba ? async () => undefined : anotar;
-  const fin = (r: R, tema: string | null = null, mas: Partial<Contestada> = {}): Contestada => ({ como: 'reglas', entendio: null, aviso: '', alarma: null, ...mas, tema, r: { ...r, llamada: !!r.llamada && llamada, opciones: r.opciones ?? [], contexto: { ...contexto, ...r.contexto } } });
+  const fin = (r: R, tema: string | null = null, mas: Partial<Contestada> = {}): Contestada => ({ como: 'reglas', entendio: null, aviso: '', alarma: null, ...mas, tema, r: { ...r, llamada: !!r.llamada && llamada, espera: !!r.espera && !!citas, opciones: r.opciones ?? [], contexto: { ...contexto, ...r.contexto } } });
 
   const deAlarma = async (a: NonNullable<Alarma>, como: ComoEntendio) => {
     await anotarUso('emergencia', a, '', como === 'ia');
@@ -66,6 +66,8 @@ export async function contestar(cfg: ConfigReserva, { texto, contexto, elige, id
     } catch (f) { aviso = f instanceof HttpError ? f.message : 'La IA no contestó.'; console.warn('[recepcion] sin IA:', resumenError(f)); }
   }
   if (!conIa) e = sinEseDia(e, texto);
+  // Sin la lista en el chat, quien la pide habla con la clínica
+  if (e.tema === 'espera' && !citas) e.tema = 'persona';
   // Nombró otra cosa, o el día que no puede: lo que venía de antes ya no vale
   const otro = nombraOtro(e, resto), ctx = { item: otro ? 0 : contexto.item, fecha: e.menos ? '' : contexto.fecha, turno: contexto.turno };
   const t = await porTema(cfg, e, texto, ctx, D), r = { ...t, contexto: { ...ctx, ...t.contexto } }, sabe = !!e.tema && e.tema !== 'otro_servicio';
@@ -106,6 +108,7 @@ async function porTema(cfg: ConfigReserva, e: Entendido, texto: string, ctx: Con
       if (varios) return cual(D.variosReservar);
       if (!uno) return { ...catalogo(cfg, D), texto: D.cualReservar(busque, e.fecha), contexto: { fecha: e.fecha, turno: e.turno } };
       return turnos(cfg, uno, e, ctx, D);
+    case 'espera': return { texto: D.espera, espera: true, llamada: true, opciones: [cita], contexto: uno ? { item: uno.id } : {} };
     case 'otro_servicio': return { ...catalogo(cfg, D), texto: D.otroServicio, contacto: true, llamada: true };
     default: return { texto: D.noSe, contacto: true, llamada: true, opciones: D.inicio.slice(0, 3) };
   }
@@ -120,7 +123,7 @@ function catalogo(cfg: ConfigReserva, D: Dichos): R {
 }
 
 /** La ARS que nombra: «Senasa», «Humano», con o sin «ARS» delante. */
-function arsDe(cfg: ConfigReserva, texto: string) {
+export function arsDe(cfg: Pick<ConfigReserva, 'ars'>, texto: string) {
   const s = ` ${normalizar(texto)} `;
   return cfg.ars.find((a) => { const n = normalizar(a.nombre).replace(/^ars /, ''); return n.length > 2 && s.includes(` ${n} `); });
 }
@@ -149,7 +152,7 @@ async function turnos(cfg: ConfigReserva, s: ServicioWeb, e: Entendido, ctx: Con
   const hoy = hoyRd(), fecha = e.fecha || ctx.fecha, turno = e.turno || (e.hora || e.fecha ? '' : ctx.turno), limite = sumarDias(hoy, cfg.dias.max);
   const contexto = { item: s.id, fecha: '', turno } as const, parte = D.parte(turno);
   const libres = async (f: string) => (await horasReserva(f, s.id)).horas.filter((h) => h.libre && enTurno(h.hora, turno)).map((h) => h.hora);
-  let antes = '';
+  let antes = '', espera = false;
   if (fecha && fecha < hoy) antes = D.yaPaso;
   else if (fecha && fecha > limite) antes = D.hasta(limite);
   else if (fecha) {
@@ -162,7 +165,7 @@ async function turnos(cfg: ConfigReserva, s: ServicioWeb, e: Entendido, ctx: Con
       return { texto: exacta ? D.libre(fecha, e.hora!, s.nombre)
         : D.estas(fecha, parte, s.nombre, e.hora), turnos: [{ fecha, horas }], contexto: { ...contexto, fecha }, opciones: OTRO };
     }
-    antes = D.sinDia(fecha, parte, s.nombre);
+    antes = D.sinDia(fecha, parte, s.nombre); espera = true;
   }
   // Los próximos días con turnos, desde el pedido (o el primero que se puede reservar)
   const dias: TurnosRecepcion[] = [], primero = sumarDias(hoy, cfg.dias.min);
@@ -174,6 +177,6 @@ async function turnos(cfg: ConfigReserva, s: ServicioWeb, e: Entendido, ctx: Con
       if (h.length) dias.push({ fecha: d.fecha, horas: h.slice(0, 4) });
     }
   }
-  if (!dias.length) return { texto: D.sinSemanas(antes, parte), contacto: true, llamada: true, contexto };
-  return { texto: D.proximos(antes, parte, s.nombre), turnos: dias, contexto, opciones: OTRO };
+  if (!dias.length) return { texto: D.sinSemanas(antes, parte), contacto: true, llamada: true, espera: true, contexto };
+  return { texto: D.proximos(antes, parte, s.nombre), turnos: dias, espera, contexto, opciones: OTRO };
 }

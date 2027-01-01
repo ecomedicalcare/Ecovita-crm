@@ -25,7 +25,7 @@ export async function probarRecepcion(q: Quien, cuerpo: unknown): Promise<Respue
   const i = leer(pruebaRecepcionSchema.safeParse(cuerpo));
   if (!(await permitir(`recepcion-prueba:${q.uid}`, 30, 60))) throw new HttpError(429, 'Vas muy rápido. Espera un momento.', 'limite');
   const [cfg, c, llama] = await Promise.all([configReserva(), i.ia ? configIa() : null, quienRecibe()]);
-  const x = await contestar(cfg, i, llama > 0, { prueba: true, ia: c?.clave ? { c, quien: '', uid: q.uid } : null });
+  const x = await contestar(cfg, i, llama > 0, { prueba: true, citas: !!cfg.recepcion?.citas, ia: c?.clave ? { c, quien: '', uid: q.uid } : null });
   return { r: x.r, como: x.como, entendio: decir(x.entendio), aviso: x.aviso, clinica: cfg.clinica };
 }
 
