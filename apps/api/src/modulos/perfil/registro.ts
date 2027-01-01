@@ -33,7 +33,8 @@ export async function registrarLog(
       },
     );
   } catch {
-    console.error(`[registro] ${accion}: ${descripcion}`);
+    // La descripción puede llevar el nombre de un paciente: al registro del servidor solo va qué acción no se pudo anotar
+    console.error(`[registro] no se pudo anotar ${modulo}/${accion}${extra.referencia ? ` #${extra.referencia}` : ''}`);
     // SEG-7 (Carlos, 14-dic-2026): una exportación privada (nómina, pacientes) no sale si la bitácora no la pudo anotar
     if (extra.estricto) throw new HttpError(503, 'No se pudo anotar la descarga en la bitácora: inténtalo de nuevo en un momento.', 'bitacora');
   }
