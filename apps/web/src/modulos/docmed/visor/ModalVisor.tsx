@@ -9,6 +9,7 @@ import { abrirEnvio } from '../envio/util';
 import { docReceta } from '../diseno/documento';
 import { cn } from '@/lib/utils';
 import { SIMBOLO_LLENO, conK } from '../clases';
+import { Versiones } from './Versiones';
 
 /**
  * Visor del PDF (Visor de indicaciones.js): el documento dentro de un modal grande, con chips para pasar entre los
@@ -23,6 +24,7 @@ export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number
   const [docs, setDocs] = useState<PdfDoc[]>([]);
   const [i, setI] = useState(0);
   const [ocupado, setOcupado] = useState(false);
+  const [previas, setPrevias] = useState<PdfDoc | null>(null);
   const fr = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
@@ -46,12 +48,13 @@ export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number
       contar(d.id);
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo generar el PDF.'); } finally { setOcupado(false); }
   };
-  return (
+  return (<>
     <Modal abierto={!!ids} onCerrar={onCerrar} tamano="xl" acento={d?.T.color}
       titulo={d ? <span className="inline-flex items-center gap-2"><span className={SIMBOLO_LLENO} style={conK(d.T.color)} aria-hidden="true">{d.T.simbolo}</span>{d.T.titulo}</span> : 'Documento'}
       subtitulo={d ? `${d.numero} · ${d.paciente.nombre}` : 'Cargando…'}
       pie={<div className="flex w-full flex-wrap items-center gap-2 max-sm:*:flex-1">
         {d && <BotonIcono icono="external-link" etiqueta="Abrir en otra pestaña" onClick={() => void abrirPdf([d.id], false)} />}
+        {!!d?.correcciones && <Boton variante="ghost" icono="history" onClick={() => setPrevias(d)}>Versiones anteriores ({d.correcciones})</Boton>}
         {d && puedeEnviar && d.estado !== 'anulada' && <Boton variante="ghost" icono="send" onClick={() => { onCerrar(); abrirEnvio(d.id); }}>Enviar</Boton>}
         <span className="flex-1 max-sm:hidden" />
         <Boton variante="soft" icono="download" ocupado={ocupado} disabled={!d} onClick={() => void descargar()}>Descargar</Boton>
@@ -64,5 +67,6 @@ export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number
           : <div className="absolute inset-0 grid place-items-center" role="status" aria-label="Cargando el documento"><span className="size-8 rounded-full border-3 border-primary/25 border-t-primary animable:animate-spin" /></div>}
       </div>
     </Modal>
-  );
+    <Versiones id={previas?.id ?? null} numero={previas?.numero ?? ''} onCerrar={() => setPrevias(null)} />
+  </>);
 }

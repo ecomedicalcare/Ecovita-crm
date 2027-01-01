@@ -1,4 +1,4 @@
-import type { PrellenarDocs, DocEditar, DocFila, ExpedienteDocs, MedVademecum, OpcionesDocs, PacienteDocsFila, PaginaDocs, PdfDoc, ResumenDocs, TipoDoc } from '@ecovita/shared';
+import type { PrellenarDocs, DocEditar, DocFila, ExpedienteDocs, MedVademecum, OpcionesDocs, PacienteDocsFila, PaginaDocs, PdfDoc, ResumenDocs, TipoDoc, VersionDoc } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { toast } from '@/kit';
@@ -22,6 +22,8 @@ export const listaPacientes = (k: string) => api<PaginaDocs<PacienteDocsFila>>(k
 export const claveExp = (pid: number, a: Ambito) => `${B}expediente?pid=${pid}&ambito=${a}`;
 export const expediente = (k: string) => api<ExpedienteDocs>(k);
 export const documento = (id: number) => api<DocEditar>(`${B}documento?id=${id}`, { cache: 'no-store' });
+export const claveVersiones = (id: number) => `${B}versiones?id=${id}`;
+export const versiones = (k: string) => api<{ rows: VersionDoc[] }>(k);
 export const buscarPacientes = (q: string) => api<{ rows: { id: number; nombre: string; apellido: string; cedula: string; sexo: string | null; edad: number | null; n_docs: number }[] }>(`${B}buscar_pacientes?${qs({ q })}`).then((r) => r.rows);
 export const buscarMeds = (q: string) => api<{ rows: MedVademecum[] }>(`${B}buscar_meds?${qs({ q })}`).then((r) => r.rows);
 export const papelera = (a: Ambito) => api<{ rows: { id: number; numero: string; tipo: string; fecha: string; motivo: string | null; borrado: string; por: string | null; paciente: string }[] }>(`${B}papelera?ambito=${a}`, { cache: 'no-store' }).then((r) => r.rows);

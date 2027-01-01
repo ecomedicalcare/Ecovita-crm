@@ -7,6 +7,7 @@ import { ligarConsulta, ligarEmitido } from '../consultorio/ligar';
 import { exigirFirma } from '../medicos/autorizados';
 import { err, exigir, log, puede, vigDefecto, type Quien } from './comun';
 import { tipoDoc, tiposDoc } from './tipos';
+import { contenidoDe, guardarVersion } from './versiones';
 import { clasificar, signosLimpiar, sumar, txt } from './util';
 
 /**
@@ -121,13 +122,15 @@ export async function editar(q: Quien, i: In, p: Peticion) {
   else if (tipo === 'general') { if (!cuerpo && !meds.length) throw err('Escribe la indicación o agrega un medicamento.'); }
   else { if (cuerpo.length < 3) throw err('La indicación es demasiado corta.'); meds = []; }
   const dias = Math.max(1, Math.min(365, Number(a.dias_vigencia) || (await vigDefecto())));
-  await tx(async (c) => {
+  const version = await tx(async (c) => {
+    const antes = await contenidoDe(id, c, true);
     await ej(`UPDATE documentos.indicaciones SET paciente_id = :pac, medico_usuario_id = :usuario, medico_ref_id = :med, fecha_emision = :fecha, cuerpo = :cuerpo, diagnostico = :dx, signos = :signos,
         fecha_vencimiento = :vence, dias_vigencia = :dias, actualizado_en = now() WHERE id = :id`, { ...b, cuerpo, vence: sumar(b.fecha, dias), dias, id }, c);
     await ej(`UPDATE documentos.indicacion_medicamentos SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Documento editado' WHERE indicacion_id = :id AND deleted_at IS NULL`, { id, u: q.uid }, c);
     await insertarMeds(c, id, meds);
+    return guardarVersion(c, id, antes, q.uid);
   });
-  await log(q, 'editar', `Documento ${a.numero_indicacion} actualizado`, p, id);
+  await log(q, 'editar', `Documento ${a.numero_indicacion} actualizado${version ? `; la versión ${version} queda guardada` : ', sin cambios'}`, p, id);
   return { ok: true as const, msg: `${a.numero_indicacion} actualizado.`, id, paciente_id: b.pac };
 }
 

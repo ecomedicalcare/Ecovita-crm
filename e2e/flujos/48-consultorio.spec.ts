@@ -32,9 +32,10 @@ test('cada médico ve y toca solo lo suyo', async ({ request }) => {
   // Ni atender su cita, ni leer, guardar, finalizar o descartar su consulta
   expect((await request.post('/api/consultorio/atender', { headers: otro.headers, data: { cita_id: mia.id } })).status()).toBe(403);
   const { id } = await admin.enviar('consultorio/atender', { cita_id: mia.id });
-  expect((await request.get(`/api/consultorio/consulta?id=${id}`, { headers: otro.headers })).status()).toBe(403);
+  // N2-11: la consulta de otro médico responde como si no existiera
+  expect((await request.get(`/api/consultorio/consulta?id=${id}`, { headers: otro.headers })).status()).toBe(404);
   for (const a of ['guardar', 'finalizar', 'descartar']) {
-    expect((await request.post(`/api/consultorio/${a}`, { headers: otro.headers, data: { id, motivo_consulta: 'ajeno', diagnostico_nombre: 'ajeno' } })).status(), a).toBe(403);
+    expect((await request.post(`/api/consultorio/${a}`, { headers: otro.headers, data: { id, motivo_consulta: 'ajeno', diagnostico_nombre: 'ajeno' } })).status(), a).toBe(404);
   }
   // Dos clics en «Atender» abren la misma consulta
   expect(await admin.enviar('consultorio/atender', { cita_id: mia.id })).toMatchObject({ id, nueva: false });

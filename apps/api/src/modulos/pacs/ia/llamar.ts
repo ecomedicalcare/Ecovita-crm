@@ -1,5 +1,6 @@
 import { MARCA } from '../../eco/tapar';
-import { conTope } from '../../ia/uso';
+import { cfgNum } from '../../acceso/config';
+import { conTope, topeMes } from '../../ia/uso';
 import { taparClinico, type Identidad } from '../../ia/tapar-clinico';
 import type { ConfigIa } from '../../evaluaciones/ia';
 import { err, type Quien } from '../comun';
@@ -31,7 +32,9 @@ async function responder(q: Quien, c: ConfigIa, quien: Identidad, x: Pedido, par
   // La paró antes de que saliera: no se mandó ni se cobra nada
   if (vivo?.oye.senal.aborted) return { texto: '', crudo: '', tokens: 0, entrada: 0, salida: 0, parada: true, c };
   if (vivo) limpio.oye = vivo.oye;
-  const { r, c: usada } = await conTope({ uid: q.uid, modulo: 'pacs', c, tapados: tapado.cuantos, techo: techoDe(limpio), hacer: (k) => preguntar(k, limpio) });
+  const dia = await cfgNum('pacs_ia_limite_diario', 20, 1, 1000);
+  const topes = { mes: await topeMes('pacs'), dia, dice: { dia: async () => `Límite diario de consultas IA alcanzado (${dia}/día). Se reinicia mañana a las 00:00.` } };
+  const { r, c: usada } = await conTope({ uid: q.uid, modulo: 'pacs', c, topes, tapados: tapado.cuantos, techo: techoDe(limpio), hacer: (k) => preguntar(k, limpio) });
   vivo?.fin();
   return { ...r, c: usada, crudo: r.texto, texto: tapado.devolver(r.parada || r.cortada ? sinMarcaPartida(r.texto) : r.texto) };
 }

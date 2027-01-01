@@ -1363,10 +1363,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 
 ### En curso
 - **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-3 (pantalla) en la rama
-  `claude/project-thread-osglvr`, migración **193**. Se fusiona después del PR 737 (seguridad, migración 192).
+  `claude/project-thread-osglvr`, migración **193**.
   Trampas: los tipos de la general llevan sufijo `General` porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API
   importan con ruta relativa y mockean `@/lib/pg` y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs`; un tipo nuevo
-  va en `TIPOS_PAPELERA`, `TIPOS_SQL` y `DEVOLVER`. El PR 737 usa la migración 191 y los flujos 87 y 88.
+  va en `TIPOS_PAPELERA`, `TIPOS_SQL` y `DEVOLVER`. El PR 737 usa la migración 192 y los flujos 87 y 88.
 - **CSS viejo a Tailwind (28-dic, hilo «Pasar el CSS viejo a Tailwind»):** rama `claude/project-thread-iyc9rj`.
   Medición en `docs/auditoria/informes/2026-12-28-css-viejo.md` (`tools/auditoria/css-viejo-medir.mjs`): ≈ 7.000 reglas
   escritas a mano, muchas movidas a `estilos/tokens-*.css` como `@utility` (el contador `css-tope` no las veía). Tandas

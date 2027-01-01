@@ -10,7 +10,8 @@ const LISTA_ENTERA = (f: { accion: string; modulo?: string }) => f.accion === 'e
 export const FICHAS = ['ficha_ver', 'historia_ver', 'evaluacion_ver'];
 
 /** Qué aviso da una fila de la bitácora (o null). Exportada para las pruebas. */
-export function clasificar(f: { accion: string; modulo?: string; hora: string; dia: number }, desde: string, hasta: string): { titulo: string; irregular: boolean } | null {
+export function clasificar(f: { accion: string; modulo?: string; hora: string; dia: number }, desde: string, hasta: string): { titulo: string; irregular: boolean; url?: string } | null {
+  if (f.accion === 'crear_mi_perfil_medico') return { titulo: '🩺 Perfil de médico por activar', irregular: true, url: '/medicos?vista=directorio' };
   if (PERMISOS.test(f.accion)) return { titulo: '🔐 Permisos cambiados', irregular: true };
   if (BORRADO.test(f.accion)) return { titulo: '🗑️ Borrado para siempre', irregular: true };
   const fuera = f.hora < desde || f.hora >= hasta || f.dia === 7;

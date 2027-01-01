@@ -40,7 +40,7 @@ export function Hero({ m, op, editar, cambio, salir }: { m: Medico; op: Opciones
                 {m.exequatur && <Insignia icono="award">Exequátur {m.exequatur}</Insignia>}
                 {m.cmd && <Insignia icono="badge">CMD {m.cmd}</Insignia>}
                 {m.consultorio && <Insignia icono="door-open">{m.consultorio}</Insignia>}
-                <Insignia tono={m.activo ? 'ok' : 'neutro'} icono={m.activo ? 'circle-check' : 'circle-off'}>{m.activo ? 'Activo' : 'Inactivo'}</Insignia>
+                <Insignia tono={m.activo ? 'ok' : 'neutro'} icono={m.activo ? 'circle-check' : 'circle-off'}>{m.activo ? 'Activo' : m.esMio ? 'Falta que lo activen' : 'Inactivo'}</Insignia>
                 <Insignia tono={m.firma ? 'ok' : 'aviso'} icono="signature">{m.firma ? 'Firma' : 'Sin firma'}</Insignia>
                 <Insignia tono={m.sello ? 'ok' : 'aviso'} icono="stamp">{m.sello ? 'Sello' : 'Sin sello'}</Insignia>
               </div>

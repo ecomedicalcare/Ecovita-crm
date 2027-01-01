@@ -27,7 +27,7 @@ test('los documentos son de su consulta: ni otro médico, ni otro paciente, ni s
   expect(await crear(admin, { ...licencia(0, mia.p.id), consulta_id: null })).toBe(409);
   expect(await crear(admin, licencia(mia.id, mia.p.id, { reposo_dias: 0 }))).toBeGreaterThanOrEqual(400);
   expect(await crear(admin, constancia(mia.id, mia.p.id, { hora_salida: '08:00' }))).toBeGreaterThanOrEqual(400);
-  expect((await request.get(`/api/consultorio/documentos?consulta=${mia.id}`, { headers: otro.headers })).status()).toBe(403);
+  expect((await request.get(`/api/consultorio/documentos?consulta=${mia.id}`, { headers: otro.headers })).status()).toBe(404);
 
   // Se emiten de una vez, firma el médico de la consulta aunque se pida otro, y no vencen
   const lic = await admin.enviar('certificados/crear', licencia(mia.id, mia.p.id, { medico_ref_id: 9002, dirigido_a: 'Empresa Ficticia' }));

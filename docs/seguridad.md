@@ -71,7 +71,7 @@ Se responden en la ficha del módulo o en el PR, en una línea cada una (auditor
   hora y si está libre: nunca nombres, médicos ni estudios de otras citas. El GET solo da servicios, días y el contacto
   de la clínica. El script `reservar.js` de la web no usa JS en línea.
 - «Mi cita» (`/api/publico/mi-cita` y `/api/publico/mi-cita/horas`, lim-3b): sin sesión, solo con el código del enlace
-  del correo (número de la cita + HMAC-SHA256 de 128 bits con `JWT_ACCESS_SECRET`, comparado en tiempo constante; un
+  del correo (número de la cita + HMAC-SHA256 de 128 bits con `MI_CITA_SECRET` o su clave de `lib/claves.ts`, comparado en tiempo constante; un
   código malo da 404 sin decir por qué). Solo muestra el primer nombre, el servicio, el día, la hora y el estado; las
   horas solo dicen libre u ocupada. 30 consultas, 60 de horas y 10 cambios cada 10 min por IP; el POST revisa el origen.
   Respuestas `no-store`, `noindex` y `Referrer-Policy: no-referrer`. Cada cambio queda en el historial y la bitácora.
@@ -101,6 +101,13 @@ Se responden en la ficha del módulo o en el PR, en una línea cada una (auditor
 - **Eco (`/api/eco/*`):** cada respuesta y cada acción revisa el permiso de su tema en la API; lo de Configuraciones es solo del superadministrador.
   La IA de pago no ejecuta nada: propone y la persona confirma con sus propios permisos. Lo que escribe se pinta como texto, nunca como HTML, y
   solo enlaza a `http(s)`.
+
+### Piezas que se usan siempre (1-ene-2027)
+- **Llamar a una dirección que sale de Configuración:** `salir()` de `lib/salida.ts`, con su lista de dominios si se conoce.
+- **Firmar algo nuevo:** `claveDe('<uso>')` de `lib/claves.ts`, con un uso propio. Nunca `JWT_ACCESS_SECRET` tal cual.
+- **Dar o quitar acceso, o sacar pacientes en bloque:** `exigirConfirmacion()` de `acceso/confirmacion.ts`.
+- **Corregir un documento ya emitido:** guardar antes la versión anterior, como `docmed/versiones.ts`.
+- **El registro es de otro:** la misma respuesta 404 que si no existiera.
 
 ## Auditoría de Eco y la recepcionista (27-dic-2026, `seg-eco`)
 Se revisaron las consultas SQL de estos módulos (ninguna pega texto de fuera), los permisos, la IA, las claves y las rutas públicas, y se atacó una copia

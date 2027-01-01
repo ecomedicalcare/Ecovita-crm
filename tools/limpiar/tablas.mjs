@@ -32,7 +32,7 @@ export const BORRA = {
   compras: ['facturas', 'orden_lineas', 'ordenes', 'pagos'],
   contabilidad: ['activos_fijos', 'alertas', 'asientos', 'asientos_detalle', 'banco_movimientos', 'caja_chica_movimientos', 'conciliaciones',
     'extracto_lineas', 'gastos', 'periodos_contables', 'periodos_fiscales', 'periodos_historial'],
-  documentos: ['certificado_envios', 'certificado_historial', 'certificados', 'indicacion_envios', 'indicacion_medicamentos', 'indicaciones',
+  documentos: ['certificado_envios', 'certificado_historial', 'certificados', 'indicacion_envios', 'indicacion_medicamentos', 'indicacion_versiones', 'indicaciones',
     'medico_legal_eventos', 'medico_legales', 'receta_envios', 'receta_medicamentos', 'recetas', 'visitas'],
   finanzas: ['ars_lotes', 'ars_reclamos', 'caja_sesiones', 'ecf_envios', 'ecf_verificaciones', 'factura_items', 'factura_pagos', 'facturacion_pendiente',
     'facturas', 'ncf_anulados', 'padron_importaciones'],

@@ -75,12 +75,11 @@ describe('lo mío', () => {
     expect(esMia({ medico_id: 9001, creado_por: 7 }, medico(9002))).toBe(false);
   });
 
-  it('la consulta y la cita de otro médico responden 403 y no se escribe nada', async () => {
+  it('la consulta de otro médico responde como si no existiera (N2-11), la cita 403, y no se escribe nada', async () => {
     const q = medico(9002);
     m.cita = { paciente_id: 1, medico_id: 9001, estado: 'pendiente', dia: '2026-01-01', hora_inicio_atencion: null };
-    for (const f of [() => abrir(q, 5, P), () => guardar(q, { id: 5 }, P), () => finalizar(q, { id: 5 }, P), () => descartar(q, { id: 5 }, P), () => atender(q, { cita_id: 11 }, P)]) {
-      await expect(f()).rejects.toMatchObject({ status: 403 });
-    }
+    for (const f of [() => abrir(q, 5, P), () => guardar(q, { id: 5 }, P), () => finalizar(q, { id: 5 }, P), () => descartar(q, { id: 5 }, P)]) await expect(f()).rejects.toMatchObject({ status: 404 });
+    await expect(atender(q, { cita_id: 11 }, P)).rejects.toMatchObject({ status: 403 });
     expect(m.guardar).not.toHaveBeenCalled();
     expect(m.eliminar).not.toHaveBeenCalled();
     expect(m.flujo).not.toHaveBeenCalled();

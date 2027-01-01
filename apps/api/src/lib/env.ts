@@ -11,6 +11,10 @@ const esquema = z.object({
   /** SEG-AG-008: clave propia del enlace «Mi cita»; vacía = la de JWT_ACCESS_SECRET (los enlaces ya enviados siguen valiendo). */
   MI_CITA_SECRET: z.string().default(''),
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET debe tener al menos 32 caracteres'),
+  /** N2-07: el secreto viejo mientras se cambia; se acepta al leer y se borra a los días (docs/rotacion-claves.md). */
+  JWT_ACCESS_SECRET_ANTERIOR: z.string().default(''),
+  JWT_REFRESH_SECRET_ANTERIOR: z.string().default(''),
+  MI_CITA_SECRET_ANTERIOR: z.string().default(''),
   JWT_ACCESS_TTL: z.coerce.number().int().default(900),
   JWT_REFRESH_TTL: z.coerce.number().int().default(604800),
   JWT_ISSUER: z.string().default('ecovita-api'),

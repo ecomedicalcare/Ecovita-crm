@@ -9,12 +9,19 @@
 3. Crear la clave nueva: `openssl rand -base64 48`. Una distinta para cada nombre.
 4. Cambiar **una a la vez**, subir `reinicio.txt` o volver a correr el último despliegue, y comprobar `/api/health`.
 
+### Cambiar una firma sin sacar a nadie
+Vale para `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` y `MI_CITA_SECRET`:
+1. Copiar el valor actual a la variable con el mismo nombre terminada en `_ANTERIOR` y poner el nuevo en la de siempre. Reiniciar.
+2. Borrar la `_ANTERIOR` y reiniciar cuando venza lo ya firmado: 8 días después para las sesiones. Para «Mi cita», cuando pase la
+   última cita que ya tenía su correo enviado.
+3. **Si la clave se filtró, no se usa `_ANTERIOR`**: seguiría valiendo para quien la tiene. Se cambia y todos entran de nuevo.
+
 ## Claves del servidor (`.env.production`)
 | Clave | Qué pasa al cambiarla | Cómo comprobar |
 |---|---|---|
-| `JWT_ACCESS_SECRET` | Hay que volver a pedir los enlaces del portal. También dejan de servir los de «Mi cita» si `MI_CITA_SECRET` está vacía | Entrar y abrir un enlace nuevo del portal |
-| `JWT_REFRESH_SECRET` | Todos tienen que entrar otra vez. **Si `ECF_CLAVE_CIFRADO` está vacía, no la cambies**: primero sigue la sección de abajo | Entrar con un usuario |
-| `MI_CITA_SECRET` | Los enlaces de «Mi cita» ya enviados dejan de servir | Abrir el enlace de una cita nueva |
+| `JWT_ACCESS_SECRET` | Con el viejo en `JWT_ACCESS_SECRET_ANTERIOR`, nada que se note: solo quien esté dentro del portal entra otra vez | Entrar y abrir un enlace nuevo del portal |
+| `JWT_REFRESH_SECRET` | Con el viejo en `JWT_REFRESH_SECRET_ANTERIOR`, nada; sin él, todos tienen que entrar otra vez. **Si `ECF_CLAVE_CIFRADO` está vacía, no la cambies**: primero sigue la sección de abajo | Entrar con un usuario |
+| `MI_CITA_SECRET` | Con el viejo en `MI_CITA_SECRET_ANTERIOR`, nada; sin él, los enlaces ya enviados dejan de servir | Abrir el enlace de una cita nueva |
 | `CRON_SECRET` | Las tareas programadas fallan hasta poner la misma en GitHub (Settings › Secrets) y en cron-job.org, si se usa | Correr «Tareas programadas» a mano |
 | `PGPASSWORD` | Ecognia se cae entre el cambio en el panel de SmarterASP y el cambio en el archivo: hacerlo fuera de horario | `/api/health` dice `db: ok` |
 | `VISOR_CLAVE_SERVICIO` | El visor avanzado no abre hasta poner la misma en `CLAVE_SERVICIO` de su servidor | Abrir un estudio en el visor |

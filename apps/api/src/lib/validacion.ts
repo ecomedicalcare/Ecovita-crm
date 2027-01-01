@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { TipoValidacion } from '@ecovita/shared';
-import { env } from './env';
+import { claveDe } from './claves';
 import { HttpError } from './http';
 import { permitir } from './limites';
 import { ej } from './pg';
@@ -12,8 +12,7 @@ import { ej } from './pg';
  * - Paciente enmascarado: iniciales y los últimos 4 del documento.
  * - Pase de descarga: el paciente confirma su fecha de nacimiento (5 intentos) y recibe un pase firmado de 30 minutos.
  */
-const clave = () => env().JWT_ACCESS_SECRET;
-const huellaIp = (ip: string) => createHmac('sha256', clave()).update(`ip:${ip}`).digest('hex').slice(0, 32);
+const huellaIp = (ip: string) => createHmac('sha256', claveDe('huella-ip')).update(`ip:${ip}`).digest('hex').slice(0, 32);
 
 /** Iniciales del nombre: «María José Peña» → «M. J. P.». */
 export const mascaraNombre = (n: string) =>
@@ -53,7 +52,7 @@ export async function conBitacora<T>(tipo: TipoValidacion | 'factura' | 'portal'
 
 const MIN_PASE = 30;
 const firmaPase = (tipo: string, token: string, exp: number) =>
-  createHmac('sha256', clave()).update(`pase:${tipo}:${token}:${exp}`).digest('hex').slice(0, 32);
+  createHmac('sha256', claveDe('pase-documento')).update(`pase:${tipo}:${token}:${exp}`).digest('hex').slice(0, 32);
 
 /** Pase de descarga para un documento: «<vence en segundos>.<firma>». */
 export function crearPase(tipo: TipoValidacion, token: string) {

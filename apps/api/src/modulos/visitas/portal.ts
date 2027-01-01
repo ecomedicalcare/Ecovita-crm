@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { enlaceConPase, esNumeroVisita, normalizarClave, rutaValidar, type DocPortal, type SesionPortal } from '@ecovita/shared';
-import { env } from '@/lib/env';
+import { claveDe } from '@/lib/claves';
 import { HttpError } from '@/lib/http';
 import { intentos, permitir } from '@/lib/limites';
 import { uno } from '@/lib/pg';
@@ -28,7 +28,7 @@ const SQL = `SELECT v.id::int, v.numero, v.paciente_id::int, v.dia::text AS dia,
   FROM documentos.visitas v JOIN clinico.pacientes p ON p.id = v.paciente_id AND p.deleted_at IS NULL WHERE v.deleted_at IS NULL`;
 
 const firma = (id: number, exp: number, huella: string) =>
-  createHmac('sha256', env().JWT_ACCESS_SECRET).update(`portal:${id}:${exp}:${huella}`).digest('hex').slice(0, 32);
+  createHmac('sha256', claveDe('portal')).update(`portal:${id}:${exp}:${huella}`).digest('hex').slice(0, 32);
 const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 const NO_COINCIDE = 'Los datos no coinciden con los del ticket. Revise el número de visita, la clave y su fecha de nacimiento.';
 

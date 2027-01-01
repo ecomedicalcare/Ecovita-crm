@@ -1,7 +1,9 @@
 import { tienePermiso, type AccessClaims, type PermisoPedido } from '@ecovita/shared';
-import { HttpError, responderError } from '../http';
+import { conTope } from '../cuerpo';
+import { HttpError, ipDe, responderError } from '../http';
 import { estadoSesion } from './estado';
 import { verificarAccess } from './jwt';
+import { anotarRechazo } from './rechazos';
 import { anotarLenta } from '../alerta';
 import { olvidarPorEscritura } from '../cacheCorta';
 import { conMedida, encabezadoTiempos, registrarTiempo, rutaGenerica, type Medida } from '../medicion';
@@ -46,11 +48,12 @@ export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null
       if (!opciones.conPasosPendientes && claims.f2fa) throw new HttpError(403, 'Activa la verificación en dos pasos para continuar.', 'paso_pendiente');
       if (permiso && !tienePermiso(claims.permisos, claims.rol, permiso)) {
         // EST-005: nombra el permiso que falta para que la persona sepa qué pedir
+        anotarRechazo(Number(claims.sub), `${req.method} ${rutaGenerica(ruta)}`, String(permiso), ipDe(req), req.headers.get('user-agent') ?? '');
         const nombre = permiso.replace(/^puede_/, '').replaceAll('_', ' ');
         throw new HttpError(403, `No tienes el permiso «${nombre}». Pídeselo a un administrador.`, 'sin_permiso');
       }
       tAuth = performance.now() - t0;
-      return await handler(req, { usuarioId: Number(claims.sub), claims }, await segmento.params);
+      return await handler(await conTope(req, ruta), { usuarioId: Number(claims.sub), claims }, await segmento.params);
     } catch (e) {
       return responderError(e, `${req.method} ${ruta}`);
     } });
