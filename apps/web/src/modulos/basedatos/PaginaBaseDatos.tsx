@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { Conexion } from './Conexion';
+import { Servidor } from './Servidor';
 import { Respaldos } from './Respaldos';
 import { Titulo } from './Titulo';
 import type { EstadoBase } from './tipos';
@@ -38,8 +39,9 @@ export function PaginaBaseDatos() {
   if (!d) return <Pagina><Cargando /></Pagina>;
   return (
     <Pagina>
-      <CabeceraPagina icono="database" titulo="Base de datos" sub="Conexión a PostgreSQL, respaldos y migraciones del esquema." />
+      <CabeceraPagina icono="database" titulo="Base de datos" sub="Conexión a PostgreSQL, servidor, respaldos y migraciones del esquema." />
       <Conexion d={d} />
+      <Servidor s={d.servidor} />
       {d.conexion.ok && <Respaldos />}
       {d.conexion.ok && (
         <Tarjeta aria-label="Esquema">

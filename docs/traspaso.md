@@ -267,7 +267,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > las 87 `@keyframes` únicas de módulo.
 >
 > **IA, ronda 3 · Conversaciones para un equipo (1-ene-2027).** Bandeja de tres columnas, asignar, notas, etiquetas, plantillas de Meta,
-> cita al lado y cifras (migración 186). Detalle en `docs/modulos/conversaciones.md`. Falta verlo con las cuentas reales de Meta.
+> cita al lado y cifras (migración 186, PR 726). Detalle en `docs/modulos/conversaciones.md`. Falta verlo con las cuentas reales de Meta.
 >
 > **IA, ronda 2 · Chat de PACS (1-ene-2027).** Respuesta por partes, varias conversaciones, útil/no útil, dictado y un solo panel
 > (migración 185, PR 723, aprobada por Carlos). Falta probarla con la clave real. Detalle al final de `docs/modulos/pacs.md`.

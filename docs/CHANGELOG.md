@@ -6,7 +6,9 @@
 ## 1-ene-2027
 - IA, ronda 3 «Conversaciones para un equipo» (migración 186): asignar, notas, etiquetas, espera con límite, búsqueda en mensajes,
   plantillas de Meta (`conversaciones/plantillas.ts`), avisos al momento (`vivo.ts`), ficha, cifras, y sugerir/resumir apagados de fábrica
-  (`ia.ts`, por `conTope` y `taparClinico`). Kit: `Panel junto` (sin velo ni bloqueo), `Paginacion estrecha`, y `invalidar` con una petición en camino la vuelve a pedir y `ModalCita lateral`. Pruebas `ia-3-conversaciones.test.ts` y flujo 82.
+  (`ia.ts`, por `conTope` y `taparClinico`). Kit: `Panel junto` (sin velo ni bloqueo), `ModalCita lateral` y `Paginacion estrecha`. `invalidar` vuelve a pedir lo que iba en camino. Pruebas `ia-3-conversaciones.test.ts` y flujo 82.
+- Base de datos: tarjeta «Servidor» con la versión de Node, su programa y la carpeta (`estadoBase().servidor`, solo superadmin), para preparar
+  el paso a Node 24. Prueba `basedatos-servidor.test.ts`.
 - IA, ronda 2 «Chat de PACS» (migración 185: `pacs.ia_conversaciones`; `ia_mensajes` con `conversacion_id`, `parada`, `util`):
   `POST /api/pacs/ia_chat_vivo` contesta por partes en NDJSON (`pacs/ia/vivo.ts`, `apiPartes` en la web), `ia_parar` e `ia_valorar`;
   panel único Redactar · Revisar · Chat en `rejilla-informe`. IIS necesita `flushResponse="true"` (`tools/iisnode-web.config`).
