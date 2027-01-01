@@ -14,6 +14,7 @@ import { registrarLog } from '../perfil/registro';
 import { dinero, textoHorario } from '../recepcion/frases';
 import { respuestasGuardadas } from '../recepcion/uso';
 import { abrir } from './bandeja';
+import { ficha } from './ficha';
 import { iaBandeja } from './panel';
 
 /**
@@ -59,9 +60,9 @@ async function pedir(q: Quien, cuerpo: unknown, que: 'sugerir' | 'resumir', p: P
   if (!(await permitir(`chat-ia:${q.uid}`, 15, 60))) throw new HttpError(429, 'Vas muy rápido. Espera un momento.', 'limite');
   const d = await abrir(q, idDe((cuerpo as { id?: unknown })?.id));
   if (!d.mensajes.some((m) => m.autor === 'paciente')) throw new HttpError(422, 'El paciente todavía no ha escrito nada.', 'vacia');
-  const datos = que === 'sugerir' ? await datosClinica() : '', hilo = transcribir(d.mensajes, que === 'sugerir' ? 30 : 100);
-  // Se conocen los dos nombres: el del expediente y el que puso en su cuenta
-  const tapado = await taparClinico([hilo], [], { nombre: d.paciente?.nombre ?? '', apellido: d.nombre, cedula: '', pasaporte: '' });
+  const [datos, f] = await Promise.all([que === 'sugerir' ? datosClinica() : '', ficha(q, d.id)]), hilo = transcribir(d.mensajes, que === 'sugerir' ? 30 : 100);
+  // Se conocen los nombres: los de quienes tienen ese teléfono y el que puso en su cuenta
+  const tapado = await taparClinico([hilo], [], { nombre: f.pacientes.map((x) => x.nombre).join(' '), apellido: d.nombre, cedula: '', pasaporte: '' });
   const x = { system: que === 'sugerir' ? SUGERIR(datos) : RESUMIR, turnos: [{ rol: 'user' as const, texto: `<conversacion>\n${tapado.propios[0]!.replace(/<\/?conversacion>/gi, '')}\n</conversacion>` }], maxTokens: 2000, esfuerzo: 'low' as const };
   const { r } = await conTope({ uid: q.uid, modulo: 'chat', c: await configIa(), tapados: tapado.cuantos, techo: techoDe(x), hacer: (c) => preguntar(c, x) });
   const texto = tapado.devolver(r.texto).replace(/\*\*/g, '').trim();

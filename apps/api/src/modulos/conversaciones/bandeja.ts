@@ -68,7 +68,7 @@ export async function abrir(quien: Quien, id: number): Promise<DetalleConversaci
       FROM sistema.conversacion_notas n LEFT JOIN seguridad.usuarios u ON u.id = n.usuario_id WHERE n.conversacion_id = :id ORDER BY n.id DESC LIMIT 100`, { id, uid: quien.uid }),
     iaBandeja(),
     // Tanda L (29-dic-2026): el paciente con ese teléfono, para abrir su ficha o agendarle desde aquí
-    d ? uno<{ id: number; nombre: string }>(`SELECT p.id::int AS id, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS nombre FROM clinico.pacientes p
+    d ? uno<{ id: number; nombre: string; otros: number }>(`SELECT p.id::int AS id, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS nombre, (count(*) OVER ())::int - 1 AS otros FROM clinico.pacientes p
       WHERE p.deleted_at IS NULL AND ${ES_SU_TELEFONO('p')} ORDER BY p.activo DESC, p.id DESC LIMIT 1`, { d }) : null]);
   const { entrante, ...f } = c, hasta = entrante ? new Date(entrante.getTime() + HORAS_VENTANA * 3600_000) : null;
   return { ...fila(f, false), mensajes, notas: notas.reverse(), ia, paciente: paciente ?? null, hasta: hasta && hasta.getTime() > Date.now() ? hasta.toISOString() : null };

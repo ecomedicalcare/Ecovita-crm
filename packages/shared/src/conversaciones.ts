@@ -43,8 +43,8 @@ export interface FichaConversacion { pacientes: PacienteChat[]; /** Citas con es
 export interface DetalleConversacion extends FilaConversacion {
   mensajes: MensajeChat[];
   notas: NotaChat[];
-  /** El paciente con ese teléfono (WhatsApp), si hay uno (tanda L). */
-  paciente: { id: number; nombre: string } | null;
+  /** El paciente con ese teléfono (WhatsApp), si hay uno (tanda L). `otros`: cuántos más comparten el número; entonces no se sabe cuál escribe. */
+  paciente: { id: number; nombre: string; otros: number } | null;
   /** Hasta cuándo se le puede escribir (ISO); null si ya pasaron las 24 horas. */
   hasta: string | null;
   /** Lo que la IA puede hacer aquí; las dos nacen apagadas. */

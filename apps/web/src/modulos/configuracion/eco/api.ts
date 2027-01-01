@@ -1,4 +1,4 @@
-import type { AdminEco, AjustarRecorrido, AjustesAspecto, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, GuiaEco, MensajeGlobo, PanelAspecto, PanelCanales, PanelGlobo, PanelGuias, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import type { AdminEco, AjustarRecorrido, AjustesAspecto, AjustesBandeja, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, GuiaEco, MensajeGlobo, PanelAspecto, PanelBandeja, PanelCanales, PanelGlobo, PanelGuias, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { olvidarOidos } from '@/marco/eco/voz';
@@ -63,3 +63,8 @@ export const descartarRecepcion = (clave: string) => enviar('recepcion_descartar
 export const CLAVE_CANALES = `${B}canales`;
 export const panelCanales = () => api<PanelCanales>(CLAVE_CANALES);
 export const guardarCanal = async (c: GuardarCanal) => { const m = await enviar('canal', c); invalidar('/api/conversaciones/'); return m; };
+
+/** Ronda 3 · Lo que la clínica decide de la bandeja de Conversaciones. */
+export const CLAVE_BANDEJA = `${B}bandeja`;
+export const panelBandeja = () => api<PanelBandeja>(CLAVE_BANDEJA);
+export const guardarBandeja = async (a: AjustesBandeja) => { const m = await enviar('bandeja', a); invalidar('/api/conversaciones/'); return m; };
