@@ -1,4 +1,5 @@
 import { separar, sacarCuando, type Cuando } from './cuando';
+import { leerOrdenMemoria, type OrdenMemoria } from './ordenes-memoria';
 import { cuandoCita, leerOrdenCita, type OrdenCita } from './ordenes-citas';
 import { VACIAS } from './palabras';
 import { normalizar } from './texto';
@@ -12,7 +13,8 @@ export type Orden =
   | ({ que: 'tarea_hecha' | 'tarea_mover' } & Cuando)
   /** `este` = «confírmala»: la cita de la que se venía hablando. */
   | ({ que: 'cita_confirmar' | 'cita_llegada'; proxima: boolean; este?: boolean } & Cuando)
-  | OrdenCita;
+  | OrdenCita
+  | OrdenMemoria;
 
 const CORTESIA = /^(?:(?:hola|oye|eco|por favor|porfa|ahora|entonces|bueno|mejor|ok|okey|dale|pues|y|me puedes|puedes|podrias|quiero que|quiero|necesito que|necesito) )*/;
 const TAREA = '(?:tarea|recordatorio|pendiente)s?';
@@ -49,6 +51,8 @@ function titulo(t: string): string {
 export const claves = (t: string) => [...new Set(normalizar(t).split(' ').filter((p) => p.length > 1 && !SOBRA.has(p) && !VACIAS.has(p)))];
 
 export function leerOrden(texto: string, ahora: string): Orden | null {
+  const mem = leerOrdenMemoria(texto, ahora);
+  if (mem) return 'tarea' in mem ? leerOrden(mem.tarea, ahora) : mem;
   const t0 = texto.replace(/[¿?¡]/g, ' '), norm0 = separar(t0).map((p) => p.n).join(' ');
   if (/^(?:como|donde|que|cual|cuando|cuanto|quien|se puede)\b/.test(norm0)) return null;
   const cortes = CORTESIA.exec(norm0)![0], recordar = PIDE_RECORDAR.exec(norm0);

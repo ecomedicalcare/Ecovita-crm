@@ -105,7 +105,7 @@ export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar,
           {ofrecerIa && (
             <div className="flex flex-col items-start gap-2">
               <Boton variante="soft" tamano="sm" icono="sparkles" className="pointer-coarse:min-h-12" disabled={eco.pensando} onClick={() => eco.aLaIa(t)}>Preguntarle a la IA</Boton>
-              <p className="m-0 text-xs text-muted-foreground">Sale de Ecognia solo lo que escribiste, sin nombres ni cédulas.</p>
+              <p className="m-0 text-xs text-muted-foreground">Sale de Ecognia lo que escribiste y lo que me pediste recordar, sin nombres ni cédulas.</p>
             </div>
           )}
           {r.ia === 'ecognia' && <p className="m-0 text-xs text-muted-foreground">La IA entendió tu pregunta; la respuesta es de Ecognia y no salió de aquí.</p>}

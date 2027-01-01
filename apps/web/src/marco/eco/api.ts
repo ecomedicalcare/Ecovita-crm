@@ -1,4 +1,4 @@
-import type { AnotarRecorrido, CatalogoEco, CentroDoc, GloboEco, HacerEco, HechoEco, ImagenEco, InicioEco, MiEco, MisRecorridos, NovedadesEco, PersonalEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
+import type { AnotarRecorrido, CatalogoEco, CentroDoc, GloboEco, HacerEco, HechoEco, ImagenEco, InicioEco, MemoriaEco, MiEco, MisRecorridos, NovedadesEco, PersonalEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -24,9 +24,12 @@ export const opinar = (turno: number, sirvio: boolean, pregunta: string) => envi
 /** eco-6 · Hace lo que la persona aprobó (o lo deshace) y refresca lo que lo enseña. */
 export const hacer = async (h: HacerEco) => {
   const r = await enviar<HechoEco>('hacer', h);
-  for (const p of ['/api/tareas/', '/api/agenda/', '/api/pacientes/', '/api/dashboard', CLAVE_RESUMEN]) invalidar(p);
+  for (const p of ['/api/tareas/', '/api/agenda/', '/api/pacientes/', '/api/dashboard', CLAVE_RESUMEN, CLAVE_MEMORIA]) invalidar(p);
   return r;
 };
+/** eco-21 · Lo que Eco recuerda de esta persona. */
+export const CLAVE_MEMORIA = `${B}memoria`;
+export const memoria = () => api<MemoriaEco>(CLAVE_MEMORIA);
 /** eco-5 · Lo que Eco dice por su cuenta. */
 export const CLAVE_NOVEDADES = `${B}novedades`;
 export const novedades = () => api<NovedadesEco>(CLAVE_NOVEDADES);
