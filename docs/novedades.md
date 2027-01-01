@@ -16,6 +16,10 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · Seguridad: Ecognia pide tu contraseña antes de crear usuarios, cambiar permisos o accesos, exportar la lista de
+  pacientes o bajar varias historias juntas. Después de ponerla no la vuelve a pedir en 10 minutos.
+- Mejora · Mi perfil: para quitar la verificación en dos pasos o crear códigos de respaldo nuevos hace falta también un código.
+- Nuevo · Configuración: en el monitor de seguridad se pueden cerrar las sesiones de todos a la vez, menos la tuya.
 - Nuevo · Recepcionista: el paciente termina su cita dentro del chat, en la página de reservas, WhatsApp e Instagram, y recibe la
   preparación y cómo llegar. Viene apagado y se enciende en Configuración, Asistente IA, Recepcionista.
 - Nuevo · Recepcionista: por WhatsApp el paciente cambia o cancela su cita, solo desde el mismo teléfono y escribiendo el nombre. Si

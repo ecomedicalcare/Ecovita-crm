@@ -1,5 +1,6 @@
 import { accionUsuarioSchema, type RespuestaPerfil } from '@ecovita/shared';
 import { json } from '@/lib/http';
+import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import * as a from '@/modulos/perfil/admin';
 import { reenviarInvitacion } from '@/modulos/usuarios/alta';
 import { cuerpo } from '@/modulos/perfil/ruta';
@@ -7,11 +8,16 @@ import { rutaAdmin } from '@/modulos/perfil/rutaAdmin';
 
 export const runtime = 'nodejs';
 
+/** Las que abren una cuenta o cambian lo que puede hacer. Cerrar sesiones o desactivar no: en una emergencia frenarían. */
+const DAN_ACCESO = new Set(['quitar_2fa', 'password_temporal', 'aplicar_plantilla']);
+
 /** POST /api/usuarios/:id/acciones — las acciones del superadministrador sobre la cuenta. */
-export const POST = rutaAdmin(async (req, { usuarioId: yo, id, p }) => {
+export const POST = rutaAdmin(async (req, ctx) => {
+  const { usuarioId: yo, id, p } = ctx;
   const d = accionUsuarioSchema.safeParse(await cuerpo(req));
   if (!d.success) return json({ success: false, error: 'Acción no válida.' });
   const x = d.data;
+  if (DAN_ACCESO.has(x.accion)) await exigirConfirmacion(req, ctx);
   let r: RespuestaPerfil = { success: false, error: 'Acción no válida.' };
   switch (x.accion) {
     case 'quitar_2fa': r = await a.quitar2fa(yo, id, p); break;
