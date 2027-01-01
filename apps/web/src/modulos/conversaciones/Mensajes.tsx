@@ -15,9 +15,9 @@ function Nota({ n }: { n: NotaChat }) {
     try { toast('ok', await api.enviar('nota_quitar', { nota: n.id })); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
-    <li className="flex min-w-0 items-start gap-2 rounded-lg border border-dashed border-aviso/50 bg-aviso/10 p-4 text-sm text-foreground">
+    <li className="flex min-w-0 flex-wrap items-start gap-2 rounded-lg border border-dashed border-aviso/50 bg-aviso/10 p-4 text-sm text-foreground">
       <Icono n="lock" className="mt-0.5 size-4 flex-none text-aviso-texto" />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-32">
         <p className="m-0 break-words whitespace-pre-wrap">{n.texto}</p>
         <p className="m-0 mt-1 text-xs text-muted-foreground">Nota interna de {n.mia ? 'ti' : (n.quien ?? 'alguien de la clínica')}, {hora(n.en)}</p>
       </div>

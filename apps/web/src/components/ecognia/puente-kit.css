@@ -192,7 +192,8 @@
 .ck-drawer__body > * {
   @apply shrink-0;
 }
-.ck-drawer__body section {
+/* data-sin-cajas: las secciones van con su línea, no cada una en su caja (nada de cajas dentro de cajas) */
+.ck-drawer__body section:not([data-sin-cajas] *) {
   @apply rounded-2xl border border-border bg-background p-4;
 }
 .ck-drawer__body h4 {

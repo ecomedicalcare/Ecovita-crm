@@ -38,7 +38,7 @@ export function Ficha({ d, lista, agendar }: { d: DetalleConversacion; lista?: L
   };
   const personas = lista?.personas ?? [], tags = [...new Set([...(lista?.etiquetas ?? []).map((e) => e.nombre), ...d.etiquetas])];
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div data-sin-cajas className="flex min-w-0 flex-col gap-6">
       <Seleccion etiqueta="Quién la lleva" valor={String(d.atiende_id ?? 0)} deshabilitada={ocupado || !lista} onCambiar={(v) => void cambiar('asignar', { usuario: Number(v) || null })}
         opciones={[{ valor: '0', etiqueta: 'Nadie' }, ...personas.map((p) => ({ valor: String(p.id), etiqueta: p.id === lista?.yo ? `${p.nombre} (yo)` : p.nombre })), ...(d.atiende_id && !personas.some((p) => p.id === d.atiende_id) ? [{ valor: String(d.atiende_id), etiqueta: d.atiende ?? 'Otra persona' }] : [])]} />
       {!!tags.length && <SeccionPanel titulo="Etiquetas" icono="tag">

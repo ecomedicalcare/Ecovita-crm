@@ -237,8 +237,8 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar, lateral }: Props) {
   };
   if (lateral)
     return (
-      <Panel abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} iconoAntetitulo="calendar-plus" antetitulo={titulo} nombre={[f.nombre, f.apellido].filter(Boolean).join(' ') || 'Paciente'} meta={subtitulo} pie={pie}>
-        <form noValidate onSubmit={alEnviar}>{cuerpo}</form>
+      <Panel junto abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} iconoAntetitulo="calendar-plus" antetitulo={titulo} nombre={[f.nombre, f.apellido].filter(Boolean).join(' ') || 'Paciente'} meta={subtitulo} pie={pie}>
+        <form data-sin-cajas noValidate onSubmit={alEnviar}>{cuerpo}</form>
       </Panel>
     );
   return (

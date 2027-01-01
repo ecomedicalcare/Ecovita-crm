@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { NOMBRE_CHAT, tienePermiso, type DetalleConversacion, type ListaConversaciones } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
-import { Boton, BotonIcono, Icono, Panel, toast } from '@/kit';
+import { Boton, BotonIcono, Icono, Panel, abrirMenu, toast, useAngosto } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -23,7 +23,7 @@ const quienLleva = (d: DetalleConversacion) =>
   d.estado === 'auto' ? (d.pendiente ? 'La recepcionista contesta, pero espera a alguien de la clínica' : 'La recepcionista contesta') : d.atiende ? `La lleva ${d.atiende}` : 'Espera a alguien de la clínica';
 
 export function Chat({ id, lista, ancha, volver }: { id: number; lista?: ListaConversaciones; ancha: boolean; volver: () => void }) {
-  const clave = api.claveDetalle(id), { datos: d, error, recargar } = useConsulta(clave, () => api.abrir(clave), { cadaMs: 30_000 }), { usuario } = useAuth();
+  const clave = api.claveDetalle(id), { datos: d, error, recargar } = useConsulta(clave, () => api.abrir(clave), { cadaMs: 30_000 }), { usuario } = useAuth(), celular = useAngosto();
   const zona = useRef<HTMLDivElement>(null), titulo = useRef<HTMLHeadingElement>(null), [ocupado, setOcupado] = useState('');
   const [verFicha, setVerFicha] = useState(false), [cita, setCita] = useState<{ paciente?: number } | null>(null), [resumen, setResumen] = useState<string[] | null>(null);
   const ultimo = `${d?.mensajes.at(-1)?.id}-${d?.notas.at(-1)?.id}`, listo = !!d, crea = tienePermiso(usuario?.permisos ?? [], usuario?.rol, 'puede_crear_citas');
@@ -51,9 +51,11 @@ export function Chat({ id, lista, ancha, volver }: { id: number; lista?: ListaCo
           </div>
           <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:flex-auto pointer-coarse:*:min-h-12">
             {d.estado === 'persona' ? <Boton tamano="sm" ocupado={ocupado === 'devolver'} onClick={() => void hacer('devolver')}>Devolver a la recepcionista</Boton> : <Boton tamano="sm" ocupado={ocupado === 'tomar'} onClick={() => void hacer('tomar')}>Contestar yo</Boton>}
-            {d.pendiente && <Boton tamano="sm" variante="ghost" ocupado={ocupado === 'atendida'} onClick={() => void hacer('atendida')}>Marcar atendida</Boton>}
+            {d.pendiente && !celular && <Boton tamano="sm" variante="ghost" ocupado={ocupado === 'atendida'} onClick={() => void hacer('atendida')}>Marcar atendida</Boton>}
             {!ancha && <Boton tamano="sm" variante="ghost" icono="id-card" aria-haspopup="dialog" onClick={() => setVerFicha(true)}>Ver ficha</Boton>}
-            {!ancha && agendar && <Boton tamano="sm" variante="ghost" icono="calendar-plus" aria-haspopup="dialog" onClick={() => agendar()}>Agendar cita</Boton>}
+            {!ancha && !celular && agendar && <Boton tamano="sm" variante="ghost" icono="calendar-plus" aria-haspopup="dialog" onClick={() => agendar()}>Agendar cita</Boton>}
+            {celular && (d.pendiente || agendar) && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones de la conversación" className="flex-none! pointer-coarse:size-12" onClick={(e) => abrirMenu(e.currentTarget, [
+              ...(agendar ? [{ ico: 'calendar-plus', txt: 'Agendar cita', fn: () => agendar() }] : []), ...(d.pendiente ? [{ ico: 'circle-check', txt: 'Marcar atendida', fn: () => void hacer('atendida') }] : [])])} />}
           </div>
         </header>
         <div className="flex flex-wrap items-center gap-2 border-b border-border p-4 text-sm text-muted-foreground">
@@ -62,7 +64,7 @@ export function Chat({ id, lista, ancha, volver }: { id: number; lista?: ListaCo
           <Espera c={d} limite={lista?.limite ?? 30} />
           {d.ia.resumir && !resumen && <Boton tamano="sm" variante="ghost" icono="sparkles" className="pointer-coarse:min-h-12" ocupado={ocupado === 'resumir'} onClick={() => void resumir()}>Resumir</Boton>}
         </div>
-        {resumen && <div className="border-b border-border p-4" aria-live="polite"><Aviso tono="info" icono="sparkles" titulo="Resumen de la IA" accion={<BotonIcono icono="x" etiqueta="Cerrar el resumen" className="pointer-coarse:size-12" onClick={() => setResumen(null)} />}>
+        {resumen && <div className="border-b border-border p-4" aria-live="polite"><Aviso tono="info" icono="sparkles" titulo="Resumen de la IA" accion={<Boton tamano="sm" variante="ghost" aria-label="Cerrar el resumen" className="pointer-coarse:min-h-12" onClick={() => setResumen(null)}>Cerrar</Boton>}>
           <ul className="m-0 flex list-disc flex-col gap-1 pl-4">{resumen.map((r) => <li key={r}>{r}</li>)}</ul></Aviso></div>}
         <div ref={zona} className="max-h-112 min-h-64 overflow-y-auto overscroll-contain p-4 scroll-oculto" role="log" aria-label="Mensajes" tabIndex={0}><Mensajes d={d} /></div>
         <Contestar d={d} />

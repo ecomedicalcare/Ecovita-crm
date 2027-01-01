@@ -72,7 +72,7 @@ export function Contestar({ d }: { d: DetalleConversacion }) {
   const [modo, setModo] = useState('paciente');
   return (
     <div className="flex flex-col gap-4 border-t border-border p-4">
-      <Alternar etiqueta="Qué vas a escribir" valor={modo} onCambiar={setModo} opciones={[{ valor: 'paciente', etiqueta: 'Al paciente' }, { valor: 'nota', etiqueta: 'Nota interna' }]} />
+      <Alternar className="self-start" etiqueta="Qué vas a escribir" valor={modo} onCambiar={setModo} opciones={[{ valor: 'paciente', etiqueta: 'Mensaje' }, { valor: 'nota', etiqueta: 'Nota' }]} />
       {/* Queda montada: cambiar a la nota no borra lo que se estaba contestando */}
       <div hidden={modo !== 'paciente'}><div className="flex flex-col gap-4"><AlPaciente d={d} /></div></div>
       {modo === 'nota' && <NotaNueva id={d.id} listo={() => setModo('paciente')} />}

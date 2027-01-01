@@ -50,7 +50,7 @@ async function datosClinica(): Promise<string> {
 }
 /** Un precio que no está en los datos de la clínica ni en la conversación: hay que comprobarlo antes de enviar. */
 export function preciosDudosos(texto: string, fuentes: string): string[] {
-  const montos = (t: string) => [...t.matchAll(/(?:RD\$|US\$|\$)\s*(\d[\d,.]*)|(\d[\d,.]*)\s*(?:pesos|dólares)/gi)].map((m) => ({ dicho: m[0].trim(), n: Number((m[1] ?? m[2])!.replace(/[.,]$/, '').replace(/,/g, '')) }));
+  const montos = (t: string) => [...t.matchAll(/(?:RD\$|US\$|\$)\s*(\d[\d,.]*)|(\d[\d,.]*)\s*(?:pesos|dólares)/gi)].map((m) => ({ dicho: m[0].trim().replace(/[.,]$/, ''), n: Number((m[1] ?? m[2])!.replace(/[.,]$/, '').replace(/,/g, '')) }));
   const hay = new Set(montos(fuentes).map((x) => x.n));
   return [...new Set(montos(texto).filter((x) => !hay.has(x.n)).map((x) => x.dicho))];
 }

@@ -8,7 +8,7 @@ export const hora = (iso: string) => HORA.format(new Date(iso));
 const pasados = (iso: string, ahora: number) => Math.round((Date.parse(DIA.format(ahora)) - Date.parse(claveDia(iso))) / 86_400_000);
 /** «9:30 a. m.», «Ayer» o «12 dic». */
 export const cuando = (iso: string, ahora = Date.now()) => { const n = pasados(iso, ahora); return n <= 0 ? hora(iso) : n === 1 ? 'Ayer' : CORTO.format(new Date(iso)); };
-export const diaDe = (iso: string, ahora = Date.now()) => { const n = pasados(iso, ahora); return n <= 0 ? 'Hoy' : n === 1 ? 'Ayer' : LARGO.format(new Date(iso)); };
+export const diaDe = (iso: string, ahora = Date.now()) => { const n = pasados(iso, ahora); return n === 0 ? 'Hoy' : n === -1 ? 'Mañana' : n === 1 ? 'Ayer' : LARGO.format(new Date(iso)); };
 const minutosDe = (iso: string, ahora: number) => Math.max(0, Math.floor((ahora - Date.parse(iso)) / 60_000));
 /** Cuánto lleva esperando: «Ahora», «12 min», «3 h», «2 días». */
 export function espera(iso: string, ahora = Date.now()): string {
