@@ -60,6 +60,27 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 5. Tres módulos necesitan migración antes de pap-1: `motivo_borrado` en `medico_legales` (llenarlo), `finanzas.ars` y
    `finanzas.contactos`; `deleted_at`/`deleted_by` en `inventario.almacenes` y `deleted_by` en `clinico.paciente_seguros`.
 
+## Hecho en pap-1 (1-ene-2027)
+- **Registro** `TIPOS_PAPELERA` (`packages/shared/src/papelera.ts`): 16 pestañas y 21 tipos (Historia junta historia,
+  alergias, vacunas, antecedentes personales y familiares y adendas). Cada tipo dice su pestaña, los permisos de su módulo
+  para ver, restaurar y borrar, su protección máxima y la ruta de su módulo.
+- **SQL por tipo** (`apps/api/src/modulos/papelera/tipos-sql.ts`): título, detalle, código, paciente, la condición que lo
+  vuelve `expediente` o `plazo_anios` según su estado, lo que arrastra y sus choques. Solo lee `deleted_at IS NOT NULL AND
+  archivado_en IS NULL`.
+- **API** `GET /api/papelera/resumen | lista | detalle` (`conAuth` + permiso por pestaña en el servicio). Restaurar, borrar
+  y vaciar llegan en pap-2 y pap-4.
+- **Migración 190:** `motivo_borrado` en `finanzas.ars` y `finanzas.contactos`; `deleted_by` en `inventario.almacenes` y
+  `clinico.paciente_seguros`; `archivado_en` en las 21 tablas (P2); `sistema.papelera_plazos` (P1, 30 días; la Agenda toma
+  `papelera_citas_dias`); índices parciales `WHERE deleted_at IS NOT NULL`.
+- **Decisiones técnicas de pap-1:**
+  - `documentos.recetas` no se lista: es la tabla copiada vieja y nada escribe en ella; la pestaña lee `documentos.indicaciones`.
+  - Almacenes no entran: no se pueden enviar a la papelera (solo se desactivan).
+  - Los almacenes no tenían `deleted_at` según pap-0, pero sí lo tenían: solo faltaba `deleted_by`.
+  - Médico-legales ya tiene la columna `motivo_borrado`; el módulo la llena cuando pida el motivo (pap-5). Seguros y
+    Contactos tampoco lo piden todavía: la columna ya existe.
+  - Usuarios y Empresas solo se ven con la papelera general o siendo superadministrador (eliminarlos es solo suyo hoy).
+  - Los plazos legales siguen siendo el borrador de `asesor-legal`: lo revisa un abogado antes de pap-4 (borrar para siempre).
+
 ## Lista de lo aprobado
 ### Pantalla (boceto en /kit)
 - [ ] Encabezado «Papelera» con el total y cuántos vencen esta semana; «Vaciar vencidos» (con permiso).
@@ -76,7 +97,7 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 - [ ] Estados: cargando con la forma de la lista, vacío por pestaña, filtro sin resultados, error con reintento.
 
 ### Acciones (API `papelera/[accion]`)
-- [ ] `resumen` · `lista` · `detalle` — `puede_ver_papelera` o el permiso de la pestaña.
+- [x] `resumen` · `lista` · `detalle` — `puede_ver_papelera` o el permiso de la pestaña (pap-1).
 - [ ] `restaurar` (cascada y choques) — `puede_restaurar_citas` o el de la pestaña; quien borró, 24 h (P3).
 - [ ] `borrar` y `vaciar` (con archivos) — `puede_eliminar_permanente` / `puede_vaciar_papelera`; nunca lo protegido.
 - [ ] Todo a la bitácora (enviar, restaurar, borrar, vaciar, exportar).

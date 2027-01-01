@@ -22,6 +22,7 @@ export * from './consultorio.js';
 export * from './agenda.js';
 export * from './agenda-cita.js';
 export * from './tareas.js';
+export * from './papelera.js';
 export * from './sala-tv.js';
 export * from './docmed.js';
 export * from './vademecum.js';

@@ -211,7 +211,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 ## 6. Dónde quedamos (28-dic-2026)
 
 > **Papelera general (1-ene-2027):** plan v2 aprobado (P1–P5). pap-0 hecha: `docs/modulos/papelera.md`,
-> `docs/papelera-plazos-legales.md` y boceto en `/kit` › «Boceto: Papelera». Carlos aprobó el boceto: sigue pap-1.
+> `docs/papelera-plazos-legales.md` y boceto en `/kit` › «Boceto: Papelera». Carlos aprobó el boceto. pap-1 hecha (registro
+> `TIPOS_PAPELERA`, migración 190, `GET /api/papelera/{resumen,lista,detalle}`): sigue pap-2 (restaurar en todas las pestañas).
 
 > **Corte lim-2 HECHO (30-dic) y envíos en producción (31-dic).** Ecognia corre en https://ecognia.ecomedicc.do con la base
 > `db_ab9605_ecognia` (copia de `ecotest`, vaciada: 149 tablas, quedan los 262 pacientes reales). Respaldo
