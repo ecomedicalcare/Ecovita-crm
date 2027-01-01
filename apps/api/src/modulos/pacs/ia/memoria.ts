@@ -2,7 +2,6 @@ import { TIPOS_MEMORIA_IA, type CandidatoMemoriaIa, type ListaMemoriaIa, type Me
 import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, type Entrada, type Quien } from '../comun';
-import { preguntar } from './proveedor';
 import { EXPERTO_IA, ficha, texto } from './prompts';
 import { borrador, preparar, uso } from './asistente';
 
@@ -66,10 +65,10 @@ const ESQUEMA = { type: 'object', additionalProperties: false, required: ['recue
 export async function aprender(q: Quien, i: Entrada, p: Peticion): Promise<{ candidatos: CandidatoMemoriaIa[]; uso: Awaited<ReturnType<typeof uso>> }> {
   const b = borrador(i);
   if (texto(`${b.hallazgos ?? ''} ${b.conclusion ?? ''}`).length < 40) throw err('Escribe el informe antes de pedirle a la IA que aprenda de él.', 400, 'ia_vacio');
-  const { c, e } = await preparar(q, i.estudio_id);
+  const { c, e, pedir } = await preparar(q, i.estudio_id);
   const ya = await listaMemoria(q);
   const sabidos = [...ya.clinica, ...ya.mias].map((m) => `- ${m.texto}`).join('\n') || '(nada todavía)';
-  const r = await preguntar(c, { system: PROMPT_APRENDER, esquema: ESQUEMA, maxTokens: 3000,
+  const r = await pedir({ system: PROMPT_APRENDER, esquema: ESQUEMA, maxTokens: 3000,
     turnos: [{ rol: 'user', texto: `Ya se recuerda:\n${sabidos}\n\nInforme:\n${ficha(e, b)}\n\nResponde solo con JSON: {"recuerdos":[…]}` }] });
   let j: { recuerdos?: unknown } | null = null;
   try { j = JSON.parse(r.texto.replace(/^```(json)?\s*/i, '').replace(/\s*```$/, '')) as { recuerdos?: unknown }; } catch { j = null; }

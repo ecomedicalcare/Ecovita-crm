@@ -1,6 +1,7 @@
 import { exigirCobro, ordenDe } from '../clinico/barrera';
 import { PLANTILLA_EMPRESA_DEFECTO, rellenarVars, type DocEnvioEval, type GrupoEmpresaEval, type PreviaEmpresasEval, rutaValidar } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
+import { topeEnvios } from '@/lib/tope-envios';
 import { cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { correo, e164, whatsapp } from '../agenda/avisos/canales';
@@ -51,6 +52,7 @@ export async function correoPaciente(q: Quien, i: I, p: Peticion, origen: string
   const asunto = pub?.asunto || (s(i.asunto).trim() || `Su evaluación médica ${s(e.codigo)} — ${clinica}`).slice(0, 200);
   const cuerpo = (s(i.cuerpo).trim() || `Estimado/a ${pac}:\n\nLe enviamos adjunta su evaluación médica ${s(e.codigo)}.\n\nEste documento contiene información médica confidencial.\n\nAtentamente,\n${clinica}\n${tel}`).slice(0, 8000);
   const html = pub?.html ?? `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
+  await topeEnvios(q.uid, 'evaluaciones');
   const r = await correo(para, pac, asunto, html, pub?.texto ?? cuerpo, adj);
   await log(q, 'enviar_correo_evaluacion', `Evaluación ${s(e.codigo)} enviada por correo a ${para} (${adj.map((a) => a.filename).join(', ')}): ${r.ok ? 'OK' : `FALLÓ — ${r.error}`}`, p, Number(e.id));
   if (!r.ok) throw err(`No se pudo enviar: ${r.error ?? 'error'}`, 422, 'envio');
@@ -67,6 +69,7 @@ export async function whatsappPaciente(q: Quien, i: I, p: Peticion, origen: stri
   const propio = (await textoModal('evaluacion', await varsEval(e, origen)))?.whatsapp.trim(); // doc-5c (C5): el enlace va al final
   const msg = propio ? `${propio} ${enlace}` : `Hola ${s(e.pn)}, su evaluación médica ${s(e.codigo)} ya está completada. Puede verificarla aquí: ${enlace}`;
   const api = !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim();
+  await topeEnvios(q.uid, 'evaluaciones');
   const enviado = api && (await whatsapp(null, tel, {}, 'evaluacion', msg)).ok;
   await log(q, 'enviar_whatsapp_evaluacion', `Evaluación ${s(e.codigo)} por WhatsApp a ${tel}: ${enviado ? 'API' : 'abierto en WhatsApp'}`, p, Number(e.id));
   return enviado ? { ok: true, msg: `Enviado por WhatsApp a ${tel}`, abrir: null } : { ok: true, msg: 'WhatsApp abierto con el mensaje listo: solo pulsa enviar.', abrir: `https://wa.me/${tel.slice(1)}?text=${encodeURIComponent(msg)}` };
@@ -150,6 +153,7 @@ export async function enviarEmpresa(q: Quien, i: I, p: Peticion) {
   const asunto = rellenarVars(s(pl?.asunto) || PLANTILLA_EMPRESA_DEFECTO.asunto, vars).slice(0, 200), cuerpo = rellenarVars(s(pl?.cuerpo) || PLANTILLA_EMPRESA_DEFECTO.cuerpo, vars).slice(0, 8000);
   const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
   const admin = i.copia_admin ? await cfgTexto('clinic_email', '') : '';
+  await topeEnvios(q.uid, 'evaluaciones');
   let fallo = '';
   for (const d of [...para, ...(correoOk(admin) ? [admin] : [])]) { const r = await correo(d, vars.empresa, asunto, html, cuerpo, [adj]); if (!r.ok) { fallo = r.error ?? 'error'; break; } }
   await ej(`INSERT INTO ocupacional.correos_enviados (empresa_id, plantilla_id, destinatarios, asunto, adjunto_reporte, adjuntas_evaluaciones, ok, detalle, enviado_por, creado_en)

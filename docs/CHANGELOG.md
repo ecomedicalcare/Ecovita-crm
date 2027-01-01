@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Seguridad (auditoría por niveles, Nivel 4): `agenda/avisos/apartar.ts` aparta cada recordatorio y cada resumen diario antes
+  de enviarlo; `pacs/ia/tapar.ts` tapa los datos del paciente en todo pedido del asistente del informe y los devuelve en la
+  respuesta; `lib/tope-envios.ts` pone tope por hora al envío de documentos; mensaje neutro en el tope de reservas en línea.
 - Seguridad (auditoría por niveles, Nivel 3): `sinFormula` (`packages/shared/src/csv.ts`) en todas las exportaciones CSV;
   `sinMetadatos` (`lib/metadatos.ts`) dentro de `guardarArchivo` y Gasto Express (JPG, PNG y WEBP, conserva la orientación);
   `sandbox` en las vistas previas y `resumenError` en los registros del panel y las cifras.
