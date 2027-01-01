@@ -16,6 +16,11 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · PACS: los nombres, cédulas y teléfonos que se escriban en el asistente del informe se tapan antes de llegar a la IA, y
+  Ecognia los vuelve a poner en la respuesta.
+- Nuevo · Configuración: en IA y APIs se ve cuánto va gastado en el mes por módulo y quién la usa. Cada módulo tiene su tope en
+  dólares y se avisa por correo al 80 %.
+- Nuevo · Configuración: se puede elegir una IA de respaldo para cuando la principal no pueda contestar.
 - Nuevo · Médicos: en la ficha, pestaña «Foto, firma y sello», cada médico elige quién más puede emitir a su nombre.
 - Mejora · Recetas, certificados e informes: salen a nombre de un médico solo si los emite esa persona o alguien a quien
   autorizó. Los borradores se siguen preparando igual.

@@ -6,12 +6,11 @@ import type { Peticion } from '../acceso/registro';
 import type { Quien } from '../agenda/comun';
 import { configIa, type ConfigIa } from '../evaluaciones/ia';
 import { registrarLog } from '../perfil/registro';
+import { INICIO_MES } from '../ia/uso';
 import { BUSCAN, costoTipico } from './ia-precio';
 
 /** eco-7 · Los ajustes de la IA de pago de Eco. El proveedor y la clave son los de Configuración › IA y APIs. */
 const { mes, dia } = ECO_IA_TOPES;
-export const INICIO_MES = `(date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')`;
-export const INICIO_DIA = `(date_trunc('day', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')`;
 
 export async function ajustesIa(): Promise<{ a: AjustesIaEco; c: ConfigIa }> {
   const [activa, tope_mes, tope_dia, modelo, internet, imagenes, sola, c] = await Promise.all([
@@ -25,7 +24,7 @@ export async function ajustesIa(): Promise<{ a: AjustesIaEco; c: ConfigIa }> {
 export async function leerIa(): Promise<PanelIaEco> {
   const [{ a, c }, general, u] = await Promise.all([ajustesIa(), configIa(), uno<Record<string, unknown>>(`SELECT count(*) FILTER (WHERE estado = 'hecho' AND imagenes = 0) AS preguntas,
       count(*) FILTER (WHERE estado = 'hecho' AND imagenes > 0) AS imagenes,
-      coalesce(sum(costo_usd), 0) AS gastado, count(DISTINCT usuario_id) FILTER (WHERE estado = 'hecho') AS personas FROM sistema.eco_ia_uso WHERE creado_en >= ${INICIO_MES}`)]);
+      coalesce(sum(costo_usd), 0) AS gastado, count(DISTINCT usuario_id) FILTER (WHERE estado = 'hecho') AS personas FROM sistema.eco_ia_uso WHERE modulo = 'eco' AND creado_en >= ${INICIO_MES}`)]);
   const p = proveedorIa(c.proveedor), im = await (await import('./ia-imagen')).pintor(c.proveedor);
   return { ...a, busca: BUSCAN.has(c.proveedor), imagen: im ? { proveedor: im.nombre, costo: im.costo } : null, proveedor: p.t, con_clave: !!c.clave, modelo_general: general.modelo, modelos: [...new Set([general.modelo, ...p.sugeridos])].map((id) => ({ id, costo: costoTipico(id) })),
     uso: { preguntas: Number(u?.preguntas ?? 0), gastado: Number(u?.gastado ?? 0), personas: Number(u?.personas ?? 0), imagenes: Number(u?.imagenes ?? 0) } };

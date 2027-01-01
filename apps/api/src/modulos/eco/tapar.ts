@@ -11,31 +11,34 @@ import { normalizar } from './texto';
  * Un personaje público («¿quién fue Juan Pablo Duarte?») pasa, salvo que un paciente se llame así.
  */
 /** Nombres de personas que también son lugares o palabras de todos los días: solos, no se tapan. */
-const TAMBIEN_PALABRA = new Set(('santiago santo santos domingo francia cruz rosa luz sol mar leon flores blanco blanca negro castillo reyes paz rios mercedes dolores consuelo victoria milagros abril israel colon luna nova mota '
+export const TAMBIEN_PALABRA = new Set(('santiago santo santos domingo francia cruz rosa luz sol mar leon flores blanco blanca negro castillo reyes paz rios mercedes dolores consuelo victoria milagros abril israel colon luna nova mota '
   + 'torres rojas marte feliz familia frias guerrero moreno gloria angel jesus amparo soledad esperanza carmen monte montero mora valle campo campos marina america asia africa roma paris florencia belen romana vega '
   + 'puerto plata samana azua bani moca bonao higuey barahona dominicana republica caribe mexico colombia venezuela espana cuba chile peru panama rico estados unidos para con sin por una uno los las del que como mas '
   + 'ley salud clinica medico medica doctor doctora paciente pacientes caro clara claro franco franca bueno buena rey justo justa delgado delgada calvo rubio pena pina olivo ramos rosario trinidad encarnacion asuncion concepcion mateo san santa').split(' '));
-const TRATO = new Set(['paciente', 'pacientes', 'senor', 'senora', 'senorita', 'sr', 'sra', 'srta', 'don', 'dona', 'dr', 'dra', 'doctor', 'doctora', 'lic', 'licda', 'ing', 'llama', 'llamado', 'llamada', 'nombre', 'cliente', 'estimado', 'estimada', 'querido', 'querida']);
-const UNEN = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
+export const TRATO = new Set(['paciente', 'pacientes', 'senor', 'senora', 'senorita', 'sr', 'sra', 'srta', 'don', 'dona', 'dr', 'dra', 'doctor', 'doctora', 'lic', 'licda', 'ing', 'llama', 'llamado', 'llamada', 'nombre', 'cliente', 'estimado', 'estimada', 'querido', 'querida']);
+export const UNEN = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
 /** Lo que se pregunta de alguien conocido. */
 const PUBLICO = /\b(quien|quienes) (es|son|fue|fueron|era|eran|invento|descubrio|escribio|pinto|gano)\b|\b(biografia|historia|vida|obra|obras|poema|poemas|libro|libros|cancion|canciones|pelicula|peliculas|frase|frases|teoria|gobierno|presidente|hospital|calle|avenida|universidad|ley) (de|del)\b/;
-const MESES = /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/;
+export const MESES = /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/;
 
+/** Lo que separa los grupos de una cédula o un teléfono, con los guiones que pone el celular. */
+const SEP = '[-.\\s\\u2010-\\u2015]', num = (r: string): [RegExp, string] => [new RegExp(r.replaceAll('_', SEP), 'g'), 'número'];
 const NUMEROS: [RegExp, string][] = [
   [/[\w.+-]+@[\w-]+\.[\w.]*\w/gu, 'correo'],
-  [/(?<=\b(?:expediente|cédula|cedula|pasaporte|carnet|nss|afiliado)\s*(?:n[oº°]?\.?|número|numero|#|:)?\s*#?)[\p{L}]{0,6}-?\d[\d-]{2,}/giu, 'número'],
-  [/(?<!\d)\d{3}[-\s]?\d{7}[-\s]?\d(?!\d)/g, 'número'],
-  [/(?<!\d)(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}(?!\d)/g, 'número'],
+  [/(?<=\b(?:expediente|exp\.|cédula|cedula|pasaporte|carnet|nss|afiliado)\s*(?:n[oº°]?\.?|número|numero|#|:)?\s*#?)[\p{L}]{0,6}-?\d[\d-]{2,}/giu, 'número'],
+  num('(?<!\\d)\\d{3}_?\\d{3}_?\\d{4}_?\\d(?!\\d)'),
+  num('(?<!\\d)(?:\\+?1_?)?\\(?\\d{3}\\)?_{1,2}\\d{3}_\\d{4}(?!\\d)'),
   [/(?<!\d)\+?\d{9,}(?!\d)/g, 'número'],
-  [/(?<![\d-])\d{3}-\d{4}(?![\d-])/g, 'número'],
+  // Siete cifras con una medida detrás son un rango («120-1500 cm/s»), no un teléfono
+  [/(?<![\d-])\d{3}-\d{4}(?![\d-]|\s*(?:mm|cm|m\/s|[uµ]L|ng|ml|cc|mg|g|UI|UH|HU|Hz|ms|lpm|%))/g, 'número'],
 ];
 
-interface Palabra { w: string; n: string; mayus: boolean; desde: number; hasta: number; corte: boolean }
+export interface Palabra { w: string; n: string; mayus: boolean; desde: number; hasta: number; corte: boolean }
 
-const palabras = (t: string): Palabra[] => {
+export const palabras = (t: string): Palabra[] => {
   let previa = 0;
-  return [...t.matchAll(/[\p{L}\p{M}'’]+(?:-\p{L}+)*/gu)].map((m) => {
-    const p = { w: m[0], n: normalizar(m[0]).replaceAll(' ', ''), mayus: /^\p{Lu}/u.test(m[0]), desde: m.index, hasta: m.index + m[0].length, corte: /[^\s]/.test(t.slice(previa, m.index)) && !/^\.?\s*$/.test(t.slice(previa, m.index)) };
+  return [...t.matchAll(/[\p{L}\p{M}'’]+/gu)].map((m) => {
+    const p = { w: m[0], n: normalizar(m[0]).replaceAll(' ', ''), mayus: /^\p{Lu}/u.test(m[0]), desde: m.index, hasta: m.index + m[0].length, corte: !/^(?:\.?\s*|-)$/.test(t.slice(previa, m.index)) };
     previa = p.hasta;
     return p;
   });
@@ -46,11 +49,11 @@ async function dePacientes(textos: readonly string[]): Promise<ReadonlySet<strin
   const p = [...new Set(textos.flatMap((t) => palabras(t).map((x) => x.n)))].filter((n) => n.length > 2 && !UNEN.has(n)).slice(0, 8000);
   if (!p.length) return new Set();
   const f = await sel<{ p: string }>(`SELECT DISTINCT w AS p FROM clinico.pacientes x,
-      unnest(string_to_array(sistema.sin_tildes(x.nombre || ' ' || coalesce(x.apellido, '')), ' ')) AS w WHERE w = ANY (:p::text[])`, { p });
+      regexp_split_to_table(sistema.sin_tildes(x.nombre || ' ' || coalesce(x.apellido, '')), '[ -]+') AS w WHERE w = ANY (:p::text[])`, { p });
   return new Set(f.map((x) => x.p));
 }
 const hayPaciente = async (todas: string[]) => !!(await uno(`SELECT 1 AS si FROM clinico.pacientes x
-  WHERE string_to_array(sistema.sin_tildes(x.nombre || ' ' || coalesce(x.apellido, '')), ' ') @> :n::text[] LIMIT 1`, { n: todas }));
+  WHERE regexp_split_to_array(sistema.sin_tildes(x.nombre || ' ' || coalesce(x.apellido, '')), '[ -]+') @> :n::text[] LIMIT 1`, { n: todas }));
 
 /** Los nombres de un texto, tal como están escritos. */
 async function nombresDe(t: string, pac: ReadonlySet<string>): Promise<string[]> {
@@ -81,23 +84,29 @@ async function nombresDe(t: string, pac: ReadonlySet<string>): Promise<string[]>
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+export const MARCA = /\[(?:nombre|número|correo) \d+\]/g;
+export interface Tapado { propios: string[]; ajenos: string[]; /** Cuántos datos distintos se taparon. */ cuantos: number; devolver: (t: string) => string }
+/** Otra forma de buscar los nombres (la clínica, ia/tapar-clinico.ts) y documentos que se sabe que van tapados. */
+export interface ComoTapar { buscar?: (t: string, pac: ReadonlySet<string>) => Promise<string[]>; documentos?: readonly string[] }
+
 /** Tapa lo mismo con la misma marca en toda la conversación. `propios` = lo que escribió la persona; `ajenos`, lo que contestó la IA. */
-export async function tapar(propios: readonly string[], ajenos: readonly string[] = []): Promise<{ propios: string[]; ajenos: string[]; devolver: (t: string) => string }> {
+export async function tapar(propios: readonly string[], ajenos: readonly string[] = [], { buscar = nombresDe, documentos = [] }: ComoTapar = {}): Promise<Tapado> {
   const marca = new Map<string, string>(), real = new Map<string, string>(), cuenta: Record<string, number> = {};
   const poner = (que: string, tipo: string) => {
     const k = `${tipo}:${normalizar(que) || que}`;
     if (!marca.has(k)) { const m = `[${tipo} ${(cuenta[tipo] = (cuenta[tipo] ?? 0) + 1)}]`; marca.set(k, m); real.set(m, que); }
     return marca.get(k)!;
   };
-  const numeros = (t: string) => NUMEROS.reduce((s, [re, tipo]) => s.replace(re, (x) => poner(x, tipo)), t);
+  const fijos = documentos.map((d) => d.trim()).filter((d) => d.replace(/[^\p{L}\d]/gu, '').length >= 5).map((d): [RegExp, string] => [new RegExp(`(?<![\\p{L}\\d])${[...d.replace(/[^\p{L}\d]/gu, '')].join(`${SEP}?`)}(?![\\p{L}\\d])`, 'giu'), 'número']);
+  const numeros = (t: string) => [...fijos, ...NUMEROS].reduce((s, [re, tipo]) => s.replace(re, (x) => poner(x, tipo)), t);
   const limpios = (l: readonly string[]) => l.map((t) => numeros(t.replace(/\[(nombre|número|correo) \d+\]/g, '[$1]')));
   // Lo que contestó la IA vuelve con los nombres puestos: se buscan también ahí, que el mensaje que los trajo pudo quedar fuera del hilo
   const sinNum = limpios(propios), suyos = limpios(ajenos), todos = [...sinNum, ...suyos];
   const pac = await dePacientes(todos), nombres: string[] = [];
-  for (const t of todos) nombres.push(...(await nombresDe(t, pac)));
+  for (const t of todos) nombres.push(...(await buscar(t, pac)));
   // Los más largos primero: «Ana Pérez» antes que «Ana»
   const unicos = [...new Set(nombres)].sort((a, b) => b.length - a.length);
   for (const n of unicos) poner(n, 'nombre');
   const quitar = (t: string) => unicos.reduce((s, n) => s.replace(new RegExp(`(?<![\\p{L}\\p{M}])${escapar(n)}(?![\\p{L}\\p{M}])`, 'gu'), () => poner(n, 'nombre')), t);
-  return { propios: sinNum.map(quitar), ajenos: suyos.map(quitar), devolver: (t) => t.replace(/\[(?:nombre|número|correo) \d+\]/g, (m) => real.get(m) ?? m) };
+  return { propios: sinNum.map(quitar), ajenos: suyos.map(quitar), cuantos: real.size, devolver: (t) => t.replace(MARCA, (m) => real.get(m) ?? m) };
 }

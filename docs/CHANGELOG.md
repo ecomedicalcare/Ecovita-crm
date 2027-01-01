@@ -4,6 +4,10 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- IA, ronda 1 «Base segura» (migración 182: `modulo` y `tapados` en `sistema.eco_ia_uso`): toda llamada a la IA de pago pasa por `conTope`
+  (`ia/uso.ts`), con tope mensual por módulo (`ia_tope_pacs|gasto|eval`, `eco_ia_tope_mes`), aviso al 80 % y respaldo (`ia_respaldo`, apagado
+  de fábrica). PACS manda con `preguntarPacs` (`pacs/ia/llamar.ts`), que tapa con `taparClinico`. OpenAI apagó gpt-5 y gpt-5-mini: los modelos
+  sugeridos pasan a gpt-6.1-terra y gpt-6-luna, y los de Gemini a gemini-3.8-flash. Pruebas `ia-1-base-segura.test.ts` y flujo 80.
 - Firma autorizada (migración 181, `clinico.medico_autorizados`): `exigirFirma(q, medico)` de `medicos/autorizados.ts` revisa quién emite en
   certificados, docmed, evaluaciones, notas, informes y adendas de PACS y el cierre de la consulta. Autorizan el propio médico o
   el superadministrador en `/api/medicos/:id/autorizados`. Pruebas `medicos-autorizados.test.ts` y flujo 79.
