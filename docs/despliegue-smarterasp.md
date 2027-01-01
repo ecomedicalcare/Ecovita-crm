@@ -5,9 +5,10 @@ también sirve la web (React), así que no hace falta CORS y la cookie de sesió
 
 ## Antes de empezar: comprobar el hosting
 
-1. **Versión de Node en iisnode.** Next.js 15 necesita Node **18.18 o superior** (recomendado 20 LTS). En el panel de
-   SmarterASP revisa la versión disponible o pregunta a soporte. Si solo ofrecen una versión vieja, la API **no
-   arrancará**: la alternativa es llevarla a un VPS.
+1. **Versión de Node en iisnode.** Next.js 15 necesita Node **18.18 o superior**. El servidor corre la **26** (se ve en
+   `/base-datos` › Servidor; el panel de SmarterASP no la dice) y el CI prueba con la misma: si el servidor cambia de
+   versión, se cambia `node-version` en `.github/workflows/`. No se guarda nada en el panel «Aplicación Node.js»: el sitio usa
+   su propio `web.config` y el panel podría reemplazarlo.
 2. **Módulos de IIS:** iisnode y URL Rewrite (SmarterASP suele tenerlos).
 3. **HTTPS** activo en el subdominio (la cookie de sesión va con `Secure`).
 4. **MySQL:** la API se conecta a la misma base del CRM.
@@ -71,7 +72,7 @@ se sube todo su contenido (incluida `.next`) a la raíz del sitio.
 
 - `http://<subdominio>/api/health` → `{"ok":true,"db":"ok"}`; si falla, el campo `motivo` dice por qué.
 - `http://<subdominio>/` → login de Ecovita CRM.
-- En el panel, **Aplicación Node.js** del sitio: habilitado, archivo de inicio `server.js`.
+- El panel **Aplicación Node.js** del sitio dice «Apagado» y así se queda (ver «Antes de empezar»).
 
 ## Notas
 

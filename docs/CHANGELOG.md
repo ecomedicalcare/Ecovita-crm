@@ -4,8 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
-- Base de datos: tarjeta «Servidor» con la versión de Node, su programa y la carpeta (`estadoBase().servidor`, solo superadmin), para preparar
-  el paso a Node 24. Prueba `basedatos-servidor.test.ts`.
+- CI y armado del paquete con Node 26, la misma versión que corre el servidor de SmarterASP (26.15.1, visto en `/base-datos`). Antes se probaba con 20.
+- Base de datos: tarjeta «Servidor» con la versión de Node, su programa y la carpeta (`estadoBase().servidor`, solo superadmin), para saber
+  con qué versión se prueba. Prueba `basedatos-servidor.test.ts`.
 - IA, ronda 2 «Chat de PACS» (migración 185: `pacs.ia_conversaciones`; `ia_mensajes` con `conversacion_id`, `parada`, `util`):
   `POST /api/pacs/ia_chat_vivo` contesta por partes en NDJSON (`pacs/ia/vivo.ts`, `apiPartes` en la web), `ia_parar` e `ia_valorar`;
   panel único Redactar · Revisar · Chat en `rejilla-informe`. IIS necesita `flushResponse="true"` (`tools/iisnode-web.config`).
