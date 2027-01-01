@@ -41,7 +41,9 @@ export function Base({ op, pac, setPac, med, setMed, fecha, setFecha, dx, setDx,
             vacio={(q) => `Sin pacientes para «${q}»`} elegir={(p) => setPac({ id: p.id, nombre: `${p.nombre} ${p.apellido}`.trim(), cedula: p.cedula, edad: p.edad })} />
         )}
         <Seleccion etiqueta="Médico que firma" obligatorio deshabilitada={fijos} placeholder="Elige el médico" valor={med ? String(med) : undefined} onCambiar={(v) => setMed(Number(v) || null)}
-          error={intento && !med ? 'Elige el médico que firma.' : null} opciones={op.medicos.map((m) => ({ valor: String(m.id), etiqueta: datos(m.nombre, m.especialidad ?? '') }))} />
+          error={intento && !med ? 'Elige el médico que firma.' : null} 
+          ayuda={op.firmables && !op.firmables.length ? 'Ningún médico te ha autorizado todavía. Se hace en su ficha, en Médicos.' : undefined}
+          opciones={op.medicos.filter((m) => !op.firmables || op.firmables.includes(m.id) || m.id === med).map((m) => ({ valor: String(m.id), etiqueta: datos(m.nombre, m.especialidad ?? '') }))} />
         <Fecha etiqueta="Fecha de emisión" obligatorio valor={fecha} onCambiar={setFecha} error={intento && !fecha ? 'Indica la fecha de emisión.' : null} />
         <Campo etiqueta={op.opc.pideDx ? 'Diagnóstico' : 'Diagnóstico (opcional)'} ayuda="Sale en el PDF." maxLength={255} value={dx} onChange={(e) => setDx(e.target.value)} placeholder="Ej.: Faringoamigdalitis aguda" />
       </div>

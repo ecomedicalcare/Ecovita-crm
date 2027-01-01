@@ -2,6 +2,7 @@ import { CLAVES_VITALES, revisarVitales, vitalEnRango, type GuardarNota, type Or
 import { tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { sanear } from '../medicolegal/plantillas';
+import { exigirFirma } from '../medicos/autorizados';
 import { CONTROL, HOY, VERSION, err, exigir, log, plano, puede, s, type Quien } from './comun';
 import { origenAbierto, origenNota } from './origen';
 import { exigirNoAnulado } from '../clinico/anular';
@@ -82,6 +83,7 @@ export async function firmarNota(q: Quien, id: number, p: Peticion) {
   if (n.estado !== 'borrador') throw err('Esta nota ya no está en borrador.', 409, 'estado');
   if (!plano(n.analisis) || !plano(n.plan)) throw err('Completa al menos Análisis y Plan antes de firmar.');
   if (!n.mf || !n.activo) throw err('Elige el médico que firma la nota (debe estar activo).');
+  await exigirFirma(q, n.mf);
   const mal = revisarVitales(n as VitalesValores, true);
   if (mal.length) throw err(mal[0]!.mensaje);
   if (n.eval_estado === 'anulado') throw err('La evaluación de esta nota está anulada: la nota no se puede firmar.', 409, 'origen');
@@ -91,7 +93,7 @@ export async function firmarNota(q: Quien, id: number, p: Peticion) {
   await exigirNoAnulado(o?.o ?? null, 'El servicio de esta nota');
   const f = await uno(`UPDATE clinico.notas_evolucion SET estado = 'finalizado', firmado_en = now(), firmado_por = :u WHERE id = :id AND estado = 'borrador' AND deleted_at IS NULL RETURNING id`, { id, u: q.uid });
   if (!f) throw err('Esta nota ya no está en borrador.', 409, 'estado');
-  await log(q, 'firmar_nota', `Nota ${s(n.codigo)} firmada`, p, id);
+  await log(q, 'firmar_nota', `Nota ${s(n.codigo)} firmada a nombre del médico ID ${n.mf}`, p, id);
   return { ok: true, msg: `Nota ${s(n.codigo)} firmada.` };
 }
 

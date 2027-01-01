@@ -5,6 +5,7 @@ import { EDAD, JOIN_MED, SQL_MED, VENCE, err, puede, titulo, vigDefecto, type Qu
 import { buscarPaciente } from '../pacientes/buscar';
 import { ultimos } from './envio';
 import { tiposDe, tiposDoc } from './tipos';
+import { firmables } from '../medicos/autorizados';
 import { clasificar, fmtCedula, fmtTel, hoyRd, lineas, resumen, signosLeer, vigencia } from './util';
 
 /** Lecturas de Recetas y Órdenes (documentos, pacientes, paciente_docs, get_indicacion, buscadores). */
@@ -16,7 +17,7 @@ export async function opciones(q: Quien): Promise<OpcionesDocs> {
       e.nombre AS especialidad, m.usuario_id::int FROM clinico.medicos m LEFT JOIN clinico.especialidades e ON e.id = m.especialidad_id
       WHERE m.activo AND m.deleted_at IS NULL ORDER BY m.apellido, m.nombre`);
   return {
-    tipos: await tiposDoc(), medicos: medicos.map(({ usuario_id: _u, ...m }) => m), medicoDef: medicos.find((m) => m.usuario_id === q.uid)?.id ?? null, hoy: hoyRd(),
+    tipos: await tiposDoc(), medicos: medicos.map(({ usuario_id: _u, ...m }) => m), medicoDef: medicos.find((m) => m.usuario_id === q.uid)?.id ?? null, firmables: await firmables(q).then((x) => (x ? [...x] : null)), hoy: hoyRd(),
     perm: { crear: puede(q, 'puede_crear_indicaciones'), editar: puede(q, 'puede_editar_indicaciones'), eliminar: puede(q, 'puede_eliminar_indicaciones'),
       imprimir: puede(q, 'puede_imprimir_indicaciones'), restaurar: puede(q, 'puede_restaurar_indicaciones') },
     opc: { maxMeds: await cfgNum('indicacion_max_medicamentos', 30, 1, 30), pideDx: await cfgBool('indicacion_requiere_diagnostico', true),

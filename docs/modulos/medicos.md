@@ -26,6 +26,10 @@
 - [x] Especialidades (`listar/guardar/toggle/eliminar_especialidad`) — ahora también desde el directorio
 - [x] Subir/quitar firma, sello y foto (lim-5: pestaña «Foto, firma y sello» con `SubirImagen`, carpeta propia de Ecognia) y la ficha en PDF (config-4b)
 - [ ] `search_medicos` (autocompletar de otros módulos) *(se agrega cuando se migre el primer módulo que lo use)*
+- [x] **Quién emite a su nombre** (Carlos, 1-ene-2027: «El médico y quien él autorice»): lista en «Foto, firma y sello». La cambian solo el
+  propio médico y el superadministrador; quien ve la ficha la ve. Sin estar en ella (403 `firma_no_autorizada`) no se emite ni se
+  firma a su nombre: recetas y órdenes, certificados (también el co-firmante), evaluaciones, informes y adendas de PACS, notas de
+  evolución y cierre de consulta. Los borradores no se frenan. Los consentimientos médico-legales no entran en esta regla.
 
 ## Mejoras y correcciones
 - **Conexión con Mi perfil y Usuarios:** tarjeta «Mi perfil de médico» en Mi perfil (y «Perfil de médico» en el perfil de otra persona) con acceso al consultorio o para crearlo; el chip «Médico» de Usuarios lleva a su consultorio; al vincular un usuario se completan nombre y correo; la ficha enlaza a la cuenta.
