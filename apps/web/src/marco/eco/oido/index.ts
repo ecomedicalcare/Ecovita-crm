@@ -1,77 +1,45 @@
-import { useSyncExternalStore } from 'react';
-import { almacen } from '../voz/bajar';
-import type { EncargoOido, EntregaOido } from './trabajador';
+import { ErrorApi, api } from '../../../lib/api';
+import { hayDictado } from '../../../lib/dictado';
+import { ECO_OIDO, type LoOido } from '@ecovita/shared';
 
-/** eco-13 (Carlos, 26-dic-2026) · Lo que oye Eco, del lado de la pantalla: bajar el modelo una vez y pedirle el texto de lo que se dijo. */
-const TARDA_MS = 60_000, OCIOSO_MS = 3 * 60_000;
-let obrero: Worker | null = null, siguiente = 0, ocio: ReturnType<typeof setTimeout> | undefined;
-const esperan = new Map<number, { bien: (t: string) => void; mal: (e: Error) => void }>();
+/**
+ * Lo que oye Eco (Carlos, 1-ene-2027), sin descargar nada: `nube` graba y ElevenLabs lo pasa a texto; `dictado` es el del navegador,
+ * sin costo. Sin clave, sin minutos o si ElevenLabs falla, sigue el dictado.
+ */
+export type ModoOido = 'nube' | 'dictado';
+const DESCANSO_MS = 10 * 60_000;
+let cayo = -Infinity;
+const puedeGrabar = () => typeof MediaRecorder !== 'undefined' && typeof AudioContext !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
-/** Lo que falta por bajar sigue aunque se cierre a Eco: por eso vive aquí y no en la pantalla. */
-interface Carga { bajando: boolean; /** De 0 a 1. */ van: number }
-let carga: Carga = { bajando: false, van: 0 };
-const miran = new Set<() => void>();
-const poner = (c: Carga) => { carga = c; miran.forEach((f) => f()); };
-export const useCarga = () => useSyncExternalStore((f) => { miran.add(f); return () => void miran.delete(f); }, () => carga);
-
-/** `listo`: ya está en memoria. `guardado`: quedó en el navegador; si no, no se suelta, para no volver a bajarlo. */
-let bytes = 0, peso = 0, listo = false, guardado = true;
-function apagar(motivo: string) {
-  clearTimeout(ocio);
-  obrero?.terminate(); obrero = null; listo = false;
-  esperan.forEach((x) => x.mal(new Error(motivo))); esperan.clear();
-}
-function encargar(muestras: EncargoOido['muestras'], tope?: number): Promise<string> {
-  clearTimeout(ocio);
-  if (!obrero) {
-    obrero = new Worker(new URL('./trabajador.ts', import.meta.url), { type: 'module', name: 'oido-de-eco' });
-    obrero.onmessage = ({ data }: MessageEvent<EntregaOido>) => {
-      if ('llego' in data) {
-        bytes += data.llego;
-        const van = peso ? Math.min(1, Math.floor((bytes / peso) * 100) / 100) : 0;
-        if (carga.bajando && van !== carga.van) poner({ bajando: true, van });
-        return;
-      }
-      const x = esperan.get(data.id);
-      esperan.delete(data.id);
-      // Ocupa memoria: si no se le habla en un rato, se suelta. Volver a montarlo toma un segundo
-      if (!esperan.size && guardado) ocio = setTimeout(() => apagar('ocioso'), OCIOSO_MS);
-      if (data.error) x?.mal(new Error(data.error)); else x?.bien(data.texto ?? '');
-    };
-    obrero.onerror = () => apagar('se detuvo');
-  }
-  const id = ++siguiente, w = obrero;
-  return new Promise((bien, mal) => {
-    esperan.set(id, { bien, mal });
-    if (tope) setTimeout(() => { if (esperan.has(id)) apagar('tarda'); }, tope);
-    w.postMessage({ id, muestras } satisfies EncargoOido, muestras ? [muestras.buffer] : []);
-  });
+/** Después de una falla, diez minutos con el dictado antes de volver a probar. */
+export function modoOido(nube: boolean): ModoOido | null {
+  const graba = nube && puedeGrabar(), dicta = hayDictado();
+  return graba && !(dicta && performance.now() - cayo < DESCANSO_MS) ? 'nube' : dicta ? 'dictado' : null;
 }
 
-/** Con estas piezas funciona; en un equipo de menos de 3 GB de memoria no cabe. */
-export const puedeOir = () => typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined' && typeof MediaRecorder !== 'undefined'
-  && !!navigator.mediaDevices?.getUserMedia && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) > 2;
+/** Ir muy rápido, hablar de más o no dar permiso no es una falla: el dictado haría lo mismo. */
+const NO_ES_FALLA = ['limite', 'oido_largo', 'NotAllowedError', 'NotFoundError', 'NotReadableError'];
+export function anotarFalla(e: unknown) {
+  if (!NO_ES_FALLA.includes((e instanceof ErrorApi ? e.codigo : (e as { name?: string }).name) ?? '')) cayo = performance.now();
+}
 
-const { estado } = almacen('/oido/', 'eco-oido-');
-/** ¿Hay que bajarlo? Devuelve los MB, o 0 si ya está en este equipo. */
-export async function faltaBajar(): Promise<number> {
-  if (listo) return 0;
-  const e = await estado();
-  peso = e.peso;
-  return e.listo ? 0 : Math.round(e.peso / 1e6);
+/** De -1…1 a 16 bits, que es como lo lee la API. */
+export function aPcm(muestras: Float32Array): Int16Array<ArrayBuffer> {
+  const s = new Int16Array(muestras.length);
+  for (let i = 0; i < s.length; i++) s[i] = Math.round(Math.max(-1, Math.min(1, muestras[i]!)) * 32767);
+  return s;
 }
-/** Lo baja (si falta) y lo deja listo en memoria. Devuelve si quedó guardado para la próxima vez. */
-export async function preparar(): Promise<boolean> {
-  bytes = 0; poner({ bajando: true, van: 0 });
-  try {
-    await encargar(null);
-    guardado = (await estado()).listo; listo = true;
-    if (!guardado) clearTimeout(ocio);
-    return guardado;
-  } finally { poner({ bajando: false, van: 0 }); }
-}
-export const dejarDeBajar = () => { if (carga.bajando) apagar('cancelado'); };
-export const calentarOido = () => void encargar(null).catch(() => undefined);
 /** A veces separa lo que va junto: «recuerda me llamar», «agenda le una sonografía». */
 export const juntar = (t: string) => t.replace(/(?<!\p{L})(recuerda|recuérda|acuerda|agenda|agénda|crea|anota|apunta) (me|le)(?!\p{L})/giu, '$1$2');
-export const entender = async (muestras: Float32Array<ArrayBuffer>) => juntar(await encargar(muestras, TARDA_MS));
+
+export async function entender(muestras: Float32Array): Promise<string> {
+  const f = new FormData();
+  f.set('audio', new Blob([aPcm(muestras.subarray(0, ECO_OIDO.segundos * ECO_OIDO.hz))], { type: 'application/octet-stream' }), 'voz.pcm');
+  return juntar((await api<LoOido>('/api/eco/oir', { method: 'POST', body: f, signal: AbortSignal.timeout(25_000) })).texto);
+}
+
+/** El modelo de 77 MB que se descargaba antes ya no se usa: se le devuelve el espacio al equipo. */
+export async function borrarLoViejo() {
+  if (!('caches' in self)) return;
+  for (const k of await caches.keys()) if (k.startsWith('eco-oido-')) await caches.delete(k);
+}

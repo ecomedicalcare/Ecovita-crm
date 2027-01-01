@@ -20,6 +20,8 @@
   pacientes o bajar varias historias juntas. Después de ponerla no la vuelve a pedir en 10 minutos.
 - Mejora · Mi perfil: para quitar la verificación en dos pasos o crear códigos de respaldo nuevos hace falta también un código.
 - Nuevo · Configuración: en el monitor de seguridad se pueden cerrar las sesiones de todos a la vez, menos la tuya.
+- Mejora · Asistente: hablarle con el micrófono ya no descarga ningún archivo. Lo que dices lo pasa a texto ElevenLabs, si la clínica
+  puso su clave, o el dictado gratis del navegador. Se elige en Configuración, Asistente IA, Voz y nombre.
 - Nuevo · Recepcionista: el paciente termina su cita dentro del chat, en la página de reservas, WhatsApp e Instagram, y recibe la
   preparación y cómo llegar. Viene apagado y se enciende en Configuración, Asistente IA, Recepcionista.
 - Nuevo · Recepcionista: por WhatsApp el paciente cambia o cancela su cita, solo desde el mismo teléfono y escribiendo el nombre. Si

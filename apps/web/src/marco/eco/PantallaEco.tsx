@@ -29,6 +29,7 @@ import { useEco } from './useEco';
 import { useGuion } from './useGuion';
 import { useSaludo } from './useSaludo';
 import { enVacio } from './vacio';
+import { borrarLoViejo } from './oido';
 import type { FaseOido } from './oido/useOido';
 import { aterrizar, despegar } from './viajera';
 import { useVozEncendida } from './voz/encendida';
@@ -162,6 +163,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abie
   }, [ultimo?.hecho]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const alChat = () => setVista('chat'), aqui = vista === 'esfera' && ultimo && ultimo.id > desde ? ultimo : null;
+  useEffect(() => { void borrarLoViejo().catch(() => undefined); }, []);
   const olvidar = () => setDesde(ultimo?.id ?? 0), oido = useRef<FaseOido>('reposo');
   const esfera = () => { setElegida(null); setVista('esfera'); if (eco.pensando) return pensar(); olvidar(); decir(que.texto, false); };
   const preguntar = () => { if (eco.pensando) return; clearTimeout(hola.current); olvidar(); escena.current?.esfera.destello(); decir(otra(), voz); };

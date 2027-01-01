@@ -25,9 +25,6 @@ export function useNombreEco(): string {
   return nombreEco();
 }
 
-/** eco-13 · ¿La clínica deja hablarle con el micrófono? */
-export const useConOido = (): boolean => useConsulta(CLAVE_IDENTIDAD, pedirIdentidad, { frescoMs: 5 * 60_000 }).datos?.oido ?? false;
-
 /** eco-10 · Dónde vive la esfera en cada equipo. Se recuerda como el nombre, para que no salte de lugar al cargar. */
 function useSitioEco(): SitiosEco | null {
   const s = useConsulta(CLAVE_IDENTIDAD, pedirIdentidad, { frescoMs: 5 * 60_000, cadaMs: 5 * 60_000 }).datos?.sitio;

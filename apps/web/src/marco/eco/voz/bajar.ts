@@ -1,6 +1,6 @@
 /**
- * eco-9 · Baja un modelo en trozos y lo guarda en la caché del navegador, para no volver a bajarlo. Lo usan la voz (`/voz/`) y el
- * oído (`/oido/`), cada uno en su caja: así cambiar uno no obliga a bajar el otro.
+ * eco-9 · Baja un modelo en trozos y lo guarda en la caché del navegador, para no volver a bajarlo. Lo usa la voz
+ * gratuita (`/voz/`).
  */
 interface Indice { version: string; archivos: Record<string, { peso: number; trozos: number }> }
 
