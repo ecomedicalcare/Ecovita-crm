@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Seguridad (auditoría por niveles, Nivel 5): `tools/iisnode-web.config` admite solo los métodos que usa Ecognia, fija 61 MB por petición
+  (antes cortaba IIS en unos 28.6 MB) y oculta `archivos-privados`. Prueba `seg-n5-servidor.test.ts`.
 - Seguridad (auditoría por niveles, Nivel 7): `avisos/sello-bitacora.ts` y migración 184 (`sistema.auditoria_sellos`): huella diaria
   encadenada de la bitácora y aviso si un sello no cuadra; «Cinco preguntas antes de construir algo nuevo» en `docs/seguridad.md`.
 - IA, ronda 1 «Base segura» (migración 183: `modulo` y `tapados` en `sistema.eco_ia_uso`): toda llamada a la IA de pago pasa por `conTope`
