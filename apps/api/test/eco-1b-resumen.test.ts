@@ -14,7 +14,7 @@ vi.mock('@/lib/pg', () => ({
 }));
 vi.mock('@/lib/cifrado', () => ({ cifrar: (b: Buffer) => b, descifrar: (b: Buffer) => b }));
 vi.mock('@/lib/env', () => ({ env: () => ({ JWT_ACCESS_SECRET: 'x'.repeat(32) }) }));
-vi.mock('@/lib/http', () => ({ HttpError: class extends Error {} }));
+vi.mock('@/lib/http', () => ({ resumenError: (e: unknown) => e, HttpError: class extends Error {} }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async (_k: string, d: number) => d), cfgTexto: vi.fn(async () => ''), cfg: vi.fn(async () => ''), cfgBool: vi.fn(async () => true) }));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));
 vi.mock('../src/modulos/tablero/panel', () => ({ panelDe: async () => ({ propio: m.propio, otorgadas: m.otorgadas }), panelDelPerfil: async () => null }));

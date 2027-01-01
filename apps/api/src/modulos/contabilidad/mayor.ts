@@ -1,4 +1,4 @@
-import type { CuentaCtb, MayorCtb, MovMayor } from '@ecovita/shared';
+import { sinFormula, type CuentaCtb, type MayorCtb, type MovMayor } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -36,7 +36,7 @@ export async function mayorCuenta(q: Quien, sp: URLSearchParams): Promise<MayorC
 }
 
 export async function mayorCsv(q: Quien, sp: URLSearchParams, p: Peticion): Promise<Response> {
-  const m = await mayorCuenta(q, sp), c = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const m = await mayorCuenta(q, sp), c = (v: unknown) => `"${sinFormula(v).replace(/"/g, '""')}"`;
   const filas = ['Fecha;Asiento;Descripción;Debe;Haber;Saldo', [c(m.desde), '', c('Saldo inicial'), '', '', m.inicial.toFixed(2)].join(';'),
     ...m.movs.map((x) => [c(x.fecha), c(x.numero), c(x.descripcion), x.debe ? x.debe.toFixed(2) : '', x.haber ? x.haber.toFixed(2) : '', x.saldo.toFixed(2)].join(';'))];
   await registrarLog(q.uid, 'exportar_mayor', 'contabilidad', `Exportó el mayor de ${m.cuenta.codigo} — ${m.cuenta.nombre} (${m.desde} a ${m.hasta})`, p, { referencia: m.cuenta.id });

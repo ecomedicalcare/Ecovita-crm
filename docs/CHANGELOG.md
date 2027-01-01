@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Seguridad (auditoría por niveles, Nivel 3): `sinFormula` (`packages/shared/src/csv.ts`) en todas las exportaciones CSV;
+  `sinMetadatos` (`lib/metadatos.ts`) dentro de `guardarArchivo` y Gasto Express (JPG, PNG y WEBP, conserva la orientación);
+  `sandbox` en las vistas previas y `resumenError` en los registros del panel y las cifras.
 - Firma autorizada (migración 181, `clinico.medico_autorizados`): `exigirFirma(q, medico)` de `medicos/autorizados.ts` revisa quién emite en
   certificados, docmed, evaluaciones, notas, informes y adendas de PACS y el cierre de la consulta. Autorizan el propio médico o
   el superadministrador en `/api/medicos/:id/autorizados`. Pruebas `medicos-autorizados.test.ts` y flujo 79.

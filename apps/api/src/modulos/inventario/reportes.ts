@@ -1,4 +1,4 @@
-import { ESTADOS_INV, catInfo, type FiltrosInv, type TipoRepInv } from '@ecovita/shared';
+import { ESTADOS_INV, catInfo, sinFormula, type FiltrosInv, type TipoRepInv } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { pdfCtx } from '../evaluaciones/pdf';
@@ -78,7 +78,7 @@ export async function reporteInv(q: Quien, tipo: string, f: FiltrosRep, p: Petic
 }
 export type ReporteInv = Awaited<ReturnType<typeof reporteInv>>;
 
-const c = (v: unknown) => { const x = v == null ? '' : String(v); return /[;"\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
+const c = (v: unknown) => { const x = sinFormula(v); return /[;"\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
 
 /** Filas de la lista con el filtro actual (para CSV y Excel), hasta 5000. */
 async function filasExport(f: FiltrosInv) {

@@ -1,4 +1,5 @@
 import type { BloqueDash } from '@ecovita/shared';
+import { resumenError } from '@/lib/http';
 
 /**
  * Caché corta por bloque y tope de tiempo (plan del Dashboard §4 · auditoría final D1/D5).
@@ -41,7 +42,7 @@ export async function bloque<T>(fn: () => Promise<T>, topeMs = 8000): Promise<Bl
     return { ok: true, d, ms: Math.round(performance.now() - t0) };
   } catch (e) {
     const msg = e instanceof Error && e.message === 'tardó demasiado' ? 'El servidor tardó en responder. Espera un momento y toca «Reintentar».' : 'No se pudo calcular este bloque. Toca «Reintentar».';
-    if (!(e instanceof Error && e.message === 'tardó demasiado')) console.error('[dashboard] bloque', e);
+    if (!(e instanceof Error && e.message === 'tardó demasiado')) console.error('[dashboard] bloque', resumenError(e));
     return { ok: false, error: msg, ms: Math.round(performance.now() - t0) };
   } finally {
     clearTimeout(reloj);

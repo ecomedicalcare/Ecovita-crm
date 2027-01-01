@@ -1,4 +1,4 @@
-import { REPORTES_CTB, type ReporteCtb } from '@ecovita/shared';
+import { REPORTES_CTB, sinFormula, type ReporteCtb } from '@ecovita/shared';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { err, type Quien } from '../tesoreria/comun';
@@ -6,7 +6,7 @@ import { balance, balanza, resultados } from './reportes';
 import { centros, flujo, itbis } from './reportes2';
 
 /** CSV de cada reporte contable (fin-8b2), separado por «;» con BOM para Excel; cada descarga queda en la bitácora. */
-const c = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`, n = (v: number) => v.toFixed(2);
+const c = (v: unknown) => `"${sinFormula(v).replace(/"/g, '""')}"`, n = (v: number) => v.toFixed(2);
 
 async function filas(q: Quien, r: ReporteCtb, sp: URLSearchParams): Promise<[string, string[]]> {
   if (r === 'balanza') { const b = await balanza(q, sp); return [`${b.desde}_${b.hasta}`, ['Código;Cuenta;Tipo;Debe;Haber;Saldo',

@@ -1,4 +1,5 @@
 import type { KpiModulo, ModuloDash, ModuloDashId, RangoInfo } from '@ecovita/shared';
+import { resumenError } from '@/lib/http';
 import { uno } from '@/lib/pg';
 import type { Quien } from '../agenda/comun';
 import { resumenCtb } from '../contabilidad/resumen';
@@ -91,7 +92,7 @@ export async function conectadosDash(R: RangoInfo, q: Quien, ids: ModuloDashId[]
   return Promise.all(ids.map(async (id) => {
     const d = CONECTADOS[id]!;
     let kpis: KpiModulo[] = [];
-    try { kpis = await d.kpis(R, q); } catch (e) { console.error(`[dashboard] módulo ${id}`, e); fallas.push(`${d.titulo}: no se pudo calcular`); }
+    try { kpis = await d.kpis(R, q); } catch (e) { console.error(`[dashboard] módulo ${id}`, resumenError(e)); fallas.push(`${d.titulo}: no se pudo calcular`); }
     return { id, titulo: d.titulo, icono: d.icono, url: d.url, tono: d.tono, kpis, serie: null, dist: null };
   }));
 }

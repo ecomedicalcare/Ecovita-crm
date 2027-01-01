@@ -1,4 +1,4 @@
-import type { DatosFacturar, PendienteFacturar } from '@ecovita/shared';
+import { sinFormula, type DatosFacturar, type PendienteFacturar } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -87,7 +87,7 @@ export async function anexoFactura(q: Quien, empresa: number, factura: number, p
     LEFT JOIN finanzas.items i ON i.id = j.item_id LEFT JOIN ocupacional.tipos_examen t ON t.clave = j.tipo_examen
     LEFT JOIN LATERAL (SELECT precio FROM ventas.lineas WHERE documento_id = :f AND item_id = j.item_id ORDER BY (descripcion = i.nombre || coalesce(' · ' || t.nombre, '')) DESC LIMIT 1) l ON true
    WHERE x.factura_id = :f ORDER BY j.fecha, x.orden, x.id`, { f: factura, e: empresa });
-  const c = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const c = (v: unknown) => `"${sinFormula(v).replace(/"/g, '""')}"`;
   const lineas = [['Jornada', 'Fecha', 'Empleado', 'Cédula o pasaporte', 'Cargo', 'Servicio', 'Tipo de examen', 'Precio'].join(';'),
     ...filas.map((r) => [c(r.jornada), c(r.fecha), c(r.empleado), c(r.documento), c(r.cargo), c(r.servicio), c(r.tipo), Number(r.precio).toFixed(2)].join(';'))];
   await registrarLog(q.uid, 'exportar_anexo_factura', 'empresas', `Descargó el anexo por empleado de la factura ${f.numero} (${filas.length} empleados)`, p, { referencia: empresa, estricto: true });

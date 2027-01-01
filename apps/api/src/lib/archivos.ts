@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { env } from './env';
 import { HttpError } from './http';
+import { sinMetadatos } from './metadatos';
 
 /**
  * Archivos clínicos de Ecognia en una carpeta PRIVADA (ARCHIVOS_DIR, fuera de la web pública): nunca tienen URL propia,
@@ -46,7 +47,7 @@ export async function guardarArchivo(sub: string, b: Buffer, o: OpcionesGuardar 
   const rel = `${sub}/${mes}/${randomUUID()}.${ext}`;
   const abs = absoluta(rel);
   await mkdir(path.dirname(abs), { recursive: true });
-  await writeFile(abs, b, { flag: 'wx' });
+  await writeFile(abs, sinMetadatos(b, ext), { flag: 'wx' }); // sin ubicación ni datos del teléfono (N3-02)
   return { ruta: rel, ext, mime: TIPOS[ext]! };
 }
 

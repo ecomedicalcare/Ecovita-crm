@@ -1,4 +1,4 @@
-import type { FilaDl } from '@ecovita/shared';
+import { sinFormula, type FilaDl } from '@ecovita/shared';
 import { apiBlob } from '@/lib/api';
 import { guardar } from '../docmed/pdf/bytes';
 import { exportar, type ExportDl, type FiltrosDl } from './api';
@@ -14,7 +14,7 @@ const fechaHora = (f: string | null) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)}
 const sexo = (s: string) => (s === 'M' ? 'Masculino' : s === 'F' ? 'Femenino' : '');
 
 export async function csvDl(f: Partial<FiltrosDl>) {
-  const r = await exportar(f), q = (v: unknown) => { const t = String(v ?? ''); return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const r = await exportar(f), q = (v: unknown) => { const t = sinFormula(v); return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
   const filas = [['Código', 'Tipo de documento', 'Paciente', 'Cédula', 'Edad', 'Sexo', 'Procedimiento / Estudio', 'Médico que realizó', 'CMD médico', 'Director médico',
     'CMD director', 'Fecha de firma', 'Estado', 'Firmó', 'Modo', 'IP'],
   ...r.filas.slice(0, 5000).map((x) => [x.codigo, x.tipo_doc, x.pac_completo, x.pac_cedula, x.pac_edad ?? '', sexo(x.pac_sexo), x.procedimiento || 'No aplica', x.medico_nombre,

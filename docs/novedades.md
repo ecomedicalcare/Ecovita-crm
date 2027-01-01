@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · Fotos y estudios: al subir una imagen se le quita la ubicación y los datos del teléfono. La foto se ve igual.
+- Mejora · Exportar a Excel: los textos que parecen fórmulas se abren como texto en todas las exportaciones.
 - Nuevo · Médicos: en la ficha, pestaña «Foto, firma y sello», cada médico elige quién más puede emitir a su nombre.
 - Mejora · Recetas, certificados e informes: salen a nombre de un médico solo si los emite esa persona o alguien a quien
   autorizó. Los borradores se siguen preparando igual.
