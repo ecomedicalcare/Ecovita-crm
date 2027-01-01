@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { llenarPlantilla, type DetalleConversacion, type PlantillaChat } from '@ecovita/shared';
+import { esSuperAdmin, llenarPlantilla, type DetalleConversacion, type PlantillaChat } from '@ecovita/shared';
+import { useAuth } from '@/auth/AuthContext';
 import { Boton, BotonEnlace, Campo, Seleccion, toast } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { BurbujaChat } from '@/components/ecognia/BurbujaChat';
@@ -16,11 +17,12 @@ const COSTO: Record<PlantillaChat['categoria'], string> = {
 /** Ronda 3 · Pasadas las 24 horas: un mensaje aprobado por Meta, con sus espacios llenos y la vista de cómo lo lee el paciente. */
 export function Plantillas({ d }: { d: DetalleConversacion }) {
   const { datos, error, recargar } = useConsulta(api.CLAVE_PLANTILLAS, api.plantillas, { frescoMs: 300_000 });
+  const { usuario } = useAuth();
   const [cual, setCual] = useState(''), [v, setV] = useState<string[]>([]), [ocupado, setOcupado] = useState(false), [fallo, setFallo] = useState('');
   if (!datos) return error ? <Aviso tono="peligro" titulo="No se pudieron leer las plantillas de Meta" accion={<Boton tamano="sm" onClick={() => void recargar()}>Intentar de nuevo</Boton>}>{error}</Aviso> : <Skeleton className="h-12" />;
   if (datos.falta_cuenta || !datos.plantillas.length)
-    return <Aviso tono="info" titulo={datos.falta_cuenta ? 'Falta un dato para escribirle' : 'No hay plantillas aprobadas'} accion={<BotonEnlace tamano="sm" href="/configuracion/inteligencia?s=asistente">Abrir Configuraciones</BotonEnlace>}>
-      {datos.falta_cuenta ? 'El superadministrador pone el identificador de la cuenta de WhatsApp Business en Configuraciones, Asistente IA, Recepcionista.' : 'Se crean en WhatsApp Manager, de Meta. Cuando Meta las aprueba, aparecen aquí.'}
+    return <Aviso tono="info" titulo={datos.falta_cuenta ? 'Falta un dato para escribirle' : 'No hay plantillas aprobadas'} accion={esSuperAdmin(usuario?.rol) && <BotonEnlace tamano="sm" href="/comunicacion?s=canales">Abrir Canales</BotonEnlace>}>
+      {datos.falta_cuenta ? 'El superadministrador pone el identificador de la cuenta de WhatsApp Business en Comunicación, Canales.' : 'Se crean en WhatsApp Manager, de Meta. Cuando Meta las aprueba, aparecen aquí.'}
     </Aviso>;
   const p = datos.plantillas.find((x) => clave(x) === cual), falta = !p || p.campos.some((_, i) => !v[i]?.trim());
   const elegir = (k: string) => {

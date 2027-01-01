@@ -153,7 +153,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   seguros y turnos libres reales. Reglas: primero las señales de alarma (911; crisis, la línea Cuida tu Salud Mental); no da consejos médicos; no
   enseña citas ni resultados; dice que es automática; nunca da turnos de un estudio que el paciente no nombró, pregunta cuál. No pide datos en la
   conversación: al tocar una hora sigue en «Sus datos», con el formulario, el consentimiento y el captcha de siempre. «Que me llamen» crea una
-  tarea para la persona elegida (urgente si cuenta una alarma). Configuraciones › Asistente IA › Recepcionista: encender, saludo, quién llama,
+  tarea para la persona elegida (urgente si cuenta una alarma). Comunicación › Recepcionista: encender, saludo, quién llama,
   cifras de 30 días, preguntas sin respuesta y respuestas propias. Tablas `sistema.recepcion_uso` (90 días, sin IP ni nombres) y
   `sistema.recepcion_respuestas` (migración 161). Límite: 40 preguntas por IP cada 10 minutos.
   - **Frases libres (ronda 4 del plan de la IA, 1-ene-2027, migración 187):** interruptor «La IA ayuda a entender frases libres», apagado de

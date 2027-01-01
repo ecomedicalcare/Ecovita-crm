@@ -4,22 +4,24 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
-- Seguridad, cuarta parte (sin migración): N4-12, `perfil/cambioCorreo.ts` (enlace firmado de 24 h; `verificar-correo` atiende los dos tipos). N2-06,
-  el perfil de médico propio nace inactivo y sin permisos, lo activa otra persona (`medicos/guardar.ts`) y avisa (`crear_mi_perfil_medico`); `ES_FIRMABLE`
-  pide médico activo. N4-13, `Topes.diaTodos` y `dia` se cuentan con el candado en `apartar`. N5-07, `npm ci --ignore-scripts` en GitHub y lista de
-  componentes (SBOM) en cada despliegue. N8-05, `docs/plazos-seguridad.md`. Pruebas `seguridad-cuentas-ia.test.ts` y flujo 88.
-  Login: el foco automático de los 300 ms respeta a quien ya está en un campo (`FormLogin.tsx`, prueba en el flujo 6).
-- Seguridad, tercera parte (migración 191 `documentos.indicacion_versiones`): N4-03, `docmed/versiones.ts` guarda la receta u orden entera antes de
-  corregirla, en la misma transacción; no se cambia ni se borra; se lee en `GET /api/docmed/versiones`. N2-07, `lib/claves.ts` (una clave por uso,
-  HKDF) y `JWT_ACCESS_SECRET_ANTERIOR`, `JWT_REFRESH_SECRET_ANTERIOR`, `MI_CITA_SECRET_ANTERIOR` para cambiar secretos sin sacar a nadie. N3-12 y N8-04, `lib/salida.ts`:
-  toda llamada a una dirección de Configuración usa `salir()`. N3-09, `conTope` en `conAuth`. N8-01, `lib/auth/rechazos.ts`. N8-02, tope del padrón.
-  N8-03, N4-07 y N2-11. `SALIDA_LOCAL=1` solo en las pruebas. Pruebas `seguridad-claves-salida.test.ts` y flujo 87.
+- res-3: prueba mensual de restauración (`modulos/respaldos/probar.ts`, migración 191, acción `probar`, flujo 47). Detalle en
+  `docs/plan-respaldos.md` §9.
 - Papelera pap-2 (API, sin pantalla todavía): `POST /api/papelera/restaurar` en los 21 tipos, hasta 100 a la vez.
   `papelera/restaurar.ts` llama a la función de cada módulo (`devolver…`, separada de la que revisa permisos); `lib/borrado.ts` ›
   `volverDeLaPapelera`; `agenda/restaurar.ts` y `historia/restaurar.ts` nuevos. Choques por tipo en `tipos-sql.ts`. Las cuentas de
   usuario solo las restaura quien gestiona usuarios. Sin migración. Al volver una
   cita completada, su reclamo a la ARS y sus órdenes van en la misma transacción (también en el «Deshacer»); al volver una alergia
   o vacuna se quita su «no aplica». Pruebas: vitest del registro y e2e `89-papelera-restaurar` y `90-papelera-efectos`.
+- Seguridad, cuarta parte (sin migración): N4-12, `perfil/cambioCorreo.ts` (enlace firmado de 24 h; `verificar-correo` atiende los dos tipos). N2-06,
+  el perfil de médico propio nace inactivo y sin permisos, lo activa otra persona (`medicos/guardar.ts`) y avisa (`crear_mi_perfil_medico`); `ES_FIRMABLE`
+  pide médico activo. N4-13, `Topes.diaTodos` y `dia` se cuentan con el candado en `apartar`. N5-07, `npm ci --ignore-scripts` en GitHub y lista de
+  componentes (SBOM) en cada despliegue. N8-05, `docs/plazos-seguridad.md`. Pruebas `seguridad-cuentas-ia.test.ts` y flujo 88.
+  Login: el foco automático de los 300 ms respeta a quien ya está en un campo (`FormLogin.tsx`, prueba en el flujo 6).
+- Seguridad, tercera parte (migración 192 `documentos.indicacion_versiones`): N4-03, `docmed/versiones.ts` guarda la receta u orden entera antes de
+  corregirla, en la misma transacción; no se cambia ni se borra; se lee en `GET /api/docmed/versiones`. N2-07, `lib/claves.ts` (una clave por uso,
+  HKDF) y `JWT_ACCESS_SECRET_ANTERIOR`, `JWT_REFRESH_SECRET_ANTERIOR`, `MI_CITA_SECRET_ANTERIOR` para cambiar secretos sin sacar a nadie. N3-12 y N8-04, `lib/salida.ts`:
+  toda llamada a una dirección de Configuración usa `salir()`. N3-09, `conTope` en `conAuth`. N8-01, `lib/auth/rechazos.ts`. N8-02, tope del padrón.
+  N8-03, N4-07 y N2-11. `SALIDA_LOCAL=1` solo en las pruebas. Pruebas `seguridad-claves-salida.test.ts` y flujo 87.
 - Papelera pap-1 (solo lectura, sin pantalla todavía): registro `TIPOS_PAPELERA` en `packages/shared/src/papelera.ts` (16
   pestañas, 21 tipos, permisos por pestaña), SQL de cada tipo en `apps/api/src/modulos/papelera/tipos-sql.ts` (protección por
   estado: `expediente`, `plazo_anios`, `ninguna`) y `GET /api/papelera/{resumen,lista,detalle}`. Migración **190**:
@@ -39,6 +41,9 @@
   suman `horas`, `antes_a_esta_hora` (`avisos/envivo-horas.ts`) y `por_cobrar`. Pieza nueva `components/ecognia/BarraDia`
   (en /kit). TV: `inicio/tv/useRotacion.ts` (puntos con progreso, deslizar), `CifraTv` (cuenta), `tarjetasTv.tsx`; utilidades
   `progreso-panel-tv`, `tramo-vivo` y `animate-vivo-nuevo` en `tokens-dashboard.css`. Prueba `envivo-dia.test.ts`.
+- Comunicación, ronda 2 «Un solo menú» (sin migración ni cambios de permisos): ruta `/comunicacion` (`modulos/comunicacion/`) con `?s=recepcionista|canales`
+  solo para el superadministrador; `/conversaciones` redirige con sus parámetros. La clave del módulo sigue siendo `conversaciones`. La bandeja pasa sus cuatro
+  vistas de pestañas a chips. En Asistente IA › Recepcionista quedan los enlaces. Guía de Eco, tareas y avisos apuntan a lo nuevo.
 - Comunicación, ronda 1 «Messenger» (migración 189; canal `messenger`, apagado): mismo webhook `/api/publico/meta` (`object: 'page'`, solo la página
   conectada), `directo()` en `conversaciones/webhook.ts` para Instagram y Messenger, postback «Empezar» como saludo y entregas. Envío con
   `messaging_type: RESPONSE`. Aviso de privacidad 2027.01.3: nombra Instagram y Messenger. Pruebas en `eco-8b-conversaciones.test.ts` y flujo 65.

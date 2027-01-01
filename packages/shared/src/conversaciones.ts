@@ -71,7 +71,7 @@ export const plantillaChatSchema = z.object({
 export const llenarPlantilla = (p: Pick<PlantillaChat, 'titulo' | 'texto' | 'pie' | 'campos'>, valores: readonly string[]) =>
   [p.titulo, p.texto.replace(/\{\{\s*(\w+)\s*\}\}/g, (todo, k: string) => valores[p.campos.indexOf(k)]?.trim() || todo), p.pie].filter(Boolean).join('\n\n');
 
-/** Lo que la clínica decide de la bandeja (Configuración › Asistente IA › Recepcionista). */
+/** Lo que la clínica decide de la bandeja (Comunicación › Canales). */
 export const ajustesBandejaSchema = z.object({
   limite: z.number().int('Sin decimales.').min(1, 'Pon 1 o más.').max(1440, 'Hasta 1,440 (un día).'),
   etiquetas: z.array(z.string().trim().min(1).max(30, 'Cada etiqueta, hasta 30 letras.')).max(MAX_ETIQUETAS_CHAT, `Hasta ${MAX_ETIQUETAS_CHAT} etiquetas.`),
@@ -99,7 +99,7 @@ export const contestarChatSchema = z.object({
   texto: z.string().trim().min(1, 'Escribe la respuesta.').max(MAX_MENSAJE_CHAT, `Hasta ${MAX_MENSAJE_CHAT} caracteres.`),
 });
 
-/** Configuración › Asistente IA › Recepcionista › WhatsApp, Instagram y Messenger. Las claves entran y no vuelven a salir. */
+/** Comunicación › Canales › WhatsApp, Instagram y Messenger. Las claves entran y no vuelven a salir. */
 const clave = z.string().trim().max(1000, 'Es demasiado larga. Revisa que copiaste solo la clave.').regex(/^\S*$/, 'La clave no lleva espacios.').default('');
 export const guardarCanalSchema = z.object({
   canal: z.enum(CANALES_CHAT),

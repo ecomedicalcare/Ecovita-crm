@@ -59,6 +59,11 @@ test('res-1: crear la clave, respaldar, descargar y restaurar en una base vacía
   const huella = psql(process.env.PGDATABASE!, 'SELECT huella FROM sistema.respaldo_claves WHERE activa');
   const bajar = page.getByRole('row').filter({ hasText: huella }).getByRole('button', { name: 'Descargar' });
   await expect(bajar).toBeVisible({ timeout: 60_000 });
+  // res-3: el primero se prueba solo (nunca se había probado); incluye la fila que no cumple la regla y la tabla a mano
+  const fila = page.getByRole('row').filter({ hasText: huella });
+  await expect(fila.getByText('Restauración probada')).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText(/Última restauración probada: \d/)).toBeVisible();
+  expect(psql(process.env.PGDATABASE!, "SELECT to_regclass('sistema.prueba_restauracion') IS NULL")).toBe('t');
   const [archivo] = await Promise.all([page.waitForEvent('download'), bajar.click()]);
   expect(archivo.suggestedFilename()).toMatch(/^ecognia-\d{8}-\d{6}-\d+\.eco$/);
   const ruta = info.outputPath('respaldo.eco');
@@ -108,10 +113,46 @@ test('res-1: sin sesión o sin ser superadmin no se ve, no se crea ni se descarg
   expect(accessToken).toBeTruthy();
   for (const [headers, estado] of [[{}, 401], [{ authorization: `Bearer ${accessToken}` }, 403]] as const) {
     for (const u of ['estado', 'descargar?id=1']) expect((await request.get(`/api/respaldos/${u}`, { headers })).status(), u).toBe(estado);
-    for (const u of ['clave-nueva', 'activar-clave', 'crear']) expect((await request.post(`/api/respaldos/${u}`, { headers, data: {} })).status(), u).toBe(estado);
+    for (const u of ['clave-nueva', 'activar-clave', 'crear', 'probar']) expect((await request.post(`/api/respaldos/${u}`, { headers, data: {} })).status(), u).toBe(estado);
   }
   // El superadmin: un id que no existe es 404 y una clave mal formada, 422
   const s = await sesion(request);
   expect((await request.get('/api/respaldos/descargar?id=999999', { headers: s.headers })).status()).toBe(404);
   expect((await request.post('/api/respaldos/activar-clave', { headers: s.headers, data: { publica: 'corta' } })).status()).toBe(422);
+});
+
+test('res-3: probar la restauración a mano, y la falla se ve hasta que una prueba salga bien', async ({ page, request }) => {
+  test.setTimeout(150_000);
+  const b = process.env.PGDATABASE!;
+  psql(b, "UPDATE sistema.respaldos SET prueba = 'mal', prueba_en = now(), prueba_error = 'El archivo está dañado: no se puede abrir.' WHERE id = (SELECT max(id) FROM sistema.respaldos WHERE estado = 'listo')");
+  const terminos = page.getByRole('button', { name: 'Acepto los términos' });
+  await page.addLocatorHandler(terminos, () => terminos.click());
+  await entrar(page);
+  await page.goto('/base-datos');
+  const aviso = page.getByText('El respaldo no pasó la prueba de restauración');
+  await expect(aviso).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('No pasó la prueba', { exact: true })).toBeVisible();
+  for (const ancho of [240, 390, 1440]) {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), { message: `${ancho} px` }).toBeLessThanOrEqual(0);
+  }
+  // Mientras se prueba uno no empieza otro, ni por la API
+  psql(b, "UPDATE sistema.respaldos SET prueba = 'en_curso', latido_en = now() WHERE prueba = 'mal'");
+  expect((await request.post('/api/respaldos/crear', { headers: (await sesion(request)).headers })).status()).toBe(409);
+  // Una prueba cortada por un reinicio se olvida; la falla anterior vuelve a quedar puesta para ver que el aviso se quita
+  psql(b, "UPDATE sistema.respaldos SET latido_en = now() - interval '11 minutes' WHERE prueba = 'en_curso'");
+  await request.get('/api/respaldos/estado', { headers: (await sesion(request)).headers });
+  expect(psql(b, "SELECT count(*) FROM sistema.respaldos WHERE prueba = 'en_curso'")).toBe('0');
+  psql(b, "UPDATE sistema.respaldos SET prueba = 'mal', prueba_en = now(), prueba_error = 'ficticio' WHERE id = (SELECT max(id) FROM sistema.respaldos WHERE estado = 'listo')");
+  await page.reload();
+  await expect(aviso).toBeVisible({ timeout: 20_000 });
+  // Un respaldo normal ya la repite, porque la última no salió bien
+  await page.getByRole('button', { name: 'Crear respaldo ahora' }).click();
+  await expect(page.getByText('Respaldo listo y probado: se restaura bien.')).toBeVisible({ timeout: 90_000 });
+  await expect(aviso).toBeHidden();
+  await page.reload();
+  await page.getByRole('button', { name: 'Probar restauración' }).click({ timeout: 20_000 });
+  await expect(page.getByText('Respaldo listo y probado: se restaura bien.')).toBeVisible({ timeout: 90_000 });
+  await expect(aviso).toBeHidden();
+  expect(psql(b, "SELECT count(*) FROM sistema.auditoria WHERE accion = 'respaldo_crear' AND descripcion LIKE '%con prueba de restauración'")).not.toBe('0');
 });

@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import type { ClaveNueva, EstadoRespaldos, Respaldo } from '@ecovita/shared';
-import { HttpError } from '@/lib/http';
+import { HttpError, resumenError } from '@/lib/http';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { avisarUsuario } from '@/modulos/acceso/correo';
 import type { Peticion } from '@/modulos/acceso/registro';
@@ -12,16 +12,16 @@ import { apartar, archivoBien, carpetaRespaldos, cerrarCortados, claveActiva, co
 import { correoAviso } from './aviso';
 import { estadoNube } from './nube/conexion';
 import { copiarNube } from './nube/copiar';
-import { estaAtrasado, resumen } from './programado';
+import { avisarPrueba, estaAtrasado, estadoPrueba, resumen } from './programado';
 import { huellaDe, parejaNueva } from './sobre';
 
 /** Lo que usa la sección «Respaldos» de /base-datos. Solo el superadmin (lo exige la ruta). */
 export async function estado(): Promise<EstadoRespaldos> {
   await cerrarCortados();
-  const [clave, r, para, nube, filas] = await Promise.all([
-    claveActiva(), resumen(), correoAviso(), estadoNube(),
+  const [clave, r, para, nube, prueba, filas] = await Promise.all([
+    claveActiva(), resumen(), correoAviso(), estadoNube(), estadoPrueba(),
     sel<Omit<Respaldo, 'hayArchivo' | 'creado_en' | 'fin_en'> & { archivo: string | null; creado_en: Date; fin_en: Date | null }>(
-      `SELECT id, tipo, estado, archivo, bytes, tablas, filas, sha256, huella, error, creado_en, fin_en, nube_item IS NOT NULL AS "enNube" FROM sistema.respaldos
+      `SELECT id, tipo, estado, archivo, bytes, tablas, filas, sha256, huella, error, creado_en, fin_en, nube_item IS NOT NULL AS "enNube", prueba, prueba_error AS "pruebaError" FROM sistema.respaldos
         WHERE deleted_at IS NULL AND (estado <> 'error' OR creado_en > now() - interval '30 days') ORDER BY id DESC LIMIT 60`),
   ]);
   return {
@@ -29,6 +29,7 @@ export async function estado(): Promise<EstadoRespaldos> {
     atrasado: !!clave && estaAtrasado(r, clave.creado_en),
     avisa: !!para,
     nube,
+    prueba,
     ultimo: r.ultimo?.toISOString() ?? null,
     lista: await Promise.all(filas.map(async ({ archivo, ...f }) => ({ ...f, creado_en: f.creado_en.toISOString(), fin_en: f.fin_en?.toISOString() ?? null, hayArchivo: await archivoBien({ archivo, bytes: f.bytes }) }))),
   };
@@ -55,10 +56,13 @@ export async function activarClave(uid: number, publica: string, password: strin
 }
 
 /** Lo empieza y responde enseguida; la pantalla consulta el estado mientras corre. */
-export async function crear(uid: number, p: Peticion) {
+export async function crear(uid: number, p: Peticion, conPrueba = false) {
   const t = await apartar('manual', uid);
-  await registrarLog(uid, 'respaldo_crear', 'sistema', `Respaldo ${t.id} pedido a mano`, p);
-  void correr(t.id, t.publica).then((bien) => (bien ? copiarNube() : undefined));
+  await registrarLog(uid, 'respaldo_crear', 'sistema', `Respaldo ${t.id} pedido a mano${conPrueba ? ', con prueba de restauración' : ''}`, p);
+  void correr(t.id, t.publica, conPrueba).then(async (bien) => {
+    await avisarPrueba().catch((e: unknown) => console.warn('[respaldos] prueba:', resumenError(e)));
+    if (bien) await copiarNube();
+  });
   return { id: t.id };
 }
 

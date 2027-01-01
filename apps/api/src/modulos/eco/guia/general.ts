@@ -37,7 +37,7 @@ export const GENERAL: Tema[] = [
   { ...base, id: 'general.recepcionista', titulo: 'La recepcionista en línea', soloSuper: true,
     frases: ['recepcionista en linea', 'encender la recepcionista', 'apagar la recepcionista', 'asistente de la pagina de reservas', 'contestarle a los pacientes en la pagina de reservas', 'que me preguntan los pacientes en linea'],
     texto: 'Contesta a los pacientes en la página de reservas, sin costo: servicios, precios, horario y turnos libres. No da consejos médicos ni enseña datos de nadie, y si alguien cuenta una emergencia lo manda al 911.',
-    pasos: ['Entra a **Configuración › Asistente IA › Recepcionista** y enciende **Recepcionista en la página de reservas**.', 'Elige **Quién llama a los pacientes**: le llega una tarea cuando alguien pide que lo llamen.', 'En **Sin respuesta**, toca **Contestar** para enseñarle lo que no supo.'], relacionadas: ['general.eco'] },
+    pasos: ['Entra a **Comunicación › Recepcionista** y enciende **Recepcionista en la página de reservas**.', 'Elige **Quién llama a los pacientes**: le llega una tarea cuando alguien pide que lo llamen.', 'En **Sin respuesta**, toca **Contestar** para enseñarle lo que no supo.'], relacionadas: ['general.eco'] },
   { ...base, id: 'general.avisos_eco', titulo: 'Los avisos de Eco',
     frases: ['apagar los avisos de eco', 'encender los avisos de eco', 'que eco no me avise', 'quitar los avisos del asistente', 'por que eco me avisa', 'cuando avisa eco'],
     texto: 'Te digo cómo empieza tu día, lo que te queda por atender desde las 5:00 p. m. y lo nuevo que aparezca. Si puedes ver las cifras del negocio, también el resumen de la semana. Solo te digo lo que tu usuario puede ver.',

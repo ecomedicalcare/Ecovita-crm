@@ -77,7 +77,7 @@ async function planear(c: Cliente, raiz: number): Promise<Plan> {
 
 /** Borra lo hondo primero (el orden del plan ya pone a cada hijo antes que su padre) y las filas sin id por su llave. */
 async function ejecutar(c: Cliente, plan: Plan) {
-  // Las versiones guardadas de recetas no se dejan borrar salvo aquí, y solo mientras dura esta transacción (migración 191)
+  // Las versiones guardadas de recetas no se dejan borrar salvo aquí, y solo mientras dura esta transacción (migración 192)
   await uno(`SELECT set_config('ecognia.borrar_prueba', 'si', true)`, {}, c);
   const todas = await llaves(c);
   for (const { tabla, ids } of plan.orden) {
