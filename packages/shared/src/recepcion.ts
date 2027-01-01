@@ -70,7 +70,7 @@ export const citaPorChatSchema = z.object({
 });
 export type CitaPorChat = z.infer<typeof citaPorChatSchema>;
 
-/** Configuración › Inteligencia › Asistente IA › Recepcionista. */
+/** Comunicación › Recepcionista. */
 export const ajustesRecepcionSchema = z.object({
   activa: z.boolean(),
   saludo: z.string().trim().max(300, 'Hasta 300 caracteres.'),

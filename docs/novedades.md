@@ -26,8 +26,10 @@
 - Mejora · Panel TV: nueva tarjeta «Ahora en la clínica» (sala de espera, atendidos y la barra del día) y «Citas de hoy por hora».
   Las tarjetas entran con un fundido, las cifras cuentan y las barras crecen; los puntos de abajo llevan a cada tarjeta y
   muestran el tiempo que falta, y en pantallas táctiles se pasa deslizando el dedo. Se actualiza cada minuto.
+- Mejora · Comunicación: el menú Conversaciones ahora se llama Comunicación y reúne las conversaciones, la recepcionista y los canales
+  (WhatsApp, Instagram y Messenger). Recepción sigue viendo solo las conversaciones; la recepcionista y los canales son del superadministrador.
 - Nuevo · Conversaciones: la recepcionista también contesta por Messenger, la mensajería de la página de Facebook, y sus mensajes llegan
-  a la misma bandeja. Viene apagado y se conecta en Configuración, Asistente IA, Recepcionista.
+  a la misma bandeja. Viene apagado y se conecta en Comunicación, Canales.
 - Mejora · Aviso de privacidad: ahora dice que los mensajes también pueden pasar por Instagram y Messenger.
 - Mejora · Seguridad: Ecognia pide tu contraseña antes de crear usuarios, cambiar permisos o accesos, exportar la lista de
   pacientes o bajar varias historias juntas. Después de ponerla no la vuelve a pedir en 10 minutos.
@@ -36,14 +38,14 @@
 - Mejora · Asistente: hablarle con el micrófono ya no descarga ningún archivo. Lo que dices lo pasa a texto ElevenLabs, si la clínica
   puso su clave, o el dictado gratis del navegador. Se elige en Configuración, Asistente IA, Voz y nombre.
 - Nuevo · Recepcionista: el paciente termina su cita dentro del chat, en la página de reservas, WhatsApp e Instagram, y recibe la
-  preparación y cómo llegar. Viene apagado y se enciende en Configuración, Asistente IA, Recepcionista.
+  preparación y cómo llegar. Viene apagado y se enciende en Comunicación, Recepcionista.
 - Nuevo · Recepcionista: por WhatsApp el paciente cambia o cancela su cita, solo desde el mismo teléfono y escribiendo el nombre. Si
   no hay hora, queda en la lista de espera de la Agenda.
 - Mejora · Contraseñas: al crear o cambiar una, Ecognia rechaza las que ya se filtraron en internet. Una frase de 15 caracteres
   o más vale sin mayúsculas, números ni símbolos.
 - Nuevo · Recepcionista: puede entender frases como «una sono de la barriga, el sábado temprano» con ayuda de la IA. Los precios y las
-  horas salen siempre de Ecognia. Viene apagada y se enciende en Configuración, Asistente IA.
-- Nuevo · Recepcionista: se puede conversar con ella en Configuración antes de encenderla y ver qué entendió de cada frase.
+  horas salen siempre de Ecognia. Viene apagada y se enciende en Comunicación, Recepcionista.
+- Nuevo · Recepcionista: se puede conversar con ella en Comunicación antes de encenderla y ver qué entendió de cada frase.
 - Arreglo · Configuración: en Avisos al administrador, el interruptor «Resumen diario» ahora sí enciende el resumen
   de cada mañana (es el mismo de su tarjeta) y se quitó «Correo al administrador», que no hacía nada.
 - Mejora · Configuración: la tarjeta del resumen diario dice cuándo salió el último y avisa si los envíos automáticos

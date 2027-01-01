@@ -13,11 +13,11 @@ const TITULO = nombrarCanales(CANALES_CHAT);
 const detalle = (c: CanalChat, d: PanelCanales) => {
   const x = d.canales[c];
   if (!x.activo) return c === 'whatsapp' ? 'Meta regala 1,000 mensajes al mes. Después cobra poco más de un centavo de dólar por cada uno.' : 'Meta no cobra por estos mensajes.';
-  const uso = c === 'whatsapp' ? `${d.enviados_mes.toLocaleString('es-DO')} mensajes este mes.` : '';
+  const uso = c === 'whatsapp' ? `${d.enviados_mes.toLocaleString('es-DO')} ${Number(d.enviados_mes) === 1 ? 'mensaje' : 'mensajes'} este mes.` : '';
   return [x.cuenta && `Conectada con ${x.cuenta}.`, uso].filter(Boolean).join(' ') || 'Conectada.';
 };
 
-/** eco-8b · Configuración › Asistente IA › Recepcionista: por dónde más contesta, directo con Meta. Apagados de fábrica. */
+/** eco-8b · Comunicación › Canales: por dónde más contesta, directo con Meta. Apagados de fábrica. */
 export function Canales() {
   const { datos: d, error, recargar } = useConsulta(api.CLAVE_CANALES, api.panelCanales), [edita, setEdita] = useState<CanalChat | null>(null);
   return (

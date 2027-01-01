@@ -183,3 +183,13 @@ test('señala lo del módulo, espera a que cargue y se cierra si la persona se v
   await expect(paso).toHaveCount(0, { timeout: 5000 });
   await expect(page).toHaveURL(/\/ventas\/nueva/);
 });
+
+test('desde Canales, el recorrido de Comunicación vuelve a la bandeja y encuentra sus partes', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/comunicacion?s=canales');
+  const eco = await elegir(page);
+  await eco.getByRole('searchbox', { name: 'Buscar un recorrido' }).fill('comunic');
+  await eco.locator('[data-recorrido="conversaciones"]').click();
+  await expect(page.getByRole('list', { name: 'Partes de Comunicación' }).getByRole('listitem')).toHaveCount(3);
+  await expect(page).toHaveURL(/\/comunicacion$/);
+});

@@ -96,9 +96,7 @@ test('lo que no supo se contesta en Configuraciones y ya lo sabe', async ({ page
   await entrar(page);
   const t = page.getByRole('button', { name: 'Acepto los términos' });
   await page.addLocatorHandler(t, () => t.click());
-  await page.goto('/configuracion/inteligencia?s=asistente');
-  const pest = page.getByRole('tab', { name: 'Recepcionista' });
-  await expect(async () => { await pest.click(); await expect(pest).toHaveAttribute('aria-selected', 'true', { timeout: 1500 }); }).toPass();
+  await page.goto('/comunicacion?s=recepcionista');
   await page.getByRole('button', { name: `Contestar «${raro}»` }).click();
   await page.getByRole('dialog').getByLabel('Respuesta').fill('Sí, hay parqueo gratis para pacientes.');
   await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();

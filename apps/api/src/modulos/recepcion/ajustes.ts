@@ -9,7 +9,7 @@ import { configIa } from '../evaluaciones/ia';
 import { INICIO_MES, topeMes } from '../ia/uso';
 import { olvidarRespuestas } from './uso';
 
-/** eco-8 · Configuración › Inteligencia › Asistente IA › Recepcionista. Apagada de fábrica. */
+/** eco-8 · Comunicación › Recepcionista. Apagada de fábrica. */
 const SQL_USUARIOS = `SELECT id::int, coalesce(nullif(nombre, ''), usuario) AS nombre FROM seguridad.usuarios WHERE deleted_at IS NULL AND coalesce(activo, true)`;
 /** La persona que recibe «Que me llamen», si sigue activa; 0 si no se ofrece. */
 export async function quienRecibe(): Promise<number> {

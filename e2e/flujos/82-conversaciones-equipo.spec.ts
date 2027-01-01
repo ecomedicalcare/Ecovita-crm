@@ -97,7 +97,7 @@ test('un equipo atiende la bandeja sin salir de la conversación', async ({ page
   await expect(suya).toHaveCount(0); // contestada: ya no está en «Por contestar»
 
   // Se encuentra por lo que dijo
-  await page.getByRole('tab', { name: 'Mías' }).click();
+  await page.getByRole('group', { name: 'Qué conversaciones ver' }).getByRole('button', { name: 'Mías' }).click();
   await lista.getByLabel('Buscar por nombre, teléfono o mensaje').fill(`empresa ${sufijo}`);
   await expect(suya.getByText(/^Encontrado: /)).toBeVisible();
 

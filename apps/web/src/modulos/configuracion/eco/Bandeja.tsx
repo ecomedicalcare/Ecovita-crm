@@ -15,6 +15,7 @@ const lineas = (t: string) => t.split('\n').map((x) => x.trim()).filter(Boolean)
 function Formulario({ d }: { d: PanelBandeja }) {
   const [limite, setLimite] = useState(String(d.limite)), [tags, setTags] = useState(d.etiquetas.join('\n')), [ia, setIa] = useState({ sugerir: d.sugerir, resumir: d.resumir });
   const [e, setE] = useState<Record<string, string>>({}), [ocupado, setOcupado] = useState(false);
+  const sucio = limite !== String(d.limite) || lineas(tags).join('\n') !== d.etiquetas.join('\n') || ia.sugerir !== d.sugerir || ia.resumir !== d.resumir;
   const guardar = async () => {
     const v = ajustesBandejaSchema.safeParse({ ...ia, limite: limite === '' ? Number.NaN : Number(limite), etiquetas: lineas(tags) });
     if (!v.success) return setE(Object.fromEntries(v.error.issues.map((i) => [String(i.path[0]), i.path[0] === 'limite' && limite === '' ? 'Escribe un número.' : i.message])));
@@ -24,8 +25,8 @@ function Formulario({ d }: { d: PanelBandeja }) {
     finally { setOcupado(false); }
   };
   return (
-    <form className="flex flex-col gap-6" noValidate onSubmit={(ev) => { ev.preventDefault(); void guardar(); }}>
-      <div><h3 className="m-0 text-base font-semibold">Bandeja de Conversaciones</h3><p className="m-0 text-sm text-muted-foreground">Cómo trabaja el personal cuando contesta a los pacientes.</p></div>
+    <form data-cfg-sucio={sucio ? '' : undefined} className="flex flex-col gap-6" noValidate onSubmit={(ev) => { ev.preventDefault(); void guardar(); }}>
+      <div className="flex flex-col gap-2"><h3 className="m-0 text-base font-semibold">Bandeja de Conversaciones</h3><p className="m-0 text-sm text-muted-foreground">Cómo trabaja el personal cuando contesta a los pacientes.</p></div>
       <CampoNumero etiqueta="Avisar cuando espere más de (minutos)" valor={limite} onCambiar={setLimite} min={1} max={1440} error={e.limite} ayuda="La espera se pone en rojo al pasar de ese tiempo." />
       <CampoArea etiqueta="Etiquetas" rows={5} value={tags} error={e.etiquetas} onChange={(ev) => setTags(ev.target.value)} ayuda="Una por línea, hasta 12. Sirven para filtrar y contar de qué escriben." />
       <div className="flex flex-col gap-2">
@@ -42,7 +43,7 @@ function Formulario({ d }: { d: PanelBandeja }) {
   );
 }
 
-/** Ronda 3 · Configuración › Asistente IA › Recepcionista: el tiempo de aviso, las etiquetas y la ayuda de la IA (apagada de fábrica). */
+/** Ronda 3 · Comunicación › Canales: el tiempo de aviso, las etiquetas y la ayuda de la IA (apagada de fábrica). */
 export function Bandeja() {
   const { datos: d, error, recargar } = useConsulta(api.CLAVE_BANDEJA, api.panelBandeja);
   return <Card className="gap-6 p-6 max-sm:p-4" role="region" aria-label="Bandeja de Conversaciones">{d ? <Formulario d={d} /> : error ? <Vacio caso="error" titulo="No se pudo cargar la bandeja" detalle={error} onReintentar={() => void recargar()} /> : <Skeleton className="h-64" />}</Card>;
