@@ -1,7 +1,7 @@
 /** eco-3 · Encuentra en la pantalla lo que un paso señala: por su papel y su nombre accesible, solo si se ve. */
 const NATIVOS: Record<string, string> = {
   button: 'button,[role=button]', a: 'a[href]', input: 'input,[role=combobox],[role=searchbox]', section: 'section,[role=region]', region: '[role=region],section',
-  nav: 'nav', search: '[role=search],search', h2: 'h2', h3: 'h3', tablist: '[role=tablist]', radiogroup: '[role=radiogroup]',
+  nav: 'nav', search: '[role=search],search', h2: 'h2', h3: 'h3', tablist: '[role=tablist]', radiogroup: '[role=radiogroup]', group: '[role=group]',
 };
 const limpio = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase();
 function nombre(e: Element): string {

@@ -6,6 +6,7 @@ import { TIPO_INDICACION_A_RUTA } from '@ecovita/shared';
  *  · /indicaciones?tipo=… → /recetas o /ordenes?pestana=… según el tipo (sin tipo → /recetas). Se conservan el resto
  *    de los parámetros (paciente, «nueva», búsqueda…).
  *  · /documentos_legales y /documentos-legales → /medico-legales.
+ *  · /conversaciones?ver=… → /comunicacion (1-ene-2027): los enlaces de las tareas y correos ya enviados siguen abriendo su conversación.
  * En una aplicación de una sola página «permanente» = reemplaza la entrada del historial (no queda la ruta vieja).
  */
 export function RedirIndicaciones() {
@@ -24,4 +25,9 @@ export function RedirIndicaciones() {
 export function RedirMedicoLegales() {
   const { search } = useLocation();
   return <Navigate to={`/medico-legales${search}`} replace />;
+}
+
+export function RedirConversaciones() {
+  const { search } = useLocation();
+  return <Navigate to={`/comunicacion${search}`} replace />;
 }

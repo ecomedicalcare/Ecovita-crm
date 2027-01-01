@@ -275,9 +275,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
 >
+> **Comunicación, ronda 2 · Un solo menú (1-ene-2027).** «Conversaciones» pasa a «Comunicación» (`/comunicacion`) con las pestañas Conversaciones,
+> Recepcionista y Canales; las dos últimas, solo del superadministrador. Sin migración. Detalle en `docs/modulos/conversaciones.md`.
+>
 > **Comunicación, ronda 1 · Messenger (1-ene-2027).** Tercer canal de Conversaciones, igual que Instagram, apagado de fábrica (migración 189).
-> Detalle en `docs/modulos/conversaciones.md`. Falta conectarlo con la página real. Siguen, cada una con el sí de Carlos: un solo menú «Comunicación»,
-> todo en el mismo hilo, Automatizaciones, Plantillas juntas y Campañas.
+> Detalle en `docs/modulos/conversaciones.md`. Falta conectarlo con la página real. Siguen, cada una con el sí de Carlos: todo en el mismo hilo, Automatizaciones, Plantillas juntas y Campañas.
 >
 > **Micrófono de Eco sin descargas (1-ene-2027).** ElevenLabs con la clave de la voz y, de respaldo, el dictado del navegador; opción «Solo
 > gratis» y tope de minutos (migración 188). Detalle en `docs/modulos/eco.md`. Falta probarlo con la clave real y en un iPhone.

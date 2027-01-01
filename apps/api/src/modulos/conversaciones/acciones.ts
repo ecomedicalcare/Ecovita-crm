@@ -31,7 +31,7 @@ const ultimoVisto = (d: DetalleConversacion) => d.mensajes.filter((m) => m.autor
 async function mandarPersona(q: Quien, d: DetalleConversacion, m: Saliente, p: Peticion, que: string, visto = 0) {
   const c = await cargar(d.id), cuenta = c && (await cuentaDe(c.canal));
   if (!c) throw NO_ESTA();
-  if (!cuenta) throw new HttpError(409, 'Este canal está apagado. Se enciende en Configuración › Asistente IA › Recepcionista.', 'apagado');
+  if (!cuenta) throw new HttpError(409, 'Este canal está apagado. Se enciende en Comunicación › Canales.', 'apagado');
   // Primero se calla la recepcionista: si el paciente escribe mientras sale el mensaje, no contestan las dos
   await ej(`UPDATE sistema.conversaciones SET estado = 'persona', persona_en = now(), ${SIN_CITA}, atiende_id = coalesce(atiende_id, :u) WHERE id = :id`, { id: d.id, u: q.uid });
   const r = await mandar(cuenta, c, m, 'persona', q.uid, d.espera ? Math.max(0, Math.round((Date.now() - new Date(d.espera).getTime()) / 1000)) : null);
@@ -55,7 +55,7 @@ export async function mandarPlantilla(q: Quien, cuerpo: unknown, p: Peticion) {
   if (!t) throw new HttpError(404, 'Esa plantilla ya no está aprobada en Meta.', 'nombre');
   if (t.campos.length !== v.campos.length) throw new HttpError(422, 'Llena todos los espacios.', 'campos');
   // Cada plantilla puede costar: el tope del mes también la frena, y nadie manda decenas seguidas
-  if (Number(await enviadosMes()) >= (await topeMes())) throw new HttpError(409, 'Se llegó al tope de mensajes de WhatsApp de este mes. El superadministrador lo cambia en Configuración › Asistente IA › Recepcionista.', 'tope');
+  if (Number(await enviadosMes()) >= (await topeMes())) throw new HttpError(409, 'Se llegó al tope de mensajes de WhatsApp de este mes. El superadministrador lo cambia en Comunicación › Canales.', 'tope');
   if (!(await permitir(`chat-plantilla:${q.uid}`, 30, 3600))) throw new HttpError(429, 'Llegaste al máximo de plantillas por hora. Inténtalo más tarde.', 'limite');
   return mandarPersona(q, d, { texto: llenarPlantilla(t, v.campos), opciones: [], plantilla: { nombre: t.nombre, idioma: t.idioma, valores: v.campos, nombres: t.nombrados ? t.campos : undefined } }, p, `plantilla «${t.nombre}» enviada`);
 }
@@ -83,7 +83,7 @@ export async function asignar(q: Quien, cuerpo: unknown, p: Peticion) {
   if (!c) throw NO_ESTA();
   if (c.antes === usuario) return listo(quien ? `Ya la tiene ${quien.nombre}.` : 'No la tenía nadie.');
   if (quien && quien.id !== q.uid)
-    await tareaRecepcion(quien.id, `Atender a ${c.nombre || 'un paciente'} en Conversaciones`, `Te asignaron esta conversación.${env().APP_URL ? `\n\n${env().APP_URL.replace(/\/$/, '')}/conversaciones?ver=${id}` : ''}`, false);
+    await tareaRecepcion(quien.id, `Atender a ${c.nombre || 'un paciente'} en Comunicación`, `Te asignaron esta conversación.${env().APP_URL ? `\n\n${env().APP_URL.replace(/\/$/, '')}/comunicacion?ver=${id}` : ''}`, false);
   await anotar(q, 'editar', id, quien ? `asignada a ${quien.nombre}` : 'sin asignar', p);
   return listo(quien ? (quien.id === q.uid ? 'Ahora es tuya.' : `Asignada a ${quien.nombre}. Le llega como tarea.`) : 'Ya no la tiene nadie.');
 }

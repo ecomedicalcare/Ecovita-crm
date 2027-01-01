@@ -22,7 +22,8 @@ export function usePasos(r: Recorrido, salir: () => void) {
   // Algún módulo lleva solo a su ficha (Médicos, al propio médico): cuenta igual como haber llegado
   const esSuya = (p: string) => !r.ruta || p === r.ruta || (r.ruta !== '/' && salio.current && p.startsWith(`${r.ruta}/`));
   const llego = esSuya(pathname);
-  useEffect(() => { salio.current = true; if (llego) return; if ((r.ruta === '/pos') !== (pathname === '/pos')) seguirAlLlegar(r.clave as ClaveRecorrido); navegar(r.ruta!); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Comunicación tiene varias secciones en la misma ruta y su recorrido es el de la bandeja: desde Canales o Recepcionista, va a ella
+  useEffect(() => { salio.current = true; if (llego) { if (r.clave === 'conversaciones' && location.search.includes('s=')) navegar(r.ruta!); return; } if ((r.ruta === '/pos') !== (pathname === '/pos')) seguirAlLlegar(r.clave as ClaveRecorrido); navegar(r.ruta!); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (llego) { estuvo.current = true; return; }

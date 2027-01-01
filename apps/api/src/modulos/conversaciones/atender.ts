@@ -67,7 +67,7 @@ async function avisarClinica(c: Conversacion, urgente: Alarma = null, callar = f
   // Le llega a quien la lleva; si no es de nadie, a quien recibe los avisos. Una urgencia, a los dos
   const suya = c.atiende_id && (await personasChat()).some((x) => x.id === c.atiende_id) ? c.atiende_id : 0, recibe = !suya || urgente ? await quienRecibe() : 0;
   for (const uid of new Set([suya, recibe].filter(Boolean))) await tareaRecepcion(uid, `${urgente ? 'URGENTE: contestar' : 'Contestar'} a ${quien(c)} por ${NOMBRE_CHAT[c.canal]}`,
-    `${urgente ? `Escribió algo que puede ser una emergencia. ${sinContestar ? 'No se le ha contestado: llámale o escríbele ya.' : 'La recepcionista ya le indicó llamar al 911.'}` : 'Pidió hablar con alguien de la clínica o necesita ayuda.'}\n\nLee y contesta en Conversaciones${env().APP_URL ? `: ${env().APP_URL.replace(/\/$/, '')}/conversaciones?ver=${c.id}` : '.'}`, !!urgente);
+    `${urgente ? `Escribió algo que puede ser una emergencia. ${sinContestar ? 'No se le ha contestado: llámale o escríbele ya.' : 'La recepcionista ya le indicó llamar al 911.'}` : 'Pidió hablar con alguien de la clínica o necesita ayuda.'}\n\nLee y contesta en Comunicación${env().APP_URL ? `: ${env().APP_URL.replace(/\/$/, '')}/comunicacion?ver=${c.id}` : '.'}`, !!urgente);
 }
 
 /** Lo que tocó, lo que escribió como número de la lista (Instagram y Messenger) o su texto. */

@@ -46,12 +46,10 @@ test.afterAll(async ({ request }) => {
   await new Promise((ok) => { ia.close(ok); });
 });
 
-test('se conversa con ella en Configuración antes de encenderla', async ({ page, request }) => {
+test('se conversa con ella en Comunicación antes de encenderla', async ({ page, request }) => {
   await entrar(page);
   const antes = (await (await sesion(request)).leer('eco/admin/recepcion')).resumen;
-  await page.goto('/configuracion/inteligencia?s=asistente');
-  const pest = page.getByRole('tab', { name: 'Recepcionista' });
-  await expect(async () => { await pest.click(); await expect(pest).toHaveAttribute('aria-selected', 'true', { timeout: 1500 }); }).toPass();
+  await page.goto('/comunicacion?s=recepcionista');
   await expect(page.getByRole('checkbox', { name: 'La IA ayuda a entender frases libres' })).not.toBeChecked();
   const z = page.getByRole('region', { name: 'Probar la recepcionista' }), caja = z.getByLabel('Pregunta de prueba');
   const decir = async (t: string) => { await caja.fill(t); await z.getByRole('button', { name: 'Preguntar' }).click(); await expect(z.getByRole('log')).toHaveAttribute('aria-busy', 'false'); };
@@ -66,7 +64,7 @@ test('se conversa con ella en Configuración antes de encenderla', async ({ page
   expect(aLaIa[0]).not.toMatch(/809-555-0147|Ficticia/);
   await z.getByRole('button', { name: /^Reservar el/ }).first().click();
   await expect(page.getByText('Es una prueba: aquí no se reserva.').first()).toBeVisible();
-  await expect(page).toHaveURL(/configuracion/);
+  await expect(page).toHaveURL(/comunicacion/);
   await z.getByRole('button', { name: 'Pasar las frases' }).click();
   await expect(z.getByText(/^\d+ de 30 frases bien$/)).toBeVisible({ timeout: 30_000 });
   expect((await (await sesion(request)).leer('eco/admin/recepcion')).resumen).toEqual(antes);

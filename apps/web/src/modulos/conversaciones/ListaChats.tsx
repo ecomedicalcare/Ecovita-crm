@@ -1,4 +1,5 @@
-import { CANALES_CHAT, NOMBRE_CHAT, nombrarCanales, type FilaConversacion, type ListaConversaciones } from '@ecovita/shared';
+import { CANALES_CHAT, NOMBRE_CHAT, esSuperAdmin, nombrarCanales, type FilaConversacion, type ListaConversaciones } from '@ecovita/shared';
+import { useAuth } from '@/auth/AuthContext';
 import { Alternar, BotonEnlace, Paginacion } from '@/kit';
 import { BarraLista, Buscador } from '@/kit/Lista';
 import { Seleccion } from '@/components/ecognia/Campos';
@@ -13,9 +14,9 @@ import { FilaChat } from './FilaChat';
 interface Props { f: Filtros; poner: (f: Filtros) => void; d?: ListaConversaciones; error?: string | null; recargar: () => void; abierta: number; ver: (id: number) => void; className?: string }
 
 function Nada({ f, poner, d }: Pick<Props, 'f' | 'poner'> & { d: ListaConversaciones }) {
-  const canales = nombrarCanales(d.encendidos);
+  const canales = nombrarCanales(d.encendidos), { usuario } = useAuth();
   if (f.q || f.etiqueta || f.canal) return <Vacio caso="sinResultados" titulo={f.q ? 'Nadie con ese nombre, teléfono o mensaje' : 'Ninguna con ese filtro'} onLimpiar={() => poner({ ...f, q: '', etiqueta: '', canal: '', pagina: 1 })} />;
-  if (!d.encendidos.length && !d.cuentas.todas) return <Vacio icono="messages-square" titulo={`${nombrarCanales(CANALES_CHAT)} están apagados`} detalle="El superadministrador los conecta en Configuraciones, Asistente IA, Recepcionista." accion={<BotonEnlace href="/configuracion/inteligencia?s=asistente">Abrir Configuraciones</BotonEnlace>} />;
+  if (!d.encendidos.length && !d.cuentas.todas) return <Vacio icono="messages-square" titulo={`${nombrarCanales(CANALES_CHAT)} están apagados`} detalle="El superadministrador los conecta en Comunicación, Canales." accion={esSuperAdmin(usuario?.rol) && <BotonEnlace href="/comunicacion?s=canales">Abrir Canales</BotonEnlace>} />;
   if (f.ver === 'pendientes') return <Vacio icono="circle-check" titulo="Nadie espera respuesta" detalle="Cuando un paciente pida hablar con la clínica, aparece aquí." />;
   if (f.ver === 'mias') return <Vacio icono="user-round" titulo="No tienes conversaciones" detalle="Aquí salen las que contestas tú y las que te asignen." />;
   if (f.ver === 'sin_asignar') return <Vacio icono="circle-check" titulo="Todas tienen a alguien" detalle="Las que esperan a la clínica y no son de nadie aparecen aquí." />;

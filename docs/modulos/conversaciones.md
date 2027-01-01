@@ -1,11 +1,19 @@
-# Conversaciones (eco-8b)
+# Comunicación (Conversaciones, eco-8b)
 
 Carlos, 26-dic-2026: «si quiero que conteste por whatsapp y no se si se puede hacer que conteste por instagram». Eligió «Directo con Meta».
-El 1-ene-2027 pidió unir WhatsApp, Instagram, Messenger y la recepcionista en un solo módulo, construido dentro de Ecognia; Messenger es la ronda 1.
+El 1-ene-2027 pidió unir WhatsApp, Instagram, Messenger y la recepcionista en un solo módulo, construido dentro de Ecognia; Messenger es la ronda 1 y
+el menú único, la ronda 2.
+
+## Un solo menú (Comunicación, ronda 2, 1-ene-2027)
+- **Menú «Comunicación», `/comunicacion`:** Conversaciones (la bandeja), Recepcionista (`?s=recepcionista`: encenderla, probarla, lo que no supo) y Canales
+  (`?s=canales`: las cuentas de Meta, los ajustes de la bandeja y el camino a recordatorios, correo y SMS).
+- **Permisos sin cambios:** la bandeja pide `puede_atender_conversaciones`; Recepcionista y Canales son del superadministrador, y la API lo exige en cada
+  ruta. Quien solo tiene la bandeja no ve pestañas; si escribe `?s=canales`, abre la bandeja.
+- **Nada se rompe:** `/conversaciones?ver=` (tareas y correos ya enviados) abre la misma conversación. En Asistente IA › Recepcionista quedan los enlaces.
 
 ## Qué hace
 - **La misma recepcionista de `/reservar`** contesta por WhatsApp, Instagram y Messenger con reglas propias; si se enciende en
-  Asistente IA › Recepcionista, la IA interpreta la frase que las reglas no entienden (ronda 4, `docs/modulos/eco.md`). Se presenta como asistente
+  Comunicación › Recepcionista, la IA interpreta la frase que las reglas no entienden (ronda 4, `docs/modulos/eco.md`). Se presenta como asistente
   automática, no da consejos médicos ni datos de nadie y trata de usted.
 - **Reservar:** enseña horas libres y manda el enlace `/reservar?item=&fecha=&hora=`, que abre «Sus datos» con el turno elegido. Los
   datos del paciente nunca se piden en el chat.
@@ -15,9 +23,9 @@ El 1-ene-2027 pidió unir WhatsApp, Instagram, Messenger y la recepcionista en u
   la persona, así que la cita queda por confirmar y no se pueden cambiar citas. Estos pasos son fijos, sin IA (`pasos.ts`, `citas.ts`, `miCita.ts`), y una emergencia los interrumpe siempre.
 - **Emergencias:** manda al 911 siempre, aunque la conversación la lleve una persona, y avisa a la clínica.
 - **Una persona:** si el paciente la pide, la recepcionista se calla 12 horas y le llega la tarea a quien atiende los avisos.
-- **Bandeja `/conversaciones`:** por contestar y todas, buscar, leer, contestar, «Contestar yo», «Devolver a la recepcionista» y
+- **Bandeja `/comunicacion`:** por contestar y todas, buscar, leer, contestar, «Contestar yo», «Devolver a la recepcionista» y
   «Marcar atendida». Se escribe hasta 24 horas después del último mensaje del paciente (regla de Meta).
-- **Conectar:** Configuraciones › Asistente IA › Recepcionista. Apagados de fábrica; solo el superadministrador. El token se comprueba
+- **Conectar:** Comunicación › Canales. Apagados de fábrica; solo el superadministrador. El token se comprueba
   con Meta antes de encender.
 
 ## Messenger (Comunicación, ronda 1, 1-ene-2027)
@@ -31,7 +39,7 @@ El 1-ene-2027 pidió unir WhatsApp, Instagram, Messenger y la recepcionista en u
   que se contesta; queda anotado quién enciende o apaga, sin las claves; contra el abuso, 30 mensajes por hora por persona y lo repetido se ignora.
 
 ## Para un equipo (ronda 3 de la IA, 1-ene-2027)
-- **Pestañas:** Por contestar · Mías · Sin asignar · Todas, con la ayuda del buscador por nombre, teléfono o lo que se dijo. Las urgencias salen
+- **Filtros:** Por contestar · Mías · Sin asignar · Todas, con la ayuda del buscador por nombre, teléfono o lo que se dijo. Las urgencias salen
   aparte y arriba. Cada fila dice cuánto lleva esperando, y se marca al pasar el límite que fija el superadministrador.
 - **Tres columnas** en pantalla grande (lista, conversación, ficha) y una a la vez en el celular.
 - **Ficha:** quién la lleva, etiquetas, paciente, próximas citas y seguro. Si varios pacientes comparten el teléfono, lo avisa.
@@ -41,7 +49,7 @@ El 1-ene-2027 pidió unir WhatsApp, Instagram, Messenger y la recepcionista en u
 - **Agendar cita** en un panel al lado, con el nombre y el teléfono puestos, sin tapar la conversación. Cuenta como cita salida del chat.
 - **Al momento:** `novedades` espera hasta que haya un cambio (con respaldo cada 30 segundos).
 - **Cifras de la semana:** tiempo en contestar, resueltas sin una persona y las que terminaron en cita.
-- **Sugerir y resumir con la IA:** apagados de fábrica (Configuraciones › Asistente IA › Recepcionista). Nada se envía solo; avisa si propone un
+- **Sugerir y resumir con la IA:** apagados de fábrica (Comunicación › Canales). Nada se envía solo; avisa si propone un
   precio que la clínica no tiene. Van con los nombres tapados y por `conTope`.
 
 ### Cinco preguntas de seguridad
@@ -63,7 +71,7 @@ WhatsApp: 1,000 mensajes gratis al mes por número y después US$0.0113 cada uno
 
 ## Piezas
 `apps/api/src/modulos/conversaciones/`, `api/publico/meta`, `api/conversaciones/[accion]`, tablas `sistema.conversaciones` y
-`sistema.conversacion_mensajes` (migraciones 165, 186 y 189), web `modulos/conversaciones/` y `configuracion/eco/Canales.tsx`. Pruebas:
+`sistema.conversacion_mensajes` (migraciones 165, 186 y 189), web `modulos/comunicacion/`, `modulos/conversaciones/` y `configuracion/eco/{Recepcionista,Canales,Bandeja}.tsx`. Pruebas:
 `eco-8b-conversaciones.test.ts` y `ia-3-conversaciones.test.ts` y flujos 65 y 82 (Meta de mentira en 127.0.0.1:4800).
 
 ## Falta

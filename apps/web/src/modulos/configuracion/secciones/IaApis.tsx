@@ -20,7 +20,7 @@ const USOS: { k: keyof Omit<Usos, 'servidor'>; t: string; d: string; ruta: strin
   { k: 'evaluaciones', t: 'Evaluación médica', d: '«Extraer con IA» lee audiometrías, espirometrías y análisis', ruta: '/configuracion/documentos?s=evaluaciones', icono: 'heart-pulse' },
   { k: 'gasto', t: 'Gasto Express', d: 'Lee la foto o el texto del comprobante', ruta: '/configuracion/finanzas?s=contabilidad', icono: 'zap' },
   { k: 'eco', t: 'Asistente IA', d: 'Contesta lo que el asistente no sabe, con permiso y tope', ruta: '/configuracion/inteligencia?s=asistente', icono: 'message-circle' },
-  { k: 'chat', t: 'Conversaciones', d: 'Sugiere respuestas y resume lo que escribió el paciente', ruta: '/configuracion/inteligencia?s=asistente', icono: 'messages-square' },
+  { k: 'chat', t: 'Conversaciones', d: 'Sugiere respuestas y resume lo que escribió el paciente', ruta: '/comunicacion?s=canales', icono: 'messages-square' },
 ];
 
 const conClave = (s: Seccion, k: string, servidor: boolean) =>

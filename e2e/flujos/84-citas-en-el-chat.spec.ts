@@ -148,13 +148,11 @@ test('en la página se termina dentro del chat', async ({ page }) => {
   expect(manda).toMatchObject({ nombre: 'Rosa Ficticia', acepta: true, ars_id: 0 });
 });
 
-test('se enciende en Configuración y apagada no reserva', async ({ page, request }) => {
+test('se enciende en Comunicación y apagada no reserva', async ({ page, request }) => {
   // Sin comprobar que es una persona, la ruta no reserva
   expect((await request.post('/api/publico/recepcion/cita', { data: { item: ids[0], fecha: '2099-01-01', hora: '09:00', nombre: 'Rosa Ficticia', telefono: '8095550147', acepta: true } })).status()).toBeGreaterThanOrEqual(400);
   await entrar(page);
-  await page.goto('/configuracion/inteligencia?s=asistente');
-  const pest = page.getByRole('tab', { name: 'Recepcionista' });
-  await expect(async () => { await pest.click(); await expect(pest).toHaveAttribute('aria-selected', 'true', { timeout: 1500 }); }).toPass();
+  await page.goto('/comunicacion?s=recepcionista');
   const sw = page.getByRole('checkbox', { name: 'Citas dentro del chat' });
   await expect(sw).toBeChecked();
   await page.getByText('Citas dentro del chat', { exact: true }).click();
