@@ -4,6 +4,7 @@ import type { Peticion } from '../acceso/registro';
 import { exigirCobro, exigirEntregaPublica, puedeEntregar } from '../clinico/barrera';
 import { fin13Activo } from '../clinico/ordenes';
 import { ligarConsulta } from '../consultorio/ligar';
+import { exigirFirma } from '../medicos/autorizados';
 import { err, exigir, log, puede, type Quien } from './comun';
 import { codigoCorto, siguienteNumero } from './numero';
 
@@ -29,9 +30,11 @@ export async function ordenCert(pac: number, pedida: number, c?: Cliente): Promi
 export async function emitir(q: Quien, i: I, p: Peticion) {
   exigir(puede(q, 'puede_crear_certificados'), 'No tienes permiso para emitir certificados.');
   const id = Number(i.cert_id) || 0;
-  const a = await uno<{ orden: number | null; consulta: number | null; paciente: number }>(`SELECT orden_id::int AS orden, consulta_id::int AS consulta, paciente_id::int AS paciente FROM documentos.certificados WHERE id = :id AND estado = 'borrador' AND deleted_at IS NULL`, { id });
+  const a = await uno<{ orden: number | null; consulta: number | null; paciente: number; med: number | null; cof: number | null }>(`SELECT medico_ref_id::int AS med, medico_cofirmante_id::int AS cof, orden_id::int AS orden, consulta_id::int AS consulta, paciente_id::int AS paciente FROM documentos.certificados WHERE id = :id AND estado = 'borrador' AND deleted_at IS NULL`, { id });
   if (!a) throw err('El certificado no existe o ya se emitió.', 404, 'no_encontrado');
   await ligarConsulta(q, a.consulta, a.paciente);
+  await exigirFirma(q, a.med);
+  await exigirFirma(q, a.cof);
   await exigirCobro(q, a.orden, 'firmar', 'El certificado', p);
   const r = await tx(async (cx) => {
     await cx.query(`SELECT pg_advisory_xact_lock(hashtext('cert_numero'))`);
@@ -42,7 +45,7 @@ export async function emitir(q: Quien, i: I, p: Peticion) {
     { id, numero, codigo, tok: randomBytes(16).toString('hex'), u: q.uid }, cx);
   });
   if (!r) throw err('Otra persona ya emitió este certificado. Recarga la página.', 409, 'estado');
-  await log(q, 'emitir_certificado', `Certificado ${r.n} emitido desde el borrador`, p, id);
+  await log(q, 'emitir_certificado', `Certificado ${r.n} emitido desde el borrador a nombre del médico ID ${a.med}`, p, id);
   const retenida = !(await puedeEntregar(a.orden));
   return { ok: true, cert_id: id, numero: r.n, retenida,
     msg: `Certificado ${r.n} emitido.${retenida ? ' La entrega al paciente queda retenida hasta que se pague la factura.' : ''}` };

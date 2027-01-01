@@ -16,6 +16,9 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Médicos: en la ficha, pestaña «Foto, firma y sello», cada médico elige quién más puede emitir a su nombre.
+- Mejora · Recetas, certificados e informes: salen a nombre de un médico solo si los emite esa persona o alguien a quien
+  autorizó. Los borradores se siguen preparando igual.
 - Arreglo · Acceso: al terminar un bloqueo por intentos fallidos, la cuenta vuelve a tener todos sus intentos.
 - Mejora · Configuración: en Seguridad se avisa si falta la clave que cifra la verificación en dos pasos.
 - Nuevo · Base de datos: los respaldos ahora se pueden copiar solos en el OneDrive de la clínica, cifrados, junto con las

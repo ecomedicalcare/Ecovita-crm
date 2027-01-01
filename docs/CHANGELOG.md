@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Firma autorizada (migración 181, `clinico.medico_autorizados`): `exigirFirma(q, medico)` de `medicos/autorizados.ts` revisa quién emite en
+  certificados, docmed, evaluaciones, notas, informes y adendas de PACS y el cierre de la consulta. Autorizan el propio médico o
+  el superadministrador en `/api/medicos/:id/autorizados`. Pruebas `medicos-autorizados.test.ts` y flujo 79.
 - Seguridad (auditoría por niveles, Nivel 2): al vencer un bloqueo los fallos se cuentan desde cero (`acceso/bloqueo.ts` y
   `fantasma.ts`); `validacion/pase.ts` limita también por documento (10 al día); aviso de `DOSFA_CLAVE` al arrancar y en
   Configuración › Seguridad (`faltaClave2fa`). Prueba `seguridad-nivel2.test.ts`.

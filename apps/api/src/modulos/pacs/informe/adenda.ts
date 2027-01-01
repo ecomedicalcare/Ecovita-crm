@@ -1,6 +1,7 @@
 import { adendaSchema, type AdendaPacs } from '@ecovita/shared';
 import { sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
+import { exigirFirma } from '../../medicos/autorizados';
 import { err, exigir, log, nombreMed, puede, s, type Entrada, type Quien } from '../comun';
 
 /**
@@ -27,6 +28,7 @@ export async function guardarAdenda(q: Quien, i: Entrada, p: Peticion) {
   const r = adendaSchema.safeParse(i);
   if (!r.success) { const x = r.error.issues[0]; throw err(x?.code === 'unrecognized_keys' ? 'Datos no válidos.' : x?.message ?? 'Datos no válidos.', 422, String(x?.path?.[0] ?? 'datos')); }
   const d = r.data;
+  await exigirFirma(q, d.medico_id);
   const res = await tx(async (c) => {
     await uno('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_inf_${d.estudio_id}` }, c); // ni firma ni corrección a la vez
     const inf = await uno<F>(`SELECT pi.id::int, pi.estado_informe AS est, coalesce(pi.version, 1)::int AS v, pe.numero_estudio AS num, pe.estado

@@ -4,6 +4,7 @@ import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
 import { ligarConsulta, ligarEmitido } from '../consultorio/ligar';
+import { exigirFirma } from '../medicos/autorizados';
 import { err, exigir, log, puede, vigDefecto, type Quien } from './comun';
 import { tipoDoc, tiposDoc } from './tipos';
 import { clasificar, signosLimpiar, sumar, txt } from './util';
@@ -78,6 +79,7 @@ export async function emitir(q: Quien, i: In, p: Peticion) {
   // con-4: desde la consulta firma siempre su médico
   const cons = await ligarConsulta(q, i.consulta_id, Number(i.paciente_id) || 0);
   const b = await base(cons ? { ...i, medico_id: cons.medico } : i);
+  await exigirFirma(q, b.med);
   const tipos = new Map((await tiposDoc()).map((t) => [t.clave, t]));
   const meds = medsLimpiar(i.medicamentos);
   const docs: { tipo: string; cuerpo: string }[] = [];
@@ -99,7 +101,7 @@ export async function emitir(q: Quien, i: In, p: Peticion) {
     }
     return out;
   });
-  for (const x of creados) await log(q, 'crear', `${x.label} ${x.numero} emitida${cons ? ` en la consulta #${cons.id}` : ''}`, p, x.id);
+  for (const x of creados) await log(q, 'crear', `${x.label} ${x.numero} emitida a nombre del médico ID ${b.med}${cons ? ` en la consulta #${cons.id}` : ''}`, p, x.id);
   return { ok: true as const, msg: creados.length === 1 ? `${creados[0]!.label} ${creados[0]!.numero} emitida.` : `${creados.length} documentos emitidos.`, docs: creados, paciente_id: b.pac, grupo };
 }
 
@@ -112,6 +114,7 @@ export async function editar(q: Quien, i: In, p: Peticion) {
   // con-4: lo emitido desde una consulta lo corrige su médico, sin cambiarle el paciente ni la firma
   const cons = await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.medico_ref_id);
   const b = await base(cons ? { ...i, paciente_id: a.paciente_id, medico_id: cons.medico } : i), tipo = String(a.tipo ?? 'general');
+  for (const m of new Set([Number(a.medico_ref_id), b.med])) await exigirFirma(q, m);
   let cuerpo = String(i.cuerpo ?? '').trim().slice(0, 20000), meds = medsLimpiar(i.medicamentos);
   exigirPosologia(meds);
   if (tipo === 'receta') { if (!meds.length) throw err('Una receta necesita al menos un medicamento.'); cuerpo = ''; }
@@ -133,6 +136,7 @@ export async function repetir(q: Quien, i: In, p: Peticion) {
   const id = Number(i.id) || 0;
   const o = await uno<Record<string, unknown>>('SELECT * FROM documentos.indicaciones WHERE id = :id AND deleted_at IS NULL', { id });
   if (!o) throw err('Documento no encontrado.', 404, 'no_encontrado');
+  await exigirFirma(q, o.medico_ref_id);
   const meds = medsLimpiar(await sel('SELECT * FROM documentos.indicacion_medicamentos WHERE indicacion_id = :id AND deleted_at IS NULL ORDER BY orden', { id }));
   const tipo = String(o.tipo ?? clasificar(String(o.cuerpo ?? ''), meds.length));
   const hoy = new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
@@ -142,7 +146,7 @@ export async function repetir(q: Quien, i: In, p: Peticion) {
     await insertarMeds(c, x.id, meds);
     return x;
   });
-  await log(q, 'crear', `${d.label} ${d.numero} re-emitida desde ${o.numero_indicacion}`, p, d.id);
+  await log(q, 'crear', `${d.label} ${d.numero} re-emitida desde ${o.numero_indicacion} a nombre del médico ID ${o.medico_ref_id ?? 'sin dato'}`, p, d.id);
   return { ok: true as const, msg: `Se emitió ${d.numero} con la fecha de hoy.`, doc: d, paciente_id: Number(o.paciente_id) };
 }
 

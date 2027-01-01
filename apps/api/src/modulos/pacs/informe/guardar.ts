@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { aplanarCampos, hallazgoCriticoSchema, ladoDiscrepa, type EstadoInformePacs, type RespGuardarInformePacs } from '@ecovita/shared';
 import { ej, fechaTexto, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
+import { exigirFirma } from '../../medicos/autorizados';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 import { disenoEnUso } from '../../docmed/diseno';
 import { htmlSeguro, tieneTexto } from './html';
@@ -31,6 +32,7 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
   if (fin && !tieneTexto(t.hallazgos)) throw err('Los hallazgos son obligatorios para finalizar el informe.');
   if (fin && !tieneTexto(t.conclusion)) throw err('La impresión diagnóstica es obligatoria para finalizar el informe.');
   if (fin && !firmante) throw err('Selecciona el médico firmante para finalizar.');
+  if (fin) await exigirFirma(q, firmante);
   // pacs-m2 · F1: un informe crítico se firma con el hallazgo escrito en una línea (nace el aviso pendiente)
   const critico = i.critico === true, critTxt = texto(i.critico_texto, 300).replace(/<[^>]*>/g, '');
   const hallazgo = fin && critico ? hallazgoCriticoSchema.safeParse(critTxt) : null;
@@ -93,7 +95,7 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
     return { estado, version, num: s(e.num), base: s(a?.a) };
   });
   if (hallazgo?.success) olvidarContadores();
-  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}${hallazgo?.success ? ` · HALLAZGO CRÍTICO: ${hallazgo.data}` : ''}${discrepa ? ` · el médico confirmó el lado pese al aviso: ${discrepa}` : ''}${sinMapa ? ' · firmado sin el mapa vascular cobrado' : ''}`, p, estudioId);
+  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version}) a nombre del médico ID ${firmante}` : 'borrador'}${hallazgo?.success ? ` · HALLAZGO CRÍTICO: ${hallazgo.data}` : ''}${discrepa ? ` · el médico confirmó el lado pese al aviso: ${discrepa}` : ''}${sinMapa ? ' · firmado sin el mapa vascular cobrado' : ''}`, p, estudioId);
   return { ok: true, msg: fin ? (hallazgo?.success ? 'Informe firmado. Avise ahora el hallazgo crítico al médico.' : 'Informe firmado y finalizado.') : 'Borrador guardado.', estado: r.estado, version: r.version, finalizado: fin,
     guardado: fechaTexto(new Date()).slice(11, 16), base: r.base };
 }

@@ -1,6 +1,8 @@
 import { esDeConsulta, type CertFila, type OpcionesCert, type PaginaCert, type PulsoCert } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
+import { fin13Activo } from '../clinico/ordenes';
+import { firmables } from '../medicos/autorizados';
 import { listarIdiomas } from './idiomas';
 import { DESDE, DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, JOIN_MED, SQL_MED, filtros, fmtCedula, idioma, puede, titulo, type Quien } from './comun';
 import { ponerCobro } from '../clinico/cobroListas';
@@ -86,11 +88,13 @@ export async function opciones(q: Quien): Promise<OpcionesCert> {
 }
 
 /** Autocompletar de médicos (search_medicos): nombre, apellido, ambos órdenes, exequátur o cédula; 10. */
-export async function buscarMedicos(q: string) {
+export async function buscarMedicos(quien: Quien, q: string) {
   const b = q.trim();
   if (b.length < 2) return [];
-  return sel(`SELECT ${SQL_MEDICO} ${DESDE_MED} WHERE m.activo AND m.deleted_at IS NULL AND (m.nombre ILIKE :q OR m.apellido ILIKE :q OR m.nombre || ' ' || coalesce(m.apellido,'') ILIKE :q
-    OR coalesce(m.apellido,'') || ' ' || m.nombre ILIKE :q OR m.exequatur ILIKE :q OR m.cedula ILIKE :q) ORDER BY m.apellido, m.nombre LIMIT 10`, { q: `%${b}%` });
+  // Con fin-13 nace en borrador y cualquiera lo prepara; sin él se emite de una vez: solo los médicos que le autorizaron
+  const mios = (await fin13Activo()) ? null : await firmables(quien);
+  return sel(`SELECT ${SQL_MEDICO} ${DESDE_MED} WHERE m.activo AND m.deleted_at IS NULL AND (:todos OR m.id IN (:mios)) AND (m.nombre ILIKE :q OR m.apellido ILIKE :q OR m.nombre || ' ' || coalesce(m.apellido,'') ILIKE :q
+    OR coalesce(m.apellido,'') || ' ' || m.nombre ILIKE :q OR m.exequatur ILIKE :q OR m.cedula ILIKE :q) ORDER BY m.apellido, m.nombre LIMIT 10`, { q: `%${b}%`, todos: !mios, mios: mios?.size ? [...mios] : [0] });
 }
 
 /** Autocompletar de pacientes (get_paciente_data): nombre, apellido, ambos órdenes o cédula; 12. Por id, con nacionalidad. */

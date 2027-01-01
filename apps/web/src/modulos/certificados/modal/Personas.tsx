@@ -7,6 +7,7 @@ import { ELEGIDO } from './piezas';
 
 /** Médico emisor y paciente. En edición el paciente no cambia; desde una consulta, ninguno de los dos. */
 const SIN = () => 'Sin resultados';
+const SIN_MEDICO = () => 'Sin resultados. Si falta un médico, pídele que te autorice en su ficha.';
 const sexo = (s?: string | null) => ((s || 'M') === 'M' ? 'Masculino' : 'Femenino');
 const APOYO = 'text-xs text-muted-foreground';
 const datos = (...x: (string | false | null | undefined)[]) => x.filter(Boolean).join(' · ');
@@ -16,7 +17,7 @@ export function Medico({ med, fijo, error, poner }: { med: MedicoCert | null; fi
   return (
     <div className="grid min-w-0 gap-2">
       {fijo ? <Rotulo>Médico emisor</Rotulo> : (
-        <CampoBuscar<MedicoCert> etiqueta="Médico emisor" obligatorio error={error} texto={t} onTexto={setT} buscar={buscarMedicos} placeholder="Nombre o exequátur…" vacio={SIN}
+        <CampoBuscar<MedicoCert> etiqueta="Médico emisor" obligatorio error={error} texto={t} onTexto={setT} buscar={buscarMedicos} placeholder="Nombre o exequátur…" vacio={SIN_MEDICO}
           pintar={(m) => <span className="grid min-w-0"><b className="break-words">{`${dr(m.sexo)} ${m.nombre} ${m.apellido}`}</b>
             <small>{datos(m.especialidad, m.exequatur && `Exq: ${m.exequatur}`, m.cmd && `CMD: ${m.cmd}`)}</small></span>}
           elegir={(m) => { setT(`${m.nombre} ${m.apellido}`); poner(m); }} />

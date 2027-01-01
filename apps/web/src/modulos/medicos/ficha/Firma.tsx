@@ -4,6 +4,7 @@ import { Alternar, Rotulo, Tarjeta, toast } from '@/kit';
 import { SubirImagen } from '@/components/ecognia/SubirImagen';
 import { imagenMedico, refrescar, selloForma } from '../api';
 import { Cabeza } from '../piezas';
+import { Autorizados } from './Autorizados';
 
 /** Foto, firma y sello del médico (lim-5): se suben, se cambian y se quitan aquí; la forma del sello también. */
 export function Firma({ m }: { m: Medico }) {
@@ -42,6 +43,7 @@ export function Firma({ m }: { m: Medico }) {
           )}
         </Tarjeta>
       </div>
+      <Autorizados m={m} />
     </div>
   );
 }

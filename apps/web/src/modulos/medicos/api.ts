@@ -73,6 +73,14 @@ export const ausencias = (id: number) => api<import('@ecovita/shared').AusenciaM
 export const agregarAusencia = (id: number, a: { desde: string; hasta: string; motivo: string }) =>
   api<{ success: true; mensaje: string; citas: number }>(claveAusencias(id), json('POST', a));
 export const quitarAusencia = (id: number, ausencia: number) => api<{ success: true; mensaje: string }>(`${claveAusencias(id)}?ausencia=${ausencia}`, { method: 'DELETE' });
+/** Quién emite a nombre del médico (1-ene-2027). */
+export const claveAutorizados = (id: number) => `/api/medicos/${id}/autorizados`;
+export const autorizados = (id: number) => api<import('@ecovita/shared').AutorizadosMedico>(claveAutorizados(id));
+const trasAutorizar = (id: number) => { invalidar(claveAutorizados(id)); invalidar('/api/docmed/opciones'); };
+export const autorizar = (id: number, usuario: number) =>
+  api<{ success: true; mensaje: string }>(claveAutorizados(id), json('POST', { usuario_id: usuario })).then((r) => { trasAutorizar(id); return r; });
+export const desautorizar = (id: number, usuario: number) =>
+  api<{ success: true; mensaje: string }>(`${claveAutorizados(id)}?usuario=${usuario}`, { method: 'DELETE' }).then((r) => { trasAutorizar(id); return r; });
 /** lim-5: subir (b64) o quitar ('') la foto, la firma o el sello del médico. */
 export async function imagenMedico(id: number, tipo: 'foto' | 'firma' | 'sello', b64: string) {
   const r = await api<{ success: true; mensaje: string }>(`/api/medicos/${id}/imagen`, json('PUT', { tipo, b64 }));

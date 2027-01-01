@@ -5,6 +5,7 @@ import { cambiosPorSeccion, registrarHistorial } from './firma';
 import { tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
+import { exigirFirma } from '../medicos/autorizados';
 import { VERSION, err, exigir, log, puede, s, type Quien } from './comun';
 import { casillasDeListas } from './casillas';
 import { valoresGuardar } from './valores';
@@ -56,6 +57,7 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
   v.sv_talla_unidad = ex.talla_unidad;
   const med = Number(g.medico_firma_id) || null, emp = Number(g.empresa_id) || null;
 
+  if (estado === 'finalizado') await exigirFirma(q, med);
   // fin-13d (D1): firmar respeta el cobro de su orden (lo atendido sin factura no se firma, salvo urgente o crítico)
   if (estado === 'finalizado' && id) await exigirCobro(q, await ordenDe('evaluacion', id), 'firmar', 'La evaluación', p);
   if (!id) await exigirPuertaConOrden('la evaluación'); // fin-13 (H2): la nueva nace de su factura o de «Atender sin factura»
@@ -105,7 +107,7 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
     const version = s((await uno<{ v: string }>(`SELECT ${VERSION} AS v FROM clinico.evaluaciones e WHERE e.id = :id`, { id: nuevoId }, c))?.v);
     return { id: nuevoId, codigo, completadas, version };
   });
-  await log(q, id ? 'editar_evaluacion' : 'crear_evaluacion', `Evaluación ${r.codigo} ${id ? 'actualizada' : 'creada'} (${estado})`, p, r.id);
+  await log(q, id ? 'editar_evaluacion' : 'crear_evaluacion', `Evaluación ${r.codigo} ${id ? 'actualizada' : 'creada'} (${estado}${estado === 'finalizado' ? ` a nombre del médico ID ${med}` : ''})`, p, r.id);
   if (r.completadas) await log(q, 'empresa_datos_desde_eval', `Empresa #${emp}: ${r.completadas} dato(s) de contacto completados desde la evaluación ${r.codigo}`, p, emp ?? undefined);
   // Firmada: lo que aporta pasa a la historia clínica del paciente, solo donde no hay dato (evaluacion-4)
   const hc = estado === 'finalizado' ? await prellenarHistoria(q, r.id, p) : null;

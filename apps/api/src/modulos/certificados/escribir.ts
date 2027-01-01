@@ -10,6 +10,7 @@ import { fin13Activo } from '../clinico/ordenes';
 import { ordenCert } from './emision';
 import { ligarConsulta, ligarEmitido } from '../consultorio/ligar';
 import { camposDeConsulta, sinPendientes } from './deConsulta';
+import { exigirFirma } from '../medicos/autorizados';
 
 /** Certificados cuya aptitud sale de la evaluación médica vinculada (fcu-3 · N3). */
 const APTITUD_DE_EVAL: string[] = ['aptitud_fisica', 'buena_salud'];
@@ -76,6 +77,7 @@ export async function crear(q: Quien, i: I, p: Peticion) {
   // fin-13d (D6): con fin-13 nace en borrador, ligado a su orden; el número, el código y el QR llegan al «Emitir»
   // con-4: la licencia y la constancia van incluidas en la consulta, así que se emiten de una vez y sin orden
   const borrador = !dc && (await fin13Activo());
+  if (!borrador) { await exigirFirma(q, c.medico_ref_id); await exigirFirma(q, cof); } // 1-ene-2027: el borrador lo prepara cualquiera; emitirlo, no
   // doc-2 (F3): con «Usar el diseño nuevo» encendido, el certificado guarda la versión publicada del diseño de su idioma
   const nuevo = await cfgBool('cert_diseno_nuevo', false);
   const r = await tx(async (cx) => {
@@ -97,7 +99,7 @@ export async function crear(q: Quien, i: I, p: Peticion) {
       cons: cons?.id ?? null, dirigido: dc?.dirigido ?? null, llegada: dc?.llegada ?? null, salida: dc?.salida ?? null }, cx);
     return { id: fila!.id, numero };
   });
-  await log(q, 'crear_certificado', `Certificado ${r.numero ?? `#${r.id} (borrador)`} creado para paciente ID ${pac}${cons ? ` en la consulta #${cons.id}` : ''}${renov ? ` (renueva certificado #${renov})` : ''}`, p, r.id);
+  await log(q, 'crear_certificado', `Certificado ${r.numero ?? `#${r.id} (borrador)`} creado para paciente ID ${pac} a nombre del médico ID ${c.medico_ref_id}${cons ? ` en la consulta #${cons.id}` : ''}${renov ? ` (renueva certificado #${renov})` : ''}`, p, r.id);
   if (!r.numero) return { ok: true, borrador: true, msg: 'Borrador guardado. Revísalo y pulsa «Emitir» para numerarlo y firmarlo.', cert_id: r.id, numero: null };
   return { ok: true, msg: `Certificado ${r.numero} emitido exitosamente.`, cert_id: r.id, numero: r.numero };
 }
@@ -121,6 +123,7 @@ export async function editar(q: Quien, i: I, p: Peticion) {
   const cons = await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.estado === 'activo' && a.medico_ref_id), dc = camposDeConsulta(String(a.tipo_certificado), i);
   const c = { ...(await comunes(i)), ...(cons && { medico_ref_id: cons.medico }), ...(dc && { reposo: dc.reposo, fi: dc.fi, ff: dc.ff, dias: null }) };
   revisar(String(a.tipo_certificado), i, c);
+  if (a.estado === 'activo') for (const m of new Set([Number(a.medico_ref_id), Number(c.medico_ref_id)])) await exigirFirma(q, m);
   if (APTITUD_DE_EVAL.includes(String(a.tipo_certificado)) && Number(a.evaluacion_id)) {
     const ap = (await uno<{ a: string | null }>(`SELECT aptitud AS a FROM clinico.evaluaciones WHERE id = :e`, { e: Number(a.evaluacion_id) }))?.a;
     if (ap) c.apto = ap !== 'no_apto';
@@ -181,10 +184,11 @@ export async function cambiarIdioma(q: Quien, i: I, p: Peticion) {
   if (!id) throw err('ID de certificado inválido.');
   if (!texto) throw err('El cuerpo del certificado no puede quedar vacío.');
   if (!(await idiomaExiste(idi))) throw err('Ese idioma ya no está disponible. Elige otro.');
-  const a = await uno<I>(`SELECT coalesce(numero_certificado, 'en borrador') AS numero_certificado, idioma_certificado, texto_personalizado, tipo_certificado, apto, consulta_id, paciente_id, medico_ref_id FROM documentos.certificados WHERE id = :id AND estado IN ('activo', 'borrador') AND deleted_at IS NULL`, { id });
+  const a = await uno<I>(`SELECT coalesce(numero_certificado, 'en borrador') AS numero_certificado, idioma_certificado, texto_personalizado, tipo_certificado, apto, consulta_id, paciente_id, medico_ref_id, estado FROM documentos.certificados WHERE id = :id AND estado IN ('activo', 'borrador') AND deleted_at IS NULL`, { id });
   if (!a) throw err('Certificado no encontrado o ya anulado.');
   // con-4: lo firmado en una consulta lo traduce solo quien lo firmó, y sin datos por llenar
   await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.medico_ref_id);
+  if (a.estado === 'activo') await exigirFirma(q, a.medico_ref_id);
   if (esDeConsulta(a.tipo_certificado)) sinPendientes(texto);
   else {
     // El médico y los signos ya se revisaron al emitir: aquí solo cambia el texto

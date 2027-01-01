@@ -7,6 +7,7 @@ import { CIE10 } from './cie10';
 import { VERSION_CONSULTA, esAdmin, esAutor, exigir, log, medicoPorId, nombreUsuario, puede, puedeConsultar, puedeEditarConsulta, type Quien } from './comun';
 import { hcOError, quitarNoAplica, tocar } from './escribir';
 import { ahoraRd, bool, fecha, fechaHora, hoyRd, signosLimpiar, signosVacios, txt, viaNorm } from './util';
+import { exigirFirma } from '../medicos/autorizados';
 import { devolver, MOTIVO_CAMBIO, reemplazar } from './reemplazo';
 import { notaControlABorrador, notaDeControl } from './nota-control';
 
@@ -63,6 +64,7 @@ export async function consultaGuardar(q: Quien, i: In, p: Peticion) {
     else esp = txt(m.especialidad, 80);
   }
   if (cerrar && !medFirma) throw err('Elige el médico que firma la consulta.', 422, 'falta');
+  if (cerrar) await exigirFirma(q, medFirma);
 
   const otros: DxHc[] = [];
   for (const d of Array.isArray(i.diagnosticos_otros) ? (i.diagnosticos_otros as unknown[]) : []) {

@@ -15,6 +15,7 @@ vi.mock('@/lib/pg', () => {
       escribe(q, p);
       if (q.includes('INSERT INTO documentos.certificados')) return { id: 50 };
       if (q.includes('FROM documentos.certificados')) return m.cert;
+      if (q.includes('clinico.medico_autorizados')) return { nombre: 'Médico Ficticio', si: true }; // quién emite: medicos-autorizados.test.ts
       if (q.includes('FROM clinico.hc_consultas')) return m.consulta;
       if (q.includes('FROM clinico.pacientes')) return { ok: 1 };
       return null;

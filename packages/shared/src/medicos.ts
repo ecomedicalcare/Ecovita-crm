@@ -170,3 +170,7 @@ export interface FichaMedicoPdf {
 
 /** ag-1c: un período (días completos) en que el médico no atiende. */
 export interface AusenciaMedico { id: number; desde: string; hasta: string; motivo: string }
+/** Quién emite recetas, certificados e informes a nombre de un médico, además de esa persona (Carlos, 1-ene-2027). */
+export interface AutorizadoMedico { usuario_id: number; nombre: string; desde: string; por: string }
+/** `cambiar`: el propio médico o el superadministrador. `personas`: a quién se puede agregar (solo llega si puede cambiar). */
+export interface AutorizadosMedico { cambiar: boolean; autorizados: AutorizadoMedico[]; personas: { id: number; nombre: string }[] }
