@@ -22,6 +22,7 @@ const pgFalso = vi.hoisted(() => () => ({
 vi.mock('@/lib/pg', pgFalso);
 vi.mock('../src/lib/pg', pgFalso);
 vi.mock('../src/lib/http', () => import('@/lib/http'));
+vi.mock('@/lib/claves', () => import('../src/lib/claves'));
 vi.mock('@/lib/limites', () => import('../src/lib/limites'));
 vi.mock('@/lib/cuerpo', () => import('../src/lib/cuerpo'));
 vi.mock('@/modulos/conversaciones/ajustes', () => import('../src/modulos/conversaciones/ajustes'));

@@ -1,5 +1,6 @@
 import { unzipSync } from 'fflate';
 import { ej, num, sel, tx, uno } from '@/lib/pg';
+import { salir } from '@/lib/salida';
 import { cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -12,7 +13,7 @@ import { err, exigir, puede, type Quien } from '../ventas/comun';
  * Columnas: RNC | razón social | nombre comercial | actividad | … | fecha | estado | régimen (las 3 últimas al final).
  */
 export const URL_PADRON = 'https://dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip';
-const LOTE = 5000;
+const LOTE = 5000, MB = 1024 * 1024, MAX_ZIP = 150 * MB, MAX_TXT = 600 * MB; // hoy pesan unos 25 y 100 MB
 const sinTildes = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export interface FilaPadron { rnc: string; nombre: string; nombre_comercial: string; actividad: string; estado: string; regimen: string }
@@ -22,7 +23,11 @@ export interface EstadoPadron { filas: number; ultima: { fecha: string; origen: 
 function texto(b: Uint8Array): string {
   let bytes = b;
   if (b[0] === 0x50 && b[1] === 0x4b) {
-    const archivos = unzipSync(b, { filter: (f) => /\.(txt|csv)$/i.test(f.name) });
+    const archivos = unzipSync(b, { filter: (f) => {
+      if (!/\.(txt|csv)$/i.test(f.name)) return false;
+      if (f.originalSize > MAX_TXT) throw err('El archivo del padrón es demasiado grande.', 413, 'muy_grande');
+      return true;
+    } });
     const [primero] = Object.values(archivos);
     if (!primero) throw err('El zip no trae el archivo del padrón (.TXT).');
     bytes = primero;
@@ -52,8 +57,9 @@ export async function importarPadron(q: Quien | null, origen: 'descarga' | 'arch
     let b = archivo;
     if (origen === 'descarga') {
       const url = (await cfgTexto('padron_rnc_url', URL_PADRON)) || URL_PADRON;
-      const r = await fetch(url, { signal: AbortSignal.timeout(120_000) }).catch((e: Error) => { throw err(`No se pudo descargar el padrón de la DGII: ${e.message}`, 502, 'descarga'); });
+      const r = await salir(url, { signal: AbortSignal.timeout(120_000) }, { dominios: ['dgii.gov.do'], saltos: 3 }).catch((e: Error) => { throw err(`No se pudo descargar el padrón de la DGII: ${e.message}`, 502, 'descarga'); });
       if (!r.ok) throw err(`La DGII respondió ${r.status} al descargar el padrón.`, 502, 'descarga');
+      if (Number(r.headers.get('content-length') ?? 0) > MAX_ZIP) throw err('El archivo del padrón es demasiado grande.', 413, 'muy_grande');
       b = new Uint8Array(await r.arrayBuffer());
     }
     if (!b?.length) throw err('Sube el archivo del padrón (DGII_RNC.zip o .TXT).');

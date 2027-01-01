@@ -1,6 +1,7 @@
 import { documentoFiscal, type PasoVerificacion, type VerificacionEcf } from '@ecovita/shared';
 import { cifradoPropio } from '@/lib/cifrado';
 import { uno } from '@/lib/pg';
+import { salir } from '@/lib/salida';
 import type { Peticion } from '../../acceso/registro';
 import { exigirCfg, type Quien } from '../../configuracion/comun';
 import { ponerCfg } from '../../configuracion/escribir';
@@ -73,7 +74,7 @@ export async function verificarEcf(q: Quien, p: Peticion): Promise<VerificacionE
       if (!/^https:\/\//.test(pr.url) || !key) return { ok: false, detalle: 'No se probó: completa la URL y la clave de la API.' };
       const h: Record<string, string> = { Accept: 'application/json' };
       if (pr.auth === 'bearer') h.Authorization = `Bearer ${key.toString('utf8')}`; else h[pr.auth_header || 'X-Api-Key'] = key.toString('utf8');
-      const r = await fetch(`${pr.url.replace(/\/+$/, '')}/${pr.ruta_prueba.replace(/^\/+/, '')}`, { headers: h, signal: AbortSignal.timeout(20_000) });
+      const r = await salir(`${pr.url.replace(/\/+$/, '')}/${pr.ruta_prueba.replace(/^\/+/, '')}`, { headers: h, signal: AbortSignal.timeout(20_000) });
       if (r.status === 401 || r.status === 403) return { ok: false, detalle: `El proveedor rechazó la clave de la API (${r.status}).` };
       return r.ok ? { ok: true, detalle: `Respondió ${r.status}: la clave es aceptada.` } : { ok: false, detalle: `El proveedor respondió ${r.status} en la ruta de prueba.` };
     });

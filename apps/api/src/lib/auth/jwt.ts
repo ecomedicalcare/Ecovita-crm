@@ -1,9 +1,18 @@
-import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
+import { SignJWT, errors, jwtVerify, type JWTPayload, type JWTVerifyOptions } from 'jose';
 import { createHash, randomUUID } from 'node:crypto';
 import type { AccessClaims } from '@ecovita/shared';
+import { claveDe, clavesDe } from '../claves';
 import { env } from '../env';
 
 const clave = (s: string) => new TextEncoder().encode(s);
+
+/** Prueba cada clave aceptada; solo pasa a la siguiente si lo que falla es la firma (vencido es vencido). */
+async function verificar(token: string, claves: Uint8Array[], o: JWTVerifyOptions): Promise<JWTPayload> {
+  for (const [i, k] of claves.entries())
+    try { return (await jwtVerify(token, k, { ...o, algorithms: ['HS256'] })).payload; }
+    catch (e) { if (i === claves.length - 1 || !(e instanceof errors.JWSSignatureVerificationFailed)) throw e; }
+  throw new Error('sin claves');
+}
 
 /**
  * cap-1 (SEG-L-017/REN-309): el token ya no lleva la lista de permisos (eran ~5 KB que viajaban en CADA petición). La API
@@ -24,16 +33,12 @@ export async function firmarAccess(claims: Omit<AccessClaims, 'permisos'>): Prom
     .setAudience('ecovita-web')
     .setIssuedAt()
     .setExpirationTime(`${e.JWT_ACCESS_TTL}s`)
-    .sign(clave(e.JWT_ACCESS_SECRET));
+    .sign(claveDe('acceso'));
 }
 
 export async function verificarAccess(token: string): Promise<AccessClaims & JWTPayload> {
   const e = env();
-  const { payload } = await jwtVerify(token, clave(e.JWT_ACCESS_SECRET), {
-    issuer: e.JWT_ISSUER,
-    audience: 'ecovita-web',
-    algorithms: ['HS256'],
-  });
+  const payload = await verificar(token, clavesDe('acceso'), { issuer: e.JWT_ISSUER, audience: 'ecovita-web' });
   // Los permisos se leen de la base en conAuth; aquí van vacíos aunque un token viejo los traiga
   return { ...(payload as AccessClaims & JWTPayload), permisos: [] };
 }
@@ -61,11 +66,7 @@ export async function firmarRefresh(sub: string, familia: string): Promise<{ tok
 
 export async function verificarRefresh(token: string): Promise<RefreshClaims> {
   const e = env();
-  const { payload } = await jwtVerify(token, clave(e.JWT_REFRESH_SECRET), {
-    issuer: e.JWT_ISSUER,
-    audience: 'ecovita-refresh',
-    algorithms: ['HS256'],
-  });
+  const payload = await verificar(token, [e.JWT_REFRESH_SECRET, e.JWT_REFRESH_SECRET_ANTERIOR].filter(Boolean).map(clave), { issuer: e.JWT_ISSUER, audience: 'ecovita-refresh' });
   if (!payload.sub || !payload.jti || typeof payload.fam !== 'string') throw new Error('refresh incompleto');
   return { sub: payload.sub, jti: payload.jti, fam: payload.fam };
 }
@@ -83,10 +84,10 @@ export async function firmarPaseImagen(p: PaseImagen): Promise<string> {
   // Sin la lista de permisos (la cookie pasaría de 4 KB y el navegador la descartaría): se consultan en el servidor
   return new SignJWT({ rol: p.rol, fam: p.fam })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' }).setSubject(p.sub).setIssuer(e.JWT_ISSUER).setAudience('ecognia-img')
-    .setIssuedAt().setExpirationTime(`${e.JWT_REFRESH_TTL}s`).sign(clave(e.JWT_ACCESS_SECRET));
+    .setIssuedAt().setExpirationTime(`${e.JWT_REFRESH_TTL}s`).sign(claveDe('imagenes'));
 }
 export async function verificarPaseImagen(token: string): Promise<PaseImagen> {
   const e = env();
-  const { payload } = await jwtVerify(token, clave(e.JWT_ACCESS_SECRET), { issuer: e.JWT_ISSUER, audience: 'ecognia-img', algorithms: ['HS256'] });
+  const payload = await verificar(token, clavesDe('imagenes'), { issuer: e.JWT_ISSUER, audience: 'ecognia-img' });
   return { sub: String(payload.sub ?? ''), rol: String(payload.rol ?? ''), fam: String(payload.fam ?? '') };
 }

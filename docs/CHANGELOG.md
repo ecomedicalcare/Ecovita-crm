@@ -4,6 +4,11 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Seguridad, tercera parte (migración 189 `documentos.indicacion_versiones`): N4-03, `docmed/versiones.ts` guarda la receta u orden entera antes de
+  corregirla, en la misma transacción; no se cambia ni se borra; se lee en `GET /api/docmed/versiones`. N2-07, `lib/claves.ts` (una clave por uso,
+  HKDF) y `JWT_ACCESS_SECRET_ANTERIOR`, `JWT_REFRESH_SECRET_ANTERIOR`, `MI_CITA_SECRET_ANTERIOR` para cambiar secretos sin sacar a nadie. N3-12 y N8-04, `lib/salida.ts`:
+  toda llamada a una dirección de Configuración usa `salir()`. N3-09, `conTope` en `conAuth`. N8-01, `lib/auth/rechazos.ts`. N8-02, tope del padrón.
+  N8-03, N4-07 y N2-11. `SALIDA_LOCAL=1` solo en las pruebas. Pruebas `seguridad-claves-salida.test.ts` y flujo 86.
 - Seguridad, segunda etapa (N2-03, N2-09, N6-09, N1-07): `acceso/confirmacion.ts` (`exigirConfirmacion`, pase de 10 min atado a la persona y
   a su sesión, cabecera `X-Confirmacion`) en crear o editar usuarios, permisos, plantillas de rol, aprobar solicitudes, quitar dos pasos,
   contraseña temporal, CSV de pacientes e historias en lote. En la web lo resuelve `lib/confirmacion.ts` desde `api()`: una ruta nueva solo

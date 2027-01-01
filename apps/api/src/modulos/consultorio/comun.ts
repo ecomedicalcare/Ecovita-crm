@@ -32,13 +32,12 @@ export function medicoPedido(q: Quien, pedido: string | null): number | null {
 }
 
 export interface FilaConsulta { id: number; historia_clinica_id: number; cita_id: number | null; medico_id: number | null; creado_por: number | null; estado: string; version: string }
-/** La consulta, solo si es del médico conectado (o lo pide el superadmin). La de otro responde 403. */
+/** La consulta, solo si es del médico conectado (o lo pide el superadmin). La de otro responde igual que la que no existe (N2-11). */
 export async function consultaMia(q: Quien, id: number): Promise<FilaConsulta> {
   const c = await uno<FilaConsulta & Record<string, unknown>>(
     `SELECT c.id, c.historia_clinica_id, c.cita_id, c.medico_id, c.creado_por, c.estado, ${VERSION_CONSULTA.replace('actualizado_en', 'c.actualizado_en')} AS version FROM clinico.hc_consultas c
        JOIN clinico.historias_clinicas h ON h.id = c.historia_clinica_id AND h.deleted_at IS NULL
       WHERE c.id = :id AND c.deleted_at IS NULL`, { id });
-  if (!c) throw err('La consulta ya no existe.', 404, 'no_encontrada');
-  if (!esMia(c, q)) throw err('Esta consulta es de otro médico.', 403, 'sin_permiso');
+  if (!c || !esMia(c, q)) throw err('La consulta no existe o es de otro médico.', 404, 'no_encontrada');
   return { ...c, id: Number(c.id), historia_clinica_id: Number(c.historia_clinica_id), cita_id: Number(c.cita_id) || null, medico_id: Number(c.medico_id) || null };
 }

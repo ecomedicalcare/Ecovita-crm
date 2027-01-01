@@ -14,7 +14,7 @@ import { clasificar, fmtCedula, fmtTel, hoyRd, signosLeer, vigencia } from './ut
  * forma), el centro y los ajustes de Configuraciones. El diseño lo pinta la web con el MISMO HTML del CRM.
  * Cada impresión suma al contador (veces_impresa) y la primera fija fecha_impresion, como el CRM.
  */
-const SQL = `SELECT i.*, i.fecha_emision::text AS fe, i.fecha_vencimiento::text AS fv, p.nombre AS pn, p.apellido AS pa, p.cedula AS pc, p.pasaporte AS pp, p.sexo AS ps, p.telefono AS pt,
+const SQL = `SELECT i.*, (SELECT count(*)::int FROM documentos.indicacion_versiones v WHERE v.indicacion_id = i.id) AS correcciones, i.fecha_emision::text AS fe, i.fecha_vencimiento::text AS fv, p.nombre AS pn, p.apellido AS pa, p.cedula AS pc, p.pasaporte AS pp, p.sexo AS ps, p.telefono AS pt,
     ${EDAD('p.fecha_nacimiento')} AS edad, hc.seguro_medico AS ars, hc.numero_poliza AS poliza,
     coalesce(nullif(trim(coalesce(med.nombre,'') || ' ' || coalesce(med.apellido,'')), ''), au.nombre, '') AS mn, coalesce(med.sexo, 'M') AS ms,
     coalesce(e.nombre, '') AS mesp, coalesce(med.subespecialidad, '') AS msub, coalesce(med.exequatur, '') AS mexe, coalesce(med.cmd, '') AS mcmd,
@@ -61,7 +61,7 @@ export async function datosPdf(id: number, contar: boolean) {
   if (!r) throw err('Documento no encontrado.', 404, 'no_encontrado');
   if (contar) await ej(`UPDATE documentos.indicaciones SET estado = CASE WHEN estado = 'activa' THEN 'impresa' ELSE estado END, veces_impresa = coalesce(veces_impresa, 0) + 1,
       fecha_impresion = coalesce(fecha_impresion, now()) WHERE id = :id`, { id });
-  return armar(r);
+  return { ...(await armar(r)), correcciones: Number(r.correcciones) };
 }
 
 /**

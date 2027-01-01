@@ -8,6 +8,7 @@ const { filas, anotadas, intentosHechos, pg } = vi.hoisted(() => {
 });
 vi.mock('@/lib/pg', pg); vi.mock('../src/lib/pg', pg);
 vi.mock('@/lib/http', () => import('../src/lib/http'));
+vi.mock('@/lib/claves', () => import('../src/lib/claves'));
 const ENV = vi.hoisted(() => () => ({ env: () => ({ JWT_ACCESS_SECRET: 'x'.repeat(40) }) }));
 vi.mock('@/lib/env', ENV); vi.mock('../src/lib/env', ENV);
 const LIM = vi.hoisted(() => () => ({ intentos: async () => intentosHechos.n, permitir: async () => { intentosHechos.n++; return true; } }));

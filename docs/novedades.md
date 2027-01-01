@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Recetas y Órdenes: al corregir un documento ya emitido se guarda cómo estaba antes, con la fecha y quién lo corrigió.
+  Se ve al abrir el documento, en «Versiones anteriores».
 - Mejora · Seguridad: Ecognia pide tu contraseña antes de crear usuarios, cambiar permisos o accesos, exportar la lista de
   pacientes o bajar varias historias juntas. Después de ponerla no la vuelve a pedir en 10 minutos.
 - Mejora · Mi perfil: para quitar la verificación en dos pasos o crear códigos de respaldo nuevos hace falta también un código.

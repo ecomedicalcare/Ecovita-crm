@@ -78,9 +78,9 @@ export async function crear(quien: Quien, entrada: unknown, p: Peticion): Promis
 }
 
 export async function editar(quien: Quien, id: number, entrada: unknown, p: Peticion): Promise<RespuestaMedicos> {
+  await exigirEditar(quien, id); // primero el permiso: así no se sabe qué números existen (N2-11)
   const antes = await uno<Record<string, unknown>>('SELECT * FROM clinico.medicos WHERE id = :id AND deleted_at IS NULL', { id });
   if (!antes) return err('Médico no encontrado.');
-  await exigirEditar(quien, id);
   const d = medicoSchema.parse(entrada);
   const e = await validar(d, id);
   if (e) return err(e);

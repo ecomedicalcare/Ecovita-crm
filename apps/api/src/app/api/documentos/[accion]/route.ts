@@ -25,6 +25,13 @@ const soloCert = (ctx: Contexto, tipo: unknown) => {
   if (!ok) throw new HttpError(403, 'No tienes permiso para editar las plantillas de este documento.', 'sin_permiso');
 };
 
+/** N2-11: una plantilla que no se puede editar responde igual que una que no existe. */
+const suya = async (ctx: Contexto, id: number) => {
+  const f = await obtener(id);
+  try { soloCert(ctx, f.tipo); } catch { throw new HttpError(404, 'Plantilla no encontrada.', 'no_encontrado'); }
+  return f;
+};
+
 /** pl-pacs3: las paletas son de todo el centro; las usa quien pueda editar el diseño de alguna hoja. */
 const algunDiseno = (ctx: Contexto) => {
   const ok = ['receta', 'informe_pacs', 'imagenes_pacs', 'evaluacion', 'medicolegal'] /* las hojas con panel de estilo */.some((t) => { try { soloCert(ctx, t); return true; } catch { return false; } });
@@ -36,7 +43,7 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams;
   if (accion === 'listar') soloCert(ctx, s.get('tipo')); // obtener lo revisa con el tipo guardado
   if (accion === 'paletas') algunDiseno(ctx);
-  const r: Record<string, () => Promise<unknown>> = { listar: () => listar(s), paletas: () => listarPaletas(), obtener: async () => { const f = await obtener(Number(s.get('id')) || 0); soloCert(ctx, f.tipo); return f; } };
+  const r: Record<string, () => Promise<unknown>> = { listar: () => listar(s), paletas: () => listarPaletas(), obtener: () => suya(ctx, Number(s.get('id')) || 0) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
@@ -51,7 +58,7 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
     return json(await (accion === 'paleta_guardar' ? guardarPaleta(q, i, p) : borrarPaleta(q, i, p)), SIN_CACHE);
   }
   if (accion === 'guardar') soloCert(ctx, (i as { tipo?: unknown })?.tipo);
-  if (id) soloCert(ctx, (await obtener(id)).tipo);
+  if (id) await suya(ctx, id);
   const w: Record<string, () => Promise<unknown>> = { guardar: () => guardar(q, i, p), publicar: () => publicar(q, i, p), eliminar: () => eliminar(q, i, p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);
