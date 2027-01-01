@@ -5,9 +5,10 @@ import { cfgBool, cfgNum } from '../../acceso/config';
 import { configIa } from '../../evaluaciones/ia';
 import { EDAD, err, exigir, id, log, puede, s, type Entrada, type Quien } from '../comun';
 import { htmlSeguro } from '../informe/html';
-import { preguntar } from './proveedor';
+import { preguntar, type Pedido } from './proveedor';
 import { PROMPT_CHAT, aHtml, ficha, pedidoSugerir, type Ficha } from './prompts';
 import { citar, contextoIa } from './biblioteca';
+import { pedirTapado } from './tapar';
 
 /**
  * Asistente del informe: «Sugerir con IA» (borrador de las 4 secciones) y «Chat con IA» (conversación
@@ -39,11 +40,14 @@ export async function preparar(q: Quien, estudioId: unknown) {
   if (!c.clave) throw err(`Falta la clave de ${proveedorIa(c.proveedor).empresa} en Configuración › Inteligencia › IA y APIs.`, 409, 'ia_sin_clave');
   const u = await uso(q.uid);
   if (u.restantes <= 0) throw err(`Límite diario de consultas IA alcanzado (${u.limite}/día). Se reinicia mañana a las 00:00.`, 429, 'ia_tope');
-  const e = await uno<Ficha>(`SELECT pe.id, coalesce(pe.tipo_estudio, '') AS tipo, pe.modalidad, coalesce(pe.region_anatomica, '') AS region,
-      coalesce(pe.indicacion_clinica, '') AS indicacion, coalesce(pe.lado, '') AS lado, coalesce(p.sexo, '') AS sexo, ${EDAD} AS edad
+  const f = await uno<Ficha & { nombre: string; apellido: string; cedula: string; pasaporte: string }>(`SELECT pe.id, coalesce(pe.tipo_estudio, '') AS tipo, pe.modalidad, coalesce(pe.region_anatomica, '') AS region,
+      coalesce(pe.indicacion_clinica, '') AS indicacion, coalesce(pe.lado, '') AS lado, coalesce(p.sexo, '') AS sexo, ${EDAD} AS edad,
+      coalesce(p.nombre, '') AS nombre, coalesce(p.apellido, '') AS apellido, coalesce(p.cedula, '') AS cedula, coalesce(p.pasaporte, '') AS pasaporte
     FROM pacs.estudios pe JOIN clinico.pacientes p ON p.id = pe.paciente_id WHERE pe.id = :id AND pe.deleted_at IS NULL`, { id: id(estudioId) });
-  if (!e) throw err('Estudio no encontrado.', 404, 'no_existe');
-  return { c, e };
+  if (!f) throw err('Estudio no encontrado.', 404, 'no_existe');
+  const { nombre, apellido, cedula, pasaporte, ...e } = f;
+  // Todo pedido sobre un estudio sale por aquí: nada que identifique al paciente llega al proveedor
+  return { c, e, pedir: (x: Pedido) => pedirTapado({ nombres: [nombre, apellido], documentos: [cedula, pasaporte] }, x, (y) => preguntar(c, y)) };
 }
 export const borrador = (i: Entrada): Partial<TextosInforme> => {
   const b = (i.contexto ?? {}) as Record<string, unknown>;
@@ -51,11 +55,11 @@ export const borrador = (i: Entrada): Partial<TextosInforme> => {
 };
 
 export async function sugerir(q: Quien, i: Entrada, p: Peticion): Promise<SugerenciaIaPacs> {
-  const { c, e } = await preparar(q, i.estudio_id);
+  const { c, e, pedir } = await preparar(q, i.estudio_id);
   const modo = i.modo === 'hallazgo' ? 'hallazgo' : 'redactar', pedido = s(i.pedido).trim().slice(0, 2000);
   if (modo === 'hallazgo' && !pedido) throw err('Describe el hallazgo (qué, dónde, medidas y lado).');
   const ctx = await contextoIa(q, e, borrador(i), pedido);
-  const r = await preguntar(c, pedidoSugerir(e, borrador(i), modo, pedido, ctx.texto));
+  const r = await pedir(pedidoSugerir(e, borrador(i), modo, pedido, ctx.texto));
   let j: Record<string, unknown> | null = null;
   const limpio = r.texto.replace(/^```(json)?\s*/i, '').replace(/\s*```$/, '');
   try { j = JSON.parse(limpio) as Record<string, unknown>; } catch { const m = limpio.match(/\{[\s\S]+\}/); try { j = m ? (JSON.parse(m[0]) as Record<string, unknown>) : null; } catch { j = null; } }
@@ -71,12 +75,12 @@ export async function chat(q: Quien, i: Entrada, p: Peticion): Promise<RespChatI
   const msg = s(i.mensaje).trim();
   if (!msg) throw err('Escribe un mensaje.');
   if (msg.length > 4000) throw err('Mensaje demasiado largo (máximo 4000 caracteres).');
-  const { c, e } = await preparar(q, i.estudio_id);
+  const { c, e, pedir } = await preparar(q, i.estudio_id);
   const hist = await sel<{ rol: string; contenido: string }>(`SELECT rol, contenido FROM pacs.ia_mensajes WHERE estudio_id = :id AND deleted_at IS NULL ORDER BY id`, { id: e.id });
   const turnos = [...hist.slice(-40).map((h) => ({ rol: h.rol === 'assistant' ? 'assistant' as const : 'user' as const, texto: h.contenido })), { rol: 'user' as const, texto: msg }];
   while (turnos.length && turnos[0]?.rol !== 'user') turnos.shift();
   const ctx = await contextoIa(q, e, borrador(i), msg);
-  const r = await preguntar(c, { system: `${PROMPT_CHAT}\n\nEsta es la ficha del estudio sobre el que están conversando:\n${ficha(e, borrador(i))}\n\n${ctx.texto}`, turnos, web: true });
+  const r = await pedir({ system: `${PROMPT_CHAT}\n\nEsta es la ficha del estudio sobre el que están conversando:\n${ficha(e, borrador(i))}\n\n${ctx.texto}`, turnos, web: true });
   const resp = citar(camposDeIa(htmlSeguro(aHtml(r.texto)), 'ia-chat-'), ctx.fuentes);
   await ej(`INSERT INTO pacs.ia_mensajes (estudio_id, rol, contenido, proveedor, tokens, creado_en) VALUES (:id, 'user', :m, :pv, :t, now()), (:id, 'assistant', :r, :pv, :t, now())`,
     { id: e.id, m: msg, r: resp, pv: c.proveedor, t: r.tokens });

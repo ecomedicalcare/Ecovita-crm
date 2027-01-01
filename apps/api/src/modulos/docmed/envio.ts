@@ -1,6 +1,7 @@
 import type { CanalEnvio, CanalesEnvio, DatosEnvio, EnvioHist, EnvioUltimo, RespEnvio } from '@ecovita/shared';
 import { rutaValidar } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
+import { topeEnvios } from '@/lib/tope-envios';
 import { env } from '@/lib/env';
 import { cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
@@ -124,6 +125,7 @@ export async function enviar(q: Quien, i: Record<string, unknown>, p: Peticion, 
   let destino = String(i.destino ?? '').trim();
   if (!destino) destino = canal === 'email' ? d.paciente.email : d.paciente.telefono;
   if (!destino) throw err(canal === 'email' ? 'El paciente no tiene correo: escríbelo.' : 'El paciente no tiene teléfono: escríbelo.');
+  await topeEnvios(q.uid, 'docmed');
   const r = await despachar(d, canal, destino, String(i.pdf ?? ''), c.whatsapp.api);
   await registrar(d.id, canal, r.destino, r.ok, r.detalle, q.uid);
   if (!r.ok) throw err(r.msg, 422, 'envio');

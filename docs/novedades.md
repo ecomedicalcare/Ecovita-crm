@@ -16,6 +16,10 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · Recordatorios de citas: cada recordatorio sale una sola vez, aunque el sistema lo intente dos veces seguidas.
+- Mejora · Informes de imágenes: el asistente de IA ya no recibe el nombre, el documento, el teléfono ni las fechas que
+  estén escritos en el informe. Al volver la respuesta, todo queda en su sitio.
+- Mejora · Enviar al paciente: hay un tope de envíos por persona y hora, para frenar un uso indebido de la cuenta.
 - Mejora · Fotos y estudios: al subir una imagen se le quita la ubicación y los datos del teléfono. La foto se ve igual.
 - Mejora · Exportar a Excel: los textos que parecen fórmulas se abren como texto en todas las exportaciones.
 - Nuevo · Médicos: en la ficha, pestaña «Foto, firma y sello», cada médico elige quién más puede emitir a su nombre.

@@ -1,7 +1,6 @@
 import { SECCIONES_INFORME, TIPOS_OBS_IA, type ObservacionIaPacs, type RevisionIaPacs, type SeccionInforme, type TipoObsIa } from '@ecovita/shared';
 import type { Peticion } from '../../acceso/registro';
 import { err, log, s, type Entrada, type Quien } from '../comun';
-import { preguntar } from './proveedor';
 import { EXPERTO_IA, ficha, texto } from './prompts';
 import { borrador, preparar, uso } from './asistente';
 import { contextoIa } from './biblioteca';
@@ -48,9 +47,9 @@ export function limpiarObservaciones(crudo: unknown, b: Partial<Record<SeccionIn
 export async function revisar(q: Quien, i: Entrada, p: Peticion): Promise<RevisionIaPacs> {
   const b = borrador(i);
   if (!texto(b.hallazgos) && !texto(b.conclusion)) throw err('Escribe los hallazgos o la impresión antes de pedir la revisión.', 400, 'ia_vacio');
-  const { c, e } = await preparar(q, i.estudio_id);
+  const { c, e, pedir } = await preparar(q, i.estudio_id);
   const ctx = await contextoIa(q, e, b);
-  const r = await preguntar(c, { system: PROMPT_REVISAR, esquema: ESQUEMA, turnos: [{ rol: 'user', texto: `${ctx.texto}\nRevisa este informe.\n\n${ficha(e, b)}\n\nResponde solo con JSON: {"observaciones":[…]}` }] });
+  const r = await pedir({ system: PROMPT_REVISAR, esquema: ESQUEMA, turnos: [{ rol: 'user', texto: `${ctx.texto}\nRevisa este informe.\n\n${ficha(e, b)}\n\nResponde solo con JSON: {"observaciones":[…]}` }] });
   let j: unknown = null;
   const limpio = r.texto.replace(/^```(json)?\s*/i, '').replace(/\s*```$/, '');
   try { j = JSON.parse(limpio); } catch { const m = limpio.match(/\{[\s\S]+\}/); try { j = m ? JSON.parse(m[0]) : null; } catch { j = null; } }
