@@ -17,7 +17,7 @@ import { depende } from './clases';
 const CANAL: [string, string, string, string][] = [['admin_digest_email', 'mail', 'Por correo', 'Al «Email del administrador» de Correo SMTP'],
   ['admin_digest_whatsapp', 'message-circle', 'Por WhatsApp', 'Requiere WhatsApp Business API configurado'], ['admin_digest_sms', 'smartphone', 'Por SMS', 'Requiere Twilio configurado']];
 
-export function Resumen({ s, telefono, admin }: { s: Seccion; telefono: string; admin: string }) {
+export function Resumen({ s, telefono, admin, automaticos, ultimo }: { s: Seccion; telefono: string; admin: string; automaticos: boolean; ultimo: string }) {
   const [r, setR] = useState<{ ok: boolean; txt: string } | null>(null), [ocupado, setOcupado] = useState(false);
   const probar = async () => {
     setOcupado(true); setR(null);
@@ -32,6 +32,9 @@ export function Resumen({ s, telefono, admin }: { s: Seccion; telefono: string; 
       desc="Un solo mensaje cada mañana con TODOS los pacientes confirmados de hoy: es para ti, no para el paciente">
       <Fila titulo="Activar resumen diario" desc="Ej.: «Hoy tienes 7 pacientes: 8:00 AM Juan Pérez (Sonografía), 9:00 AM María Gómez (Doppler)…»">
         <Interruptor checked={on} onChange={(e) => s.poner('admin_digest_enabled', e.target.checked)} aria-label="Activar resumen diario" /></Fila>
+      {on && !automaticos && <p className={RES_MAL}><Icono n="circle-pause" /><span>No sale solo: los <b>envíos automáticos de Ecognia</b> están apagados.
+        Enciéndelos en la Agenda, botón «Avisos y recordatorios» (el mismo interruptor deja salir los recordatorios a los pacientes).</span></p>}
+      {on && <p className={AYUDA}><Icono n="history" /> {ultimo ? `Último envío automático: ${ultimo}` : 'Todavía no ha salido ningún resumen automático.'}</p>}
       <div className={depende(on)}>
         <div className={CAMPOS}>
           <Campo etiqueta="Hora de envío" ayuda="Sale una sola vez al día, a partir de esta hora." type="time" value={s.b<string>('admin_digest_hora') ?? '07:00'}

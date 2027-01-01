@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 import { EJEMPLO_AVISO } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import { env } from '@/lib/env';
-import { cfgNum, cfgTexto } from '../acceso/config';
+import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { segLog, type Peticion } from '../acceso/registro';
 import { sms, whatsapp } from '../agenda/avisos/canales';
 import { cfgPuede, err, s, type Quien } from './comun';
@@ -25,6 +25,8 @@ export async function extraHub(tab: string) {
     clinica: (await cfgTexto('clinic_nombre_com', '')) || (await cfgTexto('clinic_name', 'Ecognia')), telefono: await cfgTexto('clinic_phone', ''),
     remitente: (await cfgTexto('smtp_from_name', '')) || (await cfgTexto('clinic_name', 'Ecognia')), correo: await cfgTexto('smtp_from_email', ''), admin: await cfgTexto('smtp_admin_email', ''),
     whatsappClinica: await cfgTexto('clinic_whatsapp', ''),
+    // Resumen diario: si el interruptor general de la Agenda deja salir envíos y cómo fue el último envío automático
+    automaticos: await cfgBool('ecognia_envios_automaticos', false), resumenUltimo: await cfgTexto('admin_digest_ultimo', ''),
   };
 }
 

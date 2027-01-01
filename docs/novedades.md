@@ -16,6 +16,10 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Arreglo · Configuración: en Avisos al administrador, el interruptor «Resumen diario» ahora sí enciende el resumen
+  de cada mañana (es el mismo de su tarjeta) y se quitó «Correo al administrador», que no hacía nada.
+- Mejora · Configuración: la tarjeta del resumen diario dice cuándo salió el último y avisa si los envíos automáticos
+  de la Agenda están apagados; si un envío falla, se vuelve a intentar a la media hora.
 - Nuevo · Conversaciones: cada conversación puede tener una persona que la lleva, etiquetas y notas internas que el paciente no ve. Se
   busca también por lo que dijo y se ve cuánto lleva esperando.
 - Nuevo · Conversaciones: la cita se crea al lado, sin salir del mensaje. Pasadas 24 horas se puede escribir por WhatsApp con una
