@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS sistema.respaldo_nube (
   total         integer,                              -- archivos que había en la última vuelta
   completa_en   timestamptz,                          -- última vuelta en que no quedó nada por copiar
   revisada_en   timestamptz,                          -- última vez que se comprobó que las copias siguen allá
-  latido_en     timestamptz                           -- candado: una sola copia a la vez; sin señal 10 minutos, se cortó
+  latido_en     timestamptz,                          -- candado: una sola copia a la vez; sin señal 10 minutos, se cortó
+  vuelta        uuid                                  -- la copia en curso: una vuelta vieja ya no puede anotar nada
 );
 CREATE TABLE IF NOT EXISTS sistema.respaldo_archivos (
   ruta        text        PRIMARY KEY,                -- relativa a la carpeta privada
@@ -22,7 +23,8 @@ CREATE TABLE IF NOT EXISTS sistema.respaldo_archivos (
   item        text        NOT NULL,                   -- id en OneDrive
   copia_bytes bigint      NOT NULL,                   -- lo que mide la copia cifrada
   subido_en   timestamptz NOT NULL DEFAULT now(),
-  falta_desde timestamptz                             -- el original ya no está: la copia se borra a los 90 días
+  falta_desde timestamptz,                            -- el original ya no está: la copia se borra a los 90 días
+  borrado_ok  boolean     NOT NULL DEFAULT false      -- el superadmin confirmó que se borró a propósito
 );
 ALTER TABLE sistema.respaldos ADD COLUMN IF NOT EXISTS nube_item text;
 ALTER TABLE sistema.respaldos ADD COLUMN IF NOT EXISTS nube_en timestamptz;

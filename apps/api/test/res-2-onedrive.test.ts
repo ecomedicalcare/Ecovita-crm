@@ -25,13 +25,19 @@ vi.mock('node:timers/promises', () => ({ setTimeout: () => Promise.resolve() }))
 const cfg = { url: '' };
 vi.mock('@/lib/env', () => ({ env: () => ({ GRAPH_BASE_URL: cfg.url }) }));
 vi.mock('@/lib/archivos', () => ({ carpetaArchivos: () => path.join(dir, 'privada') }));
+// Un disco que no deja leer: como root los permisos no frenan, así que el error se pone a mano
+vi.mock('node:fs/promises', async (o) => {
+  const fs = await o<typeof import('node:fs/promises')>();
+  const traba = <T extends (...a: never[]) => unknown>(f: T) => ((...a: Parameters<T>) => (String(a[0]).includes('bloquead') ? Promise.reject(Object.assign(new Error('x'), { code: 'EPERM' })) : f(...a))) as T;
+  return { ...fs, stat: traba(fs.stat as never), readdir: traba(fs.readdir as never) };
+});
 type Sim = Awaited<ReturnType<typeof simularOneDrive>>;
 let sim: Sim;
 beforeAll(async () => {
   sim = await simularOneDrive({ tenant: 't', cliente: 'c' });
   cfg.url = sim.url;
 });
-beforeEach(() => { sim.archivos.clear(); sim.pedidos.length = 0; sim.fallas.length = 0; sim.alterar = false; });
+beforeEach(() => { sim.archivos.clear(); sim.pedidos.length = 0; sim.fallas.length = 0; sim.alterar = false; sim.sinHuella = false; });
 afterAll(async () => { await sim.cerrar(); rmSync(dir, { recursive: true, force: true }); });
 
 const permiso = async () => sim.acceso() as string;
@@ -85,6 +91,21 @@ describe('res-2: subir', () => {
     expect(sim.archivos.size).toBe(0);
   });
 
+  it('si OneDrive no dice la huella, baja lo subido y lo compara', async () => {
+    sim.sinHuella = true;
+    const a = archivo(9000);
+    await G.subir(permiso, a.p, 'base/x.eco');
+    expect(sim.pedidos.some((x: string) => /^GET \/me\/drive\/items\/.+\/content$/.test(x))).toBe(true);
+    sim.alterar = true;
+    await expect(G.subir(permiso, a.p, 'base/y.eco')).rejects.toMatchObject({ codigo: 'distinto' });
+  });
+
+  it('si Microsoft pide esperar mucho, no insiste', async () => {
+    sim.fallas.push({ si: (m: string) => m === 'PUT', estado: 429, cabeceras: { 'Retry-After': '600' } });
+    await expect(G.subir(permiso, archivo(10).p, 'base/x.eco')).rejects.toMatchObject({ codigo: 'espera' });
+    expect(sim.pedidos).toHaveLength(1);
+  });
+
   it('renueva el permiso vencido una sola vez y dice cuándo no queda espacio', async () => {
     let pedidos = 0;
     const vencido = async (nuevo?: boolean) => { if (nuevo) pedidos++; return pedidos ? (sim.acceso() as string) : 'vencido'; };
@@ -108,14 +129,17 @@ describe('res-2: los archivos', () => {
   it('recorre todo menos los respaldos, el audio de Eco y lo temporal', async () => {
     for (const r of ['pacs/1/2027-01/a.png', 'firmas/b.png', 'vacio.pdf']) poner(r, r === 'vacio.pdf' ? Buffer.alloc(0) : randomBytes(2000));
     for (const r of ['respaldos/x.eco', 'eco-voz/x.mp3', 'gastos/tmp/3/x', 'firmas/c.tmp']) poner(r, Buffer.from('no'));
-    const vistos = [];
-    for await (const a of A.recorrer()) vistos.push(a.ruta);
+    for (const r of ['bloqueada/a.png', 'firmas/bloqueado.png']) poner(r, Buffer.from('no se deja leer'));
+    const vistos = [], malos: string[] = [];
+    for await (const a of A.recorrer((r) => malos.push(r))) vistos.push(a.ruta);
     expect(vistos.sort()).toEqual(['firmas/b.png', 'pacs/1/2027-01/a.png', 'vacio.pdf']);
+    expect(malos.sort()).toEqual(['bloqueada', 'firmas/bloqueado.png']); // no poder leerlo no es haberlo borrado
+    for (const r of ['bloqueada', 'firmas/bloqueado.png']) rmSync(path.join(privada, r), { recursive: true });
   });
 
   it('el nombre en OneDrive no dice nada, y la herramienta los devuelve a su sitio sin pisar los que están', async () => {
     const k = S.parejaNueva(), bajada = path.join(dir, 'bajada'), destino = path.join(dir, 'devuelta');
-    for await (const a of A.recorrer()) {
+    for await (const a of A.recorrer(() => undefined)) {
       const nombre = A.nombreEnNube(a.ruta), f = path.join(bajada, nombre);
       expect(nombre).toMatch(/^archivos\/[0-9a-f]{2}\/[0-9a-f]{40}\.eco$/);
       mkdirSync(path.dirname(f), { recursive: true });
@@ -136,15 +160,23 @@ describe('res-2: los archivos', () => {
     const uno = path.join(bajada, A.nombreEnNube('firmas/b.png')), b = readFileSync(uno);
     b[b.length - 20]! ^= 1;
     writeFileSync(uno, b);
-    await A.ensobrar({ ruta: '../privada/firmas/b.png', bytes: 2000, modificado: 1 }, k.publica, path.join(bajada, 'fuera.eco'));
+    const visto = { ruta: '../privada/firmas/b.png', bytes: 2000, modificado: Math.floor(statSync(path.join(privada, 'firmas/b.png')).mtimeMs) };
+    await A.ensobrar(visto, k.publica, path.join(bajada, 'fuera.eco'));
     expect(await devolver(opciones)).toMatchObject({ devueltos: 2, fallidos: 2 });
     expect(existsSync(path.join(destino, 'firmas'))).toBe(false);
     expect(readdirSync(destino).filter((x) => x.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('un archivo que cambió después de verlo no se sube', async () => {
+    const k = S.parejaNueva();
+    await expect(A.ensobrar({ ruta: 'firmas/b.png', bytes: 2500, modificado: 1 }, k.publica, path.join(dir, 'c1'))).rejects.toBeInstanceOf(A.Cambio);
   });
 
   it('distingue un borrado normal de una pérdida', () => {
     expect(A.esPerdida(5, 10)).toBe(false);
     expect(A.esPerdida(30, 1000)).toBe(false);
     expect(A.esPerdida(300, 1000)).toBe(true);
+    expect(A.esPerdida(3, 3)).toBe(true); // no quedó ninguno
+    expect(A.esPerdida(0, 0)).toBe(false);
   });
 });

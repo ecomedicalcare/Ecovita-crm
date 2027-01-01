@@ -1,7 +1,7 @@
 # Restaurar un respaldo de Ecognia (res-1 y res-2)
 
 Un respaldo es un archivo `ecognia-AAAAMMDD-HHMMSS-N.eco` que se baja de **Base de datos › Respaldos** (solo superadmin)
-o de OneDrive, en `Aplicaciones/Ecognia/base`.
+o de OneDrive, en `Aplicaciones/Ecognia/base` (la carpeta se llama como la app registrada en Microsoft).
 Va cifrado: sin la **clave de recuperación** no se abre, ni desde el servidor. **Restaurar no tiene botón a propósito**: la
 herramienta solo escribe en una base **vacía** y se niega si ya tiene tablas, así que nunca pisa la base real.
 

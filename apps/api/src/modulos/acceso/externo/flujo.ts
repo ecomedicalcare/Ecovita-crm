@@ -29,7 +29,8 @@ export const PERMISO_ONEDRIVE = 'Files.ReadWrite.AppFolder';
 export async function iniciar(p: Proveedor, req: Request, uid = 0, onedrive = false): Promise<string | null> {
   const c = config(p);
   if (!c) return null;
-  const estado = b64(randomBytes(24));
+  // «od.» solo sirve para elegir la pantalla de vuelta si la cookie ya venció: no da ningún permiso
+  const estado = (onedrive ? 'od.' : '') + b64(randomBytes(24));
   const nonce = b64(randomBytes(24));
   const verificador = b64(randomBytes(32));
   const token = await new SignJWT({ p, estado, nonce, verificador, uid, onedrive })
@@ -71,7 +72,7 @@ export async function completar(p: Proveedor, req: Request): Promise<Vuelta> {
   try {
     s = (await jwtVerify(guardado, clave(), { algorithms: ['HS256'] })).payload as Record<string, unknown>;
   } catch {
-    return { ok: false, motivo: 'vencido' };
+    return { ok: false, motivo: 'vencido', onedrive: !!q.get('state')?.startsWith('od.') };
   }
   const uid = Number(s.uid) || 0, onedrive = s.onedrive === true;
   const mal = (motivo: Motivo) => ({ ok: false as const, motivo, uid, onedrive });

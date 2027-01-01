@@ -20,9 +20,11 @@ const TROZO = 32 * 327_680;
 const INTENTOS = 5;
 const RAIZ = '/me/drive/special/approot';
 
-const pausa = (n: number, r?: Response) => {
+const pausa = async (n: number, r?: Response) => {
   const s = Number(r?.headers.get('retry-after'));
-  return esperar(Math.min(s > 0 ? s * 1000 : 2 ** n * 1000, 120_000));
+  // Insistir antes de lo que pide Microsoft alarga el bloqueo: si es mucho, se deja para la próxima hora
+  if (s > 120) throw new ErrorNube('espera', 'OneDrive pidió esperar. La copia sigue en la próxima hora.', r?.status);
+  await esperar(s > 0 ? s * 1000 : 2 ** n * 1000);
 };
 
 function traducir(estado: number, codigo: string): ErrorNube {
@@ -99,13 +101,23 @@ async function huella(f: FileHandle, size: number) {
   return q.base64();
 }
 
-/** Sube `local` a `destino` (ruta dentro de la carpeta de Ecognia), lo reemplaza si existe y comprueba que llegó igual. */
-export async function subir(permiso: DarPermiso, local: string, destino: string): Promise<Item> {
+/** Cuando OneDrive no dice la huella, se baja lo subido y se calcula aquí. */
+async function huellaAlla(permiso: DarPermiso, item: string) {
+  const r = await pedir(`${env().GRAPH_BASE_URL}/me/drive/items/${encodeURIComponent(item)}/content`, {}, permiso), q = new QuickXor();
+  if (r.body) for await (const b of r.body as unknown as AsyncIterable<Uint8Array>) q.sumar(b);
+  return q.base64();
+}
+
+/**
+ * Sube `local` a `destino` (ruta dentro de la carpeta de Ecognia), lo reemplaza si existe y comprueba que llegó igual.
+ * `chico`: hasta qué tamaño va de una vez; con 0 va siempre por trozos (la prueba de conexión).
+ */
+export async function subir(permiso: DarPermiso, local: string, destino: string, chico = CHICO): Promise<Item> {
   const f = await open(local, 'r'), base = `${env().GRAPH_BASE_URL}${RAIZ}:/${encodeURI(destino)}:`;
   try {
     const { size } = await f.stat();
     const mandar = async () => {
-      if (size <= CHICO) {
+      if (size <= chico) {
         const r = await pedir(`${base}/content`, { method: 'PUT', body: new Uint8Array(await leer(f, 0, size)), headers: { 'Content-Type': 'application/octet-stream' } }, permiso);
         return (await r.json()) as Item;
       }
@@ -122,8 +134,7 @@ export async function subir(permiso: DarPermiso, local: string, destino: string)
       await pausa(n);
       it = (await (await pedir(`${env().GRAPH_BASE_URL}/me/drive/items/${encodeURIComponent(it.id)}`, {}, permiso)).json()) as Item;
     }
-    const llego = it.file?.hashes?.quickXorHash;
-    if (it.size !== size || (llego && llego !== (await huella(f, size)))) {
+    if (it.size !== size || (it.file?.hashes?.quickXorHash ?? (await huellaAlla(permiso, it.id))) !== (await huella(f, size))) {
       await borrar(permiso, it.id).catch(() => undefined);
       throw new ErrorNube('distinto', 'Lo que llegó a OneDrive no es igual a lo que se mandó.');
     }

@@ -25,6 +25,8 @@ export interface EstadoNube {
   completa: string | null;
   error: string | null;
   archivos: { copiados: number; total: number | null };
+  /** Archivos que desaparecieron de golpe del servidor y esperan que el superadmin diga si fue a propósito; 0 = ninguno. */
+  perdidos: number;
 }
 export interface EstadoRespaldos {
   clave: { huella: string; creado_en: string } | null;

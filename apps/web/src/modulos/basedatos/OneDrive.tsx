@@ -63,8 +63,8 @@ export function OneDrive({ nube }: { nube: EstadoNube }) {
   const hacer = async (accion: string, dicho: string) => {
     setOcupado(true);
     try {
-      await api(`/api/respaldos/${accion}`, { method: 'POST' });
-      toast('ok', dicho);
+      const r = await api<{ ok: boolean; msg?: string }>(`/api/respaldos/${accion}`, { method: 'POST' });
+      toast(r.ok ? 'ok' : 'error', r.ok ? dicho : (r.msg ?? 'No se pudo.'));
       invalidar('/api/respaldos/');
     } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
@@ -76,7 +76,11 @@ export function OneDrive({ nube }: { nube: EstadoNube }) {
   if (!nube.disponible && !nube.conexion) {
     return <Aviso tono="info" titulo="Los respaldos solo están en el servidor">Para copiarlos también en OneDrive falta poner la app de Microsoft en el servidor.</Aviso>;
   }
-  const mal = nube.reconectar || nube.atrasada;
+  const aceptar = async () => {
+    const r = await confirmar({ title: `¿Se borraron a propósito ${nf(nube.perdidos)} archivos?`, text: 'Si dices que sí, sus copias en OneDrive se borran a los 90 días. Si no los borraste tú, cancela: las copias se quedan y se pueden recuperar.', confirmButtonText: 'Sí, a propósito', confirmButtonColor: 'danger' });
+    if (r.isConfirmed) await hacer('nube-aceptar-borrados', 'Anotado. Toca «Copiar ahora» para seguir.');
+  };
+  const mal = nube.reconectar || nube.atrasada || nube.perdidos > 0;
   return (
     <div data-onedrive={nube.conexion ? 'conectado' : 'sin-conectar'}>
       {nube.conexion ? (
@@ -85,6 +89,7 @@ export function OneDrive({ nube }: { nube: EstadoNube }) {
             {nube.reconectar
               ? <Boton variante="primary" icono="link" onClick={() => setModal(true)}>Volver a conectar</Boton>
               : <Boton icono="cloud-upload" ocupado={nube.copiando || ocupado} disabled={nube.copiando || ocupado} onClick={() => void hacer('nube-copiar', 'Copia en curso. Puedes seguir trabajando.')}>{nube.copiando ? 'Copiando…' : 'Copiar ahora'}</Boton>}
+            {nube.perdidos > 0 && <Boton icono="check" disabled={ocupado} onClick={() => void aceptar()}>Se borraron a propósito</Boton>}
             <Boton icono="link-2-off" disabled={ocupado} onClick={() => void quitar()}>Desconectar</Boton>
           </div>}>
           <span className="grid grid-cols-1 gap-2">

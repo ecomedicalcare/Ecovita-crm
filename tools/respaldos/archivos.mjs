@@ -48,7 +48,8 @@ export async function devolver({ origen, destino, privada, avisar }) {
       if (fs.existsSync(meta)) { r.estaban++; continue; }
       fs.mkdirSync(path.dirname(meta), { recursive: true });
       fs.renameSync(tmp, meta);
-      fs.utimesSync(meta, new Date(datos.modificado), new Date(datos.modificado)); // así la copia no lo sube otra vez
+      const t = (datos.modificado + 0.5) / 1000; // medio milisegundo: sin él, el redondeo lo deja uno antes
+      fs.utimesSync(meta, t, t); // con su misma fecha, la copia no lo sube otra vez
       r.devueltos++;
     } catch (e) {
       r.fallidos++;

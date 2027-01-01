@@ -66,7 +66,8 @@
 ## 8. res-2 construida (1-ene-2027): copia en OneDrive
 - **Conectar:** botón «Conectar OneDrive» en `/base-datos` (superadmin y su contraseña). Usa la app de Microsoft del inicio de
   sesión y su misma dirección de vuelta (`/api/auth/microsoft/callback`): no hay que registrar nada nuevo. Pide solo
-  `Files.ReadWrite.AppFolder` (más `offline_access`), así que Ecognia ve nada más que su carpeta (`Aplicaciones/Ecognia`).
+  `Files.ReadWrite.AppFolder` (más `offline_access`), así que Ecognia ve nada más que su carpeta (`Aplicaciones/Ecognia`; se llama como la app registrada en
+  Microsoft).
   Antes de guardar la conexión sube un archivo de prueba, lo comprueba y lo borra. No acepta cuentas personales.
 - **Permiso:** va cifrado en `sistema.respaldo_nube` (migración 179, `lib/cifrado.ts`) y se renueva solo. Si Microsoft lo
   retira (cambio de contraseña, secreto vencido), la pantalla y el correo piden volver a conectar.
@@ -74,8 +75,11 @@
   archivo nuevo o cambiado de la carpeta privada a `archivos/`, en el mismo sobre cifrado, con un nombre que no dice nada
   (la ruta va dentro). No van `respaldos`, `eco-voz` ni `gastos/tmp`.
 - **Cuándo:** cada hora, después del respaldo del día, con el mismo reloj. Una vuelta cortada sigue donde iba.
-- **Comprobación:** tamaño y huella (quickXorHash) de cada subida; una vez por semana se revisa que todo siga allá y se
+- **Clave nueva:** al cambiarla, los archivos ya copiados se vuelven a subir con ella.
+- **Comprobación:** tamaño y huella (quickXorHash) de cada subida; si OneDrive no la dice, se baja y se compara; una vez por semana se revisa que todo siga allá y se
   repone lo que falte.
-- **Borrados:** si un archivo desaparece del servidor, su copia queda 90 días. Si faltan muchos de golpe, llega un correo.
+- **Borrados:** si un archivo desaparece del servidor, su copia queda 90 días. Si faltan muchos de golpe (o todos), no se
+  borra ninguna copia y la pantalla y el correo lo dicen hasta que el superadmin confirme que fue a propósito. Lo que no se
+  puede leer no cuenta como borrado.
 - **Aviso:** correo y aviso rojo si pasan 26 horas sin una copia completa.
 - **Pruebas:** `apps/api/test/res-2-onedrive.test.ts` y `e2e/flujos/78-onedrive.spec.ts`, contra `tools/simulador-onedrive.mjs`.

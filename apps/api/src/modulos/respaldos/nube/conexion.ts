@@ -13,7 +13,8 @@ import type { Peticion } from '@/modulos/acceso/registro';
 import { fallo, verificarActual } from '@/modulos/perfil/actual';
 import { registrarLog } from '@/modulos/perfil/registro';
 import { carpetaRespaldos } from '../correr';
-import { ErrorNube, borrar, subir, type DarPermiso } from './graph';
+import { esPerdida } from './archivos';
+import { ErrorNube, borrar, listar, subir, type DarPermiso } from './graph';
 
 /**
  * Conexión con el OneDrive de la clínica (res-2). Usa la misma app de Microsoft y la misma dirección de vuelta que el
@@ -47,14 +48,17 @@ async function canjear(refresco: string): Promise<Vigente & { refresco: string }
 }
 
 /** El permiso de una vuelta de copia: lo renueva solo y guarda el largo nuevo. Varias subidas a la vez comparten la renovación. */
-export function permisoDe(c: Pick<Conexion, 'token' | 'cuenta_id'>): DarPermiso {
-  let largo = descifrar(c.token).toString('utf8'), v: Vigente | null = null, pidiendo: Promise<string> | null = null, pedidoEn = 0;
+export function permisoDe(c: Pick<Conexion, 'token'>, vuelta: string): DarPermiso {
+  let largo = '', v: Vigente | null = null, pidiendo: Promise<string> | null = null, pedidoEn = 0;
   return (nuevo) => {
     if (pidiendo) return pidiendo;
     if (v && Date.now() < v.vence && !(nuevo && Date.now() - pedidoEn > 10_000)) return Promise.resolve(v.acceso);
     pidiendo = (async () => {
+      if (!largo) {
+        try { largo = descifrar(c.token).toString('utf8'); } catch { throw new ErrorNube('reconectar', 'Cambió la clave de cifrado del servidor. Vuelve a conectar OneDrive.'); }
+      }
       const t = await canjear(largo);
-      if (t.refresco !== largo) await ej('UPDATE sistema.respaldo_nube SET token = :t WHERE token IS NOT NULL AND cuenta_id = :id', { t: cifrar(Buffer.from(t.refresco)), id: c.cuenta_id });
+      if (t.refresco !== largo) await ej('UPDATE sistema.respaldo_nube SET token = :t WHERE vuelta = :vuelta', { t: cifrar(Buffer.from(t.refresco)), vuelta });
       largo = t.refresco;
       v = t;
       pedidoEn = Date.now();
@@ -74,7 +78,7 @@ export async function pedirConexion(uid: number, password: string, p: Peticion) 
 
 export type ResultadoConexion = 'listo' | 'permiso' | 'sin_onedrive' | 'fallo';
 
-/** Vuelta de Microsoft: antes de guardar nada, sube un archivo de prueba, lo comprueba y lo borra. */
+/** Vuelta de Microsoft: antes de guardar nada prueba todo lo que usa la copia: subir de una vez y por trozos, listar y borrar. */
 export async function conectar(uid: number, cuentaId: string, d: Permiso, p: Peticion): Promise<ResultadoConexion> {
   const quien = await uno<{ rol: string }>('SELECT rol FROM seguridad.usuarios WHERE id = :uid AND activo AND deleted_at IS NULL', { uid });
   if (!quien || !esSuperAdmin(quien.rol)) return 'fallo';
@@ -86,7 +90,11 @@ export async function conectar(uid: number, cuentaId: string, d: Permiso, p: Pet
     largo = t.refresco;
     await mkdir(path.dirname(local), { recursive: true });
     await writeFile(local, 'Prueba de conexión de Ecognia', { mode: 0o600 });
-    await borrar(permiso, (await subir(permiso, local, `prueba-${Date.now()}.txt`)).id);
+    const destino = `base/prueba-${Date.now()}.txt`;
+    await subir(permiso, local, destino);
+    const it = await subir(permiso, local, destino, 0);
+    await listar(permiso, 'base');
+    await borrar(permiso, it.id);
   } catch (e) {
     console.error('[respaldos nube] conectar:', e instanceof ErrorNube ? `${e.estado} ${e.codigo}` : resumenError(e));
     if (!(e instanceof ErrorNube)) return 'fallo';
@@ -102,7 +110,7 @@ export async function conectar(uid: number, cuentaId: string, d: Permiso, p: Pet
     }
     await ej(`INSERT INTO sistema.respaldo_nube (cuenta, cuenta_id, token, conectado_por) VALUES (:cuenta, :cuentaId, :token, :uid)
       ON CONFLICT (id) DO UPDATE SET cuenta = excluded.cuenta, cuenta_id = excluded.cuenta_id, token = excluded.token, conectado_por = excluded.conectado_por,
-        conectado_en = now(), reconectar = false, error = NULL, latido_en = NULL, completa_en = NULL, revisada_en = NULL, total = NULL`,
+        conectado_en = now(), reconectar = false, error = NULL, latido_en = NULL, vuelta = NULL, completa_en = NULL, revisada_en = NULL, total = NULL`,
     { cuenta: d.cuenta, cuentaId, token: cifrar(Buffer.from(largo)), uid }, c);
   });
   await registrarLog(uid, 'respaldo_nube_conectar', 'sistema', `OneDrive conectado: ${d.cuenta}`, p);
@@ -112,8 +120,15 @@ export async function conectar(uid: number, cuentaId: string, d: Permiso, p: Pet
 
 /** Olvida el permiso. Lo ya copiado se queda en OneDrive. */
 export async function desconectar(uid: number, p: Peticion) {
-  const n = await ej('UPDATE sistema.respaldo_nube SET token = NULL, latido_en = NULL, error = NULL, reconectar = false WHERE token IS NOT NULL');
+  const n = await ej('UPDATE sistema.respaldo_nube SET token = NULL, latido_en = NULL, vuelta = NULL, error = NULL, reconectar = false WHERE token IS NOT NULL');
   if (n) await registrarLog(uid, 'respaldo_nube_desconectar', 'sistema', 'OneDrive desconectado de los respaldos', p);
+  return { ok: true };
+}
+
+/** El superadmin confirma que esos archivos se borraron a propósito: sus copias se quitan a los 90 días, como cualquiera. */
+export async function aceptarBorrados(uid: number, p: Peticion) {
+  const n = await ej('UPDATE sistema.respaldo_archivos SET borrado_ok = true WHERE falta_desde IS NOT NULL AND NOT borrado_ok');
+  if (n) await registrarLog(uid, 'respaldo_nube_borrados', 'sistema', `Confirmó que ${n} archivos se borraron a propósito`, p);
   return { ok: true };
 }
 
@@ -124,12 +139,16 @@ export const nubeAtrasada = (c: Pick<Conexion, 'reconectar' | 'completa_en' | 'c
   c.reconectar || ahora - (c.completa_en ?? c.conectado_en).getTime() > HORAS_AVISO * 3600_000;
 
 export async function estadoNube(): Promise<EstadoNube> {
-  const [c, n] = await Promise.all([conexion(), uno<{ n: number }>('SELECT count(*)::int AS n FROM sistema.respaldo_archivos WHERE falta_desde IS NULL')]);
+  // Lo copiado con una clave anterior no cuenta: se vuelve a subir con la de ahora
+  const [c, n] = await Promise.all([conexion(), uno<{ n: number; faltan: number; habia: number }>(`SELECT count(*)::int AS habia,
+      count(*) FILTER (WHERE falta_desde IS NULL AND huella = (SELECT huella FROM sistema.respaldo_claves WHERE activa))::int AS n,
+      count(*) FILTER (WHERE falta_desde IS NOT NULL AND NOT borrado_ok)::int AS faltan FROM sistema.respaldo_archivos`)]);
   return {
     disponible: !!config('microsoft'),
     conexion: c ? { cuenta: c.cuenta, desde: c.conectado_en.toISOString() } : null,
     copiando: !!c && viva(c), reconectar: !!c?.reconectar, atrasada: !!c && nubeAtrasada(c),
     completa: c?.completa_en?.toISOString() ?? null, error: c?.error ?? null,
     archivos: { copiados: n?.n ?? 0, total: c?.total ?? null },
+    perdidos: c && n && esPerdida(n.faltan, n.habia) ? n.faltan : 0,
   };
 }

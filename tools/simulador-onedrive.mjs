@@ -22,10 +22,10 @@ export async function simularOneDrive({ puerto = 0, tenant, cliente }) {
   const s = {
     url: '', archivos: new Map(), sesiones: new Map(), pedidos: [], accesos: new Set(), refresco: 'inicial', nonce: '', oid: 'persona-ficticia', correo: 'admin@ejemplo.test',
     /** Fallas por preparar: cada una se gasta al usarla. { si: (metodo, ruta) => bool, estado, cabeceras, codigo } */
-    fallas: [], rechazar: false, alterar: false,
+    fallas: [], rechazar: false, alterar: false, sinHuella: false, freno: null, // freno: promesa que detiene las subidas
     cerrar: () => new Promise((ok) => { srv.closeAllConnections(); srv.close(ok); }),
   };
-  const item = (ruta, x) => ({ id: x.id, name: ruta.split('/').pop(), size: x.datos.length, file: { hashes: { quickXorHash: quickXor(x.datos) } } });
+  const item = (ruta, x) => ({ id: x.id, name: ruta.split('/').pop(), size: x.datos.length, file: { hashes: s.sinHuella ? {} : { quickXorHash: quickXor(x.datos) } } });
   const guardar = (ruta, datos) => {
     const x = { id: s.archivos.get(ruta)?.id ?? randomUUID(), datos: s.alterar ? Buffer.concat([datos.subarray(1), Buffer.from([7])]) : datos };
     s.archivos.set(ruta, x);
@@ -66,6 +66,7 @@ export async function simularOneDrive({ puerto = 0, tenant, cliente }) {
     }
     if (!s.accesos.has((req.headers.authorization ?? '').replace('Bearer ', ''))) return mal(401, 'InvalidAuthenticationToken');
     const suya = /^\/me\/drive\/special\/approot:\/(.+):\/(content|createUploadSession|children)$/.exec(ruta);
+    if (suya?.[2] === 'content' && m === 'PUT') await s.freno;
     if (suya?.[2] === 'content' && m === 'PUT') return r(201, guardar(suya[1], b));
     if (suya?.[2] === 'createUploadSession' && m === 'POST') {
       const id = randomUUID();
@@ -78,6 +79,8 @@ export async function simularOneDrive({ puerto = 0, tenant, cliente }) {
       const de = Number(u.searchParams.get('$skiptoken') ?? 0), fin = de + 2; // páginas chicas a propósito
       return r(200, { value: hijos.slice(de, fin), ...(fin < hijos.length ? { '@odata.nextLink': `${s.url}${u.pathname}?$skiptoken=${fin}` } : {}) });
     }
+    const contenido = /^\/me\/drive\/items\/([\w-]+)\/content$/.exec(ruta), cual = contenido && [...s.archivos.values()].find((x) => x.id === contenido[1]);
+    if (cual) { res.writeHead(200); return res.end(cual.datos); }
     const uno = /^\/me\/drive\/items\/([\w-]+)$/.exec(ruta), e = uno && [...s.archivos].find(([, x]) => x.id === uno[1]);
     if (uno && !e) return mal(404, 'itemNotFound');
     if (e && m === 'GET') return r(200, item(...e));
