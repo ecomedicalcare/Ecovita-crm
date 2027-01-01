@@ -1,7 +1,7 @@
 # Plan de respaldos de la base y los archivos
 
-> **Estado: res-1 construida (25-dic-2026, Carlos eligió este plan).** Está en `/base-datos` › Respaldos; la guía para
-> restaurar es `docs/restaurar-respaldo.md`. Sigue res-2 (copia en OneDrive). Resumen de lo hecho en §7.
+> **Estado: res-1 (25-dic-2026) y res-2 (1-ene-2027) construidas.** Están en `/base-datos` › Respaldos; la guía para
+> restaurar es `docs/restaurar-respaldo.md`. Sigue res-3 (prueba mensual sola). Resumen de lo hecho en §7 y §8.
 >
 > Carlos no sabe cómo se hacen hoy los respaldos de la base. Este plan lo resuelve
 > **dentro de Ecognia**, sin depender de que alguien se acuerde. Rondas `res-0` … `res-3`. Se ve en el Centro de seguridad
@@ -61,4 +61,25 @@
 - **Medido** con datos ficticios: 400 000 filas en 4 segundos y 18 MB; restaurarlas, 30 segundos.
 - **Prueba automática en cada PR** (`e2e/flujos/47-respaldos.spec.ts`): crear, descargar, restaurar en una base vacía y
   comparar todas las tablas fila por fila.
-- **Falta:** archivos subidos y copia en OneDrive (res-2); prueba mensual sola en producción (res-3).
+- **Falta:** prueba mensual sola en producción (res-3).
+
+## 8. res-2 construida (1-ene-2027): copia en OneDrive
+- **Conectar:** botón «Conectar OneDrive» en `/base-datos` (superadmin y su contraseña). Usa la app de Microsoft del inicio de
+  sesión y su misma dirección de vuelta (`/api/auth/microsoft/callback`): no hay que registrar nada nuevo. Pide solo
+  `Files.ReadWrite.AppFolder` (más `offline_access`), así que Ecognia ve nada más que su carpeta (`Aplicaciones/Ecognia`; se llama como la app registrada en
+  Microsoft).
+  Antes de guardar la conexión sube un archivo de prueba, lo comprueba y lo borra. No acepta cuentas personales.
+- **Permiso:** va cifrado en `sistema.respaldo_nube` (migración 180, `lib/cifrado.ts`) y se renueva solo. Si Microsoft lo
+  retira (cambio de contraseña, secreto vencido), la pantalla y el correo piden volver a conectar.
+- **Qué se copia** (`modulos/respaldos/nube/`): cada respaldo de la base a `base/`, con la misma regla 7/4/12; y cada
+  archivo nuevo o cambiado de la carpeta privada a `archivos/`, en el mismo sobre cifrado, con un nombre que no dice nada
+  (la ruta va dentro). No van `respaldos`, `eco-voz` ni `gastos/tmp`.
+- **Cuándo:** cada hora, después del respaldo del día, con el mismo reloj. Una vuelta cortada sigue donde iba.
+- **Clave nueva:** al cambiarla, los archivos ya copiados se vuelven a subir con ella.
+- **Comprobación:** tamaño y huella (quickXorHash) de cada subida; si OneDrive no la dice, se baja y se compara; una vez por semana se revisa que todo siga allá y se
+  repone lo que falte.
+- **Borrados:** si un archivo desaparece del servidor, su copia queda 90 días. Si faltan muchos de golpe (o todos), no se
+  borra ninguna copia y la pantalla y el correo lo dicen hasta que el superadmin confirme que fue a propósito. Lo que no se
+  puede leer no cuenta como borrado.
+- **Aviso:** correo y aviso rojo si pasan 26 horas sin una copia completa.
+- **Pruebas:** `apps/api/test/res-2-onedrive.test.ts` y `e2e/flujos/78-onedrive.spec.ts`, contra `tools/simulador-onedrive.mjs`.

@@ -150,7 +150,7 @@ export function Aviso({
         {titulo && <b className="font-semibold">{titulo}</b>}
         {children && <div className="break-words text-foreground">{children}</div>}
       </div>
-      {accion && <div className="flex flex-none items-center gap-2 self-center">{accion}</div>}
+      {accion && <div className="flex max-w-full flex-none items-center gap-2 self-center">{accion}</div>}
     </div>
   );
 }

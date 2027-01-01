@@ -18,7 +18,7 @@ export const QUEDA = {
   pacs: ['plantillas_categorias', 'plantillas_informe', 'tipo_categoria', 'equipos', 'frases', 'ia_memoria', 'plantillas_versiones', 'puentes'],
   seguridad: ['aceptaciones_legales', 'cambios_password', 'dispositivos_confianza', 'llaves_acceso', 'rol_permisos', 'sesion_nombres', 'sesiones',
     'panel_perfil', 'usuario_panel', 'usuario_permisos', 'usuario_preferencias', 'usuarios'],
-  sistema: ['avisos_perfiles', 'avisos_push', 'avisos_suscripciones', 'configuracion', 'dias_festivos', 'eco_avisos', 'eco_frases', 'eco_guias', 'eco_ia_uso', 'eco_mensajes', 'eco_recorridos', 'eco_recuerdos', 'eco_voz_uso', 'feriados', 'horarios_atencion', 'migraciones', 'recepcion_respuestas', 'respaldo_claves', 'respaldos'],
+  sistema: ['avisos_perfiles', 'avisos_push', 'avisos_suscripciones', 'configuracion', 'dias_festivos', 'eco_avisos', 'eco_frases', 'eco_guias', 'eco_ia_uso', 'eco_mensajes', 'eco_recorridos', 'eco_recuerdos', 'eco_voz_uso', 'feriados', 'horarios_atencion', 'migraciones', 'recepcion_respuestas', 'respaldo_archivos', 'respaldo_claves', 'respaldo_nube', 'respaldos'],
   ventas: ['numeracion', 'pos_bloques', 'pos_equipos'],
 };
 

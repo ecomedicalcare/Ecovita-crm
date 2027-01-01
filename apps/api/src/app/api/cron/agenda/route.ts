@@ -9,7 +9,7 @@ import { recordatorioPacs } from '@/modulos/pacs/retencion/recordatorio';
 import { purgar } from '@/modulos/eco/registro';
 import { renovarToken } from '@/modulos/conversaciones/ajustes';
 import { purgarConversaciones } from '@/modulos/conversaciones/datos';
-import { respaldoSiToca } from '@/modulos/respaldos/programado';
+import { respaldarYCopiar } from '@/modulos/respaldos/programado';
 import { despachar, enviarResumenHora } from '@/modulos/avisos/cola';
 import { cierreSiToca } from '@/modulos/avisos/cierre-enviar';
 import { encolarIrregularidadesPonche } from '@/modulos/avisos/eventos-ponche';
@@ -36,8 +36,8 @@ export async function POST(req: Request) {
     const leidos = await Promise.all([encolarIrregularidadesPonche(), encolarSeguridad()].map((x) => x.catch((e: unknown) => { console.error('[cron avisos]', (e as Error).message); return 0; })));
     const avisos = await despachar(200).then((d) => ({ ...d, ponche: leidos[0], seguridad: leidos[1] })).then(async (d) => ({ ...d, hora: await enviarResumenHora(), cierre: await cierreSiToca() })).catch((e: unknown) => ({ ok: false, msg: `Avisos: ${(e as Error).message}` }));
     const criticos = await escalarCriticos().catch((e: unknown) => ({ ok: false, msg: `PACS críticos: ${(e as Error).message}` }));
-    // res-1: también despierta el respaldo del día. No se espera: puede tardar más que la petición
-    void respaldoSiToca().catch((e: unknown) => console.error('[cron respaldos]', resumenError(e)));
+    // res-1: también despierta el respaldo del día y su copia en OneDrive. No se espera: puede tardar más que la petición
+    void respaldarYCopiar();
     // eco-1: las preguntas a Eco se borran a los 90 días
     await purgar().catch((e: unknown) => console.error('[cron eco]', resumenError(e)));
     // eco-8b: las conversaciones también; y el token de Instagram se renueva solo

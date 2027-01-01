@@ -37,13 +37,13 @@ export function config(p: Proveedor): Config | null {
     };
   }
   if (!e.MICROSOFT_CLIENT_ID || !e.MICROSOFT_CLIENT_SECRET) return null;
-  const base = `https://login.microsoftonline.com/${tenant()}`;
+  const base = `https://login.microsoftonline.com/${tenant()}`, servidor = `${e.MICROSOFT_LOGIN_URL}/${tenant()}`;
   return {
     clienteId: e.MICROSOFT_CLIENT_ID,
     secreto: e.MICROSOFT_CLIENT_SECRET,
     autorizar: `${base}/oauth2/v2.0/authorize`,
-    token: `${base}/oauth2/v2.0/token`,
-    claves: `${base}/discovery/v2.0/keys`,
+    token: `${servidor}/oauth2/v2.0/token`,
+    claves: `${servidor}/discovery/v2.0/keys`,
     alcance: 'openid email profile',
   };
 }

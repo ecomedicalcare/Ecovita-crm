@@ -6,6 +6,7 @@ import { Insignia } from '@/components/ecognia/Insignias';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { ModalClave } from './ModalClave';
+import { OneDrive } from './OneDrive';
 import { Titulo } from './Titulo';
 
 /**
@@ -18,15 +19,24 @@ const peso = (b: number | null) => (b == null ? '—' : b < 1048576 ? `${nf(Math
 function EstadoFila({ r }: { r: Respaldo }) {
   if (r.estado === 'en_curso') return <Insignia tono="info" punto>En curso</Insignia>;
   if (r.estado === 'error') return <span className="grid justify-items-start gap-2"><Insignia tono="peligro" punto>Falló</Insignia><span className="text-sm text-muted-foreground">{r.error}</span></span>;
-  return r.hayArchivo ? <Insignia tono="ok" punto>Listo</Insignia> : <Insignia tono="aviso" punto>Falta el archivo</Insignia>;
+  return (
+    <span className="flex flex-wrap gap-2">
+      {r.hayArchivo ? <Insignia tono="ok" punto>Listo</Insignia> : <Insignia tono="aviso" punto>Falta el archivo</Insignia>}
+      {r.enNube && <Insignia tono="info">En OneDrive</Insignia>}
+    </span>
+  );
 }
 
 export function Respaldos() {
-  const [corriendo, setCorriendo] = useState(false);
-  const q = useConsulta<EstadoRespaldos>(URL_RESPALDOS, () => api<EstadoRespaldos>(URL_RESPALDOS), { cadaMs: corriendo ? 3000 : 60_000 });
+  const [corriendo, setCorriendo] = useState(false), [copiando, setCopiando] = useState(false);
+  const q = useConsulta<EstadoRespaldos>(URL_RESPALDOS, () => api<EstadoRespaldos>(URL_RESPALDOS), { cadaMs: corriendo ? 3000 : copiando ? 10_000 : 60_000 });
   const [modal, setModal] = useState(false), [ocupado, setOcupado] = useState<number | 'crear' | null>(null);
   const d = q.datos, enCurso = !!d?.lista.some((r) => r.estado === 'en_curso');
   if (enCurso !== corriendo) setCorriendo(enCurso); // mientras corre se consulta cada 3 s
+  if (d && d.nube.copiando !== copiando) setCopiando(d.nube.copiando);
+
+  // Una sola acción principal: mientras falte la copia fuera del servidor, es conectarla
+  const faltaNube = !!d && (d.nube.reconectar || (d.nube.disponible && !d.nube.conexion));
 
   // Al terminar se dice el resultado, aunque la persona esté en otra parte de la página
   const antes = useRef(false), ultima = d?.lista[0];
@@ -58,11 +68,11 @@ export function Respaldos() {
         {d?.clave && <>
           {d.atrasado && !enCurso && <Aviso tono="peligro" titulo="El respaldo no está al día">
             {d.ultimo ? `El último completo es del ${fechaHora(d.ultimo)}.` : 'Todavía no hay ninguno completo.'} Crea uno ahora y revisa el motivo en la lista.</Aviso>}
-          <Aviso tono="info">Incluye todos los datos de la base. No incluye las imágenes, los PDF ni los demás archivos subidos.</Aviso>
+          <OneDrive nube={d.nube} />
           {!d.avisa && <Aviso tono="aviso">Nadie recibe un correo si el respaldo falla. Pon el correo del administrador en Configuración › Correo SMTP.</Aviso>}
           <Lista etiqueta="Respaldos hechos">
             <BarraHerramientas>
-              <Boton variante="primary" icono="save" ocupado={ocupado === 'crear' || enCurso} disabled={!!ocupado || enCurso} onClick={() => void crear()}>{enCurso ? 'Respaldando…' : 'Crear respaldo ahora'}</Boton>
+              <Boton variante={faltaNube ? undefined : 'primary'} icono="save" ocupado={ocupado === 'crear' || enCurso} disabled={!!ocupado || enCurso} onClick={() => void crear()}>{enCurso ? 'Respaldando…' : 'Crear respaldo ahora'}</Boton>
               <Boton icono="key-round" onClick={() => setModal(true)}>Cambiar la clave</Boton>
               <span className="self-center text-sm text-muted-foreground">Clave actual: <b className="font-mono">{d.clave.huella}</b></span>
             </BarraHerramientas>

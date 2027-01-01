@@ -1,11 +1,10 @@
 import { HORAS_AVISO, tocaRespaldo } from '@ecovita/shared';
-import { env } from '@/lib/env';
 import { resumenError } from '@/lib/http';
-import { intentos, permitir } from '@/lib/limites';
 import { fechaTexto, pgConfigurado, uno } from '@/lib/pg';
-import { cfgTexto } from '@/modulos/acceso/config';
-import { correo } from '@/modulos/agenda/avisos/canales';
+import { avisarPorCorreo } from './aviso';
 import { apartar, cerrarCortados, claveActiva, correr, listosEnteros } from './correr';
+import { conexion, nubeAtrasada } from './nube/conexion';
+import { copiarNube } from './nube/copiar';
 
 interface Resumen { listos: number; errores: number; ultimo: Date | null; fallo: boolean }
 /** Lo de hoy (hora de Santo Domingo), el último listo y si el último intento terminado falló. Sin archivo entero no cuenta. */
@@ -38,25 +37,32 @@ export async function respaldoSiToca(): Promise<{ ok: boolean; msg: string }> {
   return { ok: msg !== 'respaldo con error', msg };
 }
 
-/** A quién se avisa; vacío = nadie, y la pantalla lo dice. */
-export const correoAviso = async () => (env().ALERTA_ERRORES_A || await cfgTexto('smtp_admin_email', '')).trim();
+const hora = (d: Date | null) => (d ? d.toLocaleString('es-DO', { timeZone: 'America/Santo_Domingo' }) : 'ninguna todavía');
 
-/** Un correo al día como mucho (si no salió, se reintenta a la hora siguiente), sin datos de pacientes. */
 async function avisar(claveDesde: Date) {
   const r = await resumen();
   if (!estaAtrasado(r, claveDesde)) return;
-  const para = await correoAviso();
-  if (!para) return console.warn('[respaldos] atrasado y sin correo a quién avisar');
-  if (await intentos('respaldo_aviso', 86_400)) return;
-  const ult = r.ultimo ? r.ultimo.toLocaleString('es-DO', { timeZone: 'America/Santo_Domingo' }) : 'ninguno todavía';
-  const texto = `El respaldo automático de Ecognia no está al día.\nÚltimo respaldo completo: ${ult}.\nEntra a Base de datos › Respaldos para ver el motivo y crear uno a mano.`;
-  const envio = await correo(para, 'Soporte Ecognia', '[Ecognia] El respaldo de la base no está al día', texto.split('\n').map((l) => `<p>${l}</p>`).join(''), texto);
-  if (envio.ok) await permitir('respaldo_aviso', 1, 86_400);
+  await avisarPorCorreo('respaldo_aviso', 'El respaldo de la base no está al día',
+    `El respaldo automático de Ecognia no está al día.\nÚltima copia completa: ${hora(r.ultimo)}.\nEntra a Base de datos › Respaldos para ver el motivo y crear uno a mano.`);
+}
+
+/** res-2: la copia en OneDrive, después del respaldo del día, y el aviso si lleva más de 26 horas sin completarse. */
+export async function nubeSiToca() {
+  const r = await copiarNube(), c = await conexion();
+  if (c && nubeAtrasada(c)) await avisarPorCorreo('respaldo_nube_aviso', 'La copia en OneDrive no está al día',
+    `La copia de los respaldos en OneDrive no está al día.\nÚltima copia completa: ${hora(c.completa_en)}.\n${c.error ?? 'Todavía no ha terminado la primera copia.'}\nEntra a Base de datos › Respaldos para verlo.`);
+  return r;
+}
+
+/** Lo que hace cada despertar: el respaldo del día y su copia fuera del servidor. Si uno falla, el otro igual se intenta. */
+export async function respaldarYCopiar() {
+  await respaldoSiToca().catch((e: unknown) => console.warn('[respaldos]', resumenError(e)));
+  await nubeSiToca().catch((e: unknown) => console.warn('[respaldos nube]', resumenError(e)));
 }
 
 /** Reloj de la API: a los 2 minutos de arrancar y luego cada hora. */
 export function iniciarRespaldos() {
-  const tic = () => void respaldoSiToca().catch((e: unknown) => console.warn('[respaldos]', resumenError(e)));
+  const tic = () => void respaldarYCopiar();
   setTimeout(tic, 120_000).unref?.();
   setInterval(tic, 3600_000).unref?.();
 }

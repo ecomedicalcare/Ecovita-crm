@@ -7,6 +7,9 @@
 - Seguridad (auditoría por niveles, Nivel 2): al vencer un bloqueo los fallos se cuentan desde cero (`acceso/bloqueo.ts` y
   `fantasma.ts`); `validacion/pase.ts` limita también por documento (10 al día); aviso de `DOSFA_CLAVE` al arrancar y en
   Configuración › Seguridad (`faltaClave2fa`). Prueba `seguridad-nivel2.test.ts`.
+- res-2: copia de respaldos y archivos en OneDrive (`modulos/respaldos/nube/`, migración 180, flujo 78 con
+  `tools/simulador-onedrive.mjs`). `iniciar`/`completar` del login de Microsoft aceptan `onedrive` (pase de un solo uso). Env nuevas solo para
+  pruebas: `MICROSOFT_LOGIN_URL` y `GRAPH_BASE_URL`. Detalle en `docs/plan-respaldos.md` §8.
 - Seguridad (auditoría por niveles, Nivel 1): las rutas de `auth/` y `publico/` leen el JSON con `leerObjeto` (tope de 20 KB; 60 KB en
   las llaves de acceso), con prueba `cuerpo-publico.test.ts`. Paquetes al día: Next 15.5.31, node-forge 1.7, domutils 4.1,
   fflate 0.8.4, dompurify 3.5.3 y mysql2 3.27.
