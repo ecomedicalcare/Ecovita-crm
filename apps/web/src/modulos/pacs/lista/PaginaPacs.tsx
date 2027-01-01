@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import { FILTROS_PACS0, MODALIDADES_PACS, PESTANAS_PACS, type FilaPacs, type FiltrosPacs, type ModalidadPacs, type PestanaPacs } from '@ecovita/shared';
 import { Alternar, Apilado, BarraHerramientas, Boton, BotonIcono, CabeceraPagina, ConteoElegidos, EnVivoFijo, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, abrirMenu, hayCapaAbierta, nf, plural, toast, type ItemMenu } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,6 +32,7 @@ const leerVista = () => { try { return localStorage.getItem('pacs_vista') ?? '';
 
 export default function PaginaPacs() {
   const [sp, setSp] = useSearchParams(), ir = useNavigate();
+  const enApps = useNavegacion() === 'apps'; // map-4: «Nuevo estudio» ya está en el menú propio de arriba
   const { datos: op, error: eOp, recargar: rOp } = useConsulta(api.CLAVE_OPC, api.opciones);
   const tab0 = sp.get('tab') || sp.get('estado') || '', vista0 = sp.get('vista') || leerVista() || op?.vistaDefecto || 'paciente';
   const f: FiltrosPacs = { ...FILTROS_PACS0, q: sp.get('q') ?? '', tab: (PESTANAS_PACS as readonly string[]).includes(tab0) && tab0 !== 'todos' ? (tab0 as PestanaPacs) : '',
@@ -96,7 +98,7 @@ export default function PaginaPacs() {
   return (
     <Pagina>
       <CabeceraPagina icono="monitor" titulo="PACS · Imágenes médicas" sub="Estudios de imagen: solicitud, imágenes, informe médico con su vigencia y entrega al paciente."
-        acciones={<>{p.crear && <Boton variante="primary" icono="plus" onClick={() => ir(api.rutas.nuevo())}>Nuevo estudio</Boton>}
+        acciones={<>{p.crear && !enApps && <Boton variante="primary" icono="plus" onClick={() => ir(api.rutas.nuevo())}>Nuevo estudio</Boton>}
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, masivas)} /></>} />
       <AvisoPuente activa={p.editar || p.config} />
       <FranjaResumen titulo="Pulso del servicio" cifras={cifrasPacs(pul, irPulso)}

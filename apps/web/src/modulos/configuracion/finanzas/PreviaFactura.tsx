@@ -21,8 +21,8 @@ export function Papeles({ valor, onCambiar }: { valor: string; onCambiar: (v: Fo
   return (
     <div className="flex min-w-0 flex-wrap gap-2" role="radiogroup" aria-label="Papel">
       {PAPELES.map(([v, t, d]) => { const [[an, al]] = PAPEL[v]; return (
-        <button key={v} type="button" role="radio" aria-checked={valor === v} className={cn('grid min-h-12 min-w-26 content-end justify-items-center gap-1 rounded-2xl border border-border bg-card px-3 pt-3 pb-2 text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:border-primary [&_b]:text-sm [&_small]:text-2xs [&_small]:text-muted-foreground', valor === v && 'border-primary ring-2 ring-primary/25')} onClick={() => onCambiar(v)}>
-          <span className="mb-1 grid content-start gap-1 rounded-xs border border-border bg-papel p-1.5 shadow-hoja [&_i]:block [&_i]:h-0.75 [&_i]:rounded-xs [&_i]:bg-border [&_i:first-child]:w-3/5 [&_i:first-child]:bg-primary" style={{ width: `${an / 5.4}px`, height: `${al / 5.4}px` }}><i /><i /><i /></span>
+        <button key={v} type="button" role="radio" aria-checked={valor === v} className={cn('grid min-h-12 min-w-26 content-end justify-items-center gap-1 rounded-md border border-border bg-card px-4 pt-4 pb-2 text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:border-primary [&_b]:text-sm [&_small]:text-2xs [&_small]:text-muted-foreground', valor === v && 'border-primary ring-2 ring-primary/25')} onClick={() => onCambiar(v)}>
+          <span className="mb-1 grid content-start gap-1 rounded-xs border border-border bg-papel p-2 shadow-hoja [&_i]:block [&_i]:h-0.75 [&_i]:rounded-xs [&_i]:bg-border [&_i:first-child]:w-3/5 [&_i:first-child]:bg-primary" style={{ width: `${an / 5.4}px`, height: `${al / 5.4}px` }}><i /><i /><i /></span>
           <b>{t}</b><small>{d}</small>
         </button>); })}
     </div>
@@ -62,7 +62,7 @@ function PreviaTicket({ html, mm }: { html: string; mm: number }) {
     const d = f.contentDocument, h = d?.documentElement.scrollHeight; if (h) setAlto(h + 4);
     d?.querySelectorAll('img').forEach((i) => { if (!i.complete) i.addEventListener('load', () => medir(f), { once: true }); });
   };
-  return <div className="grid justify-items-center overflow-x-auto rounded-2xl bg-muted/60 px-2 py-4 [&_iframe]:max-w-full [&_iframe]:rounded-sm [&_iframe]:border-0 [&_iframe]:bg-papel [&_iframe]:shadow-hoja"><iframe title="Vista previa del ticket" sandbox="allow-same-origin" srcDoc={html} style={{ width: Math.round(mm * PX) + 8, height: alto }}
+  return <div className="grid justify-items-center overflow-x-auto rounded-md bg-muted/60 px-2 py-4 [&_iframe]:max-w-full [&_iframe]:rounded-sm [&_iframe]:border-0 [&_iframe]:bg-papel [&_iframe]:shadow-hoja"><iframe title="Vista previa del ticket" sandbox="allow-same-origin" srcDoc={html} style={{ width: Math.round(mm * PX) + 8, height: alto }}
     onLoad={(e) => medir(e.currentTarget)} /></div>;
 }
 
@@ -85,10 +85,10 @@ export function PreviaFactura({ base, cfg }: { base: Pick<PdfVenta, 'centro' | '
   const w = Math.round(an * PX) + BORDE, h = Math.round(al * PX) + BORDE, esc = ancho ? Math.min(1, ancho / (Math.round(anC * PX) + BORDE)) : 0;
   return (
     <aside className={PREVIA} aria-label="Vista previa de la factura">
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-sm font-bold [&_small]:font-normal [&_small]:text-muted-foreground [&_svg]:size-4"><Icono n="eye" /> Así se ve <small>· datos de ejemplo, {vista === 'ticket' ? `ticket de ${p?.cfg.ticket_ancho ?? 80} mm` : PAPELES.find(([k]) => k === f)?.[1]}</small></span>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><span className="inline-flex items-center gap-2 text-sm font-bold [&_small]:font-normal [&_small]:text-muted-foreground [&_svg]:size-4"><Icono n="eye" /> Así se ve <small>· datos de ejemplo, {vista === 'ticket' ? `ticket de ${p?.cfg.ticket_ancho ?? 80} mm` : PAPELES.find(([k]) => k === f)?.[1]}</small></span>
         <div className="flex min-w-0 flex-wrap gap-2"><Alternar etiqueta="Formato" valor={vista} onCambiar={(v) => setVista(v as 'hoja' | 'ticket')} opciones={[{ valor: 'hoja', etiqueta: 'Hoja' }, { valor: 'ticket', etiqueta: 'Ticket' }]} />
         <Alternar etiqueta="Documento" valor={ej} onCambiar={(v) => setEj(v as Ej)} opciones={[{ valor: 'b', etiqueta: 'B01/B02' }, { valor: 'ecf', etiqueta: 'e-CF' }, { valor: 'cotizacion', etiqueta: 'Cotización' }]} /></div></div>
-      {vista === 'ticket' ? (tk ? <PreviaTicket html={tk} mm={p?.cfg.ticket_ancho ?? 80} /> : null) : <div ref={caja} className="relative overflow-hidden rounded-2xl bg-muted/60 transition-all dur-entrada" style={{ height: esc ? h * esc : 320 }}>
+      {vista === 'ticket' ? (tk ? <PreviaTicket html={tk} mm={p?.cfg.ticket_ancho ?? 80} /> : null) : <div ref={caja} className="relative overflow-hidden rounded-md bg-muted/60 transition-all dur-entrada" style={{ height: esc ? h * esc : 320 }}>
         {html && esc > 0 && <iframe title="Vista previa de la factura" sandbox="" srcDoc={html} className="pointer-events-none absolute top-0 left-1/2 origin-top border-0 bg-transparent" style={{ width: w, height: h, transform: `translateX(-50%) scale(${esc})` }} />}
       </div>}
     </aside>

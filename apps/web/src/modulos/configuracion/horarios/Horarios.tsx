@@ -58,31 +58,31 @@ export function Horarios() {
         <div className={CELDA}><small>Próximo feriado</small>{prox ? <><b>{Number(prox.fecha.slice(8))} {MESES[Number(prox.fecha.slice(5, 7)) - 1]}</b>
           <span>{prox.nombre} · {enDias === 0 ? 'hoy' : enDias === 1 ? 'mañana' : `en ${enDias} días`}</span></> : <><b>—</b><span>No hay feriados próximos registrados</span></>}</div>
       </section>
-      <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Horarios">
+      <Deslizable como="nav" data-sin-diferir="" className={NAV_SECCIONES} aria-label="Secciones de Horarios">
         <a href="#cfgHorDias"><Icono n="calendar" /> Horario semanal</a><a href="#cfgHorParam"><Icono n="timer" /> Agendamiento</a><a href="#cfgHorWeb"><Icono n="globe" /> Reserva en línea</a>
         <a href="#cfgHorTv"><Icono n="monitor" /> Pantalla de turnos</a><a href="#cfgHorFeriados"><Icono n="calendar-range" /> Feriados</a>
         <a href="#cfgHorRecursos"><Icono n="monitor" /> Salas y equipos</a>
       </Deslizable>
-      <Tarjeta className="scroll-mt-34" id="cfgHorDias" icono="calendar" titulo="Horarios de atención por día" desc="Activa los días laborables y define hora de apertura, cierre y máximo de citas diarias"
+      <Tarjeta id="cfgHorDias" icono="calendar" titulo="Horarios de atención por día" desc="Activa los días laborables y define hora de apertura, cierre y máximo de citas diarias"
         extra={<BotonEnlace variante="ghost" tamano="sm" icono="calendar" href="/agenda">Ver Agenda</BotonEnlace>}>
         <Semana b={b} />
       </Tarjeta>
-      <Tarjeta className="scroll-mt-34" id="cfgHorParam" icono="timer" tinte="violet" titulo="Parámetros de agendamiento" desc="Duración de cada cita y ventana de tiempo permitida para agendar">
+      <Tarjeta id="cfgHorParam" icono="timer" tinte="violet" titulo="Parámetros de agendamiento" desc="Duración de cada cita y ventana de tiempo permitida para agendar">
         <Agendamiento b={b} />
       </Tarjeta>
-      <Tarjeta className="scroll-mt-34" id="cfgHorWeb" icono="globe" titulo="Reserva en línea" desc="El enlace para tus redes sociales y el script para tu página web: las citas llegan a la Agenda por confirmar">
+      <Tarjeta id="cfgHorWeb" icono="globe" titulo="Reserva en línea" desc="El enlace para tus redes sociales y el script para tu página web: las citas llegan a la Agenda por confirmar">
         <ReservaEnLinea />
       </Tarjeta>
-      <Tarjeta className="scroll-mt-34" id="cfgHorTv" icono="monitor" titulo="Pantalla de turnos (TV o tablet de la sala de espera)"
+      <Tarjeta id="cfgHorTv" icono="monitor" titulo="Pantalla de turnos (TV o tablet de la sala de espera)"
         desc="Se alimenta sola de la Agenda. El orden de espera es por hora de llegada («Marcar llegada»); el turno se asigna al llegar y es el mismo del ticket">
         {dt && t.aj ? <Turnos t={t} d={dt} /> : <Cargando n={2} />}
       </Tarjeta>
-      <Tarjeta className="scroll-mt-34" id="cfgHorFeriados" icono="calendar-range" tinte="amber" titulo="Feriados y días no laborables"
+      <Tarjeta id="cfgHorFeriados" icono="calendar-range" tinte="amber" titulo="Feriados y días no laborables"
         desc="Días en que la clínica no atiende citas. Apagado, el feriado se conserva pero la Agenda no bloquea ese día"
         extra={<span className="grid h-7 min-w-7 place-items-center rounded-full bg-muted px-2 text-sm font-extrabold">{b.fer.filter((f) => !f.borrar).length}</span>}>
         <Feriados b={b} d={d} />
       </Tarjeta>
-      <Tarjeta className="scroll-mt-34" id="cfgHorRecursos" icono="monitor" tinte="violet" titulo="Salas y equipos"
+      <Tarjeta id="cfgHorRecursos" icono="monitor" tinte="violet" titulo="Salas y equipos"
         desc="El sonógrafo, el cuarto de rayos X, un consultorio… Cada ítem elige el que usa y la Agenda no da dos citas a la vez en el mismo">
         <Recursos />
       </Tarjeta>

@@ -1,5 +1,4 @@
 import type { DatosDash, MedicoDash, RecepcionDash } from '@ecovita/shared';
-import { api } from '@/lib/api';
 
 /**
  * Exportar CSV: KPIs del período, la serie de citas y los KPIs de cada módulo, con
@@ -35,7 +34,8 @@ export function filasRecepcion(r: RecepcionDash, privado: boolean): (string | nu
     ['MAÑANA', 'Valor'], ['Citas', v(r.confirmar, (x) => x.citas)], ['Sin confirmar', v(r.confirmar, (x) => x.total)], ['Con riesgo de no venir', v(r.riesgo, (x) => x.total)], []];
 }
 
-export async function exportarCsv(d: DatosDash, privado: boolean) {
+/** Quien la llama deja antes la salida en la bitácora (registrarSalida, salida.ts). */
+export function exportarCsv(d: DatosDash, privado: boolean) {
   const f: (string | number | null)[][] = d.medico ? [['Mi consulta · Ecognia', dma(d.rango.hoy)], [], ...filasMedico(d.medico)]
     : d.recepcion ? [['Recepción · Ecognia', dma(d.rango.hoy)], [], ...filasRecepcion(d.recepcion, privado)]
     : [['Panel principal · Ecognia', `${dma(d.rango.desde)} a ${dma(d.rango.hasta)}`], []];
@@ -69,5 +69,4 @@ export async function exportarCsv(d: DatosDash, privado: boolean) {
   a.download = `panel-${desde}_${hasta}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  await api('/api/dashboard/exportar', { method: 'POST', body: JSON.stringify({ desde, hasta }) }).catch(() => undefined);
 }

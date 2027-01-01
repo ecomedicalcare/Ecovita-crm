@@ -16,7 +16,7 @@ export const ANCHO = 'sm:col-span-full';
 /** Título pequeño de un bloque dentro de una tarjeta (versalitas apagadas). */
 export const SUBTITULO = 'm-0 text-xs font-extrabold tracking-wider text-muted-foreground uppercase';
 /** Nota con fondo suave (era .cfg-nota / .ck-soft con borde). */
-export const NOTA = 'm-0 rounded-lg border border-border bg-muted/60 p-4 text-sm leading-relaxed';
+export const NOTA = 'm-0 rounded-md border border-border bg-muted/60 p-4 text-sm leading-relaxed';
 /** Separador fino entre bloques de una tarjeta (era .cfg-sep). */
 export const SEP = 'h-px w-full bg-border';
 /** Caja de un ícono teñido con el color de la sección (--k). */
@@ -42,12 +42,12 @@ export const VISTAZO = 'grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-cfg-vistazo'
 export const VISTAZO_4 = 'grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-cfg-vistazo-4';
 /** Celda del vistazo: rótulo pequeño (small), dato (b) y detalle (span), apilados. */
 export const CELDA =
-  'flex min-w-0 flex-col gap-1 rounded-2xl border border-border bg-card p-4 [&_small]:text-2xs [&_small]:font-extrabold [&_small]:tracking-wider [&_small]:text-muted-foreground [&_small]:uppercase [&_b]:text-base [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1 [&_span]:text-sm [&_span]:text-muted-foreground';
+  'flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-card p-4 [&_small]:text-2xs [&_small]:font-extrabold [&_small]:tracking-wider [&_small]:text-muted-foreground [&_small]:uppercase [&_b]:text-base [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1 [&_span]:text-sm [&_span]:text-muted-foreground';
 /** Celda principal: ícono o logo a la izquierda y el texto al lado, con un tinte suave del acento. */
 export const CELDA_PRINCIPAL =
-  'flex min-w-0 flex-row items-center gap-4 rounded-2xl border border-border bg-linear-135 from-primary/12 to-card to-70% p-4 [&_small]:text-2xs [&_small]:font-extrabold [&_small]:tracking-wider [&_small]:text-muted-foreground [&_small]:uppercase [&_b]:text-base [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1 [&_span]:text-sm [&_span]:text-muted-foreground';
+  'flex min-w-0 flex-row items-center gap-4 rounded-lg border border-border bg-linear-135 from-primary/12 to-card to-70% p-4 [&_small]:text-2xs [&_small]:font-extrabold [&_small]:tracking-wider [&_small]:text-muted-foreground [&_small]:uppercase [&_b]:text-base [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1 [&_span]:text-sm [&_span]:text-muted-foreground';
 /** Logo o ícono de la celda principal. */
-export const LOGO_CELDA = 'grid size-13 flex-none place-items-center overflow-hidden rounded-2xl bg-primary/14 font-extrabold text-primary dark:text-primary-claro [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain [&_svg]:size-6';
+export const LOGO_CELDA = 'grid size-13 flex-none place-items-center overflow-hidden rounded-md bg-primary/14 font-extrabold text-primary dark:text-primary-claro [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain [&_svg]:size-6';
 /** Anillo de avance pequeño (perfil completo, escudo): --p = porcentaje. */
 export const ANILLO = 'grid size-14 flex-none place-items-center rounded-full anillo-cfg';
 export const ANILLO_CENTRO = 'grid size-11 place-items-center rounded-full bg-card text-sm font-extrabold not-italic';
@@ -57,7 +57,7 @@ export const CON_PREVIA = 'grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-co
 /** La vista previa: pegada al hacer scroll en escritorio. */
 export const PREVIA = 'flex min-w-0 flex-col gap-2 xl:sticky xl:top-20';
 /** Caja de una muestra en vivo (tarjeta, pie de correo, mensaje). */
-export const MUESTRA = 'flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-muted/60 p-4 text-sm';
+export const MUESTRA = 'flex min-w-0 flex-col gap-2 rounded-md border border-border bg-muted/60 p-4 text-sm';
 /** Medidas en fila (ancho, alto…) con su nota al lado (era .cfg-dims). */
 export const MEDIDAS = 'flex min-w-0 flex-wrap items-end gap-4 [&>small]:flex-1 [&>small]:basis-56';
 /** Nota de una línea con su ícono y fondo suave (era .cfg-hp-nota). */
@@ -79,7 +79,9 @@ export const RES_INFO = `${RES} bg-info/12 [&>svg]:text-info-texto`;
 export const BARRA_USO = 'my-1 block h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-muted';
 export const tonoUso = (pct: number) => (pct >= 90 ? 'bg-destructive' : pct >= 75 ? 'bg-aviso' : 'bg-ok');
 /** Serie de un comprobante (B01, E31…) en su pastilla del acento. */
-export const SERIE = 'inline-grid h-9 min-w-11 flex-none place-items-center rounded-xl bg-primary px-1.5 text-xs font-extrabold text-primary-foreground';
+export const SERIE = 'inline-grid h-9 min-w-11 flex-none place-items-center rounded-md bg-primary px-1.5 text-xs font-extrabold text-primary-foreground';
+/** Tarjeta a la que salta el índice: el título queda debajo de la barra superior y del índice pegado (31-dic-2026). */
+export const DESTINO = 'scroll-mt-34';
 /** Índice de una sección larga (Horarios, Notificaciones, PACS…): fila pegada arriba con un enlace por tarjeta. */
 export const NAV_SECCIONES =
-  'sticky top-18 z-20 flex gap-2 overflow-x-auto rounded-lg border border-border bg-card/88 p-2 backdrop-blur-md [&>a]:inline-flex [&>a]:flex-none [&>a]:items-center [&>a]:gap-2 [&>a]:rounded-md [&>a]:p-2 [&>a]:text-sm [&>a]:font-bold [&>a]:text-muted-foreground [&>a]:no-underline [&>a:hover]:bg-primary/10 [&>a:hover]:text-foreground [&>a:focus-visible]:bg-primary/10';
+  'sticky top-18 z-20 flex gap-2 overflow-x-auto rounded-lg border border-border bg-card/88 p-2 backdrop-blur-md [&>a]:pointer-coarse:min-h-12 [&>a]:inline-flex [&>a]:flex-none [&>a]:items-center [&>a]:gap-2 [&>a]:rounded-md [&>a]:p-2 [&>a]:text-sm [&>a]:font-bold [&>a]:text-muted-foreground [&>a]:no-underline [&>a:hover]:bg-primary/10 [&>a:hover]:text-foreground [&>a:focus-visible]:bg-primary/10';

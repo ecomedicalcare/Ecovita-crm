@@ -5,21 +5,13 @@
  */
 
 /** Cabecera: se desplaza con el contenido en todos los tamaños (Carlos, 30-nov). */
-export const CAB = 'relative grid gap-2 py-4';
+export const CAB = 'relative grid gap-6 pt-4';
 
 /** Fila de la cabecera (saludo y acciones, o período y rango personalizado). */
 export const CAB_FILA = 'flex min-w-0 flex-wrap items-center gap-2';
 
 /** Línea de datos bajo el saludo: perfil, lema, fecha y «Actualizado hace…». */
 export const META = 'flex flex-wrap items-center gap-x-4 gap-y-2';
-
-/** Chip del perfil: relleno del acento suave y letra de lectura (R7). */
-export const PERFIL =
-  'inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 font-bold text-foreground [&_svg]:size-3.5';
-
-/** «Ver como»: etiqueta, pestañas y nota. */
-export const VER_COMO = 'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2';
-export const VER_COMO_ETQ = 'inline-flex items-center gap-1 text-xs font-bold text-muted-foreground [&_svg]:size-4';
 
 /* ── C-dsh2: secciones, tarjetas, Hoy, mapa de calor, Explorar y Tus módulos ── */
 
@@ -36,7 +28,7 @@ export const TARJETA_TIT =
   'min-w-0 flex-1 basis-40 [&_h3]:m-0 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-foreground [&_p]:mt-0.5 [&_p]:mb-0 [&_p]:text-xs [&_p]:text-muted-foreground';
 
 /** Aviso corto de «no hay datos» dentro de una tarjeta. */
-export const VACIO = 'm-0 flex items-center gap-1.5 text-sm text-muted-foreground [&_svg]:size-4 [&_svg]:flex-none';
+export const VACIO = 'm-0 flex items-center gap-2 text-sm text-muted-foreground [&_svg]:size-4 [&_svg]:flex-none';
 
 /** Pulso: KPIs que se acomodan solos. */
 export const PULSO = 'grid grid-cols-pulso gap-4';
@@ -53,12 +45,12 @@ export const PRINCIPAL = 'grid grid-cols-principal items-stretch gap-4';
 
 /** Una cita en «Hoy» o en «Mañana: llamar primero». */
 export const CITA =
-  'grid min-h-12 w-full grid-cols-cita items-center gap-2 rounded-lg border-0 bg-transparent px-2 py-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:bg-muted [&>b]:grid [&>b]:text-sm [&>b]:leading-tight [&>b]:whitespace-nowrap [&>b]:tabular-nums [&>b_small]:text-2xs [&>b_small]:font-semibold [&>b_small]:text-muted-foreground';
+  'grid min-h-12 w-full grid-cols-cita items-center gap-2 rounded-md border-0 bg-transparent px-2 py-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:bg-muted [&>b]:grid [&>b]:text-sm [&>b]:leading-tight [&>b]:whitespace-nowrap [&>b]:tabular-nums [&>b_small]:text-xs [&>b_small]:font-semibold [&>b_small]:text-muted-foreground';
 export const CITA_T =
   'grid min-w-0 [&>*]:truncate [&_strong]:text-sm [&_small]:text-xs [&_small]:text-muted-foreground';
 
 /** Píldora de estado de una cita (colores semánticos, letra legible en claro y oscuro). */
-const EST = 'rounded-full px-2 py-0.5 text-2xs font-bold capitalize pildora-cita';
+const EST = 'rounded-full px-2 py-0.5 text-xs font-bold capitalize pildora-cita';
 export const estadoCita = (e: string) =>
   `${EST} ${
     e === 'alto' ? 'bg-destructive/12 text-destructive-texto'
@@ -71,7 +63,7 @@ export const estadoCita = (e: string) =>
 export const LECTURA =
   'grid min-w-0 content-start gap-4 p-4 lg:p-6 [&_h3]:m-0 [&_h3]:flex [&_h3]:items-center [&_h3]:gap-2 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-foreground [&_h3_svg]:size-4 [&_h3_svg]:text-muted-foreground';
 export const LECTURA_FILA =
-  'grid grid-cols-lectura items-center gap-2 [&>svg]:size-8 [&>svg]:rounded-md [&>svg]:bg-primary/12 [&>svg]:p-2 [&>svg]:text-foreground [&>span]:grid [&>span]:min-w-0 [&_small]:text-2xs [&_small]:text-muted-foreground [&_b]:text-base [&_b]:text-foreground [&_em]:text-xs [&_em]:not-italic [&_em]:text-muted-foreground';
+  'grid grid-cols-lectura items-center gap-2 [&>svg]:size-8 [&>svg]:rounded-md [&>svg]:bg-primary/12 [&>svg]:p-2 [&>svg]:text-foreground [&>span]:grid [&>span]:min-w-0 [&_small]:text-xs [&_small]:text-muted-foreground [&_b]:text-base [&_b]:text-foreground [&_em]:text-xs [&_em]:not-italic [&_em]:text-muted-foreground';
 
 /** Tarjetas de Explorar y Tus módulos. */
 export const MINI =
@@ -79,14 +71,18 @@ export const MINI =
 
 /** Frase de estado: tarjeta suave del acento con su ícono relleno y la acción. */
 export const FRASE =
-  'flex flex-wrap items-center gap-4 rounded-2xl border border-primary/25 bg-primary/8 p-4 [&>p]:m-0 [&>p]:max-w-160 [&>p]:flex-1 [&>p]:basis-72 [&>p]:text-sm [&>p]:leading-normal [&>p]:text-foreground [&>p_span]:text-muted-foreground';
+  'flex flex-wrap items-center gap-x-4 gap-y-2 [&>p]:m-0 [&>p]:max-w-160 [&>p]:flex-1 [&>p]:basis-72 [&>p]:text-sm [&>p]:leading-normal [&>p]:text-foreground [&>p_span]:text-muted-foreground';
+/** Frase de estado sin caja (31-dic-2026): una línea de lectura bajo la cabecera, no otra tarjeta que compita con las cifras. */
 export const FRASE_ICO =
-  'grid size-8.5 flex-none place-items-center rounded-lg bg-primary bg-degradado text-primary-foreground [&_svg]:size-4';
+  'grid size-8 flex-none place-items-center rounded-lg bg-muted text-foreground max-sm:hidden [&_svg]:size-4';
+
+/** Accesos rápidos del perfil: botones con nombre en una fila que se desliza si no caben. */
+export const ACCESOS = 'm-0 flex list-none gap-2 overflow-x-auto p-0 py-1 -my-1 scroll-oculto [&>li]:flex-none';
 
 /** «Lo urgente»: fila deslizable de alertas; cada una con el color de su nivel. */
-export const COLA = 'm-0 flex list-none snap-x snap-proximity gap-2 overflow-x-auto py-1 scroll-oculto [&>li]:max-w-full [&>li]:flex-none [&>li]:snap-start';
+export const COLA = 'm-0 flex list-none snap-x snap-proximity gap-2 overflow-x-auto py-1 -my-1 scroll-oculto [&>li]:max-w-full [&>li]:flex-none [&>li]:snap-start';
 const URG =
-  'inline-flex min-h-11 pointer-coarse:min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-2xl border bg-card px-3 py-2 text-sm text-foreground transition dur-panel ease-rebote hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:hover:-translate-y-px [&>svg]:size-4 [&>svg]:flex-none [&>svg:last-child]:size-3.5 [&>svg:last-child]:text-muted-foreground [&_b]:tabular-nums [&>span]:grid [&>span]:min-w-0 [&>span]:text-left [&>span]:leading-tight [&_small]:truncate [&_small]:text-2xs [&_small]:font-medium [&_small]:text-muted-foreground';
+  'inline-flex min-h-11 pointer-coarse:min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm text-foreground transition dur-panel ease-rebote hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:hover:-translate-y-px [&>svg]:size-4 [&>svg]:flex-none [&>svg:last-child]:size-3.5 [&>svg:last-child]:text-muted-foreground [&_b]:tabular-nums [&>span]:grid [&>span]:min-w-0 [&>span]:text-left [&>span]:leading-tight [&_small]:truncate [&_small]:text-xs [&_small]:font-medium [&_small]:text-muted-foreground';
 export const urgente = (nivel: 'danger' | 'warning' | 'info') =>
   `${URG} ${
     nivel === 'danger' ? 'border-destructive/30 [&>svg:first-child]:text-destructive [&_b]:text-destructive-texto'
@@ -96,7 +92,7 @@ export const urgente = (nivel: 'danger' | 'warning' | 'info') =>
 
 /** «Hoy»: cifras en línea (sin cajas dentro de la tarjeta, UI #13). */
 export const HOY_CIFRAS =
-  'grid grid-cols-cifras-hoy gap-2 [&>div]:grid [&>div]:min-w-0 [&>div]:gap-0.5 [&>div]:border-s-2 [&>div]:border-border [&>div]:px-2 [&>div]:py-1 [&_b]:text-lg [&_b]:font-extrabold [&_b]:text-foreground [&_b]:tabular-nums [&_b]:wrap-anywhere [&_span]:text-2xs [&_span]:text-muted-foreground [&_em]:block [&_em]:font-bold [&_em]:not-italic';
+  'grid grid-cols-cifras-hoy gap-2 [&>div]:grid [&>div]:min-w-0 [&>div]:gap-1 [&>div]:border-s-2 [&>div]:border-border [&>div]:px-2 [&>div]:py-1 [&_b]:text-lg [&_b]:font-extrabold [&_b]:text-foreground [&_b]:tabular-nums [&_b]:wrap-anywhere [&_span]:text-xs [&_span]:text-muted-foreground [&_em]:block [&_em]:font-bold [&_em]:not-italic';
 export const SUBE = 'text-ok-texto', BAJA = 'text-destructive-texto';
 
 /** Bullet chart de la meta: rangos detrás, la barra del valor y la marca de la meta. */
@@ -104,7 +100,7 @@ export const BALA_PISTA = 'block h-3.5 w-full overflow-hidden rounded-md bg-dest
 
 /** Cuentas y saldos: cada cuenta en su línea con su barra, sin cajas dentro de la tarjeta. */
 export const CUENTAS =
-  'm-0 grid list-none p-0 [&>li]:grid [&>li]:grid-cols-cuenta [&>li]:items-center [&>li]:gap-x-2 [&>li]:gap-y-0.5 [&>li]:border-b [&>li]:border-border [&>li]:py-2 [&>li]:text-sm [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_li>span]:grid [&_li>span]:min-w-0 [&_li>span]:wrap-anywhere [&_small]:text-2xs [&_small]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums [&>li:last-child]:grid-cols-contenido-accion [&>li:last-child]:border-b-0 [&>li:last-child]:font-extrabold';
+  'm-0 grid list-none p-0 [&>li]:grid [&>li]:grid-cols-cuenta [&>li]:items-center [&>li]:gap-x-2 [&>li]:gap-y-0.5 [&>li]:border-b [&>li]:border-border [&>li]:py-2 [&>li]:text-sm [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_li>span]:grid [&_li>span]:min-w-0 [&_li>span]:wrap-anywhere [&_small]:text-xs [&_small]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums [&>li:last-child]:grid-cols-contenido-accion [&>li:last-child]:border-b-0 [&>li:last-child]:font-extrabold';
 
 /** La barra del saldo de cada cuenta (un SVG dentro: el ancho sale del dato sin estilo en línea). */
 export const BARRA_CUENTA = 'col-span-2 col-start-2 block h-1 w-full overflow-hidden rounded-xs bg-muted';
@@ -119,7 +115,7 @@ export const MOD_V =
 export const MOD_RESTO =
   'grid gap-1 text-xs text-muted-foreground [&>span]:flex [&>span]:items-baseline [&>span]:justify-between [&>span]:gap-2 [&_b]:whitespace-nowrap [&_b]:text-foreground [&_b]:tabular-nums';
 export const MOD_KPIS =
-  'm-0 grid list-none p-0 [&>li]:grid [&>li]:grid-cols-kpi-mod [&>li]:items-center [&>li]:gap-2 [&>li]:border-b [&>li]:border-border [&>li]:py-2 [&>li:last-child]:border-b-0 [&>li]:text-sm [&>li]:text-foreground [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_b]:tabular-nums [&_small]:text-2xs [&_small]:font-bold';
+  'm-0 grid list-none p-0 [&>li]:grid [&>li]:grid-cols-kpi-mod [&>li]:items-center [&>li]:gap-2 [&>li]:border-b [&>li]:border-border [&>li]:py-2 [&>li:last-child]:border-b-0 [&>li]:text-sm [&>li]:text-foreground [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_b]:tabular-nums [&_small]:text-xs [&_small]:font-bold';
 
 /* ── C-dsh3: página, estados, e-CF, Mi panel y Panel principal ── */
 
@@ -129,7 +125,7 @@ export const MOD_KPIS =
  */
 export const PAGINA = 'pagina-panel min-w-0';
 export const PANEL =
-  'bloques-diferidos entrada-dash min-w-0 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:self-start print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
+  'bloques-diferidos entrada-dash min-w-0 [&>*]:max-w-full [&>*]:min-w-0 print:[&_.ck-conm]:hidden';
 export const DIAG =
   'mt-2 mb-0 text-xs text-muted-foreground [&_summary]:cursor-pointer [&_summary]:font-bold [&_ul]:mt-1 [&_ul]:mb-0 [&_ul]:pl-4.5';
 
@@ -139,10 +135,10 @@ export const FALLO =
 
 /** e-CF: 5 cifras con el color de su estado, sin cajas dentro de la tarjeta. */
 export const ECF_AVISO =
-  'm-0 flex items-start gap-2 rounded-md bg-aviso/12 px-3 py-2 text-sm text-aviso-texto [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none';
-export const ECF_CIFRAS = 'm-0 grid grid-cols-cifras-ecf list-none gap-1 p-0';
+  'm-0 flex items-start gap-2 rounded-md bg-aviso/12 p-2 text-sm text-aviso-texto [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none';
+export const ECF_CIFRAS = 'm-0 grid grid-cols-cifras-ecf list-none gap-2 p-0';
 const ECF_CIFRA =
-  'grid grid-cols-ecf items-center gap-x-2 border-s-3 px-2.5 py-1.5 [&_svg]:row-span-2 [&_svg]:size-4.5 [&_b]:text-2xl [&_b]:leading-tight [&_b]:font-extrabold [&_b]:tabular-nums [&_span]:text-xs [&_span]:text-muted-foreground';
+  'grid grid-cols-ecf items-center gap-x-2 border-s-3 p-2 [&_svg]:row-span-2 [&_svg]:size-4.5 [&_b]:text-2xl [&_b]:leading-tight [&_b]:font-extrabold [&_b]:tabular-nums [&_span]:text-xs [&_span]:text-muted-foreground';
 export const cifraEcf = (t: 'ok' | 'info' | 'warn' | 'danger' | 'muted') =>
   `${ECF_CIFRA} ${
     t === 'ok' ? 'border-ok [&_svg]:text-ok'
@@ -151,7 +147,7 @@ export const cifraEcf = (t: 'ok' | 'info' | 'warn' | 'danger' | 'muted') =>
     : t === 'danger' ? 'border-destructive [&_svg]:text-destructive'
     : 'border-muted-foreground [&_svg]:text-muted-foreground'
   }`;
-export const ECF_PIE = 'm-0 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground [&_b]:text-foreground [&_b]:tabular-nums';
+export const ECF_PIE = 'm-0 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground [&_b]:text-foreground [&_b]:tabular-nums';
 
 /** Listas de «Mi panel» y de «Panel principal»: una fila por sección; las ocultas o sin permiso, en gris. */
 export const LISTA_PANEL = 'mt-2 mb-2 grid list-none p-0';

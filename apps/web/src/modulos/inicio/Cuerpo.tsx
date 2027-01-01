@@ -87,7 +87,7 @@ function Hoy({ a, d, privado, junto }: { a: AgendaDash; d: DatosDash; privado: b
         {fi && <div><b>{oculto(privado, moneyCorto(fi.hoy.v))}</b><span>cobrado hoy{fi.hoy.delta !== null && !privado &&
           <em className={fi.hoy.delta >= 0 ? SUBE : BAJA}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % frente a ayer</em>}</span></div>}
       </div>
-      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {fi.proyectado.n === 1 ? '1 cita agendada' : `${nf(fi.proyectado.n)} citas agendadas`} por {oculto(privado, moneyCorto(fi.proyectado.t))}</p>}
+      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-2 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {fi.proyectado.n === 1 ? '1 cita agendada' : `${nf(fi.proyectado.n)} citas agendadas`} por {oculto(privado, moneyCorto(fi.proyectado.t))}</p>}
       {a.proximas.length ? (
         <ol className="m-0 grid list-none gap-1 p-0">
           {a.proximas.map((c) => {
@@ -106,7 +106,7 @@ function Hoy({ a, d, privado, junto }: { a: AgendaDash; d: DatosDash; privado: b
       ) : <p className={VACIO}><Icono n="calendar-check" />No hay citas próximas por atender.</p>}
       {!!a.riesgo.length && (
         <div className="grid gap-2 border-t border-border pt-2">
-          <h4 className="m-0 flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-foreground [&_svg]:size-4 [&_svg]:text-aviso [&_small]:font-semibold [&_small]:text-muted-foreground"><Icono n="phone" />Mañana: llamar primero <small>riesgo de no venir</small></h4>
+          <h4 className="m-0 flex flex-wrap items-center gap-2 text-sm font-extrabold text-foreground [&_svg]:size-4 [&_svg]:text-aviso [&_small]:font-semibold [&_small]:text-muted-foreground"><Icono n="phone" />Mañana: llamar primero <small>riesgo de no venir</small></h4>
           <ul className="m-0 grid list-none gap-1 p-0">
             {a.riesgo.map((r) => (
               <li key={r.id}>
@@ -143,7 +143,7 @@ function Bala({ titulo, valor, meta, max, unidad, menosEsMejor, privado = false 
         <rect className="fill-foreground" y="4" width={pct(valor)} height="6" rx="2" />
         <svg x={pct(meta)} overflow="visible"><rect className="fill-primary" x="-2" y="1" width="3" height="12" rx="1" /></svg>
       </svg>
-      <small className="flex justify-between text-2xs text-muted-foreground"><span>0</span><span>Meta {fmtv(meta)}</span></small>
+      <small className="flex justify-between text-xs text-muted-foreground"><span>0</span><span>Meta {fmtv(meta)}</span></small>
     </TarjetaCifra>
   );
 }

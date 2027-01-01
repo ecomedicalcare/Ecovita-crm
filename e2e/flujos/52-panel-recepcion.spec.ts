@@ -23,7 +23,9 @@ test('marca la llegada y confirma la cita de mañana sin salir del panel', async
     await page.addLocatorHandler(terminos, () => terminos.click());
     await entrar(page);
     await page.goto('/');
-    await page.getByRole('tab', { name: 'Recepción' }).click();
+    // «Ver como» es un botón con menú en la fila del período (31-dic-2026)
+    await page.getByRole('button', { name: /^Ver como/ }).click();
+    await page.getByRole('menuitem', { name: 'Recepción' }).click();
     // Solo lo suyo: los números del centro no salen
     await expect(page.getByRole('heading', { level: 2, name: /^Por cobrar antes de atender/ })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole('tab', { name: 'Hoy' })).toHaveCount(0);

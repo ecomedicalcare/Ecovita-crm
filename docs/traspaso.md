@@ -210,6 +210,17 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-dic-2026)
 
+> **Corte lim-2 HECHO (30-dic) y envíos en producción (31-dic).** Ecognia corre en https://ecognia.ecomedicc.do con la base
+> `db_ab9605_ecognia` (copia de `ecotest`, vaciada: 149 tablas, quedan los 262 pacientes reales). Respaldo
+> `ecotest-30dic.dump` en la PC de Carlos; `ecotest` intacta hasta el 6-ene; carpeta `pacs` apartada en
+> `_respaldo-corte-30dic` por FTP. Correo: Brevo (principal) + Mailjet (respaldo, cambio automático) en Configuración ›
+> Correo SMTP; DKIM de los dos en Cloudflare. Cron: cron-job.org llama `POST /api/cron/agenda` cada 30 min con
+> `X-Cron-Key`; `.github/workflows/tareas-programadas.yml` queda de respaldo (GitHub lo corre cada ~8 h). Envíos
+> automáticos ENCENDIDOS. Pendiente: quitar el bloque `DB_*` del `.env.production`, borrar `ecotest` desde el 6-ene,
+> detener el sitio `crm` (medicrm, solo pruebas; no borrarlo sin ver su carpeta), SMS/WhatsApp cuando Carlos lo pida.
+> Trampa: `tools/iisnode-server.js` usa la PRIMERA aparición de cada variable del `.env`; `DROP OWNED` borra el esquema
+> `public` (crearlo antes de `pg_restore`).
+
 > **`map-1` · Vista aplicaciones (30-dic).** Preferencia `navegacion` (`lateral` | `apps`) en Personalizar › Menú, `data-nav`
 > en `<html>` desde `prepintado.ts`, `marco/navegacion.ts` (`useNavegacion`, `ponerNavegacion`, que pasa por
 > `usePreferencias`). Celular: con `lateral` la 5.ª pestaña es «Menú» (abre el cajón); con `apps`, «Apps» y el botón del
@@ -231,8 +242,14 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **map-4 piloto (31-dic, Carlos aprobó la maqueta «menú propio como Odoo»):** en la vista aplicaciones un módulo con
 > menú propio muestra arriba sus secciones, Informes, Configuración y su acción principal (`marco/apps/menuPropio.ts`,
 > `MenuPropioBarra.tsx`); el nombre ▾ abre los vecinos y en el celular lo abre el título (`abrirMenuModulo.ts`, perezoso).
-> Hechos: Facturación y Agenda (`?nueva=1` abre la cita; la vista sigue a `?vista` y a `location.key`). Configuración
-> enlaza `/configuracion/<área>?s=<sección>`. Siguiente: Pacientes, que antes necesita sus filtros en la URL (flujo 77).
+> Hechos: Facturación, Agenda (`?nueva=1` abre la cita; la vista sigue a `?vista` y a `location.key`) y Pacientes
+> (`?chip=` y `?nuevo=1`, `pacientes/useUrlPacientes.ts`). Configuración enlaza `/configuracion/<área>?s=<sección>`.
+> Historia clínica (`?vista=` queda en la dirección, `?crear=1`, `?atender=1`), Certificados y Médico-legales
+> (`?estado=`, `?nuevo=1`). Recetas y Órdenes (`?pestana` en las
+> dos, `?nueva=`). Compras, Tesorería y Contabilidad (`?tab=`;
+> `accion` es opcional). Inventario, Contactos, Reportes, PACS, Nómina, Tareas, Consultorio, Médicos,
+> Usuarios, Perfil, Evaluación médica, Vademécum e Ítems. Los de una sola pantalla siguen con la barra de vecinos. «Más ▾» en tablet (useDesborde.ts) y
+> PestanasGoo avisa «crm:url» para que el menú marque la sección; la barra copia el relleno de la .ck-page (flujo 77).
 
 > **`av-1…av-7` · Avisos al celular (30-dic, PR #663).** Plan `docs/plan-avisos-tiempo-real.md`. Permisos `puede_avisos_*`,
 > Perfil › Avisos, Configuración › Avisos al equipo, Web Push, Inicio › En vivo, avisos de cobros, anulaciones, notas de
@@ -245,8 +262,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
 >
-> **`eco-21` · Memoria y guías de Eco (30-dic, en muestra).** Eco recuerda cómo trabaja cada persona (`eco/memoria.ts`) y la IA sigue las guías
-> de la clínica (`eco/guias.ts`, Configuraciones › Asistente IA › IA de pago). Migración 179. Espera el sí de Carlos con el video.
+> **`eco-21` · Memoria y guías de Eco (31-dic).** Eco recuerda cómo trabaja cada persona (`eco/memoria.ts`) y la IA sigue las guías
+> de la clínica (`eco/guias.ts`, Configuraciones › Asistente IA › IA de pago). Migración 179. Aprobada por Carlos el 31-dic; falta probarla con su clave de Claude. PR #667.
 >
 > **`mov-2`, `mov-8` · Transiciones delicadas (29/30-dic, PR #652, #666, #668).** Auditores MOT/VIS; fundido de 150 ms solo al
 > volver a un módulo ya visto (`marco/cruce.ts`, `CRUCE = false` lo quita; cambia en parte lo que Carlos decidió el 27-dic);

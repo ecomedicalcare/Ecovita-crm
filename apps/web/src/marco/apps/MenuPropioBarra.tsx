@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BotonEnlace, IconoLucide, abrirMenu } from '@/kit';
 import { cn } from '@/lib/utils';
@@ -8,6 +9,7 @@ import { IconoApp } from './IconoApp';
 import { itemsEntradas, itemsVecinos } from './itemsMenu';
 import { esActual, type MenuPropio } from './menuPropio';
 import { nombreCorto } from './nombres';
+import { useDesborde } from './useDesborde';
 
 /**
  * Menú propio del módulo en la vista aplicaciones (map-4; maqueta aprobada por Carlos el 31-dic-2026): botón de todas las
@@ -15,7 +17,17 @@ import { nombreCorto } from './nombres';
  * Configuración, y la acción principal a la derecha. Solo en tablet y escritorio; en el celular lo abre el título.
  */
 export function MenuPropioBarra({ actual, menu, area }: { actual: ModuloCrm; menu: MenuPropio; area: AreaBarra | null }) {
-  const { pathname, search } = useLocation();
+  const { pathname, search: deRuta } = useLocation();
+  // Las pestañas del kit cambian la dirección con replaceState (sin avisar al router): «crm:url» vuelve a leerla
+  const [search, setSearch] = useState(deRuta);
+  useEffect(() => {
+    setSearch(location.search);
+    const leer = () => setSearch(location.search);
+    window.addEventListener('crm:url', leer);
+    return () => window.removeEventListener('crm:url', leer);
+  }, [deRuta]);
+  const { zona, mas, caben } = useDesborde(menu.entradas.length);
+  const fuera = menu.entradas.slice(caben);
   const nombre = nombreCorto(actual.k, actual.l);
   const vecinos = itemsVecinos(area, pathname, menu.entradas);
   return (
@@ -30,17 +42,19 @@ export function MenuPropioBarra({ actual, menu, area }: { actual: ModuloCrm; men
           <IconoLucide n="chevron-down" />
         </button>
       ) : (
-        <span className="flex shrink-0 items-center gap-2 px-3 text-sm font-semibold text-foreground">
+        <span className="flex shrink-0 items-center gap-2 px-4 text-sm font-semibold text-foreground">
           <IconoApp clave={actual.k} icono={actual.i} chico />
           {nombre}
         </span>
       )}
-      <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
-      {menu.entradas.map((e) => {
+      <span aria-hidden className="mx-2 h-6 w-px shrink-0 bg-border" />
+      <div ref={zona} className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+      {menu.entradas.map((e, i) => {
+        const oculta = i >= caben ? 'hidden' : undefined;
         if (!('items' in e)) {
           const activo = esActual(e.href, pathname, search);
           return (
-            <Link key={e.href} to={e.href} className={cn(ENLACE, activo && ACTIVO)} aria-current={activo ? 'page' : undefined}>
+            <Link key={e.href} data-entrada to={e.href} className={cn(ENLACE, activo && ACTIVO, oculta)} aria-current={activo ? 'page' : undefined}>
               <IconoLucide n={e.i} />
               {e.l}
             </Link>
@@ -48,13 +62,22 @@ export function MenuPropioBarra({ actual, menu, area }: { actual: ModuloCrm; men
         }
         const activo = e.items.some((x) => esActual(x.href, pathname, search));
         return (
-          <button key={e.l} type="button" className={cn(ENLACE, activo && ACTIVO)} aria-haspopup="menu" onClick={(ev) => abrirMenu(ev.currentTarget, itemsEntradas(e.items, pathname, search))}>
+          <button key={e.l} data-entrada type="button" className={cn(ENLACE, activo && ACTIVO, oculta)} aria-haspopup="menu" onClick={(ev) => abrirMenu(ev.currentTarget, itemsEntradas(e.items, pathname, search))}>
             <IconoLucide n={e.i} />
             {e.l}
             <IconoLucide n="chevron-down" />
           </button>
         );
       })}
+      {fuera.length > 0 && (
+        <button ref={mas} type="button" className={cn(ENLACE, fuera.some((e) => ('items' in e ? e.items : [e]).some((x) => esActual(x.href, pathname, search))) && ACTIVO)}
+          aria-haspopup="menu" onClick={(ev) => abrirMenu(ev.currentTarget, itemsEntradas(fuera, pathname, search))}>
+          <IconoLucide n="ellipsis" />
+          Más
+          <IconoLucide n="chevron-down" />
+        </button>
+      )}
+      </div>
       {menu.accion && (
         <BotonEnlace href={menu.accion.href} variante="primary" icono={menu.accion.i} className="ml-auto shrink-0">
           {menu.accion.l}

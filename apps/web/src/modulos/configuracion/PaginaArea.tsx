@@ -70,13 +70,14 @@ export default function PaginaArea() {
   return (
     <Pagina>
       <CabeceraPagina icono={a.espera ? 'hourglass' : s.icono} sub={a.espera ? a.desc : s.desc}
-        titulo={<>{a.titulo} <span className="mx-0.5 font-semibold text-muted-foreground" aria-hidden="true">/</span> <span className="text-muted-foreground">{a.espera ? 'En espera' : s.titulo}</span></>}
+        titulo={<>{a.titulo} <span className="mx-1 font-semibold text-muted-foreground" aria-hidden="true">/</span> <span className="text-muted-foreground">{a.espera ? 'En espera' : s.titulo}</span></>}
         acciones={<BotonEnlace variante="ghost" tamano="sm" icono="layout-grid" href="/configuracion">Centro</BotonEnlace>} />
       {a.espera ? <EnEspera a={a} /> : <>
         {/* PestanasGoo para 3 secciones o más; con 2, Alternar (reglas del kit) */}
         {a.secciones.length > 2 ? <div className="min-w-0" onPointerOver={intencion} onFocus={intencion}><PestanasGoo etiqueta={`Secciones de ${a.titulo}`} pestanas={pest} activa={s.clave} onCambiar={elegir} /></div>
           : a.secciones.length === 2 && <Alternar className="self-start" etiqueta={`Secciones de ${a.titulo}`} valor={s.clave} onCambiar={elegir} opciones={pest.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))} />}
-        <div role="tabpanel" className="bloques-diferidos flex min-w-0 flex-col gap-4">
+        {/* 24 px entre tarjetas, como entre los grupos de adentro (E2, auditoría del 31-dic-2026) */}
+        <div role="tabpanel" className="bloques-diferidos flex min-w-0 flex-col gap-6">
           {!puede ? <SinPermiso s={s} permitidas={permitidas} />
             : a.clave === 'nomina' ? <Suspense fallback={<Cargando />}><ConfigNomina tab={s.tab} /></Suspense>
             : a.clave === 'empresa' ? <Suspense fallback={<Cargando />}><Empresa s={s} /></Suspense>

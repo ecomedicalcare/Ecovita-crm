@@ -36,8 +36,8 @@ function Soap({ s }: { s: Seccion }) {
       <div className="grid min-w-0 grid-cols-cfg-tipos gap-4">{SECS.map(([k, titulo, ico]) => {
         const f = frasesDeTexto(txt[k] ?? '');
         return (
-          <div key={k} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-k/30 bg-k/5 p-3" style={{ ['--k' as string]: COLOR[k] }}>
-            <div className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-k [&_svg]:size-4"><Icono n={ico} /> {titulo}</span>
+          <div key={k} className="flex min-w-0 flex-col gap-2 rounded-md border border-k/30 bg-k/5 p-4" style={{ ['--k' as string]: COLOR[k] }}>
+            <div className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-2 text-sm font-extrabold text-k [&_svg]:size-4"><Icono n={ico} /> {titulo}</span>
               <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => cambiar(k, frasesATexto(sug[k]))} title="Volver a las frases sugeridas">Sugeridas</Boton></div>
             <CampoArea claseEntrada="min-h-40 text-sm leading-normal" rows={7} maxLength={9000} value={txt[k] ?? ''} onChange={(e) => cambiar(k, e.target.value)} aria-label={`Frases de ${titulo}`} />
             <div className="flex flex-wrap items-center gap-1">{Object.keys(f).map((e) => <span key={e} title={f[e]} className="rounded-full bg-k/12 px-2 py-0.5 text-2xs font-bold text-k">{e}</span>)}<small className="ml-auto text-2xs text-muted-foreground">{Object.keys(f).length}/20</small></div>

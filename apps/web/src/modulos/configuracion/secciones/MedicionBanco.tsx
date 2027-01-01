@@ -33,7 +33,7 @@ export function MedicionBanco({ bloqueado }: { bloqueado: string }) {
       {bloqueado && <p className="m-0 text-xs text-muted-foreground">{bloqueado}</p>}
       <Boton className="self-start" variante="soft" icono="flask-conical" ocupado={ocupado} disabled={!!bloqueado || corriendo} onClick={() => void medir()}>{corriendo ? 'Midiendo…' : 'Medir ahora'}</Boton>
       {ult && (
-        <section className="grid gap-4 rounded-xl border border-border p-4" aria-label="Última medición">
+        <section className="grid gap-4 rounded-md border border-border p-4" aria-label="Última medición">
           <header className="flex flex-wrap items-center gap-4">
             <b className="text-2xl tabular-nums">{ult.aprobados}<span className="text-base font-normal text-muted-foreground"> de {ult.total}</span></b>
             <span className="grid min-w-40 flex-1 gap-1">
@@ -46,7 +46,7 @@ export function MedicionBanco({ bloqueado }: { bloqueado: string }) {
           </header>
           {fallos.length > 0 && <ul className="m-0 grid list-none gap-2 p-0" aria-label="Casos que fallaron">
             {fallos.map((r) => (
-              <li key={r.id} className="grid gap-1 rounded-lg bg-muted p-2 pl-4 text-sm">
+              <li key={r.id} className="grid gap-1 rounded-md bg-muted p-2 text-sm">
                 <span className="flex flex-wrap items-center gap-2"><b>{r.tipo}</b><Insignia tono="neutro">{r.clase === 'normal' ? 'Normal' : 'Con hallazgo'}</Insignia></span>
                 <small className="text-xs text-muted-foreground">{r.error ? `Error del proveedor: ${r.error}` : r.fallas.map((f) => f.detalle).join(' · ')}</small>
               </li>))}

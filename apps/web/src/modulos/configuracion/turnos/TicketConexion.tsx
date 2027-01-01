@@ -37,15 +37,15 @@ export function Ticket({ t, d }: { t: BorradorTv; d: DatosTurnos }) {
         </GrupoOpciones>
         <Campo etiqueta="Mensaje" maxLength={160} value={a.tv_ticket_mensaje} onChange={(e) => t.poner('tv_ticket_mensaje', e.target.value)} />
         <Campo etiqueta="Pie del ticket" maxLength={80} value={a.tv_ticket_pie} onChange={(e) => t.poner('tv_ticket_pie', e.target.value)} />
-        <details className="text-sm [&>summary]:cursor-pointer [&>summary]:py-1.5 [&>summary]:font-bold"><summary>Cómo dejar lista la impresora térmica</summary>
-          <ol className="m-0 mt-2 flex flex-col gap-1 pl-5 leading-relaxed text-muted-foreground">
+        <details className="text-sm [&>summary]:cursor-pointer [&>summary]:py-2 [&>summary]:font-bold"><summary>Cómo dejar lista la impresora térmica</summary>
+          <ol className="m-0 mt-2 flex flex-col gap-1 pl-6 leading-relaxed text-muted-foreground">
             <li>Instala la impresora en la PC de recepción con su controlador y, en sus preferencias, elige el papel de <b>80 mm</b> (o 58 mm) y márgenes en 0.</li>
             <li>Imprime un ticket desde la Agenda: en el diálogo de Chrome elige la térmica, <b>Márgenes: Ninguno</b> y quita «Encabezados y pies de página». Chrome lo recuerda.</li>
             <li>Para que salga <b>sin preguntar</b>: deja la térmica como predeterminada y abre Ecognia con un acceso directo de Chrome que termine en <code>--kiosk-printing</code>.</li>
           </ol></details>
       </div>
       <div className={PREVIA}><h3 className={SUBTITULO}>Vista previa · en vivo</h3>
-        <iframe title="Vista previa del ticket de turno" className="h-120 w-full rounded-xl border border-border bg-papel" sandbox="" srcDoc={html} /></div>
+        <iframe title="Vista previa del ticket de turno" className="h-120 w-full rounded-md border border-border bg-papel" sandbox="" srcDoc={html} /></div>
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function Conexion({ d, onToken }: { d: DatosTurnos; onToken: (t: string) 
             <Boton variante="danger" icono="refresh-cw" ocupado={ocupado} onClick={() => void generar()}>Cambiar enlace</Boton></div></>
           : <div className="flex flex-col items-start gap-2"><h3 className={SUBTITULO}>Enlace para conectar el TV o la tablet</h3><Boton variante="soft" icono="link" ocupado={ocupado} onClick={() => void generar()}>Generar enlace de la pantalla</Boton></div>}
       </div>
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-3 [&>div]:flex [&>div]:flex-col [&>div]:gap-1 [&>div]:rounded-xl [&>div]:bg-muted/60 [&>div]:px-3 [&>div]:py-3 [&>div]:text-sm [&_span]:text-muted-foreground">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3 [&>div]:flex [&>div]:flex-col [&>div]:gap-1 [&>div]:rounded-md [&>div]:bg-muted/60 [&>div]:p-4 [&>div]:text-sm [&_span]:text-muted-foreground">
         <div><b>Smart TV</b><span>Abre el enlace en el navegador del TV. Doble toque o «OK» → pantalla completa.</span></div>
         <div><b>Chromecast · Google TV · Fire TV</b><span>Abre el enlace en su navegador (Chrome si lo tiene) o, desde Chrome en tu equipo, menú ⋮ → Transmitir.</span></div>
         <div><b>Tablet o mini PC por HDMI</b><span>Abre el enlace y haz doble toque para pantalla completa. La opción más confiable para la voz.</span></div>

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { useNavegacion } from '@/marco/navegacion';
 import type { EvalFila } from '@ecovita/shared';
 import { AccionesCabecera, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, EstadoCarga, FalloLinea, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, hayCapaAbierta, nf, useYaAbierto, type ItemMenu } from '@/kit';
 import { Actualizado } from '@/components/ecognia/Actualizado';
@@ -39,6 +40,9 @@ export default function PaginaEvaluaciones() {
   const [hist, setHist] = useState<PedidoHistoria | null>(null);
   const [nueva, setNueva] = useState(false);
   const [agenda, setAgenda] = useState(false);
+  // map-4: «Nueva evaluación» del menú propio llega como ?nueva=1
+  const { key } = useLocation(), enApps = useNavegacion() === 'apps';
+  useEffect(() => { if (sp.has('nueva')) { setNueva(true); setSp((s) => { s.delete('nueva'); return s; }, { replace: true }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const yaHist = useYaAbierto(!!hist), yaNueva = useYaAbierto(nueva), yaAgenda = useYaAbierto(agenda);
   const { datos: op, error: opErr, recargar: opRe } = useConsulta(api.CLAVE_OPC, api.opciones);
   const kp = api.clavePulso(f);
@@ -87,7 +91,7 @@ export default function PaginaEvaluaciones() {
     <Pagina>
       <CabeceraPagina icono="stethoscope" titulo="Evaluación médica" sub="Evaluaciones generales y de salud ocupacional, con su vigencia y su envío a pacientes y empresas."
         acciones={<AccionesCabecera celular={[]} mas={masivas} etiquetaMas="Más opciones">
-          {p.crear && <Boton variante="primary" icono="plus" onClick={() => setNueva(true)}>Nueva evaluación</Boton>}
+          {p.crear && !enApps && <Boton variante="primary" icono="plus" onClick={() => setNueva(true)}>Nueva evaluación</Boton>}
         </AccionesCabecera>} />
       <FranjaResumen tarjetas titulo="Resumen de evaluaciones" cifras={cifrasEval(pul, irTab)}
         pestanas={<PestanasGoo etiqueta="Estado de la evaluación" activa={f.tab || 'todas'} onCambiar={(v) => poner({ tab: v })}

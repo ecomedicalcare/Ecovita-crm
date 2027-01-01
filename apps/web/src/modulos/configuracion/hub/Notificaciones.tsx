@@ -37,15 +37,15 @@ export function Notificaciones() {
     <MarcoSeccion s={s} titulo="notificaciones">{() => {
       const e = s.d!.extra as Info, tot = Object.values(e.mes).reduce((a, x) => a + x.n, 0);
       return <>
-        <section className={VISTAZO} aria-label="De un vistazo">
+        <section className={cn(VISTAZO, 'items-start')} aria-label="De un vistazo">
           <div className={cn(CELDA, 'gap-2')}><small>Canales · toca para activar o desactivar</small><div className="flex flex-wrap gap-2">{CANALES.map(([k, c, ic, t]) => { const on = s.b<boolean>(k); return (
-            <button key={k} type="button" className={cn('flex min-w-0 flex-1 basis-20 flex-col items-center gap-0.5 rounded-xl border px-1.5 py-2 transition-colors [&_b]:text-xs [&_em]:text-2xs [&_em]:not-italic [&_svg]:size-4', !on ? 'border-border bg-muted/60 text-muted-foreground' : e.listo[c] ? 'border-transparent bg-primary text-primary-foreground' : 'border-transparent bg-aviso text-white')} aria-pressed={on} onClick={() => s.poner(k, !on)}
+            <button key={k} type="button" className={cn('flex min-w-0 flex-1 basis-20 flex-col items-center gap-1 rounded-md border p-2 transition-colors [&_b]:text-xs [&_em]:text-2xs [&_em]:not-italic [&_svg]:size-4', !on ? 'border-border bg-muted/60 text-muted-foreground' : e.listo[c] ? 'border-transparent bg-primary text-primary-foreground' : 'border-aviso/50 bg-aviso/12 text-aviso-texto')} aria-pressed={on} onClick={() => s.poner(k, !on)}
               title={!e.listo[c] ? 'Falta configurar sus credenciales' : ''}><Icono n={ic} /><b>{t}</b><em>{!on ? 'Inactivo' : e.listo[c] ? 'Listo' : 'Sin configurar'}</em></button>); })}</div></div>
           <div className={CELDA}><small>Enviados este mes</small><b>{nf(tot)}</b><ListaBarras etiqueta="Enviados este mes por canal" vacio="Sin envíos este mes" filas={CANALES.map(([, c, , t]) => ({ clave: c, etiqueta: t, n: e.mes[c].n, texto: nf(e.mes[c].n),
             extra: e.mes[c].e ? <Insignia tono="peligro">{e.mes[c].e} con error</Insignia> : undefined }))} /></div>
           <div className={CELDA}><small>Viaje del paciente</small><b>{MOMENTOS.filter((m) => s.b<boolean>(m.k)).length} de {MOMENTOS.length}</b><span>momentos que avisan al paciente</span></div>
         </section>
-        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Notificaciones">
+        <Deslizable como="nav" data-sin-diferir="" className={NAV_SECCIONES} aria-label="Secciones de Notificaciones">
           <a href="#cfgNtViaje"><Icono n="route" /> Viaje del paciente</a><a href="#cfgNtCanales"><Icono n="bell" /> Canales</a><a href="#cfgNtAdmin"><Icono n="user-round" /> Administrador</a>
           <a href="#cfgNtRec"><Icono n="alarm-clock" /> Recordatorios</a><a href="#cfgNtCorreos"><Icono n="mail-check" /> Estudio de correos</a>
           <a href="#cfgNtSms"><Icono n="smartphone" /> SMS</a><a href="#cfgNtWa"><Icono n="message-circle" /> WhatsApp</a><a href="#cfgNtResumen"><Icono n="clipboard-list" /> Resumen diario</a>
@@ -56,7 +56,7 @@ export function Notificaciones() {
           {CANALES.map(([k, c, ic, t]) => <Fila key={k} titulo={<><Icono n={ic} /> {t} {!e.listo[c] && <Insignia tono="aviso">Sin configurar</Insignia>}</>}
             desc={c === 'email' ? 'Confirmación, recordatorios, cancelación y demás momentos' : c === 'whatsapp' ? 'Mensajes automáticos por la API de WhatsApp Business (WATI)' : 'Mensajes de texto con Twilio'}>
             <Interruptor checked={s.b<boolean>(k)} onChange={(x) => s.poner(k, x.target.checked)} aria-label={t} /></Fila>)}
-          <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-3"><Probar canal="email" pide="correo" /><Probar canal="whatsapp" pide="telefono" para0={e.whatsappClinica} /><Probar canal="sms" pide="telefono" /></div>
+          <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-3"><Probar canal="email" pide="correo" /><Probar canal="whatsapp" pide="telefono" para0={e.whatsappClinica} /><Probar canal="sms" pide="telefono" /></div>
         </Tarjeta>
         <Tarjeta id="cfgNtAdmin" icono="user-round" tinte="blue" titulo="Avisos al administrador" desc={<>Van a <b>{e.admin || 'el correo del administrador (Correo SMTP)'}</b> o al WhatsApp de la clínica</>}>
           {ADMIN.map(([k, t, d]) => <Fila key={k} titulo={t} desc={d}><Interruptor checked={s.b<boolean>(k)} onChange={(x) => s.poner(k, x.target.checked)} aria-label={t} /></Fila>)}

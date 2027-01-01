@@ -52,7 +52,7 @@ export function Envios() {
       extra={<Boton variante="primary" icono="mail" onClick={() => setPlantillas(true)}>Plantillas</Boton>}>
       <Rotulo><Icono n="send" /> Últimos envíos a empresas</Rotulo>
       {!d ? null : !d.empresas.length ? <p className={AYUDA}>Todavía no se ha enviado ningún correo a empresas.</p>
-        : <ul className="m-0 mt-2 grid list-none gap-1.5 p-0">{d.empresas.map((x, i) => <li key={i} className={ITEM}><Icono n={x.ok ? 'circle-check' : 'circle-x'} className={x.ok ? 'text-ok-texto' : 'text-destructive-texto'} />
+        : <ul className="m-0 mt-2 grid list-none gap-2 p-0">{d.empresas.map((x, i) => <li key={i} className={ITEM}><Icono n={x.ok ? 'circle-check' : 'circle-x'} className={x.ok ? 'text-ok-texto' : 'text-destructive-texto'} />
           <span className={ITEM_TEXTO}><b>{x.empresa}</b><small className="truncate">{x.asunto} · {x.destinatarios}</small></span><em className="text-xs whitespace-nowrap text-muted-foreground not-italic">{fh(x.fecha)}</em></li>)}</ul>}
     </Tarjeta>
     <ModalPlantillas abierto={plantillas} onCerrar={() => setPlantillas(false)} />

@@ -25,8 +25,8 @@ export function Whatsapp({ s, telefono }: { s: Seccion; telefono: string; clinic
     <Tarjeta id="cfgNtWa" icono="message-circle" tinte="emerald" titulo="WhatsApp Business"
       desc={<>Proveedor principal (Wati: credenciales en Wati › <b>API Docs</b>) y hasta dos proveedores más de respaldo.</>}>
       <div className={CAMPOS}>
-        <Campo s={s} k="whatsapp_phone_number_id" l="Tenant ID de Wati *" ph="1234567890" h="El número que aparece en la URL del endpoint de Wati, solo dígitos." />
-        <Campo s={s} k="whatsapp_api_token" l="Bearer Token *" secreto h="Pégalo sin la palabra «Bearer»." />
+        <Campo s={s} k="whatsapp_phone_number_id" l="Tenant ID de Wati *" ph="1234567890" h="En Wati › API Docs: el número que aparece en la URL del endpoint, solo dígitos." />
+        <Campo s={s} k="whatsapp_api_token" l="Bearer Token *" secreto h="En Wati › API Docs, debajo de la URL. Pégalo sin la palabra «Bearer»." />
         <Campo s={s} k="whatsapp_template_name" l="Plantilla aprobada en Wati" ph="recordatorio_cita"
           h="Obligatoria para escribir primero al paciente. Sus variables: nombre, fecha, hora, medico y estudio. Vacía = texto libre (solo dentro de las 24 h de conversación)." />
       </div>

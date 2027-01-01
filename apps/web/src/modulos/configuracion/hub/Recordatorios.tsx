@@ -7,7 +7,7 @@ import type { Seccion } from '../secciones/useSeccion';
 interface Disparo { clave: string; horas_antes: number; etiqueta: string; canal: string; activo: number }
 const CANAL: [string, string, string][] = [['email', 'Correo', 'mail'], ['whatsapp', 'WhatsApp', 'message-circle'], ['sms', 'SMS', 'smartphone']];
 /** Paso de la línea de tiempo (cuándo sale cada recordatorio antes de la cita). */
-const PASO = 'inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 [&_svg]:size-3.5';
+const PASO = 'inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 [&_svg]:size-3.5';
 const COLS = '6rem minmax(0, 1fr) 9rem 4rem 3.5rem';
 const cuando = (h: number) => (h >= 48 && h % 24 === 0 ? `${h / 24} días antes` : h === 24 ? '1 día antes' : `${h} h antes`);
 
@@ -19,7 +19,7 @@ export function Recordatorios({ s }: { s: Seccion }) {
   return (
     <Tarjeta id="cfgNtRec" icono="alarm-clock" tinte="amber" titulo="Esquema de recordatorios" desc="Tantos recordatorios como quieras para una misma cita (p. ej. 24 h antes con la preparación y 2 h antes como último aviso). Cada uno se envía una vez.">
       <SoloConfirmadas s={s} />
-      {orden.length > 0 && <div className="my-3 flex min-w-0 flex-wrap items-center gap-1.5 text-xs" aria-label="Línea de tiempo">{orden.map((x) => <span key={x.clave} className={PASO}><Icono n={CANAL.find((c) => c[0] === x.canal)?.[2] ?? 'mail'} /><b>{cuando(x.horas_antes)}</b></span>)}
+      {orden.length > 0 && <div className="my-4 flex min-w-0 flex-wrap items-center gap-2 text-xs" aria-label="Línea de tiempo">{orden.map((x) => <span key={x.clave} className={PASO}><Icono n={CANAL.find((c) => c[0] === x.canal)?.[2] ?? 'mail'} /><b>{cuando(x.horas_antes)}</b></span>)}
         <span className={cn(PASO, 'bg-primary text-primary-foreground')}><Icono n="calendar-check" /><b>Cita</b></span></div>}
       <Tabla etiqueta="Recordatorios" cols={COLS} cabeceras={['Horas antes', 'Etiqueta (va en el asunto)', 'Canal', 'Activo']}>
         {l.map((x, i) => <FilaTabla key={x.clave}>

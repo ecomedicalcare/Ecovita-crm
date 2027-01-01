@@ -11,11 +11,54 @@
 > «En camino» es lo que falta por mejorar o se está haciendo; se quita de ahí cuando se publica.
 
 ## En camino
-- Mejora · Vista Aplicaciones: Pacientes y los demás módulos irán recibiendo su menú propio, uno a la vez.
+- Mejora · Vista Aplicaciones: los demás módulos irán recibiendo su menú propio, uno a la vez.
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 31-dic-2026
+- Mejora · Configuración: en Correo, SMS y WhatsApp, los campos de usuario y clave dicen entre paréntesis qué va en cada
+  uno según el proveedor (por ejemplo, en Mailjet «API Key» y «Secret Key») y dónde se consigue.
+- Nuevo · Configuración: atajos de Mailjet y Resend entre los servidores de correo.
+- Arreglo · Configuración: el navegador ya no rellena solo el usuario del correo con tu propio correo.
+- Mejora · Configuración: en Horarios, la tabla de horas exactas ya no va en una caja dentro de otra.
+- Arreglo · Todo Ecognia: cuando el texto elegido en una lista desplegable no cabe, termina en «…» en vez de cortarse de golpe.
+- Mejora · Configuración: más aire entre una tarjeta y la siguiente, y espacios y esquinas parejos en todas las secciones.
+- Arreglo · Configuración: al tocar una opción del índice de una sección, el título ya no queda tapado por la barra de arriba.
+- Mejora · Configuración: el canal de correo sin configurar ya no se pinta de naranja fuerte; se ve como aviso suave.
+- Mejora · Configuración: en el celular, los filtros de la bitácora y los colores de los documentos legales son más fáciles
+  de tocar, y los nombres de los módulos en Permisos ya no se cortan.
+- Arreglo · Panel principal: al elegir un período personalizado, los números no cambian hasta que aplicas las dos fechas,
+  y la instantánea avisa cuando se descargó.
+- Mejora · Panel principal: la parte de arriba es más limpia y las cifras se ven antes; el saludo y sus botones van
+  en una fila y el período en otra, con «Ver como» en un solo botón.
+- Mejora · Panel principal: los accesos rápidos muestran su nombre y, en el celular, las cifras ya se ven en la primera pantalla.
+- Mejora · Panel principal: la frase del día solo sale cuando explica algo nuevo y ya no repite las cifras de «Hoy».
+- Mejora · Panel principal: espacios más parejos, letra pequeña más legible y tarjetas de gráficas con el mismo margen
+  en los cuatro lados en todo Ecognia.
+- Mejora · Panel principal: imprimir el panel queda anotado en la bitácora, igual que exportarlo.
+- Arreglo · Vista Aplicaciones: en la tablet, el menú de arriba empieza a la misma altura que el título de la página.
+- Mejora · Vista Aplicaciones: el menú de arriba de cada módulo tiene un poco más de aire entre sus opciones.
+- Mejora · Vista Aplicaciones: en la tablet, lo que no cabe en el menú de arriba pasa a «Más ▾», y el menú marca
+  la sección también cuando cambias de pestaña dentro de la página.
+- Nuevo · Vista Aplicaciones: Consultorio, Médicos, Usuarios, Mi perfil, Evaluación médica, Vademécum e Ítems también
+  tienen su propio menú arriba, con su botón de crear donde hace falta.
+- Nuevo · Vista Aplicaciones: PACS, Nómina y Tareas tienen su propio menú arriba con sus listas y secciones;
+  PACS y Tareas, con su botón «Nuevo estudio» y «Nueva tarea».
+- Nuevo · Vista Aplicaciones: Inventario, Contactos y Reportes tienen su propio menú arriba con sus listas y secciones;
+  Inventario y Contactos, con su botón «Nuevo artículo» y «Nuevo contacto».
+- Nuevo · Vista Aplicaciones: Compras, Tesorería y Contabilidad tienen su propio menú arriba con sus secciones (en
+  Contabilidad, los libros juntos en «Libros») y Configuración.
+- Nuevo · Vista Aplicaciones: Recetas y Órdenes tienen su propio menú arriba (cada tipo, Configuración) y su botón
+  principal: «Nueva receta» y «Nueva orden».
+- Mejora · Recetas: el tipo elegido (Reposo, Dieta…) queda en la dirección, como ya pasaba en Órdenes.
+- Nuevo · Vista Aplicaciones: Certificados y Médico-legales tienen su propio menú arriba (listas por estado, Por vencer
+  o Por firmar y Configuración) y su botón principal: «Nuevo certificado» y «Nuevo documento».
+- Nuevo · Vista Aplicaciones: Historia clínica tiene su propio menú arriba (Expedientes, Mis pacientes, Control
+  pendiente, Nueva historia y Configuración) y el botón «Atender paciente».
+- Nuevo · Vista Aplicaciones: Pacientes tiene su propio menú arriba (listas, Incompletos, Con saldo, formulario
+  completo, Informes y Configuración) y el botón «Nuevo paciente». En el celular se abre tocando «Pacientes» arriba.
+- Mejora · Pacientes: la lista elegida (por ejemplo, Con saldo) queda en la dirección: al recargar o compartir el
+  enlace se abre la misma.
 - Nuevo · Vista Aplicaciones: la Agenda tiene su propio menú arriba (Calendario, Lista, Médicos, Sala de espera,
   Tareas, Informes y Configuración) y el botón «Nueva cita». En el celular se abre tocando «Agenda» arriba.
 - Arreglo · Vista Aplicaciones: «Configuración» del menú de Facturación abre los ajustes de la factura.

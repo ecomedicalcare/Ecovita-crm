@@ -1,7 +1,7 @@
 import type { DatosDash } from '@ecovita/shared';
 import { toast } from '@/kit';
-import { api } from '@/lib/api';
 import { periodoDe } from './csv';
+import { registrarSalida } from './salida';
 
 /**
  * «Compartir instantánea» (dash-6, plan §1): el panel tal como se ve, como imagen PNG con una franja con la fecha, el
@@ -11,7 +11,7 @@ import { periodoDe } from './csv';
 export async function compartirInstantanea(d: DatosDash, usuario: string) {
   const el = document.querySelector<HTMLElement>('[data-panel-dash]');
   if (!el) return;
-  toast('info', 'Preparando la instantánea…');
+  toast('info', 'Preparando la instantánea…', { ms: 1800 });
   const fondo = getComputedStyle(document.body).backgroundColor || '#fff';
   let lienzo: HTMLCanvasElement;
   try {
@@ -37,7 +37,7 @@ export async function compartirInstantanea(d: DatosDash, usuario: string) {
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));
   if (!blob) return toast('error', 'No se pudo crear la imagen. Prueba con «Imprimir» o «Exportar CSV».');
   const { desde, hasta } = periodoDe(d), nombre = `panel-${desde}_${hasta}.png`, archivo = new File([blob], nombre, { type: 'image/png' });
-  void api('/api/dashboard/exportar', { method: 'POST', body: JSON.stringify({ desde, hasta, tipo: 'instantanea' }) }).catch(() => undefined);
+  await registrarSalida(d, 'instantanea');
   if (navigator.canShare?.({ files: [archivo] })) {
     try { await navigator.share({ files: [archivo], title: 'Panel principal' }); return; } catch (e) {
       // Si la persona canceló «Compartir», no se descarga nada; si falló, se descarga
@@ -46,5 +46,6 @@ export async function compartirInstantanea(d: DatosDash, usuario: string) {
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+  toast('ok', 'Instantánea descargada.');
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }

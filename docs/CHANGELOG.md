@@ -4,6 +4,11 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 31-dic-2026
+- Configuración › Communication Hub: `clavesSmtp(host)` en `hub/claves.ts` (no en shared: el JS inicial está en su tope) dice qué es Usuario y
+  Contraseña por servidor (Mailjet = API Key / Secret Key, SendGrid = apikey, Resend = resend…) y va entre paréntesis en
+  la etiqueta, con «dónde se consigue» de ayuda; `dondeSeConsigue` da la ayuda de SMS y WhatsApp.
+  `PRESETS_SMTP` suma Mailjet y Resend y Smtp.tsx usa esa lista. `Campo` del hub nace de solo lectura y se abre al tocar
+  o enfocar: Chrome ignoraba `autocomplete="off"` y metía el Gmail del usuario en Usuario SMTP.
 - PACS map-6b: `descargarDia` (pacs/pdf/archivo.ts) une con pdf-lib los PDF de `/api/pacs/envio` (firmados del mismo
   día del paciente), en el menú del estudio. Agenda: `exigirDopplerDelMapeo` devuelve los pares y el tiempo del mapeo
   pasa a su Doppler (fila del mapeo en 0, como ya ignora `disponibilidad.ts`); el formulario calcula igual con
