@@ -45,8 +45,8 @@ export function Respuesta({ m, pregunta, editable, acciones: a }: { m: MensajeIa
       {aprende && typeof m.util === 'boolean' && (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Qué recordar">
           <span className="text-xs text-muted-foreground">{m.util ? '¿La recuerdo así?' : '¿Cómo la prefieres?'}</span>
-          {preferenciasIa(m.contenido, m.util).map((p) => <Chip key={p.k} onClick={() => void recordar(p.k)}>{p.t}</Chip>)}
-          <Chip onClick={() => setAprende(false)}>Ahora no</Chip>
+          {preferenciasIa(m.contenido, m.util).map((p) => <Chip key={p.k} amplio onClick={() => void recordar(p.k)}>{p.t}</Chip>)}
+          <Chip amplio onClick={() => setAprende(false)}>Ahora no</Chip>
         </div>
       )}
     </div>

@@ -893,8 +893,12 @@ esquemas de zod del aviso crítico a la carga inicial (−0,4 KB).
 - **Los nombres tapados** no se ven nunca a medias: la marca se retiene hasta que llega completa.
 - **Varias conversaciones por estudio** (`pacs.ia_conversaciones`), con su título y su papelera.
 - **Ideas de arranque** según el tipo de estudio y lo que ya está escrito, sin gastar consultas (`shared/pacs/ia-chat.ts`).
-- **Al informe:** «Agregar a …» propone la sección más probable; «Reemplazar» enseña antes qué cambia. Nada entra sin un toque.
+- **Al informe:** «Agregar a …» propone la sección más probable y, como «Reemplazar», enseña antes cómo quedaría. Nada entra sin verlo. Una
+  respuesta incompleta (parada o que llegó al largo máximo) lo dice, también antes de pasarla.
 - **Útil / No útil** en cada respuesta; al marcarla se ofrece recordar cómo la prefiere («Lo que recuerdo»). Nada se recuerda sin elegirlo.
 - **Dictar** usa el reconocimiento de voz de Eco: el audio no sale de la computadora.
-- **Una falla se queda en el chat**, con «Intentar de nuevo» y «Cambiar la pregunta»; la pregunta no se pierde.
+- **Una falla se queda en el chat**, con «Intentar de nuevo» y «Cambiar la pregunta»; la pregunta no se pierde. Si se cortó la conexión,
+  `ia_pedido` dice si aquella pregunta sigue en camino, ya se guardó o nunca llegó, y solo en ese último caso se manda otra vez.
+- **Dos personas en la misma conversación:** editar o repetir no borra lo que otra escribió después (409 «hay_nuevos»); si otra la borra
+  mientras se responde, la respuesta queda en una conversación nueva.
 - La IA sigue sin recibir imágenes. Falta probarla con la clave real. Pruebas: `pacs-ia-chat.test.ts`, `pacs-ia-vivo.test.ts` y flujo 81.

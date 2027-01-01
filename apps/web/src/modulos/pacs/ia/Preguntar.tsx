@@ -26,7 +26,7 @@ export function Preguntar({ txt, setTxt, editando, dejarDeEditar, enCamino, para
         <Boton variante="ghost" tamano="sm" className="pointer-coarse:min-h-12" onClick={dejarDeEditar}>Dejar como estaba</Boton></p>}
       {conOido && <BarraOido oido={oido} className="border-border bg-muted p-4" />}
       <Textarea id="ia-chat-pregunta" className="max-h-40 min-h-16 resize-none" rows={2} maxLength={MAX} value={txt} placeholder="Pregunta o pide una sección" aria-label="Mensaje para la IA"
-        onChange={(e) => { const v = e.target.value; if (escucha) oido.cancelar(); setTxt(() => v); }}
+        onChange={(e) => { const v = e.target.value; cambio.current = 0; if (escucha) oido.cancelar(); setTxt(() => v); }}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); enviar(); } }} />
       <div className="flex items-center justify-end gap-2">
         {conOido && <>
