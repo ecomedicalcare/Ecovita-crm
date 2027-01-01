@@ -61,7 +61,7 @@ export const guardarSeccion = (tab: string, ajustes: Record<string, unknown>) =>
 /** Seguridad y accesos (solo superadministrador): monitor en vivo y sus acciones. */
 export const CLAVE_MONITOR = '/api/configuracion/monitor_seguridad';
 export const monitorSeg = () => api<import('@ecovita/shared').MonitorSeg>(CLAVE_MONITOR, { cache: 'no-store' });
-export const accionSeg = (accion: 'desbloquear' | 'cerrar_sesion' | 'cerrar_sesiones_usuario', id: number | string) =>
+export const accionSeg = (accion: 'desbloquear' | 'cerrar_sesion' | 'cerrar_sesiones_usuario' | 'cerrar_todas', id: number | string) =>
   api<{ success: boolean; mensaje?: string; error?: string }>('/api/configuracion/accion_seguridad', { method: 'POST', body: JSON.stringify({ accion, id }) });
 
 /** Communication Hub: probar un canal (correo, WhatsApp o SMS) con diagnóstico si falla. */

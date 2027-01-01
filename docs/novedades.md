@@ -19,6 +19,10 @@
 - Nuevo · Conversaciones: la recepcionista también contesta por Messenger, la mensajería de la página de Facebook, y sus mensajes llegan
   a la misma bandeja. Viene apagado y se conecta en Configuración, Asistente IA, Recepcionista.
 - Mejora · Aviso de privacidad: ahora dice que los mensajes también pueden pasar por Instagram y Messenger.
+- Mejora · Seguridad: Ecognia pide tu contraseña antes de crear usuarios, cambiar permisos o accesos, exportar la lista de
+  pacientes o bajar varias historias juntas. Después de ponerla no la vuelve a pedir en 10 minutos.
+- Mejora · Mi perfil: para quitar la verificación en dos pasos o crear códigos de respaldo nuevos hace falta también un código.
+- Nuevo · Configuración: en el monitor de seguridad se pueden cerrar las sesiones de todos a la vez, menos la tuya.
 - Mejora · Asistente: hablarle con el micrófono ya no descarga ningún archivo. Lo que dices lo pasa a texto ElevenLabs, si la clínica
   puso su clave, o el dictado gratis del navegador. Se elige en Configuración, Asistente IA, Voz y nombre.
 - Nuevo · Recepcionista: el paciente termina su cita dentro del chat, en la página de reservas, WhatsApp e Instagram, y recibe la

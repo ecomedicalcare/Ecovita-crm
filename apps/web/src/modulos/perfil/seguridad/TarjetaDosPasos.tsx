@@ -54,11 +54,12 @@ export function TarjetaDosPasos({ d, accion, recargar }: { d: DatosPerfil; accio
       <PedirPassword
         abierto={pedir === 'codigos'}
         titulo="Generar códigos de respaldo nuevos"
-        detalle="Confirma tu contraseña. Se crearán 10 códigos nuevos y los anteriores dejarán de servir."
+        detalle="Confirma tu contraseña y un código. Se crearán 10 códigos nuevos y los anteriores dejarán de servir."
         boton="Generar 10 códigos"
+        conCodigo
         onCerrar={() => setPedir(null)}
-        onConfirmar={async (pwd) => {
-          const r = await accion(() => regenerarCodigos(pwd));
+        onConfirmar={async (pwd, codigo) => {
+          const r = await accion(() => regenerarCodigos(pwd, codigo));
           if (r) {
             setPedir(null);
             setCodigos(r.codigos ?? null);
@@ -68,12 +69,13 @@ export function TarjetaDosPasos({ d, accion, recargar }: { d: DatosPerfil; accio
       <PedirPassword
         abierto={pedir === 'desactivar'}
         titulo="Desactivar la verificación en dos pasos"
-        detalle="Confirma tu contraseña. Tu cuenta volverá a pedir solo la contraseña y se olvidarán tus dispositivos de confianza."
+        detalle="Confirma tu contraseña y un código. Tu cuenta volverá a pedir solo la contraseña y se olvidarán tus dispositivos de confianza."
         boton="Desactivar"
         peligro
+        conCodigo
         onCerrar={() => setPedir(null)}
-        onConfirmar={async (pwd) => {
-          if (await accion(() => desactivar2fa(pwd))) setPedir(null);
+        onConfirmar={async (pwd, codigo) => {
+          if (await accion(() => desactivar2fa(pwd, codigo))) setPedir(null);
         }}
       />
     </Caja>

@@ -6,20 +6,20 @@ export const runtime = 'nodejs';
 
 /**
  * POST /api/perfil/2fa — { accion }: «iniciar» (secreto nuevo), «confirmar» (código → activa y entrega los códigos de
- * respaldo una vez; renueva la sesión porque ya no falta el paso obligatorio), «desactivar» y «codigos» (piden contraseña).
+ * respaldo una vez; renueva la sesión porque ya no falta el paso obligatorio), «desactivar» y «codigos» (piden contraseña y código).
  */
 export const POST = rutaPerfil(async (req, ctx) => {
   const d = await cuerpo(req);
-  const pwd = String(d.password ?? '');
+  const pwd = String(d.password ?? ''), codigo = String(d.codigo ?? '').slice(0, 20);
   switch (d.accion) {
     case 'iniciar':
       return json(await iniciar2fa(ctx.usuarioId), { headers: { 'Cache-Control': 'no-store' } });
     case 'confirmar':
-      return responder(await confirmar2fa(ctx.usuarioId, String(d.token ?? ''), String(d.codigo ?? ''), ctx.p), ctx, true);
+      return responder(await confirmar2fa(ctx.usuarioId, String(d.token ?? ''), codigo, ctx.p), ctx, true);
     case 'desactivar':
-      return responder(await desactivar2fa(ctx.usuarioId, pwd, ctx.p), ctx, true);
+      return responder(await desactivar2fa(ctx.usuarioId, pwd, codigo, ctx.p), ctx, true);
     case 'codigos':
-      return responder(await regenerarCodigos(ctx.usuarioId, pwd, ctx.p), ctx);
+      return responder(await regenerarCodigos(ctx.usuarioId, pwd, codigo, ctx.p), ctx);
     default:
       return json({ success: false, error: 'Acción no válida.' }, { status: 400 });
   }

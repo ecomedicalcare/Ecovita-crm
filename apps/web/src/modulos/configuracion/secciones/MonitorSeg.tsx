@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { BotonIcono, Cargando, Icono, TarjetasCifra, confirmar, nf, toast, type Cifra } from '@/kit';
+import { Boton, BotonIcono, Cargando, Icono, TarjetasCifra, confirmar, nf, toast, type Cifra } from '@/kit';
 import { BarrasSeries, TarjetaGrafica } from '@/kit/graficas';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
@@ -75,7 +75,8 @@ export function MonitorSeg() {
                 <small>{x.rol} · {x.equipo} · {x.ip || 'sin IP'} · activa {hace(x.actividad)} · desde {hora(x.inicio)}</small></span>
               {!x.actual && <span className="flex flex-none gap-1"><BotonIcono icono="log-out" etiqueta="Cerrar esta sesión" onClick={() => void hacer('cerrar_sesion', x.id, `¿Cerrar esta sesión de ${x.nombre}?`, 'Cerrar sesión')} />
                 <BotonIcono icono="power" tono="danger" etiqueta="Cerrar todas sus sesiones" onClick={() => void hacer('cerrar_sesiones_usuario', x.uid, `¿Cerrar todas las sesiones de ${x.nombre}?`, 'Cerrar todas')} /></span>}</li>)
-              : vacio('Nadie conectado ahora')}</ul></Caja>
+              : vacio('Nadie conectado ahora')}</ul>
+            <div className="mt-4 flex justify-end"><Boton variante="danger-ghost" icono="power" className="max-sm:h-auto max-sm:w-full max-sm:shrink max-sm:whitespace-normal" onClick={() => void hacer('cerrar_todas', 0, '¿Cerrar las sesiones de todos? Cada persona tendrá que entrar otra vez y perderá lo que no haya guardado. La tuya sigue abierta.', 'Cerrar todas')}>Cerrar las sesiones de todos</Boton></div></Caja>
         </div>
       </div>}
     </Tarjeta>

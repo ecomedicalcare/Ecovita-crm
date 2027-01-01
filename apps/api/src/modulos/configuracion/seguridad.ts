@@ -62,7 +62,7 @@ export async function monitorSeg(q: Quien): Promise<MonitorSeg> {
   };
 }
 
-/** desbloquear · cerrar_sesion (una familia que no sea la tuya) · cerrar_sesiones_usuario (no tú). */
+/** desbloquear · cerrar_sesion (una familia que no sea la tuya) · cerrar_sesiones_usuario (no tú) · cerrar_todas (menos la tuya). */
 export async function accionSeg(q: Quien, i: Record<string, unknown>, p: Peticion) {
   exigirCfg(q, 'seguridad');
   const a = s(i.accion), id = Number(i.id) || 0;
@@ -70,6 +70,14 @@ export async function accionSeg(q: Quien, i: Record<string, unknown>, p: Peticio
   if (a === 'cerrar_sesiones_usuario') {
     if (id === q.uid) throw err('Para tus propias sesiones usa tu perfil.');
     return cerrarSesionesUsuario(q.uid, id, p);
+  }
+  if (a === 'cerrar_todas') {
+    // N6-09: en una emergencia, todos fuera menos quien lo pide; también los dispositivos que se saltan el segundo paso
+    const n = await ej('UPDATE seguridad.sesiones SET revocado_en = now() WHERE revocado_en IS NULL AND expira_en > now() AND familia::text <> :f', { f: s(q.claims.fam) });
+    await ej('DELETE FROM seguridad.dispositivos_confianza', {});
+    olvidarEstado();
+    await segLog('cerrar_todas_sesiones', `Cerró todas las sesiones de Ecognia (${n}) y olvidó los dispositivos de confianza`, q.uid, p);
+    return { success: true, mensaje: 'Todas las demás sesiones se cerraron. Cada persona tendrá que entrar otra vez.' };
   }
   if (a === 'cerrar_sesion') {
     const f = s(i.id);

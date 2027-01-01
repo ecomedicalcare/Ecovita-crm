@@ -7,6 +7,11 @@
 - Comunicación, ronda 1 «Messenger» (migración 189; canal `messenger`, apagado): mismo webhook `/api/publico/meta` (`object: 'page'`, solo la página
   conectada), `directo()` en `conversaciones/webhook.ts` para Instagram y Messenger, postback «Empezar» como saludo y entregas. Envío con
   `messaging_type: RESPONSE`. Aviso de privacidad 2027.01.3: nombra Instagram y Messenger. Pruebas en `eco-8b-conversaciones.test.ts` y flujo 65.
+- Seguridad, segunda etapa (N2-03, N2-09, N6-09, N1-07): `acceso/confirmacion.ts` (`exigirConfirmacion`, pase de 10 min atado a la persona y
+  a su sesión, cabecera `X-Confirmacion`) en crear o editar usuarios, permisos, plantillas de rol, aprobar solicitudes, quitar dos pasos,
+  contraseña temporal, CSV de pacientes e historias en lote. En la web lo resuelve `lib/confirmacion.ts` desde `api()`: una ruta nueva solo
+  tiene que llamar a `exigirConfirmacion`. Quitar los dos pasos o pedir códigos nuevos exige también un código. `cerrar_todas` en el monitor.
+  `archivos-privados` en `hiddenSegments`. Pruebas `confirmacion.test.ts` y flujo 85.
 - Micrófono de Eco sin descargas (Carlos: «no debería de ser así»; migración 188 `eco_oido_uso`): fuera Whisper (77 MB), `copiar-oido.mjs` y
   `tempest-whisper-base`. `POST /api/eco/oir` (`eco/oido.ts`, `oido-uso.ts`) manda el audio a ElevenLabs (`scribe_v3`), con tope de minutos; sin
   clave, sin minutos o si falla, el dictado del navegador (`lib/dictado.ts`, el de Gasto Express). Ajustes `oido_motor` y `oido_tope`.

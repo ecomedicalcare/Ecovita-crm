@@ -1,5 +1,6 @@
 import { filtrosPacientesSchema } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
+import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { registrarLog } from '@/modulos/perfil/registro';
 import { csv } from '@/modulos/pacientes/rapido';
@@ -7,7 +8,9 @@ import { csv } from '@/modulos/pacientes/rapido';
 export const runtime = 'nodejs';
 
 /** GET /api/pacientes/exportar?<filtros> — CSV del filtro actual (accion=exportar_csv). */
-export const GET = conAuth('puede_ver_pacientes', async (req, { usuarioId }) => {
+export const GET = conAuth('puede_ver_pacientes', async (req, ctx) => {
+  const { usuarioId } = ctx;
+  await exigirConfirmacion(req, ctx);
   const f = filtrosPacientesSchema.parse(Object.fromEntries(new URL(req.url).searchParams));
   const ahora = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Santo_Domingo', dateStyle: 'short', timeStyle: 'medium' }).format(new Date()).replace(/[-: ]/g, '').replace(/^(\d{8})/, '$1_');
   const texto = await csv(f);
