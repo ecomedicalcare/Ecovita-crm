@@ -16,8 +16,8 @@ describe('doc-5b · texto de hoy de la Agenda', () => {
   it('sin texto en Notificaciones: el de siempre, con saludo, fecha, hora y estudio', async () => {
     cfg.v = {};
     const c = await correoHoyAgenda('confirmacion'), d = datosDeVariables(defCorreo('confirmacion')!, vars);
-    expect(correoTexto(c.asunto, d)).toBe('✅ Cita Confirmada — Clínica X');
-    expect(correoTexto(c.cuerpo, d)).toBe('Hola, Ana Ejemplo:\n\n📅 Fecha: lunes, 21 de diciembre de 2026\n🕐 Hora: 9:30 AM\n🔬 Estudio: Consulta');
+    expect(correoTexto(c.asunto, d)).toBe('Cita confirmada · Clínica X');
+    expect(correoTexto(c.cuerpo, d)).toBe('Estimado(a) Ana Ejemplo:\n\nFecha: lunes, 21 de diciembre de 2026\nHora: 9:30 AM\nEstudio: Consulta');
     expect(correoTexto(c.sms, d)).toBe('Hola Ana Ejemplo, su cita en Clínica X para Consulta el 21/12/2026 a las 9:30 AM ha sido CONFIRMADA.');
   });
   it('con texto en Notificaciones: ese; en el SMS y el WhatsApp {fecha} es la fecha corta', async () => {

@@ -7,8 +7,8 @@ import { politica } from './politica';
 import type { Peticion } from './registro';
 
 /**
- * Correos de seguridad = seg_correo / seg_avisar_usuario de includes/auth_seguridad.php: misma plantilla HTML de la
- * clínica, mismo SMTP de Configuraciones › Correo (claves smtp_* de configuracion_clinica; respaldo MAIL_* del .env).
+ * Correos de seguridad = seg_correo / seg_avisar_usuario de includes/auth_seguridad.php: plantilla de la plataforma Ecognia (no la
+ * de la clínica), mismo SMTP de Configuraciones › Correo (claves smtp_* de configuracion_clinica; respaldo MAIL_* del .env).
  * El texto se escapa siempre. Si el SMTP no está configurado o falla, se anota y devuelve false (nunca rompe la acción).
  */
 const h = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -27,24 +27,27 @@ export async function enviarCorreo(
   nota = '',
 ): Promise<boolean> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) return false;
-  const e = env();
-  const clinica = (await cfgTexto('clinic_name', 'Ecognia')) || 'Ecognia';
-  const color = '#0e7490';
+  const clinica = (await cfgTexto('clinic_name', '')) || '';
+  // Correo de la plataforma (docs/marca-ecognia.md §2 y §11, Carlos 1-ene-2027): marca Ecognia, nunca la de la clínica.
+  // El logo va en PNG porque Gmail y Outlook no muestran SVG.
+  const logo = urlApp('/marca/logo-ecognia-blanco.png');
+  const acento = '#0F766E';
   const cuerpo = parrafos.map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#334155;">${conSaltos(p)}</p>`).join('');
   const btn = boton?.url
-    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0;"><tr><td style="border-radius:12px;background:${color};"><a href="${h(boton.url)}" style="display:inline-block;padding:13px 26px;font:600 15px Arial,sans-serif;color:#ffffff;text-decoration:none;border-radius:12px;">${h(boton.texto || 'Abrir')}</a></td></tr></table><p style="margin:0 0 14px;font-size:12px;line-height:1.5;color:#94a3b8;">Si el botón no funciona, copia este enlace en tu navegador:<br><span style="word-break:break-all;color:#64748b;">${h(boton.url)}</span></p>`
+    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0;"><tr><td style="border-radius:12px;background:${acento};background-image:linear-gradient(135deg,#0D9488,#4F46E5);"><a href="${h(boton.url)}" style="display:inline-block;padding:13px 26px;font:600 15px Arial,sans-serif;color:#ffffff;text-decoration:none;border-radius:12px;">${h(boton.texto || 'Abrir')}</a></td></tr></table><p style="margin:0 0 14px;font-size:12px;line-height:1.5;color:#64748b;">Si el botón no funciona, copia este enlace en tu navegador:<br><span style="word-break:break-all;color:#64748b;">${h(boton.url)}</span></p>`
     : '';
   const html =
-    '<!DOCTYPE html><html lang="es"><body style="margin:0;padding:24px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">' +
-    '<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e2e8f0;">' +
-    `<tr><td style="padding:22px 28px;background:linear-gradient(135deg,#0e7490,#155e75);color:#ffffff;"><div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;">${h(clinica)}</div><div style="font-size:20px;font-weight:bold;margin-top:4px;">${h(titulo)}</div></td></tr>` +
-    `<tr><td style="padding:26px 28px 10px;">${nombre ? `<p style="margin:0 0 14px;font-size:15px;color:#0f172a;">Hola, <strong>${h(nombre)}</strong>:</p>` : ''}${cuerpo}${btn}` +
-    (nota ? `<p style="margin:8px 0 0;padding:12px 14px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;color:#475569;">${conSaltos(nota)}</p>` : '') +
-    `</td></tr><tr><td style="padding:18px 28px 24px;font-size:11px;line-height:1.5;color:#94a3b8;">Correo automático de seguridad de ${h(clinica)}. Nadie del centro te pedirá nunca tu contraseña ni tus códigos de verificación.</td></tr></table></td></tr></table></body></html>`;
+    '<!DOCTYPE html><html lang="es"><body style="margin:0;padding:24px;background:#F5F8FB;font-family:Arial,Helvetica,sans-serif;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">' +
+    '<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0;">' +
+    `<tr><td style="padding:20px 28px;background:#0B1530;color:#ffffff;"><img src="${h(logo)}" alt="Ecognia" width="104" height="30" style="display:block;border:0;width:104px;height:30px;"><div style="font-size:20px;font-weight:bold;margin-top:14px;">${h(titulo)}</div></td></tr>` +
+    '<tr><td style="height:4px;line-height:4px;font-size:0;background:#0D9488;background-image:linear-gradient(90deg,#0D9488,#4F46E5);">&nbsp;</td></tr>' +
+    `<tr><td style="padding:26px 28px 10px;">${nombre ? `<p style="margin:0 0 14px;font-size:15px;color:#0F1D3A;">Hola, <strong>${h(nombre)}</strong>:</p>` : ''}${cuerpo}${btn}` +
+    (nota ? `<p style="margin:8px 0 0;padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:13px;color:#475569;">${conSaltos(nota)}</p>` : '') +
+    `</td></tr><tr><td style="padding:16px 28px 22px;font-size:12px;line-height:1.55;color:#64748B;border-top:1px solid #E2E8F0;"><b style="color:#0F1D3A;">Ecognia</b> · Gestión médica integral${clinica ? ` · Centro: ${h(clinica)}` : ''}<br>Correo automático de seguridad. Nadie de Ecognia ni de tu centro te pedirá tu contraseña ni tus códigos.</td></tr></table></td></tr></table></body></html>`;
   const texto = `${titulo}\n\n${nombre ? `Hola, ${nombre}:\n\n` : ''}${parrafos.join('\n\n')}${boton ? `\n\n${boton.texto || 'Abrir'}: ${boton.url}` : ''}${nota ? `\n\n${nota}` : ''}`;
 
   // hub-3: sale por el SMTP principal o, si se agotó su cuota, por el correo 2 o 3
-  const fromNombre = (await cfgTexto('smtp_from_name', e.MAIL_FROM_NAME || clinica)) || clinica;
+  const fromNombre = 'Ecognia'; // remitente de la plataforma en los correos de seguridad (marca-ecognia §2)
   const r = await enrutar('correo', (p) => enviarCorreoPor(p, { para, nombre, asunto, html, texto, deNombre: fromNombre }));
   if (!r.ok) console.error(`[seguridad] error enviando "${asunto}":`, r.error);
   return r.ok;

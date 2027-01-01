@@ -34,15 +34,15 @@ export const CORREOS_AGENDA: DefCorreo[] = [
 
 /** Textos de siempre de la Agenda (los que salen cuando Notificaciones está vacío), con las variables de hoy. */
 export const TEXTO_CITA: Record<string, { asunto: string; cuerpo: string; sms?: string }> = {
-  confirmacion: { asunto: '✅ Cita Confirmada — {clinica}', cuerpo: '', sms: 'Hola {nombre}, su cita en {clinica} para {estudio} el {fecha_corta} a las {hora} ha sido CONFIRMADA.' },
-  recordatorio: { asunto: '⏰ Recordatorio de Cita — {clinica}', cuerpo: '', sms: 'Recordatorio: cita para {estudio} el {fecha_corta} {hora}. — {clinica}' },
-  cambio_cita: { asunto: '🔁 Su cita cambió de día — {clinica}',
+  confirmacion: { asunto: 'Cita confirmada · {clinica}', cuerpo: '', sms: 'Hola {nombre}, su cita en {clinica} para {estudio} el {fecha_corta} a las {hora} ha sido CONFIRMADA.' },
+  recordatorio: { asunto: 'Recordatorio de cita · {clinica}', cuerpo: '', sms: 'Recordatorio: cita para {estudio} el {fecha_corta} {hora}. — {clinica}' },
+  cambio_cita: { asunto: 'Su cita cambió de día · {clinica}',
     cuerpo: 'Su cita de {estudio} cambió de día u hora.\n\nAntes: {fecha_anterior} a las {hora_anterior}\nAhora: {fecha} a las {hora}\n\nSi el nuevo horario no le conviene, puede cambiarlo o cancelar la cita con el botón de abajo.',
     sms: 'Hola {nombre}, su cita en {clinica} para {estudio} cambió al {fecha_corta} a las {hora}.' },
-  cancelacion: { asunto: '❌ Cita Cancelada — {clinica}', cuerpo: '', sms: 'Hola {nombre}, lamentamos informarle que su cita del {fecha_corta} fue CANCELADA. Para reagendar, contáctenos.' },
-  agradecimiento: { asunto: '💌 ¡Gracias por su visita! — {clinica}', cuerpo: '', sms: 'Hola {nombre}, gracias por su visita a {clinica} el {fecha_corta}. ¡Esperamos verle pronto!' },
-  no_show: { asunto: 'Sobre su cita del {fecha_corta} — {clinica}',
+  cancelacion: { asunto: 'Cita cancelada · {clinica}', cuerpo: '', sms: 'Hola {nombre}, lamentamos informarle que su cita del {fecha_corta} fue CANCELADA. Para reagendar, contáctenos.' },
+  agradecimiento: { asunto: '¡Gracias por su visita! · {clinica}', cuerpo: '', sms: 'Hola {nombre}, gracias por su visita a {clinica} el {fecha_corta}. ¡Esperamos verle pronto!' },
+  no_show: { asunto: 'Sobre su cita del {fecha_corta} · {clinica}',
     cuerpo: 'Reciba un cordial saludo.\n\nNotamos que no le fue posible asistir a su cita de {estudio}, programada para el {fecha} a las {hora}. Entendemos que pueden surgir imprevistos.\n\nLe recordamos que puede reagendar su cita cuando usted lo desee, en el día y horario que mejor le convengan, comunicándose con nosotros al {telefono}. Con mucho gusto le atenderemos.\n\nQuedamos a su entera disposición.\n\nAtentamente,\n{clinica}' },
 };
 /** Cuerpo de siempre cuando Notificaciones no tiene texto: fecha, hora y estudio. */
-export const CUERPO_CITA_BASE = '📅 Fecha: {fecha}\n🕐 Hora: {hora}\n🔬 Estudio: {estudio}';
+export const CUERPO_CITA_BASE = 'Fecha: {fecha}\nHora: {hora}\nEstudio: {estudio}';
