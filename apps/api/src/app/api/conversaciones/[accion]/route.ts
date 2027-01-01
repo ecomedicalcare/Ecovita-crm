@@ -2,27 +2,38 @@ import { idDe } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
-import { abrir, cambiar, contestarPersona, listar } from '@/modulos/conversaciones/bandeja';
+import { asignar, cambiar, contestarPersona, etiquetar, mandarPlantilla, ponerNota, quitarNota } from '@/modulos/conversaciones/acciones';
+import { abrir, listar } from '@/modulos/conversaciones/bandeja';
+import { ficha } from '@/modulos/conversaciones/ficha';
+import { resumir, sugerir } from '@/modulos/conversaciones/ia';
+import { leerPlantillas } from '@/modulos/conversaciones/plantillas';
 import { guardarRapidas, respuestasRapidas } from '@/modulos/conversaciones/rapidas';
+import { semana } from '@/modulos/conversaciones/semana';
+import { novedades } from '@/modulos/conversaciones/vivo';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/conversaciones/listar?ver=pendientes|todas&q=&pagina= y /abrir?id= y /rapidas — lo que escriben los pacientes por WhatsApp e Instagram (eco-8b). */
+/**
+ * GET /api/conversaciones/listar?ver=pendientes|mias|sin_asignar|todas&q=&canal=&etiqueta=&pagina=, /abrir?id=, /ficha?id=, /rapidas, /plantillas y
+ * /semana — lo que escriben los pacientes por WhatsApp e Instagram (eco-8b). /novedades?v= se queda abierta hasta 25 segundos y
+ * contesta en cuanto algo cambia (ronda 3): no lleva datos.
+ */
 export const GET = conAuth<P>('puede_atender_conversaciones', async (req, ctx, { accion }) => {
-  const s = new URL(req.url).searchParams;
-  if (accion === 'listar') return json(await listar(s), SIN_CACHE);
-  if (accion === 'abrir') return json(await abrir(idDe(s.get('id'))), SIN_CACHE);
-  if (accion === 'rapidas') return json(await respuestasRapidas({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
-  throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  const s = new URL(req.url).searchParams, q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const r: Record<string, () => Promise<unknown>> = { listar: () => listar(q, s), abrir: () => abrir(q, idDe(s.get('id'))), ficha: () => ficha(q, idDe(s.get('id'))), rapidas: () => respuestasRapidas(q),
+    plantillas: () => leerPlantillas(), semana: () => semana(), novedades: () => novedades((s.get('v') ?? '').slice(0, 60), req.signal) };
+  if (!Object.hasOwn(r, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await r[accion]!(), SIN_CACHE);
 });
 
-/** POST /api/conversaciones/{contestar|tomar|devolver|atendida} — cada una queda en la bitácora. */
+/** POST /api/conversaciones/{contestar|plantilla|tomar|devolver|atendida|asignar|etiquetar|nota|nota_quitar|rapidas|sugerir|resumir} — cada una queda en la bitácora. */
 export const POST = conAuth<P>('puede_atender_conversaciones', async (req, ctx, { accion }) => {
   const i = (await req.json().catch(() => ({}))) as unknown, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
-  if (accion === 'contestar') return json(await contestarPersona(q, i, p), SIN_CACHE);
-  if (accion === 'rapidas') return json(await guardarRapidas(q, i, p), SIN_CACHE);
-  if (accion === 'tomar' || accion === 'devolver' || accion === 'atendida') return json(await cambiar(q, accion, i, p), SIN_CACHE);
-  throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  const w: Record<string, () => Promise<unknown>> = { contestar: () => contestarPersona(q, i, p), plantilla: () => mandarPlantilla(q, i, p), rapidas: () => guardarRapidas(q, i, p),
+    tomar: () => cambiar(q, 'tomar', i, p), devolver: () => cambiar(q, 'devolver', i, p), atendida: () => cambiar(q, 'atendida', i, p), asignar: () => asignar(q, i, p), etiquetar: () => etiquetar(q, i, p),
+    nota: () => ponerNota(q, i, p), nota_quitar: () => quitarNota(q, i, p), sugerir: () => sugerir(q, i, p), resumir: () => resumir(q, i, p) };
+  if (!Object.hasOwn(w, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await w[accion]!(), SIN_CACHE);
 });

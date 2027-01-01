@@ -12,10 +12,11 @@ import { tareaRecepcion } from '../recepcion/mensaje';
 import { contestar } from '../recepcion/responder';
 import { anotarUso } from '../recepcion/uso';
 import { cuentaDe, enviadosMes, topeMes } from './ajustes';
-import { borrarTexto, anotarAviso, anotarEco, cargar, guardarEntrante, mandar, type Conversacion } from './datos';
+import { ESPERA, borrarTexto, anotarAviso, anotarEco, cargar, guardarEntrante, mandar, type Conversacion } from './datos';
 import { atenderSiNo } from './confirmar';
 import { PERSONA, armar, leerAccion, type Accion, type Saliente } from './formato';
 import { nombreInstagram } from './meta';
+import { anunciar } from './vivo';
 import type { Entrante, Lote } from './webhook';
 
 /**
@@ -30,6 +31,7 @@ export async function recibir(lote: Lote): Promise<void> {
   for (const e of lote.entrantes) {
     const g = await guardarEntrante(e);
     if (!g) continue;
+    anunciar();
     const antes = colas.get(g.id) ?? Promise.resolve();
     const esta = antes.then(() => atender(g.id, e, g.nueva)).catch((x: unknown) => fallo(g.id, x));
     colas.set(g.id, esta);
@@ -38,10 +40,12 @@ export async function recibir(lote: Lote): Promise<void> {
   for (const a of lote.avisos) await anotarAviso(a);
   for (const e of lote.ecos) await anotarEco(e);
   for (const x of lote.borrados) await borrarTexto(x);
+  if (lote.borrados.length) anunciar();
 }
 async function fallo(id: number, x: unknown) {
   console.error('[conversaciones]', resumenError(x));
-  await ej('UPDATE sistema.conversaciones SET pendiente = true WHERE id = :id', { id }).catch(() => 0);
+  await ej(`UPDATE sistema.conversaciones SET ${ESPERA} WHERE id = :id`, { id }).catch(() => 0);
+  anunciar();
 }
 
 const quien = (c: Conversacion) => c.nombre || (c.canal === 'whatsapp' ? telefonoDe(c.contacto) ?? 'Paciente' : 'Paciente');
@@ -50,8 +54,9 @@ export const telefonoDe = (contacto: string): string | null => (/^1\d{10}$/.test
 
 /** Necesita a alguien de la clínica: sale en la bandeja y, si no estaba ya esperando, le llega la tarea a quien atiende. */
 async function avisarClinica(c: Conversacion, urgente: Alarma = null, callar = false) {
-  await ej(`UPDATE sistema.conversaciones SET pendiente = true${callar ? `, estado = 'persona', persona_en = now()` : ''} WHERE id = :id`, { id: c.id });
+  await ej(`UPDATE sistema.conversaciones SET ${ESPERA}${urgente ? ', urgente = true' : ''}${callar ? `, estado = 'persona', persona_en = now()` : ''} WHERE id = :id`, { id: c.id });
   olvidarContadores();
+  anunciar();
   // Una emergencia siempre avisa; si sigue esperando y es más de lo mismo, una tarea cada 15 minutos y no una por mensaje
   const primera = !!urgente && (await permitir(`chat-urgente:${c.id}:${urgente}`, 1, 900));
   if (c.pendiente && !primera) return;
@@ -109,7 +114,7 @@ export async function atender(id: number, e: Entrante, nueva = false): Promise<v
   const conPersona = c.estado === 'persona' && Date.now() - (c.persona_en?.getTime() ?? 0) < HORAS_PERSONA * 3600_000;
   // Dos robots contestándose, o el tope del mes: la recepcionista se calla y lo ve la clínica
   if (conPersona || recientes > MAX_HORA || (e.canal === 'whatsapp' && Number(await enviadosMes()) >= (await topeMes()))) return avisarClinica(c, null, !conPersona);
-  if (c.estado === 'persona') await ej(`UPDATE sistema.conversaciones SET estado = 'auto', persona_en = NULL, atiende_id = NULL WHERE id = :id`, { id });
+  if (c.estado === 'persona') await ej(`UPDATE sistema.conversaciones SET estado = 'auto', persona_en = NULL WHERE id = :id`, { id });
   // Tanda L: «SÍ» o «NO» al recordatorio de la cita
   const sn = e.boton ? null : await atenderSiNo(c, e.texto);
   if (sn) {

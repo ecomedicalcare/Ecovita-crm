@@ -17,16 +17,79 @@ export interface MensajeChat { id: number; autor: AutorMensaje; quien: string | 
 export interface FilaConversacion {
   id: number; canal: CanalChat; nombre: string; telefono: string | null; estado: 'auto' | 'persona'; pendiente: boolean;
   ultimo: string; ultimo_autor: AutorMensaje; en: string;
+  /** Ronda 3: escribió algo que puede ser una emergencia, desde cuándo espera (ISO), a quién se le asignó y sus etiquetas. */
+  urgente: boolean; espera: string | null; atiende: string | null; atiende_id: number | null; etiquetas: string[];
+  /** El mensaje donde se encontró lo que se buscó. */
+  hallado?: string | null;
 }
-export interface ListaConversaciones { filas: FilaConversacion[]; total: number; pagina: number; paginas: number; pendientes: number; encendidos: CanalChat[] }
+/** Qué conversaciones se ven. «Sin asignar»: esperan a la clínica o las llevaba alguien, y no son de nadie. */
+export const VISTAS_CHAT = ['pendientes', 'mias', 'sin_asignar', 'todas'] as const;
+export type VistaChat = (typeof VISTAS_CHAT)[number];
+export interface ListaConversaciones {
+  filas: FilaConversacion[]; total: number; pagina: number; paginas: number; pendientes: number; encendidos: CanalChat[];
+  cuentas: Record<VistaChat, number>;
+  etiquetas: { nombre: string; n: number }[];
+  /** Minutos de espera a partir de los que se avisa. */
+  limite: number;
+  /** Quién puede llevar una conversación. */
+  personas: { id: number; nombre: string }[];
+  yo: number;
+}
+export interface NotaChat { id: number; quien: string | null; mia: boolean; texto: string; en: string }
+export interface CitaChat { id: number; fecha: string; estado: string; que: string; medico: string | null }
+/** Los pacientes con ese teléfono: una familia puede compartirlo. Lo que la persona no tiene permiso de ver viene en null. */
+export interface PacienteChat { id: number; nombre: string; edad: number | null; seguro: string | null; proximas: CitaChat[] | null; ultima: CitaChat | null }
+export interface FichaConversacion { pacientes: PacienteChat[]; /** Citas con ese teléfono y sin expediente. */ sueltas: CitaChat[]; citas: boolean }
 export interface DetalleConversacion extends FilaConversacion {
   mensajes: MensajeChat[];
-  atiende: string | null;
+  notas: NotaChat[];
   /** El paciente con ese teléfono (WhatsApp), si hay uno (tanda L). */
   paciente: { id: number; nombre: string } | null;
   /** Hasta cuándo se le puede escribir (ISO); null si ya pasaron las 24 horas. */
   hasta: string | null;
+  /** Lo que la IA puede hacer aquí; las dos nacen apagadas. */
+  ia: { sugerir: boolean; resumir: boolean };
 }
+export const MAX_NOTA_CHAT = 1000;
+export const MAX_ETIQUETAS_CHAT = 12;
+export const ETIQUETAS_CHAT_DEF = ['Precio', 'Seguro', 'Cita', 'Resultados', 'Reclamo'] as const;
+const idChat = z.number().int().positive();
+export const notaChatSchema = z.object({ id: idChat, texto: z.string().trim().min(1, 'Escribe la nota.').max(MAX_NOTA_CHAT, `Hasta ${MAX_NOTA_CHAT} caracteres.`) });
+export const asignarChatSchema = z.object({ id: idChat, usuario: z.number().int().positive().nullable() });
+export const etiquetarChatSchema = z.object({ id: idChat, etiquetas: z.array(z.string().trim().min(1).max(30)).max(MAX_ETIQUETAS_CHAT) });
+
+/** Plantillas aprobadas por Meta: lo único que se puede mandar pasadas las 24 horas. `campos`: los huecos, en orden. */
+export interface PlantillaChat { nombre: string; idioma: string; categoria: 'UTILITY' | 'MARKETING' | 'AUTHENTICATION'; titulo: string; texto: string; pie: string; campos: string[]; nombrados: boolean }
+export interface PlantillasChat { plantillas: PlantillaChat[]; /** Falta el identificador de la cuenta de WhatsApp Business. */ falta_cuenta: boolean; /** Aprobadas que Ecognia no sabe mandar (con foto, con enlace que cambia…). */ omitidas: number }
+export const plantillaChatSchema = z.object({
+  id: idChat, nombre: z.string().regex(/^[a-z0-9_]{1,512}$/), idioma: z.string().regex(/^[a-zA-Z_]{2,10}$/),
+  campos: z.array(z.string().trim().min(1, 'Llena todos los espacios.').max(300, 'Hasta 300 caracteres.').regex(/^[^\n\t]*$/, 'Sin saltos de línea.')).max(20),
+});
+/** El texto con los huecos llenos, tal como lo lee el paciente. */
+export const llenarPlantilla = (p: Pick<PlantillaChat, 'titulo' | 'texto' | 'pie' | 'campos'>, valores: readonly string[]) =>
+  [p.titulo, p.texto.replace(/\{\{\s*(\w+)\s*\}\}/g, (todo, k: string) => valores[p.campos.indexOf(k)]?.trim() || todo), p.pie].filter(Boolean).join('\n\n');
+
+/** Lo que la clínica decide de la bandeja (Configuración › Asistente IA › Recepcionista). */
+export const ajustesBandejaSchema = z.object({
+  limite: z.number().int('Sin decimales.').min(1, 'Pon 1 o más.').max(1440, 'Hasta 1,440 (un día).'),
+  etiquetas: z.array(z.string().trim().min(1).max(30, 'Cada etiqueta, hasta 30 letras.')).max(MAX_ETIQUETAS_CHAT, `Hasta ${MAX_ETIQUETAS_CHAT} etiquetas.`),
+  sugerir: z.boolean(), resumir: z.boolean(),
+});
+export type AjustesBandeja = z.infer<typeof ajustesBandejaSchema>;
+export interface PanelBandeja extends AjustesBandeja { /** Hay una IA con clave guardada. */ con_ia: boolean; tope: number; gastado: number }
+
+/** Las cifras de los últimos 7 días, con los 7 de antes para comparar. */
+export interface SemanaConversaciones {
+  desde: string; hasta: string;
+  escribieron: number; escribieron_antes: number;
+  /** Mitad de las veces, la primera respuesta de una persona llegó en estos segundos o menos. */
+  respuesta: number | null; respuesta_antes: number | null; respuestas: number;
+  citas_clinica: number; citas_recepcionista: number; citas_antes: number;
+  /** Las que atendió sola la recepcionista, de las que escribieron. */
+  solas: number;
+  etiquetas: { nombre: string; n: number }[];
+}
+
 export const contestarChatSchema = z.object({
   id: z.number().int().positive(),
   texto: z.string().trim().min(1, 'Escribe la respuesta.').max(MAX_MENSAJE_CHAT, `Hasta ${MAX_MENSAJE_CHAT} caracteres.`),
@@ -39,13 +102,15 @@ export const guardarCanalSchema = z.object({
   activo: z.boolean(),
   /** WhatsApp: el «identificador del número de teléfono» de Meta. */
   numero: z.string().trim().regex(/^\d{0,20}$/, 'Son solo números, sin espacios ni guiones.').default(''),
+  /** WhatsApp: el identificador de la cuenta de WhatsApp Business; con él se leen las plantillas aprobadas. */
+  negocio: z.string().trim().regex(/^\d{0,25}$/, 'Son solo números, sin espacios ni guiones.').default(''),
   token: clave,
   secreto: clave,
   /** Respuestas automáticas por mes. Meta regala 1,000 al mes por número de WhatsApp. */
   tope: z.number().int('Sin decimales.').min(0, 'Pon 0 o más.').max(100_000, 'Hasta 100,000.').default(1000),
 });
 export type GuardarCanal = z.infer<typeof guardarCanalSchema>;
-export interface EstadoCanalChat { canal: CanalChat; activo: boolean; numero: string; con_token: boolean; con_secreto: boolean; cuenta: string }
+export interface EstadoCanalChat { canal: CanalChat; activo: boolean; numero: string; negocio: string; con_token: boolean; con_secreto: boolean; cuenta: string }
 export interface PanelCanales {
   canales: Record<CanalChat, EstadoCanalChat>;
   webhook: string;
