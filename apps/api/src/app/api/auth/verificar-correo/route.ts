@@ -1,3 +1,4 @@
+import { leerObjeto } from '@/lib/cuerpo';
 import { json, responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { confirmarCorreo, datosVerificacion } from '@/modulos/acceso/verificacionCorreo';
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
 /** POST /api/auth/verificar-correo — confirma el correo y avisa a los superadministradores. */
 export async function POST(req: Request) {
   try {
-    const d = (await req.json().catch(() => ({}))) as { t?: unknown };
+    const d = (await leerObjeto(req)) as { t?: unknown };
     const ok = await confirmarCorreo(String(d.t ?? ''), peticionDe(req));
     return json(ok ? { success: true, ir: '/login?ok=correo_verificado' } : { success: false });
   } catch (e) {

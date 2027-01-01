@@ -11,7 +11,9 @@ import { resumenTiempos } from '@/lib/medicion';
  */
 function conDetalle(req: Request) {
   const ip = ipDe(req);
-  if (!ip || ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) return true;
+  // En producción iisnode siempre agrega la IP; si faltara, no se da el detalle. En desarrollo no hay proxy que la ponga.
+  if (!ip && process.env.NODE_ENV !== 'production') return true;
+  if (ip && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) return true;
   const clave = process.env.CRON_SECRET ?? '', dada = req.headers.get('x-cron-key') ?? '';
   return !!clave && clave.length === dada.length && timingSafeEqual(Buffer.from(clave), Buffer.from(dada));
 }

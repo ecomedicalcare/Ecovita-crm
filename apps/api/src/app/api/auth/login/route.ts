@@ -1,4 +1,5 @@
 import { buscarUsuario } from '@/lib/auth/cuenta';
+import { leerObjeto } from '@/lib/cuerpo';
 import { json, responderError } from '@/lib/http';
 import { emitirSesion } from '@/lib/auth/sesion';
 import { mensajeCaptcha, revisarCaptcha } from '@/modulos/acceso/captcha';
@@ -16,7 +17,7 @@ export const runtime = 'nodejs';
 export async function POST(req: Request) {
   try {
     const p = peticionDe(req);
-    const d = (await req.json().catch(() => ({}))) as { usuario?: unknown; password?: unknown; captcha?: unknown };
+    const d = (await leerObjeto(req)) as { usuario?: unknown; password?: unknown; captcha?: unknown };
     const usuario = typeof d.usuario === 'string' ? d.usuario.trim() : '';
     const password = typeof d.password === 'string' ? d.password : '';
 

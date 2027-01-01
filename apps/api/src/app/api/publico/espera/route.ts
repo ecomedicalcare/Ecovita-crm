@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { leerObjeto } from '@/lib/cuerpo';
 import { HttpError, responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { esperaDesdeWeb } from '@/modulos/agenda/web/esperaWeb';
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
     revisarOrigen(req);
     const { ip, ua } = peticionDe(req);
     await frenar('espera', ip, 3, 600);
-    const i = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    const i = await leerObjeto(req);
     if (String(i.sitio_web ?? '')) throw new HttpError(400, 'Solicitud no válida.', 'trampa');
     await verificarHumano(i, req, ip);
     return NextResponse.json(await esperaDesdeWeb(i, ip, ua), { headers: h });

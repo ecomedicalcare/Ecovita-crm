@@ -3,7 +3,15 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 1-ene-2027
+- Seguridad (auditoría por niveles, Nivel 1): las rutas de `auth/` y `publico/` leen el JSON con `leerObjeto` (tope de 20 KB; 60 KB en
+  las llaves de acceso), con prueba `cuerpo-publico.test.ts`. Paquetes al día: Next 15.5.31, node-forge 1.7, domutils 4.1,
+  fflate 0.8.4, dompurify 3.5.3 y mysql2 3.27.
+
 ## 31-dic-2026
+- Seguridad (auditoría por niveles, Nivel 0): `tareas-programadas.yml` escribe solo el código HTTP; `/api/health` da el detalle en
+  producción únicamente al propio servidor o con `X-Cron-Key` (prueba `health-detalle.test.ts`); comentario de `lector-mrz.ts` sin
+  número de ejemplo.
 - Configuración › Communication Hub: `clavesSmtp(host)` en `hub/claves.ts` (no en shared: el JS inicial está en su tope) dice qué es Usuario y
   Contraseña por servidor (Mailjet = API Key / Secret Key, SendGrid = apikey, Resend = resend…) y va entre paréntesis en
   la etiqueta, con «dónde se consigue» de ayuda; `dondeSeConsigue` da la ayuda de SMS y WhatsApp.

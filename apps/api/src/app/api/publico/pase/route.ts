@@ -1,3 +1,4 @@
+import { leerObjeto } from '@/lib/cuerpo';
 import { ipDe, json, responderError } from '@/lib/http';
 import { consultarPase, pedirPase } from '@/modulos/validacion/pase';
 
@@ -12,6 +13,6 @@ export async function GET(req: Request) {
 /** POST /api/publico/pase — { codigo, nacimiento } → pase de descarga de 30 minutos (qr-1, Q3). Sin sesión. */
 export async function POST(req: Request) {
   try {
-    return json(await pedirPase(await req.json().catch(() => ({})), ipDe(req) ?? 'local'), H);
+    return json(await pedirPase(await leerObjeto(req), ipDe(req) ?? 'local'), H);
   } catch (e) { return responderError(e); }
 }
