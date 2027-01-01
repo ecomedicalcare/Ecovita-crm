@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tituloPestana } from '@/marco/marca';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { RespuestaCarnets } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
@@ -39,7 +40,7 @@ export function PaginaCarnet() {
 
   useEffect(() => {
     if (!d) return;
-    document.title = d.pacientes.length === 1 ? `Carnet · ${d.pacientes[0]!.nombre} ${d.pacientes[0]!.apellido}` : `Carnets · ${d.pacientes.length} pacientes`;
+    document.title = tituloPestana(d.pacientes.length === 1 ? 'Carnet del paciente' : `Carnets · ${d.pacientes.length} pacientes`); // sin nombres en la pestaña
     if (auto) {
       const t = window.setTimeout(() => window.print(), 600);
       return () => window.clearTimeout(t);

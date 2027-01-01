@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
+import { tituloPestana } from '@/marco/marca';
 import { SECCIONES_CORREO } from '@ecovita/shared';
 import { useSearchParams } from 'react-router-dom';
 import { Boton, CabeceraPagina, Cargando, Cifras, Pagina, PestanasGoo, Vacio, confirmar, nf, type Cifra, type PestanaGoo, Reintentar } from '@/kit';
@@ -56,7 +57,7 @@ export default function PaginaPlantillas() {
     // BTN-003: el correo y la sección solo viven en la pestaña Correos
     setSp((s) => { s.set('pestana', v); if (v !== 'correos') { s.delete('correo'); s.delete('seccion'); } s.delete('editar'); return s; }, { replace: true });
   };
-  useEffect(() => { document.title = 'Plantillas · Ecognia'; }, []);
+  useEffect(() => { document.title = tituloPestana('Plantillas'); }, []);
   // Ctrl/⌘ S guarda (como enviar el formulario del CRM)
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && b.cambios) { e.preventDefault(); void b.guardar(api.datos); } };

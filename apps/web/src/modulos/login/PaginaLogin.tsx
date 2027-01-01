@@ -39,7 +39,7 @@ export function PaginaLogin() {
   const codigo = params.get('ok') ?? params.get('error') ?? '';
   const inicial = MENSAJES[codigo];
   const { aviso, avisar, limpiar } = useAviso(inicial ? { tipo: inicial[0], msg: inicial[1], n: 0 } : null);
-  useHojaAcceso(tituloPestana('Acceso'));
+  useHojaAcceso(tituloPestana('Iniciar sesión'));
 
   useEffect(() => {
     void pedirConfig().then(setCfg).catch(() => setCfg({

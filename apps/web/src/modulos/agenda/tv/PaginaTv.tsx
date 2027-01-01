@@ -27,7 +27,7 @@ export default function PaginaTv() {
   const quiereAudio = !!o && (o.sonido || o.voz);
 
   useEffect(() => void telonAbrir('.tv-marca img'), []);
-  useEffect(() => { document.title = `Turnos — ${o?.titulo ?? 'Sala'}`; }, [o?.titulo]);
+  useEffect(() => { document.title = `Turnos · ${o?.titulo ?? 'Sala'}`; }, [o?.titulo]);
   useEffect(() => { // que la pantalla no se apague
     const pedir = () => { void (navigator as Navigator & { wakeLock?: { request: (t: string) => Promise<unknown> } }).wakeLock?.request('screen').catch(() => undefined); };
     pedir();

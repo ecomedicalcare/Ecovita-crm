@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tituloPestana } from '@/marco/marca';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { resumenAlergias, type ExpedienteHc, type OpcionesHc } from '@ecovita/shared';
 import { BotonEnlace, Icono, Pagina, PestanasGoo, Vacio, confirmar, fechaHora, toast, type PestanaGoo } from '@/kit';
@@ -83,7 +84,8 @@ export function PaginaExpediente() {
     else if (Number(c)) navegar(rutaConsulta(Number(c)), { replace: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Sin el nombre del paciente: el título queda en el historial del navegador y en la barra de pestañas
-  useEffect(() => { if (d) document.title = `${d.hc.numero_expediente} · Historia clínica`; }, [d]);
+  // Sin el número de expediente en la pestaña: queda en el historial y se ve al compartir pantalla
+  useEffect(() => { document.title = tituloPestana('Historia clínica'); }, []);
 
   if (error && !d) {
     return <Vacio error icono="folder-x" titulo="No se pudo abrir el expediente" detalle={error} extra={<BotonEnlace variante="ghost" icono="arrow-left" href="/historia-clinica">Volver a la lista</BotonEnlace>} />;

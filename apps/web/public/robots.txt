@@ -1,3 +1,15 @@
 # Ecognia es un sistema privado de la clínica: ningún buscador debe recorrerlo (Carlos, 8-dic-2026).
+# Solo los lectores de vista previa (WhatsApp, Facebook, X, LinkedIn, Slack, Teams) pueden leer la portada y la imagen
+# para compartir, para armar la tarjeta del enlace (identidad Ecognia, 1-ene-2027). Nada más.
+User-agent: facebookexternalhit
+User-agent: WhatsApp
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot-LinkExpanding
+User-agent: SkypeUriPreview
+Allow: /$
+Allow: /marca/og-ecognia.jpg
+Disallow: /
+
 User-agent: *
 Disallow: /

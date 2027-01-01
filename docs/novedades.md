@@ -16,6 +16,11 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Todo Ecognia: al compartir el enlace por WhatsApp, correo o Teams sale una tarjeta con el logo y la descripción
+  de Ecognia.
+- Mejora · App instalable: nueva descripción, color de barra de Ecognia y accesos directos al mantener pulsado el ícono.
+- Arreglo · Pestañas: el carnet, la historia clínica y la firma de documentos ya no muestran el nombre ni el expediente
+  del paciente en la pestaña del navegador.
 - Mejora · Acceso: el panel de Ecognia muestra la red neuronal arriba a la derecha y dice «Gestión médica integral» bajo el
   nombre.
 

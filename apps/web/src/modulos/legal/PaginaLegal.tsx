@@ -41,7 +41,9 @@ export default function PaginaLegal() {
   const { hash } = useLocation();
   const [sec, setSec] = useState(() => deHash(hash)), [c, setC] = useState<Clinica>(VACIA);
   useEffect(() => setSec(deHash(hash)), [hash]);
-  useEffect(() => { document.title = 'Privacidad y términos'; void telonAbrir('[data-legal-cabeza]'); api<Clinica>('/api/publico/clinica').then(setC).catch(() => undefined); }, []);
+  useEffect(() => { void telonAbrir('[data-legal-cabeza]'); api<Clinica>('/api/publico/clinica').then(setC).catch(() => undefined); }, []);
+  // Pestaña de la capa de la clínica (docs/marca-ecognia.md §2): «Privacidad · Clínica»; sin clínica, Ecognia
+  useEffect(() => { document.title = `Privacidad · ${c.clinica || 'Ecognia'}`; }, [c.clinica]);
   const s = SECCIONES_LEGAL.find((x) => x.id === sec) ?? SECCIONES_LEGAL[0]!;
   const logo = urlLogoPublico(c.logo);
   const cambiar = (v: string) => { setSec(v); history.replaceState(null, '', `#${v}`); };
