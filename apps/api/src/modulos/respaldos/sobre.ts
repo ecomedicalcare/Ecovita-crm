@@ -9,6 +9,10 @@ import { Transform } from 'node:stream';
  * La cabecera entra como AAD: si se cambia un solo byte del archivo, no abre.
  */
 export const MAGIA = Buffer.from('ECORESP1', 'latin1');
+/** Magia, pública efímera, pública del respaldo e iv; y el sello GCM del final. */
+export const LARGO_CABECERA = 8 + 32 + 32 + 12, LARGO_SELLO = 16;
+/** Lo que abre UN archivo. Solo para probarlo recién hecho (res-3): nunca se guarda ni se escribe en ningún lado. */
+export interface Llave { clave: Buffer; iv: Buffer; cabecera: Buffer }
 const INFO = 'ecognia-respaldo-1';
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
@@ -41,8 +45,8 @@ export function parejaNueva(): { publica: string; huella: string; recuperacion: 
   return { publica, huella: huellaDe(publica), recuperacion: base32(Buffer.concat([d, control])).match(/.{1,5}/g)!.join('-') };
 }
 
-/** Transform que cifra lo que le llega para el dueño de `publica`. */
-export function cifrador(publica: string): Transform {
+/** Transform que cifra lo que le llega para el dueño de `publica`. `alAbrir` recibe la llave de este archivo. */
+export function cifrador(publica: string, alAbrir?: (l: Llave) => void): Transform {
   const destino = Buffer.from(publica, 'base64url');
   const ef = generateKeyPairSync('x25519'), efimera = cruda(ef.publicKey), iv = randomBytes(12);
   const secreto = diffieHellman({ privateKey: ef.privateKey, publicKey: publicaDe(destino) });
@@ -50,6 +54,7 @@ export function cifrador(publica: string): Transform {
   const cabecera = Buffer.concat([MAGIA, efimera, destino, iv]);
   const c = createCipheriv('aes-256-gcm', clave, iv);
   c.setAAD(cabecera);
+  alAbrir?.({ clave, iv, cabecera });
   let abierto = false;
   const abrir = (t: Transform) => { if (!abierto) { abierto = true; t.push(cabecera); } };
   return new Transform({

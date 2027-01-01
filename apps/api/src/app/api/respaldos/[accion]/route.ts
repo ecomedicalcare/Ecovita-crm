@@ -23,7 +23,7 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
   throw noExiste();
 });
 
-/** POST /api/respaldos/clave-nueva · activar-clave · crear · nube-conectar · nube-desconectar · nube-copiar ·
+/** POST /api/respaldos/clave-nueva · activar-clave · crear · probar (res-3) · nube-conectar · nube-desconectar · nube-copiar ·
  * nube-aceptar-borrados (res-2) */
 export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   exigirSuperadmin(ctx);
@@ -33,7 +33,7 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
     const d = activarClaveSchema.parse(await req.json());
     return json(await activarClave(ctx.usuarioId, d.publica, d.password, peticionDe(req)), SIN_CACHE);
   }
-  if (accion === 'crear') return json(await crear(ctx.usuarioId, peticionDe(req)), SIN_CACHE);
+  if (accion === 'crear' || accion === 'probar') return json(await crear(ctx.usuarioId, peticionDe(req), accion === 'probar'), SIN_CACHE);
   if (accion === 'nube-conectar') return json(await pedirConexion(ctx.usuarioId, conectarNubeSchema.parse(await req.json()).password, peticionDe(req)), SIN_CACHE);
   if (accion === 'nube-desconectar') return json(await desconectar(ctx.usuarioId, peticionDe(req)), SIN_CACHE);
   if (accion === 'nube-aceptar-borrados') return json(await aceptarBorrados(ctx.usuarioId, peticionDe(req)), SIN_CACHE);

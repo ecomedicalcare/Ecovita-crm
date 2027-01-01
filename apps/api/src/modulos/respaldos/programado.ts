@@ -1,4 +1,4 @@
-import { HORAS_AVISO, tocaRespaldo } from '@ecovita/shared';
+import { HORAS_AVISO, tocaRespaldo, type EstadoPrueba } from '@ecovita/shared';
 import { resumenError } from '@/lib/http';
 import { fechaTexto, pgConfigurado, uno } from '@/lib/pg';
 import { avisarPorCorreo } from './aviso';
@@ -15,6 +15,14 @@ export async function resumen(): Promise<Resumen> {
        FROM sistema.respaldos`)]);
   const dia = (d: Date) => fechaTexto(d).slice(0, 10), hoy = dia(new Date());
   return { listos: enteros.filter((r) => dia(r.creado_en) === hoy).length, errores: f?.errores ?? 0, ultimo: enteros[0]?.creado_en ?? null, fallo: !!f?.fallo };
+}
+
+/** La última prueba que terminó: bien (con su fecha) o la falla que hay que mirar. */
+export async function estadoPrueba(): Promise<EstadoPrueba> {
+  const [bien, ultima] = await Promise.all(['bien', 'mal'].map((p) => uno<{ en: Date; error: string | null }>(
+    'SELECT prueba_en AS en, prueba_error AS error FROM sistema.respaldos WHERE prueba = :p ORDER BY prueba_en DESC LIMIT 1', { p })));
+  const falla = ultima && (!bien || ultima.en > bien.en) ? { en: ultima.en.toISOString(), error: ultima.error ?? '' } : null;
+  return { bien: bien?.en.toISOString() ?? null, falla };
 }
 
 /** Atrasado = el último intento falló, o pasaron 26 h desde el último listo (o desde que existe la clave). */
@@ -34,6 +42,7 @@ export async function respaldoSiToca(): Promise<{ ok: boolean; msg: string }> {
     if (t) msg = (await correr(t.id, t.publica)) ? 'respaldo hecho' : 'respaldo con error';
   }
   await avisar(clave.creado_en);
+  await avisarPrueba();
   return { ok: msg !== 'respaldo con error', msg };
 }
 
@@ -44,6 +53,13 @@ async function avisar(claveDesde: Date) {
   if (!estaAtrasado(r, claveDesde)) return;
   await avisarPorCorreo('respaldo_aviso', 'El respaldo de la base no está al día',
     `El respaldo automático de Ecognia no está al día.\nÚltima copia completa: ${hora(r.ultimo)}.\nEntra a Base de datos › Respaldos para ver el motivo y crear uno a mano.`);
+}
+
+/** res-3: la última prueba de restauración falló. Cada noche se repite hasta que salga bien. */
+export async function avisarPrueba() {
+  const { falla } = await estadoPrueba();
+  if (falla) await avisarPorCorreo('respaldo_prueba_aviso', 'El respaldo no pasó la prueba de restauración',
+    `La última prueba de restauración falló el ${hora(new Date(falla.en))}.\n${falla.error}\nSe repite sola con el próximo respaldo. Entra a Base de datos › Respaldos para probar ahora.`);
 }
 
 /** res-2: la copia en OneDrive, después del respaldo del día, y el aviso si lleva más de 26 horas sin completarse. */

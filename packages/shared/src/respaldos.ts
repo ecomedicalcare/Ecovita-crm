@@ -9,7 +9,13 @@ export interface Respaldo {
   hayArchivo: boolean;
   /** Ya hay una copia comprobada en OneDrive (res-2). */
   enNube: boolean;
+  /** Prueba de restauración de este respaldo (res-3); null = no se le hizo. */
+  prueba: 'en_curso' | 'bien' | 'mal' | null;
+  pruebaError: string | null;
 }
+
+/** Prueba de restauración (res-3): la última que salió bien y, si la última de todas falló, por qué. */
+export interface EstadoPrueba { bien: string | null; falla: { en: string; error: string } | null }
 
 /** Copia fuera del servidor (res-2): OneDrive de la clínica. */
 export interface EstadoNube {
@@ -36,6 +42,7 @@ export interface EstadoRespaldos {
   /** Hay un correo al que avisar si falla. */
   avisa: boolean;
   nube: EstadoNube;
+  prueba: EstadoPrueba;
   lista: Respaldo[];
 }
 /** Se ve una sola vez: `recuperacion` no se guarda en ningún lado del servidor. */
@@ -91,3 +98,7 @@ export function tocaRespaldo(hoy: { listos: number; errores: number }, ahora = n
   const hora = new Date(ahora.getTime() - 4 * 3600_000).getUTCHours();
   return hora >= HORA_RESPALDO && hoy.listos === 0 && hoy.errores < 3;
 }
+
+/** ¿Toca probar a restaurar? Una vez al mes; si falló o nunca se hizo, con el próximo respaldo. */
+export const DIAS_PRUEBA = 30;
+export const tocaPrueba = (ultimaBien: Date | null, ahora = Date.now()) => !ultimaBien || ahora - ultimaBien.getTime() >= DIAS_PRUEBA * 86_400_000;

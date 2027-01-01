@@ -1,7 +1,7 @@
 # Plan de respaldos de la base y los archivos
 
-> **Estado: res-1 (25-dic-2026) y res-2 (1-ene-2027) construidas.** Están en `/base-datos` › Respaldos; la guía para
-> restaurar es `docs/restaurar-respaldo.md`. Sigue res-3 (prueba mensual sola). Resumen de lo hecho en §7 y §8.
+> **Estado: res-1 (25-dic-2026), res-2 y res-3 (1-ene-2027) construidas.** Están en `/base-datos` › Respaldos; la guía para
+> restaurar es `docs/restaurar-respaldo.md`. Resumen de lo hecho en §7, §8 y §9.
 >
 > Carlos no sabe cómo se hacen hoy los respaldos de la base. Este plan lo resuelve
 > **dentro de Ecognia**, sin depender de que alguien se acuerde. Rondas `res-0` … `res-3`. Se ve en el Centro de seguridad
@@ -61,7 +61,6 @@
 - **Medido** con datos ficticios: 400 000 filas en 4 segundos y 18 MB; restaurarlas, 30 segundos.
 - **Prueba automática en cada PR** (`e2e/flujos/47-respaldos.spec.ts`): crear, descargar, restaurar en una base vacía y
   comparar todas las tablas fila por fila.
-- **Falta:** prueba mensual sola en producción (res-3).
 
 ## 8. res-2 construida (1-ene-2027): copia en OneDrive
 - **Conectar:** botón «Conectar OneDrive» en `/base-datos` (superadmin y su contraseña). Usa la app de Microsoft del inicio de
@@ -83,3 +82,15 @@
   puede leer no cuenta como borrado.
 - **Aviso:** correo y aviso rojo si pasan 26 horas sin una copia completa.
 - **Pruebas:** `apps/api/test/res-2-onedrive.test.ts` y `e2e/flujos/78-onedrive.spec.ts`, contra `tools/simulador-onedrive.mjs`.
+
+## 9. res-3 construida (1-ene-2027): prueba mensual de restauración
+- **Cuándo:** con el respaldo de la madrugada, si pasaron 30 días desde la última que salió bien (o nunca se hizo). Si falla,
+  se repite cada noche hasta que salga bien. «Probar restauración» hace un respaldo nuevo y lo prueba en el momento.
+- **Qué hace** (`modulos/respaldos/probar.ts`): vuelve a leer el archivo del disco, comprueba su sello y mete cada tabla en una
+  tabla de prueba con la misma estructura, comparando fila por fila. Cada tabla de prueba se deshace (siempre `ROLLBACK`): los
+  datos reales no se tocan y nadie más llega a verla. No hace falta otra base ni permisos nuevos en SmarterASP.
+- **La clave:** el servidor no tiene la de recuperación. Abre el archivo con la llave de ese archivo, que solo existe en memoria
+  mientras se hace; por eso se prueba un respaldo recién hecho y no uno viejo.
+- **Lo que no prueba:** que la clave guardada por la clínica sea la correcta (para eso, `tools/restaurar-respaldo.mjs ARCHIVO.eco`),
+  ni armar la base entera desde cero, que se prueba en cada PR (flujo 47).
+- **Aviso:** insignia en la lista, aviso rojo en la pantalla y un correo al día.
