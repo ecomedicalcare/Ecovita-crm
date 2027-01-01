@@ -4,6 +4,12 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- En vivo y Panel TV rehechos (pedido de Carlos: datos útiles para administración, gráficas e interacción). Sin migración.
+  `tablero/dia.ts` (`diaClinica`: estados con sala de espera, espera, citas por hora y semana pasada; sin nombres ni montos)
+  lo usan `/api/avisos/en_vivo` (campo `dia`, con `puede_ver_citas`) y `/api/dashboard/tv` (`DatosDash.dia`). Cobros de En vivo
+  suman `horas`, `antes_a_esta_hora` (`avisos/envivo-horas.ts`) y `por_cobrar`. Pieza nueva `components/ecognia/BarraDia`
+  (en /kit). TV: `inicio/tv/useRotacion.ts` (puntos con progreso, deslizar), `CifraTv` (cuenta), `tarjetasTv.tsx`; utilidades
+  `progreso-panel-tv`, `tramo-vivo` y `animate-vivo-nuevo` en `tokens-dashboard.css`. Prueba `envivo-dia.test.ts`.
 - IA, ronda 5 «Citas en el chat» (sin migración; ajuste `recepcion_citas`, apagado): pasos fijos sin IA en `conversaciones/pasos.ts` (puro),
   `citas.ts` (reservar y lista de espera) y `miCita.ts` (cambiar y cancelar), con el estado en `contexto.cita`. `reservar()` es la única puerta de
   las reservas en línea; nueva ruta `POST /api/publico/recepcion/cita` con las defensas y el cupo de `/api/publico/cita`. Pruebas

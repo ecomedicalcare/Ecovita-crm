@@ -9,6 +9,7 @@ import { PERMISOS_TOTALES, type PermisoPedido } from './permisos.js';
 import { TARJETAS_MEDICO, type MedicoDash, type TarjetaMedico } from './dashboard-medico.js';
 import { TARJETAS_RECEPCION, type RecepcionDash, type TarjetaRecepcion } from './dashboard-recepcion.js';
 import type { PanelesPorRol, TarjetaPanel } from './dashboard-tarjetas.js';
+import type { DiaClinica } from './dia-clinica.js';
 
 export type PerfilDash = 'general' | 'medico' | 'contabilidad' | 'recepcion' | 'enfermeria';
 export type SeccionDash = 'pulso' | 'ecf' | 'principal' | 'calor' | 'explora' | 'modulos' | TarjetaMedico | TarjetaRecepcion;
@@ -140,6 +141,8 @@ export interface DatosDash {
   metas: MetasDash;
   /** Solo el superadmin: qué bloques fallaron y por qué. */
   diagnostico?: string[];
+  /** Solo el Panel TV: cómo avanza el día (sala de espera, citas por hora), sin nombres ni montos. */
+  dia?: DiaClinica | null;
 }
 
 /** Gestionar usuario › «Panel principal» (dash-5): vista fijada (null = automática por el rol) y sus permisos para la vista previa. */

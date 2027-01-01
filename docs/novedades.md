@@ -16,6 +16,12 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · En vivo: arriba, lo cobrado hoy frente al mismo día de la semana pasada a esta misma hora, los pacientes atendidos,
+  quién espera en sala y lo atendido que falta por cobrar. Nuevos bloques «Cómo va el día», «Cobros por hora» y «Citas de hoy
+  por hora», aviso si alguien lleva más de 30 minutos en sala, y cada cobro nuevo destella al llegar. La pantalla entra en orden.
+- Mejora · Panel TV: nueva tarjeta «Ahora en la clínica» (sala de espera, atendidos y la barra del día) y «Citas de hoy por hora».
+  Las tarjetas entran con un fundido, las cifras cuentan y las barras crecen; los puntos de abajo llevan a cada tarjeta y
+  muestran el tiempo que falta, y en pantallas táctiles se pasa deslizando el dedo. Se actualiza cada minuto.
 - Nuevo · Recepcionista: el paciente termina su cita dentro del chat, en la página de reservas, WhatsApp e Instagram, y recibe la
   preparación y cómo llegar. Viene apagado y se enciende en Configuración, Asistente IA, Recepcionista.
 - Nuevo · Recepcionista: por WhatsApp el paciente cambia o cancela su cita, solo desde el mismo teléfono y escribiendo el nombre. Si

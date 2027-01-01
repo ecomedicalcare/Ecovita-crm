@@ -1,5 +1,5 @@
 {
- "total": 474,
+ "total": 473,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -136,7 +136,6 @@
   "apps/web/src/modulos/pacs/api.ts": 1,
   "apps/web/src/modulos/pacs/estudio/collage/Controles.tsx": 1,
   "apps/web/src/modulos/pacs/estudio/visor/Visor.tsx": 1,
-  "apps/web/src/modulos/pacs/ia/Chat.tsx": 1,
   "apps/web/src/modulos/pacs/informe/PaginaInforme.tsx": 1,
   "apps/web/src/modulos/pacs/pdf/ejemplo.ts": 1,
   "apps/web/src/modulos/pacs/pdf/publico.ts": 1,
