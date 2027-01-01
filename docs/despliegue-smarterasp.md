@@ -57,7 +57,7 @@ archivo sin el punto inicial o con `.txt` al final.
 ## 4 · Despliegue automático (GitHub Actions)
 
 `.github/workflows/desplegar-smarterasp.yml` arma el paquete y lo sube por FTPS con cada fusión a `main`
-(o a mano). Secretos del repo: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (opcionales `FTP_SERVER_DIR`, `FTP_PROTOCOL`).
+(o a mano). Secretos del repo: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (opcional `FTP_SERVER_DIR`); la subida va siempre por FTPS.
 
 - Usar un **usuario FTP limitado a la carpeta del sitio** (en producción: `ecovita-deploy` → `/Eco-crm`), nunca el
   usuario raíz de la cuenta: así un despliegue no puede tocar el CRM PHP (`ecomedicc-do`).
