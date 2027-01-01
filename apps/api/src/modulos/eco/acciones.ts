@@ -11,6 +11,7 @@ import { hacerCrear, ordenCrear, proponerCrear } from './acciones-crear';
 import { hacerPaciente, proponerPaciente, quitarPaciente } from './acciones-pacientes';
 import { crearTarea, hacerTareas, proponerTareas, quitarTareas } from './acciones-tareas';
 import { completar, esCuerpo } from './completar';
+import { devolver, guardarRecuerdo, olvidar, ordenMemoria, proponerOlvido, proponerRecuerdo } from './memoria';
 import { decirDia } from './fechas';
 import { claves, type Orden } from './ordenes';
 import { normalizar, parecidas } from './texto';
@@ -89,13 +90,16 @@ export async function proponer(p: PedidoEco, q?: Quien): Promise<Cuerpo> {
   if (p.que === 'cita_crear') return proponerCrear(p);
   if (p.que === 'cita_mover' || p.que === 'cita_cancelar') return proponerCita(p);
   if (p.que === 'paciente_crear') return proponerPaciente(p);
+  if (p.que === 'recuerdo_guardar') return proponerRecuerdo(p, q!);
+  if (p.que === 'recuerdo_olvidar') return proponerOlvido(p.id, q!);
   const c = await citaPorId(p.id), filas = filasCita(c);
   if (p.que === 'cita_confirmar') return c.estado === 'pendiente' ? proponerla({ pedido: p, titulo: 'Confirmar esta cita', filas }) : decir('Esa cita ya no está pendiente', 'Alguien la cambió. Ábrela en la Agenda para ver cómo quedó.', { acciones: [irAgenda(c.dia)] });
   return !c.llego && ['pendiente', 'confirmada'].includes(c.estado) ? proponerla({ pedido: p, titulo: 'Marcar que ya llegó', filas }) : decir('Esa llegada ya está marcada', 'O la cita cambió de estado. Ábrela en la Agenda para ver cómo quedó.', { acciones: [irAgenda(c.dia)] });
 }
 
-const TEMA: Record<PedidoEco['que'], string> = { tarea_crear: 'tareas.crear', tareas_crear: 'tareas.crear', tarea_hecha: 'tareas.hecha', tarea_mover: 'tareas.hecha', cita_confirmar: 'agenda.confirmar', cita_llegada: 'agenda.llegada',
-  cita_crear: 'agenda.crear', cita_mover: 'agenda.mover', cita_cancelar: 'agenda.cancelar', paciente_crear: 'pacientes.crear' };
+const TEMA: Record<PedidoEco['que'] | 'recuerdos', string> = { tarea_crear: 'tareas.crear', tareas_crear: 'tareas.crear', tarea_hecha: 'tareas.hecha', tarea_mover: 'tareas.hecha', cita_confirmar: 'agenda.confirmar', cita_llegada: 'agenda.llegada',
+  cita_crear: 'agenda.crear', cita_mover: 'agenda.mover', cita_cancelar: 'agenda.cancelar', paciente_crear: 'pacientes.crear',
+  recuerdo_guardar: 'general.memoria', recuerdo_olvidar: 'general.memoria', recuerdos: 'general.memoria' };
 const SIN_PERMISO: Cuerpo = { ...vacio, resultado: 'sin_permiso', titulo: 'No puedo hacer eso por ti', texto: 'Tu usuario no tiene permiso para esto. Si lo necesitas, pídelo a quien administra los usuarios.' };
 
 /** Lo que Eco propone para una orden ya leída. `contexto` = de qué cita o paciente se venía hablando. */
@@ -107,6 +111,7 @@ export async function ordenar(q: Quien, o: Orden, contexto?: ContextoEco) {
     case 'cita_mover': case 'cita_cancelar': return { tema, cuerpo: await ordenCita(o, contexto?.cita) };
     case 'cita_crear': return { tema, cuerpo: await ordenCrear(q, o, contexto?.paciente) };
     case 'paciente_crear': return { tema, cuerpo: await proponerPaciente(o) };
+    case 'recuerdo_guardar': case 'recuerdo_olvidar': case 'recuerdos': return { tema, cuerpo: await ordenMemoria(q, o) };
     default: return { tema, cuerpo: await ordenTarea(q, o) };
   }
 }
@@ -122,6 +127,8 @@ export const elegida = async (q: Quien, p: PedidoEco) => ({ tema: TEMA[p.que], c
 async function volverAtras(q: Quien, d: DeshacerEco, p: Peticion): Promise<HechoEco> {
   if (d.que === 'cita_quitar' || d.que === 'cita_devolver' || d.que === 'cita_reabrir') return { texto: await deshacerCita(q, d, p), accion: null, deshacer: null };
   if (d.que === 'paciente_quitar') return { texto: await quitarPaciente(q, d.id, p), accion: null, deshacer: null };
+  if (d.que === 'recuerdo_quitar') { await olvidar(q, d.id, p); return { texto: 'Lo deshice. No lo recordaré.', accion: null, deshacer: null }; }
+  if (d.que === 'recuerdo_devolver') { await devolver(q, d.id, p); return { texto: 'Lo deshice. Lo sigo recordando.', accion: null, deshacer: null }; }
   if (d.que === 'tarea_quitar') await eliminar(q, { id: d.id }, p);
   else if (d.que === 'tareas_quitar') await quitarTareas(q, d.ids, p);
   else if (d.que === 'tarea_reabrir') { await completarTarea(q, { id: d.id, completada: false }, p); if (d.siguiente) await eliminar(q, { id: d.siguiente }, p); }
@@ -138,6 +145,8 @@ async function ejecutar(q: Quien, cuerpo: unknown, p: Peticion): Promise<HechoEc
   exigir(permite(q, que), 'Tu usuario no tiene permiso para esto.');
   if ('deshacer' in i) return volverAtras(q, i.deshacer, p);
   const x = i.pedido;
+  if (x.que === 'recuerdo_guardar') return guardarRecuerdo(q, x, p);
+  if (x.que === 'recuerdo_olvidar') return olvidar(q, x.id, p);
   if (x.que === 'tareas_crear') return hacerTareas(q, x, p);
   if (x.que === 'tarea_crear') {
     const id = await crearTarea(q, { ...x, paciente: null }, p);

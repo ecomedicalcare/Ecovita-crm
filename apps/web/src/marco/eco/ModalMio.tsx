@@ -11,7 +11,7 @@ const EQUIPO: Record<EquipoEco, string> = { computadora: 'En la computadora', ta
 const SITIO: Record<SitioEco, string> = { abajo: 'Abajo a la derecha', cabecera: 'En la cabecera', ambos: 'En los dos lados', oculto: 'Oculta' };
 
 /** eco-12 (Carlos, 26-dic-2026) · Lo que cada persona cambia de Eco para sí misma, si la clínica lo permite. */
-export function ModalMio({ onCerrar }: { onCerrar: () => void }) {
+export function ModalMio({ onCerrar, onMemoria }: { onCerrar: () => void; /** eco-21 · Lo que Eco recuerda de esta persona; falta si no puede usar la IA de pago. */ onMemoria?: () => void }) {
   const nombre = useNombreEco(), { datos, error, recargar } = useConsulta(api.CLAVE_MIO, api.mio);
   const [cambio, setCambio] = useState<Partial<PersonalEco>>({}), [ocupado, setOcupado] = useState(false), [fallo, setFallo] = useState('');
   const guardar = async (d: MiEco) => {
@@ -38,6 +38,12 @@ export function ModalMio({ onCerrar }: { onCerrar: () => void }) {
             ))}
             <p className="m-0 text-xs text-muted-foreground">Si la ocultas, {nombre} sigue en el menú de tu cuenta y en Ctrl+K.</p>
           </div>
+          {onMemoria && (
+            <div className="flex flex-col items-start gap-2">
+              <h3 className="m-0 text-base font-semibold">Lo que recuerdo de ti</h3>
+              <Boton icono="brain" className="max-sm:w-full pointer-coarse:min-h-12" onClick={onMemoria}>Ver o cambiar</Boton>
+            </div>
+          )}
           {fallo && <p role="alert" className="m-0 text-sm text-destructive">{fallo}</p>}
         </div>
       )}

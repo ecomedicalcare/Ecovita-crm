@@ -23,6 +23,7 @@ import { Redactar } from './Redactar';
 import { Recorridos } from './Recorridos';
 import { Resultados } from './Resultados';
 import { useMio } from './traje';
+import { ModalMemoria } from './ModalMemoria';
 import { ModalMio } from './ModalMio';
 import { useEco } from './useEco';
 import { useGuion } from './useGuion';
@@ -87,7 +88,7 @@ function alCerrar(e: Event) {
 interface P { eco: ReturnType<typeof useEco>; pagina: string; onCerrar: () => void; onIrse: () => void; volver: { current: () => void }; soltar: { current: () => Lugar | null }; contada: { current: number }; abierto: boolean; voz: boolean; setVoz: (v: boolean) => void; vista0: Vista; onRecorrer: (clave: string) => void }
 
 function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abierto, voz, setVoz, vista0, onRecorrer }: P) {
-  const nombre = useNombreEco(), { callada, ajusta, esfera: traje } = useMio(), [ajustes, setAjustes] = useState(false), navegar = useNavigate(), raiz = useRef<HTMLDivElement>(null), nacio = useRef(Date.now()), lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null), ventana = useRef<HTMLElement>(null);
+  const nombre = useNombreEco(), { callada, ajusta, esfera: traje } = useMio(), [ajustes, setAjustes] = useState(false), [memoria, setMemoria] = useState(false), navegar = useNavigate(), raiz = useRef<HTMLDivElement>(null), nacio = useRef(Date.now()), lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null), ventana = useRef<HTMLElement>(null);
   useDesvanecer(ventana, 'y');
   const [vista, setVista] = useState<Vista>(vista0), [desde, setDesde] = useState(() => Math.max(contada.current, eco.turnos.filter((t) => t.error).at(-1)?.id ?? 0)), [leyendo, setLeyendo] = useState(0), [elegida, setElegida] = useState<string | null>(null), [salidas, setSalidas] = useState(0);
   const [raton] = useState(() => matchMedia('(pointer: fine)').matches);
@@ -180,6 +181,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abie
   const mandar = (t: string, hablado?: boolean) => { if (eco.modo === 'ia') setVista('chat'); else alPreguntar(); eco.escribir(t, hablado); };
   const ir = (a: AccionEco) => {
     if (a.tipo === 'preguntas') return guiar('preguntas');
+    if (a.tipo === 'memoria') return setMemoria(true);
     if (a.tipo === 'recorrido') return a.clave ? onRecorrer(a.clave) : guiar();
     onIrse();
     if (a.tipo === 'cita') return hayModalNuevaCita() ? abrirModalNuevaCita() : navegar('/agenda?nueva=1');
@@ -217,7 +219,8 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, soltar, contada, abie
         {!callada && <BotonIcono icono={voz ? 'volume-2' : 'volume-x'} etiqueta="Leer en voz alta" aria-pressed={voz} className={cn('pointer-coarse:size-12', voz && 'border-menta text-menta')} onClick={conVoz} />}
         <BotonIcono icono="x" etiqueta="Cerrar" data-eco-cerrar="" className="pointer-coarse:size-12" onClick={onCerrar} />
       </header>
-      {ajustes && <ModalMio onCerrar={() => setAjustes(false)} />}
+      {ajustes && <ModalMio onCerrar={() => setAjustes(false)} onMemoria={ini?.ia ? () => setMemoria(true) : undefined} />}
+      {memoria && <ModalMemoria onCerrar={() => setMemoria(false)} />}
 
       {/* En pantallas muy chicas todo se desliza junto: la esfera, los resultados y la frase */}
       <main ref={ventana} data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scroll-oculto max-md:scroll-pb-2 max-md:pb-2 max-xs:gap-2 md:gap-6 apaisado:gap-2">

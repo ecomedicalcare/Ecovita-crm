@@ -21,6 +21,8 @@ test('inf-2: hoja única, informe anterior, títulos fijos y campos con Tab', as
     hallazgos: `<ol><li data-list="bullet">Lóbulo derecho mide ${CAMPO('ld')}</li><li data-list="bullet">Istmo mide ${CAMPO('is')}</li></ol>`,
     conclusion: '<p class="ql-align-center">Tiroides normal (prueba).</p>' });
 
+  // Sin desplazamiento suave: con el equipo cargado, el de un clic seguía corriendo al abrirse la ventanita siguiente y la dejaba bajo el borde
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await entrar(page);
   // La ventanita del campo que está abierta (la anterior puede seguir saliendo con su animación)
   const abierta = page.locator('[data-slot="popover-content"][data-state="open"]');
