@@ -45,9 +45,18 @@ DELETE FROM clinico.notas_evolucion WHERE codigo LIKE 'PAP-E2E%'; DELETE FROM cl
 DELETE FROM ocupacional.empresas WHERE nombre LIKE 'PAP-E2E%'; DELETE FROM finanzas.items WHERE codigo LIKE 'PAP-E2E%';
 DELETE FROM inventario.articulos WHERE codigo LIKE 'PAP-E2E%'; DELETE FROM finanzas.ars WHERE nombre LIKE 'PAP-E2E%';
 DELETE FROM seguridad.usuarios WHERE usuario LIKE 'pap-e2e-borrado%'; DELETE FROM finanzas.contactos WHERE nombre LIKE 'PAP-E2E%';
-DELETE FROM seguridad.usuario_permisos p USING seguridad.usuarios u WHERE u.id = p.usuario_id AND u.usuario = 'e2e-medico' AND p.permiso = 'puede_ver_papelera_certificados';`;
+DELETE FROM seguridad.usuario_permisos p USING seguridad.usuarios u WHERE u.id = p.usuario_id AND u.usuario = 'pap-e2e-sin-permisos';
+DELETE FROM sistema.eco_avisos a USING seguridad.usuarios u WHERE u.id = a.usuario_id AND u.usuario = 'pap-e2e-sin-permisos';
+DELETE FROM seguridad.sesiones x USING seguridad.usuarios u WHERE u.id = x.usuario_id AND u.usuario = 'pap-e2e-sin-permisos';`;
 
-test.beforeAll(() => { sql(LIMPIAR); sql(SEMILLA); });
+// Un usuario propio sin ningún permiso: los flujos anteriores le dan permisos a e2e-medico y la prueba no debe depender de eso
+const SIN = 'pap-e2e-sin-permisos';
+const USUARIO_SIN = `INSERT INTO seguridad.usuarios (usuario, email, nombre, rol, password_hash, password_cambiado_en)
+  SELECT '${SIN}', '${SIN}@ejemplo.test', 'Sin permisos de prueba', 'editor', password_hash, now() FROM seguridad.usuarios WHERE usuario = 'e2e'
+  ON CONFLICT DO NOTHING;
+INSERT INTO sistema.eco_avisos (usuario_id, encendidos, bienvenida) SELECT id, false, now() FROM seguridad.usuarios WHERE usuario = '${SIN}' ON CONFLICT (usuario_id) DO NOTHING;`;
+
+test.beforeAll(() => { sql(LIMPIAR); sql(SEMILLA); sql(USUARIO_SIN); });
 test.afterAll(() => sql(LIMPIAR));
 
 test('las 16 pestañas listan lo suyo, con la protección de su estado', async ({ request }) => {
@@ -73,10 +82,10 @@ test('las 16 pestañas listan lo suyo, con la protección de su estado', async (
 });
 
 test('sin permisos de papelera no entra; con el de un módulo ve solo esa pestaña', async ({ request }) => {
-  const m = await sesion(request, 'e2e-medico');
+  const m = await sesion(request, SIN);
   expect((await request.get('/api/papelera/resumen', { headers: m.headers })).status()).toBe(403);
-  sql(`INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT id, 'puede_ver_papelera_certificados' FROM seguridad.usuarios WHERE usuario = 'e2e-medico' ON CONFLICT DO NOTHING`);
-  const c = await sesion(request, 'e2e-medico');
+  sql(`INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT id, 'puede_ver_papelera_certificados' FROM seguridad.usuarios WHERE usuario = '${SIN}' ON CONFLICT DO NOTHING`);
+  const c = await sesion(request, SIN);
   const r = await c.leer('papelera/resumen');
   expect(r.pestanas.map((p: { clave: string }) => p.clave)).toEqual(['certificados']);
   expect((await c.leer('papelera/lista?q=PAP-E2E')).filas.every((f: { pestana: string }) => f.pestana === 'certificados')).toBe(true);
@@ -92,7 +101,7 @@ test('borrar para siempre un paciente de prueba: solo superadmin, con contraseñ
     x AS (INSERT INTO agenda.citas (paciente_id, estudio, fecha, estado) SELECT id, 'PAP-E2E cita 2', now(), 'completada' FROM p),
     e AS (INSERT INTO clinico.evaluaciones (paciente_id, codigo, estado) SELECT id, 'PAP-E2E-EV2', 'finalizado' FROM p)
     SELECT id FROM p`);
-  const m = await sesion(request, 'e2e-medico');
+  const m = await sesion(request, SIN);
   expect((await request.post('/api/papelera/borrar_paciente_prueba', { headers: m.headers, data: { id: pid, nombre: 'PAP-E2E Prueba Borrar' } })).status()).toBe(403);
   const s = await sesion(request);
   // Sin la contraseña confirmada no borra nada
