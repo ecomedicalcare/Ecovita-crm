@@ -1,4 +1,5 @@
 import { cfg, cfgBool, cfgNum, cfgTexto } from './config';
+import { LARGO_FRASE } from '@ecovita/shared';
 import { marcaPropia } from '../marco/marcaPropia';
 
 /**
@@ -66,10 +67,11 @@ export function dosFaRequerido(p: Politica, rol: string): boolean {
 
 /** Requisitos de contraseña en texto (seg_password_requisitos), para el medidor de la web. */
 export function requisitosPassword(p: Politica): Record<string, [string, number | boolean]> {
+  const o = ` (o una frase de ${LARGO_FRASE} caracteres)`;
   const r: Record<string, [string, number | boolean]> = { min: [`Al menos ${p.pwdMin} caracteres`, p.pwdMin] };
-  if (p.pwdMayus) r.mayus = ['Una letra mayúscula y una minúscula', true];
-  if (p.pwdNum) r.num = ['Al menos un número', true];
-  if (p.pwdEspecial) r.especial = ['Un carácter especial (! @ # $ % …)', true];
+  if (p.pwdMayus) r.mayus = [`Una letra mayúscula y una minúscula${o}`, true];
+  if (p.pwdNum) r.num = [`Al menos un número${o}`, true];
+  if (p.pwdEspecial) r.especial = [`Un carácter especial, como ! @ # $ %${o}`, true];
   if (p.pwdSinDatos) r.datos = ['Que no contenga tu usuario, nombre o correo', true];
   return r;
 }

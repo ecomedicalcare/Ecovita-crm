@@ -65,6 +65,9 @@ test('apagados: nadie entra sin la firma de Meta', async ({ request }) => {
 });
 
 const conectar = async (page: Page, canal: string, token: string) => {
+  // El aviso de lo guardado antes puede quedar sobre el interruptor, y con el ratón encima no se cierra nunca
+  await page.mouse.move(0, 0);
+  await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 15_000 });
   await page.getByRole('button', { name: `Configurar ${canal}` }).click();
   const m = page.getByRole('dialog', { name: `Conectar ${canal}` });
   await m.getByText(`La recepcionista contesta por ${canal}`).click();
