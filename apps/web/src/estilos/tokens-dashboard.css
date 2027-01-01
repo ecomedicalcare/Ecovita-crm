@@ -114,14 +114,39 @@
   @apply grid min-h-[100dvh] grid-rows-[auto_1fr_auto] gap-[clamp(0.8rem,2vw,1.6rem)] [padding:clamp(1rem,3vw,2.4rem)];
 }
 @utility panel-tv-tarjeta {
-  @apply [animation:dtvEntra_0.5s_var(--ck-ease)_both] [padding:clamp(1rem,3vw,2.4rem)];
+  @apply [padding:clamp(1rem,3vw,2.4rem)];
   & .ck-graf__eje,
   & .ck-graf__rot {
     @apply text-[length:var(--text-sm)];
   }
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  /* Cambio de tarjeta como en los CRM modernos (Carlos, 1-ene-2027): la tarjeta sube con un fundido, lo de adentro
+     llega en orden y las barras crecen desde el piso. Sin movimiento (sistema o Personalizar), aparece quieta. */
+  @variant animable {
+    animation: dtvEntra 0.5s var(--ck-ease) both;
+    & > :nth-child(n + 2) {
+      animation: ecoAparece 480ms var(--ck-ease) both;
+      animation-delay: 140ms;
+    }
+    & > :nth-child(n + 3) {
+      animation-delay: 240ms;
+    }
+    & .ck-barra rect {
+      transform-origin: bottom;
+      transform-box: fill-box;
+      animation: ckCreceY 620ms var(--ck-ease) both;
+      animation-delay: calc(260ms + var(--k, 0) * 24ms);
+    }
   }
+}
+/* Tiempo que falta para la siguiente tarjeta: la raya del punto activo se llena en los 15 s de la rotación. */
+@utility progreso-panel-tv {
+  /* Lo mismo que ROTA_MS de inicio/tv/useRotacion.ts; lineal: es un reloj, no un adorno */
+  --ck-dur-rota-tv: 15s;
+  transform-origin: left;
+  animation: ckCreceX var(--ck-dur-rota-tv) linear both;
+}
+@utility progreso-panel-tv-quieto {
+  animation-play-state: paused;
 }
 @utility letra-panel-tv-titulo {
   @apply text-[length:clamp(1.4rem,3vw,2.6rem)];
@@ -217,5 +242,20 @@
     transform-origin: left;
     animation: ckCreceX 700ms var(--ck-ease) both;
     animation-delay: calc(var(--eco-t) + 200ms);
+  }
+}
+
+/*
+ * «En vivo» (Carlos, 1-ene-2027): cada cobro nuevo destella un momento con el acento al llegar, y los tramos de la barra
+ * del día (por llegar, en sala, en atención, atendidas) crecen de izquierda a derecha la primera vez.
+ */
+@theme {
+  --animate-vivo-nuevo: ckFlash 2.4s ease-out;
+}
+@utility tramo-vivo {
+  transform-origin: left;
+  transform-box: fill-box;
+  @variant animable {
+    animation: ckCreceX 700ms var(--ck-ease) both;
   }
 }

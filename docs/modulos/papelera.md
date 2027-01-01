@@ -2,7 +2,7 @@
 
 > Ficha de pap-0 (1-ene-2027). Plan: [`../plan-papelera.md`](../plan-papelera.md) (v2, P1–P5 aprobadas por Carlos el
 > 1-ene-2027). Plazos legales: [`../papelera-plazos-legales.md`](../papelera-plazos-legales.md) (borrador de `asesor-legal`,
-> lo revisa un abogado). Boceto para aprobar: `/kit` › «Boceto: Papelera» (`apps/web/src/modulos/kit/papelera/`).
+> lo revisa un abogado). Boceto (aprobado por Carlos el 1-ene-2027): `/kit` › «Boceto: Papelera» (`apps/web/src/modulos/kit/papelera/`).
 
 ## Origen
 - Pedido de Carlos (1-ene-2027): el módulo que falta, **Papelera**, con **una pestaña por cada módulo que permite

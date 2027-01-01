@@ -6,6 +6,7 @@ import type { Peticion } from '../acceso/registro';
 import { puede, type Quien } from '../agenda/comun';
 import { registrarLog } from '../perfil/registro';
 import { datosDash } from './datos';
+import { diaClinica } from './dia';
 
 /**
  * Modo reunión o TV del panel (dash-6, decisión 10 de Carlos: enlace de solo lectura que VENCE). Como la Pantalla TV de la
@@ -50,7 +51,12 @@ export async function quitarEnlace(uid: number, p: Peticion) {
 export async function datosTv(solo: readonly TarjetaPanel[] = tarjetasDe('general').map((t) => t.id), quien?: Quien): Promise<DatosDash> {
   const permisos = PERMISOS.filter((x) => ['puede_ver_dashboard', 'puede_ver_citas', 'puede_ver_graficos', 'puede_ver_pacs', 'puede_ver_certificados',
     'puede_ver_evaluaciones', 'puede_ver_historia_clinica', 'puede_ver_inventario', 'puede_ver_pacientes'].includes(x) && (!quien || puede(quien, x)));
-  const { datos: d } = await datosDash({ uid: 0, claims: { rol: 'tv', permisos } } as never, new URLSearchParams('rango=30d&vista=general'), solo);
+  const [{ datos: d }, dia] = await Promise.all([
+    datosDash({ uid: 0, claims: { rol: 'tv', permisos } } as never, new URLSearchParams('rango=30d&vista=general'), solo),
+    // El día en la clínica (1-ene-2027): sala de espera y citas por hora, sin nombres ni montos
+    permisos.includes('puede_ver_citas') ? diaClinica().catch(() => null) : Promise.resolve(null),
+  ]);
+  d.dia = dia;
   if (d.agenda?.ok) d.agenda = { ...d.agenda, d: { ...d.agenda.d, proximas: [], riesgo: [] } };
   d.finanzas = null; d.ecf = null;
   if (d.modulos?.ok) d.modulos = { ...d.modulos, d: d.modulos.d.filter((m) => MODULOS_TV.includes(m.id)).map((m) => ({ ...m, kpis: m.kpis.filter((k) => k.fmt !== 'money') })) };
