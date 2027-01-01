@@ -39,8 +39,8 @@ export async function verMia(est: EstadoCita, id: number, aviso = ''): Promise<R
   const f = await filaCita(id);
   if (!f) return conPersona(`Esa cita ya no está. ${PASO_CLINICA}`);
   const es = `${f.servicio}, ${cuando(f.inicio.slice(0, 10), f.inicio.slice(11, 16))}`;
-  if (await motivoBloqueo(f)) return conPersona(`Su cita: ${es}.\n\nEsta cita no la puedo cambiar ni cancelar por aquí. ${PASO_CLINICA}`);
-  return { m: { texto: `${aviso ? `${aviso}\n\n` : ''}Su cita: ${es}.\n\n¿Qué quiere hacer?`, opciones: [botonMia('cambiar', id, 'Cambiar la hora'), botonMia('cancelar', id, 'Cancelarla'), botonMia('igual', id, 'Dejarla así')] }, cita: { ...est, paso: 'mia', id } };
+  if (await motivoBloqueo(f)) return conPersona(`Su cita: ${es}\n\nEsta cita no la puedo cambiar ni cancelar por aquí. ${PASO_CLINICA}`);
+  return { m: { texto: `${aviso ? `${aviso}\n\n` : ''}Su cita: ${es}\n\n¿Qué quiere hacer?`, opciones: [botonMia('cambiar', id, 'Cambiar la hora'), botonMia('cancelar', id, 'Cancelarla'), botonMia('igual', id, 'Dejarla así')] }, cita: { ...est, paso: 'mia', id } };
 }
 
 /** «¿Seguro?» antes de cancelar. */
@@ -88,4 +88,4 @@ async function hacer(c: Conversacion, est: EstadoCita, i: object, bien: string):
   }
 }
 export const cancelarMia = (c: Conversacion, est: EstadoCita) => hacer(c, est, { accion: 'cancelar' }, 'Su cita quedó cancelada. Cuando quiera otra, escriba «quiero una cita».');
-export const moverMia = (c: Conversacion, est: EstadoCita) => hacer(c, est, { accion: 'cambiar', fecha: est.fecha, hora: est.hora }, `Listo, su cita quedó para el ${cuando(est.fecha, est.hora)}. Le esperamos.`);
+export const moverMia = (c: Conversacion, est: EstadoCita) => hacer(c, est, { accion: 'cambiar', fecha: est.fecha, hora: est.hora }, `Listo, su cita quedó para el ${cuando(est.fecha, est.hora)} Le esperamos.`);

@@ -49,7 +49,7 @@ export function preguntar(cfg: Cfg, e: EstadoCita, perfil: string, base: string,
   const s = cfg.servicios.find((x) => x.id === e.item), m = (texto: string, opciones: OpcionChat[] = []): Saliente => ({ texto, opciones });
   const yo = nombreDe(perfil), soy = yo && yo.length <= 20 ? [op('yo', yo)] : [];
   switch (e.paso) {
-    case 'nombre': return m(`${s?.nombre}, ${cuando(e.fecha, e.hora)}.\n\n¿A nombre de quién es la cita? Escriba nombre y apellido de la persona que se va a atender.`, [...soy, op('no', 'No reservar')]);
+    case 'nombre': return m(`${s?.nombre}, ${cuando(e.fecha, e.hora)}\n\n¿A nombre de quién es la cita? Escriba nombre y apellido de la persona que se va a atender.`, [...soy, op('no', 'No reservar')]);
     case 'e_nombre': return m('¿A nombre de quién le anoto en la lista de espera? Escriba nombre y apellido.', [...soy, op('no', 'No anotarme')]);
     case 'tel': case 'e_tel': return m('¿A qué teléfono le puede llamar la clínica? Escriba los 10 dígitos. Ejemplo: 809 555 0100.', [op('no', 'Salir')]);
     case 'seguro': return cfg.ars.length <= 8 ? m('¿Va a usar seguro médico?', [SIN_SEGURO, ...cfg.ars.map((a) => op(`ars:${a.id}`, a.nombre))]) : m('¿Va a usar seguro médico? Escriba el nombre de su ARS o toque «Sin seguro».', [SIN_SEGURO]);

@@ -128,6 +128,9 @@ function repetir(cfg: Cfg, c: Conversacion, e: EstadoCita): Respuesta | Promise<
 const dejar = (e: EstadoCita): Respuesta => (e.ids?.length ? acabar('Está bien, su cita sigue igual. Si necesita algo más, aquí estoy.', [])
   : e.paso === 'dato' ? acabar('Está bien. ¿En qué más le ayudo?') : e.paso.startsWith('e_') ? acabar('Está bien, no le anoté.') : acabar('Está bien, no reservé nada. Cuando quiera, le busco otra hora.'));
 
+/** Con las mismas reglas que la recepcionista, sin servicios: «Julio Medina» no es una fecha. */
+export const pideAlgo = (t: string) => { const e = entender(t, [], ahoraRd()); return !!e.tema && e.tema !== 'saludo' && e.tema !== 'reservar'; };
+
 async function escribir(cfg: Cfg, c: Conversacion, est: EstadoCita, t: string): Promise<Respuesta | null> {
   const sn = respuestaSiNo(t), otraVez = (aviso: string): Respuesta => { const r = { m: preguntar(cfg, est, c.nombre, '', false), cita: est }; return { ...r, m: { ...r.m, texto: aviso } }; };
   if (est.paso === 'cancelar' || est.paso === 'mover') {
@@ -138,11 +141,13 @@ async function escribir(cfg: Cfg, c: Conversacion, est: EstadoCita, t: string): 
   // «No» también contesta a «¿Va a usar seguro?»
   if (est.paso === 'seguro' && /^(no|ninguno|ninguna|sin|privad[oa]|no tengo)\b/i.test(t)) return seguir(cfg, c, { ...est, ars: 0 });
   if (esDejar(t) || (est.paso === 'resumen' && sn === 'no')) return dejar(est);
+  // «Póngame en la lista de espera» tiene forma de nombre, pero pide otra cosa
+  const otraCosa = esPregunta(t) || pideAlgo(t);
   switch (est.paso) {
     case 'nombre': case 'e_nombre': {
-      const nombre = nombreDe(t);
+      const nombre = otraCosa ? null : nombreDe(t);
       if (nombre) return est.paso === 'nombre' ? seguir(cfg, c, { ...est, nombre }) : esperar(c, { ...est, nombre });
-      return esPregunta(t) ? null : otraVez('Escriba nombre y apellido, solo con letras. Ejemplo: Ana Pérez.');
+      return otraCosa ? null : otraVez('Escriba nombre y apellido, solo con letras. Ejemplo: Ana Pérez.');
     }
     case 'tel': case 'e_tel': {
       const tel = telefonoEscrito(t);
@@ -156,7 +161,7 @@ async function escribir(cfg: Cfg, c: Conversacion, est: EstadoCita, t: string): 
       return esPregunta(t) || !/\p{L}{2}/u.test(seguro) ? null : seguir(cfg, c, { ...est, seguro });
     }
     case 'resumen': return sn === 'si' ? crear(cfg, c, est) : null;
-    case 'dato': return esPregunta(t) ? null : buscarMias(c, est, t);
+    case 'dato': return otraCosa ? null : buscarMias(c, est, t);
     case 'mia': case 'dia': {
       const x = entender(t, [], ahoraRd());
       return x.fecha || x.turno ? horasDeMia(est, x.fecha, x.turno) : null;
