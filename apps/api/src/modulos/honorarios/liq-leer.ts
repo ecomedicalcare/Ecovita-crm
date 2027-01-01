@@ -29,7 +29,7 @@ export const aprueba = (q: Quien) => puede(q, 'puede_aprobar_nomina');
 export const paga = (q: Quien) => puede(q, 'puede_pagar_nomina');
 
 export async function listarLiquidaciones(q: Quien, s: URLSearchParams): Promise<DatosLiqHonorarios> {
-  const hoy = hoyRD(), pedido = s.get('mes') ?? '', mes = /^\d{4}-\d{2}$/.test(pedido) ? pedido : mesAnterior(hoy);
+  const hoy = hoyRD(), pedido = s.get('mes') ?? '', mes = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(pedido) ? pedido : mesAnterior(hoy);
   const filas = await sel<Omit<FilaLiqHonorario, 'numero'>>(`SELECT ${COLS} ${DESDE} WHERE l.mes = :d::date AND l.deleted_at IS NULL
     ORDER BY l.estado = 'anulada', l.bruto DESC, m.nombre`, { d: `${mes}-01` });
   return { mes, hoy, filas: filas.map(conNumero), gestiona: gestiona(q), aprueba: aprueba(q) };

@@ -4,6 +4,7 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Honorarios, Nómina y Cobros a empresas: un mes que no existe («2026-13») se rechaza con 400 en vez de llegar a la base (`mes-valido.test.ts`).
 - IA, ronda 1 «Base segura» (migración 182: `modulo` y `tapados` en `sistema.eco_ia_uso`): toda llamada a la IA de pago pasa por `conTope`
   (`ia/uso.ts`), con tope mensual por módulo (`ia_tope_pacs|gasto|eval`, `eco_ia_tope_mes`), aviso al 80 % y respaldo (`ia_respaldo`, apagado
   de fábrica). PACS manda con `preguntarPacs` (`pacs/ia/llamar.ts`), que tapa con `taparClinico`. OpenAI apagó gpt-5 y gpt-5-mini: los modelos

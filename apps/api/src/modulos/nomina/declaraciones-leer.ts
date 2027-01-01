@@ -25,7 +25,7 @@ type Guardada = {
 
 export const mesDe = (s: string | null) => {
   const hoy = hoyRD();
-  return /^\d{4}-\d{2}$/.test(s ?? '') ? `${s}-01` : `${hoy.slice(0, 7)}-01`;
+  return /^\d{4}-(?:0[1-9]|1[0-2])$/.test(s ?? '') ? `${s}-01` : `${hoy.slice(0, 7)}-01`;
 };
 const mesAnterior = (m: string) => {
   const d = new Date(`${m}T00:00:00Z`);
