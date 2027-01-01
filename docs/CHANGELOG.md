@@ -6,6 +6,11 @@
 ## 1-ene-2027
 - API en Next.js 16 (16.5.3; la 15 deja de recibir arreglos el 31-ene-2027): `middleware.ts` pasa a `proxy.ts` y corre en Node,
   `proxyClientMaxBodySize` en `next.config.ts`. Se compila con `--webpack`: el paquete va por FTP de Linux a Windows y se queda igual que antes.
+- IA, ronda 3 «Conversaciones para un equipo» (migración 186): asignar, notas, etiquetas, espera con límite, búsqueda en mensajes,
+  plantillas de Meta (`conversaciones/plantillas.ts`), avisos al momento (`vivo.ts`), ficha, cifras, y sugerir/resumir apagados de fábrica
+  (`ia.ts`, por `conTope` y `taparClinico`). Kit: `Panel junto` (sin velo ni bloqueo), `ModalCita lateral` y `Paginacion estrecha`. `invalidar` vuelve a pedir lo que iba en camino. Pruebas `ia-3-conversaciones.test.ts` y flujo 82.
+- Micrófono de Eco (`oido/microfono.ts`): lo hablado se mide por tiempo y no por número de revisiones; con el equipo lento, un «no» corto daba
+  «No te oí». El flujo 69 lo fuerza.
 - CI y armado del paquete con Node 26, la misma versión que corre el servidor de SmarterASP (26.15.1, visto en `/base-datos`). Antes se probaba con 20.
 - Base de datos: tarjeta «Servidor» con la versión de Node, su programa y la carpeta (`estadoBase().servidor`, solo superadmin), para saber
   con qué versión se prueba. Prueba `basedatos-servidor.test.ts`.

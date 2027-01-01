@@ -34,14 +34,14 @@ function Copiable({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 /** eco-8b · Conecta un canal con Meta. Al encenderlo, el servidor comprueba el token antes de guardarlo. */
 export function ModalCanal({ canal, d, onCerrar }: { canal: CanalChat; d: PanelCanales; onCerrar: () => void }) {
   const x = d.canales[canal], wa = canal === 'whatsapp';
-  const [activo, setActivo] = useState(x.activo), [numero, setNumero] = useState(x.numero), [token, setToken] = useState(''), [secreto, setSecreto] = useState(''), [tope, setTope] = useState(String(d.tope));
+  const [activo, setActivo] = useState(x.activo), [numero, setNumero] = useState(x.numero), [negocio, setNegocio] = useState(x.negocio), [token, setToken] = useState(''), [secreto, setSecreto] = useState(''), [tope, setTope] = useState(String(d.tope));
   const [e, setE] = useState<Record<string, string>>({}), [ocupado, setOcupado] = useState(false);
   const guardar = async () => {
-    const v = guardarCanalSchema.safeParse({ canal, activo, numero, token, secreto, tope: tope === '' ? Number.NaN : Number(tope) });
+    const v = guardarCanalSchema.safeParse({ canal, activo, numero, negocio, token, secreto, tope: tope === '' ? Number.NaN : Number(tope) });
     if (!v.success) return setE(Object.fromEntries(v.error.issues.map((i) => [String(i.path[0]), i.path[0] === 'tope' && tope === '' ? 'Escribe un número.' : i.message])));
     setOcupado(true); setE({});
     try { toast('ok', await api.guardarCanal(v.data)); onCerrar(); }
-    catch (err) { const campo = err instanceof ErrorApi ? err.codigo : ''; setE({ [campo && ['numero', 'token', 'secreto', 'tope'].includes(campo) ? campo : 'general']: (err as Error).message }); }
+    catch (err) { const campo = err instanceof ErrorApi ? err.codigo : ''; setE({ [campo && ['numero', 'negocio', 'token', 'secreto', 'tope'].includes(campo) ? campo : 'general']: (err as Error).message }); }
     finally { setOcupado(false); }
   };
   const guardada = (si: boolean, o: 'o' | 'a') => (si ? `Guardad${o}. Escribe otr${o} para cambiarl${o}.` : undefined);
@@ -57,6 +57,7 @@ export function ModalCanal({ canal, d, onCerrar }: { canal: CanalChat; d: PanelC
         <Copiable etiqueta="Dirección del webhook" valor={d.webhook} />
         <Copiable etiqueta="Clave de verificación" valor={d.verificar} />
         {wa && <Campo etiqueta="Identificador del número" inputMode="numeric" maxLength={20} autoComplete="off" value={numero} error={e.numero} ayuda="Lo da Meta. No es el número de teléfono." onChange={(ev) => setNumero(ev.target.value.trim())} />}
+        {wa && <Campo etiqueta="Identificador de la cuenta de WhatsApp Business" inputMode="numeric" maxLength={25} autoComplete="off" value={negocio} error={e.negocio} ayuda="Opcional. Con él se usan los mensajes aprobados por Meta para escribir después de 24 horas. El token necesita el permiso whatsapp_business_management." onChange={(ev) => setNegocio(ev.target.value.trim())} />}
         <Campo etiqueta="Token de acceso" type="password" autoComplete="new-password" spellCheck={false} maxLength={1000} value={token} error={e.token} placeholder={guardada(x.con_token, 'o')} ayuda={wa ? 'Se guarda cifrado y no vuelve a verse.' : 'Se guarda cifrado y se renueva solo cada mes.'} onChange={(ev) => setToken(ev.target.value)} />
         <Campo etiqueta="Clave secreta de la app" type="password" autoComplete="new-password" spellCheck={false} maxLength={1000} value={secreto} error={e.secreto} placeholder={guardada(x.con_secreto, 'a')} ayuda="Con ella se comprueba que cada mensaje viene de Meta." onChange={(ev) => setSecreto(ev.target.value)} />
         {wa && <CampoNumero etiqueta="Mensajes al mes" valor={tope} onCambiar={setTope} min={0} max={100_000} error={e.tope} ayuda="Al llegar, la recepcionista se calla y los mensajes esperan en Conversaciones. Meta regala los primeros 1,000." />}

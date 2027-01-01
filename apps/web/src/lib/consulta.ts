@@ -21,6 +21,8 @@ interface Entrada {
   /** Sube cuando el dato cambia en el sitio (editarConsultas), para que la pantalla se vuelva a pintar. */
   cambio: number;
   vuelo: Promise<void> | null;
+  /** Se invalidó con la petición en camino: lo que traiga puede ser viejo y se vuelve a pedir. */
+  sucia?: boolean;
   oyentes: Set<() => void>;
 }
 type Pedir<T> = (senal?: AbortSignal) => Promise<T>;
@@ -65,6 +67,11 @@ function traer<T>(clave: string, pedir: Pedir<T>): Promise<void> {
     .finally(() => {
       e.vuelo = null;
       avisar(e);
+      if (e.sucia) {
+        e.sucia = false;
+        e.en = 0;
+        revalidadores.get(clave)?.forEach((f) => f());
+      }
     });
   return e.vuelo;
 }
@@ -83,6 +90,7 @@ export function invalidar(prefijo: string, excepto?: string | string[]) {
   for (const [k, e] of cache) {
     if (!k.startsWith(prefijo) || fuera.some((x) => k === x || k.startsWith(`${x}/`) || k.startsWith(`${x}?`))) continue;
     e.en = 0;
+    e.sucia = !!e.vuelo;
     revalidadores.get(k)?.forEach((f) => f());
   }
 }

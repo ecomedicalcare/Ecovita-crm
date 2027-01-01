@@ -128,7 +128,7 @@ test('pide una persona: la recepcionista se calla y la clínica sigue en Convers
   await entrar(page);
   await page.goto('/conversaciones');
   const lista = page.getByRole('region', { name: 'Lista de conversaciones' });
-  await lista.getByLabel('Buscar por nombre o teléfono').fill(TEL.slice(1));
+  await lista.getByLabel('Buscar por nombre, teléfono o mensaje').fill(TEL.slice(1));
   await lista.getByRole('button', { name: /Ana Ficticia/ }).click();
   const chat = page.getByRole('region', { name: 'Conversación con Ana Ficticia' });
   await expect(chat.getByText('Espera a alguien de la clínica')).toBeVisible();

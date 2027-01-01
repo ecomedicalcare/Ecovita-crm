@@ -29,16 +29,19 @@ function escuchar(ctx: AudioContext, flujo: MediaStream, soltar: () => void, alN
   oye.fftSize = 1024;
   ctx.createMediaStreamSource(flujo).connect(oye);
   const t0 = performance.now();
-  let piso = 0.02, hablo = 0, ultima = t0, vale = true;
+  let piso = 0.02, hablo = 0, ultima = t0, antes = t0, vale = true;
   cinta.start();
   const parar = () => { if (cinta.state !== 'inactive') cinta.stop(); };
   const reloj = setInterval(() => {
     oye.getFloatTimeDomainData(onda);
-    const t = performance.now(), f = Math.sqrt(onda.reduce((s, x) => s + x * x, 0) / onda.length);
+    // En un equipo lento las revisiones llegan tarde: cuenta el tiempo que pasó, no cuántas fueron, o un «no» corto no se oye.
+    // Con tope, para que un golpe suelto no pase por voz
+    const t = performance.now(), paso = Math.min(t - antes, 2 * CADA_MS), f = Math.sqrt(onda.reduce((s, x) => s + x * x, 0) / onda.length);
+    antes = t;
     // El ruido del cuarto: baja enseguida y sube despacio, para que una frase larga no pase por ruido
     piso = f < piso ? f : piso + (f - piso) * 0.01;
     // Sin permiso para medir (algunos Safari), termina con el toque
-    if (ctx.state !== 'running') { hablo = HABLO_MS; ultima = t; } else if (f > Math.max(0.01, piso * 2.5)) { hablo += CADA_MS; ultima = t; }
+    if (ctx.state !== 'running') { hablo = HABLO_MS; ultima = t; } else if (f > Math.max(0.01, piso * 2.5)) { hablo += Math.max(paso, CADA_MS); ultima = t; }
     alNivel(Math.min(1, f * 8));
     if (t - t0 > TOPE_MS || (hablo >= HABLO_MS ? t - ultima > CALLADO_MS : t - t0 > SIN_VOZ_MS)) parar();
   }, CADA_MS);
