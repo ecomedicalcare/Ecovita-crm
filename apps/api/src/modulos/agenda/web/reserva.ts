@@ -45,8 +45,8 @@ export async function revisarDia(fecha: string): Promise<string[]> {
   const min = await cfgNum('min_booking_days', 0, 0, 365),
     max = await cfgNum('max_booking_days', 60, 1, 730);
   if (fecha < hoy) return ['La fecha no puede ser anterior a hoy.'];
-  if (dias < min) errores.push(`Debes agendar con al menos ${min} día(s) de anticipación.`);
-  if (dias > max) errores.push(`No puedes agendar con más de ${max} días de anticipación.`);
+  if (dias < min) errores.push(`Debe agendar con al menos ${min} día(s) de anticipación.`);
+  if (dias > max) errores.push(`No puede agendar con más de ${max} días de anticipación.`);
   const dia = ((new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
   const h = await uno<{ activo: boolean }>(
     'SELECT activo FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1',

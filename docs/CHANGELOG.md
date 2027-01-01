@@ -4,6 +4,10 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- IA, ronda 5 «Citas en el chat» (sin migración; ajuste `recepcion_citas`, apagado): pasos fijos sin IA en `conversaciones/pasos.ts` (puro),
+  `citas.ts` (reservar y lista de espera) y `miCita.ts` (cambiar y cancelar), con el estado en `contexto.cita`. `reservar()` es la única puerta de
+  las reservas en línea; nueva ruta `POST /api/publico/recepcion/cita` con las defensas y el cupo de `/api/publico/cita`. Pruebas
+  `ia-5-citas-chat.test.ts` y flujo 84.
 - IA, ronda 4 «Frases libres» (migración 187: módulo `recepcion` en `eco_ia_uso`, `recepcion_uso.con_ia`): `recepcion/ia.ts` interpreta lo que las
   reglas no entienden (`seQuedoCorta`), por `conTope` (tope `ia_tope_recepcion`, US$5) y `taparClinico`; `conTope` acepta modelo por proveedor y
   uso sin usuario. Ajuste `recepcion_ia` apagado. `recepcion_probar` y `recepcion_banco` en `/api/eco/admin`. Aviso de privacidad 2027.01.1.

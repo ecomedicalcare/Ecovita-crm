@@ -100,6 +100,17 @@ test('reserva, cambia y cancela sin salir de WhatsApp', async ({ request }) => {
   expect((await dice(request, TEL, con(r, 'Sí, cancelarla'))).texto).toContain('quedó cancelada');
 });
 
+test('una emergencia a media reserva la cierra: el «sí» de después no confirma nada', async ({ request }) => {
+  const otro = `1809${sufijo}`;
+  let r = await dice(request, otro, `Quiero una cita para ${ESTUDIO}`);
+  r = await dice(request, otro, con(r, HORA));
+  r = await dice(request, otro, 'Rosa Ficticia');
+  if (/seguro médico/.test(r.texto)) r = await dice(request, otro, con(r, 'Sin seguro'));
+  expect(r.texto).toContain('Revise su cita');
+  expect((await dice(request, otro, 'Me duele el pecho y no puedo respirar')).texto).toContain('911');
+  expect((await dice(request, otro, 'sí')).texto).not.toMatch(/su cita está confirmada|Revise su cita/);
+});
+
 test('se anota en la lista de espera', async ({ request }) => {
   let r = await dice(request, OTRO, 'Póngame en la lista de espera');
   r = await dice(request, OTRO, con(r, 'Lista de espera'));

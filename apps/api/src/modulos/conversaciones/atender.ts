@@ -13,11 +13,12 @@ import { contestar } from '../recepcion/responder';
 import { anotarUso } from '../recepcion/uso';
 import { cuentaDe, enviadosMes, topeMes } from './ajustes';
 import { personasChat } from './bandeja';
-import { ESPERA, borrarTexto, anotarAviso, anotarEco, cargar, guardarEntrante, mandar, type Conversacion } from './datos';
+import { ESPERA, SIN_CITA, borrarTexto, anotarAviso, anotarEco, cargar, guardarEntrante, mandar, type Conversacion } from './datos';
 import { atenderCita, empezarMiCita, type Respuesta } from './citas';
 import { atenderSiNo } from './confirmar';
 import { PERSONA, armar, leerAccion, type Accion, type Saliente } from './formato';
-import { RECORDAR, vigente } from './pasos';
+import { PIDE_DATO, RECORDAR, vigente } from './pasos';
+import { respuestaSiNo } from './siNo';
 import { nombreInstagram } from './meta';
 import { anunciar } from './vivo';
 import type { Entrante, Lote } from './webhook';
@@ -91,10 +92,11 @@ async function pensar(cfg: ConfigReserva, c: Conversacion, e: Entrante, citas: b
   if (a.que === 'turno') {
     const s = cfg.servicios.find((x) => x.id === a.item);
     if (s) return { contexto: { item: a.item, fecha: a.fecha }, m: { opciones: [], enlace: { titulo: 'Reservar', url: enlaceReserva(a.item, a.fecha, a.hora) },
-      texto: `${s.nombre}, ${decirDia(a.fecha)} a las ${decirHora(a.hora)}. Complete sus datos en este enlace: el turno queda reservado cuando termine.` } };
+      texto: `${s.nombre}, ${decirDia(a.fecha)} a las ${decirHora(a.hora)} Complete sus datos en este enlace: el turno queda reservado cuando termine.` } };
   }
   if (a.que === 'texto' && e.adjunto) return { contexto: c.contexto, m: { texto: 'Por aquí solo puedo leer mensajes escritos. Escríbame qué necesita o, si prefiere, le paso con alguien de la clínica. Por favor, no envíe resultados ni fotos médicas.', opciones: [{ id: 't:Quiero una cita', titulo: 'Quiero una cita' }, PERSONA] } };
-  const k = abierta ? null : await iaRecepcion();
+  // Ronda 5: mientras escribe su nombre, su teléfono o su seguro, nada va a la IA
+  const k = abierta && PIDE_DATO.has(abierta.paso) ? null : await iaRecepcion();
   const { r, tema, alarma: grave } = await contestar(cfg, { texto: a.que === 'texto' ? a.texto : e.texto, elige: a.que === 'servicio' ? a.id : 0, contexto: { item: ctx.item, fecha: ctx.fecha, turno: ctx.turno } }, true, { citas, ia: k && { c: k, quien: `chat-${c.id}` } });
   if (tema === 'persona') return conPersona(textoPersona(cfg));
   // La IA vio una emergencia que las reglas no: lo mismo que si la hubieran visto ellas
@@ -121,6 +123,7 @@ export async function atender(id: number, e: Entrante, nueva = false): Promise<v
   // Llegó tarde (el servidor estuvo apagado): una respuesta automática ya no viene al caso
   if (Date.now() - e.en.getTime() > VIEJO_MS) return avisarClinica(c, grave, false, true);
   const recientes = Number(await num(`SELECT count(*) FROM sistema.conversacion_mensajes WHERE conversacion_id = :id AND autor = 'paciente' AND creado_en > now() - interval '1 hour'`, { id }));
+  if (grave) await ej(`UPDATE sistema.conversaciones SET ${SIN_CITA} WHERE id = :id`, { id });
   if (grave && recientes <= MAX_HORA) {
     await anotarUso('emergencia', grave);
     await avisarClinica(c, grave);
@@ -133,7 +136,9 @@ export async function atender(id: number, e: Entrante, nueva = false): Promise<v
   if (c.estado === 'persona') await ej(`UPDATE sistema.conversaciones SET estado = 'auto', persona_en = NULL WHERE id = :id`, { id });
   // Tanda L: «SÍ» o «NO» al recordatorio de la cita
   const citas = await citasEnChat();
-  const sn = e.boton || (citas && vigente(c.contexto.cita)) ? null : await atenderSiNo(c, e.texto);
+  // A media reserva, «sí» o «no» contesta a lo último que se le preguntó: la cita del chat o un recordatorio que llegó después
+  const abierta = citas ? vigente(c.contexto.cita) : null, espera = abierta && (['seguro', 'resumen', 'mia', 'cancelar', 'mover'].includes(abierta.paso) || respuestaSiNo(e.texto) === 'no');
+  const sn = e.boton ? null : await atenderSiNo(c, e.texto, espera ? abierta.en : 0);
   if (sn) {
     if (sn.clinica) await avisarClinica(c, null, true);
     await mandar(cuenta, c, { opciones: [], texto: sn.texto }, 'recepcionista');

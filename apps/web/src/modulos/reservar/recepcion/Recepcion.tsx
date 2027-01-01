@@ -30,7 +30,7 @@ interface Props {
 export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props) {
   const c = useRecepcion(cfg);
   const [texto, setTexto] = useState(''), [vista, setVista] = useState<'' | 'llamar' | 'espera' | TurnoElegido>('');
-  const [datos, setDatos] = useState(DATOS_VACIOS), [itemEspera, setItemEspera] = useState(0);
+  const [datos, setDatos] = useState(DATOS_VACIOS), [itemEspera, setItemEspera] = useState(0), [aviso, setAviso] = useState('');
   const fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLInputElement>(null), eligio = useRef(false);
   // Cada respuesta se lee desde su principio: baja hasta la última pregunta, no hasta el final
   useEffect(() => {
@@ -49,9 +49,11 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
     cambiar(false);
   };
   const volver = () => setVista('');
+  // La conversación vuelve con la respuesta ya puesta y el lector de pantalla no la anuncia sola
+  const terminar = () => { volver(); setAviso(tr('Listo. Lea la respuesta en la conversación.')); };
   const hecha = (v: TurnoElegido, h: { codigo: string; estado: string }) => {
     const s = cfg.servicios.find((x) => x.id === v.item);
-    volver();
+    terminar();
     setDatos(DATOS_VACIOS);
     c.agregar({ texto: tr(h.estado === 'confirmada' ? 'Listo, su cita está confirmada: {servicio}, {dia} a las {hora}, a nombre de {nombre}.' : 'Listo, su cita quedó registrada: {servicio}, {dia} a las {hora}, a nombre de {nombre}. La clínica le llamará para confirmarla.',
       { servicio: s?.nombre ?? '', dia: diaLargo(v.fecha), hora: hora(v.hora), nombre: datos.nombre.trim() }), contacto: true, opciones: [], contexto: SIN_CONTEXTO }, false, { codigo: h.codigo, preparacion: s?.preparacion ?? '' });
@@ -82,15 +84,16 @@ export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props)
           </div>
           <SheetClose asChild><BotonIcono icono="x" etiqueta={tr('Cerrar')} className="size-12" /></SheetClose>
         </header>
+        <p aria-live="polite" className="sr-only">{vista ? '' : aviso}</p>
         {vista ? (
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
             {vista === 'llamar' ? (
               <QueMeLlamen cfg={cfg} volver={volver} listo={(t, urgente) => {
-                volver();
+                terminar();
                 c.agregar({ texto: t, urgente, opciones: urgente ? [] : [tr('Quiero una cita')], contexto: SIN_CONTEXTO });
               }} />
             ) : vista === 'espera' ? (
-              <EsperaPublica cfg={cfg} item={itemEspera} volver={volver} listo={(t) => { volver(); c.agregar({ texto: tr(t), opciones: [tr('Quiero una cita')], contexto: SIN_CONTEXTO }); }} />
+              <EsperaPublica cfg={cfg} item={itemEspera} volver={volver} listo={(t) => { terminar(); c.agregar({ texto: tr(t), opciones: [tr('Quiero una cita')], contexto: SIN_CONTEXTO }); }} />
             ) : (
               <ReservarAqui cfg={cfg} elegido={vista} d={datos} setD={setDatos} listo={(h) => hecha(vista, h)} otraHora={() => otraHora(vista.item)} volver={volver} />
             )}

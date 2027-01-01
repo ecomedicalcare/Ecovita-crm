@@ -11,7 +11,7 @@ import { ES_SU_TELEFONO } from './bandeja';
 import { botonMia, nombreCanal, telefonoPropio, type Respuesta } from './citas';
 import type { Conversacion } from './datos';
 import { PERSONA, recortar } from './formato';
-import { cuando, mismoNombre, type EstadoCita } from './pasos';
+import { cuando, mismoNombre, nombreDe, type EstadoCita } from './pasos';
 
 /**
  * Ronda 5 · Cambiar o cancelar por WhatsApp. Solo las citas del teléfono que verifica Meta y cuyo paciente se llama como escribió;
@@ -21,12 +21,15 @@ const MAX_DIAS = 3, MAX_HORAS = 8;
 const conPersona = (texto: string): Respuesta => ({ m: { texto, opciones: [] }, cita: null, persona: true });
 const PASO_CLINICA = 'Le paso con alguien de la clínica, que le ayuda por aquí.';
 
-export async function buscarMias(c: Conversacion, est: EstadoCita, nombre: string): Promise<Respuesta> {
+export async function buscarMias(c: Conversacion, est: EstadoCita, escrito: string): Promise<Respuesta> {
+  const nombre = nombreDe(escrito) ?? escrito;
   const tel = telefonoPropio(c);
   if (!tel || !(await permitir(`chat-micita:${c.id}`, 4, 3600))) return conPersona(`No pude encontrar su cita. ${PASO_CLINICA}`);
+  // Un número de otro país se compara completo: sus últimos 10 dígitos pueden ser los de otra persona de aquí
+  const local = /^1\d{10}$/.test(c.contacto);
   const filas = nombre.split(/\s+/).length > 7 ? [] : await sel<{ id: number; nombre: string; completo: string; fecha: string; hora: string; servicio: string }>(`SELECT c.id::int, coalesce(c.nombre, '') AS nombre, trim(coalesce(c.paciente_nombre, '') || ' ' || coalesce(c.paciente_apellido, '')) AS completo,
       to_char(c.fecha, 'YYYY-MM-DD') AS fecha, to_char(c.fecha, 'HH24:MI') AS hora, coalesce(c.estudio, '') AS servicio
-    FROM agenda.citas c WHERE c.deleted_at IS NULL AND c.estado IN ('pendiente', 'confirmada') AND c.fecha > :ahora::timestamp AND ${ES_SU_TELEFONO('c', ['telefono'])} ORDER BY c.fecha LIMIT 20`, { ahora: ahoraRd(), d: tel.slice(-10) });
+    FROM agenda.citas c WHERE c.deleted_at IS NULL AND c.estado IN ('pendiente', 'confirmada') AND c.fecha > :ahora::timestamp AND ${local ? ES_SU_TELEFONO('c', ['telefono']) : `regexp_replace(coalesce(c.telefono, ''), '\\D', '', 'g') = :d`} ORDER BY c.fecha LIMIT 20`, { ahora: ahoraRd(), d: tel });
   const mias = filas.filter((f) => mismoNombre(nombre, f.nombre) || mismoNombre(nombre, f.completo)).slice(0, 9);
   if (!mias.length) return { m: { texto: 'No encontré una cita próxima con esos datos. Escriba nombre y apellido como los dio al reservar o hable con la clínica.', opciones: [PERSONA] }, cita: { ...est, paso: 'dato', en: Date.now() } };
   const e: EstadoCita = { ...est, paso: 'cual', en: Date.now(), ids: mias.map((x) => x.id) };

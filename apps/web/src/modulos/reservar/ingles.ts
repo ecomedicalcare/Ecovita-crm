@@ -164,6 +164,7 @@ export const INGLES: Record<string, string> = {
   'No se pudo reservar': 'The booking could not be made',
   // Su cita y la cita lista
   'Su cita': 'Your appointment',
+  'Listo. Lea la respuesta en la conversación.': 'Done. Read the answer in the conversation.',
   Estudio: 'Study',
   Estudios: 'Studies',
   'Sin elegir': 'Not chosen',
@@ -225,8 +226,8 @@ export const INGLES: Record<string, string> = {
 
 /** Mensajes de la API que llevan números: se traducen por su forma. */
 export const PATRONES_INGLES: [RegExp, string][] = [
-  [/^Debes agendar con al menos (\d+) día\(s\) de anticipación\.$/, 'You must book at least $1 day(s) in advance.'],
-  [/^No puedes agendar con más de (\d+) días de anticipación\.$/, 'You cannot book more than $1 days in advance.'],
+  [/^Debe agendar con al menos (\d+) día\(s\) de anticipación\.$/, 'You must book at least $1 day(s) in advance.'],
+  [/^No puede agendar con más de (\d+) días de anticipación\.$/, 'You cannot book more than $1 days in advance.'],
   [/^(.+)\. Elija otra hora\.$/, '$1. Choose another time.'],
   [/^Ya cambió esta cita (\d+) veces\..*$/, 'You have already changed this appointment $1 times. For another change, call the clinic.'],
   [

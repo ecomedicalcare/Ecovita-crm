@@ -15,26 +15,32 @@ export interface EstadoCita {
   ids?: number[]; id?: number;
 }
 const DURA_MS = 2 * 3600_000, VERIFICADA_MS = 30 * 60_000;
+/** Aquí escribe su nombre, su teléfono o su seguro: nada de eso va a la IA. */
+export const PIDE_DATO = new Set<Paso>(['nombre', 'tel', 'seguro', 'e_nombre', 'e_tel', 'dato']);
 const DE_MI_CITA = new Set<Paso>(['cual', 'mia', 'cancelar', 'dia', 'mover']);
 /** El estado que sigue valiendo: dos horas para reservar, 30 minutos después de confirmar el dato de una cita. */
 export const vigente = (e: EstadoCita | undefined, ahora = Date.now()): EstadoCita | null => (e && ahora - e.en < (DE_MI_CITA.has(e.paso) ? VERIFICADA_MS : DURA_MS) ? e : null);
 
 const PALABRA = /^\p{L}[\p{L}'’.-]*$/u;
+/** Saludos, cortesías y parentescos: «buenas tardes» o «para mi hija» tienen dos palabras, pero no son un nombre. */
+const NO_ES_NOMBRE = new Set(('buenas buenos tardes noches dias gracias favor mi mis su sus mas esta estoy bien si no ok okay hola listo perfecto vale ahora ahorita luego despues mejor hija hijo mama papa madre padre esposa esposo hermana hermano abuela abuelo '
+  + 'tia tio suegra suegro nieta nieto senor senora un una que con por ella ellos eso ese yo usted emergencia ayuda').split(' '));
 /** «Me llamo Ana Pérez», «a nombre de Ana Pérez» → «Ana Pérez»; null si no es un nombre con apellido. */
 export function nombreDe(texto: string): string | null {
-  const t = texto.replace(/[¡!,;:]/g, ' ').replace(/^\s*(hola\s+)?(yo )?(me llamo|mi nombre es|es para|a nombre de|soy|es)\s+/iu, '').replace(/[.\s]+$/u, '').replace(/\s+/g, ' ').trim(), p = t.split(' ');
-  return t.length <= 80 && p.length >= 2 && p.length <= 7 && p.every((x) => PALABRA.test(x)) && !esPregunta(texto) ? t : null;
+  const t = texto.replace(/[¡!,;:]/g, ' ').replace(/^\s*(hola\s+)?(yo )?(me llamo|mi nombre es|es para|a nombre de|para|soy|es)\s+/iu, '').replace(/[.\s]+$/u, '').replace(/\s+/g, ' ').trim(), p = t.split(' ');
+  return t.length <= 80 && p.length >= 2 && p.length <= 7 && p.every((x) => PALABRA.test(x) && !NO_ES_NOMBRE.has(normalizar(x))) && !esPregunta(texto) ? t : null;
 }
 /** Pregunta u orden en medio de la reserva: la contestan las reglas y la reserva sigue abierta. */
 export const esPregunta = (t: string) => /[?¿]/.test(t) || /^(cuanto|cuanta|que|donde|cual|como|cuando|quien|puedo|tienen|aceptan|hacen|necesito|quiero|quisiera|deseo|a que|hay|busco|dame|deme|ver|hablar|cambiar|cancelar)\b/.test(normalizar(t));
 export const esDejar = (t: string) => /^(salir|cancelar|cancela|cancelalo|dejalo|dejelo|olvidalo|olvidelo|ya no|no quiero|no gracias|mejor no|no reservar)\b/.test(normalizar(t)) && normalizar(t).split(' ').length <= 4;
 export const telefonoEscrito = (t: string): string | null => { const d = t.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? d : null; };
 
-/** ¿Es la misma persona? Nombre y apellido: dos palabras iguales, y ninguna de las escritas que no esté en la cita (o al revés). */
+const ENLACE = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y']);
+/** ¿Es la misma persona? Nombre y apellido: dos palabras iguales y ninguna escrita que no esté en la cita; o todas las de la cita y hasta dos más. */
 export function mismoNombre(escrito: string, guardado: string): boolean {
-  const a = [...new Set(normalizar(escrito).split(' ').filter((x) => x.length > 1))], b = new Set(normalizar(guardado).split(' ').filter((x) => x.length > 1));
+  const a = [...new Set(normalizar(escrito).split(' ').filter((x) => x.length > 1 && !ENLACE.has(x)))], b = new Set(normalizar(guardado).split(' ').filter((x) => x.length > 1 && !ENLACE.has(x)));
   const comunes = a.filter((x) => b.has(x)).length;
-  return comunes >= 2 && (comunes === a.length || comunes === b.size);
+  return comunes >= 2 && (comunes === a.length || (comunes === b.size && a.length <= b.size + 2));
 }
 
 const sobre = (e: EstadoCita) => `${e.item}:${e.fecha}:${e.hora}`;
@@ -67,6 +73,8 @@ export const RECORDAR: Partial<Record<Paso, string>> = {
   nombre: 'Su reserva sigue abierta: escriba nombre y apellido para continuar, o «salir» para dejarla.', tel: 'Su reserva sigue abierta: escriba su teléfono para continuar, o «salir» para dejarla.',
   seguro: 'Su reserva sigue abierta: escriba su seguro o «sin seguro» para continuar.', resumen: 'Su reserva sigue sin confirmar: escriba «sí» para confirmarla o «salir» para dejarla.',
   hora: 'Su reserva sigue abierta: toque una hora para continuar.', e_nombre: 'Para anotarle en la lista de espera, escriba nombre y apellido.', e_tel: 'Para anotarle en la lista de espera, escriba su teléfono.',
+  cual: 'Toque la cita que quiere ver.', mia: 'Su cita sigue igual: escriba «cambiar la hora» o «cancelar» si quiere moverla o cancelarla.', dia: 'Su cita sigue igual: toque una hora para cambiarla.',
+  cancelar: 'Su cita no se ha cancelado: escriba «sí» para cancelarla o «no» para dejarla.', mover: 'Su cita no se ha cambiado: escriba «sí» para cambiarla o «no» para dejarla.',
   dato: 'Para ver su cita, escriba nombre y apellido del paciente.',
 };
 

@@ -55,7 +55,7 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
         <div className="grid gap-4">
           <p className="m-0">{r.texto}</p>
           <div className="flex flex-wrap gap-2">
-            <BotonEnlace variante="danger" className="h-12" href="tel:911"><Icono n="phone" /> {t('Llamar al 911')}</BotonEnlace>
+            <BotonEnlace variante="danger" className="min-h-12" href="tel:911"><Icono n="phone" /> {t('Llamar al 911')}</BotonEnlace>
             {r.linea && (
               <BotonEnlace variante="ghost" className="h-auto min-h-12 whitespace-normal" href={telLinea(r.linea.numero)}><Icono n="phone" /> {r.linea.nombre}: {r.linea.numero}</BotonEnlace>
             )}
@@ -91,7 +91,7 @@ export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llama
         </section>
       ))}
       {cita?.preparacion && <Aviso tono="info" icono="clipboard-list" titulo={t('Preparación')}>{cita.preparacion}</Aviso>}
-      {cita && <BotonEnlace variante="ghost" className="h-12 justify-self-start" href={`/mi-cita?c=${encodeURIComponent(cita.codigo)}`}><Icono n="pencil" /> {t('Cambiar o cancelar')}</BotonEnlace>}
+      {cita && <BotonEnlace variante="ghost" className="min-h-12 justify-self-start" href={`/mi-cita?c=${encodeURIComponent(cita.codigo)}`}><Icono n="pencil" /> {t('Cambiar o cancelar')}</BotonEnlace>}
       {ultima && r.espera && <Boton variante="ghost" className={`${OPCION} justify-self-start`} onClick={esperar}><Icono n="bell" /> {t('Avisarme si se libera un horario')}</Boton>}
       <Contacto clinica={r.contacto ? cfg.clinica : null} llamada={ultima && r.llamada ? llamada : undefined} />
       {ultima && r.opciones.length > 0 && (

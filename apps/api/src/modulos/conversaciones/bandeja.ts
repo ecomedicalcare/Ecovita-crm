@@ -4,6 +4,7 @@ import { num, sel, uno } from '@/lib/pg';
 import type { Quien } from '../agenda/comun';
 import { encendidos } from './ajustes';
 import { telefonoDe } from './atender';
+import { sinEnlaceCita } from './formato';
 import { ajustesBandeja, iaBandeja } from './panel';
 
 /** eco-8b · Conversaciones: lo que lee el personal con permiso. Ronda 3: de quién es cada una, cuánto espera, etiquetas y buscar en lo que se dijo. */
@@ -14,13 +15,13 @@ const campos = (extra = '') => `SELECT c.id::int, c.canal, c.contacto, c.nombre,
   coalesce(m.texto, '') AS ultimo, coalesce(m.autor, 'paciente') AS ultimo_autor, c.ultimo_en AS en${extra}
   FROM sistema.conversaciones c LEFT JOIN seguridad.usuarios u ON u.id = c.atiende_id
   LEFT JOIN LATERAL (SELECT texto, autor FROM sistema.conversacion_mensajes WHERE conversacion_id = c.id ORDER BY id DESC LIMIT 1) m ON true`;
-const corto = (t: string, n = 140) => t.replace(/\s+/g, ' ').slice(0, n);
+const corto = (t: string, n = 140) => sinEnlaceCita(t).replace(/\s+/g, ' ').slice(0, n);
 const fila = ({ contacto, ...f }: Fila, resumida = true): FilaConversacion => ({ ...f, telefono: f.canal === 'whatsapp' ? telefonoDe(contacto) : null, ...(resumida && { ultimo: corto(f.ultimo) }) });
 
 const DONDE: Record<VistaChat, string> = { pendientes: 'c.pendiente', mias: 'c.atiende_id = :uid', sin_asignar: `c.atiende_id IS NULL AND (c.pendiente OR c.estado = 'persona')`, todas: 'true' };
 /** El pedazo del mensaje donde está lo que se buscó, con algo de antes y de después. */
 export function pedazo(texto: string, q: string, largo = 120): string {
-  const t = texto.replace(/\s+/g, ' ').trim(), plano = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const t = sinEnlaceCita(texto).replace(/\s+/g, ' ').trim(), plano = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   // Letra por letra: así las posiciones del texto sin tildes son las del original
   const i = [...t].map((c) => plano(c)[0] ?? ' ').join('').indexOf(plano(q)), l = [...t], desde = Math.max(0, i - 40);
   return `${desde ? '…' : ''}${l.slice(desde, desde + largo).join('').trim()}${desde + largo < l.length ? '…' : ''}`;
@@ -74,5 +75,5 @@ export async function abrir(quien: Quien, id: number): Promise<DetalleConversaci
     d ? uno<{ id: number; nombre: string; otros: number }>(`SELECT p.id::int AS id, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS nombre, (count(*) OVER ())::int - 1 AS otros FROM clinico.pacientes p
       WHERE p.deleted_at IS NULL AND ${ES_SU_TELEFONO('p')} ORDER BY p.activo DESC, p.id DESC LIMIT 1`, { d }) : null]);
   const { entrante, ...f } = c, hasta = entrante ? new Date(entrante.getTime() + HORAS_VENTANA * 3600_000) : null;
-  return { ...fila(f, false), mensajes, notas: notas.reverse(), ia, paciente: paciente ?? null, hasta: hasta && hasta.getTime() > Date.now() ? hasta.toISOString() : null };
+  return { ...fila(f, false), mensajes: mensajes.map((m) => ({ ...m, texto: sinEnlaceCita(m.texto) })), notas: notas.reverse(), ia, paciente: paciente ?? null, hasta: hasta && hasta.getTime() > Date.now() ? hasta.toISOString() : null };
 }

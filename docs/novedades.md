@@ -16,6 +16,10 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Recepcionista: el paciente termina su cita dentro del chat, en la página de reservas, WhatsApp e Instagram, y recibe la
+  preparación y cómo llegar. Viene apagado y se enciende en Configuración, Asistente IA, Recepcionista.
+- Nuevo · Recepcionista: por WhatsApp el paciente cambia o cancela su cita, solo desde el mismo teléfono y escribiendo el nombre. Si
+  no hay hora, queda en la lista de espera de la Agenda.
 - Nuevo · Recepcionista: puede entender frases como «una sono de la barriga, el sábado temprano» con ayuda de la IA. Los precios y las
   horas salen siempre de Ecognia. Viene apagada y se enciende en Configuración, Asistente IA.
 - Nuevo · Recepcionista: se puede conversar con ella en Configuración antes de encenderla y ver qué entendió de cada frase.

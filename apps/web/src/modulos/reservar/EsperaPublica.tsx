@@ -60,9 +60,9 @@ export function EsperaPublica({ cfg, item, volver, listo }: { cfg: ConfigReserva
     }
   };
   return (
-    <section aria-label={t('Avisarme si se libera un horario')} className={cn('grid gap-4', !volver && 'border-t border-border pt-6')}>
+    <section aria-label={t('Avisarme si se libera un horario')} className={cn('grid', volver ? 'content-start gap-6' : 'gap-4 border-t border-border pt-6')}>
       <h2 className="m-0 text-base font-semibold">{t('Avisarme si se libera un horario')}</h2>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className={cn('grid', volver ? 'gap-6' : 'gap-2 sm:grid-cols-2')}>
         <Campo
           etiqueta={t('Nombre')}
           autoFocus={!!volver}
@@ -102,13 +102,13 @@ export function EsperaPublica({ cfg, item, volver, listo }: { cfg: ConfigReserva
       <div className="flex flex-wrap gap-2">
         <Boton
           variante="primary"
-          className="pointer-coarse:h-12"
+          className={volver ? 'min-h-12 flex-1' : 'pointer-coarse:h-12'}
           ocupado={estado.ocupado}
           onClick={() => void enviar()}
         >
           {t('Avisarme')}
         </Boton>
-        <Boton variante="ghost" className="pointer-coarse:h-12" onClick={() => (volver ? volver() : setAbierta(false))}>
+        <Boton variante="ghost" className={volver ? 'min-h-12' : 'pointer-coarse:h-12'} onClick={() => (volver ? volver() : setAbierta(false))}>
           {t('Cancelar')}
         </Boton>
       </div>

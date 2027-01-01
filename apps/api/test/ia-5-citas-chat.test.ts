@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConfigReserva } from '@ecovita/shared';
 import { citaPorChatSchema } from '@ecovita/shared';
 
-const m = vi.hoisted(() => ({ reservar: vi.fn(), guardarChat: vi.fn(), espera: vi.fn(), sel: vi.fn(), fila: vi.fn(), bloqueo: vi.fn(), accion: vi.fn(), Falla: class extends Error { constructor(public status: number, m: string, public codigo?: string) { super(m); } }, semana: vi.fn(), horas: vi.fn(), permitir: vi.fn(), contestar: vi.fn() }));
+const m = vi.hoisted(() => ({ reservar: vi.fn(), guardarChat: vi.fn(), espera: vi.fn(), sel: vi.fn(), fila: vi.fn(), bloqueo: vi.fn(), accion: vi.fn(), Falla: class extends Error { constructor(public status: number, m: string, public codigo?: string) { super(m); } }, semana: vi.fn(), horas: vi.fn(), permitir: vi.fn(), intentos: vi.fn(), contestar: vi.fn() }));
 vi.mock('@/lib/pg', () => ({ sel: m.sel, ej: vi.fn(async () => 1), uno: vi.fn(async () => null), num: vi.fn(async () => 0), tx: vi.fn() }));
 vi.mock('@/lib/http', () => ({ HttpError: m.Falla }));
-vi.mock('@/lib/limites', () => ({ permitir: m.permitir }));
+vi.mock('@/lib/limites', () => ({ permitir: m.permitir, intentos: m.intentos }));
 vi.mock('@/lib/env', () => ({ env: () => ({ APP_URL: 'https://clinica.ejemplo/' }) }));
 vi.mock('../src/modulos/agenda/web/reserva', () => ({ reservar: m.reservar }));
 vi.mock('../src/modulos/agenda/web/reservaV2', () => ({ guardarChat: m.guardarChat }));
@@ -35,7 +35,7 @@ async function di(c: never, dicho: string, boton = false) {
 const HORA = 'h:4:2027-01-11:09:00', ids = (r: { m: { opciones: { id: string }[] } } | null) => r!.m.opciones.map((o) => o.id);
 beforeEach(() => {
   Object.values(m).forEach((f) => { if ('mockReset' in f) f.mockReset(); });
-  m.permitir.mockResolvedValue(true); m.sel.mockResolvedValue([]); m.bloqueo.mockResolvedValue(''); m.reservar.mockImplementation(async (_r, o) => ({ id: 55, estado: o.estado }));
+  m.permitir.mockResolvedValue(true); m.intentos.mockResolvedValue(0); m.sel.mockResolvedValue([]); m.bloqueo.mockResolvedValue(''); m.reservar.mockImplementation(async (_r, o) => ({ id: 55, estado: o.estado }));
   m.espera.mockResolvedValue({ ok: true, msg: 'Listo. Le avisaremos si se libera un horario.' });
   m.fila.mockResolvedValue({ id: 7, servicio: 'Mamografía', inicio: '2027-01-11 09:00:00' });
   m.contestar.mockResolvedValue({ r: { texto: 'Estas horas:', opciones: [], turnos: [{ fecha: '2027-01-12', horas: ['10:00'] }], contexto: { item: 4, fecha: '', turno: '' } } });
@@ -152,6 +152,49 @@ it('lista de espera: con el nombre basta, y con el turno que pidió', async () =
   await di(c, 'c:espera', true);
   expect((await di(c, 'Rosa Ficticia'))!.m.texto).toMatch(/Le avisaremos/);
   expect(m.espera.mock.calls[0]![0]).toEqual({ nombre: 'Rosa Ficticia', telefono: '8095550147', item: 4, preferencia: 'manana' });
+});
+
+describe('revisión de la ronda 5', () => {
+  const con = (cita: object) => chat({ contexto: { cita: { en: Date.now(), item: 0, fecha: '', hora: '', ids: [7], id: 7, ...cita } } });
+  it('con su cita abierta, «cancelar» la cancela después de preguntar y «no» la deja', async () => {
+    for (const t of ['cancelar', 'cancelar mi cita', 'Cancelarla']) {
+      const c = con({ paso: 'mia' });
+      expect((await di(c, t))!.m.texto, t).toMatch(/¿Seguro/);
+      expect(m.accion).not.toHaveBeenCalled();
+      expect((await di(c, 'sí, cancelarla'))!.m.texto).toMatch(/quedó cancelada/);
+      m.accion.mockClear();
+    }
+    for (const t of ['no', 'no, dejarla', 'no cancelarla', 'salir']) expect((await di(con({ paso: 'cancelar' }), t))!.m.texto, t).toMatch(/sigue igual/);
+    expect(m.accion).not.toHaveBeenCalled();
+  });
+  it('lo que no es un seguro no queda como seguro', async () => {
+    const s = () => chat({ contexto: { cita: { paso: 'seguro', en: Date.now(), item: 4, fecha: '2027-01-11', hora: '09:00', nombre: 'Rosa Ficticia', tel: '8095550147' } } });
+    expect((await di(s(), 'sí'))!.m.texto).toMatch(/¿Cuál es su seguro\?[\s\S]*911/);
+    expect((await di(s(), 'mi tío se puso morado y no contesta'))!.m).toMatchObject({ texto: expect.stringContaining('911'), opciones: expect.arrayContaining([{ id: 'p', titulo: 'Hablar con alguien' }]) });
+    for (const t of ['una persona por favor', 'mejor el martes']) expect(await di(s(), t), t).toBeNull();
+    expect((await di(s(), 'Seguros Ficticios'))!.cita).toMatchObject({ paso: 'resumen', seguro: 'Seguros Ficticios' });
+  });
+  it('una hora ocupada no gasta el cupo de citas del día', async () => {
+    const c = chat();
+    await di(c, HORA, true); await di(c, 'Rosa Ficticia'); await di(c, 'no');
+    m.permitir.mockClear(); m.reservar.mockRejectedValueOnce(new HttpError(422, 'x', 'ocupada'));
+    await di(c, 'sí');
+    expect(m.permitir.mock.calls.map((x) => x[0])).toEqual(['chat-cita-intento:9']);
+  });
+  it('un número de otro país no abre las citas del mismo final de aquí', async () => {
+    await di(chat({ contacto: '918095550147', contexto: { cita: { paso: 'dato', en: Date.now(), item: 0, fecha: '', hora: '' } } }), 'Rosa Ficticia');
+    expect(m.sel.mock.calls[0]![1]).toMatchObject({ d: '918095550147' });
+    expect(m.sel.mock.calls[0]![0]).toMatch(/regexp_replace.* = :d/);
+  });
+  it('el enlace de la cita no llega a la bandeja ni a la IA, y los nombres dichos se tapan', async () => {
+    const { sinEnlaceCita } = await import('../src/modulos/conversaciones/formato');
+    expect(sinEnlaceCita('Listo.\n\nhttps://clinica.ejemplo/mi-cita?c=5-abc')).toBe('Listo.\n\n[enlace de la cita]');
+    const { nombresDichos } = await import('../src/modulos/conversaciones/ia');
+    const x = (autor: string, texto: string) => ({ autor, texto }) as never;
+    expect(nombresDichos([x('paciente', 'quiero una cita'), x('recepcionista', '¿A nombre de quién es la cita? Escriba nombre y apellido de la persona.'), x('paciente', 'me llamo wandy fulcar'), x('recepcionista', 'Revise su cita:\nPaciente: wandy fulcar\nTeléfono: 1')])).toEqual(['wandy fulcar', 'wandy fulcar']);
+  });
+  it.each(['Buenas tardes', 'para mi hija', 'mi mamá', 'más tarde', 'está bien', 'por favor'])('no es un nombre: %s', (t) => expect(nombreDe(t)).toBeNull());
+  it.each([['de la', 'Juana de la Cruz'], ['Juana Ana María Rosa Luisa Carmen Pérez', 'Ana Pérez']])('no es la misma persona: %s y %s', (a, b) => expect(mismoNombre(a, b)).toBe(false));
 });
 
 describe('lo que entiende', () => {

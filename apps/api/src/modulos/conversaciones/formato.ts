@@ -81,6 +81,8 @@ export function aInstagram(m: Saliente): Record<string, unknown> {
   return { text: textoInstagram(m), ...(!m.enlace && m.opciones.length && { quick_replies: m.opciones.map(rapida) }) };
 }
 
+/** El enlace «Mi cita» deja cambiarla sin entrar: es del paciente. Ni la bandeja ni la IA lo ven. */
+export const sinEnlaceCita = (t: string) => t.replace(/\S*\/mi-cita\?c=\S*/g, '[enlace de la cita]');
 /** Lo que queda escrito en la bandeja de la clínica. */
 export const textoGuardado = (m: Saliente, canal: CanalChat) =>
   canal === 'instagram' ? textoInstagram(m) : `${m.texto}${m.enlace ? `\n\n${m.enlace.url}` : m.opciones.length ? `\n\n${m.opciones.map((o) => `• ${o.grupo ? `${o.grupo}, ` : ''}${o.titulo}`).join('\n')}` : ''}`;

@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 const RAIZ = new URL('../apps/api/src/app/api/', import.meta.url).pathname;
 const PUBLICAS = new Set([
   'auth/login', 'auth/2fa', 'auth/acceso', 'auth/registro', 'auth/recuperar', 'auth/restablecer', 'auth/verificar-correo',
-  'auth/refresh', 'auth/logout', 'auth/llave', 'auth/google', 'auth/google/callback', 'auth/microsoft', 'auth/microsoft/callback', 'publico/certificado', 'publico/evaluacion', 'publico/nota', 'publico/cita', 'publico/cita/horas', 'publico/cita/semana', 'publico/espera', 'publico/recepcion', 'publico/recepcion/mensaje',
+  'auth/refresh', 'auth/logout', 'auth/llave', 'auth/google', 'auth/google/callback', 'auth/microsoft', 'auth/microsoft/callback', 'publico/certificado', 'publico/evaluacion', 'publico/nota', 'publico/cita', 'publico/cita/horas', 'publico/cita/semana', 'publico/espera', 'publico/recepcion', 'publico/recepcion/mensaje', 'publico/recepcion/cita',
   // eco-8b: los mensajes de WhatsApp e Instagram; Meta firma cada uno y la ruta revisa la firma
   'publico/meta',
   'publico/mi-cita', 'publico/mi-cita/horas', 'publico/volante', 'publico/honorario', 'publico/indicacion', 'publico/medico-legal', 'publico/reporte-salud', 'publico/pacs', 'publico/factura', 'publico/pase', 'publico/portal', 'publico/logo', 'publico/pagina/[...partes]', 'publico/og', 'publico/clinica',
