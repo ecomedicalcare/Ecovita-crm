@@ -15,6 +15,10 @@
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
+## 1-ene-2027
+- Mejora · Acceso: el panel de Ecognia muestra la red neuronal arriba a la derecha y dice «Gestión médica integral» bajo el
+  nombre.
+
 ## 31-dic-2026
 - Mejora · Configuración: en Correo, SMS y WhatsApp, los campos de usuario y clave dicen entre paréntesis qué va en cada
   uno según el proveedor (por ejemplo, en Mailjet «API Key» y «Secret Key») y dónde se consigue.

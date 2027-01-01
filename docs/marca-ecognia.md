@@ -17,7 +17,7 @@ se revisa con la lista del §10. Vale para las dos cuentas de Claude Code y para
 - **Lo que no es la marca:** el electrocardiograma, el pulso cardíaco, la cruz médica y el estetoscopio dicen «CRM de
   salud cualquiera». No se usan como adorno ni como firma de Ecognia (Carlos quitó el ECG del login el 8-dic-2026). Un
   ícono médico solo va donde nombra algo clínico concreto (por ejemplo, signos vitales en la historia).
-- **Lema:** «Tu clínica, conectada.» Bajo el nombre va «CRM clínico».
+- **Lema:** «Tu clínica, conectada.» Bajo el nombre va «Gestión médica integral» (antes «CRM clínico»; Carlos, 1-ene-2027).
 - **Personalidad:** clínica, serena, precisa y cercana. El color se usa solo en lo que importa: lo principal, lo
   elegido, los indicadores y el foco. Lo demás es neutro.
 
@@ -144,7 +144,7 @@ contraseña y elegir empresa. Son la capa de plataforma: **siempre Ecognia**, nu
 
 | Pieza | Cómo es | Código |
 |---|---|---|
-| Panel de marca | Fondo noche `#0B1530` → `#0F1D3A`; la «E» clara, «Ecognia» y «CRM clínico»; el lema «Tu clínica, conectada.»; el hilo neuronal debajo. El bloque va centrado en el alto, sin huecos en pantallas grandes | `modulos/login/Marca.tsx` |
+| Panel de marca | Fondo noche `#0B1530` → `#0F1D3A`; la «E» clara, «Ecognia» y «Gestión médica integral»; arriba a la derecha, la red neuronal fija de la imagen para compartir (`RedMarca.tsx`, oculta en el celular por falta de espacio); el lema «Tu clínica, conectada.»; el hilo neuronal debajo. El bloque va centrado en el alto, sin huecos en pantallas grandes | `modulos/login/Marca.tsx` |
 | Hilo neuronal | 11 nodos unidos por un hilo con 5 ramas cortas. La luz lo recorre de izquierda a derecha; acelera mientras se envía, se pone roja si hay error y verde al entrar | `modulos/login/HiloNeuronal.tsx` (`HiloPanel`, `HiloTarjeta`) y `useEcg` |
 | Tarjetas de acceso | El logo Ecognia con su punto de luz y el hilo en la cabecera | `modulos/login/TarjetaAcceso.tsx` |
 | Colores | Los de la paleta Ecognia, que se pone sola mientras se ve la pantalla: botón en el degradado aguamarina → índigo, acento `#0F766E` en claro y `#5EEAD4` en oscuro. La noche y la menta del panel son tokens propios | `estilos/tokens-acceso.css` y `marco/hojaPublica.ts` |
