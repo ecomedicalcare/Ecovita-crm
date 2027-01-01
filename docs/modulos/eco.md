@@ -148,13 +148,21 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   - **Si cambia el texto de un recorrido:** correr `node tools/grabar-voz.mjs` y subir lo grabado (`--revisar` dice qué falta).
     Lo que no esté grabado no se calla: lo lee la computadora o la voz del equipo.
 - **Recepcionista en línea (eco-8, Carlos, 26-dic-2026: «también trabajarás la eco recepcionista»):** chat en `/reservar` (y `/reservar?ayuda=1`),
-  apagado de fábrica. Contesta con reglas (`apps/api/src/modulos/recepcion/`), sin IA de pago: servicios, precio, preparación, horario, dirección,
+  apagado de fábrica. Contesta con reglas (`apps/api/src/modulos/recepcion/`): servicios, precio, preparación, horario, dirección,
   seguros y turnos libres reales. Reglas: primero las señales de alarma (911; crisis, la línea Cuida tu Salud Mental); no da consejos médicos; no
   enseña citas ni resultados; dice que es automática; nunca da turnos de un estudio que el paciente no nombró, pregunta cuál. No pide datos en la
   conversación: al tocar una hora sigue en «Sus datos», con el formulario, el consentimiento y el captcha de siempre. «Que me llamen» crea una
   tarea para la persona elegida (urgente si cuenta una alarma). Configuraciones › Asistente IA › Recepcionista: encender, saludo, quién llama,
   cifras de 30 días, preguntas sin respuesta y respuestas propias. Tablas `sistema.recepcion_uso` (90 días, sin IP ni nombres) y
   `sistema.recepcion_respuestas` (migración 161). Límite: 40 preguntas por IP cada 10 minutos.
+  - **Frases libres (ronda 4 del plan de la IA, 1-ene-2027, migración 187):** interruptor «La IA ayuda a entender frases libres», apagado de
+    fábrica, también para WhatsApp e Instagram. Orden: alarmas → botones → respuestas de la clínica → reglas → IA solo si las reglas se
+    quedaron cortas (`seQuedoCorta`). La IA (`recepcion/ia.ts`) devuelve tema, servicio, día y turno, comprobados contra el catálogo y el
+    calendario; **nada de lo que escribe le llega al paciente**. Si falla, tarda 8 segundos o llega al tope, contestan las reglas. Si ve una
+    emergencia que las reglas no vieron, manda al 911 y avisa a la clínica. Usa el modelo más barato del proveedor elegido.
+  - **Probar la recepcionista** (misma pantalla, solo superadministrador): se conversa con ella apagada o encendida, con IA o sin ella; dice
+    quién entendió y qué sacó. No reserva ni cuenta en las cifras. «Pasar las frases» corre el banco (`recepcion/banco.ts`, 30 frases con su
+    respuesta correcta): al cambiar de modelo o de instrucciones no puede dar menos que antes. Una frase nueva que falle se agrega ahí.
 - **Dinero y e-CF (eco-2, 26-dic-2026):** contesta lo facturado (contra el período anterior), lo cobrado por método, por
   cobrar, por pagar, disponible, gastos, ganancia, ITBIS, comprobantes que quedan y estado de los e-CF. Cada cifra usa la
   cuenta de su pantalla (`eco/datos-finanzas.ts`), con su permiso; lo de meses anteriores en ventas pide «Ver reportes» o

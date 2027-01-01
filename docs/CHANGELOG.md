@@ -4,6 +4,10 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- IA, ronda 4 «Frases libres» (migración 187: módulo `recepcion` en `eco_ia_uso`, `recepcion_uso.con_ia`): `recepcion/ia.ts` interpreta lo que las
+  reglas no entienden (`seQuedoCorta`), por `conTope` (tope `ia_tope_recepcion`, US$5) y `taparClinico`; `conTope` acepta modelo por proveedor y
+  uso sin usuario. Ajuste `recepcion_ia` apagado. `recepcion_probar` y `recepcion_banco` en `/api/eco/admin`. Aviso de privacidad 2027.01.1.
+  Pruebas `ia-4-recepcion.test.ts` y flujo 83.
 - Resumen diario al administrador (Carlos: «no me funcionó»): la fila «Resumen diario» de Avisos al administrador
   guardaba `send_daily_summary_admin`, que nada leía; ahora es `admin_digest_enabled`. Fuera `send_admin_email` (sin uso).
   `resumenDiario` suelta `admin_digest_last_sent` si no salió por ningún canal (reintento en la próxima vuelta) y guarda

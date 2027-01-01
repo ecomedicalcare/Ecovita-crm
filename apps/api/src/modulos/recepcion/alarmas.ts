@@ -5,15 +5,15 @@ import { normalizar } from '../eco/texto';
  * La recepcionista no valora la gravedad ni da consejos: manda a emergencias.
  */
 const CRISIS = [
-  /\b(suicid\w*|quitarme la vida|matarme|me quiero morir|quiero morir(me)?|no quiero (seguir )?vivi(r|endo)|hacerme dano|cortarme las venas)\b/,
+  /\b(suicid\w*|quitarme la vida|matarme|me quiero morir|quiero morir(me)?|no quiero (seguir )?vivi(r|endo)|hacerme dano|cortarme las venas|(no|ya no) (le )?(veo|encuentro) sentido a (nada|la vida|vivir|esto)|la vida no (vale|tiene sentido)|no quiero seguir (asi|aqui|viva|vivo))\b/, /\bya no (aguanto|puedo)( mas)?$/,
 ];
 const EMERGENCIA = [
   /\b(dolor|dolores|presion|opresion|punzada|punzadas|apretado|duele|ardor)\b.{0,25}\b(pecho|corazon)\b/, /\bpecho\b.{0,20}\b(duele|aprieta|oprime)\b/,
   /\b(no (puedo|puede|logra) respirar|(falta|faltando|falto|sin) (de |el |la )?(aire|respiracion)|me ahogo|se ahoga|ahogando|asfixia\w*|(dificultad|dificil|problemas?|trabajo) (para|de|al) respirar|respira(r)? (muy )?mal)\b/,
-  /\b(hemorragia|sangr\w+ (mucho|muchisimo|abundante|demasiado|bastante)|(mucha|demasiada) sangre|no (para|deja) de sangrar|vomit\w+ sangre)\b/,
+  /\b(hemorragia|sangr\w+ (mucho|muchisimo|abundante|demasiado|bastante)|(mucha|demasiada) sangre|no (para|deja) de sangrar|(vomit|bot|ech|escup|tos)\w+ sangre)\b/, /\bno (siento|sentia|siente) (la mitad|medio|un lado|una parte|el lado|(el|un) brazo|la cara|(la|una|las) piernas?)\b/,
   /\b(desmay\w*|inconsciente|no (responde|despierta|reacciona)|perdio el (conocimiento|sentido)|convuls\w*)\b/,
   /\b(infarto|derrame cerebral|derrame|embolia|isquemia|acv|(cara|boca) (torcida|virada|caida|dormida)|no (puede|puedo) (hablar|mover)|se me durmio (un|el) (lado|brazo)|paralizad\w*|paralisis)\b/,
-  /\b(envenen\w*|sobredosis|intoxic\w*|se (tomo|trago) (cloro|veneno|pastillas|un tarro|una pila))\b/,
+  /\b(envenen\w*|sobredosis|intoxic\w*|(se|me) (tomo|tome|trago|trague|bebio|bebi) (cloro|veneno|pastillas|un tarro|una pila|(todas|muchas|demasiadas|un monton de|un frasco de|una caja de) (las |mis |sus )?(pastillas|medicinas?|medicamentos?)))\b/,
   /\b(accidente|atropell\w*|apunal\w*|balazo|baleado|electrocut\w*|quemadura grave)\b/,
   /\b(bebe|nino|nina|recien nacido|hijo|hija)\b.{0,40}\b(fiebre (muy )?alta|fiebre de (39|4\d)|(39|4\d) (de )?fiebre)\b/, /\bfiebre (muy )?alta\b.{0,40}\b(bebe|nino|nina|recien nacido|hijo|hija)\b/,
   /\b(embarazada|embarazo)\b.{0,40}\b(sangr\w*|no se mueve)\b/,

@@ -23,8 +23,10 @@ function inicial(): Idioma {
   return navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'es';
 }
 
-let actual: Idioma = inicial();
-if (typeof document !== 'undefined') document.documentElement.lang = actual;
+/** La prueba de Configuración usa estas piezas dentro del CRM: ahí siempre en español, sin tocar el idioma de la página. */
+const EN_CRM = typeof window !== 'undefined' && window.location.pathname.startsWith('/configuracion');
+let actual: Idioma = EN_CRM ? 'es' : inicial();
+if (typeof document !== 'undefined' && !EN_CRM) document.documentElement.lang = actual;
 const avisos = new Set<() => void>();
 
 export const idioma = () => actual;

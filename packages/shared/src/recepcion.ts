@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import type { ServicioWeb } from './reserva-web.js';
+import type { ConfigReserva, ServicioWeb } from './reserva-web.js';
 
 /**
- * eco-8 (Carlos, 26-dic-2026): la recepcionista de la página de reservas. Contesta con reglas propias, sin gasto. Los datos del
+ * eco-8 (Carlos, 26-dic-2026): la recepcionista de la página de reservas. Contesta con reglas propias; la IA, si se enciende, solo interpreta. Los datos del
  * paciente nunca se piden en la conversación: la reserva se termina en el formulario de siempre, con su consentimiento.
  */
 const FECHA = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).default('');
@@ -58,6 +58,8 @@ export const ajustesRecepcionSchema = z.object({
   saludo: z.string().trim().max(300, 'Hasta 300 caracteres.'),
   /** A quién le llega, como tarea, el «Que me llamen». 0 = no se ofrece. */
   usuario_id: z.number().int().min(0),
+  /** Ronda 4: la IA interpreta lo que las reglas no entienden. Apagada de fábrica. */
+  ia: z.boolean().default(false),
 });
 export type AjustesRecepcion = z.infer<typeof ajustesRecepcionSchema>;
 export const respuestaClinicaSchema = z.object({
@@ -70,6 +72,12 @@ export const respuestaClinicaSchema = z.object({
 export interface PanelRecepcion extends AjustesRecepcion {
   /** Sin las claves del captcha la reserva en línea no recibe citas. */
   reserva_disponible: boolean;
+  /** Hay una IA con clave. */
+  con_ia: boolean;
+  tope: number;
+  gastado: number;
+  /** Frases que entendió la IA en 30 días. */
+  entendidas: number;
   usuarios: { id: number; nombre: string }[];
   resumen: { preguntas: number; reservas: number; mensajes: number; emergencias: number };
   /** Los últimos 30 días, uno por uno (tanda L). */
@@ -77,3 +85,19 @@ export interface PanelRecepcion extends AjustesRecepcion {
   pendientes: { clave: string; pregunta: string; veces: number; ultima: string }[];
   respuestas: { id: number; pregunta: string; respuesta: string }[];
 }
+
+/** Ronda 4 · La prueba de Configuración: lo mismo que pregunta un paciente, con la IA o sin ella. No queda en las cifras. */
+export const pruebaRecepcionSchema = preguntaRecepcionSchema.extend({ ia: z.boolean().default(false) });
+export type PruebaRecepcion = z.infer<typeof pruebaRecepcionSchema>;
+/** Quién entendió la frase: las reglas, una respuesta escrita por la clínica, la IA o nadie. */
+export type ComoEntendio = 'reglas' | 'clinica' | 'ia' | 'nadie';
+export interface RespuestaPrueba {
+  r: RespuestaRecepcion;
+  como: ComoEntendio;
+  /** Lo que sacó de la frase, para leerlo: «Sonografía abdominal», «sábado 9 de enero», «en la mañana». */
+  entendio: string[];
+  /** Por qué no se usó la IA cuando hacía falta. */
+  aviso: string;
+  clinica: ConfigReserva['clinica'];
+}
+export interface ResultadoBanco { total: number; bien: number; fallos: { frase: string; esperado: string; dio: string }[] }

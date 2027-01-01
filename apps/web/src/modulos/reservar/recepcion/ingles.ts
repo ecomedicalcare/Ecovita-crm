@@ -18,6 +18,7 @@ export const INGLES_RECEPCION: Record<string, string> = {
   Enviar: 'Send',
   'Enviando…': 'Sending…',
   'No escriba aquí datos personales. En una emergencia, llame al 911.': 'Do not type personal data here. In an emergency, call 911.',
+  'Una inteligencia artificial puede ayudar a entender lo que escribe.': 'Artificial intelligence may help understand what you type.',
   'Que me llamen': 'Call me back',
   'Busque ayuda ahora': 'Get help now',
   'Llamar al 911': 'Call 911',

@@ -7,10 +7,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import { nombreEco } from '@/marco/eco/identidad';
 import * as api from './api';
+import { usd } from './comun';
 import { Guias } from './Guias';
 
 /** eco-7 · Configuración › Asistente IA › IA de pago: encenderla, el modelo, los topes y lo gastado en el mes. */
-const usd = (n: number) => `US$${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** «Opus 5.5 · 4 ¢»: corto, para que quepa en el celular. */
 const nombre = (id: string) => id.replace(/^claude-([a-z])([a-z]+)-(\d+)(?:-(\d+))?$/, (_, a: string, b: string, x: string, y?: string) => `${a.toUpperCase()}${b} ${x}${y ? `.${y}` : ''}`);
 const precio = (c: number) => (c < 0.01 ? 'menos de US$0.01' : usd(c));

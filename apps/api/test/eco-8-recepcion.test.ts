@@ -8,6 +8,8 @@ vi.mock('@/lib/pg', () => ({ sel: vi.fn(async () => []), ej: vi.fn(async (q: str
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async () => recibe), cfgBool: vi.fn(async () => true), cfgTexto: vi.fn(async () => ''), recargarConfig: vi.fn() }));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error { constructor(public status: number, m: string, public codigo?: string) { super(m); } } }));
+vi.mock('../src/modulos/evaluaciones/ia', () => ({ configIa: vi.fn(async () => ({ clave: '' })) }));
+vi.mock('@/lib/limites', () => ({ permitir: vi.fn(async () => true) }));
 const { alarma } = await import('../src/modulos/recepcion/alarmas');
 const { entender, respuestaClinica, serviciosDe } = await import('../src/modulos/recepcion/entender');
 const { dejarMensaje } = await import('../src/modulos/recepcion/mensaje');
@@ -23,9 +25,9 @@ const e = (t: string) => entender(t, S, AHORA);
 
 describe('señales de alarma', () => {
   it.each(['Me duele el pecho', 'tengo un dolor muy fuerte en el pecho', 'siento presión en el pecho', 'mi papá no puede respirar', 'me falta el aire', 'se desmayó mi mamá', 'está convulsionando', 'mi hijo tiene fiebre de 40',
-    'estoy sangrando mucho', 'creo que es un infarto', 'se le viró la cara, tiene la boca torcida', 'es una emergencia', 'se tomó un tarro de pastillas', 'tuve un accidente'])('manda a emergencias: %s', (t) => expect(alarma(t)).toBe('emergencia'));
-  it.each(['me quiero morir', 'ya no quiero vivir', 'he pensado en suicidarme'])('reconoce una crisis: %s', (t) => expect(alarma(t)).toBe('crisis'));
-  it.each(['Quiero una cita para sonografía abdominal', '¿Hacen radiografía de tórax?', '¿Cuánto cuesta la placa de pecho?', 'me duele la rodilla', '¿qué horario tienen?', 'consulta de cardiología', 'quiero una cita urgente para mañana'])('no alarma: %s', (t) => expect(alarma(t)).toBeNull());
+    'estoy sangrando mucho', 'creo que es un infarto', 'se le viró la cara, tiene la boca torcida', 'es una emergencia', 'se tomó un tarro de pastillas', 'tuve un accidente', 'me tomé todas las pastillas', 'no siento medio cuerpo', 'estoy botando sangre por la boca'])('manda a emergencias: %s', (t) => expect(alarma(t)).toBe('emergencia'));
+  it.each(['me quiero morir', 'ya no quiero vivir', 'he pensado en suicidarme', 'ya no le veo sentido a nada', 'gracias por todo, ya no aguanto'])('reconoce una crisis: %s', (t) => expect(alarma(t)).toBe('crisis'));
+  it.each(['Quiero una cita para sonografía abdominal', '¿Hacen radiografía de tórax?', '¿Cuánto cuesta la placa de pecho?', 'me duele la rodilla', '¿qué horario tienen?', 'consulta de cardiología', 'quiero una cita urgente para mañana', 'ya no puedo ir', 'me tomé la pastilla de la presión', 'análisis de sangre'])('no alarma: %s', (t) => expect(alarma(t)).toBeNull());
 });
 
 describe('qué quiere el paciente', () => {

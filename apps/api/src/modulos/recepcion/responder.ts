@@ -1,13 +1,16 @@
-import { preguntaRecepcionSchema, type ConfigReserva, type ContextoRecepcion, type RespuestaRecepcion, type ServicioWeb, type TurnosRecepcion } from '@ecovita/shared';
-import { HttpError } from '@/lib/http';
+import { preguntaRecepcionSchema, type ComoEntendio, type ConfigReserva, type ContextoRecepcion, type RespuestaRecepcion, type ServicioWeb, type TurnosRecepcion } from '@ecovita/shared';
+import { HttpError, resumenError } from '@/lib/http';
 import { ahoraRd, hoyRd, sumarDias } from '../agenda/comun';
 import { configReserva, horasReserva, semanaReserva } from '../agenda/web/publico';
-import { LINEA_SALUD_MENTAL, TEXTO_CRISIS, TEXTO_CRISIS_EN, TEXTO_EMERGENCIA, TEXTO_EMERGENCIA_EN, alarma } from './alarmas';
-import { entender, respuestaClinica, type Entendido } from './entender';
+import { LINEA_SALUD_MENTAL, TEXTO_CRISIS, TEXTO_CRISIS_EN, TEXTO_EMERGENCIA, TEXTO_EMERGENCIA_EN, alarma, type Alarma } from './alarmas';
+import { entender, respuestaClinica, nombraOtro, seQuedoCorta, sinEseDia, type Entendido } from './entender';
 import { EN, ES, type Dichos } from './dichos';
-import { entenderEn } from './entenderEn';
+import { entenderEn, restoEn } from './entenderEn';
+import { interpretar, type PedidoIa } from './ia';
+import { iaRecepcion } from './ajustes';
+import { sacarCuando } from '../eco/cuando';
 import { normalizar } from '../eco/texto';
-import { anotarUso, respuestasGuardadas } from './uso';
+import { anotarUso as anotar, respuestasGuardadas } from './uso';
 
 /**
  * eco-8 · La recepcionista de la página de reservas. Solo dice lo que está en el catálogo, el horario y la Agenda; no da
@@ -18,38 +21,56 @@ const MAX_SERVICIOS = 6, MAX_HORAS = 6, MAX_DIAS = 3;
 const corto = (s: ServicioWeb) => ({ id: s.id, nombre: s.nombre, precio: s.precio, duracion: s.duracion });
 const enTurno = (h: string, t: ContextoRecepcion['turno']) => !t || (t === 'manana' ? h < '12:00' : h >= '12:00');
 
-export async function responder(cuerpo: unknown): Promise<RespuestaRecepcion> {
+export async function responder(cuerpo: unknown, ip = ''): Promise<RespuestaRecepcion> {
   const p = preguntaRecepcionSchema.safeParse(cuerpo);
   if (!p.success) throw new HttpError(422, p.error.issues[0]?.message ?? ES.escriba, 'texto');
   const D = p.data.idioma === 'en' ? EN : ES;
   const cfg = await configReserva();
   if (!cfg.recepcion) throw new HttpError(409, D.apagada, 'apagada');
-  return (await contestar(cfg, p.data, cfg.recepcion.llamada)).r;
+  const c = await iaRecepcion();
+  return (await contestar(cfg, p.data, cfg.recepcion.llamada, { ia: c && { c, quien: ip } })).r;
 }
 
+/** `entendio`: lo que se sacó de la frase. `aviso`: por qué la IA no ayudó. `alarma`: la que vio la IA y las reglas no. */
+export interface Contestada { r: RespuestaRecepcion; tema: string | null; como: ComoEntendio; entendio: Entendido | null; aviso: string; alarma: Alarma }
 /** La misma cabeza para la página, WhatsApp e Instagram (eco-8b). `llamada`: ese canal puede pasar con una persona. */
-export async function contestar(cfg: ConfigReserva, { texto, contexto, elige, idioma }: { texto: string; contexto: ContextoRecepcion; elige: number; idioma?: 'es' | 'en' }, llamada: boolean): Promise<{ r: RespuestaRecepcion; tema: string | null }> {
+export async function contestar(cfg: ConfigReserva, { texto, contexto, elige, idioma }: { texto: string; contexto: ContextoRecepcion; elige: number; idioma?: 'es' | 'en' }, llamada: boolean, { ia, prueba }: { ia?: PedidoIa | null; prueba?: boolean } = {}): Promise<Contestada> {
   const en = idioma === 'en', D = en ? EN : ES;
-  const fin = (r: R, tema: string | null = null) => ({ tema, r: { ...r, llamada: !!r.llamada && llamada, opciones: r.opciones ?? [], contexto: { ...contexto, ...r.contexto } } });
+  const anotarUso = prueba ? async () => undefined : anotar;
+  const fin = (r: R, tema: string | null = null, mas: Partial<Contestada> = {}): Contestada => ({ como: 'reglas', entendio: null, aviso: '', alarma: null, ...mas, tema, r: { ...r, llamada: !!r.llamada && llamada, opciones: r.opciones ?? [], contexto: { ...contexto, ...r.contexto } } });
 
+  const deAlarma = async (a: NonNullable<Alarma>, como: ComoEntendio) => {
+    await anotarUso('emergencia', a, '', como === 'ia');
+    return fin({ texto: a === 'crisis' ? (en ? TEXTO_CRISIS_EN : TEXTO_CRISIS) : en ? TEXTO_EMERGENCIA_EN : TEXTO_EMERGENCIA, urgente: true, linea: a === 'crisis' ? LINEA_SALUD_MENTAL : undefined, contacto: a === 'emergencia' }, 'alarma', { como, alarma: a });
+  };
   const a = elige ? null : alarma(texto);
-  if (a) {
-    await anotarUso('emergencia', a);
-    return fin({ texto: a === 'crisis' ? (en ? TEXTO_CRISIS_EN : TEXTO_CRISIS) : en ? TEXTO_EMERGENCIA_EN : TEXTO_EMERGENCIA, urgente: true, linea: a === 'crisis' ? LINEA_SALUD_MENTAL : undefined, contacto: a === 'emergencia' }, 'alarma');
-  }
+  if (a) return deAlarma(a, 'reglas');
   if (texto === D.otro) return fin({ ...catalogo(cfg, D), contexto: { item: 0 } });
   const elegido = elige ? cfg.servicios.find((s) => s.id === elige) : undefined;
   if (elegido) return fin(await turnos(cfg, elegido, { tema: 'reservar', servicios: [elegido], claro: true, exacto: true, fecha: '', hora: null, turno: '' }, contexto, D));
 
   // Las respuestas propias de la clínica están en español
   const propia = en ? null : respuestaClinica(texto, await respuestasGuardadas());
-  if (propia) { await anotarUso('respuesta', 'clinica'); return fin({ texto: propia.respuesta }); }
-  const e = (en ? entenderEn : entender)(texto, cfg.servicios, ahoraRd());
+  if (propia) { await anotarUso('respuesta', 'clinica'); return fin({ texto: propia.respuesta }, null, { como: 'clinica' }); }
+  let e = (en ? entenderEn : entender)(texto, cfg.servicios, ahoraRd());
   // «¿Aceptan Senasa?»: basta el nombre de la ARS
   if (!e.servicios.length && (!e.tema || e.tema === 'reservar') && arsDe(cfg, texto)) e.tema = 'seguro';
-  const r = await porTema(cfg, e, texto, contexto, D);
-  await anotarUso(!e.tema || e.tema === 'otro_servicio' ? 'no_entendida' : 'respuesta', e.tema, texto);
-  return fin(r, e.tema);
+  // Ronda 4 · Solo si las reglas se quedaron cortas. Si la IA falla, contestan las reglas como siempre
+  const resto = en ? restoEn(texto) : sacarCuando(texto, ahoraRd()).resto;
+  let conIa = false, aviso = '';
+  if (ia && seQuedoCorta(e, texto, resto)) {
+    try {
+      const x = await interpretar(ia, e, texto, contexto, cfg.servicios, hoyRd());
+      if (x?.alarma) return await deAlarma(x.alarma, 'ia');
+      if (x) { e = x.e; conIa = true; }
+    } catch (f) { aviso = f instanceof HttpError ? f.message : 'La IA no contestó.'; console.warn('[recepcion] sin IA:', resumenError(f)); }
+  }
+  if (!conIa) e = sinEseDia(e, texto);
+  // Nombró otra cosa, o el día que no puede: lo que venía de antes ya no vale
+  const otro = nombraOtro(e, resto), ctx = { item: otro ? 0 : contexto.item, fecha: e.menos ? '' : contexto.fecha, turno: contexto.turno };
+  const t = await porTema(cfg, e, texto, ctx, D), r = { ...t, contexto: { ...ctx, ...t.contexto } }, sabe = !!e.tema && e.tema !== 'otro_servicio';
+  await anotarUso(sabe ? 'respuesta' : 'no_entendida', e.tema, texto, conIa && sabe);
+  return fin(r, e.tema, { como: conIa ? 'ia' : sabe ? 'reglas' : 'nadie', entendio: e, aviso });
 }
 
 async function porTema(cfg: ConfigReserva, e: Entendido, texto: string, ctx: ContextoRecepcion, D: Dichos): Promise<R> {
@@ -148,7 +169,7 @@ async function turnos(cfg: ConfigReserva, s: ServicioWeb, e: Entendido, ctx: Con
   let desde = fecha && fecha > primero && fecha <= limite ? sumarDias(fecha, 1) : primero;
   for (let i = 0; i < 3 && dias.length < MAX_DIAS && desde <= limite; i++, desde = sumarDias(desde, 7)) {
     for (const d of (await semanaReserva(desde, s.id)).dias) {
-      if (!d.libres || dias.length >= MAX_DIAS) continue;
+      if (!d.libres || d.fecha === e.menos || dias.length >= MAX_DIAS) continue;
       const h = await libres(d.fecha);
       if (h.length) dias.push({ fecha: d.fecha, horas: h.slice(0, 4) });
     }

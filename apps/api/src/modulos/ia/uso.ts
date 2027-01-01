@@ -16,7 +16,7 @@ const CANDADO = 'SELECT pg_advisory_xact_lock(hashtext(\'eco_ia_uso\'))';
 const def = (k: ModuloIa) => MODULOS_IA.find((m) => m.k === k)!;
 export const topeMes = (k: ModuloIa) => cfgNum(def(k).tope, def(k).def, TOPE_IA.min, TOPE_IA.max);
 
-export interface Reserva { uid: number; modulo: ModuloIa; proveedor: string; modelo: string; costo: number; imagenes?: number; tapados?: number }
+export interface Reserva { /** null: lo pidió un paciente, sin sesión. */ uid: number | null; modulo: ModuloIa; proveedor: string; modelo: string; costo: number; imagenes?: number; tapados?: number }
 /** `dia`: preguntas por persona (solo Eco). `dice`: cómo se explica cada tope a quien preguntó. */
 export interface Topes { mes: number; dia?: number; dice?: { mes: () => Promise<string>; dia: () => Promise<string> } }
 
@@ -83,7 +83,9 @@ const CON_RESPALDO = new Set([...SIN_COBRO, 'ia_conexion']);
 const ESPERA_MS = 60_000;
 
 export interface Llamada<R extends Gasto> {
-  uid: number; modulo: ModuloIa; c: ConfigIa; tapados?: number; topes?: Topes;
+  uid: number | null; modulo: ModuloIa; c: ConfigIa; tapados?: number; topes?: Topes;
+  /** El modelo que usa este módulo con cada proveedor, en vez del elegido en Configuración. */
+  modelos?: Readonly<Record<string, string>>;
   /** Qué IA sirve de respaldo; vacío = ninguna (las mediciones). */
   sirve?: readonly string[];
   /** Lo más que puede gastar: tokens que entran, los que salen y búsquedas. */
@@ -94,7 +96,8 @@ const costoDe = (c: ConfigIa, g: Gasto) => costoUsd(c.modelo, g.entrada, g.salid
 
 export async function conTope<R extends Gasto>(x: Llamada<R>): Promise<{ r: R; c: ConfigIa }> {
   const topes = x.topes ?? { mes: await topeMes(x.modulo) }, desde = Date.now();
-  const una = async (c: ConfigIa) => {
+  const una = async (base: ConfigIa) => {
+    const c = { ...base, modelo: x.modelos?.[base.proveedor] ?? base.modelo };
     const id = await apartar({ uid: x.uid, modulo: x.modulo, proveedor: c.proveedor, modelo: c.modelo, costo: costoDe(c, x.techo(c)), tapados: x.tapados }, topes);
     try {
       const r = await x.hacer(c);
@@ -115,7 +118,7 @@ export async function gastoIa(): Promise<GastoIa> {
   const [mods, personas, topes, para] = await Promise.all([
     sel<{ modulo: ModuloIa; gastado: string; usos: string; tapados: string }>(`SELECT modulo, sum(costo_usd) AS gastado, count(*) FILTER (WHERE estado = 'hecho') AS usos,
       coalesce(sum(tapados) FILTER (WHERE estado = 'hecho'), 0) AS tapados FROM sistema.eco_ia_uso WHERE creado_en >= ${INICIO_MES} GROUP BY modulo`),
-    sel<{ nombre: string; gastado: string; usos: string }>(`SELECT coalesce(nullif(u.nombre, ''), u.usuario, 'Usuario borrado') AS nombre, sum(x.costo_usd) AS gastado, count(*) FILTER (WHERE x.estado = 'hecho') AS usos
+    sel<{ nombre: string; gastado: string; usos: string }>(`SELECT CASE WHEN x.modulo = 'recepcion' AND x.usuario_id IS NULL THEN 'Pacientes (recepcionista)' ELSE coalesce(nullif(u.nombre, ''), u.usuario, 'Usuario borrado') END AS nombre, sum(x.costo_usd) AS gastado, count(*) FILTER (WHERE x.estado = 'hecho') AS usos
       FROM sistema.eco_ia_uso x LEFT JOIN seguridad.usuarios u ON u.id = x.usuario_id WHERE x.creado_en >= ${INICIO_MES} GROUP BY x.usuario_id, 1 HAVING sum(x.costo_usd) > 0 ORDER BY 2 DESC LIMIT 5`),
     Promise.all(MODULOS_IA.map((m) => topeMes(m.k))), import('../respaldos/aviso').then((a) => a.correoAviso()).catch(() => '')]);
   return { correo: !!para,

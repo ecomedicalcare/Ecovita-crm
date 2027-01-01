@@ -39,7 +39,7 @@ function Contacto({ clinica, llamada }: { clinica: ClinicaReserva | null; llamad
  */
 export function Respuesta({ r, cfg, ultima, error, preguntar, elegirTurno, llamada }: {
   r: RespuestaRecepcion;
-  cfg: ConfigReserva;
+  cfg: Pick<ConfigReserva, 'clinica'>;
   ultima: boolean;
   error?: boolean;
   preguntar: (texto: string, elige?: number) => void;

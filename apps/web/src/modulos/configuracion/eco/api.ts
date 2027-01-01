@@ -1,4 +1,4 @@
-import type { AdminEco, AjustarRecorrido, AjustesAspecto, AjustesBandeja, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, GuiaEco, MensajeGlobo, PanelAspecto, PanelBandeja, PanelCanales, PanelGlobo, PanelGuias, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import type { AdminEco, AjustarRecorrido, AjustesAspecto, AjustesBandeja, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, GuiaEco, MensajeGlobo, PanelAspecto, PanelBandeja, PanelCanales, PanelGlobo, PanelGuias, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, PruebaRecepcion, RespuestaPrueba, ResultadoBanco, VozEleven } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { olvidarOidos } from '@/marco/eco/voz';
@@ -58,6 +58,9 @@ export const guardarRecepcion = (a: AjustesRecepcion) => enviar('recepcion', a);
 export const guardarRespuesta = (r: { id: number; clave: string; pregunta: string; respuesta: string }) => enviar('recepcion_respuesta', r);
 export const quitarRespuesta = (id: number) => enviar('recepcion_quitar', { id });
 export const descartarRecepcion = (clave: string) => enviar('recepcion_descartar', { clave });
+/** Ronda 4 · Conversar con ella antes de encenderla, y las frases de prueba. */
+export const probarRecepcion = (p: PruebaRecepcion) => api<RespuestaPrueba>(`${B}recepcion_probar`, { method: 'POST', body: JSON.stringify(p) });
+export const pasarBanco = async () => { const r = await api<ResultadoBanco>(`${B}recepcion_banco`, { method: 'POST', body: '{}' }); invalidar(B); return r; };
 
 /** eco-8b: la recepcionista por WhatsApp e Instagram. */
 export const CLAVE_CANALES = `${B}canales`;

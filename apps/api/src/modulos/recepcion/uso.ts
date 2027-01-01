@@ -4,10 +4,10 @@ import { claveDe, limpiar } from '../eco/registro';
 /** eco-8 · Lo que pasó en la recepcionista, sin decir quién. La pregunta, solo si no la supo y ya limpia. */
 export type TipoUso = 'respuesta' | 'no_entendida' | 'emergencia' | 'mensaje' | 'reserva';
 let cuenta = 0;
-export async function anotarUso(tipo: TipoUso, tema: string | null = null, texto = ''): Promise<void> {
+export async function anotarUso(tipo: TipoUso, tema: string | null = null, texto = '', conIa = false): Promise<void> {
   try {
     const limpia = tipo === 'no_entendida' ? await limpiar(texto) : null;
-    await ej('INSERT INTO sistema.recepcion_uso (tipo, tema, pregunta, clave) VALUES (:tipo, :tema, :p, :k)', { tipo, tema, p: limpia, k: limpia ? claveDe(limpia) : null });
+    await ej('INSERT INTO sistema.recepcion_uso (tipo, tema, pregunta, clave, con_ia) VALUES (:tipo, :tema, :p, :k, :ia)', { tipo, tema, ia: conIa, p: limpia, k: limpia ? claveDe(limpia) : null });
     if (++cuenta % 50 === 0) await ej(`DELETE FROM sistema.recepcion_uso WHERE creado_en < now() - interval '90 days'`);
   } catch (e) {
     // Anotar nunca impide contestar
