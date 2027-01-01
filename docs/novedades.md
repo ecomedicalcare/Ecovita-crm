@@ -16,6 +16,7 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Nuevo · Bitácora: cada día se sella con una huella. Si alguien altera los registros por fuera de Ecognia, sale un aviso.
 - Mejora · Bitácora: ahora queda anotado quién abrió la ficha, la historia, una evaluación, una nota o un documento de un
   paciente. Lo anotado no se puede cambiar ni borrar.
 - Nuevo · Avisos de seguridad: avisan si alguien exporta la lista completa de pacientes, exporta fuera de horario o hace

@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Seguridad (auditoría por niveles, Nivel 7): `avisos/sello-bitacora.ts` y migración 184 (`sistema.auditoria_sellos`): huella diaria
+  encadenada de la bitácora y aviso si un sello no cuadra; «Cinco preguntas antes de construir algo nuevo» en `docs/seguridad.md`.
 - Seguridad (auditoría por niveles, Nivel 6): `acceso/vistas-clinicas.ts` anota quién abre la ficha, la historia, una consulta, una
   evaluación, una nota o un documento médico (una vez cada 10 minutos, sin nombres); `avisos/reglas-seguridad.ts` suma avisos
   de listas completas, exportaciones fuera de horario y volumen por hora; migración 182 (`sistema.auditoria` no admite cambios

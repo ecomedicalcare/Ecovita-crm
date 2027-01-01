@@ -2,6 +2,8 @@
 
 Copia, cambia los nombres y borra lo que no uses. Cada archivo ≤ 300 líneas. El ejemplo real es `tareas`.
 
+Antes de empezar, responde las cinco preguntas de seguridad de `docs/seguridad.md` y deja las respuestas en la ficha.
+
 ## 1. Tipos compartidos — `packages/shared/src/<modulo>.ts`
 
 ```ts
