@@ -32,7 +32,7 @@ export function Respuesta({ m, pregunta, editable, acciones: a }: { m: MensajeIa
         {entero ? <Boton variante="soft" tamano="sm" className="pointer-coarse:min-h-12" icono="arrow-down-to-line" onClick={() => a.repartir(entero)}>Pasar al informe</Boton>
           : <Boton variante="soft" tamano="sm" className="h-auto min-h-8 min-w-0 shrink text-left whitespace-normal pointer-coarse:min-h-12" icono="arrow-down-to-line" onMouseDown={(e) => e.preventDefault()} onClick={() => a.agregar(k, parte())}>Agregar a {tituloDe(k)}</Boton>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más con esta respuesta" onMouseDown={(e) => e.preventDefault()} onClick={(e) => { const html = parte(); abrirMenu(e.currentTarget, [
-          { ico: 'repeat', txt: `Reemplazar ${tituloDe(k)}…`, fn: () => a.pasar({ html, seccion: k, modo: 'reemplazar' }) },
+          { ico: 'repeat', txt: 'Reemplazar la sección…', fn: () => a.pasar({ html, seccion: k, modo: 'reemplazar' }) },
           { ico: 'list-checks', txt: 'Elegir la sección…', fn: () => a.pasar({ html, seccion: k, modo: 'agregar' }) },
           { ico: 'copy', txt: 'Copiar texto', fn: () => { void navigator.clipboard?.writeText(ref.current?.innerText ?? '').then(() => toast('ok', 'Copiado.')); } },
           editable && a.repetir && { ico: 'rotate-ccw', txt: 'Responder otra vez', fn: a.repetir },

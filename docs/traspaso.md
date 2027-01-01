@@ -266,6 +266,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
 >
+> **IA, ronda 2 · Chat de PACS (1-ene-2027).** Respuesta por partes, varias conversaciones, útil/no útil, dictado y un solo panel
+> (migración 185). Se publica solo con el sí de Carlos. Falta probarla con la clave real. Detalle al final de `docs/modulos/pacs.md`.
+> Siguen las rondas 3 a 12 del plan, cada una con su aprobación.
+>
 > **IA, ronda 1 · Base segura (1-ene-2027).** Nombres tapados en la IA de PACS, tope mensual por módulo con aviso al 80 %, pantalla de
 > gasto e IA de respaldo (migración 183). Una llamada nueva a la IA de pago pasa siempre por `conTope` (`apps/api/src/modulos/ia/uso.ts`).
 > Falta verlo con la clave real. Sigue la ronda 2 del plan de mejoras de la IA (chat de PACS).
