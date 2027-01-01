@@ -16,7 +16,7 @@ export const ESTADOS_OBJECION = ['pendiente', 'ajustada', 'se_mantiene'] as cons
 export type EstadoObjecion = (typeof ESTADOS_OBJECION)[number];
 export const NOMBRE_OBJECION: Record<EstadoObjecion, string> = { pendiente: 'Pendiente', ajustada: 'Se ajustó', se_mantiene: 'Se mantiene' };
 
-const MES = /^\d{4}-(?:0[1-9]|1[0-2])$/;
+const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
 /** «2026-11» → «noviembre de 2026». */
 export const nombreMesLiq = (mes: string) => `${MESES[Number(mes.slice(5, 7)) - 1] ?? ''} de ${mes.slice(0, 4)}`;
 /** El mes anterior al de `hoy` («2026-12-16» → «2026-11»). */

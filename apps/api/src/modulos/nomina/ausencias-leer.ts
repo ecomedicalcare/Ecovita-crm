@@ -26,7 +26,7 @@ const fila = (f: Cruda): AusenciaFila => ({ ...f, horas: n(f.horas), dias: Numbe
 
 export async function listarAusencias(q: Quien, s: URLSearchParams): Promise<ListaAusencias> {
   const estado = s.get('estado') ?? '', tipo = s.get('tipo') ?? '', emp = Number(s.get('empleado')) || 0;
-  const mes = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(s.get('mes') ?? '') ? `${s.get('mes')}-01` : '';
+  const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(s.get('mes') ?? '') ? `${s.get('mes')}-01` : '';
   const pag = Math.max(1, Number(s.get('p')) || 1);
   const w = ['a.deleted_at IS NULL'];
   if (['pendiente', 'aprobada', 'rechazada', 'anulada'].includes(estado)) w.push('a.estado = :estado');
@@ -44,7 +44,7 @@ export async function listarAusencias(q: Quien, s: URLSearchParams): Promise<Lis
 
 /** Quién está fuera cada día del mes (pendientes y aprobadas), con los feriados y si el sábado se trabaja. */
 export async function mesAusencias(q: Quien, s: URLSearchParams) {
-  const m = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(s.get('mes') ?? '') ? s.get('mes')! : hoyRD().slice(0, 7);
+  const m = /^\d{4}-(0[1-9]|1[0-2])$/.test(s.get('mes') ?? '') ? s.get('mes')! : hoyRD().slice(0, 7);
   const desde = `${m}-01`;
   const hasta = new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).toISOString().slice(0, 10);
   const [filas, cal] = await Promise.all([

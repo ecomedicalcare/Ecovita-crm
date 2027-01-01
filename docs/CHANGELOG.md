@@ -4,11 +4,15 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
-- Honorarios, Nómina y Cobros a empresas: un mes que no existe («2026-13») se rechaza con 400 en vez de llegar a la base (`mes-valido.test.ts`).
 - IA, ronda 1 «Base segura» (migración 182: `modulo` y `tapados` en `sistema.eco_ia_uso`): toda llamada a la IA de pago pasa por `conTope`
   (`ia/uso.ts`), con tope mensual por módulo (`ia_tope_pacs|gasto|eval`, `eco_ia_tope_mes`), aviso al 80 % y respaldo (`ia_respaldo`, apagado
   de fábrica). PACS manda con `preguntarPacs` (`pacs/ia/llamar.ts`), que tapa con `taparClinico`. OpenAI apagó gpt-5 y gpt-5-mini: los modelos
   sugeridos pasan a gpt-6.1-terra y gpt-6-luna, y los de Gemini a gemini-3.8-flash. Pruebas `ia-1-base-segura.test.ts` y flujo 80.
+- Corrección: un mes que no existe (por ejemplo «2026-13») da 400 y no un error 500 en Honorarios, Nómina y cobros de empresas.
+  La prueba del flujo 15 lo destapó al empezar 2027. Prueba `meses-validos.test.ts`.
+- Seguridad (auditoría por niveles, Nivel 5): el despliegue comprueba `/api/health` antes de etiquetar la versión;
+  `tools/avisos-paquetes.mjs` revisa cada lunes los paquetes de producción; `.github/dependabot.yml` solo para fallas; imágenes del
+  visor con versión fija; guía `docs/rotacion-claves.md`.
 - Seguridad (auditoría por niveles, Nivel 4): `agenda/avisos/apartar.ts` aparta cada recordatorio y cada resumen diario antes
   de enviarlo; los pedidos del asistente del informe salen sin los datos del paciente (hoy en `ia/tapar-clinico.ts`, que suma
   a las demás personas nombradas); `lib/tope-envios.ts` pone tope por hora al envío de documentos; mensaje neutro en el tope de reservas en línea.

@@ -18,7 +18,7 @@
 3. `.github/workflows/desplegar-smarterasp.yml` arma el paquete y lo sube por FTPS (solo lo que cambió) con un usuario
    FTP limitado a la carpeta del sitio; al final sube `reinicio.txt`, que reinicia **solo** esta app.
 4. Las migraciones nuevas de `sql/pg` se aplican al arrancar la API.
-5. Comprobar `/api/health` → `{"ok":true,"db":"ok"}` y el recorrido crítico a mano.
+5. El despliegue comprueba solo `/api/health` y queda en rojo si Ecognia no responde. Además, comprobar `/api/health` → `{"ok":true,"db":"ok"}` y el recorrido crítico a mano.
 
 ## Si sale mal
 - Revertir el PR en GitHub (`Revert`) y fusionar el revert: el despliegue vuelve a subir la versión anterior.
@@ -26,9 +26,9 @@
 - Una migración no se deshace sola: se escribe otra migración que corrige; respaldo de la base antes de cambios grandes
   (`docs/plan-respaldos.md`).
 
+## Cambiar claves
+Qué pasa al cambiar cada una y cómo probarlo: `docs/rotacion-claves.md`.
+
 ## Qué falta por reforzar
-1. **`docs/despliegue-smarterasp.md` dice que el despliegue corre con push a `feature/initialize`**; el workflow real
-   corre con `main`. Corregirlo.
-2. **No hay entorno de pruebas** (staging) con datos ficticios en un servidor: todo pasa de local/CI a producción.
-3. **Volver atrás con migraciones** no está ensayado: escribir y probar el procedimiento (respaldo → restaurar).
-4. Sin alerta automática si `/api/health` falla después de desplegar.
+1. **No hay entorno de pruebas** (staging) con datos ficticios en un servidor: todo pasa de local/CI a producción.
+2. **Volver atrás con migraciones** no está ensayado: escribir y probar el procedimiento (respaldo → restaurar).
