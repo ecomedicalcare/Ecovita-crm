@@ -269,6 +269,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **Micrófono de Eco sin descargas (1-ene-2027).** ElevenLabs con la clave de la voz y, de respaldo, el dictado del navegador; opción «Solo
 > gratis» y tope de minutos (migración 188). Detalle en `docs/modulos/eco.md`. Falta probarlo con la clave real y en un iPhone.
 >
+> **IA, ronda 5 · Citas en el chat (1-ene-2027).** Reservar, cambiar, cancelar y lista de espera dentro del chat, apagado de fábrica, sin
+> migración. Detalle en `docs/modulos/eco.md` y `conversaciones.md`. Falta probarlo con las cuentas reales de Meta y el captcha real.
+>
 > **IA, ronda 4 · Frases libres en la recepcionista (1-ene-2027).** La IA interpreta lo que las reglas no entienden, apagada de fábrica, con
 > prueba y banco de frases en Configuración (migración 187). Detalle en `docs/modulos/eco.md`. Falta pasar el banco con la clave real.
 >

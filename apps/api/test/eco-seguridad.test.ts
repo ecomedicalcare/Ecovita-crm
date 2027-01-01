@@ -31,8 +31,9 @@ vi.mock('../src/modulos/agenda/web/publico', () => ({ configReserva: vi.fn() }))
 vi.mock('../src/modulos/marco/contadores', () => ({ olvidarContadores: vi.fn() }));
 vi.mock('../src/modulos/recepcion/responder', () => ({ contestar: vi.fn() }));
 vi.mock('../src/modulos/recepcion/mensaje', () => ({ tareaRecepcion: vi.fn() }));
-vi.mock('../src/modulos/recepcion/ajustes', () => ({ quienRecibe: vi.fn(async () => 7) }));
+vi.mock('../src/modulos/recepcion/ajustes', () => ({ quienRecibe: vi.fn(async () => 7), citasEnChat: vi.fn(async () => false), iaRecepcion: vi.fn(async () => null) }));
 vi.mock('../src/modulos/recepcion/uso', () => ({ anotarUso: vi.fn() }));
+vi.mock('../src/modulos/conversaciones/citas', () => ({ atenderCita: vi.fn(), empezarMiCita: vi.fn() }));
 vi.mock('../src/modulos/conversaciones/meta', () => ({ enviarA: vi.fn(async () => ({ ok: true, id: 'x' })), nombreInstagram: vi.fn() }));
 vi.mock('../src/modulos/conversaciones/ajustes', () => ({ cuentaDe: vi.fn(async () => ({ canal: 'whatsapp', cuenta: '1', token: 't' })), enviadosMes: vi.fn(async () => 0), topeMes: vi.fn(async () => 1000), claveVerificar: vi.fn(async () => 'clave-de-prueba'), secretos: vi.fn(async () => ['s']) }));
 const { idDe } = await import('@ecovita/shared');

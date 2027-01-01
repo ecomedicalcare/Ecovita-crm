@@ -8,6 +8,10 @@ Carlos, 26-dic-2026: «si quiero que conteste por whatsapp y no se si se puede h
   automática, no da consejos médicos ni datos de nadie y trata de usted.
 - **Reservar:** enseña horas libres y manda el enlace `/reservar?item=&fecha=&hora=`, que abre «Sus datos» con el turno elegido. Los
   datos del paciente nunca se piden en el chat.
+- **Citas dentro del chat (ronda 5, 1-ene-2027):** con el interruptor encendido, por WhatsApp se reserva sin salir: pide el nombre, enseña el
+  aviso de privacidad y confirma con un botón; la cita usa el teléfono desde el que se escribe. «Cambiar o cancelar mi cita» busca solo las citas de
+  ese teléfono y pide el nombre antes de enseñar algo. Sin horas libres, guarda en la lista de espera. Por Instagram el teléfono lo escribe
+  la persona, así que la cita queda por confirmar y no se pueden cambiar citas. Estos pasos son fijos, sin IA (`pasos.ts`, `citas.ts`, `miCita.ts`), y una emergencia los interrumpe siempre.
 - **Emergencias:** manda al 911 siempre, aunque la conversación la lleve una persona, y avisa a la clínica.
 - **Una persona:** si el paciente la pide, la recepcionista se calla 12 horas y le llega la tarea a quien atiende los avisos.
 - **Bandeja `/conversaciones`:** por contestar y todas, buscar, leer, contestar, «Contestar yo», «Devolver a la recepcionista» y

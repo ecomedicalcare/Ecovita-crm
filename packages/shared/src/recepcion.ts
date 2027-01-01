@@ -3,7 +3,8 @@ import type { ConfigReserva, ServicioWeb } from './reserva-web.js';
 
 /**
  * eco-8 (Carlos, 26-dic-2026): la recepcionista de la página de reservas. Contesta con reglas propias; la IA, si se enciende, solo interpreta. Los datos del
- * paciente nunca se piden en la conversación: la reserva se termina en el formulario de siempre, con su consentimiento.
+ * paciente nunca se piden en la conversación: la reserva se termina en el formulario de siempre o, con `citas` encendido, en
+ * uno corto dentro del chat (WhatsApp e Instagram: pasos fijos que la IA nunca lee), siempre con su consentimiento.
  */
 const FECHA = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).default('');
 export const contextoRecepcionSchema = z.object({
@@ -36,6 +37,8 @@ export interface RespuestaRecepcion {
   turnos?: TurnosRecepcion[];
   /** Enseña llamar, WhatsApp y cómo llegar. */
   contacto?: boolean;
+  /** Ronda 5: no hay hora (o no la que pidió) y se ofrece la lista de espera. */
+  espera?: boolean;
   /** Ofrece «Que me llamen». */
   llamada?: boolean;
   /** Preguntas para tocar. */
@@ -52,6 +55,21 @@ export const mensajeRecepcionSchema = z.object({
   idioma: z.enum(['es', 'en']).catch('es').default('es'),
 });
 
+/** Ronda 5 · La cita que se reserva dentro del chat de /reservar: lo mínimo, con el servicio y la hora ya elegidos. */
+export const citaPorChatSchema = z.object({
+  item: z.number().int().positive('Elija el servicio.'),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Elija el día de la cita.'),
+  hora: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Elija una hora libre.'),
+  nombre: texto(120).pipe(z.string().regex(/^\p{L}[\p{L}'’.-]*(\s+\p{L}[\p{L}'’.-]*)+$/u, 'Escriba nombre y apellido.')),
+  telefono: z.preprocess((v) => String(v ?? '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), z.string().regex(/^\d{10}$/, 'Escriba un teléfono de 10 dígitos. Ejemplo: (809) 555-0100.')),
+  email: texto(150).pipe(z.string().refine((v) => v === '' || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Escriba un correo válido, por ejemplo nombre@correo.com.')),
+  /** 0 = sin seguro. */
+  ars_id: z.number().int().min(0).default(0),
+  acepta: z.preprocess((v) => v === true, z.boolean().refine((v) => v, 'Para reservar debe aceptar el aviso de privacidad.')),
+  idioma: z.enum(['es', 'en']).catch('es').default('es'),
+});
+export type CitaPorChat = z.infer<typeof citaPorChatSchema>;
+
 /** Configuración › Inteligencia › Asistente IA › Recepcionista. */
 export const ajustesRecepcionSchema = z.object({
   activa: z.boolean(),
@@ -60,6 +78,8 @@ export const ajustesRecepcionSchema = z.object({
   usuario_id: z.number().int().min(0),
   /** Ronda 4: la IA interpreta lo que las reglas no entienden. Apagada de fábrica. */
   ia: z.boolean().default(false),
+  /** Ronda 5: reserva, cambia, cancela y anota en la lista de espera sin salir del chat. Apagada de fábrica. */
+  citas: z.boolean().default(false),
 });
 export type AjustesRecepcion = z.infer<typeof ajustesRecepcionSchema>;
 export const respuestaClinicaSchema = z.object({

@@ -8,6 +8,10 @@
   `tempest-whisper-base`. `POST /api/eco/oir` (`eco/oido.ts`, `oido-uso.ts`) manda el audio a ElevenLabs (`scribe_v3`), con tope de minutos; sin
   clave, sin minutos o si falla, el dictado del navegador (`lib/dictado.ts`, el de Gasto Express). Ajustes `oido_motor` y `oido_tope`.
   `borrarLoViejo` suelta los 77 MB del equipo. Aviso de privacidad 2027.01.2. Pruebas `eco-oido.test.ts`, `eco-13-oido.test.ts` y flujo 69.
+- IA, ronda 5 «Citas en el chat» (sin migración; ajuste `recepcion_citas`, apagado): pasos fijos sin IA en `conversaciones/pasos.ts` (puro),
+  `citas.ts` (reservar y lista de espera) y `miCita.ts` (cambiar y cancelar), con el estado en `contexto.cita`. `reservar()` es la única puerta de
+  las reservas en línea; nueva ruta `POST /api/publico/recepcion/cita` con las defensas y el cupo de `/api/publico/cita`. Pruebas
+  `ia-5-citas-chat.test.ts` y flujo 84.
 - Zod 4 en la API y en shared (N1-03 de la auditoría: la 3 tiene una falla grave conocida). Cambios: `z.partialRecord` donde faltan claves,
   `error` en vez de `errorMap`, `noLlego` (shared) en vez de `received`. Los números enteros ya no pasan de 9,007,199,254,740,991. Las reglas de
   Empresas, del rango del panel y de «quién factura» van en su archivo (`empresas-esquemas`, `dashboard-rango`, `honorarios-ars-esquema`): Zod sale

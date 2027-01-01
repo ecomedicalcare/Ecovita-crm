@@ -7,6 +7,7 @@ import { Campo } from '@/components/ecognia/Campos';
 import { Captcha, type CaptchaApi } from '@/components/ecognia/Captcha';
 import { ErrorApi } from '@/lib/api';
 import { temaAcceso } from '@/marco/hojaPublica';
+import { cn } from '@/lib/utils';
 import { enviarEspera } from './api';
 
 /**
@@ -19,8 +20,9 @@ const PREF = [
   { valor: 'tarde', etiqueta: 'Tarde' },
 ];
 
-export function EsperaPublica({ cfg, item }: { cfg: ConfigReserva; item: number }) {
-  const [abierta, setAbierta] = useState(false);
+/** `volver` y `listo`: dentro del chat de la recepcionista (ronda 5), donde ya se abre en el formulario. */
+export function EsperaPublica({ cfg, item, volver, listo }: { cfg: ConfigReserva; item: number; volver?: () => void; listo?: (texto: string) => void }) {
+  const [abierta, setAbierta] = useState(!!volver);
   const [d, setD] = useState({ nombre: '', telefono: '', preferencia: 'cualquiera' });
   const [estado, setEstado] = useState<{ ok?: string; error?: string; ocupado?: boolean }>({});
   const captcha = useRef<CaptchaApi>(null);
@@ -49,18 +51,21 @@ export function EsperaPublica({ cfg, item }: { cfg: ConfigReserva; item: number 
     if (cfg.captcha.tipo && !token) return;
     setEstado({ ocupado: true });
     try {
-      setEstado({ ok: (await enviarEspera({ ...d, item, captcha: token })).msg });
+      const { msg } = await enviarEspera({ ...d, item, captcha: token });
+      if (listo) return listo(msg);
+      setEstado({ ok: msg });
     } catch (e) {
       setEstado({ error: e instanceof ErrorApi ? e.message : t('No se pudo enviar. Intente de nuevo.') });
       captcha.current?.reiniciar();
     }
   };
   return (
-    <section aria-label={t('Avisarme si se libera un horario')} className="grid gap-4 border-t border-border pt-6">
+    <section aria-label={t('Avisarme si se libera un horario')} className={cn('grid', volver ? 'content-start gap-6' : 'gap-4 border-t border-border pt-6')}>
       <h2 className="m-0 text-base font-semibold">{t('Avisarme si se libera un horario')}</h2>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className={cn('grid', volver ? 'gap-6' : 'gap-2 sm:grid-cols-2')}>
         <Campo
           etiqueta={t('Nombre')}
+          autoFocus={!!volver}
           autoComplete="name"
           value={d.nombre}
           maxLength={160}
@@ -97,13 +102,13 @@ export function EsperaPublica({ cfg, item }: { cfg: ConfigReserva; item: number 
       <div className="flex flex-wrap gap-2">
         <Boton
           variante="primary"
-          className="pointer-coarse:h-12"
+          className={volver ? 'min-h-12 flex-1' : 'pointer-coarse:h-12'}
           ocupado={estado.ocupado}
           onClick={() => void enviar()}
         >
           {t('Avisarme')}
         </Boton>
-        <Boton variante="ghost" className="pointer-coarse:h-12" onClick={() => setAbierta(false)}>
+        <Boton variante="ghost" className={volver ? 'min-h-12' : 'pointer-coarse:h-12'} onClick={() => (volver ? volver() : setAbierta(false))}>
           {t('Cancelar')}
         </Boton>
       </div>

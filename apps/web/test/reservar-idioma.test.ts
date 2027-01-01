@@ -11,7 +11,7 @@ describe('reserva en inglés', () => {
   it('en inglés traduce por texto, por forma y línea por línea', () => {
     ponerIdioma('en');
     expect(t('Reservar cita')).toBe('Book appointment');
-    expect(t('Debes agendar con al menos 2 día(s) de anticipación.')).toBe('You must book at least 2 day(s) in advance.');
+    expect(t('Debe agendar con al menos 2 día(s) de anticipación.')).toBe('You must book at least 2 day(s) in advance.');
     expect(t('Errores en el formulario:\n- Elija el sexo.')).toBe('Errors in the form:\n- Choose the sex.');
     expect(t('Texto sin traducir')).toBe('Texto sin traducir');
     expect(hora('13:30')).toBe('1:30 PM');

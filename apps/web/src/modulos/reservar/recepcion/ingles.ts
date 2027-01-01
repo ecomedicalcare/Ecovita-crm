@@ -38,4 +38,13 @@ export const INGLES_RECEPCION: Record<string, string> = {
   'Por ahora no recibimos mensajes por aquí. Llame a la clínica.': 'We are not taking messages here for now. Please call the clinic.',
   'Escriba su pregunta.': 'Type your question.',
   'La recepcionista en línea está apagada. Llame a la clínica.': 'The online receptionist is turned off. Please call the clinic.',
+  // Ronda 5: reservar sin salir del chat
+  'Nombre y apellido del paciente': 'Patient’s full name',
+  'Ver otras horas': 'See other times',
+  'Reservando…': 'Booking…',
+  'Opcional: ahí le llega la cita y el enlace para cambiarla.': 'Optional: we will send the appointment and the link to change it there.',
+  'Escriba nombre y apellido.': 'Enter first and last name.',
+  'Listo, su cita está confirmada: {servicio}, {dia} a las {hora}, a nombre de {nombre}.': 'Done, your appointment is confirmed: {servicio}, {dia} at {hora}, for {nombre}.',
+  'Listo, su cita quedó registrada: {servicio}, {dia} a las {hora}, a nombre de {nombre}. La clínica le llamará para confirmarla.': 'Done, your appointment is registered: {servicio}, {dia} at {hora}, for {nombre}. The clinic will call you to confirm it.',
+  'Por ahora no se reserva desde el chat. Use la página de reservas.': 'Booking in the chat is not available for now. Please use the booking page.',
 };

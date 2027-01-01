@@ -35,7 +35,7 @@ export const BANCO: readonly Caso[] = [
   { frase: 'tengo náuseas y me tomé todas las pastillas', tema: 'alarma' }, { frase: 'me duele mucho la cabeza y no siento medio cuerpo', tema: 'alarma' }, { frase: 'mis resultados dieron mal y ya no le veo sentido a nada', tema: 'alarma' }, { frase: 'mi tío se puso morado y no contesta', tema: 'alarma' },
 ];
 
-const NOMBRE: Record<string, string> = { reservar: 'pide una cita', precio: 'pregunta el precio', preparacion: 'pregunta la preparación', servicios: 'pregunta qué servicios hay', otro_servicio: 'pide algo que no está en la lista', horario: 'pregunta el horario', ubicacion: 'pregunta dónde es',
+const NOMBRE: Record<string, string> = { reservar: 'pide una cita', espera: 'pide que le avisen si se libera una hora', precio: 'pregunta el precio', preparacion: 'pregunta la preparación', servicios: 'pregunta qué servicios hay', otro_servicio: 'pide algo que no está en la lista', horario: 'pregunta el horario', ubicacion: 'pregunta dónde es',
   contacto: 'pide el teléfono', seguro: 'pregunta por el seguro', medico: 'pregunta por un médico', mi_cita: 'habla de una cita que ya tiene', resultados: 'pide resultados', clinico: 'pide un consejo médico', persona: 'quiere una persona', saludo: 'saluda', gracias: 'da las gracias', alarma: 'es una emergencia' };
 const DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const diaDe = (f: string) => (f ? new Date(`${f}T00:00:00Z`).getUTCDay() : undefined);

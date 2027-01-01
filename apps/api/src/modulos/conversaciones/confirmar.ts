@@ -14,26 +14,27 @@ import { respuestaSiNo } from './siNo';
 interface Cita { id: number; fecha: string; hora: string; idioma: string; ts: string }
 
 /** La cita pendiente más próxima de ese número con un recordatorio por WhatsApp de los últimos 3 días. */
-async function citaDe(contacto: string): Promise<Cita | undefined> {
+async function citaDe(contacto: string, desde: number): Promise<Cita | undefined> {
   const d = contacto.replace(/\D/g, '').slice(-10);
   if (d.length < 10) return undefined;
   return uno<Cita>(`SELECT c.id::int AS id, to_char(c.fecha, 'YYYY-MM-DD') AS fecha, to_char(c.fecha, 'HH24:MI') AS hora, c.idioma, to_char(c.fecha, 'YYYY-MM-DD HH24:MI:SS') AS ts FROM agenda.citas c
      WHERE c.deleted_at IS NULL AND c.estado = 'pendiente' AND c.fecha > now() AND c.fecha < now() + interval '4 days'
        AND right(regexp_replace(coalesce(c.telefono, ''), '\\D', '', 'g'), 10) = :d
        AND EXISTS (SELECT 1 FROM sistema.notificaciones_log n WHERE n.cita_id = c.id AND n.canal = 'whatsapp' AND n.tipo = 'recordatorio'
-         AND n.estado <> 'fallido' AND n.fecha_envio > now() - interval '3 days')
-     ORDER BY c.fecha LIMIT 1`, { d });
+         AND n.estado <> 'fallido' AND n.fecha_envio > greatest(now() - interval '3 days', to_timestamp(:desde)))
+     ORDER BY c.fecha LIMIT 1`, { d, desde: desde / 1000 });
 }
 
+/** `desde` (ms): solo un recordatorio posterior; antes de eso, el «sí» o el «no» contesta a lo último que preguntó el chat. */
 /** Si el mensaje es la respuesta al recordatorio, la atiende y devuelve lo que se le contesta; si no, null. */
 const fechaHoraEn = (ts: string) =>
   `${fechaLargaEn(ts)} at ${new Date(ts.replace(' ', 'T')).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
 
-export async function atenderSiNo(c: Pick<Conversacion, 'id' | 'canal' | 'contacto'>, texto: string): Promise<{ texto: string; clinica: boolean } | null> {
+export async function atenderSiNo(c: Pick<Conversacion, 'id' | 'canal' | 'contacto'>, texto: string, desde = 0): Promise<{ texto: string; clinica: boolean } | null> {
   if (c.canal !== 'whatsapp') return null;
   const r = respuestaSiNo(texto);
   if (!r) return null;
-  const cita = await citaDe(c.contacto);
+  const cita = await citaDe(c.contacto, desde);
   if (!cita) return null;
   const en = cita.idioma === 'en';
   const cuando = en ? fechaHoraEn(cita.ts) : `${decirDia(cita.fecha)} a las ${decirHora(cita.hora)}`;
