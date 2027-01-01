@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Papelera pap-0 (sin código de producción): ficha `docs/modulos/papelera.md` con la revisión tabla por tabla de las 16 pestañas,
+  `docs/papelera-plazos-legales.md` (borrador de `asesor-legal`: tres clases de protección y protección por estado) y el boceto
+  `/kit` › «Boceto: Papelera» (`modulos/kit/papelera/`, datos ficticios).
 - Comunicación, ronda 1 «Messenger» (migración 189; canal `messenger`, apagado): mismo webhook `/api/publico/meta` (`object: 'page'`, solo la página
   conectada), `directo()` en `conversaciones/webhook.ts` para Instagram y Messenger, postback «Empezar» como saludo y entregas. Envío con
   `messaging_type: RESPONSE`. Aviso de privacidad 2027.01.3: nombra Instagram y Messenger. Pruebas en `eco-8b-conversaciones.test.ts` y flujo 65.
