@@ -1,7 +1,8 @@
 /**
- * Flujo 69 · eco-13: hablarle a Eco. El micrófono es de mentira (dice grabaciones hechas con la voz gratuita, e2e/audios) y el modelo
- * que entiende es el de verdad. La voz nunca sale del equipo: ninguna petición lleva audio.
+ * Flujo 69 · Hablarle a Eco sin descargar nada. El micrófono es de mentira (dice las grabaciones de e2e/audios) y ElevenLabs también
+ * (127.0.0.1:4700): contesta lo que diría de cada una. Sin clave o si falla, sigue el dictado del navegador, aquí fingido.
  */
+import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -9,6 +10,34 @@ import { entrar, sesion } from './api';
 
 test.use({ permissions: ['microphone'], launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] } });
 const audio = (n: string) => readFileSync(join(__dirname, '../audios', `${n}.mp3`)).toString('base64');
+
+let dira = '', estado = 200;
+const oidos: number[] = [];
+const falso = createServer((q, r) => {
+  const partes: Buffer[] = [];
+  q.on('data', (b: Buffer) => partes.push(b)).on('end', () => {
+    if (!q.url?.startsWith('/v1/speech-to-text')) return void r.writeHead(404).end('{}');
+    oidos.push(Buffer.concat(partes).length);
+    r.writeHead(estado, { 'Content-Type': 'application/json' }).end(JSON.stringify({ text: dira }));
+  });
+});
+test.beforeAll(async () => { await new Promise<void>((ok) => { falso.listen(4700, '127.0.0.1', ok); }); });
+test.afterAll(() => void falso.close());
+test.beforeEach(() => { estado = 200; oidos.length = 0; });
+
+/** El dictado del navegador: al tocar, «oye» lo que haya en `__dicta` y termina solo. */
+const dictadoFalso = (page: Page) => page.addInitScript(() => {
+  class Dictado {
+    onresult?: (e: unknown) => void; onend?: () => void; onerror?: (e: unknown) => void;
+    start() {
+      const t = (window as unknown as { __dicta: string }).__dicta;
+      setTimeout(() => { if (t) this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: t } }] }); else this.onerror?.({ error: 'no-speech' }); this.onend?.(); }, 600);
+    }
+    stop() { this.onend?.(); }
+    abort() { /* nada */ }
+  }
+  Object.assign(window, { SpeechRecognition: Dictado, webkitSpeechRecognition: Dictado });
+});
 
 /** El próximo toque al micrófono «dice» lo que haya en `__dice` (base64), después de un instante de silencio. */
 const microfonoFalso = (page: Page) => page.addInitScript(() => {
@@ -24,24 +53,18 @@ const microfonoFalso = (page: Page) => page.addInitScript(() => {
 
 test('se le pregunta, pide lo que cambia algo con «sí, hazlo», y con «no» no hace nada', async ({ page, request }) => {
   test.setTimeout(120_000);
-  const s = await sesion(request), hechas: { deshacer: unknown }[] = [], salio: string[] = [];
+  const s = await sesion(request), { ajustes } = await s.leer('eco/admin/voz'), hechas: { deshacer: unknown }[] = [], bajado: string[] = [];
   page.on('response', async (r) => { if (r.url().endsWith('/api/eco/hacer') && r.ok()) hechas.push(await r.json()); });
-  page.on('request', (r) => { if (r.method() !== 'GET') salio.push(`${r.headers()['content-type'] ?? ''} ${r.postDataBuffer()?.length ?? 0} ${r.url()}`); });
+  page.on('request', (r) => { if (/\/oido\//.test(new URL(r.url()).pathname)) bajado.push(r.url()); });
+  await s.enviar('eco/admin/voz', { ...ajustes, clave: 'sk_de_mentira' });
   await microfonoFalso(page);
   await entrar(page);
   await page.goto('/tareas');
   await page.getByRole('button', { name: 'Preguntarle a Eco' }).click();
   const eco = page.getByRole('dialog', { name: 'Eco' }), micro = eco.getByRole('button', { name: 'Hablarle a Eco' });
-  const di = async (n: string) => { await page.evaluate((b) => { (window as unknown as { __dice: string }).__dice = b; }, n && audio(n)); await micro.click(); await expect(eco.getByText('Te escucho.')).toBeVisible(); };
+  const DICE: Record<string, string> = { 'citas-hoy': '¿Cuántas citas quedan hoy?', recordar: 'Recuérdame llamar al laboratorio mañana a las 9.', no: 'No.', 'si-hazlo': 'Sí, hazlo.' };
+  const di = async (n: string) => { dira = DICE[n] ?? ''; await page.evaluate((b) => { (window as unknown as { __dice: string }).__dice = b; }, n && audio(n)); await micro.click(); await expect(eco.getByText('Te escucho.')).toBeVisible(); };
   try {
-    // La primera vez pregunta antes de descargar
-    await micro.click();
-    await expect(eco.getByText(/se descargan 7\d MB una sola vez/)).toBeVisible();
-    await eco.getByRole('button', { name: 'Ahora no' }).click();
-    await micro.click();
-    await eco.getByRole('button', { name: 'Descargar' }).click();
-    await expect(eco.getByText('Listo. Toca el micrófono y háblame.')).toBeVisible({ timeout: 40_000 });
-
     await di('citas-hoy');
     await expect(eco.getByText('¿Cuántas citas quedan hoy?')).toBeVisible({ timeout: 20_000 });
 
@@ -74,17 +97,18 @@ test('se le pregunta, pide lo que cambia algo con «sí, hazlo», y con «no» n
     await expect(eco.getByText('Te escucho.')).toHaveCount(0);
     await expect(eco.getByRole('button', { name: 'Terminar de hablar' })).toHaveCount(0);
     await eco.getByRole('radio', { name: 'Chat' }).click();
-    expect(salio.filter((x) => /audio|octet|multipart/.test(x) || Number(x.split(' ').at(-2)) > 5000), 'nada con audio sale del equipo').toEqual([]);
+    expect(oidos, 'solo lo que se dijo: ni el silencio ni lo cancelado').toHaveLength(5);
+    expect(bajado, 'no se descarga nada').toEqual([]);
   } finally {
     for (const h of hechas) if (h.deshacer) await s.enviar('eco/hacer', { deshacer: h.deshacer });
+    await s.enviar('eco/admin/voz', { ...ajustes, quitar_clave: true });
   }
 });
 
 test('sin permiso lo explica, y apagado en Configuraciones no hay micrófono', async ({ page, request }) => {
   const s = await sesion(request), { ajustes } = await s.leer('eco/admin/voz');
+  await s.enviar('eco/admin/voz', { ...ajustes, clave: 'sk_de_mentira' });
   await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
-  // Como si ya estuviera descargado
-  await page.addInitScript(() => { const abre = caches.open.bind(caches); caches.open = async (n) => (n.startsWith('eco-oido-') ? ({ match: async () => new Response('x') } as unknown as Cache) : abre(n)); });
   await entrar(page);
   await page.goto('/tareas');
   await page.getByRole('button', { name: 'Preguntarle a Eco' }).click();
@@ -97,5 +121,47 @@ test('sin permiso lo explica, y apagado en Configuraciones no hay micrófono', a
     await page.getByRole('button', { name: 'Preguntarle a Eco' }).click();
     await expect(eco.getByRole('textbox', { name: 'Escribe tu pregunta' })).toBeVisible();
     await expect(eco.getByRole('button', { name: 'Hablarle a Eco' })).toHaveCount(0);
-  } finally { await s.enviar('eco/admin/voz', ajustes); }
+  } finally { await s.enviar('eco/admin/voz', { ...ajustes, quitar_clave: true }); }
+});
+
+test('sin clave usa el dictado del navegador, y si ElevenLabs falla también', async ({ page, request }) => {
+  const s = await sesion(request), { ajustes } = await s.leer('eco/admin/voz');
+  await microfonoFalso(page); await dictadoFalso(page);
+  await entrar(page);
+  await page.goto('/tareas');
+  const eco = page.getByRole('dialog', { name: 'Eco' }), micro = eco.getByRole('button', { name: 'Hablarle a Eco' });
+  const abrir = () => page.getByRole('button', { name: 'Preguntarle a Eco' }).click();
+  const dicta = (t: string) => page.evaluate((x) => { (window as unknown as { __dicta: string }).__dicta = x; }, t);
+  try {
+    await abrir();
+    await expect(eco.getByText(/lo pasa a texto tu navegador/)).toBeVisible();
+    await dicta('cuántas citas quedan hoy');
+    await micro.click();
+    await expect(eco.getByText('cuántas citas quedan hoy')).toBeVisible();
+    await dicta('');
+    await micro.click();
+    await expect(eco.getByText('No te oí.')).toBeVisible();
+    expect(oidos).toHaveLength(0);
+
+    // Con clave, pero la cuenta se quedó sin saldo
+    await s.enviar('eco/admin/voz', { ...ajustes, clave: 'sk_de_mentira' });
+    estado = 402;
+    await page.reload(); await abrir();
+    await expect(eco.getByText(/lo pasa a texto ElevenLabs/)).toBeVisible();
+    await page.evaluate((b) => { (window as unknown as { __dice: string }).__dice = b; }, audio('citas-hoy'));
+    await micro.click();
+    await expect(eco.getByText(/dilo otra vez: ahora te entiende el navegador/)).toBeVisible({ timeout: 20_000 });
+    await dicta('cuántas citas quedan mañana');
+    await micro.click();
+    await expect(eco.getByText('cuántas citas quedan mañana')).toBeVisible();
+    expect(oidos).toHaveLength(1);
+
+    // En Configuraciones se ve por qué falló, y se puede dejar en «Solo gratis»
+    await page.goto('/configuracion/inteligencia?s=asistente');
+    await page.getByRole('tab', { name: 'Voz y nombre' }).click();
+    await expect(page.getByText(/no le queda saldo/)).toBeVisible();
+    await page.getByRole('radio', { name: 'Solo gratis' }).click();
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+    await expect.poll(async () => (await s.leer('eco/admin/voz')).ajustes.oido_motor).toBe('gratis');
+  } finally { await s.enviar('eco/admin/voz', { ...ajustes, quitar_clave: true }); }
 });

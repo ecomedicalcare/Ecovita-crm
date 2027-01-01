@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ECO_VOZ, PERSONAJES, PERSONALIDADES, VOCES_GRATIS, ajustesVozSchema, fraseDePrueba, type AjustesVozEco, type MotorVoz, type PanelVozEco, type PersonajeEco } from '@ecovita/shared';
-import { Acordeon, Alternar, Boton, Campo, Deslizador, Interruptor, TarjetasCifra, toast } from '@/kit';
+import { Acordeon, Alternar, Boton, Campo, Deslizador, TarjetasCifra, toast } from '@/kit';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { Card } from '@/components/ui/card';
@@ -9,6 +9,7 @@ import { useConsulta } from '@/lib/consulta';
 import { callar, probar } from '@/marco/eco/voz';
 import { IconoEco } from '@/marco/eco/IconoEco';
 import * as api from './api';
+import { Microfono } from './Microfono';
 import { Pronunciacion } from './Pronunciacion';
 import { VozEleven } from './VozEleven';
 
@@ -35,6 +36,7 @@ function Formulario({ d }: { d: PanelVozEco }) {
   const elegir = (k: PersonajeEco) => { const p = PERSONALIDADES[k]; poner({ personaje: k, nombre: p.nombre || a.nombre, gratis: p.gratis, velocidad: p.velocidad }); };
   const revisado = ajustesVozSchema.shape.nombre.safeParse(a.nombre), eNombre = revisado.success ? null : revisado.error.issues[0]!.message, nombre = revisado.success ? revisado.data : 'Eco';
   const conClave = !!clave || (d.con_clave && !quitar), voz = a.eleven[a.personaje];
+  const deClave = { clave, setClave: (c: string) => { setClave(c); setQuitar(false); }, guardada: d.con_clave && !quitar, quitada: d.con_clave && quitar, onQuitar: (si: boolean) => { setQuitar(si); setClave(''); } };
 
   const escuchar = async (x: AjustesVozEco = a) => {
     if (x.motor === 'elevenlabs' && (!voz || !conClave)) return toast('error', conClave ? 'Elige una voz de ElevenLabs para oírla.' : 'Pega la clave de ElevenLabs para oírla.');
@@ -89,7 +91,7 @@ function Formulario({ d }: { d: PanelVozEco }) {
             opciones={[{ valor: 'elevenlabs', etiqueta: 'ElevenLabs' }, { valor: 'gratis', etiqueta: 'Gratuita' }, { valor: 'equipo', etiqueta: 'Del equipo' }]} />
           <p className={APAGADO}>{MOTIVOS[a.motor]}</p>
         </div>
-        {a.motor === 'elevenlabs' && <VozEleven a={a} poner={poner} clave={clave} setClave={(c) => { setClave(c); setQuitar(false); }} conClave={conClave} guardada={d.con_clave && !quitar} quitada={d.con_clave && quitar} onQuitar={(si) => { setQuitar(si); setClave(''); }} />}
+        {a.motor === 'elevenlabs' && <VozEleven a={a} poner={poner} conClave={conClave} {...deClave} />}
         {a.motor !== 'equipo' && (
           <div className="flex flex-col gap-6">
             {([['kokoro', 'Kokoro'], ['supertonic', 'Supertonic 3']] as const).map(([m, titulo]) => (
@@ -107,11 +109,7 @@ function Formulario({ d }: { d: PanelVozEco }) {
         <Deslizador etiqueta="Velocidad" valor={a.velocidad} min={ECO_VOZ.velocidad.min} max={ECO_VOZ.velocidad.max} paso={0.05} formato={(v) => (v === 1 ? 'Normal' : `${Math.round(v * 100)} %`)} onCambiar={(v) => poner({ velocidad: Math.round(v * 100) / 100 })} />
       </Card>
 
-      <Card className="gap-2 p-6 max-sm:p-4">
-        <h3 className={SECCION}>Hablarle por voz</h3>
-        <div className="pointer-coarse:*:min-h-12"><Interruptor checked={a.oido} onChange={(e) => poner({ oido: e.target.checked })} etiqueta="Mostrar el micrófono" /></div>
-        <p className={APAGADO}>Sin costo. Cada equipo entiende la voz por sí mismo: lo que se dice no se graba ni sale de él. La primera vez descarga 77 MB.</p>
-      </Card>
+      <Microfono a={a} poner={poner} uso={d.oido} conClave={conClave} clave={a.motor === 'elevenlabs' ? null : deClave} />
 
       <Acordeon secciones={[{ id: 'siglas', icono: 'volume-2', titulo: 'Cómo dice las siglas', contenido: <Pronunciacion lista={a.pronunciacion} onCambiar={(pronunciacion) => poner({ pronunciacion })} /> }]} />
       {error && <p role="alert" className="m-0 text-sm text-destructive">{error}</p>}

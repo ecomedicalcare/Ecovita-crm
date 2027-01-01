@@ -266,6 +266,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
 >
+> **Micrófono de Eco sin descargas (1-ene-2027).** ElevenLabs con la clave de la voz y, de respaldo, el dictado del navegador; opción «Solo
+> gratis» y tope de minutos (migración 188). Detalle en `docs/modulos/eco.md`. Falta probarlo con la clave real y en un iPhone.
+>
 > **IA, ronda 4 · Frases libres en la recepcionista (1-ene-2027).** La IA interpreta lo que las reglas no entienden, apagada de fábrica, con
 > prueba y banco de frases en Configuración (migración 187). Detalle en `docs/modulos/eco.md`. Falta pasar el banco con la clave real.
 >

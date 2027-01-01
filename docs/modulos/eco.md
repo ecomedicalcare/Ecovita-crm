@@ -13,7 +13,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Lo que dice por su cuenta | `novedades.ts` (qué, cuándo y a quién), `semana.ts` y tabla `sistema.eco_avisos` (migración 158); en la web, `AvisosEco.tsx` y `Campana.tsx` |
 | Acciones | `ordenes.ts` (lee la orden), `cuando.ts` (día y hora), `acciones.ts` (propone, hace y deshace); citas y pacientes en `ordenes-citas.ts`, `acciones-{comun,citas,crear,pacientes}.ts` y `completar.ts` (lo que contestan a lo que Eco preguntó); en la web, `Propuesta.tsx`; tipos en `shared/eco-acciones.ts` |
 | Administración | `admin.ts`; pantalla Configuraciones › Inteligencia › Asistente IA (solo superadministrador) |
-| Hablarle por voz | Web: `marco/eco/oido/` (`microfono.ts` graba hasta que la persona se calla, `motor.ts` lo convierte en texto con Whisper base, `trabajador.ts`, `useOido.ts`) y `BarraOido.tsx`. El modelo lo arma `tools/copiar-oido.mjs` en `public/oido/` (de npm, no va al repo). Se apaga en «Voz y nombre» (`oido` en `eco_voz`) |
+| Hablarle por voz | Web: `marco/eco/oido/` (`microfono.ts` graba hasta que la persona se calla, `index.ts` elige entre ElevenLabs y el dictado, `useOido.ts`) y `lib/dictado.ts`. API: `POST /api/eco/oir` (`eco/oido.ts`), minutos en `sistema.eco_oido_uso` (`oido-uso.ts`, migración 188). Ajustes `oido`, `oido_motor` y `oido_tope` en `eco_voz`, pantalla `configuracion/eco/Microfono.tsx` |
 | Esfera: resultados | `resumen.ts` (qué ve cada quien) y `tarjetas.ts` (la cuenta de cada módulo) |
 | Voz y nombre | Tipos en `shared/eco-voz.ts`; cómo se dice cada cosa en `eco-habla.ts` y `eco-fonemas.ts`. API: `voz-ajustes.ts`, `voz-firma.ts`, `voz-uso.ts` y `voz.ts` (tabla `sistema.eco_voz_uso`, migración 162). Web: `marco/eco/voz/` e `identidad.ts`; panel en `configuracion/eco/{VozNombre,VozEleven,Pronunciacion}.tsx` |
 | Voces gratuitas | `tools/copiar-voz.mjs` (los modelos, de npm a `public/voz/`, no van al repo) y `tools/grabar-voz.mjs` (los recorridos, a `public/dichos/`); licencias en `tools/voz/LEEME.md` |
@@ -77,13 +77,14 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
     pregunta. Una orden que Eco ya entendió («cancela la cita…») se queda con Eco. La respuesta dice qué guía siguió.
     «Prueba con una pregunta», en la guía, dice si esa pregunta la activa (`toca`: tiempos verbales, el «no» y de qué se habla).
   - `{espacio}` en el título de una tarea pone un espacio libre de la Agenda, uno distinto por paciente y después de la hora de llamar. No queda reservado.
-- **Hablarle por voz (eco-13, Carlos, 26-dic-2026):** el botón del micrófono, junto a «Preguntar». Graba hasta 1.4 s de silencio (o un
-  toque, o 25 s) y lo entiende el propio equipo: **el audio nunca sale de él ni se guarda**. No se usa el dictado del navegador porque
-  manda la voz a Google o a Apple.
-  - La primera vez pregunta antes de descargar 77 MB; quedan en la caché del navegador y se sueltan de memoria a los 3 minutos sin uso.
+- **Hablarle por voz (eco-13; sin descargas desde el 1-ene-2027, Carlos):** el botón del micrófono, junto a «Preguntar». Graba hasta 1.4 s de
+  silencio (o un toque, o 25 s). No se descarga nada: lo pasa a texto **ElevenLabs** con la misma clave de la voz o, sin clave, sin minutos
+  o si falla, el **dictado gratis del navegador** (Google o Apple; Firefox no tiene). «Solo gratis» usa siempre el dictado.
+  - El audio sale de Ecognia y puede llevar nombres: se dice bajo el campo y en el aviso de privacidad. Ecognia no guarda ni el audio ni lo
+    dicho; solo quién habló y cuánto duró. Tope de fábrica: 300 minutos al mes (US$1).
+  - Si ElevenLabs falla, lo dicho se pierde: se pide repetirlo y durante 10 minutos usa el dictado. El motivo se ve en «Voz y nombre».
   - A Eco se le manda solo; a la IA de pago solo se escribe en el campo, para leerlo antes de que salga.
   - De viva voz hay que decir «sí, hazlo» o «hazlo»: un «sí» o un «dale» solo no hace nada, porque puede ser para otra persona.
-  - `EJEMPLO` en `motor.ts` le enseña al modelo cómo se habla aquí; si se quita «Sí, hazlo» de ahí, deja de entenderlo dicho solo.
 - **Citas y pacientes (eco-13):** «agéndale una sonografía a Juan Pérez el jueves a las 3», «mueve la cita de Rosa Pérez para el viernes»,
   «cancela la cita de las 4», «registra un paciente nuevo…». Lo que falta se pregunta de uno en uno, nunca agenda encima de otra cita y
   enseña si al paciente le llega un aviso. Todo se puede deshacer, con los mismos permisos y validaciones de Agenda y Pacientes.

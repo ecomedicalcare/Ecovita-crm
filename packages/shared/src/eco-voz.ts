@@ -42,6 +42,9 @@ export const PERSONALIDADES: Readonly<Record<PersonajeEco, DefPersonaje>> = {
 };
 
 export const ECO_VOZ = { nombre: 20, velocidad: { min: 0.8, max: 1.3 }, tope: { min: 0, max: 2_000_000, def: 30_000 }, texto: 600 } as const;
+/** El micrófono (Carlos, 1-ene-2027): lo que entiende ElevenLabs, a US$0.20 la hora (elevenlabs.io/pricing/api). El audio va a 16 kHz, mono y 16 bits. */
+export const ECO_OIDO = { modelo: 'scribe_v3', usdMinuto: 0.2 / 60, hz: 16_000, segundos: 30, tope: { max: 60_000, def: 300 } } as const;
+export interface LoOido { texto: string }
 /** Dólares por cada mil letras (elevenlabs.io/pricing/api, 26-dic-2026). El primero es el de fábrica: el más barato y rápido. */
 export const MODELOS_ELEVEN = [
   { id: 'eleven_flash_v2_5', nombre: 'Flash v2.5', nota: 'Rápido y económico', usd: 0.04 },
@@ -71,11 +74,15 @@ export const ajustesVozSchema = z.object({
   pronunciacion: z.array(pronunciacion).max(40),
   /** eco-13 · Se le puede hablar con el micrófono. */
   oido: z.boolean(),
+  /** Quién convierte en texto lo que se dice: ElevenLabs (sin clave o si falla, el navegador) o siempre el navegador, sin costo. */
+  oido_motor: z.enum(['elevenlabs', 'gratis']),
+  /** Minutos al mes que puede oír ElevenLabs. */
+  oido_tope: z.number().int().min(0).max(ECO_OIDO.tope.max),
 });
 export type AjustesVozEco = z.infer<typeof ajustesVozSchema>;
 export const VOZ_DE_FABRICA: AjustesVozEco = {
   personaje: 'eco', nombre: 'Eco', motor: 'gratis', gratis: 'em_alex', velocidad: 1, eleven: {}, modelo: 'eleven_flash_v2_5', tope: ECO_VOZ.tope.def, montos: false,
-  pronunciacion: PRONUNCIACION.map((p) => ({ ...p })), oido: true,
+  pronunciacion: PRONUNCIACION.map((p) => ({ ...p })), oido: true, oido_motor: 'elevenlabs', oido_tope: ECO_OIDO.tope.def,
 };
 
 /** Lo que guarda la pantalla: `clave` vacía = no cambiarla; `quitar_clave` la borra. */
@@ -88,11 +95,13 @@ export interface PanelVozEco {
   con_clave: boolean;
   /** Letras leídas por ElevenLabs este mes y lecturas que salieron del audio ya guardado. */
   uso: { letras: number; repetidas: number };
+  /** Minutos que oyó ElevenLabs este mes y, si la última vez falló, el código de por qué. */
+  oido: { minutos: number; falla: string | null };
 }
 
 /** Lo que cada pantalla necesita saber de Eco. Nada secreto: lo recibe cualquiera con sesión. */
-export interface IdentidadEco { nombre: string; motor: MotorVoz; gratis: VozGratis; velocidad: number; pronunciacion: Pronunciacion[]; /** Cambia si ElevenLabs sonaría distinto: lo ya oído deja de servir. */ serie: string; /** eco-10 · Dónde vive su esfera en cada equipo. */ sitio: SitiosEco; /** eco-12 · Cómo se ve. */ esfera: EsferaEco; /** Esta persona la silenció. */ callada: boolean; /** La clínica deja que cada quien ajuste lo suyo. */ personal: boolean; /** eco-13 · Se le puede hablar con el micrófono. */ oido: boolean }
-export const IDENTIDAD_DE_FABRICA: IdentidadEco = { nombre: 'Eco', motor: 'gratis', gratis: 'em_alex', velocidad: 1, pronunciacion: VOZ_DE_FABRICA.pronunciacion, serie: '', sitio: SITIOS_DE_FABRICA, esfera: esferaDe(ASPECTO_DE_FABRICA.esfera, 'eco'), callada: false, personal: true, oido: true };
+export interface IdentidadEco { nombre: string; motor: MotorVoz; gratis: VozGratis; velocidad: number; pronunciacion: Pronunciacion[]; /** Cambia si ElevenLabs sonaría distinto: lo ya oído deja de servir. */ serie: string; /** eco-10 · Dónde vive su esfera en cada equipo. */ sitio: SitiosEco; /** eco-12 · Cómo se ve. */ esfera: EsferaEco; /** Esta persona la silenció. */ callada: boolean; /** La clínica deja que cada quien ajuste lo suyo. */ personal: boolean; /** eco-13 · Se le puede hablar con el micrófono. */ oido: boolean; /** Lo que dice lo entiende ElevenLabs; si no, el dictado del navegador. */ oido_nube: boolean }
+export const IDENTIDAD_DE_FABRICA: IdentidadEco = { nombre: 'Eco', motor: 'gratis', gratis: 'em_alex', velocidad: 1, pronunciacion: VOZ_DE_FABRICA.pronunciacion, serie: '', sitio: SITIOS_DE_FABRICA, esfera: esferaDe(ASPECTO_DE_FABRICA.esfera, 'eco'), callada: false, personal: true, oido: true, oido_nube: false };
 
 /**
  * Pone el nombre elegido donde los textos propios de Ecognia dicen «Eco». Solo para textos escritos por nosotros: en los datos
