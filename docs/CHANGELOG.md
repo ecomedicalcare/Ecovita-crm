@@ -4,9 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
-- Seguridad (auditoría por niveles, Nivel 5): `tools/iisnode-web.config` admite solo los métodos que usa Ecognia y 61 MB por petición;
-  el despliegue comprueba `/api/health` antes de etiquetar la versión; `tools/avisos-paquetes.mjs` revisa cada lunes los paquetes de
-  producción; `.github/dependabot.yml` solo para fallas; imágenes del visor con versión fija; guía `docs/rotacion-claves.md`.
+- Seguridad (auditoría por niveles, Nivel 5): el despliegue comprueba `/api/health` antes de etiquetar la versión;
+  `tools/avisos-paquetes.mjs` revisa cada lunes los paquetes de producción; `.github/dependabot.yml` solo para fallas; imágenes del
+  visor con versión fija; guía `docs/rotacion-claves.md`.
 - Seguridad (auditoría por niveles, Nivel 4): `agenda/avisos/apartar.ts` aparta cada recordatorio y cada resumen diario antes
   de enviarlo; `pacs/ia/tapar.ts` tapa los datos del paciente en todo pedido del asistente del informe y los devuelve en la
   respuesta; `lib/tope-envios.ts` pone tope por hora al envío de documentos; mensaje neutro en el tope de reservas en línea.
