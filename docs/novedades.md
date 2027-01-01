@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · Contraseñas: al crear o cambiar una, Ecognia rechaza las que ya se filtraron en internet. Una frase de 15 caracteres
+  o más vale sin mayúsculas, números ni símbolos.
 - Nuevo · Recepcionista: puede entender frases como «una sono de la barriga, el sábado temprano» con ayuda de la IA. Los precios y las
   horas salen siempre de Ecognia. Viene apagada y se enciende en Configuración, Asistente IA.
 - Nuevo · Recepcionista: se puede conversar con ella en Configuración antes de encenderla y ver qué entendió de cada frase.
