@@ -5,6 +5,12 @@
 > Plan: `docs/plan-papelera.md` §5 y §9 (P2). Base: `docs/legal/marco-legal.md` (consultado el 29-nov-2026).
 > Fecha de esta revisión: **1-ene-2027**.
 
+> **Decisión de Carlos (1-ene-2027):** «5 años plazo de conservación». Es lo que aplica Ecognia desde pap-4 (`ANIOS_CONSERVACION`),
+> y es **menos** de lo que esta revisión encontró: expediente en soporte electrónico sin límite (RT 8.3 y 7.6.2) e imágenes 10 años
+> (RT 7.6.2). Lo fiscal no se borra nunca, así que cumple los 10 años de la DGII. Se cuenta desde la fecha más reciente del
+> registro, incluido el día en que se borró: nada protegido puede borrarse antes de 2032. Sigue pendiente que lo
+> confirme el abogado; si pide más, se cambia ese número.
+
 **Cómo leer las marcas**
 - **[SEGURO]**: lo dice el texto de la norma que se leyó (con numeral o artículo).
 - **[INTERPRETACIÓN]**: la norma no lo dice así; es una lectura prudente que propone el asesor y confirma el abogado.

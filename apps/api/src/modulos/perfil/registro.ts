@@ -1,5 +1,5 @@
 import { HttpError } from '@/lib/http';
-import { ej } from '@/lib/pg';
+import { ej, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 
 /**
@@ -21,7 +21,7 @@ export async function registrarLog(
   modulo: string,
   descripcion: string,
   p: Peticion,
-  extra: { antes?: unknown; nuevos?: unknown; referencia?: number; estricto?: boolean } = {},
+  extra: { antes?: unknown; nuevos?: unknown; referencia?: number; estricto?: boolean; tx?: Cliente } = {},
 ) {
   try {
     await ej(
@@ -31,11 +31,14 @@ export async function registrarLog(
         uid: actor || null, accion, modulo, desc: descripcion.slice(0, 1000), ip: p.ip, ua: p.ua.slice(0, 500),
         antes: comoJson(extra.antes), despues: comoJson(extra.nuevos), ref: extra.referencia ?? null,
       },
+      extra.tx,
     );
   } catch {
     // La descripción puede llevar el nombre de un paciente: al registro del servidor solo va qué acción no se pudo anotar
     console.error(`[registro] no se pudo anotar ${modulo}/${accion}${extra.referencia ? ` #${extra.referencia}` : ''}`);
     // SEG-7 (Carlos, 14-dic-2026): una exportación privada (nómina, pacientes) no sale si la bitácora no la pudo anotar
+    // pap-4: dentro de una transacción (borrar para siempre), si no se anota no se hace
+    if (extra.tx) throw new HttpError(503, 'No se pudo anotar en la bitácora, así que no se borró nada. Inténtalo de nuevo en un momento.', 'bitacora');
     if (extra.estricto) throw new HttpError(503, 'No se pudo anotar la descarga en la bitácora: inténtalo de nuevo en un momento.', 'bitacora');
   }
 }

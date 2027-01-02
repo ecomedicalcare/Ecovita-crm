@@ -3,9 +3,9 @@ import type { Peticion } from '../acceso/registro';
 import { err, exigir, idsDe, log, texto, type Quien } from './comun';
 
 /**
- * Papelera de ítems (eliminar_item, eliminar_seleccion, reactivar_*, purgar_seleccion, vaciar_papelera del CRM). Al salir o
+ * Papelera de ítems (eliminar_item, eliminar_seleccion, reactivar_*, del CRM). Al salir o
  * volver un ítem, la numeración ITM se ordena sin huecos (resequenciarItems); lo que vuelve toma el siguiente número.
- * Corregido: «eliminar definitivo» no borra un ítem que ya usan citas, facturas o insumos (queda en la papelera).
+ * Borrar para siempre es solo de la Papelera general (pap-4): una sola regla para todos los módulos.
  */
 async function resecuenciar(c: Cliente) {
   await ej(`UPDATE finanzas.items i SET numero_secuencial = x.k FROM (SELECT id, row_number() OVER (ORDER BY numero_secuencial NULLS LAST, id)::int AS k
@@ -51,21 +51,4 @@ export async function devolverItems(q: Quien, ids: number[], p: Peticion) {
   if (!k) throw err('Ítem no encontrado en la papelera.', 404, 'no_encontrado');
   await log(q, 'item_restaurar', `${k} ítem(s) reactivado(s) desde la papelera`, p);
   return k;
-}
-
-const USADO = `(EXISTS (SELECT 1 FROM agenda.cita_estudios ce WHERE ce.item_id = i.id)
-  OR EXISTS (SELECT 1 FROM inventario.insumos_estudio x WHERE x.item_id = i.id AND x.deleted_at IS NULL))`;
-export async function purgarItems(q: Quien, i: Record<string, unknown>, p: Peticion, todo = false) {
-  exigir(q, 'puede_editar_items', 'No tienes permiso para eliminar ítems.');
-  const ids = idsDe(i.ids ?? i.id);
-  if (!todo && !ids.length) throw err('No se recibieron ítems.');
-  const r = await tx(async (c) => {
-    const quedan = await sel<{ nombre: string }>(`SELECT i.nombre FROM finanzas.items i WHERE i.deleted_at IS NOT NULL ${todo ? '' : 'AND i.id = ANY(:ids::bigint[])'} AND ${USADO}`, { ids }, c);
-    const b = await sel<{ nombre: string }>(`DELETE FROM finanzas.items i WHERE i.deleted_at IS NOT NULL ${todo ? '' : 'AND i.id = ANY(:ids::bigint[])'} AND NOT ${USADO} RETURNING nombre`, { ids }, c);
-    return { b, quedan };
-  });
-  await log(q, todo ? 'item_vaciar_papelera' : 'item_borrar_definitivo', todo ? `Papelera de ítems vaciada (${r.b.length} registro(s))`
-    : `Ítem(s) eliminado(s) permanentemente: ${r.b.map((x) => x.nombre).join(', ').slice(0, 300)}`, p);
-  const aviso = r.quedan.length ? ` ${r.quedan.length} quedan en la papelera porque ya se usaron en citas o insumos.` : '';
-  return { n: r.b.length, msg: (todo ? `Papelera vaciada: ${r.b.length} ítem(s) eliminado(s) definitivamente.` : `${r.b.length} ítem(s) eliminado(s) definitivamente.`) + aviso };
 }

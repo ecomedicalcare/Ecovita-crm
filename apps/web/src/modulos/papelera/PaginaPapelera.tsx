@@ -20,7 +20,8 @@ function SinNada({ p }: { p: EstadoPapelera }) {
 
 /**
  * Papelera general (pap-3, plan §3; boceto aprobado por Carlos el 1-ene-2027): una pestaña por módulo, filtros, lista con
- * lote y panel Ver. Borrar para siempre y vaciar los vencidos llegan en pap-4.
+ * lote y panel Ver. Borrar para siempre y
+ * «Vaciar vencidos» (pap-4) salen solo al superadministrador y nunca en lo protegido.
  */
 export default function PaginaPapelera() {
   const p = usePapelera(), r = p.resumen.datos, f = p.filtros, n = p.elegidas.length;
@@ -31,7 +32,9 @@ export default function PaginaPapelera() {
   return (
     <Pagina>
       <CabeceraPagina icono="trash-2" titulo="Papelera" sub={r ? `${nf(r.total)} ${r.total === 1 ? 'elemento' : 'elementos'} · ${nf(r.vencen_semana)} ${r.vencen_semana === 1 ? 'vence' : 'vencen'} esta semana`
-        : 'Lo que se elimina en cada módulo, para verlo o restaurarlo.'} />
+        : 'Lo que se elimina en cada módulo, para verlo o restaurarlo.'}
+        // Con un filtro puesto no sale: vacía la pestaña entera, no solo lo que se ve
+        acciones={p.vencidos > 0 && !p.filtrando && <Boton variante="danger-ghost" icono="trash" disabled={p.ocupado} onClick={() => void p.vaciar()}>Vaciar vencidos ({nf(p.vencidos)})</Boton>} />
       <PestanasGoo etiqueta="Módulos de la papelera" activa={f.pestana} onCambiar={(v) => p.poner({ tab: esPestanaPapelera(v) ? v : null, p: null }, true)}
         // P5: las pestañas vacías muestran su 0 (el kit oculta el 0 numérico; como texto se ve apagado)
         pestanas={[{ valor: 'todo', etiqueta: 'Todo', icono: 'layers', contador: r && String(r.total) },
@@ -46,6 +49,7 @@ export default function PaginaPapelera() {
         {n > 0 && <div className="flex flex-wrap items-center gap-2 p-4" role="group" aria-label="Elementos elegidos">
           <ConteoElegidos n={n} texto={n === 1 ? 'elegido' : 'elegidos'} />
           <Boton variante="primary" tamano="sm" icono="rotate-ccw" disabled={p.ocupado} onClick={() => void p.restaurar(p.elegidas)}>Restaurar</Boton>
+          {p.elegidas.some((x) => x.puede_borrar) && <Boton variante="danger-ghost" tamano="sm" icono="trash" disabled={p.ocupado} onClick={() => void p.borrar(p.elegidas)}>Borrar para siempre</Boton>}
           <Boton variante="ghost" tamano="sm" onClick={() => p.setSel(new Set())}>Quitar selección</Boton>
         </div>}
         <EstadoCarga q={p.lista} titulo="No se pudo cargar la papelera" cargando={<Cargando clase="p-4" />}>

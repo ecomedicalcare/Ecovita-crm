@@ -21,16 +21,16 @@ export const NOMBRES_PESTANA_PAPELERA: Record<PestanaPapelera, string> = {
 };
 
 /**
- * Protección (plazos legales §6, borrador que revisa un abogado):
- * - `expediente`: nunca se destruye; al vencer su plazo de papelera queda archivado (P2).
- * - `plazo_anios`: se puede destruir solo 10 años después del estudio o la operación (imágenes, lo que tiene facturas o movimientos).
- * - `ninguna`: se destruye al vencer los días de la pestaña (30 de fábrica, P1).
- * La protección real de cada fila depende de su estado (borrador libre, emitido o firmado protegido): la calcula la API.
+ * Protección de cada fila (pap-4; Carlos, 1-ene-2027: «5 años plazo de conservación»). La calcula la API con su estado:
+ * - `expediente`: parte del expediente clínico; se puede borrar para siempre cuando cumple los años de conservación.
+ * - `plazo_anios`: se conserva por otra razón (imágenes: los mismos años; lo fiscal, contable o la bitácora: nunca se borra).
+ * - `ninguna`: borradores y lo que nunca se usó; se puede borrar en cualquier momento.
+ * En las dos primeras, `destruible_desde` dice desde cuándo; null = nunca.
  */
 export const PROTECCIONES = ['expediente', 'plazo_anios', 'ninguna'] as const;
 export type ProteccionPapelera = (typeof PROTECCIONES)[number];
-/** Años de conservación de la clase `plazo_anios` (RT 7.6.2 para imágenes; DGII para lo fiscal). */
-export const ANIOS_CONSERVACION = 10;
+/** Años que se conserva lo protegido antes de poder borrarlo para siempre (Carlos, 1-ene-2027). */
+export const ANIOS_CONSERVACION = 5;
 /** Plazo de fábrica de cada pestaña y sus límites (P1). */
 export const DIAS_PAPELERA = { defecto: 30, min: 1, max: 365 } as const;
 /** P3: quien borró algo lo restaura sin permisos de papelera durante estas horas. */
@@ -46,8 +46,6 @@ export interface TipoPapelera {
   ver: PermisoPedido[];
   /** Además de `puede_restaurar_citas` («Restaurar elementos»), cualquiera de estos deja restaurar (pap-2). */
   restaurar: PermisoPedido[];
-  /** Además de `puede_eliminar_permanente`, cualquiera de estos deja borrar para siempre (pap-4). */
-  borrar: PermisoPedido[];
   /** La protección más alta que puede tener una fila de este tipo. */
   proteccion: ProteccionPapelera;
   /** Pantalla del módulo, para «Ir a su módulo». */
@@ -60,12 +58,12 @@ const HC: PermisoPedido[] = ['puede_eliminar_historia_clinica'];
 const EVAL: PermisoPedido[] = ['puede_eliminar_evaluaciones'];
 const CONTACTOS: PermisoPedido[] = ['puede_crear_facturas', 'puede_editar_inventario', 'puede_crear_contabilidad'];
 const t = (clave: string, pestana: PestanaPapelera, nombre: string, ver: PermisoPedido[], proteccion: ProteccionPapelera, ruta: string,
-  restaurar: PermisoPedido[] = ver, borrar: PermisoPedido[] = []): TipoPapelera => ({ clave, pestana, nombre, ver, restaurar, borrar, proteccion, ruta });
+  restaurar: PermisoPedido[] = ver): TipoPapelera => ({ clave, pestana, nombre, ver, restaurar, proteccion, ruta });
 
 /** El registro: un tipo por tabla, en el orden de las pestañas. Los permisos son los que ya usa cada módulo al borrar. */
 export const TIPOS_PAPELERA: readonly TipoPapelera[] = [
   t('cita', 'agenda', 'Cita', ['puede_eliminar_citas'], 'expediente', '/agenda'),
-  t('estudio_pacs', 'pacs', 'Estudio', ['puede_eliminar_pacs', 'puede_restaurar_pacs'], 'expediente', '/pacs', ['puede_restaurar_pacs'], ['puede_eliminar_perm_pacs']),
+  t('estudio_pacs', 'pacs', 'Estudio', ['puede_eliminar_pacs', 'puede_restaurar_pacs'], 'expediente', '/pacs', ['puede_restaurar_pacs']),
   t('evaluacion', 'evaluacion', 'Evaluación médica', EVAL, 'expediente', '/evaluacion_medica'),
   t('consulta', 'consultorio', 'Consulta', HC, 'expediente', '/consultorio'),
   t('historia', 'historia', 'Historia clínica', HC, 'expediente', '/historia-clinica'),
@@ -75,20 +73,20 @@ export const TIPOS_PAPELERA: readonly TipoPapelera[] = [
   t('antecedente_familiar', 'historia', 'Antecedentes familiares', HC, 'expediente', '/historia-clinica'),
   t('adenda', 'historia', 'Adenda', HC, 'expediente', '/historia-clinica'),
   t('indicacion', 'documentos', 'Receta u orden', ['puede_ver_papelera_indicaciones'], 'expediente', '/recetas',
-    ['puede_restaurar_indicaciones'], ['puede_vaciar_papelera_indicaciones']),
+    ['puede_restaurar_indicaciones']),
   t('medico_legal', 'medico_legales', 'Documento médico-legal', ['puede_eliminar_documentos_legales'], 'expediente', '/medico-legales'),
   // Eliminar una empresa es solo del superadministrador (empresas/guardar.ts): sin permiso propio de pestaña
   t('empresa', 'empresas', 'Empresa', [], 'plazo_anios', '/empresas'),
   t('certificado', 'certificados', 'Certificado', ['puede_ver_papelera_certificados'], 'expediente', '/certificados',
-    ['puede_restaurar_certificados'], ['puede_eliminar_perm_certificados']),
-  t('paciente', 'pacientes', 'Paciente', ['puede_ver_papelera_pacientes'], 'expediente', '/pacientes', ['puede_restaurar_pacientes'], ['puede_eliminar_perm_pacientes']),
+    ['puede_restaurar_certificados']),
+  t('paciente', 'pacientes', 'Paciente', ['puede_ver_papelera_pacientes'], 'expediente', '/pacientes', ['puede_restaurar_pacientes']),
   t('nota', 'notas', 'Nota de evolución', EVAL, 'expediente', '/notas-evolucion'),
   t('item', 'items', 'Ítem', ['puede_editar_items'], 'plazo_anios', '/item'),
   t('articulo', 'inventario', 'Artículo', ['puede_eliminar_inventario'], 'plazo_anios', '/inventario'),
   t('ars', 'seguros', 'ARS', ['puede_crear_facturas'], 'plazo_anios', '/ars'),
   // Usuarios: solo el superadministrador los gestiona (puede_gestionar_usuarios no se da a nadie más)
   // y restaurar una cuenta devuelve el acceso con todos sus permisos: no basta «Restaurar elementos»
-  { ...t('usuario', 'usuarios', 'Usuario', ['puede_gestionar_usuarios'], 'expediente', '/gestionar-usuarios'), soloModulo: true },
+  { ...t('usuario', 'usuarios', 'Usuario', ['puede_gestionar_usuarios'], 'plazo_anios', '/gestionar-usuarios'), soloModulo: true },
   t('contacto', 'contactos', 'Contacto', CONTACTOS, 'plazo_anios', '/contactos'),
 ];
 
@@ -101,8 +99,11 @@ export const puedeVerTipoPapelera = (permisos: readonly string[], rol: string | 
   tieneAlgunPermiso(permisos, rol, ['puede_ver_papelera', ...x.ver]);
 export const puedeRestaurarTipoPapelera = (permisos: readonly string[], rol: string | null | undefined, x: TipoPapelera) =>
   tieneAlgunPermiso(permisos, rol, x.soloModulo ? x.restaurar : ['puede_restaurar_citas', ...x.restaurar]);
-export const puedeBorrarTipoPapelera = (permisos: readonly string[], rol: string | null | undefined, x: TipoPapelera) =>
-  tieneAlgunPermiso(permisos, rol, ['puede_eliminar_permanente', ...x.borrar]);
+/** Borrar para siempre: solo el superadministrador (Carlos, 1-ene-2027), tenga los permisos que tenga cualquier otra persona. */
+export const puedeBorrarPapelera = (rol: string | null | undefined) => rol === 'superadmin';
+/** ¿Ya se puede destruir? Lo protegido, solo cuando cumplió sus años; sin fecha, nunca. */
+export const destruiblePapelera = (p: ProteccionFila, ahora = Date.now()) =>
+  p.clase === 'ninguna' || (!!p.destruible_desde && Date.parse(p.destruible_desde) <= ahora);
 /** Con cualquiera de estos se abre `/papelera`: los de la general y los de cada módulo (registro, menú y contador). */
 export const PERMISOS_VER_PAPELERA: readonly PermisoPedido[] = [...new Set<PermisoPedido>(['puede_ver_papelera', ...TIPOS_PAPELERA.flatMap((x) => x.ver)])];
 /** Pestañas que esta persona ve, en orden. */
@@ -124,6 +125,8 @@ export interface FilaPapeleraGeneral {
   propio: boolean;
   /** Esta persona la puede restaurar (por permiso o por ser suya de hace menos de 24 h). */
   puede_restaurar: boolean;
+  /** Esta persona la puede borrar para siempre ahora (superadministrador y sin protección vigente). */
+  puede_borrar: boolean;
 }
 
 /** Cómo se nombra una fila donde no se ve la lista (confirmar, lector de pantalla, lo que no volvió): hay muchas «Sonografía». */
@@ -131,8 +134,10 @@ export const nombreFilaPapelera = (f: Pick<FilaPapeleraGeneral, 'titulo' | 'paci
   [f.titulo, f.paciente !== f.titulo && f.paciente, f.subtitulo].filter(Boolean).join(' · ');
 
 export interface ResumenPapeleraGeneral {
-  pestanas: { clave: PestanaPapelera; etiqueta: string; total: number; vencen_semana: number; dias: number }[];
+  pestanas: { clave: PestanaPapelera; etiqueta: string; total: number; vencen_semana: number; dias: number; vencidos: number }[];
   total: number; vencen_semana: number;
+  /** Los que ya pasaron su plazo y esta persona puede borrar para siempre (0 si no es superadministrador). */
+  vencidos: number;
   /** Quienes borraron algo de lo que esta persona ve (filtro «quién lo borró»). */
   personas: { id: number; nombre: string }[];
 }
@@ -160,5 +165,22 @@ export interface RespuestaRestaurarPapelera {
   restaurados: { tipo: string; id: number }[];
   /** Los que no volvieron y por qué (choque, permiso o ya no estaba). */
   fallidos: { tipo: string; id: number; titulo: string | null; motivo: string; /** Volvería como sobrecupo, y esta persona puede. */ sobrecupo: boolean }[];
+  msg: string;
+}
+
+/** Lo que hay que escribir para borrar para siempre: el nombre si es uno (y es corto), «BORRAR» si son varios. */
+export const PALABRA_BORRAR = 'BORRAR';
+/** Cuántos borra como mucho «Vaciar vencidos» cada vez. */
+export const TOPE_VACIAR_PAPELERA = 200;
+export const textoParaBorrar = (titulos: readonly string[]) => (titulos.length === 1 && titulos[0]!.trim().length <= 40 ? titulos[0]!.trim() : PALABRA_BORRAR);
+export const coincideTexto = (escrito: string, pedido: string) => {
+  const n = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase();
+  return n(escrito) === n(pedido);
+};
+export interface RespuestaBorrarPapelera {
+  ok: boolean;
+  borrados: { tipo: string; id: number }[];
+  /** Los que se quedaron y por qué (protegidos o que algo todavía usa). */
+  fallidos: { tipo: string; id: number; titulo: string | null; motivo: string }[];
   msg: string;
 }
