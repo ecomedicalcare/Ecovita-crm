@@ -9,11 +9,14 @@ import { esquemasConsultorio } from '../src/modulos/consultorio/esquemas';
 import { esquemasContabilidad } from '../src/modulos/contabilidad/esquemas';
 import { esquemasDocmed } from '../src/modulos/docmed/esquemas';
 import { esquemasEcf } from '../src/modulos/fiscal/ecf/esquemas';
+import { esquemasEvaluaciones } from '../src/modulos/evaluaciones/esquemas';
 import { esquemasGasto } from '../src/modulos/gastoexpress/esquemas';
 import { esquemasInventario } from '../src/modulos/inventario/esquemas';
 import { esquemasItems } from '../src/modulos/items/esquemas';
 import { esquemasContactos } from '../src/modulos/maestros/esquemas';
+import { esquemasMedicoLegales } from '../src/modulos/medicolegal/esquemas';
 import { esquemasNotas } from '../src/modulos/notas/esquemas';
+import { esquemasReporteSalud } from '../src/modulos/reporte-salud/esquemas';
 import { esquemasReportes } from '../src/modulos/reportes/esquemas';
 import { esquemasSeguros } from '../src/modulos/seguros/esquemas';
 import { esquemasTesoreria } from '../src/modulos/tesoreria/esquemas';
@@ -25,9 +28,10 @@ const SRC = path.join(__dirname, '../src');
 const TODOS = { compras: esquemasCompras, tesoreria: esquemasTesoreria, contabilidad: esquemasContabilidad,
   ventas: esquemasVentas, seguros: esquemasSeguros, contactos: esquemasContactos, 'gasto-express': esquemasGasto, ecf: esquemasEcf, inventario: esquemasInventario, items: esquemasItems,
   configuracion: esquemasConfiguracion, vademecum: esquemasVademecum, reportes: esquemasReportes,
-  consultorio: esquemasConsultorio, docmed: esquemasDocmed, notas: esquemasNotas } as unknown as Record<string, Record<string, ZodObject>>;
+  consultorio: esquemasConsultorio, docmed: esquemasDocmed, notas: esquemasNotas,
+  evaluaciones: esquemasEvaluaciones, 'medico-legales': esquemasMedicoLegales, 'reporte-salud': esquemasReporteSalud } as unknown as Record<string, Record<string, ZodObject>>;
 /** La carpeta de los servicios, cuando no se llama como la ruta. */
-const CARPETA: Record<string, string> = { contactos: 'maestros', 'gasto-express': 'gastoexpress', ecf: 'fiscal/ecf' };
+const CARPETA: Record<string, string> = { contactos: 'maestros', 'gasto-express': 'gastoexpress', ecf: 'fiscal/ecf', 'medico-legales': 'medicolegal' };
 /** Servicios de la ruta que viven en la carpeta de otro módulo. */
 const APARTE: Record<string, string[]> = { configuracion: ['fiscal/ncfEscribir.ts', 'comunicacion/estado.ts'], consultorio: ['historia/consulta-escribir.ts'] };
 /** Campos del servicio que no llegan por esta ruta: la cita la pone el servidor (flu-1) y el e-CF se reemite desde Ventas. */
@@ -38,14 +42,14 @@ const falla = (f: () => unknown) => { try { f(); } catch (e) { return e; } retur
 describe.each(Object.entries(TODOS))('%s', (modulo, esquemas) => {
   const ruta = readFileSync(path.join(SRC, `app/api/${modulo}/[accion]/route.ts`), 'utf8');
   it('cada acción de la ruta tiene su esquema y al revés', () => {
-    const mapa = ruta.slice(ruta.indexOf('const w:')).split('};')[0]!;
+    const mapa = ruta.slice(ruta.search(/const w:|const r:(?![\s\S]*const [wr]:)/)).split('\n  };')[0]!;
     expect([...mapa.matchAll(/(\w+): (?:async )?\(\) =>/g)].map((m) => m[1]).sort()).toEqual(Object.keys(esquemas).sort());
   });
   it('todo campo que usa el servicio está declarado: uno olvidado llegaría vacío', () => {
     const declarados = new Set(Object.values(esquemas).flatMap((e) => Object.keys(e.shape)));
     const dir = path.join(SRC, 'modulos', CARPETA[modulo] ?? modulo);
     const archivos = [...readdirSync(dir).filter((f) => f.endsWith('.ts')).map((f) => path.join(dir, f)), ...(APARTE[modulo] ?? []).map((f) => path.join(SRC, 'modulos', f))];
-    const usados = archivos.flatMap((f) => readFileSync(f, 'utf8').split(/\n(?=(?:export )?(?:async )?function )/)
+    const usados = archivos.flatMap((f) => readFileSync(f, 'utf8').replace(/\bc: Fila\b/g, 'i: In').replace(/\bc: Record<string, unknown>, p: Peticion/g, 'i: In').replace(/\bc\.(?=\w)/g, modulo === 'reporte-salud' ? 'i.' : 'c.').split(/\n(?=(?:export )?(?:async )?function )/)
       .filter((b) => /^(export )?(async )?function \w+\([^)]*\bi: (?:Record<string, unknown>|In?\b)/.test(b)).flatMap((b) => [...b.replace(/`[^`]*`/g, (m) => [...m.matchAll(/\$\{([^}]*)\}/g)].map((x) => x[1]).join(';')).matchAll(/(?<!\/)\bi\.(\w+)|'(\w+)' in i\b/g)].map((m) => m[1] ?? m[2]!)));
     expect(usados.length).toBeGreaterThan(3);
     expect([...new Set(usados)].filter((c) => !declarados.has(c) && !DE_OTRO[modulo]?.includes(c))).toEqual([]);
@@ -71,6 +75,20 @@ describe('montos y acciones', () => {
     const pago = (x: Record<string, unknown>) => porAccion(esquemasSeguros, 'lote_pago', { lote_id: 4, metodo: 'cheque', glosas: [], ...x }).monto;
     expect([pago({}), pago({ monto: null }), pago({ monto: 0 }), pago({ monto: '250.75' })]).toEqual([undefined, undefined, 0, 250.75]);
     expect(falla(() => pago({ monto: 'x' }))).toMatchObject({ status: 400, codigo: 'datos_invalidos' });
+  });
+  it('un filtro desconocido no se quita al borrar todo lo filtrado: quitarlo ampliaría lo que se borra', () => {
+    expect(porAccion(esquemasEvaluaciones, 'eliminar_todo', { tab: 'todas', jornada: 7 })).toMatchObject({ tab: 'todas', jornada: 7 });
+    expect(porAccion(esquemasMedicoLegales, 'papelera', { todos: 1, estado: 'firmado', otro: 'x' })).toMatchObject({ todos: 1, estado: 'firmado', otro: 'x' });
+  });
+  it('la evaluación llega entera: campos, firma, datos ampliados y motivo', () => {
+    const d = { id: 2, paciente_id: 5, estado: 'borrador', valores: { sv_peso: '70,5', tabaco: true, firma_paciente_img: 'x'.repeat(200_000) }, extra: { alergias: { lista: [{ tipo: 'otra' }], ninguna: false } },
+      motivo: { cat: ['laboral'], op: [], txt: { otro: 'x' } }, peso_unidad: 'kg', medico_firma_id: 1, empresa_id: null, vigencia_dias: 365, actividad_fisica: '', aptitud: 'apto' };
+    expect(porAccion(esquemasEvaluaciones, 'guardar', d)).toMatchObject({ ...d, empresa_id: 0 });
+  });
+  it('el reporte de salud se emite con sus filtros; lo que no viene conserva el valor de siempre', () => {
+    const f = porAccion(esquemasReporteSalud, 'emitir', { filtros: { empresa: 3, modo: 'empresa' } }).filtros as object;
+    expect({ estado: 'finalizado', ...f }).toEqual({ estado: 'finalizado', empresa: 3, modo: 'empresa' });
+    expect(falla(() => porAccion(esquemasReporteSalud, 'emitir', { filtros: { desde: 'ayer' } }))).toMatchObject({ status: 400 });
   });
   it('en la consulta y la nota, lo que no viene no se inventa: la vía queda en «oral» y la versión sin comparar', () => {
     const c = porAccion(esquemasConsultorio, 'guardar', { id: 3, signos: { peso: 70, fc: null }, tratamientos: [{ medicamento: 'Ficticina' }], fecha_consulta: '2027-01-02T09:00' });

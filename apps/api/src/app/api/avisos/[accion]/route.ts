@@ -1,6 +1,8 @@
 import { tienePermiso } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
 import { leerObjeto } from '@/lib/cuerpo';
+import { exigirEsquema } from '@/lib/esquema';
+import { asignarPerfilSchema, eliminarPerfilSchema, quitarPushSchema, suscripcionPushSchema } from '@/modulos/avisos/esquemas';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { guardarAjustes, leerAjustes } from '@/modulos/avisos/ajustes';
@@ -47,12 +49,12 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   const w: Record<string, () => Promise<unknown>> = {
     guardar_mios: () => guardarMios(q, i, p),
     prueba: async () => { const r = await enviarPrueba(q.uid); await log(q, 'avisos_prueba', 'Se envió una prueba de avisos', p); return r; },
-    push_suscribir: async () => { const r = await suscribir(q.uid, i, p.ua); await log(q, 'avisos_push_activar', `Activó la notificación en el celular (${p.ua.slice(0, 80)})`, p); return r; },
-    push_quitar: async () => { const r = await quitar(q.uid, i); await log(q, 'avisos_push_quitar', 'Quitó la notificación de un equipo', p); return r; },
+    push_suscribir: async () => { const r = await suscribir(q.uid, exigirEsquema(suscripcionPushSchema, i), p.ua); await log(q, 'avisos_push_activar', `Activó la notificación en el celular (${p.ua.slice(0, 80)})`, p); return r; },
+    push_quitar: async () => { const r = await quitar(q.uid, exigirEsquema(quitarPushSchema, i)); await log(q, 'avisos_push_quitar', 'Quitó la notificación de un equipo', p); return r; },
     ajustes_guardar: async () => { exigirAdmin(q); return guardarAjustes(q, i, p); },
     perfil_guardar: async () => { exigirAdmin(q); return guardarPerfil(q, i, p); },
-    perfil_eliminar: async () => { exigirAdmin(q); return eliminarPerfil(q, i, p); },
-    asignar: async () => { exigirAdmin(q); return asignarPerfil(q, i, p); },
+    perfil_eliminar: async () => { exigirAdmin(q); return eliminarPerfil(q, exigirEsquema(eliminarPerfilSchema, i), p); },
+    asignar: async () => { exigirAdmin(q); return asignarPerfil(q, exigirEsquema(asignarPerfilSchema, i), p); },
     cierre_prueba: async () => {
       if (!tienePermiso(q.claims.permisos, q.claims.rol, 'puede_avisos_caja')) throw new HttpError(403, 'Necesitas el permiso de avisos de caja y cierre del día.', 'sin_permiso');
       return cierreDePrueba(q.uid);
