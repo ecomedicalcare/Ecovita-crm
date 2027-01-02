@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasConfiguracion, TOPE_IMAGEN_CFG } from '@/modulos/configuracion/esquemas';
 import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import { exigirEnSeccion } from '@/modulos/acceso/delicados';
 import { peticionDe } from '@/modulos/acceso/peticion';
@@ -40,7 +43,7 @@ export const GET = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acci
 
 /** POST /api/configuracion/:accion — cada guardado revisa el permiso de su sección y queda en la bitácora. */
 export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = porAccion(esquemasConfiguracion, accion, await leerObjeto(req, accion === 'subir_imagen' ? TOPE_IMAGEN_CFG : 1_000_000)), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   if (accion === 'guardar_seccion') await exigirEnSeccion(q.uid, ctx.claims.fam, i.tab);
   const w: Record<string, () => Promise<unknown>> = {
     guardar_clinica: () => guardarClinica(q, i, p), subir_imagen: () => subirImagenClinica(q, i, p), quitar_imagen: () => quitarImagenClinica(q, i, p),
@@ -54,6 +57,5 @@ export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acc
     ncf_guardar: () => guardarSecuencia(q, i, p), ncf_accion: () => accionSecuencia(q, i, p), ncf_tipo: () => alternarTipo(q, i, p), ncf_anular: () => anularNcf(q, i, p),
     sucursal_guardar: () => guardarSucursal(q, i, p), tipo_vendedor_guardar: () => guardarTipoVendedor(q, i, p), vendedor_guardar: () => guardarVendedor(q, i, p), sucursales_accion: () => accionSucursales(q, i, p),
   };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await w[accion]!(), SIN_CACHE);
 });

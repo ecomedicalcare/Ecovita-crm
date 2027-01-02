@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasDocmed, TOPE_PDF } from '@/modulos/docmed/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { leerYAnotar } from '@/modulos/acceso/vistas-clinicas';
 import { exigir, log, puede } from '@/modulos/docmed/comun';
@@ -45,7 +48,7 @@ export const GET = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { accio
 
 /** POST /api/docmed/:accion — escrituras (cada una revisa su permiso y queda en la bitácora). */
 export const POST = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = porAccion(esquemasDocmed, accion, await leerObjeto(req, accion === 'enviar' ? TOPE_PDF + 10_000 : 5_000_000));
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
     emitir: () => emitir(q, i, p), editar: () => editar(q, i, p), repetir: () => repetir(q, i, p), anular: () => anular(q, i, p),
@@ -53,6 +56,5 @@ export const POST = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { acci
     // ZIP de PDF: lo arma el navegador; aquí queda en la bitácora
     zip: async () => { exigir(puede(q, 'puede_imprimir_indicaciones'), 'No tienes permiso para descargar documentos.'); await log(q, 'exportar_zip', `ZIP con ${Number(i.n) || 0} documento(s)`, p); return { ok: true }; },
   };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await w[accion]!(), SIN_CACHE);
 });

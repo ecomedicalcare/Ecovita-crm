@@ -1,6 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerCon } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { crearEmpresaSchema } from '@/modulos/acceso/esquemas';
 import { crearEmpresa, estadoEmpresa, padronEmpresa } from '@/modulos/acceso/empresa';
 
 export const runtime = 'nodejs';
@@ -19,7 +21,6 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
 });
 
 export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-  if (accion === 'crear') return json(await crearEmpresa({ uid: ctx.usuarioId, claims: ctx.claims }, i, peticionDe(req)));
-  throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  if (accion !== 'crear') throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await crearEmpresa({ uid: ctx.usuarioId, claims: ctx.claims }, await leerCon(req, crearEmpresaSchema), peticionDe(req)));
 });

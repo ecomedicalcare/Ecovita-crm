@@ -5,7 +5,7 @@ import { texto } from '@/lib/esquema';
 export const legalSchema = z.object({ documento: z.enum(['terminos', 'cookies'], { error: 'Documento no válido' }), version: texto(40) });
 
 /** Aviso de error de la web: se recorta en vez de rechazarse, para no perder el aviso. */
-const recorte = (n: number) => z.unknown().transform((v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').slice(0, n) : ''));
+const recorte = (n: number) => z.unknown().optional().transform((v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').slice(0, n) : ''));
 export const errorWebSchema = z.object({ tipo: recorte(20), ruta: recorte(120).transform((v) => v.replace(/\?.*/, '')), mensaje: recorte(300), pila: recorte(600), version: recorte(40) });
 
 /** Solo va a la bitácora: una fecha que no lo es queda como «?». */

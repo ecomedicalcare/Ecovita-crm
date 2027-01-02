@@ -50,3 +50,6 @@ export const sesionesSchema = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('cerrar'), id: texto(200) }),
   z.object({ accion: z.literal('renombrar'), id: texto(200), nombre: texto(500) }),
 ], ACCION);
+
+/** N3-03 · La empresa que se crea al entrar por primera vez; el RNC y lo obligatorio los revisa acceso/empresa.ts. */
+export const crearEmpresaSchema = z.object({ tipo: texto(20), rnc: texto(100), regimen: texto(40), razon_social: texto(1000), nombre_comercial: texto(1000), direccion: texto(5000), telefono: texto(200), correo: texto(500) });
