@@ -67,7 +67,7 @@ export function Seguridad() {
             <Tarjeta id="cfgSeg2fa" icono="smartphone" tinte="violet" titulo="Verificación en dos pasos" desc="Código de una app del teléfono además de la contraseña">
               <GrupoOpciones etiqueta="Obligatoria para" columnas={2}>{DOSFA.map(([v, t, d]) => (
                 <Opcion key={v} seleccionado={df === v} detalle={d} onClick={() => s.poner('seg_2fa_obligatorio', v)}>{t}</Opcion>))}</GrupoOpciones>
-              <small className={AYUDA}>Quien la necesite y no la tenga deberá configurarla al entrar: Ecognia no le deja seguir hasta hacerlo.</small>
+              <small className={AYUDA}>Cada persona tiene 7 días de aviso para activarla. Después, quien la necesite la configura al entrar, y a los demás se les pide solo al abrir un módulo delicado (Contabilidad, Tesorería, Compras, Nómina, Reportes, Certificación e-CF, Usuarios, Seguridad y Base de datos). Con «Nadie» no se pide en ninguna parte.</small>
               <Num s={s} k="seg_confianza_dias" l="«Confiar en este dispositivo» durante" min={0} max={90} suf="días" h="En ese equipo no se vuelve a pedir el código. 0 = pedirlo siempre." />
             </Tarjeta>
           </div>

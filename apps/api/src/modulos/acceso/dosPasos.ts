@@ -1,13 +1,11 @@
 
-import { ej, uno } from '@/lib/pg';
-import { descifrarSecreto } from '@/lib/auth/secreto2fa';
+import { uno } from '@/lib/pg';
 import { limpiarFallos, sumarFallo } from './bloqueo';
-import { avisarUsuario } from './correo';
+import { avisarRespaldo, gastarCodigo } from './codigo2fa';
 import { guardarConfianza } from './confianza';
 import { MAX_INTENTOS_2FA, gastar, intentosDe, leerPendiente, sumarIntento } from './pendiente2fa';
 import { politica } from './politica';
-import { registrarIntentoFallido, retardoFallo, segLog, type Peticion } from './registro';
-import { verificarRespaldo, verificarTotp } from './totp';
+import { registrarIntentoFallido, retardoFallo, type Peticion } from './registro';
 
 /**
  * Segundo paso del login = verificar-2fa.php: 5 minutos, 5 intentos por acceso pendiente, cada código incorrecto
@@ -45,36 +43,12 @@ export async function verificarDosPasos(token: string, codigoCrudo: string, conf
     return { ok: false, ir: '/login?error=bloqueada' };
   }
 
-  const codigo = codigoCrudo.trim();
-  let valido = false;
-  let respaldo = false;
-  const secreto = descifrarSecreto(u.two_factor_secret ?? '');
-  if (secreto && (await verificarTotp(pend.uid, secreto, codigo))) valido = true;
-  else if (u.two_factor_backup_codes && /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(codigo)) {
-    const cod = (codigo.length === 8 ? `${codigo.slice(0, 4)}-${codigo.slice(4)}` : codigo).toUpperCase();
-    const restantes = await verificarRespaldo(cod, u.two_factor_backup_codes);
-    // Seguridad S3 (8-dic-2026): solo vale si la lista no cambió desde que se leyó. Dos peticiones a la vez con el mismo
-    // código ya no entran las dos: la segunda no encuentra la lista vieja y falla.
-    if (restantes !== null) {
-      const n = await ej(
-        'UPDATE seguridad.usuarios SET dosfa_respaldo = :r::jsonb WHERE id = :uid AND dosfa_respaldo::text = :antes',
-        { r: restantes, uid: pend.uid, antes: u.two_factor_backup_codes },
-      );
-      valido = respaldo = n === 1;
-    }
-  }
-
-  if (valido) {
+  const usado = await gastarCodigo(pend.uid, u.two_factor_secret, u.two_factor_backup_codes, codigoCrudo);
+  if (usado) {
     await gastar(pend);
     await limpiarFallos(pend.uid);
     const cookieConfianza = confiar && (await politica()).confianzaDias > 0 ? await guardarConfianza(pend.uid, p) : null;
-    if (respaldo) {
-      await segLog('2fa_respaldo', 'Entró con un código de respaldo de la verificación en dos pasos', pend.uid, p);
-      await avisarUsuario(pend.uid, 'Se usó un código de respaldo', 'Código de respaldo utilizado', [
-        'Se inició sesión en tu cuenta con uno de tus códigos de respaldo de la verificación en dos pasos.',
-        'Cada código sirve una sola vez. Si te quedan pocos, genera nuevos en tu perfil.',
-      ], p);
-    }
+    if (usado === 'respaldo') await avisarRespaldo(pend.uid, p);
     return { ok: true, uid: pend.uid, via: `${pend.via} + 2FA`, cookieConfianza };
   }
 

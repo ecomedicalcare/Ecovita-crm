@@ -1,4 +1,5 @@
 import { matchPath } from 'react-router-dom';
+import { dosPasos } from '@/lib/dosPasos';
 import { refrescoInicial, tokens } from '@/lib/api';
 import { traerPantalla } from '@/modulos/cargarPantalla';
 import { MODULOS } from '@/modulos/registro';
@@ -22,6 +23,6 @@ export function adelantarArranque() {
   tokens.alEntrar(() => {
     precargarMarco();
     adelantarPreferencias();
-    m?.datos?.();
+    if (!dosPasos.cierra(location.pathname)) m?.datos?.();
   });
 }

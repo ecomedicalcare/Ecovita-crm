@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     if (!r.ok) return json(r);
     const user = await buscarUsuario(r.uid);
     if (!user) return json({ ok: false, ir: '/login?error=cuenta_inactiva' });
-    const sesion = await emitirSesion(user, { ip: p.ip, userAgent: p.ua });
+    const sesion = await emitirSesion(user, { ip: p.ip, userAgent: p.ua, dosPasos: true });
     await anotarEntrada(r.uid, r.via, p);
     const res = json({ ok: true, ir: destinoDe(sesion.usuario.pasos), ...sesion });
     if (r.cookieConfianza) res.headers.append('Set-Cookie', r.cookieConfianza);

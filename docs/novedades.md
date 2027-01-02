@@ -31,9 +31,9 @@
 - Arreglo · Entrada: en un equipo lento, el cursor ya no salta al campo «Usuario» cuando alguien está escribiendo su contraseña.
 - Mejora · Médicos: el perfil de médico que una persona crea para sí queda inactivo hasta que alguien del centro lo active. Llega un
   aviso de seguridad cuando hay uno por activar, y un médico inactivo no puede emitir documentos.
-- Mejora · Entrada: los administradores ahora entran con dos pasos. La primera vez se escanea un código con una app del teléfono
-  (Google Authenticator, Microsoft Authenticator o Authy) y se guardan 10 códigos de respaldo por si se pierde. Las demás personas
-  entran igual que antes.
+- Mejora · Entrada: verificación en dos pasos, con 7 días de aviso. Después, los administradores la activan al entrar y las demás
+  personas solo para abrir un módulo delicado: Contabilidad, Tesorería, Compras, Nómina, Reportes, Certificación e-CF, Usuarios, Seguridad y
+  Base de datos. Agenda, Pacientes, Ventas, Caja y lo demás siguen igual. Se activa una vez con una app del teléfono y se guardan 10 códigos de respaldo.
 - Mejora · En vivo: arriba, lo cobrado hoy frente al mismo día de la semana pasada a esta misma hora, los pacientes atendidos,
   quién espera en sala y lo atendido que falta por cobrar. Nuevos bloques «Cómo va el día», «Cobros por hora» y «Citas de hoy
   por hora», aviso si alguien lleva más de 30 minutos en sala, y cada cobro nuevo destella al llegar. La pantalla entra en orden.

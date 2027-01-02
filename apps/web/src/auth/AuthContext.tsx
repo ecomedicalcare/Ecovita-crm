@@ -2,6 +2,7 @@ import { limpiarConsultas, limpiarVistas } from '@/lib/consulta';
 import { telonCerrar } from '@/lib/telon';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { tienePermiso, type LoginResponse, type PermisoPedido, type UsuarioSesion } from '@ecovita/shared';
+import { dosPasos } from '@/lib/dosPasos';
 import { api, refrescar, refrescoFalloPorRed, refrescoInicial, tokens, urlApi } from '@/lib/api';
 
 type Estado = 'cargando' | 'autenticado' | 'anonimo';
@@ -42,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!r) (limpiarConsultas(), limpiarVistas()); // los datos de una sesión nunca quedan para la siguiente
     // Dónde puso cada quien la esfera de Eco y si calló su globito son suyos, no de la próxima persona en este equipo
     if (!r) try { for (const k of ['eco-globo-callado', 'eco-sitio']) localStorage.removeItem(k); } catch { /* sin almacenamiento */ }
+    dosPasos.poner(r?.usuario?.pasos?.dosPasos);
     tokens.set(r?.accessToken ?? null);
     setUsuario(r?.usuario ?? null);
     setEstado(r ? 'autenticado' : 'anonimo');
