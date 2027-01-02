@@ -23,7 +23,7 @@ const VISTAS: [VistaChat, string, string][] = [['pendientes', 'Por contestar', '
  * pestañas de arriba son las del módulo (ronda 2 de Comunicación, 1-ene-2027).
  */
 export function Conversaciones() {
-  const [sp, setSp] = useSearchParams(), abierta = Number(sp.get('ver')) || 0, [semana, setSemana] = useState(false);
+  const [sp, setSp] = useSearchParams(), abierta = Number(sp.get('ver')) || 0, [semana, setSemana] = useState(false), [porCanal, setPorCanal] = useState(false);
   // Vive aquí y no en la conversación: pasar a otra no borra la cita a medio llenar
   const [cita, setCita] = useState<{ d: DetalleConversacion; paciente?: number } | null>(null);
   const agendarle = (d: DetalleConversacion, paciente?: number) => (cita ? toast('warn', 'Ya hay una cita abierta al lado. Guárdala o ciérrala primero.') : setCita({ d, paciente }));
@@ -32,7 +32,7 @@ export function Conversaciones() {
   const { datos: d, error, recargar } = useConsulta(clave, () => api.listar(clave), { mantener: true, cadaMs: 30_000 });
   const ancha = useMedia('(width >= 80rem)');
   useNovedades();
-  const ver = (id: number) => setSp((x) => { if (id) x.set('ver', String(id)); else x.delete('ver'); return x; }, { replace: !!abierta && !!id });
+  const ver = (id: number, canal = false) => { setPorCanal(canal); setSp((x) => { if (id) x.set('ver', String(id)); else x.delete('ver'); return x; }, { replace: !!abierta && !!id }); };
   return (
     <>
       <div className={cn('flex flex-wrap items-center justify-between gap-x-2 gap-y-4', abierta && 'max-lg:hidden')}>
@@ -43,7 +43,7 @@ export function Conversaciones() {
       </div>
       <div data-cfg-sucio={cita ? '' : undefined} className="grid min-w-0 gap-6 lg:grid-cols-3 xl:grid-cols-4">
         <ListaChats f={f} poner={setF} d={d} error={error} recargar={() => void recargar()} abierta={abierta} ver={ver} className={cn(abierta && 'max-lg:hidden')} />
-        {abierta ? <Chat key={abierta} id={abierta} lista={d} ancha={ancha} cita={!!cita} agendarle={agendarle} volver={() => ver(0)} />
+        {abierta ? <Chat key={abierta} id={abierta} lista={d} ancha={ancha} cita={!!cita} agendarle={agendarle} volver={() => ver(0)} ver={(id) => ver(id, true)} porCanal={porCanal} />
           : <Card className="min-w-0 self-start p-6 max-lg:hidden lg:col-span-2 xl:col-span-3"><Vacio icono="message-circle" titulo="Elige una conversación" detalle="Aquí se lee completa y se contesta." /></Card>}
       </div>
       {cita && <Suspense fallback={null}><Agendar d={cita.d} paciente={cita.paciente} onCerrar={() => setCita(null)} /></Suspense>}

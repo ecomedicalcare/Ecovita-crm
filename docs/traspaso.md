@@ -279,6 +279,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Eco en reposo y `transition-all` 49→3. Antes/después en `docs/auditoria/informes/2026-12-29-movimiento.md`. Queda mov-2 y
 > las 87 `@keyframes` únicas de módulo.
 >
+> **Comunicación, ronda 3 · Todo en el mismo hilo (2-ene-2027).** Los avisos que envía Ecognia se ven en la conversación del paciente y los hilos
+> de una misma persona se unen cuando alguien lo confirma (migración 195, `docs/modulos/conversaciones.md`). Sigue la ronda 4, Automatizaciones, con el sí de Carlos.
+>
 > **Comunicación, ronda 2 · Un solo menú (1-ene-2027).** «Conversaciones» pasa a «Comunicación» (`/comunicacion`) con las pestañas Conversaciones,
 > Recepcionista y Canales; las dos últimas, solo del superadministrador. Sin migración. Detalle en `docs/modulos/conversaciones.md`.
 >

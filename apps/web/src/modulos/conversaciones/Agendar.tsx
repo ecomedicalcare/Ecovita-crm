@@ -13,7 +13,7 @@ const prefillDe = (p: agenda.PacienteCita): PedidoCita['prefill'] => ({ paciente
  *  chat. Si el teléfono es de varios, no se elige a nadie: lo hace la persona en la ficha o en el panel. */
 export function Agendar({ d, paciente, onCerrar }: { d: DetalleConversacion; paciente?: number; onCerrar: () => void }) {
   const { datos: op, error } = useConsulta(agenda.CLAVE_OPCIONES, agenda.opciones, { frescoMs: 120_000 });
-  const clave = claveFicha(d.id), { datos: f, error: sinFicha } = useConsulta(clave, () => ficha(clave), { frescoMs: 60_000, activa: !paciente });
+  const clave = claveFicha(d), { datos: f, error: sinFicha } = useConsulta(clave, () => ficha(clave), { frescoMs: 60_000, activa: !paciente });
   const pid = paciente ?? (f?.pacientes.length === 1 ? f.pacientes[0]!.id : 0), sabe = !!paciente || !!f || !!sinFicha;
   const { datos: gente, error: sinPaciente } = useConsulta(`/api/agenda/pacientes?q=&id=${pid}`, () => (pid ? agenda.pacientes('', pid) : Promise.resolve([])), { activa: sabe });
   const listo = !!op && sabe && (!!gente || !!sinPaciente), p = gente?.[0];
@@ -24,8 +24,8 @@ export function Agendar({ d, paciente, onCerrar }: { d: DetalleConversacion; pac
   const pedido = useMemo<PedidoCita | null>(() => {
     if (!listo || sinEl) return null;
     const [nombre = '', ...resto] = d.nombre.trim().split(/\s+/);
-    return { fecha: op.hoy, canal: 'conversaciones', prefill: p ? prefillDe(p) : { nombre, apellido: resto.join(' '), telefono: d.telefono ?? '' } };
+    return { fecha: op.hoy, canal: 'conversaciones', prefill: p ? prefillDe(p) : { nombre, apellido: resto.join(' '), telefono: d.telefono ?? d.unidas.find((u) => u.telefono)?.telefono ?? '' } };
   }, [listo]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!op) return null;
-  return <ModalCita lateral pedido={pedido} op={op} onCerrar={onCerrar} alGuardar={() => invalidar(claveFicha(d.id))} />;
+  return <ModalCita lateral pedido={pedido} op={op} onCerrar={onCerrar} alGuardar={() => invalidar(claveFicha(d))} />;
 }

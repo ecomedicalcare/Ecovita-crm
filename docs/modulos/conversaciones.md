@@ -59,6 +59,19 @@ el menú único, la ronda 2.
 4. **¿Qué queda anotado?** Asignar, enviar plantilla y pedir ayuda a la IA, con quién y qué conversación, sin el texto.
 5. **¿Cómo se abusa?** El tope mensual de Meta cuenta también las plantillas; y las frena al llegar; cada persona manda hasta 30 por hora y un envío repetido no sale dos veces. La IA, su tope en dólares. Solo se aceptan plantillas aprobadas y con todos sus datos.
 
+## Todo en el mismo hilo (Comunicación, ronda 3, 2-ene-2027)
+- **Avisos de Ecognia:** confirmación, recordatorio, cambio, cancelación, inasistencia y agradecimiento de los últimos 90 días salen en su momento dentro de la
+  conversación, con el texto (del correo, el asunto), por dónde salieron, si fallaron y el enlace a la cita. Se buscan por el teléfono del WhatsApp; el
+  correo, por el teléfono de su cita o de su ficha.
+- **Documentos por WhatsApp** (informe, factura, receta…): solo dice «Documento». Los enviados por correo no salen: quedan en el historial de cada módulo.
+- **Unir:** en la ficha, «Unir conversación» propone las del mismo nombre en otro canal y deja buscar. Nunca se une sola: alguien confirma que es la misma
+  persona. Una por canal. Unidas, se leen juntos sus mensajes, notas, avisos, paciente y citas; cada mensaje dice su canal.
+- **Contestar:** se elige el canal; cada uno conserva sus 24 horas, su borrador, quién lo lleva y si está por contestar. En la lista siguen siendo una fila por canal.
+- **Separar** la deja como estaba. No se borra nada.
+- **Cinco preguntas de seguridad:** mismo permiso de la bandeja; los avisos de citas piden «Ver la agenda» y cada médico ve los de las suyas; los enlaces
+  se quitan (el de «Mi cita» deja cambiarla) y a la IA solo va el canal abierto; unir y separar quedan en la bitácora; la recepcionista no usa la unión: por
+  Instagram o Messenger sigue sin enseñar citas.
+
 ## Reglas
 - Permiso `puede_atender_conversaciones` para leer y contestar; el administrador no lo trae de fábrica.
 - Entra solo lo firmado por Meta (`X-Hub-Signature-256`). Token y clave secreta cifrados; nunca vuelven a la pantalla.
@@ -71,8 +84,8 @@ WhatsApp: 1,000 mensajes gratis al mes por número y después US$0.0113 cada uno
 
 ## Piezas
 `apps/api/src/modulos/conversaciones/`, `api/publico/meta`, `api/conversaciones/[accion]`, tablas `sistema.conversaciones` y
-`sistema.conversacion_mensajes` (migraciones 165, 186 y 189), web `modulos/comunicacion/`, `modulos/conversaciones/` y `configuracion/eco/{Recepcionista,Canales,Bandeja}.tsx`. Pruebas:
-`eco-8b-conversaciones.test.ts` y `ia-3-conversaciones.test.ts` y flujos 65 y 82 (Meta de mentira en 127.0.0.1:4800).
+`sistema.conversacion_mensajes` (migraciones 165, 186, 189 y 195), web `modulos/comunicacion/`, `modulos/conversaciones/` y `configuracion/eco/{Recepcionista,Canales,Bandeja}.tsx`. Pruebas:
+`eco-8b-conversaciones.test.ts` y `ia-3-conversaciones.test.ts` y flujos 65, 82 y 92 (Meta de mentira en 127.0.0.1:4800).
 
 ## Falta
 Probar con cuentas reales. En Instagram y Messenger, comprobar si Meta exige su revisión de la app para contestar a personas que no tienen un rol en ella.

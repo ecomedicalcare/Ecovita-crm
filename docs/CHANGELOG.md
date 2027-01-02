@@ -4,6 +4,11 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 2-ene-2027
+- Comunicación, ronda 3 «Todo en el mismo hilo» (migración 195: `sistema.conversaciones.grupo`, único por canal, e índice de
+  `notificaciones_log`): `conversaciones/envios.ts` pone los avisos de `notificaciones_log` en el hilo (sin enlaces; los de citas piden
+  `puede_ver_citas` y respetan al médico; un documento sale como «Documento»); `conversaciones/unir.ts` une y separa hilos de canales distintos
+  (`candidatas`, `unir`, `separar`, a la bitácora); `conversaciones/hilo.ts` junta las ayudas de SQL. La IA recibe solo lo del canal abierto.
+  Web `Hilos.tsx`, `Mensajes.tsx`. Pruebas `comunicacion-hilo.test.ts` y flujo 93.
 - Papelera pap-5: cada módulo usa la general. `modulos/papelera/deshacer.ts` (`avisarPapelera`: aviso con «Deshacer» por `papelera/restaurar`,
   con la pregunta de sobrecupo) y `enlace.ts` (`usePapeleraDe`: «Ver la papelera» en el «⋯»). Los borrados devuelven `ids`. Se quitan
   `empresas/papelera`, `usuarios/papelera`, `agenda/papelera_hoy` y los `restaurar` de Agenda, Ítems, Recetas, Médico-legales, Certificados

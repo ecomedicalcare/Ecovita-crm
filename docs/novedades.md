@@ -16,6 +16,10 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 2-ene-2027
+- Nuevo · Comunicación: los recordatorios, confirmaciones y cambios de cita que Ecognia envía por WhatsApp, SMS o correo se leen dentro
+  de la conversación del paciente, y se ve si alguno no salió.
+- Nuevo · Comunicación: si una persona escribe por WhatsApp y también por Instagram o Messenger, se pueden unir sus conversaciones para
+  leerlas juntas. Se elige por dónde contestar y se pueden separar.
 - Mejora · Papelera: 16 módulos mandan lo eliminado a la Papelera de Gestión. En el menú «⋯» de cada módulo, «Ver la papelera»
   abre su pestaña; las papeleras sueltas de Empresas, Ítems, Recetas y Órdenes, y la lista del zafacón de la Agenda ya no hacen falta.
 - Mejora · Todo Ecognia: al eliminar, el aviso trae «Deshacer» en todos esos módulos, también cuando eliminas varios a la vez.
