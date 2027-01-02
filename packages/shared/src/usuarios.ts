@@ -126,9 +126,5 @@ export interface DetallePapelera {
   /** Permisos que tenía (solo los encendidos, con su etiqueta). */
   permisos: string[];
 }
-export const papeleraSchema = z.discriminatedUnion('accion', [
-  z.object({ accion: z.literal('restaurar'), ids: z.array(z.number().int().positive()).min(1).max(200) }),
-  z.object({ accion: z.literal('eliminar'), ids: z.array(z.number().int().positive()).min(1).max(200) }),
-  z.object({ accion: z.literal('vaciar') }),
-]);
+export const papeleraSchema = z.object({ accion: z.literal('restaurar'), ids: z.array(z.number().int().positive()).min(1).max(200) });
 export const moverPapeleraSchema = z.object({ motivo: z.string().trim().max(255).default('') });

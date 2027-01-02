@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PESTANAS_PAPELERA, TIPOS_PAPELERA, pestanasVisiblesPapelera, puedeBorrarTipoPapelera,
+  PESTANAS_PAPELERA, TIPOS_PAPELERA, pestanasVisiblesPapelera, coincideTexto, destruiblePapelera, puedeBorrarPapelera, textoParaBorrar,
   puedeRestaurarTipoPapelera, tipoPapelera, tiposDePestana,
   PERMISOS_VER_PAPELERA,
 } from '../src/papelera';
@@ -29,13 +29,22 @@ describe('Papelera general: registro TIPOS_PAPELERA (pap-1)', () => {
     expect(vis).not.toContain('empresas');
   });
 
-  it('restaurar y borrar para siempre usan los permisos generales o los del módulo', () => {
+  it('restaurar usa el permiso general o el del módulo', () => {
     const pacs = tipoPapelera('estudio_pacs')!;
     expect(puedeRestaurarTipoPapelera(['puede_restaurar_citas'], 'x', pacs)).toBe(true);
     expect(puedeRestaurarTipoPapelera(['puede_restaurar_pacs'], 'x', pacs)).toBe(true);
     expect(puedeRestaurarTipoPapelera(['puede_eliminar_pacs'], 'x', pacs)).toBe(false);
-    expect(puedeBorrarTipoPapelera(['puede_eliminar_perm_pacs'], 'x', pacs)).toBe(true);
-    expect(puedeBorrarTipoPapelera(['puede_restaurar_pacs'], 'x', pacs)).toBe(false);
+  });
+
+  it('borrar para siempre: solo el superadministrador, y lo protegido cuando cumple sus años (pap-4)', () => {
+    expect([puedeBorrarPapelera('superadmin'), puedeBorrarPapelera('admin'), puedeBorrarPapelera(null)]).toEqual([true, false, false]);
+    const hoy = Date.parse('2032-01-01T00:00:00Z'), p = (clase: 'expediente' | 'plazo_anios' | 'ninguna', desde: string | null) => destruiblePapelera({ clase, motivo: null, destruible_desde: desde }, hoy);
+    expect([p('ninguna', null), p('expediente', null), p('expediente', '2031-12-31T00:00:00Z'), p('expediente', '2032-01-02T00:00:00Z'), p('plazo_anios', null)]).toEqual([true, false, true, false, false]);
+  });
+
+  it('para confirmar se escribe el nombre si es uno y corto; si no, BORRAR', () => {
+    expect([textoParaBorrar([' Guantes ']), textoParaBorrar(['a', 'b']), textoParaBorrar(['x'.repeat(41)])]).toEqual(['Guantes', 'BORRAR', 'BORRAR']);
+    expect([coincideTexto(' guantes  de látex', 'Guantes de látex'), coincideTexto('guante', 'Guantes')]).toEqual([true, false]);
   });
 
   it('los filtros: pestaña válida, «vence pronto» como texto y páginas con límites', () => {

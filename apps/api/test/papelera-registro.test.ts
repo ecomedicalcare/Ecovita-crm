@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/pg', () => ({ sel: vi.fn(), uno: vi.fn(), ej: vi.fn() }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error { constructor(public status: number, m: string) { super(m); } } }));
 const { TIPOS_SQL } = await import('../src/modulos/papelera/tipos-sql');
+const { PARTES, SIN_LLAVE, SUELTAS } = await import('../src/modulos/papelera/partes');
 const { selectTipo, aFila, tiposVisibles } = await import('../src/modulos/papelera/comun');
 
 const q = (permisos: string[], rol = 'recepcion', uid = 7) => ({ uid, claims: { sub: String(uid), rol, permisos } as never });
@@ -61,5 +62,19 @@ describe('Papelera general: restaurar (pap-2)', () => {
     const e = (n: number, tipo = 'cita') => restaurarPapeleraSchema.safeParse({ elementos: Array.from({ length: n }, (_, i) => ({ tipo, id: i + 1 })) }).success;
     expect([e(0), e(1), e(MAX_LOTE_PAPELERA), e(MAX_LOTE_PAPELERA + 1), e(1, 'factura')]).toEqual([false, true, true, false, false]);
     expect(restaurarPapeleraSchema.safeParse({}).error?.issues[0]?.message).toBe('No se eligió nada para restaurar.');
+  });
+});
+
+describe('Papelera general: borrar para siempre (pap-4)', () => {
+  const FISCAL = /^(ventas|contabilidad|tesoreria|compras|nomina)\.|^finanzas\.(facturas|ars_reclamos|ars_lotes)|^sistema\.auditoria|cita_pagos|movimientos/;
+  it('cada tipo dice qué es parte suya, y nada fiscal es parte ni se suelta', () => {
+    expect(Object.keys(PARTES).sort()).toEqual(TIPOS_PAPELERA.map((x) => x.clave).sort());
+    for (const t of [...Object.values(PARTES).flat(), ...SUELTAS]) expect(t).not.toMatch(FISCAL);
+    expect(SIN_LLAVE.some((k) => k.hijo === 'ventas.documentos' && k.padre === 'clinico.pacientes')).toBe(true);
+  });
+  it('lo protegido tiene fecha para contar los 5 años; la evaluación anulada no se borra nunca', () => {
+    for (const [k, s] of Object.entries(TIPOS_SQL)) if (s.expediente) expect(s.expediente.desde, k).toMatch(/_en|fecha/);
+    expect(selectTipo(tipoPapelera('cita')!)).toContain("interval '5 years'");
+    expect(TIPOS_SQL.evaluacion!.nunca?.si).toBe("x.estado = 'anulado'");
   });
 });

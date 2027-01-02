@@ -55,7 +55,7 @@
 - [x] `usuarios-permisos.php` (ver / guardar permisos de una persona, con log de antes/después) — `GET/PUT /api/usuarios/:id/permisos`
 - [x] `aprobar` (rol + plantilla + correo; exige correo confirmado), `rechazar` (borra; aviso por correo opcional) — `POST /api/usuarios/:id/solicitud`
 - [ ] `subir_foto` (también la usa Mi perfil) → pendiente: las fotos viven en la carpeta del CRM (`uploads/avatars`); se decide dónde guardarlas cuando se migre el almacenamiento de archivos
-- [x] Papelera: `mover_papelera` (motivo, cierra sesiones, guarda permisos), `restaurar` / `restaurar_masivo`, `eliminar_permanente` / `eliminar_masivo`, `vaciar_papelera`, `detalle` — `POST /api/usuarios/:id/papelera`, `GET/POST /api/usuarios/papelera`, `GET /api/usuarios/papelera/:pid`
+- [x] Papelera: `mover_papelera` (motivo, cierra sesiones, guarda permisos), `restaurar` / `restaurar_masivo`, `eliminar_permanente` / `eliminar_masivo`, `vaciar_papelera`, `detalle` — `POST /api/usuarios/:id/papelera`, `GET/POST /api/usuarios/papelera`, `GET /api/usuarios/papelera/:pid`. Desde pap-4, borrar para siempre y vaciar solo en la Papelera general
 
 ### Editor de permisos (usuarios-2)
 - [x] Catálogo real agrupado por áreas (`GRUPOS_PERMISOS`) con barra de áreas y anillos de avance; ir a un área, plegar

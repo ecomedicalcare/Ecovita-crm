@@ -1,4 +1,4 @@
-import type { DetallePapeleraGeneral, FilaPapeleraGeneral, ListaPapeleraGeneral, PestanaPapelera, RespuestaRestaurarPapelera, ResumenPapeleraGeneral } from '@ecovita/shared';
+import type { DetallePapeleraGeneral, FilaPapeleraGeneral, ListaPapeleraGeneral, PestanaPapelera, RespuestaBorrarPapelera, RespuestaRestaurarPapelera, ResumenPapeleraGeneral } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -17,12 +17,17 @@ export const resumen = () => leer<ResumenPapeleraGeneral>(CLAVE_RESUMEN);
 export const lista = (k: string) => leer<ListaPapeleraGeneral>(k);
 export const detalle = (k: string) => leer<DetallePapeleraGeneral>(k);
 
-export async function restaurar(filas: Pick<FilaPapeleraGeneral, 'tipo' | 'id'>[], sobrecupo = false) {
+type Clave = Pick<FilaPapeleraGeneral, 'tipo' | 'id'>;
+const claves = (filas: Clave[]) => filas.map(({ tipo, id }) => ({ tipo, id }));
+export const restaurar = (filas: Clave[], sobrecupo = false) => cambiar<RespuestaRestaurarPapelera>('restaurar', { elementos: claves(filas), sobrecupo });
+/** Solo el superadministrador; pide la contraseña si no la confirmó hace poco (lib/confirmacion.ts). */
+export const borrar = (filas: Clave[], confirma: string) => cambiar<RespuestaBorrarPapelera>('borrar', { elementos: claves(filas), confirma });
+export const vaciar = (pestana: PestanaPapelera | 'todo', confirma: string) => cambiar<RespuestaBorrarPapelera>('vaciar', { pestana, confirma });
+
+async function cambiar<T>(accion: string, datos: unknown) {
   let bien = false;
   try {
-    const r = await api<RespuestaRestaurarPapelera>('/api/papelera/restaurar', {
-      method: 'POST', body: JSON.stringify({ elementos: filas.map(({ tipo, id }) => ({ tipo, id })), sobrecupo }),
-    });
+    const r = await api<T>(`/api/papelera/${accion}`, { method: 'POST', body: JSON.stringify(datos) });
     bien = true;
     return r;
   } finally {

@@ -68,7 +68,9 @@ test('las 16 pestañas listan lo suyo, con la protección de su estado', async (
   for (const p of PESTANAS) expect((await de(p)).length, p).toBeGreaterThan(0);
   expect((await de('historia')).length).toBe(6);
   // Borrador libre, emitido o finalizado protegido (plazos legales §6)
-  expect((await de('consultorio'))[0].proteccion.clase).toBe('ninguna');
+  expect((await de('certificados'))[0].proteccion.clase).toBe('ninguna');
+  // Con adenda ya estuvo cerrada, aunque hoy sea borrador (pap-4)
+  expect((await de('consultorio'))[0].proteccion.clase).toBe('expediente');
   expect((await de('evaluacion'))[0].proteccion.clase).toBe('expediente');
   expect((await de('documentos'))[0].proteccion.clase).toBe('expediente');
   const [pac] = await de('pacientes');
