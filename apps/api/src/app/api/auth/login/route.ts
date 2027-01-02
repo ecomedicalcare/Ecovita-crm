@@ -1,10 +1,11 @@
 import { buscarUsuario } from '@/lib/auth/cuenta';
-import { leerObjeto } from '@/lib/cuerpo';
+import { leerCon } from '@/lib/esquema';
 import { json, responderError } from '@/lib/http';
 import { emitirSesion } from '@/lib/auth/sesion';
 import { mensajeCaptcha, revisarCaptcha } from '@/modulos/acceso/captcha';
 import { anotarEntrada, procesarLogin } from '@/modulos/acceso/login';
 import { destinoDe } from '@/modulos/acceso/pasos';
+import { loginSchema } from '@/modulos/acceso/esquemas';
 import { hostDe, peticionDe } from '@/modulos/acceso/peticion';
 
 export const runtime = 'nodejs';
@@ -17,11 +18,9 @@ export const runtime = 'nodejs';
 export async function POST(req: Request) {
   try {
     const p = peticionDe(req);
-    const d = (await leerObjeto(req)) as { usuario?: unknown; password?: unknown; captcha?: unknown };
-    const usuario = typeof d.usuario === 'string' ? d.usuario.trim() : '';
-    const password = typeof d.password === 'string' ? d.password : '';
+    const { usuario, password, captcha } = await leerCon(req, loginSchema);
 
-    const motivo = await revisarCaptcha(typeof d.captcha === 'string' ? d.captcha : '', 'login', p.ip, hostDe(req));
+    const motivo = await revisarCaptcha(captcha, 'login', p.ip, hostDe(req));
     if (motivo) return json({ success: false, error: mensajeCaptcha(motivo), codigo: 'recaptcha', captcha: motivo });
 
     if (usuario === '' || password === '' || [...usuario].length > 190 || Buffer.byteLength(password) > 200) {
