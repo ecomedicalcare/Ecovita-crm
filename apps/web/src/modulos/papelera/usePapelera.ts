@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { HORA_OCUPADA_PAPELERA, nombreFilaPapelera, pestanasVisiblesPapelera, tipoPapelera, type FilaPapeleraGeneral, type PestanaPapelera, type RespuestaRestaurarPapelera } from '@ecovita/shared';
+import {
+  HORA_OCUPADA_PAPELERA, NOMBRES_PESTANA_PAPELERA, PALABRA_BORRAR, TOPE_VACIAR_PAPELERA, coincideTexto, nombreFilaPapelera, pestanasVisiblesPapelera, textoParaBorrar, tipoPapelera,
+  type FilaPapeleraGeneral, type PestanaPapelera, type RespuestaBorrarPapelera, type RespuestaRestaurarPapelera,
+} from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { ErrorApi } from '@/lib/api';
@@ -11,7 +14,13 @@ export type Elemento = Pick<FilaPapeleraGeneral, 'tipo' | 'id' | 'titulo'> & Par
 export type NoVolvieron = RespuestaRestaurarPapelera['fallidos'];
 export const claveFila = (f: Pick<FilaPapeleraGeneral, 'tipo' | 'id'>) => `${f.tipo}:${f.id}`;
 
-/** Lo que la Papelera guarda en la dirección (?tab ?q ?por ?vence ?p), lo elegido, y restaurar uno o varios. */
+/** De quién es y de cuándo: «Sonografía» sola no basta para saber cuál es. */
+const quien = (x: Elemento) => nombreFilaPapelera({ titulo: '', paciente: x.paciente === x.titulo ? null : x.paciente ?? null, subtitulo: x.subtitulo ?? null });
+/** Lo que no volvió o no se borró, con su motivo (ModalFallidos). */
+export interface Fallidos { de: 'restaurar' | 'borrar'; lista: NoVolvieron }
+const NINGUNO: Fallidos = { de: 'restaurar', lista: [] };
+
+/** Lo que la Papelera guarda en la dirección (?tab ?q ?por ?vence ?p), lo elegido, y restaurar o borrar uno o varios. */
 export function usePapelera() {
   const { usuario } = useAuth(), visibles = pestanasVisiblesPapelera(usuario?.permisos ?? [], usuario?.rol);
   const [sp, setSp] = useSearchParams(), pedida = sp.get('tab') as PestanaPapelera | null;
@@ -22,7 +31,7 @@ export function usePapelera() {
   const [q, setQ] = useState(filtros.q);
   const [sel, setSel] = useState<ReadonlySet<string>>(new Set());
   const [ver, setVer] = useState<FilaPapeleraGeneral | null>(null);
-  const [fallidos, setFallidos] = useState<NoVolvieron>([]);
+  const [fallidos, setFallidos] = useState<Fallidos>(NINGUNO);
   const [ocupado, setOcupado] = useState(false), enCurso = useRef(false);
 
   const resumen = useConsulta(api.CLAVE_RESUMEN, api.resumen), k = api.claveLista(filtros);
@@ -49,33 +58,35 @@ export function usePapelera() {
   const filas = lista.datos?.filas ?? [], elegibles = filas.filter((f) => f.puede_restaurar);
   const elegidas = elegibles.filter((f) => sel.has(claveFila(f)));
 
-  async function enviar(l: Elemento[], sobrecupo: boolean) {
+  /** Un solo envío a la vez; `tras` recibe lo que contestó la API. */
+  async function enviar<T extends { msg: string; fallidos: unknown[] }>(pedir: () => Promise<T>, tras: (r: T) => void, falla: (e: unknown) => void) {
     if (enCurso.current) return;
     enCurso.current = true;
     setOcupado(true);
     try {
-      const r = await api.restaurar(l, sobrecupo);
+      const r = await pedir();
       setVer(null);
       setSel(new Set());
-      // Los demás motivos siguen a la vista si solo se reenviaron algunos
-      const enviados = new Set(l.map(claveFila));
-      setFallidos((a) => [...a.filter((f) => !enviados.has(claveFila(f))), ...r.fallidos]);
+      tras(r);
       toast(r.fallidos.length ? 'warn' : 'ok', r.msg);
-    } catch (e) {
-      const fila = l.length === 1 ? filas.find((f) => claveFila(f) === claveFila(l[0]!)) : undefined;
-      const choque = e instanceof ErrorApi && (e.codigo === 'choque' || e.codigo === HORA_OCUPADA_PAPELERA);
-      // El panel explica el choque y qué hacer; lo demás se dice en el aviso
-      if (choque && fila) { setFallidos([]); setVer(fila); }
-      else toast('error', (e as Error).message);
-    } finally {
+    } catch (e) { falla(e); } finally {
       enCurso.current = false;
       setOcupado(false);
     }
   }
+  const avisar = (e: unknown) => toast('error', (e as Error).message);
+
+  const volver = (l: Elemento[], sobrecupo: boolean) => enviar(() => api.restaurar(l, sobrecupo), (r) => {
+    // Los demás motivos siguen a la vista si solo se reenviaron algunos
+    const enviados = new Set(l.map(claveFila));
+    setFallidos((a) => ({ de: 'restaurar', lista: [...a.lista.filter((f) => !enviados.has(claveFila(f))), ...r.fallidos] }));
+  }, (e) => {
+    const fila = l.length === 1 ? filas.find((f) => claveFila(f) === claveFila(l[0]!)) : undefined;
+    // El panel explica el choque y qué hacer; lo demás se dice en el aviso
+    if (e instanceof ErrorApi && (e.codigo === 'choque' || e.codigo === HORA_OCUPADA_PAPELERA) && fila) { setFallidos(NINGUNO); setVer(fila); } else avisar(e);
+  });
 
   async function restaurar(l: Elemento[], sobrecupo = false) {
-    // De quién es y de cuándo: «Sonografía» sola no basta para saber cuál vuelve
-    const quien = (x: Elemento) => nombreFilaPapelera({ titulo: '', paciente: x.paciente === x.titulo ? null : x.paciente ?? null, subtitulo: x.subtitulo ?? null });
     if (!l.length || enCurso.current) return;
     const uno = l.length === 1 ? l[0]! : null;
     const r = await confirmar({
@@ -85,11 +96,33 @@ export function usePapelera() {
           : 'Cada uno vuelve a su módulo como estaba. Si alguno no puede volver, te diremos por qué.'),
       icon: 'question', confirmButtonText: sobrecupo ? 'Restaurar como sobrecupo' : 'Restaurar',
     });
-    if (r.isConfirmed) await enviar(l, sobrecupo);
+    if (r.isConfirmed) await volver(l, sobrecupo);
   }
 
+  /** Pide escribir el nombre (o «BORRAR») y lo borra para siempre. `pedir` llama a la API con lo que se escribió. */
+  async function definitivo(title: string, text: string, pide: string, pedir: (escrito: string) => Promise<RespuestaBorrarPapelera>) {
+    if (enCurso.current) return;
+    const c = await confirmar({
+      title, text, icon: 'warning', confirmButtonText: 'Borrar para siempre', confirmButtonColor: '#dc2626',
+      input: 'text', inputLabel: `Para confirmar, escribe: ${pide}`, inputAttributes: { maxlength: '200', autocomplete: 'off' },
+      inputValidator: (v) => (coincideTexto(v, pide) ? null : 'No coincide con lo que se pide.'),
+    });
+    if (c.isConfirmed) await enviar(() => pedir(String(c.value ?? '')), (r) => setFallidos({ de: 'borrar', lista: r.fallidos.map((f) => ({ ...f, sobrecupo: false })) }), avisar);
+  }
+  async function borrar(l: FilaPapeleraGeneral[]) {
+    const van = l.filter((f) => f.puede_borrar), quedan = l.length - van.length, uno = van.length === 1 ? van[0]! : null;
+    if (!van.length) return;
+    await definitivo(uno ? `¿Borrar «${uno.titulo}» para siempre?` : `¿Borrar ${van.length} elementos para siempre?`,
+      `${uno && quien(uno) ? `${quien(uno)}. ` : ''}Se ${uno ? 'borra' : 'borran'} con todo lo suyo y sus archivos. No se puede deshacer.${quedan ? ` ${quedan === 1 ? '1 elegido está protegido y se queda' : `${quedan} elegidos están protegidos y se quedan`}.` : ''}`,
+      textoParaBorrar(van.map((f) => f.titulo)), (escrito) => api.borrar(van, escrito));
+  }
+  const vencidos = (filtros.pestana === 'todo' ? resumen.datos?.vencidos : resumen.datos?.pestanas.find((x) => x.clave === filtros.pestana)?.vencidos) ?? 0;
+  const vaciar = () => definitivo(vencidos === 1 ? '¿Borrar 1 elemento vencido?' : `¿Borrar ${vencidos} elementos vencidos?`,
+    `Ya pasaron su plazo${filtros.pestana === 'todo' ? ', en todas las pestañas' : ` en ${NOMBRES_PESTANA_PAPELERA[filtros.pestana]}`}. Lo protegido y lo que algo todavía usa se queda. ${vencidos > TOPE_VACIAR_PAPELERA ? `Se borran hasta ${TOPE_VACIAR_PAPELERA} cada vez. ` : ''}No se puede deshacer.`,
+    PALABRA_BORRAR, (escrito) => api.vaciar(filtros.pestana, escrito));
+
   return {
-    filtros, visibles, q, setQ, poner, resumen, lista, filas, elegibles, elegidas, sel, setSel, ver, setVer, fallidos, setFallidos, ocupado, restaurar,
+    filtros, visibles, q, setQ, poner, resumen, lista, filas, elegibles, elegidas, sel, setSel, ver, setVer, fallidos, ocupado, restaurar, borrar, vaciar, vencidos, cerrarFallidos: () => setFallidos((a) => ({ ...a, lista: [] })),
     filtrando: !!filtros.q || !!filtros.por || filtros.pronto,
   };
 }

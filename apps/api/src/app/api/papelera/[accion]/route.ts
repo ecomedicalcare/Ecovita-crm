@@ -2,6 +2,7 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { borrar, exigirSuper, vaciar } from '@/modulos/papelera/borrar';
 import { borrarPacientePrueba } from '@/modulos/papelera/borrar-prueba';
 import { detalle, lista, resumen } from '@/modulos/papelera/leer';
 import { restaurar } from '@/modulos/papelera/restaurar';
@@ -22,17 +23,21 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
   return json(await r[accion](), SIN_CACHE);
 });
 
+/** Borran para siempre: solo el superadministrador, con su contraseña confirmada hace menos de 10 minutos en esta sesión. */
+const DEFINITIVAS = { borrar, vaciar, borrar_paciente_prueba: borrarPacientePrueba } as const;
+
 /**
  * POST /api/papelera/:accion — `restaurar` { elementos: [{ tipo, id }] } (pap-2): el permiso se revisa elemento por elemento
- * en el servicio (general, el del módulo, o lo propio en 24 h). `borrar_paciente_prueba` (Carlos, 1-ene-2027): solo el superadministrador, con la contraseña
- * confirmada hace menos de 10 minutos, borra para siempre un paciente de prueba y todo lo suyo (nunca lo fiscal).
+ * en el servicio (general, el del módulo, o lo propio en 24 h). `borrar` { elementos, confirma } y `vaciar` { pestana, confirma }
+ * (pap-4): nunca lo fiscal, y lo protegido solo cuando cumple 5 años. `borrar_paciente_prueba`: un paciente de prueba con todo lo suyo.
  */
 export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
-  if (accion !== 'restaurar' && accion !== 'borrar_paciente_prueba') throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  const definitiva = Object.hasOwn(DEFINITIVAS, accion) ? DEFINITIVAS[accion as keyof typeof DEFINITIVAS] : null;
+  if (accion !== 'restaurar' && !definitiva) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
-  if (accion === 'restaurar') return json(await restaurar(q, i, peticionDe(req)), SIN_CACHE);
-  if (q.claims.rol !== 'superadmin') throw new HttpError(403, 'Solo el superadministrador puede borrar pacientes para siempre.', 'sin_permiso');
+  if (!definitiva) return json(await restaurar(q, i, peticionDe(req)), SIN_CACHE);
+  exigirSuper(q);
   await exigirConfirmacion(req, ctx);
-  return json(await borrarPacientePrueba(q, i, peticionDe(req)), SIN_CACHE);
+  return json(await definitiva(q, i, peticionDe(req)), SIN_CACHE);
 });

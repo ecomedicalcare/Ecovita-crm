@@ -97,7 +97,6 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 - **Permisos:** el general, el del módulo, o lo propio en 24 h (P3). Sin permiso se contesta lo mismo exista o no el elemento.
 - **Diferencia con el plan §6 (por confirmar con Carlos):** «Restaurar elementos» no restaura **cuentas de usuario**, porque devuelve
   el acceso con todos sus permisos. Solo lo hace quien gestiona usuarios (`soloModulo` en el registro).
-- **Por decidir con Carlos:** una **evaluación anulada** no cuenta como expediente protegido (la nota anulada sí): antes de pap-4.
 - **Pendiente:** dos personas que crean y restauran la misma cédula en el mismo instante podrían dejar dos fichas (pap-4);
   con la retención automática de PACS encendida, un estudio viejo que se restaura vuelve a la papelera en la siguiente
   pasada (pap-6). Seguros todavía no tiene «Enviar a la papelera» (pap-5).
@@ -117,7 +116,26 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
   el permiso de sobrecupo (es su función de siempre; al pasar a esta papelera quedan con la misma regla). Usuarios dice 90 días y la
   Agenda usa `papelera_citas_dias`, pero la Papelera usa `sistema.papelera_plazos`: un solo plazo antes de borrar vencidos (pap-4).
   Al borrar desde un módulo, el contador del menú tarda hasta 5 minutos.
-- «Borrar para siempre» y «Vaciar vencidos» no salen todavía: llegan con pap-4.
+
+## Hecho en pap-4 (1-ene-2027)
+- **Decisiones de Carlos (1-ene-2027):** borra para siempre **solo el superadministrador**; lo protegido se conserva **5 años**; la
+  **evaluación anulada** se ve y se restaura, pero no se borra nunca.
+- **Tres casos** (`tipos-sql.ts`): libre (borradores y lo que nunca se usó) se borra cuando se quiera; `expediente` y `plazo` a los 5
+  años desde su última fecha o desde que se borró, lo más reciente (también lo firmado que se reabrió y las imágenes quitadas del visor); `nunca` para lo cobrado, facturado, con movimientos o reclamos, las cuentas que
+  firman la bitácora y la evaluación anulada.
+- **Nada vivo se pierde:** `partes.ts` lista qué es parte de cada tipo. Cualquier otra tabla que le apunte lo frena («Todavía lo usan:
+  artículos») y no se borra nada. Una tabla nueva frena por defecto: si es parte, se agrega ahí; si no tiene llave, en `SIN_LLAVE`.
+- **API:** `borrar` `{ elementos, confirma }` y `vaciar` `{ pestana, confirma }`, con la contraseña confirmada. Cada elemento va en su
+  transacción con la fila bloqueada, y la bitácora se escribe en ella: si no queda anotado, no se borra. Los archivos salen del disco
+  después. «Vaciar» borra hasta 200 cada vez, y lo que algo todavía usa no gasta ese tope.
+- **Pantalla:** ⋯ › «Borrar para siempre», en el lote y «Vaciar vencidos (N)» arriba (no sale con un filtro puesto: vacía la pestaña
+  entera). La columna «Plazo» dice «Vence en N días», «Protegido hasta dd/mm/aaaa» o «No se borra»; antes prometía archivar solo, y
+  eso llega con pap-6, que debe definir desde dónde se borra lo archivado que cumpla 5 años.
+- **Permisos viejos:** `puede_eliminar_permanente`, `puede_vaciar_papelera` y los `…_perm_…` de cada módulo ya no abren nada en esta
+  Papelera. Las papeleras propias de Ítems y Usuarios ya no borran para siempre (ni en pantalla ni en la API): solo esta.
+- **Paciente de prueba:** ahora tampoco se borra si tiene pagos de citas, y la imagen de otra persona propuesta para su estudio solo se
+  suelta. Por decidir con Carlos: cuándo se retira esa opción, porque borra también evaluaciones anuladas y expedientes recientes.
+- **Pendiente:** que el abogado confirme los 5 años (`papelera-plazos-legales.md`).
 
 ## Borrar pacientes de prueba (Carlos, 1-ene-2027)
 - «Mientras se valida con el abogado, una forma de eliminar los pacientes de prueba, solo superadmin.» Es la única excepción a
@@ -127,23 +145,23 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 
 ## Lista de lo aprobado
 ### Pantalla (boceto en /kit)
-- [ ] Encabezado «Papelera» con el total y cuántos vencen esta semana; «Vaciar vencidos» (con permiso).
+- [x] Encabezado «Papelera» con el total y cuántos vencen esta semana; «Vaciar vencidos» (con permiso).
 - [x] `PestanasGoo`: «Todo» + las 16 pestañas en el orden del menú, con contador; las vacías se ven con 0 (P5); solo las
       que el usuario puede ver; la pestaña en la URL (`?tab=`).
 - [x] Filtros: buscar (nombre, código, paciente), quién lo borró, «Vence esta semana».
 - [x] Lista del kit (`Tabla`): casilla, Elemento (título, código, paciente, marca «Expediente»), Borrado por (quién,
-      cuándo, motivo), Se borra en (ámbar la última semana, rojo el último día; «Se archiva en…» si es expediente), Acciones.
-- [ ] Acciones por fila: Ver, Restaurar, ⋯ (Ir a su módulo, Borrar para siempre). Lo protegido no ofrece borrar.
-- [ ] Lote: N elegidos → Restaurar · Borrar para siempre (salta lo protegido y lo dice) · Quitar selección.
+      cuándo, motivo), Plazo (ámbar la última semana, rojo el último día; «Protegido hasta…» o «No se borra» si se conserva), Acciones.
+- [x] Acciones por fila: Ver, Restaurar, ⋯ (Ir a su módulo, Borrar para siempre). Lo protegido no ofrece borrar.
+- [x] Lote: N elegidos → Restaurar · Borrar para siempre (salta lo protegido y lo dice) · Quitar selección.
 - [x] Panel Ver en solo lectura: qué era, quién, cuándo, motivo, plazo, qué vuelve con él, choque que impide restaurar,
       aviso «lo borraste tú hace menos de 24 h» (P3).
-- [ ] Borrar para siempre pide escribir el nombre (o «BORRAR» en lote) y, en pap-4, la identidad de acciones delicadas.
+- [x] Borrar para siempre pide escribir el nombre (o «BORRAR» en lote) y la identidad de acciones delicadas.
 - [x] Estados: cargando con la forma de la lista, vacío por pestaña, filtro sin resultados, error con reintento.
 
 ### Acciones (API `papelera/[accion]`)
 - [x] `resumen` · `lista` · `detalle` — `puede_ver_papelera` o el permiso de la pestaña (pap-1).
 - [x] `restaurar` (cascada y choques) — `puede_restaurar_citas` o el de la pestaña; quien borró, 24 h (P3) (pap-2).
-- [ ] `borrar` y `vaciar` (con archivos) — `puede_eliminar_permanente` / `puede_vaciar_papelera`; nunca lo protegido.
+- [x] `borrar` y `vaciar` (con archivos) — solo superadministrador (Carlos, 1-ene-2027); nunca lo protegido (pap-4).
 - [ ] Todo a la bitácora (enviar, restaurar, borrar, vaciar, exportar).
 
 ### En cada módulo (pap-5)

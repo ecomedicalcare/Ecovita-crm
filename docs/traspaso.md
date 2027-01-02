@@ -218,8 +218,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > expediente (2ª ed., 2023) pide conservación indefinida y que lo electrónico no se elimine (8.3 y 8.14 g): confirma P2.
 > **pap-2 hecha:** `POST /api/papelera/restaurar` en los 21 tipos (cada uno con la función de su módulo), con cascada, choques y 24 h
 > de quien borró; sin migración. **pap-3 hecha:** pantalla `/papelera`, menú, contador, sobrecupo al restaurar y
-> lo desactivado vuelve desactivado (migración **193**). **Sigue pap-4** (borrar para siempre y vaciar): antes, el abogado valida
-> los plazos y Carlos decide si la evaluación anulada se protege. Leer `docs/modulos/papelera.md` («Hecho en pap-3») y el plan §8.
+> lo desactivado vuelve desactivado (migración **193**). **pap-4 hecha:** borrar para siempre y
+> vaciar, solo superadministrador, 5 años de conservación (Carlos; falta que lo confirme el abogado). **Sigue pap-5** (cada módulo
+> manda a esta Papelera y se quitan las propias). Leer `docs/modulos/papelera.md` («Hecho en pap-4») y el plan §8.
 
 > **Corte lim-2 HECHO (30-dic) y envíos en producción (31-dic).** Ecognia corre en https://ecognia.ecomedicc.do con la base
 > `db_ab9605_ecognia` (copia de `ecotest`, vaciada: 149 tablas, quedan los 262 pacientes reales). Respaldo
@@ -1362,11 +1363,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-3 (pantalla) en la rama
-  `claude/project-thread-osglvr`, migración **193**.
+- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-4 (borrar para siempre) en la rama
+  `claude/project-thread-osglvr`, sin migración.
   Trampas: los tipos de la general llevan sufijo `General` porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API
   importan con ruta relativa y mockean `@/lib/pg` y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs`; un tipo nuevo
-  va en `TIPOS_PAPELERA`, `TIPOS_SQL` y `DEVOLVER`. El PR 737 usa la migración 192 y los flujos 87 y 88.
+  va en `TIPOS_PAPELERA`, `TIPOS_SQL`, `DEVOLVER` y `PARTES`; una tabla nueva que le apunte frena el borrado si no es parte.
 - **CSS viejo a Tailwind (28-dic, hilo «Pasar el CSS viejo a Tailwind»):** rama `claude/project-thread-iyc9rj`.
   Medición en `docs/auditoria/informes/2026-12-28-css-viejo.md` (`tools/auditoria/css-viejo-medir.mjs`): ≈ 7.000 reglas
   escritas a mano, muchas movidas a `estilos/tokens-*.css` como `@utility` (el contador `css-tope` no las veía). Tandas
