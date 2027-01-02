@@ -1,7 +1,10 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { guardarUmbrales, historial, reabrir } from '@/modulos/evaluaciones/firma';
 import { cie10Eval } from '@/modulos/evaluaciones/cie10';
 import { HttpError, json } from '@/lib/http';
+import { esquemasEvaluaciones, TOPE_ENVIO } from '@/modulos/evaluaciones/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { leerYAnotar } from '@/modulos/acceso/vistas-clinicas';
 import type { Quien } from '@/modulos/evaluaciones/comun';
@@ -59,7 +62,7 @@ export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { acci
     if (!fd || !(a instanceof File)) throw new HttpError(400, 'Falta el archivo.', 'archivo');
     return json(await subir(q, Number(fd.get('id')) || 0, String(fd.get('categoria') ?? ''), a, p), SIN_CACHE);
   }
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = porAccion(esquemasEvaluaciones, accion, await leerObjeto(req, accion === 'enviar_correo' || accion === 'empresa_enviar' ? TOPE_ENVIO : 5_000_000));
   const w: Record<string, () => Promise<unknown>> = {
     guardar: () => guardar(q, i as unknown as GuardarEval, p),
     eliminar: () => eliminar(q, i, p),
@@ -80,8 +83,7 @@ export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { acci
     subcategoria: () => ponerSubcategoria(q, i, p),
     ia_config: () => ponerIa(q, i.activa === true, p),
   };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  const r = await w[accion]();
+  const r = await w[accion]!();
   // Firmar, reabrir o borrar cambia el Reporte de salud: se recalcula en la próxima consulta (caché de 60 s)
   if (['guardar', 'reabrir', 'eliminar', 'eliminar_masivo', 'eliminar_todo'].includes(accion)) invalidarReporteSalud();
   return json(r, SIN_CACHE);

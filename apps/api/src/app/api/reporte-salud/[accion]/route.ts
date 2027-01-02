@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasReporteSalud, TOPE_ADJUNTO } from '@/modulos/reporte-salud/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { datosRs, excelRs, filtrosDe, listaRs, opcionesRs, pdfRs } from '@/modulos/reporte-salud/servicio';
 import { guardarUmbralesRs } from '@/modulos/reporte-salud/umbrales';
@@ -40,14 +43,13 @@ export const GET = conAuth<{ accion: string }>('puede_ver_reporte_salud', async 
 
 /** POST /api/reporte-salud/:accion — umbrales (M2), emitir y anular (M5/M6), enviar a la empresa (M10) y seguimiento de prioritarios (M11). */
 export const POST = conAuth<{ accion: string }>('puede_ver_reporte_salud', async (req, ctx, { accion }) => {
-  const q = { uid: ctx.usuarioId, claims: ctx.claims }, cuerpo = await req.json().catch(() => ({}));
+  const q = { uid: ctx.usuarioId, claims: ctx.claims }, cuerpo = porAccion(esquemasReporteSalud, accion, await leerObjeto(req, accion === 'enviar' ? TOPE_ADJUNTO : 1_000_000));
   const r: Record<string, () => Promise<unknown>> = {
     umbrales: () => guardarUmbralesRs(q, cuerpo, peticionDe(req)),
-    emitir: () => emitirRs(q, cuerpo as Record<string, unknown>, peticionDe(req)),
-    anular: () => anularRs(q, cuerpo as Record<string, unknown>, peticionDe(req)),
-    enviar: () => enviarRs(q, cuerpo as Record<string, unknown>, peticionDe(req)),
-    seguimiento: () => seguimientoRs(q, cuerpo as Record<string, unknown>, peticionDe(req)),
+    emitir: () => emitirRs(q, cuerpo, peticionDe(req)),
+    anular: () => anularRs(q, cuerpo, peticionDe(req)),
+    enviar: () => enviarRs(q, cuerpo, peticionDe(req)),
+    seguimiento: () => seguimientoRs(q, cuerpo, peticionDe(req)),
   };
-  if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await r[accion](), SIN_CACHE);
+  return json(await r[accion]!(), SIN_CACHE);
 });

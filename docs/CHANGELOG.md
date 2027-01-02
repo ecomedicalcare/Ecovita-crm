@@ -17,6 +17,8 @@
   cambió (`z.record`, con tope de claves). Flujo `95-configuracion-esquemas`. Sin migración.
 - N3-03 (sexta parte): Consultorio, Recetas y Órdenes, y Notas de evolución. Una casilla que la pantalla no manda cuenta como «no» en vez de
   dar error (`marcada`). Sin migración.
+- N3-03 (séptima parte): Evaluación médica, Médico-legales, Reporte de salud y PACS. Al borrar «todo lo filtrado», un filtro que el esquema no
+  conozca llega igual al servicio: quitarlo en silencio ampliaría lo que se borra. Flujo `96-clinicos-esquemas`. Sin migración.
 
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).

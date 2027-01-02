@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasMedicoLegales, TOPE_PDF_DL } from '@/modulos/medicolegal/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { archivoCrm } from '@/modulos/docmed/archivo';
 import { log, type Quien } from '@/modulos/medicolegal/comun';
@@ -43,7 +46,7 @@ export const GET = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, {
 
 /** POST /api/medico-legales/:accion — escrituras; cada una revisa su permiso y queda en la bitácora. */
 export const POST = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = porAccion(esquemasMedicoLegales, accion, await leerObjeto(req, accion === 'correo' ? TOPE_PDF_DL : 8_000_000));
   const p = peticionDe(req), q: Quien = { uid: ctx.usuarioId, claims: ctx.claims }, origen = new URL(req.url).origin;
   const w: Record<string, () => Promise<unknown>> = {
     crear_pendiente: () => crearPendiente(q, i, p), firmar: () => guardarFirma(q, i, p), evento: () => registrarEvento(q, i),
@@ -54,6 +57,5 @@ export const POST = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, 
     guardar_plantilla: () => guardarPlantilla(q, i, p), plantilla_orden: () => ordenPlantillas(q, i), plantilla_activa: () => activarPlantilla(q, i),
     eliminar_plantilla: () => eliminarPlantilla(q, i, p),
   };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await w[accion]!(), SIN_CACHE);
 });
