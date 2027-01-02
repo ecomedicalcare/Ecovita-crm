@@ -87,6 +87,11 @@
    29-dic-2026: «que el icono se vea libre, sin fondo atrás»): sin el cristal oscuro ni el aro; solo la esfera sobre la página. */
 @utility eco-orbe {
   @apply rounded-[9999px];
+  /* eco-21 (Carlos, 1-ene-2027: «en modo claro el icono se ve muy claro», eligió la opción A): sobre fondo claro la red y
+     la esfera se oscurecen un poco y ganan color, con cualquier color de esfera; en oscuro y dentro de Eco no cambia */
+  &:where(:not([data-theme='dark'], [data-theme='dark'] *)) {
+    filter: saturate(1.35) brightness(0.78) contrast(1.15);
+  }
 }
 /* Muestras de Configuraciones: la noche donde vive Eco y la página en claro, con cualquier tema */
 @utility eco-muestra {

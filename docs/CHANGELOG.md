@@ -4,6 +4,11 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Papelera pap-4: `POST /api/papelera/borrar` y `vaciar` (`papelera/borrar.ts`), solo superadministrador con contraseña confirmada.
+  `partes.ts` dice qué es parte de cada tipo; lo demás que le apunte lo frena. `ANIOS_CONSERVACION` = 5, contados desde la fecha más
+  reciente, incluido el borrado; `nunca` en `tipos-sql.ts` para lo fiscal, la bitácora y la evaluación anulada. `arbol.ts` comparte piezas con
+  `borrar-prueba.ts`, que ahora borra también `ruta_relativa` de PACS. Se quitan `purgar` y
+  `vaciar_papelera` de Ítems y `eliminar`/`vaciar` de Usuarios. `registrarLog` acepta `tx`. Sin migración. Flujo `92-papelera-borrar`.
 - Papelera pap-3: pantalla `/papelera` (`modulos/papelera/`), menú y ruta con `PERMISOS_VER_PAPELERA`, `papelera_total` por persona,
   `sobrecupo` en `restaurar`, migración 193 (`activo_antes`, `estatus_antes`). Esquemas Zod en `papelera-esquemas.ts` para que el
   menú no cargue Zod al entrar. Prueba e2e `91-papelera-pantalla`. El boceto sale de `/kit`.

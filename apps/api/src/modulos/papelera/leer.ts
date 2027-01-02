@@ -1,5 +1,5 @@
 import {
-  DIAS_PAPELERA, NOMBRES_PESTANA_PAPELERA, PESTANAS_PAPELERA, filtrosPapeleraSchema, puedeBorrarTipoPapelera, tipoPapelera, tiposDePestana, type DetallePapeleraGeneral, type ListaPapeleraGeneral, type ResumenPapeleraGeneral,
+  DIAS_PAPELERA, NOMBRES_PESTANA_PAPELERA, PESTANAS_PAPELERA, filtrosPapeleraSchema, puedeBorrarPapelera, tipoPapelera, tiposDePestana, type DetallePapeleraGeneral, type ListaPapeleraGeneral, type ResumenPapeleraGeneral,
 } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { aFila, err, exigirAlguna, sqlDe, tiposVisibles, unionTipos, type FilaBd, type Quien } from './comun';
@@ -7,21 +7,24 @@ import { choquesDe, puedeSobrecupo } from './restaurar';
 
 /**
  * Lecturas de la Papelera general (pap-1): resumen (contadores por pestaña), lista (una pestaña o «todo», paginada) y
- * detalle (panel Ver). Solo leen: restaurar está en restaurar.ts y borrar llega en pap-4.
+ * detalle (panel Ver). Solo leen: restaurar está en restaurar.ts y borrar para siempre, en borrar.ts.
  */
+
+/** Pasó su plazo de papelera y nada obliga a conservarlo: lo que se lleva «Vaciar vencidos». */
+export const VENCIDO = "u.vence_en <= now() AND (u.clase = 'ninguna' OR u.destruible_desde <= now())";
 
 /** Contadores de cada pestaña que esta persona ve (P5: las vacías salen con 0). */
 export async function resumen(q: Quien): Promise<ResumenPapeleraGeneral> {
   exigirAlguna(q);
   const tipos = tiposVisibles(q);
-  const grupos = await sel<{ pestana: string; total: number; semana: number; quien: number | null; nombre: string | null }>(
+  const grupos = await sel<{ pestana: string; total: number; semana: number; vencidos: number; quien: number | null; nombre: string | null }>(
     `SELECT u.pestana, u.borrado_por_id AS quien, max(u.borrado_por) AS nombre, count(*)::int AS total,
-       count(*) FILTER (WHERE u.vence_en < now() + interval '7 days')::int AS semana
+       count(*) FILTER (WHERE u.vence_en < now() + interval '7 days')::int AS semana, count(*) FILTER (WHERE ${VENCIDO})::int AS vencidos
      FROM (${unionTipos(tipos)}) u GROUP BY u.pestana, u.borrado_por_id`);
-  const por = new Map<string, { total: number; semana: number }>(), personas = new Map<number, string>();
+  const borra = puedeBorrarPapelera(q.claims.rol), por = new Map<string, { total: number; semana: number; vencidos: number }>(), personas = new Map<number, string>();
   for (const g of grupos) {
-    const a = por.get(g.pestana) ?? { total: 0, semana: 0 };
-    por.set(g.pestana, { total: a.total + g.total, semana: a.semana + g.semana });
+    const a = por.get(g.pestana) ?? { total: 0, semana: 0, vencidos: 0 };
+    por.set(g.pestana, { total: a.total + g.total, semana: a.semana + g.semana, vencidos: a.vencidos + (borra ? g.vencidos : 0) });
     if (g.quien && g.nombre) personas.set(g.quien, g.nombre);
   }
   const plazos = await sel<{ pestana: string; dias: number }>('SELECT pestana, dias FROM sistema.papelera_plazos');
@@ -29,9 +32,9 @@ export async function resumen(q: Quien): Promise<ResumenPapeleraGeneral> {
   const visibles = new Set(tipos.map((x) => x.pestana));
   const pestanas = PESTANAS_PAPELERA.filter((p) => visibles.has(p)).map((clave) => ({
     clave, etiqueta: NOMBRES_PESTANA_PAPELERA[clave], total: por.get(clave)?.total ?? 0, vencen_semana: por.get(clave)?.semana ?? 0,
-    dias: dias.get(clave) ?? DIAS_PAPELERA.defecto,
+    dias: dias.get(clave) ?? DIAS_PAPELERA.defecto, vencidos: por.get(clave)?.vencidos ?? 0,
   }));
-  return { pestanas, total: pestanas.reduce((a, p) => a + p.total, 0), vencen_semana: pestanas.reduce((a, p) => a + p.vencen_semana, 0),
+  return { pestanas, total: pestanas.reduce((a, p) => a + p.total, 0), vencen_semana: pestanas.reduce((a, p) => a + p.vencen_semana, 0), vencidos: pestanas.reduce((a, p) => a + p.vencidos, 0),
     personas: [...personas].map(([id, nombre]) => ({ id, nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) };
 }
 
@@ -73,8 +76,7 @@ export async function detalle(q: Quien, s: URLSearchParams): Promise<DetallePape
     ? await uno<Record<string, number>>(`SELECT ${arrastra.map(([, c], i) => `(${c})::int AS a${i}`).join(', ')} FROM ${sq.desde.split(' ')[0]} x WHERE x.id = :id`, { id })
     : null;
   const { fijos, hora } = await choquesDe(x.clave, id);
-  const permisos = q.claims.permisos, rol = q.claims.rol, pr = fila.proteccion;
-  const destruible = pr.clase === 'ninguna' || (pr.clase === 'plazo_anios' && !!pr.destruible_desde && Date.parse(pr.destruible_desde) <= Date.now());
+  const pr = fila.proteccion;
   const quien = fila.borrado_por ? `${fila.borrado_por} · ` : '';
   const datos = [
     { etiqueta: 'Qué es', valor: x.nombre },
@@ -90,7 +92,7 @@ export async function detalle(q: Quien, s: URLSearchParams): Promise<DetallePape
     arrastra: arrastra.map(([etiqueta], i) => ({ etiqueta, n: Number(extra?.[`a${i}`] ?? 0) })).filter((a) => a.n > 0),
     choques: [...fijos, ...(hora ? [hora] : [])], sobrecupo: !!hora && !fijos.length && puedeSobrecupo(q),
     puede_restaurar: fila.puede_restaurar,
-    puede_borrar: destruible && puedeBorrarTipoPapelera(permisos, rol, x),
+    puede_borrar: fila.puede_borrar,
     ruta: x.ruta,
   };
 }

@@ -4,7 +4,7 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { itemDet, listarItems, opcionesItems, pulsoItems } from '@/modulos/items/leer';
 import { estatusItems, guardarItem } from '@/modulos/items/guardar';
-import { eliminarItems, purgarItems, restaurarItems } from '@/modulos/items/papelera';
+import { eliminarItems, restaurarItems } from '@/modulos/items/papelera';
 import { exportarItems, fichasItems, guardarMasivo, importarItems } from '@/modulos/items/masivos';
 import { clasificarItems, renumerarItems, reordenarCodigo, saludCatalogo } from '@/modulos/items/orden';
 import { alternarClasif, eliminarCategoria, eliminarSubcategoria, eliminarUnidad, guardarCategoria, guardarPrefs, guardarSubcategoria, guardarUnidad,
@@ -40,7 +40,6 @@ export const POST = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) =
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
     guardar: () => guardarItem(q, i, p), estatus: () => estatusItems(q, i, p), eliminar: () => eliminarItems(q, i, p), restaurar: () => restaurarItems(q, i, p),
-    purgar: () => purgarItems(q, i, p), vaciar_papelera: () => purgarItems(q, i, p, true),
     reordenar_codigo: () => reordenarCodigo(q, i, p), clasificar: () => clasificarItems(q, i, p), renumerar: () => renumerarItems(q, p),
     guardar_categoria: () => guardarCategoria(q, i, p), eliminar_categoria: () => eliminarCategoria(q, i, p), reordenar_categorias: () => reordenarCategorias(q, i, p),
     guardar_subcategoria: () => guardarSubcategoria(q, i, p), mover_subcategoria: () => moverSubcategoria(q, i, p), eliminar_subcategoria: () => eliminarSubcategoria(q, i, p),

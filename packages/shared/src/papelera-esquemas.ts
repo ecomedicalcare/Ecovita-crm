@@ -18,11 +18,17 @@ export type FiltrosPapelera = z.infer<typeof filtrosPapeleraSchema>;
 
 /** `restaurar` (pap-2): uno o varios elementos, de la misma pestaña o de varias. */
 export const MAX_LOTE_PAPELERA = 100;
+const lote = (verbo: string, hechos: string) => z.array(z.object({
+  tipo: z.string().refine((v) => !!tipoPapelera(v), 'Ese tipo de elemento no existe.'),
+  id: z.coerce.number({ message: 'Número de elemento no válido.' }).int('Número de elemento no válido.').positive('Número de elemento no válido.'),
+}), { message: `No se eligió nada para ${verbo}.` }).min(1, `No se eligió nada para ${verbo}.`).max(MAX_LOTE_PAPELERA, `Se ${hechos} hasta ${MAX_LOTE_PAPELERA} elementos a la vez.`);
 export const restaurarPapeleraSchema = z.object({
-  elementos: z.array(z.object({
-    tipo: z.string().refine((v) => !!tipoPapelera(v), 'Ese tipo de elemento no existe.'),
-    id: z.coerce.number({ message: 'Número de elemento no válido.' }).int('Número de elemento no válido.').positive('Número de elemento no válido.'),
-  }), { message: 'No se eligió nada para restaurar.' }).min(1, 'No se eligió nada para restaurar.').max(MAX_LOTE_PAPELERA, `Se restauran hasta ${MAX_LOTE_PAPELERA} elementos a la vez.`),
+  elementos: lote('restaurar', 'restauran'),
   /** Una cita vuelve aunque otra tenga su hora: pide «Agendar sobrecupo» (Carlos, 1-ene-2027). */
   sobrecupo: z.boolean({ message: 'Dato de sobrecupo no válido.' }).default(false),
 });
+/** Lo que la persona escribió para confirmar: el nombre del elemento o «BORRAR» (textoParaBorrar). */
+const confirma = z.string({ message: 'Escribe lo que se pide para confirmar.' }).trim().min(1, 'Escribe lo que se pide para confirmar.').max(200, 'El texto es muy largo.');
+/** `borrar` y `vaciar` (pap-4): solo el superadministrador, con su contraseña confirmada. */
+export const borrarPapeleraSchema = z.object({ elementos: lote('borrar', 'borran'), confirma });
+export const vaciarPapeleraSchema = z.object({ pestana: z.enum(['todo', ...PESTANAS_PAPELERA], { message: 'Esa pestaña de la papelera no existe.' }), confirma });

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { tipoPapelera, type FilaPapeleraGeneral } from '@ecovita/shared';
-import { Boton, Cargando, EstadoCarga, Icono, Panel, TITULO_SECCION, fechaHora, nf } from '@/kit';
+import { Boton, Cargando, EstadoCarga, Icono, Panel, TITULO_SECCION, fecha, fechaHora, nf } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { useConsulta } from '@/lib/consulta';
@@ -42,9 +42,9 @@ function Cuerpo({ fila: f, consulta: c }: { fila: FilaPapeleraGeneral; consulta:
         </dl>
       </Seccion>
       <Seccion icono="hourglass" titulo="Plazo">
-        <div className="flex flex-wrap items-center gap-2 text-sm"><Insignia tono={v.tono} icono={v.icono}>{v.texto}</Insignia>
-          <span>{guarda ? 'Al vencer sale de esta lista, pero se conserva el tiempo que pide la ley.' : 'Mientras siga aquí, se puede restaurar.'}</span></div>
-        {f.proteccion.motivo && <p className="m-0 text-sm text-muted-foreground">{f.proteccion.motivo}</p>}
+        <div className="flex flex-wrap items-center gap-2 text-sm"><Insignia className="[&>span]:whitespace-normal" tono={v.tono} icono={v.icono}>{v.texto}</Insignia>
+          <span>{guarda ? 'Se puede restaurar en cualquier momento.' : 'Mientras siga aquí, se puede restaurar.'}</span></div>
+        {f.proteccion.motivo && <p className="m-0 text-sm text-muted-foreground">{f.proteccion.motivo}{guarda && f.proteccion.destruible_desde && ` Se podrá borrar para siempre desde el ${fecha(f.proteccion.destruible_desde)}.`}</p>}
       </Seccion>
       <EstadoCarga q={c} secundario titulo="No se pudo revisar qué vuelve con él" cargando={<Cargando n={2} />}>
         {!!d?.arrastra.length && <Seccion icono="layers" titulo="Vuelve con él">

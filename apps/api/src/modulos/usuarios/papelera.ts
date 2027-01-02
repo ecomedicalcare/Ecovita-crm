@@ -106,20 +106,4 @@ export async function restaurar(yo: number, ids: number[], p: Peticion): Promise
   return { success: true, mensaje: n === 1 ? `Usuario ${nombres[0]} restaurado correctamente. ${apagada ? 'Sigue desactivado, como estaba.' : 'Ya puede iniciar sesión.'}` : `${n} usuario(s) restaurado(s) correctamente.` };
 }
 
-/** Eliminar para siempre: borra la cuenta; lo que la referenciaba (citas, documentos…) queda sin autor, no se pierde. */
-export async function eliminar(yo: number, ids: number[] | 'todo', p: Peticion): Promise<RespuestaPerfil> {
-  if (ids === 'todo') {
-    const n = await ej('DELETE FROM seguridad.usuarios WHERE deleted_at IS NOT NULL');
-    await log(yo, 'vaciar_papelera_usuarios', `Papelera vaciada — ${n} usuarios eliminados`, p);
-    return { success: true, mensaje: `Papelera vaciada. ${n} usuario(s) eliminado(s) permanentemente.` };
-  }
-  const filas = await sel<{ id: number; nombre: string | null; username: string }>(
-    'SELECT id, nombre, usuario AS username FROM seguridad.usuarios WHERE id IN (:ids) AND deleted_at IS NOT NULL', { ids });
-  if (!filas.length) return { success: false, error: 'Registro no encontrado.' };
-  await ej('DELETE FROM seguridad.usuarios WHERE id IN (:ids) AND deleted_at IS NOT NULL', { ids: filas.map((f) => f.id) });
-  const solo = filas.length === 1 ? filas[0]! : null;
-  await log(yo, solo ? 'eliminar_permanente_usuario' : 'eliminar_masivo_usuarios', solo ? `Eliminado permanentemente: ${solo.nombre ?? ''} (@${solo.username})` : `${filas.length} usuario(s) eliminados permanentemente`, p);
-  return { success: true, mensaje: solo ? `Usuario ${solo.nombre || solo.username} eliminado permanentemente.` : `${filas.length} usuario(s) eliminado(s) permanentemente.` };
-}
-
 export const hayPapelera = async () => true;
