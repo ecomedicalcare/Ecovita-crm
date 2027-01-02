@@ -101,6 +101,7 @@ test('los 21 tipos se borran cuando nada los protege, con lo suyo y sus archivos
   writeFileSync(disco, 'imagen ficticia');
   sql(`INSERT INTO pacs.archivos (estudio_id, nombre_archivo, ruta_relativa) VALUES (${id('estudio_pacs')}, 'papb.png', '${ruta}');
     INSERT INTO documentos.indicacion_medicamentos (indicacion_id, nombre_medicamento) VALUES (${id('indicacion')}, 'PAPB');
+    INSERT INTO documentos.indicacion_versiones (indicacion_id, version, contenido) VALUES (${id('indicacion')}, 1, '{}');
     INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) VALUES (${id('usuario')}, 'puede_ver_citas');
     INSERT INTO agenda.tareas (titulo, cita_id) VALUES ('PAPB tarea', ${id('cita')})`);
   const r = await pide('borrar', { elementos: l, confirma: 'BORRAR' });

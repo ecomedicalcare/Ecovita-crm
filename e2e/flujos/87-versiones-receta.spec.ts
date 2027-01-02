@@ -34,8 +34,9 @@ test('corregir una receta guarda cómo estaba y se puede leer', async ({ page, r
   await expect(v).toContainText('1 tableta');
   await expect(v).toContainText('Versión 1');
 
-  // Un paciente de prueba se puede borrar entero, con las versiones guardadas de sus recetas
+  // Con una receta emitida ya no cuenta como paciente de prueba: se conserva con sus versiones (Carlos, 1-ene-2027)
   const { pase } = await s.enviar('perfil/confirmar', { password: CLAVE });
   const borrar = await request.post('/api/papelera/borrar_paciente_prueba', { headers: { ...s.headers, 'X-Confirmacion': pase }, data: { id: pac.id, nombre: `Prueba ${apellido}` } });
-  expect(borrar.status(), await borrar.text()).toBe(200);
+  expect([borrar.status(), await borrar.text()]).toEqual([409, expect.stringMatching(/recetas u órdenes emitidas/)]);
+  expect((await ver()).rows).toHaveLength(1);
 });

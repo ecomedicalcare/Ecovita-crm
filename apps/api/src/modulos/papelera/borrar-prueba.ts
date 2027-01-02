@@ -9,7 +9,7 @@ import { SIN_LLAVE } from './partes';
  * Borrar para siempre un paciente de PRUEBA y todo lo suyo (Carlos, 1-ene-2027: «mientras se valida con el abogado, una
  * forma de eliminar los pacientes de prueba, solo superadmin»). Es la excepción a P2: el expediente clínico real nunca se
  * destruye (RT 8.3 y 8.14 g). Por eso: solo el superadministrador, con su contraseña confirmada (la ruta lo pide), escribiendo
- * el nombre completo, y nunca si el paciente tiene algo fiscal (facturas, cobros con asiento, reclamos a ARS: DGII, 10 años).
+ * el nombre completo, nunca si tiene algo firmado o emitido (Carlos, 1-ene-2027) y nunca si el paciente tiene algo fiscal (facturas, cobros con asiento, reclamos a ARS: DGII, 10 años).
  * Sigue las llaves foráneas hacia abajo desde el paciente (sus citas, historias, consultas, estudios…) y borra de lo más
  * hondo hacia arriba en una sola transacción. La bitácora no se toca nunca: ahí queda quién lo borró y cuántas filas.
  */
@@ -29,6 +29,22 @@ async function bloqueoFiscal(c: Cliente, id: number): Promise<string | null> {
   if (f?.citas) return `Tiene ${f.citas} cita(s) cobrada(s) o facturada(s): lo contable no se borra.`;
   if (f?.reclamos) return `Tiene ${f.reclamos} reclamo(s) a la ARS: lo fiscal no se borra.`;
   return null;
+}
+
+/** Lo firmado o emitido de cada tipo, vivo o en la papelera: la misma condición que lo protege allí (tipos-sql.ts). */
+const DE_SU_HISTORIA = 'x.historia_clinica_id IN (SELECT h.id FROM clinico.historias_clinicas h WHERE h.paciente_id = :id)';
+const FIRMADO: readonly [tipo: string, nombre: string, suyo: string][] = [
+  ['evaluacion', 'evaluaciones firmadas', 'x.paciente_id = :id'], ['consulta', 'consultas cerradas', DE_SU_HISTORIA], ['indicacion', 'recetas u órdenes emitidas', 'x.paciente_id = :id'],
+  ['certificado', 'certificados emitidos', 'x.paciente_id = :id'], ['nota', 'notas firmadas', 'x.paciente_id = :id'], ['medico_legal', 'documentos firmados', 'x.paciente_id = :id'],
+  ['estudio_pacs', 'informes de imágenes firmados', 'x.paciente_id = :id'],
+];
+async function bloqueoFirmado(c: Cliente, id: number): Promise<string | null> {
+  const f = await sel<{ i: number }>(FIRMADO.map(([tipo, , suyo], i) => {
+    const q = sqlDe(tipo);
+    return `SELECT ${i} AS i WHERE EXISTS (SELECT 1 FROM ${q.desde.split(' ')[0]} x WHERE ${suyo} AND ${q.expediente!.si})`;
+  }).join(' UNION ALL '), { id }, c);
+  if (!f.length) return null;
+  return `Tiene ${f.map((x) => FIRMADO[Number(x.i)]![1]).join(', ')}: eso se conserva 5 años, así que no se trata como paciente de prueba. No se borró nada.`;
 }
 
 interface Plan { sueltas: { k: Llave; ids: number[] }[]; orden: { tabla: string; ids: number[] }[]; archivos: Set<string>; filas: number }
@@ -85,6 +101,8 @@ export async function borrarPacientePrueba(q: Quien, i: Record<string, unknown>,
     if (escrito !== pac.nombre.replace(/\s+/g, ' ').toLowerCase()) throw err(`Escribe el nombre completo tal cual: «${pac.nombre}».`, 400, 'nombre');
     const fiscal = await bloqueoFiscal(c, id);
     if (fiscal) throw err(fiscal, 409, 'protegido');
+    const firmado = await bloqueoFirmado(c, id);
+    if (firmado) throw err(firmado, 409, 'protegido');
     const plan = await planear(c, id);
     await ejecutar(c, plan);
     const tablas = new Set(plan.orden.map((x) => x.tabla)).size;
