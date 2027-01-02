@@ -1,5 +1,5 @@
 /**
- * N3-03 (auditoría de seguridad): Compras, Tesorería y Contabilidad validan el cuerpo con un esquema. Se envía lo mismo que
+ * N3-03 (auditoría de seguridad): los módulos de Finanzas validan el cuerpo con un esquema. Se envía lo mismo que
  * mandan sus formularios y se comprueba que todo llegó a la base; un monto que no es número no se guarda como 0. Datos FICTICIOS (marca N303).
  */
 import { execFileSync } from 'node:child_process';
@@ -59,4 +59,39 @@ test('Contabilidad: cuenta, catálogo y asiento con sus líneas', async ({ reque
   await s.enviar('contabilidad/asiento', { ...asiento, lineas: [{ cuenta_id: b, debe: 'x', haber: 0 }] }, 400);
   await s.enviar('contabilidad/asiento_accion', { id: r.id, accion: 'eliminar', motivo: 'N303' });
   await s.enviar('contabilidad/no_existe', {}, 404);
+});
+
+test('Contactos, Ventas, Seguros y Gasto Express guardan todo lo que mandan sus formularios', async ({ request }) => {
+  const s = await sesion(request);
+  const contacto = { tipo: 'ambos', persona: 'juridica', nombre: `N303 Contacto ${marca}`, nombre_comercial: 'N303 Comercial', rnc: '', telefono: '809-555-0303', correo: 'n303@prueba.test', direccion: 'Calle 3',
+    persona_contacto: 'Encargo N303', dias_credito: 30, limite_credito: 1500.5, tipo_ncf: 'B02', moneda: 'USD', notas: 'N303 nota', activo: true, forzar: false };
+  const c = (await s.enviar('contactos/guardar', contacto)).id as number;
+  expect(c).toBeGreaterThan(0);
+  const visto = (await s.leer(`contactos/lista?vista=todos&q=${marca}`)).items.find((x: { id: number }) => x.id === c);
+  const { forzar: _f, persona: _p, ...esperado } = contacto;
+  expect(visto).toMatchObject(esperado);
+  await s.enviar('contactos/guardar', { ...contacto, id: c, limite_credito: '1,500' }, 400);
+
+  const linea = { item_id: null, descripcion: 'N303 servicio', cantidad: 2, precio: 100.25, descuento_pct: 10, impuesto_id: null, impuesto_tasa: 18, medico_id: null, cita: false };
+  const venta = { id: 0, uuid: crypto.randomUUID(), tipo: 'factura', cliente: { tipo: 'contacto', id: c, nombre: contacto.nombre, rnc: '', correo: contacto.correo, telefono: contacto.telefono, tipo_ncf: 'B02', dias_credito: 30 },
+    fecha, vence: fecha, ncf_tipo_id: null, moneda: 'DOP', notas: 'N303 venta', lineas: [linea] };
+  const v = await s.enviar('ventas/guardar', venta);
+  expect(sql(`SELECT concat_ws('|', contacto_id, cliente_correo, cliente_telefono, vence, notas, total::float) FROM ventas.documentos WHERE id = ${v.id}`))
+    .toBe(`${c}|${contacto.correo}|${contacto.telefono}|${fecha}|N303 venta|212.93`);
+  await s.enviar('ventas/guardar', { ...venta, uuid: crypto.randomUUID(), lineas: [{ ...linea, precio: 'cien' }] }, 400);
+  await s.enviar('ventas/anular', { id: v.id, motivo: '', nota: '', con_cobros: false });
+
+  const ars = (await s.enviar('seguros/guardar', { nombre: `N303 ARS ${marca}`, rnc: '', publica: true, telefono: '809-555-0304', correo: 'ars@prueba.test', glosa_asume: 'paciente', notas: 'N303', activa: true })).id as number;
+  expect(sql(`SELECT concat_ws('|', publica, telefono, correo, glosa_asume, notas, activa) FROM finanzas.ars WHERE id = ${ars}`)).toBe('t|809-555-0304|ars@prueba.test|paciente|N303|t');
+  const categoria = await s.enviar('items/guardar_categoria', { nombre: `N303 ${marca}`, tipo_item: 'servicio' }), unidad = await s.enviar('items/guardar_unidad', { nombre: `N303 ${marca}`, abreviatura: 'est' });
+  const item = (await s.enviar('items/guardar', { nombre: `N303 Estudio ${marca}`, tipo_item: 'servicio', categoria_id: categoria.id, unidad_id: unidad.id, precio_venta: 1000, costo: 0, activo: true })).id as number;
+  await s.enviar('seguros/tarifas', { ars_id: ars, plan: '', tarifas: [{ item_id: item, tipo: 'monto', valor: 850.5, requiere_autorizacion: true }] });
+  expect(sql(`SELECT concat_ws('|', item_id, tipo, valor::float, requiere_autorizacion) FROM finanzas.ars_tarifas WHERE ars_id = ${ars} AND deleted_at IS NULL`)).toBe(`${item}|monto|850.5|t`);
+
+  await s.enviar('contabilidad/catalogo', { codigo: marca, nombre: `N303 Concepto ${marca}`, tipo: 'gasto', cuenta_id: 0, restringe: 'cualquiera', requiere_referencia: false, catalogo: 'conceptos', id: 0 });
+  const concepto = (await s.leer('contabilidad/catalogo?cat=conceptos')).items.find((x: { nombre: string }) => x.nombre === `N303 Concepto ${marca}`).id, regla = `n303 ${marca}`;
+  await s.enviar('gasto-express/regla_guardar', { palabra: regla, concepto_id: concepto });
+  const r = (await s.leer('gasto-express/reglas')).reglas.find((x: { palabra: string }) => x.palabra === regla);
+  await s.enviar('gasto-express/regla_borrar', { id: r.id });
+  for (const m of ['ventas', 'seguros', 'contactos', 'gasto-express', 'ecf']) await s.enviar(`${m}/no_existe`, {}, 404);
 });

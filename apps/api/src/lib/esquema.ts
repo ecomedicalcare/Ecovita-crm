@@ -35,6 +35,15 @@ const suelto = z.union([z.string(), z.number()], { error: DATOS_INVALIDOS }).nul
 /** Monto o porcentaje: la pantalla lo manda como número o como texto; vacío = 0. Algo que no es un número se rechaza en vez de guardarse como 0. */
 export const numero = suelto.transform((v) => (v == null || v === '' ? 0 : Number(v))).refine((v) => Number.isFinite(v) && Math.abs(v) <= 1e12, 'Uno de los montos enviados no es un número válido.');
 
+/** Como `numero`, pero si no viene sigue sin venir: el servicio pone su propio valor (por ejemplo, todo el saldo). */
+export const numeroSiViene = z.unknown().transform((v, c) => {
+  if (v == null || v === '') return undefined;
+  const r = numero.safeParse(v);
+  if (r.success) return r.data;
+  c.addIssue({ code: 'custom', message: r.error.issues[0]?.message ?? DATOS_INVALIDOS });
+  return z.NEVER;
+}).optional();
+
 /** Sí o no que puede faltar (el servicio decide qué pasa si no viene). */
 export const siNo = z.boolean({ error: DATOS_INVALIDOS }).nullish();
 
