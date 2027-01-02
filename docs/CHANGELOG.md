@@ -9,6 +9,8 @@
   logo, papelera y plantillas. Un tipo equivocado o un texto enorme responde 400 `datos_invalidos`; los campos no declarados no siguen. Sin migración.
 - N3-03 (segunda parte): Compras, Tesorería y Contabilidad validan cada acción con su esquema (`modulos/<módulo>/esquemas.ts`, `porAccion`).
   Un monto que no es un número responde 400 en vez de guardarse como 0. El extracto del banco de más de 2 millones de letras se rechaza en vez de cortarse. Flujo `94-finanzas-esquemas`.
+- N3-03 (tercera parte): Ventas (con el POS y la caja), Seguros, Contactos, Gasto Express y e-CF validan cada acción con su esquema.
+  `numeroSiViene` deja sin valor lo que no se manda (el pago de un lote sin monto sigue cobrando el saldo). Sin migración.
 
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).

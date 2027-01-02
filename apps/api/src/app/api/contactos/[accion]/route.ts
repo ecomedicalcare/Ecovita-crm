@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
+import { esquemasContactos } from '@/modulos/maestros/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { listarContactos } from '@/modulos/maestros/contactos';
 import { estadoCuenta, estadoCuentaCsv } from '@/modulos/maestros/estadoCuenta';
@@ -26,8 +29,7 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
 });
 
 export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = porAccion(esquemasContactos, accion, await leerObjeto(req, 100_000)), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = { guardar: () => guardarContacto(q, i, p), accion: () => accionContacto(q, i, p), importar_empresas: () => importarEmpresas(q, p), credito: () => aprobarCredito(q, i, p) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion]());
+  return json(await w[accion]!());
 });

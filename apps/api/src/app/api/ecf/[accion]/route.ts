@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
+import { esquemasEcf } from '@/modulos/fiscal/ecf/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { estadoEcf } from '@/modulos/fiscal/ecf/estado';
 import { guardarClaveApi, quitarSecreto, subirCertificado } from '@/modulos/fiscal/ecf/guardar';
@@ -29,10 +32,9 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
     const f = await req.formData().catch(() => null);
     return json(await subirCertificado(q, (f?.get('archivo') as File | null) ?? null, String(f?.get('clave') ?? ''), p));
   }
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = porAccion(esquemasEcf, accion, await leerObjeto(req));
   const w: Record<string, () => Promise<unknown>> = { clave_api: () => guardarClaveApi(q, String(i.clave ?? ''), p), quitar: () => quitarSecreto(q, String(i.que ?? ''), p),
     verificar: () => verificarEcf(q, p), activar: () => cambiarModo(q, true, p), desactivar: () => cambiarModo(q, false, p),
     cert_paso: () => marcarPaso(q, i, p), cert_ambiente: () => cambiarAmbiente(q, String(i.ambiente ?? ''), p) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion]());
+  return json(await w[accion]!());
 });
