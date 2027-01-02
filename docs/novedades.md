@@ -16,6 +16,8 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 1-ene-2027
+- Mejora · Asistente de IA: en modo claro, el icono del asistente se ve un poco más oscuro y con más color para que se
+  distinga bien sobre el fondo.
 - Nuevo · Papelera: el superadministrador puede borrar para siempre uno o varios elementos, y vaciar de una vez los que ya pasaron su
   plazo. Pide escribir el nombre (o BORRAR) y la contraseña. Lo atendido, emitido o firmado se conserva 5 años; lo cobrado o
   facturado y las evaluaciones anuladas no se borran nunca.
