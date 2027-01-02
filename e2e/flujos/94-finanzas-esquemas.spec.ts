@@ -95,3 +95,47 @@ test('Contactos, Ventas, Seguros y Gasto Express guardan todo lo que mandan sus 
   await s.enviar('gasto-express/regla_borrar', { id: r.id });
   for (const m of ['ventas', 'seguros', 'contactos', 'gasto-express', 'ecf']) await s.enviar(`${m}/no_existe`, {}, 404);
 });
+
+test('Ítems: la ficha completa, y lo que no se manda no se toca', async ({ request }) => {
+  const s = await sesion(request);
+  const cat = await s.enviar('items/guardar_categoria', { nombre: `N303 Fichas ${marca}`, tipo_item: 'servicio' }), uni = await s.enviar('items/guardar_unidad', { nombre: `N303 Fichas ${marca}`, abreviatura: 'est' });
+  const ficha = { id: 0, nombre: `N303 Ficha ${marca}`, tipo_item: 'servicio', descripcion: 'N303 descripción', categoria_id: cat.id, subcategoria_id: 0, unidad_id: uni.id, marca: 'M3', sku: 'SKU3', codigo_barra: 'B3',
+    referencia: 'R3', precio: '2500.5', itbis_pct: 18, duracion_minutos: '30', stock_actual: 0, stock_minimo: 0, costo_promedio: 0, cuenta_compra_id: null, cuenta_venta_id: null, cuenta_costo_id: null, estatus: 'activo' };
+  const id = (await s.enviar('items/guardar', { ...ficha, requiere_cita: true, web_visible: true, web_categoria: 'N303 web', web_preparacion: 'En ayunas', web_destacado: true })).id as number;
+  const ver = () => sql(`SELECT concat_ws('|', descripcion, marca, sku, codigo_barra, referencia, precio::float, itbis_pct::float, duracion_minutos, requiere_cita, web_visible, web_categoria, web_preparacion, web_destacado) FROM finanzas.items WHERE id = ${id}`);
+  const todo = 'N303 descripción|M3|SKU3|B3|R3|2500.5|18|30|t|t|N303 web|En ayunas|t';
+  expect(ver()).toBe(todo);
+  await s.enviar('items/guardar', { ...ficha, id }); // sin los campos de la reserva en línea: se quedan como estaban
+  expect(ver()).toBe(todo);
+  await s.enviar('items/guardar_masivo', { cambios: [{ id, nombre: ficha.nombre, categoria_id: cat.id, subcategoria_id: 0, unidad_id: uni.id, precio: 99.5, estatus: 'activo' }] });
+  await s.enviar('items/importar', { filas: [{ id, codigo: '', nombre: ficha.nombre, categoria: `N303 Fichas ${marca}`, subcategoria: '', unidad: `N303 Fichas ${marca}`, precio: '1,250.50', estatus: 'activo' }] });
+  expect(sql(`SELECT precio::float FROM finanzas.items WHERE id = ${id}`)).toBe('1250.5');
+  await s.enviar('items/guardar', { ...ficha, id, precio: 'mil' }, 400);
+  await s.enviar('items/eliminar', { ids: [id], motivo: 'N303' });
+  await s.enviar('items/no_existe', {}, 404);
+});
+
+test('Inventario: artículo, entrada, conteo y orden de compra', async ({ request }) => {
+  const s = await sesion(request);
+  const articulo = { nombre: `N303 Guante ${marca}`, categoria: 'Material Gastable', codigo: '', area: 'N303 área', unidad: 'caja', presentacion: 'x100', marca: 'M3', stock_inicial: '10', stock_minimo: '2', stock_maximo: '',
+    costo_unitario: '12.5', ubicacion: 'E1', proveedor: 'N303', lote: '', fecha_vencimiento: '', codigo_barras: marca, estatus: 'activo', descripcion: 'N303', notas: 'N303 nota', id: 0 };
+  const a = (await s.enviar('inventario/guardar_articulo', articulo)).id as number;
+  const ver = () => sql(`SELECT concat_ws('|', area, unidad, presentacion, stock_actual::float, stock_minimo::float, coalesce(stock_maximo::text, 'sin'), costo_unitario::float, ubicacion, codigo_barras, notas) FROM inventario.articulos WHERE id = ${a}`);
+  expect(ver()).toBe(`N303 área|caja|x100|10|2|sin|12.5|E1|${marca}|N303 nota`);
+  await s.enviar('inventario/guardar_articulo', { ...articulo, id: a, stock_minimo: 'dos' }, 400);
+
+  const almacen = Number(sql(`SELECT id FROM inventario.almacenes WHERE tipo = 'central' AND deleted_at IS NULL LIMIT 1`));
+  const linea = { articulo_id: a, cantidad: 5, costo_unitario: '', lote: '', vencimiento: '' };
+  await s.enviar('inventario/registrar', { doc: { tipo: 'entrada', subtipo: 'compra', referencia: 'N303-F', proveedor: 'N303', area_destino: '', receptor_nombre: '', notas: 'N303 entrada', almacen_id: almacen }, lineas: [linea] });
+  expect(ver()).toContain('|15|2|sin|12.5|'); // sin costo escrito: el costo no baja a 0
+  await s.enviar('inventario/aplicar_conteo', { notas: 'N303', almacen_id: almacen, lineas: [{ articulo_id: a, contado: 14, esperado: 15 }] });
+  expect(ver()).toContain('|14|2|sin|12.5|');
+
+  const pv = (await s.enviar('inventario/guardar_proveedor', { id: 0, nombre: `N303 Prov ${marca}`, nombre_comercial: '', rnc: '', telefono: '809-555-0305', correo: '', direccion: 'Calle 5', persona_contacto: 'Encargo', dias_credito: 15, notas: 'N303', activo: true })).id as number;
+  const o = await s.enviar('inventario/guardar_orden', { id: 0, proveedor_id: pv, almacen_id: almacen, fecha_esperada: fecha, notas: 'N303 orden', lineas: [{ articulo_id: a, cantidad: 3, costo_unitario: 20 }] });
+  await s.enviar('inventario/estado_orden', { id: o.id, accion: 'enviar' });
+  const l = Number(sql(`SELECT id FROM compras.orden_lineas WHERE orden_id = ${o.id}`));
+  await s.enviar('inventario/recibir_orden', { id: o.id, almacen_id: almacen, notas: 'N303', lineas: [{ linea_id: l, cantidad: 3, costo_unitario: 20, lote: 'L3', vencimiento: `${Number(fecha.slice(0, 4)) + 1}-12-31` }] });
+  expect(sql(`SELECT concat_ws('|', o.estado, o.fecha_esperada::date, a.stock_actual::float) FROM compras.ordenes o, inventario.articulos a WHERE o.id = ${o.id} AND a.id = ${a}`)).toBe(`recibida|${fecha}|17`);
+  await s.enviar('inventario/no_existe', {}, 404);
+});

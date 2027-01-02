@@ -35,14 +35,17 @@ const suelto = z.union([z.string(), z.number()], { error: DATOS_INVALIDOS }).nul
 /** Monto o porcentaje: la pantalla lo manda como número o como texto; vacío = 0. Algo que no es un número se rechaza en vez de guardarse como 0. */
 export const numero = suelto.transform((v) => (v == null || v === '' ? 0 : Number(v))).refine((v) => Number.isFinite(v) && Math.abs(v) <= 1e12, 'Uno de los montos enviados no es un número válido.');
 
-/** Como `numero`, pero si no viene sigue sin venir: el servicio pone su propio valor (por ejemplo, todo el saldo). */
-export const numeroSiViene = z.unknown().transform((v, c) => {
-  if (v == null || v === '') return undefined;
-  const r = numero.safeParse(v);
+/** El mismo esquema, pero lo que no viene sigue sin venir: para servicios que solo cambian lo que les llega (`'campo' in i`). */
+export const siViene = <E extends z.ZodType>(esquema: E) => z.unknown().transform((v, c): z.output<E> | undefined => {
+  if (v === undefined) return undefined;
+  const r = esquema.safeParse(v);
   if (r.success) return r.data;
   c.addIssue({ code: 'custom', message: r.error.issues[0]?.message ?? DATOS_INVALIDOS });
   return z.NEVER;
 }).optional();
+
+/** Como `numero`, pero vacío o sin venir queda sin valor: el servicio pone el suyo (por ejemplo, todo el saldo). */
+export const numeroSiViene = z.unknown().transform((v): unknown => (v == null || v === '' ? undefined : v)).pipe(siViene(numero)).optional();
 
 /** Sí o no que puede faltar (el servicio decide qué pasa si no viene). */
 export const siNo = z.boolean({ error: DATOS_INVALIDOS }).nullish();
