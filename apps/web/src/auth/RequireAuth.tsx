@@ -23,7 +23,9 @@ export function RequireAuth({ permiso, soloSuperadmin }: { permiso?: PermisoPedi
   const pasos = usuario?.pasos;
   if (pasos?.cambiarPassword && loc.pathname !== '/cambiar-contrasena') return <Navigate to="/cambiar-contrasena" replace />;
   if (!pasos?.cambiarPassword && pasos?.configurar2fa && loc.pathname !== '/perfil') return <Navigate to="/perfil?configurar_2fa=1#security" replace />;
-  if (!pasos?.cambiarPassword && !pasos?.configurar2fa && pasos?.elegirEmpresa && !empresaElegida() && loc.pathname !== '/empresa')
+  // Recién activados los dos pasos, se queda ahí hasta guardar los códigos de respaldo: solo se enseñan una vez
+  const guardandoCodigos = loc.pathname === '/perfil' && new URLSearchParams(loc.search).get('configurar_2fa') === '1';
+  if (!pasos?.cambiarPassword && !pasos?.configurar2fa && pasos?.elegirEmpresa && !empresaElegida() && loc.pathname !== '/empresa' && !guardandoCodigos)
     return <Navigate to="/empresa" replace state={{ desde: loc.pathname + loc.search }} />;
   // Con una lista basta con tener alguno (p. ej. Contactos: facturas, inventario o contabilidad)
   const ok = !permiso || (typeof permiso === 'string' ? puede(permiso) : permiso.some((x) => puede(x)));

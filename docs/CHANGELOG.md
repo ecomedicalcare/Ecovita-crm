@@ -31,6 +31,11 @@
   HKDF) y `JWT_ACCESS_SECRET_ANTERIOR`, `JWT_REFRESH_SECRET_ANTERIOR`, `MI_CITA_SECRET_ANTERIOR` para cambiar secretos sin sacar a nadie. N3-12 y N8-04, `lib/salida.ts`:
   toda llamada a una dirección de Configuración usa `salir()`. N3-09, `conTope` en `conAuth`. N8-01, `lib/auth/rechazos.ts`. N8-02, tope del padrón.
   N8-03, N4-07 y N2-11. `SALIDA_LOCAL=1` solo en las pruebas. Pruebas `seguridad-claves-salida.test.ts` y flujo 87.
+- Seguridad, quinta parte (migración **194**): dos pasos con 7 días de aviso y módulos delicados (Carlos, 1-ene-2027). La lista vive en `packages/shared/src/modulos-delicados.ts`
+  (web y API): la API la exige en `conAuth` (`acceso/delicados.ts`, 403 `pedir_codigo` o `activar_dos_pasos`) y la web pone `PuertaDelicada` antes de montar la pantalla. El
+  segundo paso se anota por sesión (`seguridad.sesion_dos_pasos`, 12 horas) y el plazo por cuenta (`usuarios.dosfa_plazo`). `superadmin` y `admin` lo necesitan para entrar cuando vence. La
+  migración sube `seg_2fa_obligatorio` si estaba vacío, en `ninguno` o en `superadmin`; no toca `todos`. Al activarlos en la entrada, `RequireAuth` ya no manda a «Seleccionar empresa» antes de enseñar los códigos de respaldo, que salen una sola vez. En las pruebas, la
+  semilla los apaga y `preparar-base.sh` anota la 194. Flujo 93.
 - Papelera pap-1 (solo lectura, sin pantalla todavía): registro `TIPOS_PAPELERA` en `packages/shared/src/papelera.ts` (16
   pestañas, 21 tipos, permisos por pestaña), SQL de cada tipo en `apps/api/src/modulos/papelera/tipos-sql.ts` (protección por
   estado: `expediente`, `plazo_anios`, `ninguna`) y `GET /api/papelera/{resumen,lista,detalle}`. Migración **190**:
