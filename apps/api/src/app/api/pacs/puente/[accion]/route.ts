@@ -1,5 +1,7 @@
 import { datosDicomSchema, estadoPuenteSchema, medidasEquipoSchema } from '@ecovita/shared';
+import { celda, leerCon } from '@/lib/esquema';
 import { HttpError, json, responderError } from '@/lib/http';
+import { z } from 'zod';
 import { permitir } from '@/lib/limites';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { claveDe, puenteDe } from '@/modulos/pacs/puente/clave';
@@ -40,7 +42,7 @@ export async function POST(req: Request, { params }: Ctx) {
       return json(await estadoPuente(pu, zod(estadoPuenteSchema.safeParse(await req.json().catch(() => null)))), SIN_CACHE);
     }
     if (accion === 'vincular') { // pacs-d3: el instalador canjea el código de 10 minutos por la clave del puente
-      const b = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+      const b = await leerCon(req, z.object({ codigo: celda, version: celda })); // N3-03
       return json(await canjearCodigo(b.codigo, b.version, p), SIN_CACHE);
     }
     if (accion === 'medidas') { // pacs-d3c: las medidas del ecógrafo (DICOM SR), ya leídas por el puente

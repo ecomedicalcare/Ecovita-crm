@@ -1,6 +1,9 @@
 import { FILTROS_ITEM0, ORDENES_ITEM, VISTAS_ITEM, type FiltrosItem } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasItems, TOPE_ITEM } from '@/modulos/items/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { itemDet, listarItems, opcionesItems, pulsoItems } from '@/modulos/items/leer';
 import { estatusItems, guardarItem } from '@/modulos/items/guardar';
@@ -37,7 +40,7 @@ export const GET = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) =>
 
 /** POST /api/items/:accion — crear pide «crear ítems»; lo demás, «editar ítems». Todo queda en la bitácora. */
 export const POST = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = porAccion(esquemasItems, accion, await leerObjeto(req, accion === 'guardar' ? TOPE_ITEM : 5_000_000)), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
     guardar: () => guardarItem(q, i, p), estatus: () => estatusItems(q, i, p), eliminar: () => eliminarItems(q, i, p),
     reordenar_codigo: () => reordenarCodigo(q, i, p), clasificar: () => clasificarItems(q, i, p), renumerar: () => renumerarItems(q, p),
@@ -46,6 +49,5 @@ export const POST = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) =
     guardar_unidad: () => guardarUnidad(q, i, p), eliminar_unidad: () => eliminarUnidad(q, i, p), alternar: () => alternarClasif(q, i, p), guardar_prefs: () => guardarPrefs(q, i, p),
     guardar_masivo: () => guardarMasivo(q, i, p), importar: () => importarItems(q, i, p),
   };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await w[accion]!(), SIN_CACHE);
 });

@@ -28,6 +28,9 @@ import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/av
 import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
 import { leerAjustes } from '@/modulos/agenda/avisos/ajustes';
 import { idempotente } from '@/lib/idempotencia';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
+import { esquemasAgenda, TOPE_AGENDA } from '@/modulos/agenda/esquemas';
 import { eventosDe, kpisHoy, pantallaAgenda } from '@/modulos/agenda/pantalla';
 import { enCentro } from '@/modulos/ponche/en-centro';
 
@@ -97,7 +100,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
 
 /** POST /api/agenda/:accion — escrituras (cada una revisa su permiso y queda en la bitácora y el historial de la cita). */
 export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = porAccion(esquemasAgenda, accion, await leerObjeto(req, TOPE_AGENDA)); // N3-03
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {

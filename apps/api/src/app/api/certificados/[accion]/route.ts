@@ -1,6 +1,9 @@
 import { conAuth } from '@/lib/auth/guard';
 import { estadoDiseno, ponerDiseno } from '@/modulos/certificados/diseno';
 import { HttpError, json } from '@/lib/http';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
+import { esquemasCertificados, topeCertificados } from '@/modulos/certificados/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { archivoCrm } from '@/modulos/docmed/archivo';
 import { log, type Quien } from '@/modulos/certificados/comun';
@@ -59,7 +62,7 @@ export const POST = conAuth<P>('puede_ver_certificados', async (req, ctx, { acci
     if (!fd || !(a instanceof File)) throw new HttpError(400, 'Falta el archivo.', 'archivo');
     return json(await apostilla.subir(q, Number(fd.get('id')) || 0, a, p), SIN_CACHE);
   }
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = porAccion(esquemasCertificados, accion, await leerObjeto(req, topeCertificados(accion))); // N3-03
   const w: Record<string, () => Promise<unknown>> = {
     crear: () => crear(q, i, p), emitir: () => emitir(q, i, p), editar: () => editar(q, i, p), anular: () => anular(q, i, p), papelera: () => papelera(q, i, p),
     idioma: () => cambiarIdioma(q, i, p), enviar: () => enviar(q, i, p, new URL(req.url).origin),

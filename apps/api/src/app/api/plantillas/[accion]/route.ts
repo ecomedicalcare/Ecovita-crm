@@ -1,7 +1,9 @@
 import type { PedidoGuardarIm } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
+import { leerCon } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { disenoSchema, guardarPlantillasSchema, TOPE_PLANTILLAS } from '@/modulos/plantillas/esquemas';
 import { datos, guardar, resumen } from '@/modulos/plantillas/servicio';
 import { estadoDisenos, ponerDiseno } from '@/modulos/docmed/diseno';
 import { tienePermiso } from '@ecovita/shared';
@@ -26,9 +28,9 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
 /** POST /api/plantillas/guardar — ajustes y plantillas rápidas juntos, como «Guardar configuración» del CRM. */
 export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   // doc-3 y doc-4a: «Usar el diseño nuevo» de cada tipo (el permiso de su módulo lo revisa ponerDiseno)
-  if (accion === 'diseno') return json(await ponerDiseno({ uid: ctx.usuarioId, claims: ctx.claims }, ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, peticionDe(req)), SIN_CACHE);
+  if (accion === 'diseno') return json(await ponerDiseno({ uid: ctx.usuarioId, claims: ctx.claims }, await leerCon(req, disenoSchema), peticionDe(req)), SIN_CACHE);
   if (accion !== 'guardar') throw new HttpError(404, 'Acción no reconocida.', 'accion');
   if (!tienePermiso(ctx.claims.permisos, ctx.claims.rol, 'puede_cfg_indicaciones')) throw new HttpError(403, 'No tienes permiso para esta acción.', 'sin_permiso');
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as PedidoGuardarIm;
+  const i = (await leerCon(req, guardarPlantillasSchema, TOPE_PLANTILLAS)) as PedidoGuardarIm;
   return json(await guardar({ uid: ctx.usuarioId, claims: ctx.claims }, i, peticionDe(req)), SIN_CACHE);
 });

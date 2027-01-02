@@ -1,8 +1,11 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { GET as LEER, POST as ESCRIBIR, PERMISO_ENTRADA, filtrosDe } from '@/modulos/pacs/acciones';
 import type { Quien } from '@/modulos/pacs/comun';
+import { esquemasPacs, TOPE_ENVIO_PACS } from '@/modulos/pacs/esquemas';
 import { verArchivo } from '@/modulos/pacs/imagenes/ver';
 import { verSinAsignar } from '@/modulos/pacs/puente/bandeja';
 import { csv } from '@/modulos/pacs/lista/csv';
@@ -46,7 +49,7 @@ export const POST = conAuth<P>(PERMISO_ENTRADA, async (req, ctx, { accion }) => 
   }
   const f = ESCRIBIR[accion], vivo = accion === 'ia_chat_vivo';
   if (!f && !vivo) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = porAccion(esquemasPacs, accion, await leerObjeto(req, accion === 'enviar' ? TOPE_ENVIO_PACS : 8_000_000));
   if (vivo || !f) return chatVivo(q, i, p); // la respuesta de la IA, por partes
   return json(await f(i, { q, p, origen: new URL(req.url).origin }), SIN_CACHE);
 });

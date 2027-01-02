@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { celda, exigirEsquema } from '@/lib/esquema';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -90,7 +92,8 @@ async function ejecutar(c: Cliente, plan: Plan) {
   }
 }
 
-export async function borrarPacientePrueba(q: Quien, i: Record<string, unknown>, p: Peticion) {
+export async function borrarPacientePrueba(q: Quien, cuerpo: unknown, p: Peticion) {
+  const i = exigirEsquema(z.object({ id: celda, nombre: celda }), cuerpo); // N3-03
   if (q.claims.rol !== 'superadmin') throw err('Solo el superadministrador puede borrar pacientes para siempre.', 403, 'sin_permiso');
   const id = Number(i.id) || 0, escrito = String(i.nombre ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
   if (!id) throw err('Falta el paciente.');

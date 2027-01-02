@@ -26,6 +26,9 @@ vi.mock('../src/modulos/certificados/leer', () => ({ DESDE_MED: '', SQL_MEDICO: 
 vi.mock('../src/modulos/certificados/detalle', () => ({ TIPO: {} }));
 vi.mock('../src/modulos/docmed/tipos', () => ({ tiposDoc: vi.fn(async () => []) }));
 // La ruta importa con «@/»: se le dan los archivos reales
+vi.mock('@/lib/cuerpo', async () => await import('../src/lib/cuerpo'));
+vi.mock('@/lib/esquema', async () => await import('../src/lib/esquema'));
+vi.mock('@/modulos/consultorio/esquemas', async () => await import('../src/modulos/consultorio/esquemas'));
 vi.mock('@/modulos/acceso/peticion', async () => await import('../src/modulos/acceso/peticion'));
 vi.mock('@/modulos/historia/comun', async () => await import('../src/modulos/historia/comun'));
 vi.mock('@/modulos/consultorio/atender', async () => await import('../src/modulos/consultorio/atender'));

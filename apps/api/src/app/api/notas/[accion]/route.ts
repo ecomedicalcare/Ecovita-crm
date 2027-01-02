@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasNotas } from '@/modulos/notas/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { leerYAnotar } from '@/modulos/acceso/vistas-clinicas';
 import { filtrosDe } from '@/modulos/notas/comun';
@@ -35,9 +38,8 @@ export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accio
 
 /** POST /api/notas/:accion — guardar, firmar, adenda, anular y papelera (cada acción revisa su permiso y queda en la bitácora). */
 export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = porAccion(esquemasNotas, accion, await leerObjeto(req, 5_000_000)), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = { anular: () => anularNota(q, i, p), eliminar: () => eliminarNotas(q, i, p),
     guardar: () => guardarNota(q, i as unknown as GuardarNota, p), pdf: () => pdfNotas(q, i, p), firmar: () => firmarNota(q, Number(i.id) || 0, p), adenda: () => adendaNota(q, i, p) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await w[accion]!(), SIN_CACHE);
 });

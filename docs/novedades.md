@@ -24,6 +24,7 @@
   cuenta eliminada se ven los permisos que recupera.
 - Nuevo · ARS: se puede eliminar una ARS creada por error o repetida. Si ya tiene pacientes, citas o reclamos, se desactiva.
 - Mejora · Médico-legales: al enviar un documento a la papelera puedes escribir el motivo.
+- Arreglo · Papelera: al buscar enseguida de cambiar de pestaña, la búsqueda ya no vuelve sola a «Todo».
 
 ## 1-ene-2027
 - Mejora · Asistente de IA: en modo claro, el icono del asistente se ve un poco más oscuro y con más color para que se

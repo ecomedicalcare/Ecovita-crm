@@ -1,4 +1,5 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
 import { HttpError, json } from '@/lib/http';
 import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
 import { peticionDe } from '@/modulos/acceso/peticion';
@@ -34,7 +35,7 @@ const DEFINITIVAS = { borrar, vaciar, borrar_paciente_prueba: borrarPacientePrue
 export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   const definitiva = Object.hasOwn(DEFINITIVAS, accion) ? DEFINITIVAS[accion as keyof typeof DEFINITIVAS] : null;
   if (accion !== 'restaurar' && !definitiva) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = await leerObjeto(req, 300_000);
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   if (!definitiva) return json(await restaurar(q, i, peticionDe(req)), SIN_CACHE);
   exigirSuper(q);
