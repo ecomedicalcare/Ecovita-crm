@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasVademecum, TOPE_LISTA } from '@/modulos/vademecum/esquemas';
 import { tienePermiso } from '@ecovita/shared';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { duplicado, exportar, ficha, listar, resumen } from '@/modulos/vademecum/leer';
@@ -28,7 +31,7 @@ export const GET = conAuth<P>('puede_ver_vademecum', async (req, ctx, { accion }
 
 /** POST /api/vademecum/:accion — escrituras (puede_gestionar_vademecum), cada una en la bitácora. */
 export const POST = conAuth<P>('puede_gestionar_vademecum', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = porAccion(esquemasVademecum, accion, await leerObjeto(req, accion === 'importar' ? TOPE_LISTA : 500_000));
   const p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
     guardar: () => guardar(ctx.usuarioId, i, p),
@@ -36,6 +39,5 @@ export const POST = conAuth<P>('puede_gestionar_vademecum', async (req, ctx, { a
     reactivar: () => estado(ctx.usuarioId, i, true, p),
     importar: () => importar(ctx.usuarioId, i, p),
   };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await w[accion]!(), SIN_CACHE);
 });

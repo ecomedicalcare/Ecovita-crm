@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
+import { esquemasGasto } from '@/modulos/gastoexpress/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { clasificarGx, descartarGx, interpretarGx, leerGx, reglaBorrarGx, reglaGuardarGx, reglasGx, resumenGx } from '@/modulos/gastoexpress/acciones';
 import { verComprobante } from '@/modulos/gastoexpress/comprobante';
@@ -36,9 +39,8 @@ export const POST = conAuth<P>('puede_usar_gasto_express', async (req, ctx, { ac
     if (a.size > 8 * 1024 * 1024) throw new HttpError(413, 'La foto pesa más de 8 MB.', 'archivo');
     return json(await leerGx(q, Buffer.from(await a.arrayBuffer()), p));
   }
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const crudo = await leerObjeto(req, 200_000), i = porAccion(esquemasGasto, accion, crudo);
   const w: Record<string, () => Promise<unknown>> = { interpretar: () => interpretarGx(q, i, p), clasificar: () => clasificarGx(q, i), descartar: () => descartarGx(q, i),
     guardar: () => guardarGx(q, i, p), regla_guardar: () => reglaGuardarGx(q, i, p), regla_borrar: () => reglaBorrarGx(q, i, p) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await idempotente(req, ctx.usuarioId, `gasto-express.${accion}`, i, w[accion])); // fin-14b
+  return json(await idempotente(req, ctx.usuarioId, `gasto-express.${accion}`, crudo, w[accion]!)); // fin-14b
 });

@@ -1,6 +1,9 @@
 import { enviarEcfAhora, xmlEcfDoc } from '@/modulos/fiscal/ecf/documento';
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
+import { esquemasVentas, TOPE_ENVIO } from '@/modulos/ventas/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { abrirCaja, estadoCaja } from '@/modulos/ventas/caja';
 import { aprobarCaja, cerrarCaja, reabrirCaja } from '@/modulos/ventas/cajaCierre';
@@ -51,14 +54,13 @@ export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion })
 });
 
 export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
-  const crudo = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
-  const i = IDS_POST[accion] ? await resolverIds(q, crudo, IDS_POST[accion], p) : crudo;
+  const crudo = await leerObjeto(req, accion === 'enviar' ? TOPE_ENVIO : 500_000), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = porAccion(esquemasVentas, accion, IDS_POST[accion] ? await resolverIds(q, crudo, IDS_POST[accion], p) : crudo); // N3-03
   const w: Record<string, () => Promise<unknown>> = { // flu-1 / H6: la cita solo la pone el servidor (facturarCita); ag-4 / H9: UUID del editor
     guardar: () => guardarDesdeEditor(q, i, p), emitir: () => emitirVenta(q, Number(i.id) || 0, p),
     convertir: () => convertirCotizacion(q, Number(i.id) || 0, p), cobrar: () => cobrarVenta(q, i, p), anular_cobro: () => anularCobro(q, i, p), nota_credito: () => emitirNotaCredito(q, i, p), ecf_reemitir: () => reemitirEcf(q, i, p), anular: () => anularVenta(q, i, p),
     enviar: () => enviarVenta(q, i, p, new URL(req.url).origin), caja_abrir: () => abrirCaja(q, i, p), caja_cerrar: () => cerrarCaja(q, i, p), caja_reabrir: () => reabrirCaja(q, i, p), caja_aprobar: () => aprobarCaja(q, i, p), ecf_enviar: () => enviarEcfAhora(q, Number(i.id) || 0, p),
     pos_vender: () => venderPos(q, i, p), pos_equipo_registrar: () => registrarEquipo(q, i, p), pos_equipo_revocar: () => revocarEquipo(q, i, p),
     pos_bloques: () => pedirBloques(q, i, p), pos_subir: () => subirVenta(q, i, p), pos_pulso: () => pulsoEquipo(q, i) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await idempotente(req, ctx.usuarioId, `ventas.${accion}`, crudo, w[accion])); // fin-14b (la huella, del cuerpo tal como llegó)
+  return json(await idempotente(req, ctx.usuarioId, `ventas.${accion}`, crudo, w[accion]!)); // fin-14b (la huella, del cuerpo tal como llegó)
 });

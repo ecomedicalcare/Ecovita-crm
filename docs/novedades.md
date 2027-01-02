@@ -20,6 +20,7 @@
   de la conversación del paciente, y se ve si alguno no salió.
 - Nuevo · Comunicación: si una persona escribe por WhatsApp y también por Instagram o Messenger, se pueden unir sus conversaciones para
   leerlas juntas. Se elige por dónde contestar y se pueden separar.
+- Arreglo · Papelera: al buscar enseguida de cambiar de pestaña, la búsqueda ya no vuelve sola a «Todo».
 
 ## 1-ene-2027
 - Mejora · Asistente de IA: en modo claro, el icono del asistente se ve un poco más oscuro y con más color para que se

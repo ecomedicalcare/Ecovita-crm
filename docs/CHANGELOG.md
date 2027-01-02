@@ -12,6 +12,21 @@
 - Auditoría de seguridad, N3-03 (primera parte): `lib/esquema.ts` (`leerCon`, `exigirEsquema`) lee el cuerpo con tope y lo valida con
   Zod. Lo usan `auth/*`, `perfil/*`, `preferencias`, `marco`, `publico/espera`, `dashboard/exportar`, la foto de usuario y, de Empresas,
   logo, papelera y plantillas. Un tipo equivocado o un texto enorme responde 400 `datos_invalidos`; los campos no declarados no siguen. Sin migración.
+- N3-03 (segunda parte): Compras, Tesorería y Contabilidad validan cada acción con su esquema (`modulos/<módulo>/esquemas.ts`, `porAccion`).
+  Un monto que no es un número responde 400 en vez de guardarse como 0. El extracto del banco de más de 2 millones de letras se rechaza en vez de cortarse. Flujo `94-finanzas-esquemas`.
+- N3-03 (tercera parte): Ventas (con el POS y la caja), Seguros, Contactos, Gasto Express y e-CF validan cada acción con su esquema.
+  `numeroSiViene` deja sin valor lo que no se manda (el pago de un lote sin monto sigue cobrando el saldo). Sin migración.
+- N3-03 (cuarta parte): Inventario e Ítems. `siViene` conserva lo que la pantalla no manda (la sala, la reserva en línea y el mapeo de
+  un ítem no se tocan), y un costo o un contado vacío no se guarda como 0. Sin migración.
+- N3-03 (quinta parte): Configuración, Empresa, Reportes, Vademécum y el ticket de Visitas. Los `ajustes` siguen llegando solo con lo que
+  cambió (`z.record`, con tope de claves). Flujo `95-configuracion-esquemas`. Sin migración.
+- N3-03 (sexta parte): Consultorio, Recetas y Órdenes, y Notas de evolución. Una casilla que la pantalla no manda cuenta como «no» en vez de
+  dar error (`marcada`). Sin migración.
+- N3-03 (séptima parte): Evaluación médica, Médico-legales, Reporte de salud y PACS. Al borrar «todo lo filtrado», un filtro que el esquema no
+  conozca llega igual al servicio: quitarlo en silencio ampliaría lo que se borra. Flujo `96-clinicos-esquemas`. Sin migración.
+- N3-03 (octava parte): Agenda, Certificados, Avisos, Conversaciones, Plantillas, las ausencias del médico, el borrado de pacientes de prueba y el código del
+  puente PACS, que validaban solo en parte. Flujo `97-agenda-certificados-esquemas`. Sin migración.
+- Papelera: buscar en los 300 ms siguientes a cambiar de pestaña perdía la pestaña (el filtro partía de una dirección vieja); el flujo 91 fallaba 1 de cada 8 veces.
 
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).

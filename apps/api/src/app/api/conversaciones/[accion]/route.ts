@@ -1,10 +1,13 @@
 import { idDe } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { exigirEsquema } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
 import { idempotente } from '@/lib/idempotencia';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { asignar, cambiar, contestarPersona, etiquetar, mandarPlantilla, ponerNota, quitarNota } from '@/modulos/conversaciones/acciones';
 import { abrir, listar } from '@/modulos/conversaciones/bandeja';
+import { cambiarChatSchema, quitarNotaSchema, rapidasSchema } from '@/modulos/conversaciones/esquemas';
 import { ficha } from '@/modulos/conversaciones/ficha';
 import { resumir, sugerir } from '@/modulos/conversaciones/ia';
 import { leerPlantillas } from '@/modulos/conversaciones/plantillas';
@@ -32,10 +35,10 @@ export const GET = conAuth<P>('puede_atender_conversaciones', async (req, ctx, {
 
 /** POST /api/conversaciones/{contestar|plantilla|tomar|devolver|atendida|asignar|etiquetar|nota|nota_quitar|unir|separar|rapidas|sugerir|resumir} — cada una queda en la bitácora. */
 export const POST = conAuth<P>('puede_atender_conversaciones', async (req, ctx, { accion }) => {
-  const i = (await req.json().catch(() => ({}))) as unknown, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
-  const w: Record<string, () => Promise<unknown>> = { contestar: () => contestarPersona(q, i, p), plantilla: () => mandarPlantilla(q, i, p), rapidas: () => guardarRapidas(q, i, p),
-    tomar: () => cambiar(q, 'tomar', i, p), devolver: () => cambiar(q, 'devolver', i, p), atendida: () => cambiar(q, 'atendida', i, p), asignar: () => asignar(q, i, p), etiquetar: () => etiquetar(q, i, p),
-    nota: () => ponerNota(q, i, p), nota_quitar: () => quitarNota(q, i, p), unir: () => unir(q, i, p), separar: () => separar(q, i, p), sugerir: () => sugerir(q, i, p), resumir: () => resumir(q, i, p) };
+  const i = await leerObjeto(req, 300_000), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const w: Record<string, () => Promise<unknown>> = { contestar: () => contestarPersona(q, i, p), plantilla: () => mandarPlantilla(q, i, p), rapidas: () => guardarRapidas(q, exigirEsquema(rapidasSchema, i), p),
+    tomar: () => cambiar(q, 'tomar', exigirEsquema(cambiarChatSchema, i), p), devolver: () => cambiar(q, 'devolver', exigirEsquema(cambiarChatSchema, i), p), atendida: () => cambiar(q, 'atendida', exigirEsquema(cambiarChatSchema, i), p), asignar: () => asignar(q, i, p), etiquetar: () => etiquetar(q, i, p),
+    nota: () => ponerNota(q, i, p), nota_quitar: () => quitarNota(q, exigirEsquema(quitarNotaSchema, i), p), unir: () => unir(q, i, p), separar: () => separar(q, i, p), sugerir: () => sugerir(q, i, p), resumir: () => resumir(q, i, p) };
   if (!Object.hasOwn(w, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   // Un envío repetido por la red no le llega dos veces al paciente
   return json(await (accion === 'contestar' || accion === 'plantilla' ? idempotente(req, ctx.usuarioId, `conversaciones.${accion}`, i, w[accion]!) : w[accion]!()), SIN_CACHE);

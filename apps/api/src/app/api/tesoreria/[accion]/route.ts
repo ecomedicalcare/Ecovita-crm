@@ -1,6 +1,9 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { TOPE_EXTRACTO, esquemasTesoreria } from '@/modulos/tesoreria/esquemas';
 import { accionCuenta, catalogoTes, guardarCuenta, paginaTes } from '@/modulos/tesoreria/cuentas';
 import { cuentasPorCobrar, cuentasPorPagar } from '@/modulos/tesoreria/antiguedad';
 import { accionGasto, guardarGasto, listarGastos } from '@/modulos/tesoreria/gastos';
@@ -30,13 +33,12 @@ export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accio
 });
 
 export const POST = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const crudo = await leerObjeto(req, TOPE_EXTRACTO), i = porAccion(esquemasTesoreria, accion, crudo), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = { guardar: () => guardarCuenta(q, i, p), accion: () => accionCuenta(q, i, p), mov: () => registrarMov(q, i, p),
     contabilizar: () => contabilizarMov(q, i, p), transferir: () => transferir(q, i, p),
     gasto: () => guardarGasto(q, i, p), gasto_accion: () => accionGasto(q, i, p),
     extracto_previa: async () => previaExtracto(q, i), conciliar: () => crearConciliacion(q, i, p), conciliacion_accion: () => cerrarConciliacion(q, i, p),
     conciliacion_linea: () => accionLinea(q, i, p), conciliacion_auto: () => reEmparejar(q, i),
     tasa: () => guardarTasa(q, i, p), tasa_borrar: () => borrarTasa(q, i, p) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await idempotente(req, ctx.usuarioId, `tesoreria.${accion}`, i, w[accion])); // fin-14b
+  return json(await idempotente(req, ctx.usuarioId, `tesoreria.${accion}`, crudo, w[accion]!)); // fin-14b
 });

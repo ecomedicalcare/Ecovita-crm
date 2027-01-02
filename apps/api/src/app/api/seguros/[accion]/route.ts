@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
+import { esquemasSeguros, TOPE_LOTE } from '@/modulos/seguros/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { guardarArs, listarArs, segurosDe } from '@/modulos/seguros/ars';
 import { guardarTarifas, planesDe, tarifasDe } from '@/modulos/seguros/tarifas';
@@ -32,19 +35,16 @@ export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion })
 });
 
 export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
-  const crudo = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims };
-  const i = accion === 'lote_envio' || accion === 'lote_pago' ? await idsLote(q, crudo, peticionDe(req)) : crudo;
-  if (accion === 'tarifas') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, () => guardarTarifas(q, i, peticionDe(req)))); // fin-9b
-  if (accion === 'lote') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, () => crearLote(q, i, peticionDe(req)))); // fin-9c
-  if (accion === 'lote_envio') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, () => enviarLote(q, i, peticionDe(req)))); // fin-9e
-  if (accion === 'lote_pago') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, () => pagarLote(q, i, peticionDe(req)))); // fin-9d
-  if (accion !== 'guardar') throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, () => guardarArs(q, i, peticionDe(req))));
+  const crudo = await leerObjeto(req, accion === 'lote_envio' ? TOPE_LOTE : 500_000), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = porAccion(esquemasSeguros, accion, accion === 'lote_envio' || accion === 'lote_pago' ? await idsLote(q, crudo, p) : crudo); // N3-03
+  const w: Record<string, () => Promise<unknown>> = { guardar: () => guardarArs(q, i, p), tarifas: () => guardarTarifas(q, i, p), lote: () => crearLote(q, i, p),
+    lote_envio: () => enviarLote(q, i, p), lote_pago: () => pagarLote(q, i, p) };
+  return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, w[accion]!)); // fin-9b a fin-9e
 });
 
 /** fin-14c: el lote y los reclamos de sus glosas, por su id público y con el alcance del usuario. */
 async function idsLote(q: { uid: number; claims: Parameters<typeof idInterno>[0]['claims'] }, i: Record<string, unknown>, p: ReturnType<typeof peticionDe>) {
   const r = await resolverIds(q, i, { lote_id: 'lote_ars' }, p);
-  if (Array.isArray(i.glosas)) r.glosas = await Promise.all((i.glosas as Record<string, unknown>[]).map(async (g) => ({ ...g, reclamo_id: await idInterno(q, 'reclamo_ars', g.reclamo_id, p) })));
+  if (Array.isArray(i.glosas)) r.glosas = await Promise.all((i.glosas as Record<string, unknown>[]).map(async (g) => ({ ...g, reclamo_id: await idInterno(q, 'reclamo_ars', g?.reclamo_id, p) })));
   return r;
 }
