@@ -1,6 +1,9 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { esquemasContabilidad } from '@/modulos/contabilidad/esquemas';
 import { accionAsiento, guardarAsiento } from '@/modulos/contabilidad/asientoEscribir';
 import { leerAsiento, listarAsientos } from '@/modulos/contabilidad/asientos';
 import { accionCatalogo, guardarCatalogo, listarCatalogo } from '@/modulos/contabilidad/catalogos';
@@ -45,13 +48,12 @@ export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accio
 });
 
 export const POST = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accion }) => {
-  const crudo = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
-  const i = accion === 'asiento' || accion === 'asiento_accion' ? await resolverIds(q, crudo, { id: 'asiento' }, p) : crudo; // fin-14c
+  const crudo = await leerObjeto(req, 2_000_000), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = porAccion(esquemasContabilidad, accion, accion === 'asiento' || accion === 'asiento_accion' ? await resolverIds(q, crudo, { id: 'asiento' }, p) : crudo); // fin-14c
   const w: Record<string, () => Promise<unknown>> = { cuenta: () => guardarCuenta(q, i, p), cuenta_accion: () => accionCuenta(q, i, p), catalogo_base: () => cargarCatalogoBase(q, p),
     asiento: () => guardarAsiento(q, i, p), asiento_accion: () => accionAsiento(q, i, p), catalogo: () => guardarCatalogo(q, i, p), catalogo_accion: () => accionCatalogo(q, i, p),
     periodo_fiscal: () => fiscalGuardar(q, i, p), periodo: () => contableGuardar(q, i, p), periodo_eliminar: () => periodoEliminar(q, i, p), periodo_generar: () => periodosGenerar(q, i, p),
     periodo_siguiente: () => periodoSiguiente(q, i, p), periodo_accion: () => accionPeriodo(q, i, p), cierre_anual: () => aplicarCierre(q, Number(i.id) || 0, p),
     cierre_anual_revertir: () => revertirCierre(q, Number(i.id) || 0, i.motivo, p), alerta_descartar: () => descartarAlerta(q, i, p), ventas_contabilizar: () => contabilizarVentas(q, p) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await idempotente(req, ctx.usuarioId, `contabilidad.${accion}`, crudo, w[accion])); // fin-14b
+  return json(await idempotente(req, ctx.usuarioId, `contabilidad.${accion}`, crudo, w[accion]!)); // fin-14b
 });
