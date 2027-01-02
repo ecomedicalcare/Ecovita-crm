@@ -10,9 +10,10 @@ import { registrarLog } from '../perfil/registro';
 import { tareaRecepcion } from '../recepcion/mensaje';
 import { permitir } from '@/lib/limites';
 import { cuentaDe, enviadosMes, topeMes } from './ajustes';
-import { NO_ESTA, abrir, personasChat } from './bandeja';
+import { abrir, personasChat } from './bandeja';
 import { SIN_CITA, cargar, mandar, soltar } from './datos';
 import type { Saliente } from './formato';
+import { NO_ESTA } from './hilo';
 import { ajustesBandeja } from './panel';
 import { leerPlantillas } from './plantillas';
 import { anunciar } from './vivo';
@@ -27,7 +28,7 @@ const anotar = (q: Quien, accion: string, id: number, que: string, p: Peticion) 
 /** El cambio se ve en todas las pantallas y en la campana. */
 const listo = (mensaje: string) => { olvidarContadores(); anunciar(); return { ok: true as const, mensaje }; };
 
-const ultimoVisto = (d: DetalleConversacion) => d.mensajes.filter((m) => m.autor === 'paciente').at(-1)?.id ?? 0;
+const ultimoVisto = (d: DetalleConversacion) => d.mensajes.filter((m) => m.autor === 'paciente' && m.canal === d.canal).at(-1)?.id ?? 0;
 async function mandarPersona(q: Quien, d: DetalleConversacion, m: Saliente, p: Peticion, que: string, visto = 0) {
   const c = await cargar(d.id), cuenta = c && (await cuentaDe(c.canal));
   if (!c) throw NO_ESTA();

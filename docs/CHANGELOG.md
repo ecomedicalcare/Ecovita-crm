@@ -4,6 +4,11 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 2-ene-2027
+- Comunicación, ronda 3 «Todo en el mismo hilo» (migración 195: `sistema.conversaciones.grupo`, único por canal, e índice de
+  `notificaciones_log`): `conversaciones/envios.ts` pone los avisos de `notificaciones_log` en el hilo (sin enlaces; los de citas piden
+  `puede_ver_citas` y respetan al médico; un documento sale como «Documento»); `conversaciones/unir.ts` une y separa hilos de canales distintos
+  (`candidatas`, `unir`, `separar`, a la bitácora); `conversaciones/hilo.ts` junta las ayudas de SQL. La IA recibe solo lo del canal abierto.
+  Web `Hilos.tsx`, `Mensajes.tsx`. Pruebas `comunicacion-hilo.test.ts` y flujo 93.
 - Auditoría de seguridad, N3-03 (primera parte): `lib/esquema.ts` (`leerCon`, `exigirEsquema`) lee el cuerpo con tope y lo valida con
   Zod. Lo usan `auth/*`, `perfil/*`, `preferencias`, `marco`, `publico/espera`, `dashboard/exportar`, la foto de usuario y, de Empresas,
   logo, papelera y plantillas. Un tipo equivocado o un texto enorme responde 400 `datos_invalidos`; los campos no declarados no siguen. Sin migración.

@@ -16,6 +16,10 @@
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
 ## 2-ene-2027
+- Nuevo · Comunicación: los recordatorios, confirmaciones y cambios de cita que Ecognia envía por WhatsApp, SMS o correo se leen dentro
+  de la conversación del paciente, y se ve si alguno no salió.
+- Nuevo · Comunicación: si una persona escribe por WhatsApp y también por Instagram o Messenger, se pueden unir sus conversaciones para
+  leerlas juntas. Se elige por dónde contestar y se pueden separar.
 - Arreglo · Papelera: al buscar enseguida de cambiar de pestaña, la búsqueda ya no vuelve sola a «Todo».
 
 ## 1-ene-2027

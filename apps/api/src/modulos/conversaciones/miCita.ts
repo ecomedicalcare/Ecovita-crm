@@ -7,7 +7,7 @@ import { filaCita, horasMiCita, leerMiCita, motivoBloqueo } from '../agenda/web/
 import { accionMiCita } from '../agenda/web/miCitaAcciones';
 import { semanaReserva } from '../agenda/web/publico';
 import { decirDia, decirHora } from '../recepcion/frases';
-import { ES_SU_TELEFONO } from './bandeja';
+import { ES_SU_TELEFONO } from './hilo';
 import { botonMia, nombreCanal, telefonoPropio, type Respuesta } from './citas';
 import type { Conversacion } from './datos';
 import { PERSONA, recortar } from './formato';

@@ -15,7 +15,7 @@ export const MAX_MENSAJE_CHAT = 900;
 
 export type AutorMensaje = 'paciente' | 'recepcionista' | 'persona';
 export type EstadoMensajeChat = 'recibido' | 'enviando' | 'enviado' | 'entregado' | 'leido' | 'fallido';
-export interface MensajeChat { id: number; autor: AutorMensaje; quien: string | null; texto: string; estado: EstadoMensajeChat; error: string | null; en: string }
+export interface MensajeChat { id: number; /** Por dónde se escribió: el hilo puede juntar varios canales de la misma persona. */ canal: CanalChat; autor: AutorMensaje; quien: string | null; texto: string; estado: EstadoMensajeChat; error: string | null; en: string }
 export interface FilaConversacion {
   id: number; canal: CanalChat; nombre: string; telefono: string | null; estado: 'auto' | 'persona'; pendiente: boolean;
   ultimo: string; ultimo_autor: AutorMensaje; en: string;
@@ -38,6 +38,12 @@ export interface ListaConversaciones {
   yo: number;
 }
 export interface NotaChat { id: number; quien: string | null; mia: boolean; texto: string; en: string }
+/** Lo que Ecognia le envió solo (Comunicación, ronda 3): recordatorios, cambios de cita… `cita`: para abrirla en la Agenda. */
+export interface EnvioChat { id: number; canal: 'whatsapp' | 'sms' | 'correo'; que: string; texto: string | null; ok: boolean; en: string; cita: number | null }
+/** Otra conversación de la misma persona, confirmada por alguien de la clínica. */
+export interface HiloUnido { id: number; canal: CanalChat; nombre: string; telefono: string | null; /** Por ese canal todavía espera respuesta. */ pendiente: boolean }
+/** `con`: los canales que ya tiene unidos, que entran con ella. */
+export interface CandidataChat extends HiloUnido { en: string; con: CanalChat[] }
 export interface CitaChat { id: number; fecha: string; estado: string; que: string; medico: string | null }
 /** Los pacientes con ese teléfono: una familia puede compartirlo. Lo que la persona no tiene permiso de ver viene en null. */
 export interface PacienteChat { id: number; nombre: string; edad: number | null; seguro: string | null; proximas: CitaChat[] | null; ultima: CitaChat | null }
@@ -45,7 +51,9 @@ export interface FichaConversacion { pacientes: PacienteChat[]; /** Citas con es
 export interface DetalleConversacion extends FilaConversacion {
   mensajes: MensajeChat[];
   notas: NotaChat[];
-  /** El paciente con ese teléfono (WhatsApp), si hay uno (tanda L). `otros`: cuántos más comparten el número; entonces no se sabe cuál escribe. */
+  envios: EnvioChat[];
+  unidas: HiloUnido[];
+  /** El paciente con ese teléfono (el de WhatsApp, también si está unido), si hay uno (tanda L). `otros`: cuántos más comparten el número; entonces no se sabe cuál escribe. */
   paciente: { id: number; nombre: string; otros: number } | null;
   /** Hasta cuándo se le puede escribir (ISO); null si ya pasaron las 24 horas. */
   hasta: string | null;
@@ -58,6 +66,7 @@ export const ETIQUETAS_CHAT_DEF = ['Precio', 'Seguro', 'Cita', 'Resultados', 'Re
 const idChat = z.number().int().positive();
 export const notaChatSchema = z.object({ id: idChat, texto: z.string().trim().min(1, 'Escribe la nota.').max(MAX_NOTA_CHAT, `Hasta ${MAX_NOTA_CHAT} caracteres.`) });
 export const asignarChatSchema = z.object({ id: idChat, usuario: z.number().int().positive().nullable() });
+export const unirChatSchema = z.object({ id: idChat, con: idChat }).refine((v) => v.id !== v.con);
 export const etiquetarChatSchema = z.object({ id: idChat, etiqueta: z.string().trim().min(1).max(30), poner: z.boolean() });
 
 /** Plantillas aprobadas por Meta: lo único que se puede mandar pasadas las 24 horas. `campos`: los huecos, en orden. */

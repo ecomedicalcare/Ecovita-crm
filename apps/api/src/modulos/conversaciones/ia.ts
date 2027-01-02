@@ -63,7 +63,9 @@ export function preciosDudosos(texto: string, fuentes: string): string[] {
 async function pedir(q: Quien, cuerpo: unknown, que: 'sugerir' | 'resumir', p: Peticion) {
   if (!(await iaBandeja())[que]) throw new HttpError(403, 'Está apagado. El superadministrador lo enciende en Comunicación › Canales.', 'ia_apagada');
   if (!(await permitir(`chat-ia:${q.uid}`, 15, 60))) throw new HttpError(429, 'Vas muy rápido. Espera un momento.', 'limite');
-  const d = await abrir(q, idDe((cuerpo as { id?: unknown })?.id));
+  const todo = await abrir(q, idDe((cuerpo as { id?: unknown })?.id));
+  // Solo lo de este canal: lo de sus otras conversaciones unidas y los avisos de citas no salen hacia la IA
+  const d = { ...todo, mensajes: todo.mensajes.filter((m) => m.canal === todo.canal) };
   if (!d.mensajes.some((m) => m.autor === 'paciente')) throw new HttpError(422, 'El paciente todavía no ha escrito nada.', 'vacia');
   const [datos, f] = await Promise.all([que === 'sugerir' ? datosClinica() : '', ficha(q, d.id)]), hilo = transcribir(d.mensajes, que === 'sugerir' ? 30 : 100);
   // Se conocen los nombres: los de quienes tienen ese teléfono y el que puso en su cuenta
