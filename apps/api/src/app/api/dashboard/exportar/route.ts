@@ -1,6 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerCon } from '@/lib/esquema';
 import { json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { exportarPanelSchema } from '@/modulos/marco/esquemas';
 import { registrarLog } from '@/modulos/perfil/registro';
 
 export const runtime = 'nodejs';
@@ -10,10 +12,9 @@ export const runtime = 'nodejs';
  * aquí solo queda en la bitácora quién exportó y qué período (docs/seguridad.md: exportaciones en la bitácora).
  */
 export const POST = conAuth('puede_ver_dashboard', async (req, ctx) => {
-  const i = (await req.json().catch(() => ({}))) as { desde?: unknown; hasta?: unknown; tipo?: unknown };
-  const f = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '?');
+  const i = await leerCon(req, exportarPanelSchema);
   const [accion, texto] = i.tipo === 'instantanea' ? ['compartir_instantanea', 'Compartió una instantánea del Dashboard']
     : i.tipo === 'impresion' ? ['imprimir', 'Imprimió el Dashboard'] : ['exportar_csv', 'Exportó el Dashboard a CSV'];
-  await registrarLog(ctx.usuarioId, accion, 'dashboard', `${texto} (${f(i.desde)} a ${f(i.hasta)})`, peticionDe(req));
+  await registrarLog(ctx.usuarioId, accion, 'dashboard', `${texto} (${i.desde} a ${i.hasta})`, peticionDe(req));
   return json({ ok: true });
 });

@@ -1,0 +1,32 @@
+import { z } from 'zod';
+import { leerObjeto } from './cuerpo';
+import { HttpError } from './http';
+
+/**
+ * N3-03 · Lo que llega en el cuerpo pasa por un esquema antes de usarse: solo siguen los campos declarados, del tipo y el
+ * largo esperados. Cada esquema escribe sus mensajes en español; las reglas de negocio siguen en el servicio.
+ */
+export const DATOS_INVALIDOS = 'Los datos enviados no son válidos.';
+
+export function exigirEsquema<T extends z.ZodType>(esquema: T, datos: unknown): z.output<T> {
+  const r = esquema.safeParse(datos);
+  if (!r.success) throw new HttpError(400, r.error.issues[0]?.message || DATOS_INVALIDOS, 'datos_invalidos');
+  return r.data;
+}
+
+/** Lee el cuerpo con tope (lib/cuerpo.ts) y lo valida. `max` en bytes: 20 KB bastan salvo para imágenes. */
+export const leerCon = async <T extends z.ZodType>(req: Request, esquema: T, max?: number): Promise<z.output<T>> =>
+  exigirEsquema(esquema, await leerObjeto(req, max));
+
+/** Un texto que puede faltar (queda ''). Un objeto, una lista o algo más largo que `max` se rechaza. */
+export const texto = (max: number) => z.string({ error: DATOS_INVALIDOS }).max(max, 'Uno de los textos enviados es demasiado largo.').nullish().transform((v) => v ?? '');
+
+/** Casilla: solo `true` cuenta como marcada. */
+export const marcada = z.unknown().transform((v) => v === true);
+
+/** Número de un registro; 0 si falta (el servicio responde «no encontrado»). */
+export const idOpcional = z.coerce.number({ error: DATOS_INVALIDOS }).int(DATOS_INVALIDOS).min(0, DATOS_INVALIDOS).nullish().transform((v) => v ?? 0);
+
+/** Imagen en base64 o vacío para quitarla; el formato y el peso los revisa lib/imagenes.ts. */
+export const imagenSchema = z.object({ b64: z.string({ error: DATOS_INVALIDOS }).nullish() });
+export const TOPE_IMAGEN = 15 * 1024 * 1024;

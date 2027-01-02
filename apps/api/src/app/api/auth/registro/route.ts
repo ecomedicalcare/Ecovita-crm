@@ -1,8 +1,9 @@
-import { leerObjeto } from '@/lib/cuerpo';
+import { leerCon } from '@/lib/esquema';
 import { json, responderError } from '@/lib/http';
 import { mensajeCaptcha, revisarCaptcha } from '@/modulos/acceso/captcha';
+import { registroSchema } from '@/modulos/acceso/esquemas';
 import { hostDe, peticionDe } from '@/modulos/acceso/peticion';
-import { solicitarAcceso, type DatosSolicitud } from '@/modulos/acceso/solicitud';
+import { solicitarAcceso } from '@/modulos/acceso/solicitud';
 
 export const runtime = 'nodejs';
 
@@ -10,16 +11,10 @@ export const runtime = 'nodejs';
 export async function POST(req: Request) {
   try {
     const p = peticionDe(req);
-    const d = (await leerObjeto(req)) as DatosSolicitud & { captcha?: unknown };
-    const motivo = await revisarCaptcha(typeof d.captcha === 'string' ? d.captcha : '', 'registro', p.ip, hostDe(req));
+    const { captcha, ...d } = await leerCon(req, registroSchema);
+    const motivo = await revisarCaptcha(captcha, 'registro', p.ip, hostDe(req));
     if (motivo) return json({ success: false, error: mensajeCaptcha(motivo), codigo: 'recaptcha', captcha: motivo });
-    const texto = (v: unknown) => (typeof v === 'string' ? v : '');
-    return json(
-      await solicitarAcceso(
-        { nombre: texto(d.nombre), email: texto(d.email), usuario: texto(d.usuario), password: texto(d.password), password2: texto(d.password2), nota: texto(d.nota), sitio_web: texto(d.sitio_web), form: texto(d.form) },
-        p,
-      ),
-    );
+    return json(await solicitarAcceso(d, p));
   } catch (e) {
     return responderError(e);
   }
