@@ -1,6 +1,9 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { esquemasCompras } from '@/modulos/compras/esquemas';
 import { catalogoCompras } from '@/modulos/compras/catalogo';
 import { anularCompra, guardarCompra, leerCompra, listarCompras } from '@/modulos/compras/facturas';
 import { anularPagoCompra, pagarCompra } from '@/modulos/compras/pagos';
@@ -27,9 +30,8 @@ export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accio
 });
 
 export const POST = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accion }) => {
-  const crudo = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
-  const i = accion === 'anular_pago' ? crudo : await resolverIds(q, crudo, { id: 'compra' }, p); // fin-14c: la factura del proveedor, con su alcance
+  const crudo = await leerObjeto(req, 200_000), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = porAccion(esquemasCompras, accion, accion === 'anular_pago' ? crudo : await resolverIds(q, crudo, { id: 'compra' }, p)); // fin-14c: la factura del proveedor, con su alcance
   const w: Record<string, () => Promise<unknown>> = { guardar: () => guardarCompra(q, i, p), anular: () => anularCompra(q, i, p), pagar: () => pagarCompra(q, i, p), anular_pago: () => anularPagoCompra(q, i, p) };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await idempotente(req, ctx.usuarioId, `compras.${accion}`, crudo, w[accion])); // fin-14b
+  return json(await idempotente(req, ctx.usuarioId, `compras.${accion}`, crudo, w[accion]!)); // fin-14b
 });

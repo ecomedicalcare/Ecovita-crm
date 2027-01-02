@@ -30,3 +30,17 @@ export const idOpcional = z.coerce.number({ error: DATOS_INVALIDOS }).int(DATOS_
 /** Imagen en base64 o vacío para quitarla; el formato y el peso los revisa lib/imagenes.ts. */
 export const imagenSchema = z.object({ b64: z.string({ error: DATOS_INVALIDOS }).nullish() });
 export const TOPE_IMAGEN = 15 * 1024 * 1024;
+
+const suelto = z.union([z.string(), z.number()], { error: DATOS_INVALIDOS }).nullish();
+/** Monto o porcentaje: la pantalla lo manda como número o como texto; vacío = 0. Algo que no es un número se rechaza en vez de guardarse como 0. */
+export const numero = suelto.transform((v) => (v == null || v === '' ? 0 : Number(v))).refine((v) => Number.isFinite(v) && Math.abs(v) <= 1e12, 'Uno de los montos enviados no es un número válido.');
+
+/** Sí o no que puede faltar (el servicio decide qué pasa si no viene). */
+export const siNo = z.boolean({ error: DATOS_INVALIDOS }).nullish();
+
+/** El esquema de cada acción de una ruta `[accion]`: una acción que no está aquí no existe. */
+export function porAccion<M extends Record<string, z.ZodType>>(esquemas: M, accion: string, datos: unknown): Record<string, unknown> {
+  const e = Object.hasOwn(esquemas, accion) ? esquemas[accion] : undefined;
+  if (!e) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return exigirEsquema(e, datos) as Record<string, unknown>;
+}
