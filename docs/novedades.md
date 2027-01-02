@@ -15,6 +15,9 @@
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
+## 2-ene-2027
+- Arreglo · Papelera: al buscar enseguida de cambiar de pestaña, la búsqueda ya no vuelve sola a «Todo».
+
 ## 1-ene-2027
 - Mejora · Asistente de IA: en modo claro, el icono del asistente se ve un poco más oscuro y con más color para que se
   distinga bien sobre el fondo.

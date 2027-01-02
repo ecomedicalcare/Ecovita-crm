@@ -21,6 +21,7 @@
   conozca llega igual al servicio: quitarlo en silencio ampliaría lo que se borra. Flujo `96-clinicos-esquemas`. Sin migración.
 - N3-03 (octava parte): Agenda, Certificados, Avisos, Conversaciones, Plantillas, las ausencias del médico, el borrado de pacientes de prueba y el código del
   puente PACS, que validaban solo en parte. Flujo `97-agenda-certificados-esquemas`. Sin migración.
+- Papelera: buscar en los 300 ms siguientes a cambiar de pestaña perdía la pestaña (el filtro partía de una dirección vieja); el flujo 91 fallaba 1 de cada 8 veces.
 
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).

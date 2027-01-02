@@ -41,8 +41,9 @@ export function usePapelera() {
   const lista = useConsulta(k, () => api.lista(k), { mantener: mostrada.current === filtros.pestana });
 
   // La pestaña y la página quedan en el historial (Atrás vuelve a la vista anterior); los filtros, no
+  // Se parte de la dirección de ahora, no de la del último dibujo: buscar justo después de cambiar de pestaña la devolvía a «Todo»
   const poner = (c: Partial<Record<'tab' | 'q' | 'por' | 'vence' | 'p', string | null>>, empujar = false) =>
-    setSp((a) => { const n = new URLSearchParams(a); for (const [x, v] of Object.entries(c)) { if (v) n.set(x, v); else n.delete(x); } return n; }, { replace: !empujar });
+    setSp(() => { const n = new URLSearchParams(window.location.search); for (const [x, v] of Object.entries(c)) { if (v) n.set(x, v); else n.delete(x); } return n; }, { replace: !empujar });
   useEffect(() => {
     if (q.trim() === filtros.q) return;
     const t = window.setTimeout(() => poner({ q: q.trim(), p: null }), 300);
