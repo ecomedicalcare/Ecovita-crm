@@ -4,7 +4,7 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { itemDet, listarItems, opcionesItems, pulsoItems } from '@/modulos/items/leer';
 import { estatusItems, guardarItem } from '@/modulos/items/guardar';
-import { eliminarItems, restaurarItems } from '@/modulos/items/papelera';
+import { eliminarItems } from '@/modulos/items/papelera';
 import { exportarItems, fichasItems, guardarMasivo, importarItems } from '@/modulos/items/masivos';
 import { clasificarItems, renumerarItems, reordenarCodigo, saludCatalogo } from '@/modulos/items/orden';
 import { alternarClasif, eliminarCategoria, eliminarSubcategoria, eliminarUnidad, guardarCategoria, guardarPrefs, guardarSubcategoria, guardarUnidad,
@@ -26,7 +26,7 @@ function filtrosDe(sp: URLSearchParams): FiltrosItem {
 export const GET = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) => {
   const sp = new URL(req.url).searchParams, q = { uid: ctx.usuarioId, claims: ctx.claims }, f = filtrosDe(sp), page = Number(sp.get('page')) || 1;
   const r: Record<string, () => Promise<unknown>> = {
-    opciones: () => opcionesItems(q), pulso: () => pulsoItems(), listar: () => listarItems(f, page), papelera: () => listarItems({ ...f, per: 48 }, page, true),
+    opciones: () => opcionesItems(q), pulso: () => pulsoItems(), listar: () => listarItems(f, page),
     item: () => itemDet(Number(sp.get('id')) || 0), salud: () => saludCatalogo(),
     exportar: () => exportarItems(q, f, peticionDe(req)),
     fichas: () => fichasItems(q, sp.get('ids') ?? '', sp.get('filtro') === '1' ? f : null, peticionDe(req)),
@@ -39,7 +39,7 @@ export const GET = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) =>
 export const POST = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) => {
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
-    guardar: () => guardarItem(q, i, p), estatus: () => estatusItems(q, i, p), eliminar: () => eliminarItems(q, i, p), restaurar: () => restaurarItems(q, i, p),
+    guardar: () => guardarItem(q, i, p), estatus: () => estatusItems(q, i, p), eliminar: () => eliminarItems(q, i, p),
     reordenar_codigo: () => reordenarCodigo(q, i, p), clasificar: () => clasificarItems(q, i, p), renumerar: () => renumerarItems(q, p),
     guardar_categoria: () => guardarCategoria(q, i, p), eliminar_categoria: () => eliminarCategoria(q, i, p), reordenar_categorias: () => reordenarCategorias(q, i, p),
     guardar_subcategoria: () => guardarSubcategoria(q, i, p), mover_subcategoria: () => moverSubcategoria(q, i, p), eliminar_subcategoria: () => eliminarSubcategoria(q, i, p),

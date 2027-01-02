@@ -17,6 +17,9 @@ export async function ponerCfg(q: Quien, tab: string, filas: FilaCfg[], desc: st
   if (!filas.length) return 0;
   const antes = new Map((await sel<{ clave: string; valor: string | null }>('SELECT clave, valor FROM sistema.configuracion WHERE clave IN (:c)',
     { c: filas.map((f) => f.clave) })).map((r) => [r.clave, esSecreto(r.clave) ? leerSecreto(r.valor ?? '', r.clave) : (r.valor ?? '')]));
+  // pap-5: las citas borradas tienen un solo plazo, el de su pestaña de la Papelera; se compara y se guarda allí, también al deshacer
+  const plazo = filas.some((f) => f.clave === 'papelera_citas_dias') && await uno<{ dias: number }>("SELECT dias FROM sistema.papelera_plazos WHERE pestana = 'agenda'");
+  if (plazo) antes.set('papelera_citas_dias', String(plazo.dias));
   const cambian = filas.filter((f) => (antes.get(f.clave) ?? null) !== f.valor);
   if (!cambian.length) return 0;
   await tx(async (t) => {
@@ -25,6 +28,8 @@ export async function ponerCfg(q: Quien, tab: string, filas: FilaCfg[], desc: st
         VALUES (:clave, :valor, :tipo, :cat, now(), :uid)
         ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, actualizado_en = now(), actualizado_por = EXCLUDED.actualizado_por`,
       { clave: f.clave, valor: esSecreto(f.clave) ? guardarSecreto(f.valor) : f.valor, tipo: f.tipo, cat: tab, uid: q.uid || null }, t);
+      if (f.clave === 'papelera_citas_dias') await ej(`INSERT INTO sistema.papelera_plazos (pestana, dias, actualizado_por) VALUES ('agenda', :d, :u)
+        ON CONFLICT (pestana) DO UPDATE SET dias = EXCLUDED.dias, actualizado_en = now(), actualizado_por = EXCLUDED.actualizado_por`, { d: Number(f.valor) || 30, u: q.uid || null }, t);
     }
   });
   olvidarTodo();

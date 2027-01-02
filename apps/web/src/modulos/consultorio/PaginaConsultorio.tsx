@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import type { PestanaConsultorio } from '@ecovita/shared';
-import { Boton, Buscador, CabeceraPagina, Fecha, Lista, BarraLista, Pagina, PestanasGoo, Seleccion, hayCapaAbierta } from '@/kit';
+import { AccionesCabecera, Boton, Buscador, CabeceraPagina, Fecha, Lista, BarraLista, Pagina, PestanasGoo, Seleccion, hayCapaAbierta } from '@/kit';
+import { usePapeleraDe } from '../papelera/enlace';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { useConsulta, useVista } from '@/lib/consulta';
@@ -16,6 +17,7 @@ import { useAtender } from './useAtender';
  * al primero que espera en la sala.
  */
 export function PaginaConsultorio() {
+  const papelera = usePapeleraDe('consultorio');
   const [params] = useSearchParams();
   const [v, setV] = useVista('consultorio', { tab: 'atender' as PestanaConsultorio, fecha: '', medico: '' });
   const pedida = params.get('tab');
@@ -42,7 +44,7 @@ export function PaginaConsultorio() {
   if (!d && !error) return <EsqueletoModulo cifras={0} filas={4} />;
   const cabecera = (
     <CabeceraPagina icono="briefcase-medical" titulo="Consultorio" sub="Tus pacientes del día, las consultas abiertas y los controles que siguen."
-      acciones={siguiente && <Boton variante="primary" icono="arrow-right" ocupado={ocupada === siguiente.cita_id} title={`Sigue ${siguiente.nombre}`} onClick={() => void atender(siguiente.cita_id)}>Atender siguiente</Boton>} />
+      acciones={<AccionesCabecera celular={[]} mas={[papelera]}>{siguiente && <Boton variante="primary" icono="arrow-right" ocupado={ocupada === siguiente.cita_id} title={`Sigue ${siguiente.nombre}`} onClick={() => void atender(siguiente.cita_id)}>Atender siguiente</Boton>}</AccionesCabecera>} />
   );
   if (!d) return <Pagina>{cabecera}<Vacio caso="error" titulo="No se pudo cargar el consultorio." detalle={error} onReintentar={recargar} /></Pagina>;
   if (d.sin_medico && !d.medicos.length) {

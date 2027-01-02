@@ -26,8 +26,8 @@ export async function anularNota(q: Quien, i: In, p: Peticion) {
 
 async function papelera(q: Quien, ids: number[], motivo: string) {
   if (!ids.length) return [];
-  return sel<{ codigo: string }>(`UPDATE clinico.notas_evolucion SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m
-    WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NULL AND NOT de_control RETURNING codigo`, { ids, u: q.uid, m: motivo || null });
+  return sel<{ id: number; codigo: string }>(`UPDATE clinico.notas_evolucion SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m
+    WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NULL AND NOT de_control RETURNING id::int, codigo`, { ids, u: q.uid, m: motivo || null });
 }
 
 export async function eliminarNotas(q: Quien, i: In, p: Peticion) {
@@ -39,7 +39,7 @@ export async function eliminarNotas(q: Quien, i: In, p: Peticion) {
     if (Number(i.total) !== ids.length) throw err(`El filtro ahora tiene ${ids.length} ${ids.length === 1 ? 'nota' : 'notas'}, no ${Number(i.total) || 0}. Actualiza la lista y vuelve a intentarlo.`, 409, 'cambio');
     const r = await papelera(q, ids, motivo);
     await log(q, 'eliminar_todo_notas', `${r.length === 1 ? '1 nota enviada' : `${r.length} notas enviadas`} a la papelera (filtro actual)`, p);
-    return { ok: true, n: r.length, msg: `${r.length === 1 ? '1 nota enviada' : `${r.length} notas enviadas`} a la papelera.` };
+    return { ok: true, n: r.length, ids: r.map((x) => x.id), msg: `${r.length === 1 ? '1 nota enviada' : `${r.length} notas enviadas`} a la papelera.` };
   }
   const ids = (Array.isArray(i.ids) ? i.ids : [i.id]).map(Number).filter((x) => Number.isInteger(x) && x > 0);
   if (!ids.length) throw err('No se eligió ninguna nota.');
@@ -47,7 +47,7 @@ export async function eliminarNotas(q: Quien, i: In, p: Peticion) {
   const r = await papelera(q, ids, motivo);
   if (!r.length) throw err('Nota no encontrada.', 404, 'no_encontrado');
   await log(q, 'eliminar_nota', `${r.length === 1 ? `Nota ${r[0]!.codigo}` : `${r.length} notas`} enviada(s) a la papelera`, p, ids.length === 1 ? ids[0] : undefined);
-  return { ok: true, n: r.length, msg: r.length === 1 ? `Nota ${r[0]!.codigo} enviada a la papelera.` : `${r.length} notas enviadas a la papelera.` };
+  return { ok: true, n: r.length, ids: r.map((x) => x.id), msg: r.length === 1 ? `Nota ${r[0]!.codigo} enviada a la papelera.` : `${r.length} notas enviadas a la papelera.` };
 }
 
 /** Restaurar desde la Papelera general (pap-2). Sin revisar permisos: los revisa quien llama. */

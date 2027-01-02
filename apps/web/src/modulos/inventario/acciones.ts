@@ -1,5 +1,6 @@
 import type { ArticuloInv } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
 import { enviar } from './api';
 import { cant, err } from './util';
 
@@ -11,7 +12,7 @@ export async function eliminar(ids: number[], nombre?: string): Promise<boolean>
     html: `${nombre ? `<b>${esc(nombre)}</b><br>` : ''}Su historial de movimientos se conserva.<br><small>Los que tengan existencias no se eliminan: primero regístrales una salida por merma, vencido o ajuste.</small>`,
     confirmButtonText: 'Sí, enviar a la papelera', confirmButtonColor: '#dc2626' });
   if (!r.isConfirmed) return false;
-  try { const x = await enviar<{ msg: string; con_stock: number }>('eliminar', { ids }); toast(x.con_stock ? 'warn' : 'ok', x.msg); return true; }
+  try { const x = await enviar<{ msg: string; ids: number[]; con_stock: number }>('eliminar', { ids }); avisarPapelera(x.msg, 'articulo', x.ids, { aviso: x.con_stock ? 'warn' : 'ok' }); return true; }
   catch (e) { toast('error', err(e, 'No se pudo eliminar.')); return false; }
 }
 

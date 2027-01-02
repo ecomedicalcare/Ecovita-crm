@@ -119,18 +119,9 @@
     }
   }
 }
-@utility animate-zafa-pop {
-  @apply [transform-origin:bottom_center] [animation:agZafaPop_0.3s_cubic-bezier(0.22,1,0.36,1)];
-}
 @keyframes agZafaSale {
   from {
     transform: scale(0.7);
-  }
-}
-@keyframes agZafaPop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
   }
 }
 /* Abajo al centro: la esquina de abajo a la derecha es de Eco Jarvis (Carlos, 13-dic-2026) */
@@ -152,9 +143,6 @@
       @apply visible [transform:none] opacity-[1] [transition:opacity_var(--ck-dur-panel),transform_var(--ck-dur-panel),visibility_0s];
     }
   }
-}
-@utility tam-zafa-pop {
-  @apply max-h-[min(26rem,70vh)] w-[min(22rem,calc(100vw_-_2rem))];
 }
 /* Tapa del zafacón (svg): gira sobre su bisagra al pasar o al soltar una cita encima. */
 @utility tapa-zafa {

@@ -29,7 +29,7 @@ export async function eliminarMasivo(q: Quien, i: Record<string, unknown>, p: Pe
   if (ids.length > 100) throw err('Máximo 100 registros por operación masiva.');
   const r = await borrar(ids, q.uid);
   await log(q, 'eliminar_evaluaciones', `${r.length} evaluación(es) enviadas a la papelera: ${codigos(r)}`, p);
-  return { ok: true, eliminados: r.length, msg: 'Enviadas a la papelera.' };
+  return { ok: true, eliminados: r.length, ids: r.map((x) => x.id), msg: 'Enviadas a la papelera.' };
 }
 
 /** Todo lo que muestran la pestaña y los filtros actuales. */
@@ -40,7 +40,7 @@ export async function eliminarTodo(q: Quien, i: Record<string, unknown>, p: Peti
   const r = await sel<{ id: number; codigo: string }>(`UPDATE clinico.evaluaciones e SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m
     FROM clinico.pacientes p WHERE p.id = e.paciente_id AND ${where} RETURNING e.id::int, coalesce(e.codigo, '') AS codigo`, { ...prm, u: q.uid, m: `${MOTIVO} (todo el filtro)` });
   await log(q, 'eliminar_evaluaciones_filtro', `${r.length} evaluación(es) del filtro enviadas a la papelera: ${codigos(r)}`, p);
-  return { ok: true, eliminados: r.length };
+  return { ok: true, eliminados: r.length, ids: r.map((x) => x.id) };
 }
 
 /** Restaurar desde la Papelera general (pap-2). Sin revisar permisos: los revisa quien llama. */

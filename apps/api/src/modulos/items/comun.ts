@@ -33,8 +33,8 @@ export const JOINS = `FROM finanzas.items i LEFT JOIN finanzas.item_categorias c
   LEFT JOIN finanzas.item_subcategorias sc ON sc.id = i.subcategoria_id LEFT JOIN finanzas.item_unidades u ON u.id = i.unidad_id`;
 
 /** WHERE de la lista, del ZIP y del Excel (construirWhereItems del CRM). */
-export function whereItems(f: Partial<FiltrosItem>, papelera = false) {
-  const w = [papelera ? 'i.deleted_at IS NOT NULL' : VIVO], p: Record<string, unknown> = {};
+export function whereItems(f: Partial<FiltrosItem>) {
+  const w: string[] = [VIVO], p: Record<string, unknown> = {};
   const q = texto(f.q, 100);
   if (q) {
     p.q = `%${q}%`;
@@ -42,15 +42,13 @@ export function whereItems(f: Partial<FiltrosItem>, papelera = false) {
     w.push(`(sistema.sin_tildes(i.nombre) ILIKE sistema.sin_tildes(:q) OR i.sku ILIKE :q OR i.codigo_barra ILIKE :q OR i.referencia ILIKE :q${num ? ' OR i.numero_secuencial = :num' : ''})`);
     if (num) p.num = Number(num[1]);
   }
-  if (!papelera) {
-    if (f.vista === 'servicio' || f.vista === 'producto') { w.push('i.tipo_item = :tipo'); p.tipo = f.vista; }
-    if (f.categoria) { w.push('i.categoria_id = :cat'); p.cat = f.categoria; }
-    if (f.subcategoria) { w.push('i.subcategoria_id = :sub'); p.sub = f.subcategoria; }
-    if (f.unidad) { w.push('i.unidad_id = :uni'); p.uni = f.unidad; }
-    if (f.estado) { w.push('i.estatus = :est'); p.est = f.estado; }
-    if (f.vista === 'stock_bajo') w.push(`i.tipo_item = 'producto' AND i.stock_actual <= i.stock_minimo AND ${INV}`);
-    if (f.vista === 'sin_precio') w.push('(i.precio IS NULL OR i.precio <= 0)');
-  }
+  if (f.vista === 'servicio' || f.vista === 'producto') { w.push('i.tipo_item = :tipo'); p.tipo = f.vista; }
+  if (f.categoria) { w.push('i.categoria_id = :cat'); p.cat = f.categoria; }
+  if (f.subcategoria) { w.push('i.subcategoria_id = :sub'); p.sub = f.subcategoria; }
+  if (f.unidad) { w.push('i.unidad_id = :uni'); p.uni = f.unidad; }
+  if (f.estado) { w.push('i.estatus = :est'); p.est = f.estado; }
+  if (f.vista === 'stock_bajo') w.push(`i.tipo_item = 'producto' AND i.stock_actual <= i.stock_minimo AND ${INV}`);
+  if (f.vista === 'sin_precio') w.push('(i.precio IS NULL OR i.precio <= 0)');
   return { where: w.join(' AND '), p };
 }
 export const ORDEN_SQL: Record<string, string> = {

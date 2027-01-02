@@ -2,6 +2,8 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { esSuperAdmin, type FilaPaciente, type FiltrosPacientes } from '@ecovita/shared';
 import { useNavigate } from 'react-router-dom';
 import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Cargando, confirmar, EnVivo, FranjaResumen, hayCapaAbierta, money, nf, Pagina, Seccion, toast, useYaAbierto } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
+import { usePapeleraDe } from '../papelera/enlace';
 import { useAuth } from '@/auth/AuthContext';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import { useNavegacion } from '@/marco/navegacion';
@@ -28,11 +30,11 @@ const esc = (s: string) => s.replace(/[<>&"]/g, '');
 
 export function PaginaPacientes() {
   const { puede: tiene, usuario } = useAuth();
+  const papelera = usePapeleraDe('pacientes');
   const superadmin = esSuperAdmin(usuario?.rol);
   const puede = {
     editar: tiene('puede_editar_pacientes'), eliminar: tiene('puede_eliminar_pacientes'), crear: tiene('puede_crear_pacientes'),
     hc: tiene('puede_ver_historia_clinica'), crearHc: tiene('puede_crear_historia_clinica'), citas: tiene('puede_crear_citas'),
-    papelera: tiene('puede_ver_papelera_pacientes'),
   };
   // Filtros y periodo se conservan al salir y volver (lib/consulta.ts)
   const [f, setF] = useVista('pacientes', api.FILTROS_INICIO);
@@ -78,7 +80,7 @@ export function PaginaPacientes() {
   }, [refrescar]);
 
   const responder = (r: Awaited<ReturnType<typeof api.papelera>>) => {
-    if (r.success) toast('ok', r.mensaje);
+    if (r.success) avisarPapelera(r.mensaje, 'paciente', r.ids ?? []);
     else toast('error', r.error);
     refrescar();
     return r.success;
@@ -91,7 +93,7 @@ export function PaginaPacientes() {
   const aPapelera = useCallback(async (ids: number[], nombre?: string) => {
     const c = await confirmar({
       title: ids.length === 1 ? '¿Mover a la papelera?' : `¿Mover ${nf(ids.length)} pacientes a la papelera?`, icon: 'warning',
-      html: `${nombre ? `<b>${esc(nombre)}</b> y su historia clínica` : 'Los pacientes seleccionados y sus historias clínicas'} saldrán de la lista.<br><small>Se pueden restaurar desde la papelera.</small>`,
+      html: `${nombre ? `<b>${esc(nombre)}</b> y su historia clínica` : 'Los pacientes seleccionados y sus historias clínicas'} saldrán de la lista.<br><small>Se pueden restaurar desde la Papelera.</small>`,
       input: 'text', inputPlaceholder: 'Motivo (opcional)', inputAttributes: { maxlength: '255' }, confirmButtonText: 'Mover a la papelera', confirmButtonColor: '#dc2626',
     });
     if (!c.isConfirmed) return false;
@@ -113,7 +115,7 @@ export function PaginaPacientes() {
   return (
     <Pagina clase="min-h-0 p-0">
       <CabeceraPagina icono="users-round" titulo="Pacientes" sub="El corazón de la clínica: cada expediente, su historia y lo que necesita atención hoy."
-        acciones={<AccionesCabecera celular={[puede.crear && { ico: 'file-plus-2', txt: 'Registrar con formulario completo', href: '/pacientes/nuevo' }]}>
+        acciones={<AccionesCabecera mas={[papelera]} celular={[puede.crear && { ico: 'file-plus-2', txt: 'Registrar con formulario completo', href: '/pacientes/nuevo' }]}>
           {puede.crear && !enApps && <BotonEnlace variante="ghost" icono="file-plus-2" href="/pacientes/nuevo">Registrar con formulario completo</BotonEnlace>}
           {puede.crear && !enApps && <Boton variante="primary" icono="zap" onClick={() => setNuevo(true)}>Nuevo paciente</Boton>}
         </AccionesCabecera>} />

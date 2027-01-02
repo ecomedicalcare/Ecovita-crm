@@ -1,5 +1,6 @@
 import type { CitaAgenda } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
 import { enviar, ticket } from './api';
 import type { PedidoCobro } from './cobro/ModalCobro';
 import { verRecibo } from './cobro/verRecibo';
@@ -40,7 +41,7 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
       if (!x.isConfirmed) return;
       cerrar(); // antes de enviar: así el detalle no vuelve a pedir una cita que ya no está
       const r = await enviar('eliminar', { id: c.id, motivo: String(x.value ?? '') });
-      return toast('ok', r.msg, { accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { id: c.id }).then((y) => toast('ok', y.msg)).catch(fallo) }, ms: 9000 });
+      return avisarPapelera(r.msg, 'cita', [c.id]);
     }
     // ag-1d: «esta y las siguientes» de una serie (solo las pendientes o confirmadas sin cobrar)
     if (a === 'serie_cancelar') {

@@ -1,8 +1,10 @@
 import type { FiltrosNotas, NotaFila } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast, type ItemMenu } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
 import { claveLista, conPdf, enviar, lista, pdf, rutasNotas } from './api';
 
 /** Acciones de la lista: anular con motivo, papelera (una, selección o el filtro con doble aviso). */
+const aviso = (x: { msg: string; ids?: number[] }) => avisarPapelera(x.msg, 'nota', x.ids ?? []);
 const fallo = (e: unknown) => { toast('error', (e as Error).message); return false; };
 
 /** «Paciente: Ana Prueba, 42 años. »: antes de anular o borrar se lee de quién es. */
@@ -21,7 +23,7 @@ export async function eliminar(ids: number[], n?: Pick<NotaFila, 'codigo'> & Par
   const r = await confirmar({ title: ids.length === 1 ? `¿Enviar ${n?.codigo ?? 'la nota'} a la papelera?` : `¿Enviar ${ids.length} notas a la papelera?`, icon: 'warning',
     text: `${quien(n)}${ids.length === 1 ? 'Sale del listado y queda guardada' : 'Salen del listado y quedan guardadas'} en la papelera.`, input: 'text', inputPlaceholder: 'Motivo (opcional)', confirmButtonText: 'Enviar a la papelera' });
   if (!r.isConfirmed) return false;
-  try { toast('ok', (await enviar('eliminar', { ids, motivo: String(r.value ?? '') })).msg); return true; } catch (e) { return fallo(e); }
+  try { aviso(await enviar('eliminar', { ids, motivo: String(r.value ?? '') })); return true; } catch (e) { return fallo(e); }
 }
 
 /** Cuenta las del filtro en ese momento y la API lo comprueba: la cifra en pantalla podía ser del filtro anterior. */
@@ -35,7 +37,7 @@ export async function eliminarTodo(f: FiltrosNotas, hayFiltro: boolean) {
   const r2 = await confirmar({ title: 'Confirmación final', icon: 'error', text: `Se enviarán ${total} nota${total === 1 ? '' : 's'} a la papelera.`, input: 'text', inputPlaceholder: 'Motivo (opcional)',
     confirmButtonText: 'Sí, enviar a la papelera' });
   if (!r2.isConfirmed) return false;
-  try { toast('ok', (await enviar('eliminar', { todo: true, total, filtros: f, motivo: String(r2.value ?? '') })).msg); return true; } catch (e) { return fallo(e); }
+  try { aviso(await enviar('eliminar', { todo: true, total, filtros: f, motivo: String(r2.value ?? '') })); return true; } catch (e) { return fallo(e); }
 }
 
 /** Menú ⋯ de una nota: vista rápida, todas las del episodio, descargar el PDF, anular y papelera. */

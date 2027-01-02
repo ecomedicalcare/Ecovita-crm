@@ -3,6 +3,12 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 2-ene-2027
+- Papelera pap-5: cada módulo usa la general. `modulos/papelera/deshacer.ts` (`avisarPapelera`: aviso con «Deshacer» por `papelera/restaurar`,
+  con la pregunta de sobrecupo) y `enlace.ts` (`usePapeleraDe`: «Ver la papelera» en el «⋯»). Los borrados devuelven `ids`. Se quitan
+  `empresas/papelera`, `usuarios/papelera`, `agenda/papelera_hoy` y los `restaurar` de Agenda, Ítems, Recetas, Médico-legales, Certificados
+  e Historia. `seguros/eliminar` (ARS sin uso). `papelera_citas_dias` se guarda en `sistema.papelera_plazos`. Flujo `93-papelera-modulos`.
+
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).
 - Papelera pap-4: `POST /api/papelera/borrar` y `vaciar` (`papelera/borrar.ts`), solo superadministrador con contraseña confirmada.

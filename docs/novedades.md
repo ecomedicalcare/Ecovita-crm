@@ -15,6 +15,16 @@
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
+## 2-ene-2027
+- Mejora · Papelera: 16 módulos mandan lo eliminado a la Papelera de Gestión. En el menú «⋯» de cada módulo, «Ver la papelera»
+  abre su pestaña; las papeleras sueltas de Empresas, Ítems, Recetas y Órdenes, y la lista del zafacón de la Agenda ya no hacen falta.
+- Mejora · Todo Ecognia: al eliminar, el aviso trae «Deshacer» en todos esos módulos, también cuando eliminas varios a la vez.
+- Mejora · Agenda: si deshaces y otra cita ya tomó esa hora, Ecognia pregunta si la devuelves como sobrecupo.
+- Mejora · Papelera: la búsqueda encuentra un ítem por su SKU, referencia o código de barras, y una cuenta por su correo. Al abrir una
+  cuenta eliminada se ven los permisos que recupera.
+- Nuevo · ARS: se puede eliminar una ARS creada por error o repetida. Si ya tiene pacientes, citas o reclamos, se desactiva.
+- Mejora · Médico-legales: al enviar un documento a la papelera puedes escribir el motivo.
+
 ## 1-ene-2027
 - Mejora · Asistente de IA: en modo claro, el icono del asistente se ve un poco más oscuro y con más color para que se
   distinga bien sobre el fondo.

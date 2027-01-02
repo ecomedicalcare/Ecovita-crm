@@ -44,22 +44,6 @@ export async function quitarLogo(q: Quien, id: number, p: Peticion) {
   return { mensaje: 'Logo quitado.' };
 }
 
-/** Empresas en la papelera: cuándo, quién y por qué. */
-export async function papeleraEmp(q: Quien) {
-  exigir(permisosEmp(q).eliminar, 'Solo el superadministrador ve la papelera de empresas.');
-  return sel(`SELECT e.id::int, e.nombre, coalesce(e.rnc, '') AS rnc, coalesce(e.motivo_borrado, '') AS motivo,
-      to_char(e.deleted_at AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS fecha,
-      coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = e.deleted_by), '') AS por
-    FROM ocupacional.empresas e WHERE e.deleted_at IS NOT NULL ORDER BY e.deleted_at DESC LIMIT 200`);
-}
-
-export async function restaurarEmp(q: Quien, ids: unknown, p: Peticion) {
-  exigir(permisosEmp(q).eliminar, 'Solo el superadministrador restaura empresas.');
-  const lista = (Array.isArray(ids) ? ids : []).map(Number).filter((x) => Number.isInteger(x) && x > 0).slice(0, 200);
-  if (!lista.length) throw new HttpError(400, 'No se eligió ninguna empresa.', 'sin_ids');
-  const r = await devolverEmpresas(q, lista, p);
-  return { restauradas: r.length, mensaje: r.length === 1 ? `«${r[0]!.nombre}» restaurada.` : `${r.length} empresas restauradas.` };
-}
 /** Sin revisar permisos: los revisa quien llama (esta papelera o la general, pap-2). */
 export async function devolverEmpresas(q: Quien, ids: number[], p: Peticion) {
   const r = await sel<{ id: number; nombre: string }>(`UPDATE ocupacional.empresas SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL

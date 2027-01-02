@@ -1,5 +1,5 @@
 import {
-  DIAS_PAPELERA, NOMBRES_PESTANA_PAPELERA, PESTANAS_PAPELERA, filtrosPapeleraSchema, puedeBorrarPapelera, tipoPapelera, tiposDePestana, type DetallePapeleraGeneral, type ListaPapeleraGeneral, type ResumenPapeleraGeneral,
+  CATALOGO_PERMISOS, DIAS_PAPELERA, NOMBRES_PESTANA_PAPELERA, PESTANAS_PAPELERA, filtrosPapeleraSchema, puedeBorrarPapelera, tipoPapelera, tiposDePestana, type DetallePapeleraGeneral, type ListaPapeleraGeneral, type ResumenPapeleraGeneral,
 } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { aFila, err, exigirAlguna, sqlDe, tiposVisibles, unionTipos, type FilaBd, type Quien } from './comun';
@@ -51,7 +51,7 @@ export async function lista(q: Quien, s: URLSearchParams): Promise<ListaPapelera
   }
   const w: string[] = [], r: Record<string, unknown> = { lim: por_pagina, off: (pagina - 1) * por_pagina };
   if (texto) {
-    w.push(`(u.titulo ILIKE :q OR u.codigo ILIKE :q OR u.paciente ILIKE :q OR u.subtitulo ILIKE :q OR u.motivo ILIKE :q)`);
+    w.push(`(u.titulo ILIKE :q OR u.codigo ILIKE :q OR u.paciente ILIKE :q OR u.subtitulo ILIKE :q OR u.motivo ILIKE :q OR u.busca ILIKE :q)`);
     r.q = `%${texto.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   }
   if (por) { w.push('u.borrado_por_id = :por'); r.por = por; }
@@ -61,6 +61,13 @@ export async function lista(q: Quien, s: URLSearchParams): Promise<ListaPapelera
      ORDER BY u.deleted_at DESC, u.tipo, u.id DESC LIMIT :lim OFFSET :off`, r);
   const total = filas[0]?.n ?? 0, ahora = Date.now();
   return { filas: filas.map((x) => aFila(x, q, ahora)), total, pagina, paginas: Math.max(1, Math.ceil(total / por_pagina)), por_pagina };
+}
+
+/** Restaurar una cuenta devuelve el acceso con sus permisos: se leen antes de decidir. */
+async function permisosDe(id: number) {
+  const suyos = new Set((await sel<{ permiso: string }>('SELECT permiso FROM seguridad.usuario_permisos WHERE usuario_id = :id', { id })).map((r) => r.permiso));
+  const nombres = Object.values(CATALOGO_PERMISOS).flatMap(([, , , ps]) => Object.entries(ps as Record<string, readonly [string, ...unknown[]]>)).filter(([k]) => suyos.has(k)).map(([, v]) => v[0]);
+  return nombres.length ? `${nombres.length}: ${nombres.join(', ')}` : 'Ninguno propio (los de su rol)';
 }
 
 /** Panel Ver: la fila, lo que vuelve con ella, los choques y qué puede hacer esta persona. */
@@ -75,6 +82,11 @@ export async function detalle(q: Quien, s: URLSearchParams): Promise<DetallePape
   const extra = arrastra.length
     ? await uno<Record<string, number>>(`SELECT ${arrastra.map(([, c], i) => `(${c})::int AS a${i}`).join(', ')} FROM ${sq.desde.split(' ')[0]} x WHERE x.id = :id`, { id })
     : null;
+  const masDatos = Object.entries(sq.datos ?? {});
+  const mas = masDatos.length
+    ? await uno<Record<string, string | null>>(`SELECT ${masDatos.map(([, c], i) => `(${c})::text AS d${i}`).join(', ')} FROM ${sq.desde.split(' ')[0]} x WHERE x.id = :id`, { id })
+    : null;
+  const permisos = x.clave === 'usuario' ? await permisosDe(id) : '';
   const { fijos, hora } = await choquesDe(x.clave, id);
   const pr = fila.proteccion;
   const quien = fila.borrado_por ? `${fila.borrado_por} · ` : '';
@@ -83,6 +95,8 @@ export async function detalle(q: Quien, s: URLSearchParams): Promise<DetallePape
     fila.codigo && { etiqueta: 'Código', valor: fila.codigo },
     fila.paciente && { etiqueta: 'Paciente', valor: fila.paciente },
     fila.subtitulo && { etiqueta: 'Detalle', valor: fila.subtitulo },
+    ...masDatos.map(([etiqueta], i) => ({ etiqueta, valor: mas?.[`d${i}`] ?? '' })).filter((d) => d.valor),
+    permisos && { etiqueta: 'Permisos que recupera', valor: permisos },
     { etiqueta: 'Borrado', valor: `${quien}${new Date(fila.borrado_en).toLocaleString('es-DO', { timeZone: 'America/Santo_Domingo' })}` },
     fila.motivo && { etiqueta: 'Motivo', valor: fila.motivo },
     pr.motivo && { etiqueta: 'Protección', valor: pr.motivo },

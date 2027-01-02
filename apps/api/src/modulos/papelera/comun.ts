@@ -40,7 +40,7 @@ export function selectTipo(x: TipoPapelera): string {
   const s = sqlDe(x.clave);
   const exp = s.expediente?.si ?? 'false', plazo = s.plazo?.si ?? 'false', nunca = s.nunca?.si ?? 'false';
   return `SELECT ${lit(x.clave)}::text AS tipo, ${lit(x.pestana)}::text AS pestana, x.id::int AS id,
-    (${s.titulo})::text AS titulo, (${s.subtitulo})::text AS subtitulo, (${s.codigo})::text AS codigo,
+    (${s.titulo})::text AS titulo, (${s.subtitulo})::text AS subtitulo, (${s.codigo})::text AS codigo, (${s.busca ?? 'NULL'})::text AS busca,
     p.id::int AS paciente_id, coalesce(nullif(trim(coalesce(p.nombre, '') || ' ' || coalesce(p.apellido, '')), ''), ${s.nombrePaciente ? `nullif(trim(${s.nombrePaciente}), '')` : 'NULL'}) AS paciente,
     x.deleted_at, x.deleted_by::int AS borrado_por_id, nullif(${s.motivo ?? 'x.motivo_borrado'}, '') AS motivo,
     CASE WHEN ${exp} THEN 'expediente' WHEN ${nunca} OR ${plazo} THEN 'plazo_anios' ELSE 'ninguna' END AS clase,

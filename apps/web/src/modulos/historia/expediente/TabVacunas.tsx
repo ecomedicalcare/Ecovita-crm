@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ExpedienteHc, VacunaCatalogo, VacunaHc } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, Vacio, confirmar, fecha, toast } from '@/kit';
+import { avisarPapelera } from '../../papelera/deshacer';
 import { Campo, CampoArea } from '@/components/ecognia/Campos';
 import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { Insignia } from '@/components/ecognia/Insignias';
@@ -37,7 +38,7 @@ export function TabVacunas({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
     if (!(await confirmar({ title: `¿Quitar ${v.nombre_vacuna}?`, icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
     try {
       const r = await enviar('vacuna_eliminar', { id: v.id });
-      toast('ok', r.msg ?? 'Vacuna quitada.', { accion: { txt: 'Deshacer', fn: () => void enviar('vacuna_restaurar', { id: v.id }).catch((e) => toast('error', errorDe(e))) } });
+      avisarPapelera(r.msg ?? 'Vacuna quitada.', 'vacuna', [v.id]);
     } catch (e) { toast('error', errorDe(e)); }
   };
   return (

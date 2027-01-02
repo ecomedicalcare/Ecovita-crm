@@ -36,17 +36,17 @@ async function moverUno(yo: number, pid: number, motivo: string, p: Peticion): P
 }
 
 export async function moverPapelera(yo: number, ids: number[], motivo: string, p: Peticion): Promise<RespuestaPacientes> {
-  let movidos = 0;
+  const movidos: number[] = [];
   let errores = 0;
   let ultimo = '';
   for (const id of [...new Set(ids)].slice(0, 200)) {
     const r = await moverUno(yo, id, motivo, p);
-    if (r.ok) movidos++;
+    if (r.ok) movidos.push(id);
     else errores++;
     ultimo = r.msg;
   }
-  if (!movidos) return { success: false, error: ultimo || 'No se pudo mover a la papelera.' };
-  return { success: true, movidos, mensaje: ids.length === 1 ? ultimo : `${movidos} paciente(s) movido(s) a la papelera.${errores ? ` ${errores} con error.` : ''}` };
+  if (!movidos.length) return { success: false, error: ultimo || 'No se pudo mover a la papelera.' };
+  return { success: true, movidos: movidos.length, ids: movidos, mensaje: ids.length === 1 ? ultimo : `${movidos.length} paciente(s) movido(s) a la papelera.${errores ? ` ${errores} con error.` : ''}` };
 }
 
 /**

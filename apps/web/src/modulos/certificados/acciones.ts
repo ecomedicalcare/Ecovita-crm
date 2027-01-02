@@ -1,4 +1,5 @@
 import { confirmar, toast } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
 import { enviar, pdfDatos, refrescar } from './api';
 import { aBase64 } from '../docmed/pdf/bytes';
 import { bytesCert, descargarCert, verCert } from './pdf/archivo';
@@ -17,19 +18,19 @@ export async function anularCert(id: number, numero: string) {
   try { toast('ok', (await enviar('anular', { cert_id: id, motivo: r.value })).msg); return true; } catch (e) { err(e); return false; }
 }
 
-/** Uno o varios a la papelera (60 días para restaurar); con «Deshacer». `motivoObligatorio` = «Eliminar los de esta página…». */
+/** Uno o varios a la papelera, con «Deshacer». `motivoObligatorio` = «Eliminar los de esta página…». */
 export async function papeleraCert(ids: number[], numero = '', motivoObligatorio = false) {
   const varios = ids.length > 1;
   const r = await confirmar({ icon: 'warning', title: varios ? `¿Eliminar ${ids.length} certificado(s)?` : 'Mover a papelera',
-    html: varios ? `Se moverán a la papelera <b>${ids.length}</b> certificado(s).<br><small style="color:#718096">Podrá restaurarlos durante 60 días.</small>`
-      : `¿Eliminar el certificado <strong>${esc(numero)}</strong>?<br><small style="color:#718096">Podrá restaurarlo desde la papelera durante 60 días.</small>`,
+    html: varios ? `Se moverán a la papelera <b>${ids.length}</b> certificado(s).<br><small style="color:#718096">Se pueden restaurar desde la Papelera.</small>`
+      : `¿Eliminar el certificado <strong>${esc(numero)}</strong>?<br><small style="color:#718096">Se puede restaurar desde la Papelera.</small>`,
     input: 'textarea', inputPlaceholder: motivoObligatorio ? 'Motivo de la eliminación (requerido)...' : 'Motivo de eliminación (opcional)...',
     confirmButtonText: 'Eliminar', confirmButtonColor: '#dc2626',
     inputValidator: (m: string) => (!motivoObligatorio || m?.trim() ? null : 'El motivo es obligatorio') });
   if (!r.isConfirmed) return false;
   try {
     const x = await enviar<{ msg: string; ids: number[] }>('papelera', { ids: ids.join(','), motivo: r.value ?? '' });
-    toast('ok', x.msg, { accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { ids: x.ids }).then((y) => toast('ok', y.msg)).catch(err) } });
+    avisarPapelera(x.msg, 'certificado', x.ids);
     return true;
   } catch (e) { err(e); return false; }
 }

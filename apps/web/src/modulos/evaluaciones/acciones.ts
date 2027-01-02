@@ -1,5 +1,6 @@
 import type { EvalFila, OpcionesEval } from '@ecovita/shared';
 import { abrirMenu, confirmar, nf, toast } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
 import { abrir, crm, enviar, type FiltrosEval } from './api';
 import { seEdita, urlConsentimiento } from './util';
 import { itemsPdf } from './pdf/acciones';
@@ -12,7 +13,7 @@ export async function eliminarUno(e: { id: number; codigo: string }) {
   const r = await confirmar({ title: '¿Eliminar evaluación?', html: `La evaluación <b>${esc(e.codigo || `#${e.id}`)}</b> se enviará a la papelera y saldrá del listado.`,
     icon: 'warning', confirmButtonText: 'Sí, eliminar', confirmButtonColor: 'danger' });
   if (!r.isConfirmed) return false;
-  try { await enviar('eliminar', { id: e.id }); toast('ok', 'Evaluación enviada a la papelera'); return true; }
+  try { await enviar('eliminar', { id: e.id }); avisarPapelera('Evaluación enviada a la papelera', 'evaluacion', [e.id]); return true; }
   catch (x) { toast('error', (x as Error).message); return false; }
 }
 
@@ -21,7 +22,7 @@ export async function eliminarSeleccion(ids: number[]) {
   if (ids.length > 100) { toast('warn', 'Máximo 100 evaluaciones por operación. Quita algunas de la selección.'); return false; }
   const r = await confirmar({ title: `¿Eliminar ${nf(ids.length)} evaluación(es)?`, text: 'Se enviarán a la papelera.', icon: 'warning', confirmButtonText: 'Sí, eliminar', confirmButtonColor: 'danger' });
   if (!r.isConfirmed) return false;
-  try { const d = await enviar('eliminar_masivo', { ids }); toast('ok', `${nf(d.eliminados ?? ids.length)} evaluación(es) enviadas a la papelera`); return true; }
+  try { const d = await enviar('eliminar_masivo', { ids }); avisarPapelera(`${nf(d.eliminados ?? ids.length)} evaluación(es) enviadas a la papelera`, 'evaluacion', d.ids ?? []); return true; }
   catch (x) { toast('error', (x as Error).message); return false; }
 }
 
@@ -31,7 +32,7 @@ export async function eliminarTodo(f: FiltrosEval, total: number) {
     html: `Son <b>${nf(total)}</b>: solo las de la pestaña y los filtros actuales. Se enviarán a la papelera.<br><b>Revisa los filtros antes de confirmar.</b>`,
     confirmButtonText: 'Sí, eliminar todo', confirmButtonColor: 'danger' });
   if (!r.isConfirmed) return false;
-  try { const d = await enviar('eliminar_todo', { ...f }); toast('ok', `${nf(d.eliminados ?? 0)} evaluación(es) enviadas a la papelera`); return true; }
+  try { const d = await enviar('eliminar_todo', { ...f }); avisarPapelera(`${nf(d.eliminados ?? 0)} evaluación(es) enviadas a la papelera`, 'evaluacion', d.ids ?? []); return true; }
   catch (x) { toast('error', (x as Error).message); return false; }
 }
 

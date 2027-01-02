@@ -8,7 +8,7 @@ const login=async()=>{const r=await fetch(B+'/api/auth/login',{method:'POST',hea
 const tok=await login(); if(!tok){console.error('sin token');process.exit(1)}
 const hoy=new Date(Date.now()-4*3600e3).toISOString().slice(0,10);
 // ANTES=1: las peticiones de antes de cap-2 (la Agenda pedía 8 rutas; ahora la pantalla y el aviso de tareas)
-const AGENDA_ANTES=['/api/agenda/opciones',`/api/agenda/eventos?vista=day&fecha=${hoy}`,'/api/agenda/kpis','/api/agenda/por_revisar','/api/agenda/papelera_hoy',`/api/inventario/faltantes?fecha=${hoy}`,'/api/tareas/aviso',`/api/tareas/listar?desde=${hoy}&hasta=${hoy}&vista=cargo`];
+const AGENDA_ANTES=['/api/agenda/opciones',`/api/agenda/eventos?vista=day&fecha=${hoy}`,'/api/agenda/kpis','/api/agenda/por_revisar',`/api/inventario/faltantes?fecha=${hoy}`,'/api/tareas/aviso',`/api/tareas/listar?desde=${hoy}&hasta=${hoy}&vista=cargo`];
 const AGENDA=[`/api/agenda/pantalla?vista=day&fecha=${hoy}&insumos=${hoy}&tareas=1`,'/api/tareas/aviso'];
 const P={agenda:process.env.ANTES==='1'?AGENDA_ANTES:AGENDA,
  pacientes:['/api/pacientes?','/api/pacientes/stats?periodo=12s','/api/pacientes/opciones','/api/pacientes/pulso'],

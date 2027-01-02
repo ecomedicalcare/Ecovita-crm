@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useNavegacion } from '@/marco/navegacion';
 import { FILTROS_HC, type FilaHc } from '@ecovita/shared';
 import { AccionesCabecera, Boton, CabeceraPagina, Pagina, Seccion, toast } from '@/kit';
+import { usePapeleraDe } from '../papelera/enlace';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { EnVivo } from '@/kit/Seccion';
 import * as api from './api';
@@ -20,6 +21,7 @@ import { rutaExp } from './rutas';
  */
 
 export function PaginaHistoria() {
+  const papelera = usePapeleraDe('historia');
   const navegar = useNavigate();
   const [f, setF] = useVista('historia', api.FILTROS_INICIO);
   const [crear, setCrear] = useState<PedidoCrear | null>(null);
@@ -63,7 +65,7 @@ export function PaginaHistoria() {
     <Pagina clase="min-h-0 p-0">
       <CabeceraPagina icono="folder-heart" titulo="Historia clínica"
         sub={<>El expediente acumulativo de cada paciente: consultas con su evolución, antecedentes, alergias, medicación, signos vitales y documentos.</>}
-        acciones={<AccionesCabecera celular={[perm?.crear && { ico: 'folder-plus', txt: 'Nueva historia', fn: () => setCrear({}) }]}>
+        acciones={<AccionesCabecera mas={[papelera]} celular={[perm?.crear && { ico: 'folder-plus', txt: 'Nueva historia', fn: () => setCrear({}) }]}>
           {perm?.crear && !enApps && <Boton icono="folder-plus" onClick={() => setCrear({})}>Nueva historia</Boton>}
           {perm?.consultar && !enApps && <Boton variante="primary" icono="stethoscope" onClick={() => setCrear({ atender: true })}>Atender paciente</Boton>}
         </AccionesCabecera>} />

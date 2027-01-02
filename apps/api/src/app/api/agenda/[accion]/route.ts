@@ -9,7 +9,6 @@ import { disponibilidad, huecos, primerHueco } from '@/modulos/agenda/disponibil
 import { pacientesCita } from '@/modulos/agenda/pacientes';
 import { estadoEspera, guardarEspera, listaEspera } from '@/modulos/agenda/espera';
 import { eliminarCita, guardarCita, moverCita } from '@/modulos/agenda/guardar';
-import { restaurarCita } from '@/modulos/agenda/restaurar';
 import { accionSerie, previaSerie } from '@/modulos/agenda/serie';
 import { anularCobro, cobrar, corregirCobro, metodosPago } from '@/modulos/agenda/cobros';
 import { recibo, ticket } from '@/modulos/agenda/impresos';
@@ -20,7 +19,6 @@ import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
 import { exigir, log, puede, type Quien } from '@/modulos/agenda/comun';
 import { exigirCitaPropia, exigirPacienteVisible, medicoPropio } from '@/modulos/agenda/propias';
-import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { reporteAnual } from '@/modulos/agenda/reporteAnual';
 import { exportarCitas } from '@/modulos/agenda/exportar';
 import { crearEnlaceTv, enlaceTv, llamadoPrueba } from '@/modulos/agenda/tv/enlace';
@@ -61,7 +59,6 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     kpis: () => kpisHoy(),
     pantalla: () => pantallaAgenda(q, s), // cap-2 (LAT-005): todo lo de la Agenda en una petición
     anio: () => anio(Number(s.get('year')) || 0, propio),
-    papelera_hoy: () => papeleraHoy(q),
     tv_enlace: () => enlaceTv(q),
     // SEG-AG-001 (auditoría 29-dic-2026): trae montos, cédulas y cuentas de todo el año: pide «Ver facturas» y queda en la bitácora
     reporte_anual: async () => {
@@ -111,7 +108,6 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     mover: () => moverCita(q, i, p),
     serie_previa: () => previaSerie(q, i), serie_accion: () => accionSerie(q, i, p), // ag-1d: citas repetidas
     eliminar: () => eliminarCita(q, i, p),
-    restaurar: () => restaurarCita(q, i, p),
     espera_guardar: () => guardarEspera(q, i, p),
     espera_estado: () => estadoEspera(q, i, p),
     cobrar: () => cobrar(q, i, p),

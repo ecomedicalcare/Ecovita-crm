@@ -79,7 +79,7 @@ export async function opciones(q: Quien): Promise<OpcionesCert> {
   }
   return {
     perm: { crear: puede(q, 'puede_crear_certificados'), editar: puede(q, 'puede_editar_certificados'), anular: puede(q, 'puede_anular_certificados'),
-      eliminar: puede(q, 'puede_eliminar_certificados'), papelera: puede(q, 'puede_ver_papelera_certificados') || puede(q, 'puede_ver_papelera') },
+      eliminar: puede(q, 'puede_eliminar_certificados') },
     vigDefecto: await cfgNum('cert_vigencia_default_dias', 90, 1, 3650), diasPorVencer: DIAS_POR_VENCER, plantillas, idiomas,
     empresas: await sel(`SELECT id::int, coalesce(nullif(nombre_comercial, ''), nombre) AS nombre FROM ocupacional.empresas WHERE activo AND deleted_at IS NULL ORDER BY nombre`),
     medicos: await sel(`SELECT id::int, nombre, coalesce(apellido, '') AS apellido, sexo FROM clinico.medicos WHERE activo AND deleted_at IS NULL ORDER BY apellido, nombre`),

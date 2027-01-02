@@ -25,7 +25,7 @@ export function sembrarAgenda(p: PedidoPantalla) {
   if (p.insumos) extra.set('insumos', p.insumos);
   if (p.tareas) extra.set('tareas', '1');
   const claves: Record<keyof Omit<PantallaAgenda, 'tareas'>, string> = {
-    opciones: CLAVE_OPCIONES, eventos: p.eventos, kpis: CLAVE_KPIS, por_revisar: `${B}por_revisar`, papelera_hoy: `${B}papelera_hoy`,
+    opciones: CLAVE_OPCIONES, eventos: p.eventos, kpis: CLAVE_KPIS, por_revisar: `${B}por_revisar`,
     faltantes: p.insumos ? claveFaltantes(p.insumos) : '',
   };
   const lista = Object.values(claves).filter(Boolean);

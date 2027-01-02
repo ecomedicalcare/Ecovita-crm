@@ -38,7 +38,7 @@ export interface PulsoCert {
   destinos: { pais: string; n: number }[];
 }
 export interface OpcionesCert {
-  perm: { crear: boolean; editar: boolean; anular: boolean; eliminar: boolean; papelera: boolean };
+  perm: { crear: boolean; editar: boolean; anular: boolean; eliminar: boolean };
   vigDefecto: number; diasPorVencer: number;
   plantillas: Record<IdiomaCert, Partial<Record<TipoCert, string>>>;
   /** Español, Inglés y los creados por el usuario (con sus textos para el PDF). */

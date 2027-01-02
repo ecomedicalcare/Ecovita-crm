@@ -10,7 +10,7 @@ import { aPapelera } from './acciones';
 import { Expediente } from './Expediente';
 import { FiltrosDocs } from './Filtros';
 import { TablaDocs, TablaPacientes } from './Lista';
-import { Papelera } from './Papelera';
+import { usePapeleraDe } from '../papelera/enlace';
 import { PulsoDocs, cifrasDocs } from './Pulso';
 import { ModalEmitir, type PedidoEmitir } from './emitir/ModalEmitir';
 import { HostDocs } from './envio/Host';
@@ -36,7 +36,7 @@ function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
   const [sel, setSel] = useState<number[]>([]);
   const [pid, setPid] = useState<number | null>(sp.get('nueva') ? null : Number(sp.get('pid')) || null);
   const [pedido, setPedido] = useState<PedidoEmitir | null>(null);
-  const [papAb, setPapAb] = useState(false);
+  const papelera = usePapeleraDe('documentos');
   const [q, setQ] = useState(f.q);
   const kr = api.claveResumen(ambito);
   const { datos: r } = useConsulta(kr, () => api.resumen(kr), { mantener: true, cadaMs: 30_000 });
@@ -81,9 +81,9 @@ function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
     <Pagina>
       <CabeceraPagina icono={ord ? 'flask-conical' : 'pill'} titulo={ord ? 'Órdenes y referimientos' : 'Recetas'}
         sub={ord ? 'Estudios de imagen, laboratorio y referimientos. Cada uno sale en su propio PDF con QR de validación.' : 'Recetas, reposo, dieta e indicaciones generales. Cada una sale en su propio PDF con QR de validación.'}
-        acciones={op.perm.crear && <AccionesCabecera celular={[!ord && { ico: 'pill', txt: 'Nueva receta', fn: () => setPedido({ modo: 'receta' }) }]}>
-          {!ord && !enApps && <Boton variante="soft" icono="pill" onClick={() => setPedido({ modo: 'receta' })}>Nueva receta</Boton>}
-          {!enApps && <Boton variante="primary" icono="clipboard-plus" onClick={() => setPedido({ modo: 'indicacion', tipo: f.tipo || undefined })}>{ord ? 'Nueva orden' : 'Nueva indicación'}</Boton>}
+        acciones={<AccionesCabecera mas={[papelera]} celular={[op.perm.crear && !ord && { ico: 'pill', txt: 'Nueva receta', fn: () => setPedido({ modo: 'receta' }) }]}>
+          {op.perm.crear && !ord && !enApps && <Boton variante="soft" icono="pill" onClick={() => setPedido({ modo: 'receta' })}>Nueva receta</Boton>}
+          {op.perm.crear && !enApps && <Boton variante="primary" icono="clipboard-plus" onClick={() => setPedido({ modo: 'indicacion', tipo: f.tipo || undefined })}>{ord ? 'Nueva orden' : 'Nueva indicación'}</Boton>}
         </AccionesCabecera>} />
       <FranjaResumen titulo={ord ? 'Pulso de las órdenes' : 'Pulso de las recetas'} pestanas={pestanas} cifras={cifrasDocs(r, verVig)}
         meta={<span title="Se actualiza solo cada 30 segundos"><IndicadorVivo /></span>}>
@@ -104,9 +104,7 @@ function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
             </div>
             <div className="ml-auto flex items-center gap-2">
               {lista.actualizando && <span className="size-2 rounded-full bg-primary animable:animate-pulse" role="status" aria-label="Actualizando" />}
-              <BotonIcono icono="ellipsis" etiqueta="Más opciones de la lista" onClick={(e) => abrirMenu(e.currentTarget, [
-                op.perm.imprimir && { ico: 'package', txt: 'ZIP de los documentos filtrados', fn: () => void zipFiltro() },
-                { ico: 'trash-2', txt: 'Papelera', fn: () => setPapAb(true) }])} />
+              {op.perm.imprimir && <BotonIcono icono="package" etiqueta="ZIP de los documentos filtrados" onClick={() => void zipFiltro()} />}
             </div>
           </BarraHerramientas>
           {lista.error && !d ? <Vacio caso="error" titulo="No se pudo cargar la lista" detalle={lista.error} onReintentar={() => void lista.recargar()} />
@@ -119,7 +117,6 @@ function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
       <ModalEmitir ambito={ambito} op={op} pedido={pedido} onCerrar={() => setPedido(null)}
         alPapelera={(x) => void aPapelera([x.id], x.numero).then((ok) => ok && setPedido(null))} />
       <HostDocs puedeEnviar={op.perm.imprimir} />
-      <Papelera abierto={papAb} onCerrar={() => setPapAb(false)} ambito={ambito} op={op} />
     </Pagina>
   );
 }

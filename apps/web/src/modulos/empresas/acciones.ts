@@ -1,6 +1,7 @@
 import type { PermEmp } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast, type ItemMenu } from '@/kit';
 import { pedirEnvio } from '../evaluaciones/envios/estado';
+import { avisarPapelera } from '../papelera/deshacer';
 import * as api from './api';
 
 /** Acciones de una empresa (menú ⋯ del CRM): ver, evaluaciones, reporte, enviar, editar, activar/desactivar y papelera. */
@@ -20,7 +21,7 @@ export async function aPapelera(ids: number[], nombre: string | null, alTerminar
     inputPlaceholder: 'Motivo (opcional)', text: 'Sus pacientes y evaluaciones no se borran.', confirmButtonText: 'Mover a la papelera',
   });
   if (!r.isConfirmed) return;
-  try { toast('ok', (await api.eliminar({ ids, motivo: String(r.value ?? '') })).mensaje); api.refrescar(); alTerminar?.(); } catch (x) { toast('error', (x as Error).message); }
+  try { const x = await api.eliminar({ ids, motivo: String(r.value ?? '') }); avisarPapelera(x.mensaje, 'empresa', x.ids); api.refrescar(); alTerminar?.(); } catch (x) { toast('error', (x as Error).message); }
 }
 
 export function menuEmpresa(btn: HTMLElement, e: EmpMin, perm: PermEmp, o: { editar: () => void; ir: (ruta: string) => void; alCambiar?: () => void; enFicha?: boolean }) {

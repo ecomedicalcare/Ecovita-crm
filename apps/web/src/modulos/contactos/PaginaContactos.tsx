@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { useNavegacion } from '@/marco/navegacion';
 import { VISTAS_CONTACTOS, type Contacto, type VistaContactos } from '@ecovita/shared';
 import { AccionesCabecera, BarraLista, Boton, Buscador, CabeceraPagina, Cargando, Cifras, confirmar, Lista, nf, Pagina, Paginacion, PestanasGoo, toast, Vacio } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
+import { usePapeleraDe } from '../papelera/enlace';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -29,10 +31,14 @@ export default function PaginaContactos() {
   useEffect(() => { const id = Number(sp.get('id')); if (id && d) { const c = d.items.find((x) => x.id === id); if (c) setForm(c); } }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   // ?nuevo=1 también estando ya en Contactos (hoja «Crear», app-3)
   useEffect(() => { if (sp.has('nuevo')) setForm((f) => f ?? {}); }, [sp.get('nuevo')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const papelera = usePapeleraDe('contactos');
   const cerrar = () => { setForm(null); urlSet({ id: null, nuevo: null }); };
   const accion = async (c: Contacto, a: 'activar' | 'desactivar' | 'eliminar') => {
-    if (a === 'eliminar' && !(await confirmar({ title: `¿Eliminar «${c.nombre}»?`, text: 'Se puede pedir a soporte que lo recupere.', icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
-    try { toast('ok', (await api.accion(c.id, a)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
+    if (a === 'eliminar' && !(await confirmar({ title: `¿Eliminar «${c.nombre}»?`, text: 'Se puede restaurar desde la Papelera.', icon: 'warning', confirmButtonText: 'Enviar a la papelera' })).isConfirmed) return;
+    try {
+      const { mensaje } = await api.accion(c.id, a);
+      avisarPapelera(mensaje, 'contacto', a === 'eliminar' ? [c.id] : []); recargar();
+    } catch (e) { toast('error', (e as Error).message); }
   };
   const importar = async () => {
     if (!(await confirmar({ title: `¿Traer ${d?.empresasSinVincular ?? 0} empresa(s) como clientes?`, text: 'Las que ya existan con el mismo RNC o nombre solo se enlazan, no se duplican.', icon: 'question', confirmButtonText: 'Traer empresas' })).isConfirmed) return;
@@ -43,7 +49,7 @@ export default function PaginaContactos() {
   return (
     <Pagina>
       <CabeceraPagina icono="contact" titulo="Contactos" sub="Clientes y proveedores en un solo lugar: los usan Ventas, Compras, Inventario y Tesorería."
-        acciones={<AccionesCabecera celular={[editable && !!d?.empresasSinVincular && { ico: 'building-2', txt: `Traer ${nf(d.empresasSinVincular)} empresa${d.empresasSinVincular === 1 ? '' : 's'}`, fn: () => void importar() }]}>
+        acciones={<AccionesCabecera mas={[papelera]} celular={[editable && !!d?.empresasSinVincular && { ico: 'building-2', txt: `Traer ${nf(d.empresasSinVincular)} empresa${d.empresasSinVincular === 1 ? '' : 's'}`, fn: () => void importar() }]}>
           {editable && !!d?.empresasSinVincular && <Boton icono="building-2" onClick={() => void importar()}>Traer {nf(d.empresasSinVincular)} empresa{d.empresasSinVincular === 1 ? '' : 's'}</Boton>}
           {editable && !enApps && <Boton variante="primary" icono="plus" onClick={() => { setForm({}); urlSet({ nuevo: 1 }); }}>Nuevo contacto</Boton>}
         </AccionesCabecera>} />

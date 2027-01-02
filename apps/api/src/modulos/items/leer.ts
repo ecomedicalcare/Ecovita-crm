@@ -4,14 +4,12 @@ import { cfg } from '../acceso/config';
 import { COLS, INV, JOINS, ORDEN_SQL, VIVO, err, filaItem, n, puede, s, whereItems, type Quien } from './comun';
 
 /** Lecturas de Ítems: lista (get_lista), pulso, ficha (get_item) y catálogos para filtros y formulario. */
-export async function listarItems(f: FiltrosItem, page: number, papelera = false): Promise<PaginaItems> {
-  const per = [12, 24, 48, 96].includes(f.per) ? f.per : 24, { where, p } = whereItems(f, papelera);
+export async function listarItems(f: FiltrosItem, page: number): Promise<PaginaItems> {
+  const per = [12, 24, 48, 96].includes(f.per) ? f.per : 24, { where, p } = whereItems(f);
   const total = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM finanzas.items i WHERE ${where}`, p))?.n ?? 0);
   const pages = Math.max(1, Math.ceil(total / per)), pg = Math.min(Math.max(1, page), pages), off = (pg - 1) * per;
-  const orden = papelera ? 'i.deleted_at DESC' : ORDEN_SQL[f.orden] ?? ORDEN_SQL.codigo;
-  const rows = await sel(`SELECT ${COLS}${papelera ? `, coalesce(i.motivo_borrado, '') AS motivo,
-      coalesce((SELECT coalesce(nullif(us.nombre, ''), us.usuario) FROM seguridad.usuarios us WHERE us.id = i.deleted_by), '') AS borrado_por` : ''}
-    ${JOINS} WHERE ${where} ORDER BY ${orden} LIMIT ${per} OFFSET ${off}`, p);
+  const orden = ORDEN_SQL[f.orden] ?? ORDEN_SQL.codigo;
+  const rows = await sel(`SELECT ${COLS} ${JOINS} WHERE ${where} ORDER BY ${orden} LIMIT ${per} OFFSET ${off}`, p);
   return { items: await Promise.all(rows.map(filaItem)), total, page: pg, per_page: per, pages, desde_n: total ? off + 1 : 0, hasta_n: Math.min(off + per, total) };
 }
 
@@ -25,13 +23,13 @@ export async function pulsoItems(): Promise<PulsoItems> {
       count(*) FILTER (WHERE ${VIVO} AND i.tipo_item = 'producto' AND ${INV})::int AS inv_total,
       coalesce(sum(i.stock_actual * i.costo_promedio) FILTER (WHERE ${VIVO} AND i.tipo_item = 'producto'), 0)::float AS valor_inv,
       coalesce(avg(i.precio) FILTER (WHERE ${VIVO} AND i.estatus = 'activo' AND i.tipo_item = 'servicio' AND i.precio > 0), 0)::float AS precio_prom,
-      count(*) FILTER (WHERE i.deleted_at IS NOT NULL)::int AS papelera, max(i.actualizado_en) FILTER (WHERE ${VIVO}) AS actualizado
+      max(i.actualizado_en) FILTER (WHERE ${VIVO}) AS actualizado
     FROM finanzas.items i`) ?? {};
   const cats = await sel<{ id: number; nombre: string; n: number }>(`SELECT c.id::int, c.nombre, count(i.id)::int AS n FROM finanzas.item_categorias c
     JOIN finanzas.items i ON i.categoria_id = c.id AND ${VIVO} WHERE c.deleted_at IS NULL GROUP BY c.id, c.nombre, c.orden ORDER BY n DESC, c.orden, c.nombre`);
   const sinCat = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM finanzas.items i WHERE ${VIVO} AND i.categoria_id IS NULL`))?.n ?? 0);
   return { n: { total: n(r.total), servicios: n(r.servicios), productos: n(r.productos), activos: n(r.activos), inactivos: n(r.inactivos), sin_precio: n(r.sin_precio),
-    stock_bajo: n(r.stock_bajo), agotados: n(r.agotados), inv_total: n(r.inv_total), valor_inv: n(r.valor_inv), precio_prom: n(r.precio_prom), papelera: n(r.papelera),
+    stock_bajo: n(r.stock_bajo), agotados: n(r.agotados), inv_total: n(r.inv_total), valor_inv: n(r.valor_inv), precio_prom: n(r.precio_prom),
     actualizado: r.actualizado ? new Date(r.actualizado as string).toISOString() : null }, categorias: cats, sin_categoria: sinCat };
 }
 

@@ -64,7 +64,7 @@ export async function accionContacto(q: Quien, i: Record<string, unknown>, p: Pe
   if (a === 'activar' || a === 'desactivar') { await ej(`UPDATE finanzas.contactos SET activo = :on WHERE id = :id`, { on: a === 'activar', id }); msg = `«${c.nombre}» ${a === 'activar' ? 'activado' : 'desactivado: ya no se ofrece al facturar ni al comprar'}.`; }
   else if (a === 'eliminar') {
     if (c.articulos || c.ordenes) throw err(`«${c.nombre}» tiene ${c.articulos} artículo(s) y ${c.ordenes} orden(es) de compra: desactívalo en lugar de eliminarlo.`);
-    await ej(`UPDATE finanzas.contactos SET deleted_at = now(), deleted_by = :u WHERE id = :id`, { u: q.uid, id }); msg = `«${c.nombre}» eliminado.`;
+    await ej(`UPDATE finanzas.contactos SET deleted_at = now(), deleted_by = :u WHERE id = :id`, { u: q.uid, id }); msg = `«${c.nombre}» enviado a la papelera.`;
   } else throw err('Acción no reconocida.');
   await registrarLog(q.uid, `contacto_${a}`, 'finanzas', msg, p, { referencia: id });
   return { mensaje: msg };

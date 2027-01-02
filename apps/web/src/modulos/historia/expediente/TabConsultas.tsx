@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ConsultaHistoria, ExpedienteHc } from '@ecovita/shared';
 import { BarraLista, Boton, BotonEnlace, Buscador, Codigo, Icono, Vacio, abrirMenu, confirmar, fechaHora, toast } from '@/kit';
+import { avisarPapelera } from '../../papelera/deshacer';
 import { Seleccion } from '@/components/ecognia/Campos';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
@@ -104,7 +105,10 @@ function Cuerpo({ d, c, agenda, editar, comparar }: { d: ExpedienteHc; c: Consul
   };
   const descartar = async () => {
     if ((await confirmar({ title: '¿Descartar este borrador?', text: 'La consulta no se guardó como cerrada. Se quitará del expediente.', icon: 'warning', confirmButtonText: 'Descartar' })).isConfirmed)
-      { setFuera(true); void accion(() => enviar('consulta_eliminar', { id: c.id }).catch((e) => { setFuera(false); throw e; })); }
+    {
+      setFuera(true);
+      try { avisarPapelera((await enviar('consulta_eliminar', { id: c.id })).msg ?? 'Borrador descartado.', 'consulta', [c.id]); } catch (e) { setFuera(false); toast('error', errorDe(e)); }
+    }
   };
   const adenda = async () => {
     const x = await confirmar({ title: 'Agregar adenda', input: 'textarea', inputLabel: 'La consulta cerrada no se modifica: la adenda queda registrada con tu nombre, fecha y hora.',

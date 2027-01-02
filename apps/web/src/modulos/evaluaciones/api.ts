@@ -25,7 +25,7 @@ export const claveLinea = (pid: number) => `${B}linea_tiempo?paciente_id=${pid}`
 export const linea = (k: string) => api<LineaTiempoEval>(k, { cache: 'no-store' });
 export const buscarPacientes = (q: string) => api<{ resultados: PacienteBuscaEval[] }>(`${B}pacientes?${qs({ q })}`).then((r) => r.resultados);
 
-export async function enviar<T = { ok: boolean; msg?: string; eliminados?: number }>(accion: string, datos: Record<string, unknown>): Promise<T> {
+export async function enviar<T = { ok: boolean; msg?: string; eliminados?: number; ids?: number[] }>(accion: string, datos: Record<string, unknown>): Promise<T> {
   const r = await api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
   refrescar();
   return r;

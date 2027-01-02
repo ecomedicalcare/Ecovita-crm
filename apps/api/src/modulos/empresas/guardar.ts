@@ -66,5 +66,5 @@ export async function eliminarEmp(q: Quien, o: { ids?: number[]; todo?: Omit<Fil
   const n = borradas.length;
   await registrarLog(q.uid, o.todo ? 'eliminar_todo' : n > 1 ? 'eliminar_masivo' : 'eliminar', 'empresas',
     `${n} empresa(s) a la papelera${o.todo ? ` (filtro ${JSON.stringify(o.todo)})` : `: ${borradas.map((b) => b.id).join(', ')}`}${o.motivo ? ` · ${o.motivo}` : ''}`, p);
-  return { eliminadas: n, mensaje: n === 1 ? 'Empresa movida a la papelera.' : `${n} empresas movidas a la papelera.` };
+  return { eliminadas: n, ids: borradas.map((b) => b.id), mensaje: n === 1 ? 'Empresa movida a la papelera.' : `${n} empresas movidas a la papelera.` };
 }

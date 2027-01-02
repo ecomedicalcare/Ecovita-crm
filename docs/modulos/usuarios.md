@@ -104,8 +104,8 @@ Propio del módulo (acento `#4338ca`): tarjetas del pulso, etiqueta del rol, se�
   las tarjetas de sus módulos. Sin cajas dentro de cajas. Al buscar, salen todas las áreas que coinciden.
 - **«Permisos por defecto»**: roles, editor y barra de guardar como secciones separadas (la barra queda fija abajo).
 - **Se quitó la pestaña Papelera**: lo que se borra va a la **Papelera general** (módulo `papelera`, que en el CRM ya incluye
-  usuarios). «Mover a la papelera» sigue en el menú de cada fila; la API de la papelera de usuarios queda para cuando se
-  migre el módulo Papelera.
+  usuarios). «Mover a la papelera» sigue en el menú de cada fila; desde pap-5 se ve, se restaura y se
+  borra solo ahí (pestaña Usuarios, con correo, último acceso y permisos en el panel Ver).
 
 ## con-6 · Paneles por perfil (25-dic-2026)
 - Pestaña nueva «Paneles por perfil»: qué tarjetas del panel trae cada perfil (detalle en `dashboard.md`, con-6). Las de

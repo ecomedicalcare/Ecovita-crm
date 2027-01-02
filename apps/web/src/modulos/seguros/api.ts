@@ -5,6 +5,8 @@ import { api } from '@/lib/api';
 export const claveLista = '/api/seguros/lista?todas=1';
 export const lista = () => api<Ars[]>(claveLista, { cache: 'no-store' });
 export const guardar = (f: Partial<Ars>) => api<{ id: number; mensaje: string }>('/api/seguros/guardar', { method: 'POST', body: JSON.stringify(f) });
+/** pap-5: a la papelera; con pacientes, citas o reclamos la API pide desactivarla. */
+export const eliminar = (id: number, motivo: string) => api<{ ids: number[]; mensaje: string }>('/api/seguros/eliminar', { method: 'POST', body: JSON.stringify({ id, motivo }) });
 /** fin-9b: el tarifario de una ARS. */
 export const tarifas = (ars: number, plan = '') => api<import('@ecovita/shared').TarifaArs[]>(`/api/seguros/tarifas?ars=${ars}&plan=${encodeURIComponent(plan)}`, { cache: 'no-store' });
 /** fin-9e: los planes de la ARS (con tarifa propia o de sus afiliados). */

@@ -184,7 +184,7 @@ test('el paciente de prueba no se lleva la imagen de otra persona ni un pago, y 
   sql(`DELETE FROM pacs.sin_asignar WHERE id = ${ajena}`);
   expect((await request.post('/api/items/purgar', { headers: s.headers, data: { ids: [1] } })).status()).toBe(404);
   expect((await request.post('/api/items/vaciar_papelera', { headers: s.headers, data: {} })).status()).toBe(404);
-  expect((await (await request.post('/api/usuarios/papelera', { headers: s.headers, data: { accion: 'vaciar' } })).json()).success).toBe(false);
+  expect((await request.post('/api/usuarios/papelera', { headers: s.headers, data: { accion: 'vaciar' } })).ok()).toBe(false);
 });
 
 test('la pantalla: borrar uno desde ⋯ y vaciar los vencidos de una pestaña', async ({ page }) => {

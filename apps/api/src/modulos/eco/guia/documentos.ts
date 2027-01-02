@@ -34,7 +34,7 @@ export const DOCUMENTOS: Tema[] = [
     acciones: [REC], relacionadas: ['recetas.crear', 'recetas.anular'] },
   { ...rec, id: 'recetas.anular', titulo: 'Corregir o anular una receta', permiso: ['puede_editar_indicaciones', 'puede_eliminar_indicaciones'],
     frases: ['anular una receta', 'corregir una receta', 'editar una receta', 'me equivoque en una receta', 'borrar una receta', 'anular una orden medica'],
-    texto: 'En el menú del documento, **Editar** la corrige y **Anular** la deja sin validez con su motivo: quien escanee su QR verá que está anulada. Si la mandas a la papelera, la recuperas durante 90 días.',
+    texto: 'En el menú del documento, **Editar** la corrige y **Anular** la deja sin validez con su motivo: quien escanee su QR verá que está anulada. Si la mandas a la papelera, la recuperas con **Deshacer** o desde el menú **⋯**, en **Ver la papelera**. Si no te sale, avisa a quien administra el sistema.',
     acciones: [REC, ORD], relacionadas: ['recetas.repetir'] },
 
   { ...ord, id: 'ordenes.crear', titulo: 'Hacer una orden de estudio o laboratorio', permiso: 'puede_crear_indicaciones',

@@ -26,7 +26,6 @@ export const claveVersiones = (id: number) => `${B}versiones?id=${id}`;
 export const versiones = (k: string) => api<{ rows: VersionDoc[] }>(k);
 export const buscarPacientes = (q: string) => api<{ rows: { id: number; nombre: string; apellido: string; cedula: string; sexo: string | null; edad: number | null; n_docs: number }[] }>(`${B}buscar_pacientes?${qs({ q })}`).then((r) => r.rows);
 export const buscarMeds = (q: string) => api<{ rows: MedVademecum[] }>(`${B}buscar_meds?${qs({ q })}`).then((r) => r.rows);
-export const papelera = (a: Ambito) => api<{ rows: { id: number; numero: string; tipo: string; fecha: string; motivo: string | null; borrado: string; por: string | null; paciente: string }[] }>(`${B}papelera?ambito=${a}`, { cache: 'no-store' }).then((r) => r.rows);
 
 export const idsFiltro = (a: Ambito, f: FiltrosDocs) => api<{ ids: number[]; total: number }>(`${B}ids?${qs({ ambito: a, ...f })}`, { cache: 'no-store' });
 export const prellenar = (q: string) => api<PrellenarDocs>(`${B}prellenar?${q}`, { cache: 'no-store' });

@@ -1,7 +1,7 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
-import { guardarArs, listarArs, segurosDe } from '@/modulos/seguros/ars';
+import { eliminarArs, guardarArs, listarArs, segurosDe } from '@/modulos/seguros/ars';
 import { guardarTarifas, planesDe, tarifasDe } from '@/modulos/seguros/tarifas';
 import { crearLote, detalleLote, listarLotes } from '@/modulos/seguros/lotes';
 import { pagarLote } from '@/modulos/seguros/pagos';
@@ -38,6 +38,7 @@ export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }
   if (accion === 'lote') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, () => crearLote(q, i, peticionDe(req)))); // fin-9c
   if (accion === 'lote_envio') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, () => enviarLote(q, i, peticionDe(req)))); // fin-9e
   if (accion === 'lote_pago') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, () => pagarLote(q, i, peticionDe(req)))); // fin-9d
+  if (accion === 'eliminar') return json(await eliminarArs(q, i, peticionDe(req))); // pap-5
   if (accion !== 'guardar') throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, () => guardarArs(q, i, peticionDe(req))));
 });

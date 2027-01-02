@@ -30,7 +30,7 @@ export const CATALOGOS: Tema[] = [
     acciones: [{ tipo: 'ir', ruta: '/item/masivos', txt: 'Abrir Cambios masivos' }], relacionadas: ['items.precio'] },
   { ...ite, id: 'items.quitar', titulo: 'Quitar o recuperar un ítem', permiso: 'puede_editar_items',
     frases: ['quitar un servicio del catalogo', 'desactivar un estudio', 'ya no hacemos ese estudio', 'eliminar un item', 'recuperar un item eliminado'],
-    texto: 'Si ya no lo ofreces, apágalo con el interruptor de su fila: deja de salir al facturar y conserva su historia. **Eliminar (papelera)** es para lo creado por error, y se recupera desde la papelera de Ítems.',
+    texto: 'Si ya no lo ofreces, apágalo con el interruptor de su fila: deja de salir al facturar y conserva su historia. **Eliminar (papelera)** es para lo creado por error, y se recupera desde el menú **⋯**, en **Ver la papelera**.',
     acciones: [ITE], relacionadas: ['items.crear'] },
   { ...ite, id: 'items.categorias', titulo: 'Ordenar el catálogo por categorías', permiso: 'puede_editar_items',
     frases: ['crear una categoria de servicios', 'clasificar los estudios', 'subcategorias del catalogo', 'unidades de los productos'],
