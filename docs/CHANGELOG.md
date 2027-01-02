@@ -8,6 +8,9 @@
   con la pregunta de sobrecupo) y `enlace.ts` (`usePapeleraDe`: «Ver la papelera» en el «⋯»). Los borrados devuelven `ids`. Se quitan
   `empresas/papelera`, `usuarios/papelera`, `agenda/papelera_hoy` y los `restaurar` de Agenda, Ítems, Recetas, Médico-legales, Certificados
   e Historia. `seguros/eliminar` (ARS sin uso). `papelera_citas_dias` se guarda en `sistema.papelera_plazos`. Flujo `93-papelera-modulos`.
+- Auditoría de seguridad, N3-03 (primera parte): `lib/esquema.ts` (`leerCon`, `exigirEsquema`) lee el cuerpo con tope y lo valida con
+  Zod. Lo usan `auth/*`, `perfil/*`, `preferencias`, `marco`, `publico/espera`, `dashboard/exportar`, la foto de usuario y, de Empresas,
+  logo y plantillas. Un tipo equivocado o un texto enorme responde 400 `datos_invalidos`; los campos no declarados no siguen. Sin migración.
 
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).

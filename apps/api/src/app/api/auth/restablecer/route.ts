@@ -1,5 +1,6 @@
-import { leerObjeto } from '@/lib/cuerpo';
+import { leerCon } from '@/lib/esquema';
 import { json, responderError } from '@/lib/http';
+import { restablecerSchema } from '@/modulos/acceso/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { datosEnlace, restablecer } from '@/modulos/acceso/recuperacion';
 
@@ -19,8 +20,8 @@ export async function GET(req: Request) {
 /** POST /api/auth/restablecer — guarda la contraseña nueva con el enlace del correo (o activa la cuenta invitada). */
 export async function POST(req: Request) {
   try {
-    const d = (await leerObjeto(req)) as { t?: unknown; invitacion?: unknown; password?: unknown; password2?: unknown };
-    return json(await restablecer(String(d.t ?? ''), d.invitacion === true, String(d.password ?? ''), String(d.password2 ?? ''), peticionDe(req)));
+    const d = await leerCon(req, restablecerSchema);
+    return json(await restablecer(d.t, d.invitacion, d.password, d.password2, peticionDe(req)));
   } catch (e) {
     return responderError(e);
   }

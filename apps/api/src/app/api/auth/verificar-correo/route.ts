@@ -1,5 +1,6 @@
-import { leerObjeto } from '@/lib/cuerpo';
+import { leerCon } from '@/lib/esquema';
 import { json, responderError } from '@/lib/http';
+import { enlaceSchema } from '@/modulos/acceso/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { confirmarCambio, datosCambio, esCambio } from '@/modulos/perfil/cambioCorreo';
 import { confirmarCorreo, datosVerificacion } from '@/modulos/acceso/verificacionCorreo';
@@ -20,8 +21,7 @@ export async function GET(req: Request) {
 /** POST /api/auth/verificar-correo — confirma el correo de una solicitud de acceso (y avisa a los superadministradores) o el correo nuevo de una cuenta. */
 export async function POST(req: Request) {
   try {
-    const d = (await leerObjeto(req)) as { t?: unknown };
-    const t = String(d.t ?? '');
+    const { t } = await leerCon(req, enlaceSchema);
     if (esCambio(t)) return json((await confirmarCambio(t, peticionDe(req))) ? { success: true, ir: '/login?ok=correo_cambiado' } : { success: false });
     const ok = await confirmarCorreo(t, peticionDe(req));
     return json(ok ? { success: true, ir: '/login?ok=correo_verificado' } : { success: false });
