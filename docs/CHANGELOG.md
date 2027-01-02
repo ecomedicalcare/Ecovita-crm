@@ -11,6 +11,8 @@
   Un monto que no es un número responde 400 en vez de guardarse como 0. El extracto del banco de más de 2 millones de letras se rechaza en vez de cortarse. Flujo `94-finanzas-esquemas`.
 - N3-03 (tercera parte): Ventas (con el POS y la caja), Seguros, Contactos, Gasto Express y e-CF validan cada acción con su esquema.
   `numeroSiViene` deja sin valor lo que no se manda (el pago de un lote sin monto sigue cobrando el saldo). Sin migración.
+- N3-03 (cuarta parte): Inventario e Ítems. `siViene` conserva lo que la pantalla no manda (la sala, la reserva en línea y el mapeo de
+  un ítem no se tocan), y un costo o un contado vacío no se guarda como 0. Sin migración.
 
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).

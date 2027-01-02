@@ -7,15 +7,17 @@ import { esquemasCompras } from '../src/modulos/compras/esquemas';
 import { esquemasContabilidad } from '../src/modulos/contabilidad/esquemas';
 import { esquemasEcf } from '../src/modulos/fiscal/ecf/esquemas';
 import { esquemasGasto } from '../src/modulos/gastoexpress/esquemas';
+import { esquemasInventario } from '../src/modulos/inventario/esquemas';
+import { esquemasItems } from '../src/modulos/items/esquemas';
 import { esquemasContactos } from '../src/modulos/maestros/esquemas';
 import { esquemasSeguros } from '../src/modulos/seguros/esquemas';
 import { esquemasTesoreria } from '../src/modulos/tesoreria/esquemas';
 import { esquemasVentas } from '../src/modulos/ventas/esquemas';
 
-/** N3-03: los módulos de Finanzas validan el cuerpo con el esquema de cada acción. */
+/** N3-03: los módulos de Finanzas, Inventario e Ítems validan el cuerpo con el esquema de cada acción. */
 const SRC = path.join(__dirname, '../src');
 const TODOS = { compras: esquemasCompras, tesoreria: esquemasTesoreria, contabilidad: esquemasContabilidad,
-  ventas: esquemasVentas, seguros: esquemasSeguros, contactos: esquemasContactos, 'gasto-express': esquemasGasto, ecf: esquemasEcf } as unknown as Record<string, Record<string, ZodObject>>;
+  ventas: esquemasVentas, seguros: esquemasSeguros, contactos: esquemasContactos, 'gasto-express': esquemasGasto, ecf: esquemasEcf, inventario: esquemasInventario, items: esquemasItems } as unknown as Record<string, Record<string, ZodObject>>;
 /** La carpeta de los servicios, cuando no se llama como la ruta. */
 const CARPETA: Record<string, string> = { contactos: 'maestros', 'gasto-express': 'gastoexpress', ecf: 'fiscal/ecf' };
 /** Campos del servicio que no llegan por esta ruta: la cita la pone el servidor (flu-1) y el e-CF se reemite desde Ventas. */
@@ -32,7 +34,7 @@ describe.each(Object.entries(TODOS))('%s', (modulo, esquemas) => {
     const declarados = new Set(Object.values(esquemas).flatMap((e) => Object.keys(e.shape)));
     const dir = path.join(SRC, 'modulos', CARPETA[modulo] ?? modulo);
     const usados = readdirSync(dir).filter((f) => f.endsWith('.ts')).flatMap((f) => readFileSync(path.join(dir, f), 'utf8').split(/\n(?=(?:export )?(?:async )?function )/)
-      .filter((b) => /^(export )?(async )?function \w+\([^)]*\bi: Record<string, unknown>/.test(b)).flatMap((b) => [...b.matchAll(/\bi\.(\w+)/g)].map((m) => m[1]!)));
+      .filter((b) => /^(export )?(async )?function \w+\([^)]*\bi: (?:Record<string, unknown>|I\b)/.test(b)).flatMap((b) => [...b.replace(/`[^`]*`/g, '').matchAll(/\bi\.(\w+)|'(\w+)' in i\b/g)].map((m) => m[1] ?? m[2]!)));
     expect(usados.length).toBeGreaterThan(3);
     expect([...new Set(usados)].filter((c) => !declarados.has(c) && !DE_OTRO[modulo]?.includes(c))).toEqual([]);
   });
@@ -57,6 +59,20 @@ describe('montos y acciones', () => {
     const pago = (x: Record<string, unknown>) => porAccion(esquemasSeguros, 'lote_pago', { lote_id: 4, metodo: 'cheque', glosas: [], ...x }).monto;
     expect([pago({}), pago({ monto: null }), pago({ monto: 0 }), pago({ monto: '250.75' })]).toEqual([undefined, undefined, 0, 250.75]);
     expect(falla(() => pago({ monto: 'x' }))).toMatchObject({ status: 400, codigo: 'datos_invalidos' });
+  });
+  it('en un ítem, lo que la pantalla no manda no se toca y lo que manda vacío sí', () => {
+    const r = porAccion(esquemasItems, 'guardar', { nombre: 'Eco', precio: '2500' });
+    expect(['recurso_id', 'web_visible', 'mapeo_region', 'vascular_region', 'vascular_sistema'].filter((c) => c in r)).toEqual([]);
+    expect(porAccion(esquemasItems, 'guardar', { recurso_id: null, web_visible: false, mapeo_region: '', vascular_sistema: null }))
+      .toMatchObject({ recurso_id: 0, web_visible: false, mapeo_region: '', vascular_sistema: '' });
+  });
+  it('en Inventario, un costo o un contado vacío no es un 0', () => {
+    const l = (x: Record<string, unknown>) => (porAccion(esquemasInventario, 'registrar', { doc: { tipo: 'entrada' }, lineas: [{ articulo_id: 1, cantidad: 2, ...x }] }).lineas as { costo_unitario?: number }[])[0]!.costo_unitario;
+    expect([l({}), l({ costo_unitario: '' }), l({ costo_unitario: null }), l({ costo_unitario: '0' }), l({ costo_unitario: 12.5 })]).toEqual([undefined, undefined, undefined, 0, 12.5]);
+    expect(porAccion(esquemasInventario, 'aplicar_conteo', { lineas: [{ articulo_id: 1, contado: null, esperado: 4 }] }).lineas).toEqual([{ articulo_id: 1, contado: undefined, esperado: 4 }]);
+  });
+  it('un Excel con números y textos mezclados entra: cada fila se revisa después', () => {
+    expect(porAccion(esquemasItems, 'importar', { filas: [{ fila: 4, id: 'x', codigo: 'ITM-1', nombre: 123, precio: '1,500', otra: 1 }] }).filas).toMatchObject([{ id: 'x', nombre: 123, precio: '1,500' }]);
   });
   it('una venta guardada sin conexión llega completa, sin lo que solo usa la pantalla', () => {
     const cliente = { tipo: 'final', id: null, nombre: 'Consumidor final', rnc: '', correo: '', telefono: '', tipo_ncf: 'B02', dias_credito: 0 };

@@ -1,6 +1,9 @@
 import { FILTROS_INV0, ORDENES_INV, VISTAS_INV, type FiltrosInv } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasInventario } from '@/modulos/inventario/esquemas';
 import { uno } from '@/lib/pg';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { articuloInv, buscarInv, conteoInv, kardexInv, listarInv, opcionesInv, resumenInv, vistasInv } from '@/modulos/inventario/leer';
@@ -59,7 +62,7 @@ export const GET = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion 
 
 /** POST /api/inventario/:accion — cada acción revisa su permiso (editar, mover, eliminar) y queda en la bitácora. */
 export const POST = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = porAccion(esquemasInventario, accion, await leerObjeto(req, 2_000_000)), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
     guardar_articulo: async () => guardarArticulo(q, i, p, await autorDe(q.uid)), estatus: () => estatusArticulo(q, i, p), eliminar: () => eliminarArticulos(q, i, p),
     registrar: async () => registrarDocumento(q, i, p, await autorDe(q.uid)), revertir: async () => revertirMovimiento(q, i, p, await autorDe(q.uid)),
@@ -67,6 +70,5 @@ export const POST = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion
     guardar_proveedor: () => guardarProveedor(q, i, p), guardar_orden: async () => guardarOrden(q, i, p, await autorDe(q.uid)), estado_orden: () => estadoOrden(q, i, p),
     recibir_orden: async () => recibirOrden(q, i, p, await autorDe(q.uid)), guardar_insumos: () => guardarInsumos(q, i, p),
   };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await w[accion]!(), SIN_CACHE);
 });
