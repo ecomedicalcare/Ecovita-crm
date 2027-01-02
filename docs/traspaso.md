@@ -1376,6 +1376,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   escritas a mano, muchas movidas a `estilos/tokens-*.css` como `@utility` (el contador `css-tope` no las veía). Tandas
   T1–T6. Toca `kit/estilos/`, `components/ecognia/*.css`, `estilos/*.css`, `index.css` y los `.tsx` que usan esas clases.
   El hilo «Acelerar el CRM en el navegador» (S3) no toca CSS. Hecho: T1, T2a (gráficas) y T2b (piezas chicas), 6.995 → 5.677 reglas a mano (PR #627).
+  T2c y T3–T6 fusionadas (PR #631 y #632): 754 reglas a mano. **2-ene-2027: medición nueva y plan `docs/plan-tailwind-cierre.md`**
+  (rondas twc-*, Médico-legales primero). Anotar aquí la ronda twc-* que tome cada cuenta.
 - **pon-5 · Enlace de la tableta de ponche y ubicación del teléfono (27-dic, hilo «ponche»):** rama
   `claude/project-thread-a0zep1`, migración 169. PR #614, espera el sí de Carlos.
 - **PACS · visor avanzado en la nube (pacs-d6a, 26-dic, hilo «Construir el visor PACS avanzado»):** rama

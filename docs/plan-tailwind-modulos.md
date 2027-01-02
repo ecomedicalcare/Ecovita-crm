@@ -105,6 +105,8 @@ Importantes se arreglan en la ronda; las Mejoras se le muestran a Carlos agrupad
 > Empezar twm-<clave> según `docs/plan-tailwind-modulos.md`. Mide (§5 «Antes»), propón el ajuste de diseño con el
 > antes y después, y construye solo lo que yo apruebe.
 
+> **2-ene-2027:** lo que falta sigue en `docs/plan-tailwind-cierre.md` (rondas twc-*).
+
 ## 7. Seguimiento
 
 | Ronda | Estado | Líneas que bajó | PR |
