@@ -3,10 +3,11 @@ import { conAuth } from '@/lib/auth/guard';
 import { verificarRefresh } from '@/lib/auth/jwt';
 import { leerCookie } from '@/lib/auth/galletas';
 import { COOKIE_REFRESH, borrarCookieRefresh, emitirSesion } from '@/lib/auth/sesion';
-import { leerObjeto } from '@/lib/cuerpo';
+import { leerCon } from '@/lib/esquema';
 import { json } from '@/lib/http';
 import { cambiarObligatoria } from '@/modulos/acceso/cambio';
 import { destinoDe } from '@/modulos/acceso/pasos';
+import { cambioObligatorioSchema } from '@/modulos/acceso/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 
 export const runtime = 'nodejs';
@@ -17,10 +18,10 @@ export const runtime = 'nodejs';
  */
 export const POST = conAuth(null, async (req, { usuarioId }) => {
   const p = peticionDe(req);
-  const d = (await leerObjeto(req)) as { actual?: unknown; password?: unknown; password2?: unknown };
+  const d = await leerCon(req, cambioObligatorioSchema);
   const rt = await leerCookie(COOKIE_REFRESH);
   const familia = rt ? await verificarRefresh(rt).then((c) => c.fam).catch(() => undefined) : undefined;
-  const r = await cambiarObligatoria(usuarioId, String(d.actual ?? ''), String(d.password ?? ''), String(d.password2 ?? ''), familia, p);
+  const r = await cambiarObligatoria(usuarioId, d.actual, d.password, d.password2, familia, p);
   if (!r.success) return json(r);
   if (!r.renovar) {
     await borrarCookieRefresh();

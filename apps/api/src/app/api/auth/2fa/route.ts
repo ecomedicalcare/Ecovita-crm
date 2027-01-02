@@ -1,10 +1,11 @@
 import { buscarUsuario } from '@/lib/auth/cuenta';
-import { leerObjeto } from '@/lib/cuerpo';
+import { leerCon } from '@/lib/esquema';
 import { json, responderError } from '@/lib/http';
 import { emitirSesion } from '@/lib/auth/sesion';
 import { verificarDosPasos } from '@/modulos/acceso/dosPasos';
 import { anotarEntrada } from '@/modulos/acceso/login';
 import { destinoDe } from '@/modulos/acceso/pasos';
+import { dosPasosSchema } from '@/modulos/acceso/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 
 export const runtime = 'nodejs';
@@ -16,8 +17,8 @@ export const runtime = 'nodejs';
 export async function POST(req: Request) {
   try {
     const p = peticionDe(req);
-    const d = (await leerObjeto(req)) as { pendiente?: unknown; codigo?: unknown; confiar?: unknown };
-    const r = await verificarDosPasos(String(d.pendiente ?? ''), String(d.codigo ?? '').slice(0, 20), d.confiar === true, p);
+    const d = await leerCon(req, dosPasosSchema);
+    const r = await verificarDosPasos(d.pendiente, d.codigo, d.confiar, p);
     if (!r.ok) return json(r);
     const user = await buscarUsuario(r.uid);
     if (!user) return json({ ok: false, ir: '/login?error=cuenta_inactiva' });

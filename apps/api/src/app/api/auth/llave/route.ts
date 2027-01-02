@@ -1,11 +1,12 @@
 import { buscarUsuario } from '@/lib/auth/cuenta';
-import { leerObjeto } from '@/lib/cuerpo';
+import { leerCon } from '@/lib/esquema';
 import { json, responderError } from '@/lib/http';
 import { emitirSesion } from '@/lib/auth/sesion';
 import { entrarConLlave, opcionesEntrada } from '@/modulos/acceso/llaves/entrada';
 import { rpDe } from '@/modulos/acceso/llaves/rp';
 import { anotarEntrada } from '@/modulos/acceso/login';
 import { destinoDe } from '@/modulos/acceso/pasos';
+import { entrarLlaveSchema } from '@/modulos/acceso/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 
 export const runtime = 'nodejs';
@@ -19,10 +20,9 @@ export async function POST(req: Request) {
   try {
     const p = peticionDe(req);
     const rp = rpDe(req);
-    const d = (await leerObjeto(req, 60_000)) as { accion?: unknown; reto?: unknown; respuesta?: unknown };
+    const d = await leerCon(req, entrarLlaveSchema, 60_000);
     if (d.accion === 'opciones') return json(await opcionesEntrada(rp, p), SIN_CACHE);
-    if (d.accion !== 'entrar') return json({ ok: false, error: 'Acción no válida.' }, { status: 400 });
-    const r = await entrarConLlave(String(d.reto ?? ''), d.respuesta, rp, p);
+    const r = await entrarConLlave(d.reto, d.respuesta, rp, p);
     if (!r.ok) return json(r);
     const user = await buscarUsuario(r.uid);
     if (!user) return json({ ok: false, error: 'No se pudo entrar con la llave.' });

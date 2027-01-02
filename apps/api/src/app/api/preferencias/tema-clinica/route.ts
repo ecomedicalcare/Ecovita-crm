@@ -1,6 +1,8 @@
 import { esSuperAdmin } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
+import { leerCon } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { preferenciasSchema } from '@/modulos/preferencias/esquemas';
 import { guardarTemaClinica, temaClinica } from '@/modulos/preferencias/servicio';
 
 export const runtime = 'nodejs';
@@ -12,7 +14,7 @@ export const GET = conAuth(null, async () => json({ tema: await temaClinica() },
 /** PUT /api/preferencias/tema-clinica — guarda la apariencia enviada como tema de la clínica (solo superadministrador). */
 export const PUT = conAuth(null, async (req, { usuarioId, claims }) => {
   if (!esSuperAdmin(claims.rol)) throw new HttpError(403, 'Solo el superadministrador guarda el tema de la clínica.', 'sin_permiso');
-  const c = (await req.json().catch(() => ({}))) as { prefs?: unknown };
+  const c = await leerCon(req, preferenciasSchema, 60_000);
   return json({ tema: await guardarTemaClinica(usuarioId, c.prefs) }, SIN_CACHE);
 });
 

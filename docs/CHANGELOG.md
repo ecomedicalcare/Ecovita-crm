@@ -3,6 +3,11 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 2-ene-2027
+- Auditoría de seguridad, N3-03 (primera parte): `lib/esquema.ts` (`leerCon`, `exigirEsquema`) lee el cuerpo con tope y lo valida con
+  Zod. Lo usan `auth/*`, `perfil/*`, `preferencias`, `marco`, `publico/espera`, `dashboard/exportar`, la foto de usuario y, de Empresas,
+  logo, papelera y plantillas. Un tipo equivocado o un texto enorme responde 400 `datos_invalidos`; los campos no declarados no siguen. Sin migración.
+
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).
 - Papelera pap-4: `POST /api/papelera/borrar` y `vaciar` (`papelera/borrar.ts`), solo superadministrador con contraseña confirmada.

@@ -108,6 +108,7 @@ Se responden en la ficha del módulo o en el PR, en una línea cada una (auditor
 - **Dar o quitar acceso, o sacar pacientes en bloque:** `exigirConfirmacion()` de `acceso/confirmacion.ts`.
 - **Corregir un documento ya emitido:** guardar antes la versión anterior, como `docmed/versiones.ts`.
 - **El registro es de otro:** la misma respuesta 404 que si no existiera.
+- **Leer el cuerpo de una petición:** `leerCon(req, esquema)` de `lib/esquema.ts`, con el esquema en `modulos/<módulo>/esquemas.ts`. Nunca `req.json()` suelto.
 
 ## Auditoría de Eco y la recepcionista (27-dic-2026, `seg-eco`)
 Se revisaron las consultas SQL de estos módulos (ninguna pega texto de fuera), los permisos, la IA, las claves y las rutas públicas, y se atacó una copia
