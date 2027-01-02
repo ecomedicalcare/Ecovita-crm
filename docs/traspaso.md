@@ -1363,7 +1363,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-4 (borrar para siempre) en la rama
+- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-4 publicada (PR 747); pap-4b (paciente de prueba solo sin nada firmado) en la rama
   `claude/project-thread-osglvr`, sin migración.
   Trampas: los tipos de la general llevan sufijo `General` porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API
   importan con ruta relativa y mockean `@/lib/pg` y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs`; un tipo nuevo

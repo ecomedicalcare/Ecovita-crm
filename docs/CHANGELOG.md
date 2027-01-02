@@ -4,6 +4,7 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 1-ene-2027
+- Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).
 - Papelera pap-4: `POST /api/papelera/borrar` y `vaciar` (`papelera/borrar.ts`), solo superadministrador con contraseña confirmada.
   `partes.ts` dice qué es parte de cada tipo; lo demás que le apunte lo frena. `ANIOS_CONSERVACION` = 5, contados desde la fecha más
   reciente, incluido el borrado; `nunca` en `tipos-sql.ts` para lo fiscal, la bitácora y la evaluación anulada. `arbol.ts` comparte piezas con

@@ -101,7 +101,7 @@ export function PaginaPacientes() {
   const borrarPrueba = useCallback(async (p: FilaPaciente) => {
     const c = await confirmar({
       title: '¿Borrar para siempre?', icon: 'warning', confirmButtonText: 'Borrar para siempre', confirmButtonColor: '#dc2626',
-      html: `Solo para pacientes de <b>prueba</b>. Se borran <b>${esc(p.nombreCompleto)}</b> y todo lo suyo (citas, historia, estudios, documentos y archivos). No se puede deshacer.<br><small>Lo fiscal no se borra: si tiene facturas o cobros, no se podrá.</small>`,
+      html: `Solo para pacientes de <b>prueba</b>. Se borran <b>${esc(p.nombreCompleto)}</b> y todo lo suyo (citas, historia, estudios, documentos y archivos). No se puede deshacer.<br><small>Si tiene algo firmado o emitido, facturas o cobros, no se podrá.</small>`,
       input: 'text', inputLabel: 'Escribe su nombre completo para confirmar', inputPlaceholder: p.nombreCompleto, inputAttributes: { maxlength: '200', autocomplete: 'off' },
       inputValidator: (v) => (v.trim().replace(/\s+/g, ' ').toLowerCase() === p.nombreCompleto.trim().replace(/\s+/g, ' ').toLowerCase() ? null : 'El nombre no coincide.'),
     });
