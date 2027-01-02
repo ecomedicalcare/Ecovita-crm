@@ -27,7 +27,6 @@ export const esquemasAgenda = {
   serie_previa: o({ repetir, fecha: celda, hora: celda, duracion: celda, medico_id: celda, recursos: celda }),
   serie_accion: o({ ...id, accion: celda, fecha: celda, hora: celda }),
   eliminar: o({ ...id, motivo: celda }),
-  restaurar: o(id),
   espera_guardar: o({ ...id, nombre: celda, telefono: celda, email: celda, estudio: celda, notas: celda, preferencia: celda, medico_id: celda, paciente_id: celda }),
   espera_estado: o({ ...id, estado: celda }),
   cobrar: o({ ...id, ...pago, completar: celda, facturar: celda, vendedor_id: celda, sucursal_id: celda, usar_paciente_id: celda, no_es_duplicado: celda }),

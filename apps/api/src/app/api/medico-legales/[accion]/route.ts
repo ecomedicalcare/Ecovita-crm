@@ -6,7 +6,7 @@ import { esquemasMedicoLegales, TOPE_PDF_DL } from '@/modulos/medicolegal/esquem
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { archivoCrm } from '@/modulos/docmed/archivo';
 import { log, type Quien } from '@/modulos/medicolegal/comun';
-import { anular, crearPendiente, guardarFirma, papelera, registrarEvento, restaurar, revocar } from '@/modulos/medicolegal/escribir';
+import { anular, crearPendiente, guardarFirma, papelera, registrarEvento, revocar } from '@/modulos/medicolegal/escribir';
 import { buscarPacientes, detalle, filasExport, lista, opcionesBandeja } from '@/modulos/medicolegal/leer';
 import { cfgPdf, clinicaDl, opcionesDl } from '@/modulos/medicolegal/opciones';
 import { prepararFirma } from '@/modulos/medicolegal/firma';
@@ -50,7 +50,7 @@ export const POST = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, 
   const p = peticionDe(req), q: Quien = { uid: ctx.usuarioId, claims: ctx.claims }, origen = new URL(req.url).origin;
   const w: Record<string, () => Promise<unknown>> = {
     crear_pendiente: () => crearPendiente(q, i, p), firmar: () => guardarFirma(q, i, p), evento: () => registrarEvento(q, i),
-    revocar: () => revocar(q, i, p), anular: () => anular(q, i, p), papelera: () => papelera(q, i, p), restaurar: () => restaurar(q, i, p),
+    revocar: () => revocar(q, i, p), anular: () => anular(q, i, p), papelera: () => papelera(q, i, p),
     correo: () => enviarCorreo(q, i, p, origen),
     // ZIP de PDF (generar_zip): lo arma el navegador; aquí queda en la bitácora (auditoría H-05)
     zip_log: async () => { await log(q, 'generar_zip', `ZIP con ${Number(i.n) || 0} documento(s) médico-legal(es)`, p); return { ok: true }; },

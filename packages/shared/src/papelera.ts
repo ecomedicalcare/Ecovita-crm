@@ -36,9 +36,13 @@ export const DIAS_PAPELERA = { defecto: 30, min: 1, max: 365 } as const;
 /** P3: quien borró algo lo restaura sin permisos de papelera durante estas horas. */
 export const HORAS_DESHACER_PROPIO = 24;
 
+/** Una clave por tabla: «Deshacer» la pide y así un nombre mal escrito no compila. */
+export type ClaveTipoPapelera = 'cita' | 'estudio_pacs' | 'evaluacion' | 'consulta' | 'historia' | 'alergia' | 'vacuna' | 'antecedente_personal' | 'antecedente_familiar' | 'adenda'
+  | 'indicacion' | 'medico_legal' | 'empresa' | 'certificado' | 'paciente' | 'nota' | 'item' | 'articulo' | 'ars' | 'usuario' | 'contacto';
+
 export interface TipoPapelera {
   /** Clave del tipo (una tabla). Una pestaña puede juntar varios tipos (Historia: alergias, vacunas, antecedentes…). */
-  clave: string;
+  clave: ClaveTipoPapelera;
   pestana: PestanaPapelera;
   /** Nombre en singular de lo que es, para la fila y los avisos. */
   nombre: string;
@@ -57,7 +61,7 @@ export interface TipoPapelera {
 const HC: PermisoPedido[] = ['puede_eliminar_historia_clinica'];
 const EVAL: PermisoPedido[] = ['puede_eliminar_evaluaciones'];
 const CONTACTOS: PermisoPedido[] = ['puede_crear_facturas', 'puede_editar_inventario', 'puede_crear_contabilidad'];
-const t = (clave: string, pestana: PestanaPapelera, nombre: string, ver: PermisoPedido[], proteccion: ProteccionPapelera, ruta: string,
+const t = (clave: ClaveTipoPapelera, pestana: PestanaPapelera, nombre: string, ver: PermisoPedido[], proteccion: ProteccionPapelera, ruta: string,
   restaurar: PermisoPedido[] = ver): TipoPapelera => ({ clave, pestana, nombre, ver, restaurar, proteccion, ruta });
 
 /** El registro: un tipo por tabla, en el orden de las pestañas. Los permisos son los que ya usa cada módulo al borrar. */
@@ -72,7 +76,7 @@ export const TIPOS_PAPELERA: readonly TipoPapelera[] = [
   t('antecedente_personal', 'historia', 'Antecedentes personales', HC, 'expediente', '/historia-clinica'),
   t('antecedente_familiar', 'historia', 'Antecedentes familiares', HC, 'expediente', '/historia-clinica'),
   t('adenda', 'historia', 'Adenda', HC, 'expediente', '/historia-clinica'),
-  t('indicacion', 'documentos', 'Receta u orden', ['puede_ver_papelera_indicaciones'], 'expediente', '/recetas',
+  t('indicacion', 'documentos', 'Receta u orden', ['puede_ver_papelera_indicaciones', 'puede_restaurar_indicaciones'], 'expediente', '/recetas',
     ['puede_restaurar_indicaciones']),
   t('medico_legal', 'medico_legales', 'Documento médico-legal', ['puede_eliminar_documentos_legales'], 'expediente', '/medico-legales'),
   // Eliminar una empresa es solo del superadministrador (empresas/guardar.ts): sin permiso propio de pestaña

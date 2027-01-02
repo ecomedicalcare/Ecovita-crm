@@ -19,7 +19,7 @@ export async function aPapelera(quien: Quien, id: number, motivo: string, p: Pet
   const titulo = `${String(m.sexo).toUpperCase() === 'F' ? 'Dra.' : 'Dr.'} ${nombreDe(m)}`;
   await ej('UPDATE clinico.medicos SET deleted_at = now(), deleted_by = :yo, motivo_borrado = :mo, activo = false WHERE id = :id', { id, yo: quien.uid, mo: motivo.slice(0, 500) || null });
   await registrarLog(quien.uid, 'eliminar_medico', 'medicos', `Médico ${id} movido a papelera${motivo ? `: ${motivo}` : ''}`, p, { referencia: id, antes: { nombre: m.nombre, apellido: m.apellido } });
-  return { success: true, mensaje: `${titulo} movido a la papelera. Se puede restaurar durante 60 días.` };
+  return { success: true, mensaje: `${titulo} movido a la papelera.` };
 }
 
 export async function guardarEspecialidad(quien: Quien, id: number, entrada: unknown, p: Peticion): Promise<RespuestaMedicos> {

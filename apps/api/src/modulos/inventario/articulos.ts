@@ -93,12 +93,12 @@ export async function eliminarArticulos(q: Quien, i: Record<string, unknown>, p:
   const ids = [...new Set((Array.isArray(i.ids) ? i.ids : [i.id]).map(Number).filter((x) => x > 0))].slice(0, 500);
   if (!ids.length) throw err('No hay artículos seleccionados.');
   const conStock = await sel<{ nombre: string }>('SELECT nombre FROM inventario.articulos WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NULL AND stock_actual > 0', { ids });
-  const borrados = await ej(`UPDATE inventario.articulos SET deleted_at = now(), deleted_by = :uid, motivo_borrado = 'Eliminado desde Inventario'
-    WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NULL AND coalesce(stock_actual, 0) <= 0`, { ids, uid: q.uid });
-  if (borrados) await log(q, 'eliminar', `${borrados} artículo(s) a la papelera: ${ids.join(',')}`, p);
+  const fuera = (await sel<{ id: number }>(`UPDATE inventario.articulos SET deleted_at = now(), deleted_by = :uid, motivo_borrado = 'Eliminado desde Inventario'
+    WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NULL AND coalesce(stock_actual, 0) <= 0 RETURNING id::int`, { ids, uid: q.uid })).map((x) => x.id), borrados = fuera.length;
+  if (borrados) await log(q, 'eliminar', `${borrados} artículo(s) a la papelera: ${fuera.join(',')}`, p);
   const aviso = conStock.length ? ` ${conStock.length} con existencias no se eliminaron (${conStock.slice(0, 3).map((x) => `«${x.nombre}»`).join(', ')}${conStock.length > 3 ? '…' : ''}): primero regístrales una salida por merma, vencido o ajuste.` : '';
   if (!borrados && conStock.length) throw err(`No se eliminó nada.${aviso}`, 409, 'con_stock');
-  return { eliminados: borrados, con_stock: conStock.length, msg: `${borrados === 1 ? 'Artículo enviado' : `${borrados} artículos enviados`} a la papelera (su historial se conserva).${aviso}` };
+  return { eliminados: borrados, ids: fuera, con_stock: conStock.length, msg: `${borrados === 1 ? 'Artículo enviado' : `${borrados} artículos enviados`} a la papelera (su historial se conserva).${aviso}` };
 }
 
 /** Restaurar desde la Papelera general (pap-2): vuelve en cero, como se fue. Sin revisar permisos: los revisa quien llama. */

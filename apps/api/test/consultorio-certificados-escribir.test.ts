@@ -30,7 +30,7 @@ vi.mock('../src/modulos/clinico/ordenes', () => ({ fin13Activo: vi.fn(async () =
 vi.mock('../src/modulos/certificados/emision', () => ({ ordenCert: vi.fn() }));
 vi.mock('../src/modulos/certificados/numero', () => ({ siguienteNumero: vi.fn(async () => 'CM-FICTICIO-1'), codigoCorto: vi.fn(async () => 'ABC123') }));
 
-const { anular, cambiarIdioma, crear, editar, papelera, restaurar } = await import('../src/modulos/certificados/escribir');
+const { anular, cambiarIdioma, crear, editar, papelera } = await import('../src/modulos/certificados/escribir');
 const P = {} as never;
 const quien = (permisos: string[], uid = 7, rol = 'editor') => ({ uid, claims: { rol, permisos } }) as never;
 const medico = quien(['puede_crear_certificados', 'puede_editar_certificados']);
@@ -130,7 +130,7 @@ describe('constancia de asistencia', () => {
 it('cada acción pide su propio permiso, y sin él no se escribe nada', async () => {
   const TODOS = ['puede_ver_certificados', 'puede_crear_certificados', 'puede_editar_certificados', 'puede_anular_certificados', 'puede_eliminar_certificados', 'puede_restaurar_certificados'];
   const casos = [[crear, ['puede_crear_certificados']], [editar, ['puede_editar_certificados']], [cambiarIdioma, ['puede_editar_certificados']], [anular, ['puede_anular_certificados']],
-    [papelera, ['puede_eliminar_certificados']], [restaurar, ['puede_restaurar_certificados', 'puede_eliminar_certificados']]] as const;
+    [papelera, ['puede_eliminar_certificados']]] as const;
   for (const [f, suyos] of casos) {
     const resto = TODOS.filter((x) => !(suyos as readonly string[]).includes(x));
     await expect(f(quien(resto), pedido({ motivo: 'Ficticio', ids: '50' }), P), f.name).rejects.toMatchObject({ status: 403 });

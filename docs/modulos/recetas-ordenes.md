@@ -11,7 +11,7 @@ Fuente: `indicaciones.php`, `indicaciones-actions.php`, `indicaciones-pdf.php`, 
       Los documentos viejos conservan su número (LAB, IMG, INT, IM-MIG…). Número PREFIJO-AAAA-NNNN por prefijo y año, contando la papelera.
 - [x] Pulso en vivo (30 s): emitidos del mes por tipo, hoy / 7 días / pacientes / controlados, serie de 30 días por tipo, vigencia de 120 días, más recetados.
 - [x] Vista Documentos y Pacientes; filtros: búsqueda (con «/»), tipo, médico, vigencia (vigentes, ≤ 5 días, vencidas, anuladas), fechas; paginación de 10.
-- [x] Selección: imprimir juntos y mover a la papelera (con «Deshacer»). Papelera de 90 días con restaurar.
+- [x] Selección: imprimir juntos y mover a la papelera (con «Deshacer»). Se restaura en la Papelera general, pestaña Recetas y órdenes (pap-5).
 - [x] Expediente del paciente (panel): datos, ARS, conteos por tipo, tarjetas con líneas o medicamentos, vigencia y acciones; «Nueva receta / orden» con el paciente puesto.
 - [x] Emitir: varios documentos a la vez (uno por pestaña con contenido + la receta), chips de la plantilla, «Plantilla completa», «Limpiar»,
       «Instrucciones de siempre», diagnóstico (pregunta si falta cuando Configuraciones lo pide), signos vitales opcionales, contador por pestaña,

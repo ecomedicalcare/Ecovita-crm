@@ -29,6 +29,8 @@ export async function leerHorarios(q: Quien): Promise<DatosHorarios> {
   });
   const params = {} as Record<ParamAgenda, number>;
   for (const [k, [min, max, def]] of Object.entries(PARAMS_AGENDA)) params[k as ParamAgenda] = Math.round(await cfgNum(k, def, min, max));
+  // pap-5: el plazo de las citas borradas es el de la pestaña Agenda de la Papelera; aquí solo se ve y se cambia
+  params.papelera_citas_dias = Number((await uno<{ dias: number }>("SELECT dias FROM sistema.papelera_plazos WHERE pestana = 'agenda'"))?.dias ?? params.papelera_citas_dias);
   const feriados = await sel<FeriadoCfg>(`SELECT id::int, fecha::text AS fecha, coalesce(nombre, descripcion, '') AS nombre,
       CASE WHEN tipo = 'interno' THEN 'interno' ELSE 'nacional' END AS tipo, coalesce(activo, true) AS activo, coalesce(to_char(hora_cierre,'HH24:MI'), '') AS cierre
     FROM sistema.dias_festivos WHERE deleted_at IS NULL AND fecha IS NOT NULL ORDER BY fecha`);

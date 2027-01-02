@@ -6,6 +6,8 @@ import { Actualizado } from '@/components/ecognia/Actualizado';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useConsulta } from '@/lib/consulta';
 import { EnviosEval } from '../evaluaciones/envios/Envios';
+import { avisarPapelera } from '../papelera/deshacer';
+import { usePapeleraDe } from '../papelera/enlace';
 import { aPapelera } from './acciones';
 import * as api from './api';
 import { Jornadas, Pulso, cifrasEmp } from './Pulso';
@@ -14,7 +16,6 @@ import { CUADRICULA } from './clases';
 
 // M4: el formulario y los modales se bajan la primera vez que se abren
 const FormEmpresa = lazy(() => import('./FormEmpresa').then((m) => ({ default: m.FormEmpresa })));
-const ModalPapelera = lazy(() => import('./ModalPapelera').then((m) => ({ default: m.ModalPapelera })));
 const ModalPlantillas = lazy(() => import('./ModalPlantillas').then((m) => ({ default: m.ModalPlantillas })));
 /** «Todos» como valor propio: la lista desplegable no admite el valor vacío. */
 const TODOS = '_todos';
@@ -44,9 +45,9 @@ export function PaginaEmpresas() {
   const [sel, setSel] = useState<number[]>([]);
   useEffect(() => setSel([]), [sp]);
   const [form, setForm] = useState<{ id: number } | null>(null);
-  const [modal, setModal] = useState<'' | 'plantillas' | 'papelera'>('');
+  const [modal, setModal] = useState<'' | 'plantillas'>('');
   const perm = d?.perm;
-  const yaForm = useYaAbierto(!!form), yaPl = useYaAbierto(modal === 'plantillas'), yaPap = useYaAbierto(modal === 'papelera');
+  const yaForm = useYaAbierto(!!form), yaPl = useYaAbierto(modal === 'plantillas');
   // ?nuevo=1 (hoja «Crear», app-3): abre «Nueva empresa» cuando llegan los permisos (o falla la consulta) y se quita de la URL
   useEffect(() => {
     if ((!perm && !error) || !sp.get('nuevo')) return;
@@ -66,17 +67,21 @@ export function PaginaEmpresas() {
       html: `Se moverán las <b>${d.total}</b> empresas que coinciden con el filtro actual (todas las páginas). Sus pacientes y evaluaciones no se borran.`,
       confirmButtonText: `Mover ${d.total} a la papelera` });
     if (!r.isConfirmed) return;
-    try { toast('ok', (await api.eliminar({ todo: { q: f.q, sector: f.sector, activo: f.activo, correo: f.correo }, motivo: String(r.value ?? '') })).mensaje); api.refrescar(); }
+    try {
+      const x = await api.eliminar({ todo: { q: f.q, sector: f.sector, activo: f.activo, correo: f.correo }, motivo: String(r.value ?? '') });
+      avisarPapelera(x.mensaje, 'empresa', x.ids); api.refrescar();
+    }
     catch (e) { toast('error', (e as Error).message); }
   };
 
+  const papelera = usePapeleraDe('empresas');
   const limpiar = () => { setQ(''); poner({ q: '', sector: '', correo: '' }); };
   return (
     <Pagina>
       <CabeceraPagina icono="building-2" titulo="Empresas" sub="Salud ocupacional: empresas, su personal vinculado, las jornadas de evaluación y los reportes que se les envían."
-        acciones={<AccionesCabecera etiquetaMas="Plantillas de correo y papelera" celular={[perm?.reporte && { ico: 'chart-column', txt: 'Reporte de salud', href: api.reporteRuta() }]} mas={[
+        acciones={<AccionesCabecera etiquetaMas="Más opciones" celular={[perm?.reporte && { ico: 'chart-column', txt: 'Reporte de salud', href: api.reporteRuta() }]} mas={[
           perm?.plantillas && { ico: 'mail', txt: 'Plantillas de correo', fn: () => setModal('plantillas') },
-          perm?.eliminar && { ico: 'trash-2', txt: 'Papelera de empresas', fn: () => setModal('papelera') }]}>
+          papelera]}>
           {perm?.reporte && <BotonEnlace variante="ghost" icono="chart-column" href={api.reporteRuta()}>Reporte de salud</BotonEnlace>}
           {perm?.crear && <Boton variante="primary" icono="plus" onClick={() => setForm({ id: 0 })}>Nueva empresa</Boton>}
         </AccionesCabecera>} />
@@ -134,7 +139,6 @@ export function PaginaEmpresas() {
         </>}
       <Suspense fallback={null}>
         {yaPl && <ModalPlantillas abierto={modal === 'plantillas'} onCerrar={() => setModal('')} />}
-        {yaPap && <ModalPapelera abierto={modal === 'papelera'} onCerrar={() => setModal('')} />}
         {yaForm && <FormEmpresa abierto={!!form} id={form?.id ?? 0} sectores={d?.sectores ?? []} onCerrar={() => setForm(null)} onGuardado={() => setForm(null)} />}
       </Suspense>
       <EnviosEval />

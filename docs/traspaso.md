@@ -219,8 +219,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **pap-2 hecha:** `POST /api/papelera/restaurar` en los 21 tipos (cada uno con la función de su módulo), con cascada, choques y 24 h
 > de quien borró; sin migración. **pap-3 hecha:** pantalla `/papelera`, menú, contador, sobrecupo al restaurar y
 > lo desactivado vuelve desactivado (migración **193**). **pap-4 hecha:** borrar para siempre y
-> vaciar, solo superadministrador, 5 años de conservación (Carlos; falta que lo confirme el abogado). **Sigue pap-5** (cada módulo
-> manda a esta Papelera y se quitan las propias). Leer `docs/modulos/papelera.md` («Hecho en pap-4») y el plan §8.
+> vaciar, solo superadministrador, 5 años de conservación (Carlos; falta que lo confirme el abogado). **pap-5 hecha** (cada módulo manda a
+> esta Papelera; se quitaron las propias): el PR espera que Carlos apruebe las capturas, sin fusión automática. **Sigue pap-6**
+> (plazos en Configuración, cron de vencidos, aviso «vence pronto»). Leer `docs/modulos/papelera.md` y el plan §8.
 
 > **Corte lim-2 HECHO (30-dic) y envíos en producción (31-dic).** Ecognia corre en https://ecognia.ecomedicc.do con la base
 > `db_ab9605_ecognia` (copia de `ecotest`, vaciada: 149 tablas, quedan los 262 pacientes reales). Respaldo
@@ -1366,8 +1367,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-4 publicada (PR 747); pap-4b (paciente de prueba solo sin nada firmado) en la rama
-  `claude/project-thread-osglvr`, sin migración.
+- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-4 y pap-4b publicadas (PR 747 y 749); pap-5 en la rama
+  `claude/project-thread-osglvr`, sin migración ni fusión automática: Carlos la ve antes de publicarla.
   Trampas: los tipos de la general llevan sufijo `General` porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API
   importan con ruta relativa y mockean `@/lib/pg` y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs`; un tipo nuevo
   va en `TIPOS_PAPELERA`, `TIPOS_SQL`, `DEVOLVER` y `PARTES`; una tabla nueva que le apunte frena el borrado si no es parte.

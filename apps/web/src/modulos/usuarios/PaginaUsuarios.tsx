@@ -3,6 +3,8 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { useNavegacion } from '@/marco/navegacion';
 import type { AccionUsuario, FilaUsuario, ListaUsuarios as Datos } from '@ecovita/shared';
 import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Cargando, confirmar, Pagina, PestanasGoo, toast, type PestanaGoo } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
+import { usePapeleraDe } from '../papelera/enlace';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { ACENTO } from './formato';
@@ -57,18 +59,19 @@ export function PaginaUsuarios() {
     },
     [refrescar],
   );
-  /** Mover a la papelera (GU.papelera): motivo opcional; se puede restaurar durante 90 días. */
+  const papelera = usePapeleraDe('usuarios');
+  /** Mover a la papelera (GU.papelera): motivo opcional; se restaura desde la Papelera general. */
   const moverPapelera = useCallback(async (u: FilaUsuario) => {
     const r = await confirmar({
       title: '¿Mover a la papelera?', icon: 'warning',
-      html: `<b>${(u.nombre || u.username).replace(/[<>&]/g, '')}</b> (@${u.username}) perderá el acceso al sistema.<br><small>Puede restaurarse durante 90 días desde la Papelera.</small>`,
+      html: `<b>${(u.nombre || u.username).replace(/[<>&]/g, '')}</b> (@${u.username}) perderá el acceso al sistema.<br><small>Se puede restaurar desde la Papelera.</small>`,
       input: 'text', inputPlaceholder: 'Motivo (opcional)', inputAttributes: { maxlength: '255' },
       confirmButtonText: 'Mover a la papelera', confirmButtonColor: '#dc2626',
     });
     if (!r.isConfirmed) return;
     try {
       const x = await api.moverPapelera(u.id, String(r.value ?? ''));
-      if (x.success) toast('ok', x.mensaje);
+      if (x.success) avisarPapelera(x.mensaje, 'usuario', [u.id], { alVolver: refrescar });
       else toast('error', x.error);
     } catch {
       toast('error', 'No se pudo conectar con el servidor.');
@@ -97,7 +100,7 @@ export function PaginaUsuarios() {
   return (
     <Pagina clase="min-h-0 p-0">
       <CabeceraPagina icono="users-round" titulo="Gestión de usuarios" sub="Quién tiene acceso, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla."
-        acciones={<AccionesCabecera celular={[{ ico: 'shield-half', txt: 'Reglas de seguridad', href: '/configuracion/seguridad?s=seguridad' }]}>
+        acciones={<AccionesCabecera mas={[papelera]} celular={[{ ico: 'shield-half', txt: 'Reglas de seguridad', href: '/configuracion/seguridad?s=seguridad' }]}>
           <BotonEnlace icono="shield-half" href="/configuracion/seguridad?s=seguridad">Reglas de seguridad</BotonEnlace>
           {!enApps && <Boton variante={tab === 'usuarios' ? 'primary' : 'ghost'} icono="user-plus" onClick={() => setModal({ abierto: true, editando: null })}>Nuevo usuario</Boton>}
         </AccionesCabecera>} />

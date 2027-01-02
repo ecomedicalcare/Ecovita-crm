@@ -18,7 +18,6 @@ export const esquemasItems = {
     mapeo_region: siViene(texto(20)), vascular_region: siViene(texto(20)), vascular_sistema: siViene(texto(40)) }),
   estatus: z.object({ id: idOpcional, ids, estatus: texto(20) }),
   eliminar: z.object({ id: idOpcional, ids, motivo: texto(2000) }),
-  restaurar: varios,
   reordenar_codigo: z.object({ id: idOpcional, destino_id: idOpcional, numero, modo: texto(20) }),
   clasificar: z.object({ cambios: z.array(z.object({ id: idOpcional, categoria_id: idOpcional, subcategoria_id: idOpcional })).max(5000).nullish() }),
   renumerar: z.object({}),

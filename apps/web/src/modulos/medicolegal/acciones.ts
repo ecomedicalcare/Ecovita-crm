@@ -1,5 +1,6 @@
 import type { FilaDl } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
 import { aBase64 } from '../docmed/pdf/bytes';
 import { enviar, pdfDatos, type FiltrosDl } from './api';
 import { emitir, urlDoc } from './eventos';
@@ -63,13 +64,14 @@ export async function papelera(ids: number[], titulo = '', filtro: Partial<Filtr
   const n = filtro ? total : ids.length;
   if (!n) { toast('info', 'No hay documentos en el filtro actual.'); return false; }
   const r = await confirmar({ icon: 'warning', title: n === 1 && !filtro ? '¿Enviar a la papelera?' : `¿Enviar ${n} documento(s) a la papelera?`,
-    text: filtro ? 'Son TODOS los del filtro actual (no solo esta página).' : n === 1 && titulo ? `${titulo}. Se puede restaurar durante 60 días.` : 'Se pueden restaurar desde la Papelera durante 60 días.',
-    confirmButtonText: filtro ? 'Sí, todos' : 'Sí, a la papelera', confirmButtonColor: '#dc2626' });
+    text: filtro ? 'Son TODOS los del filtro actual (no solo esta página).' : n === 1 && titulo ? `${titulo}. Se puede restaurar desde la Papelera.` : 'Se pueden restaurar desde la Papelera.',
+    input: 'text', inputPlaceholder: 'Motivo (opcional)', inputAttributes: { maxlength: '300' }, confirmButtonText: filtro ? 'Sí, todos' : 'Sí, a la papelera', confirmButtonColor: '#dc2626' });
   if (!r.isConfirmed) return false;
   try {
-    const x = await enviar<{ msg: string; ids: number[] }>('papelera', filtro ? { ...filtro, todos: 1, page: '', per: '' } : { ids });
+    const motivo = String(r.value ?? '');
+    const x = await enviar<{ msg: string; ids: number[] }>('papelera', filtro ? { ...filtro, todos: 1, page: '', per: '', motivo } : { ids, motivo });
     emitir('quitarSel', x.ids);
-    toast('ok', x.msg, { accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { ids: x.ids }).then((y) => toast('ok', y.msg)).catch(err) } });
+    avisarPapelera(x.msg, 'medico_legal', x.ids);
     return true;
   } catch (e) { err(e); return false; }
 }

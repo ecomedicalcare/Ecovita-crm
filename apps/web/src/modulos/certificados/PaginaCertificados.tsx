@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useNavegacion } from '@/marco/navegacion';
 import { AccionesCabecera, Apilado, BarraHerramientas, Boton, BotonEnlace, BotonIcono, CabeceraPagina, Cargando, ConteoElegidos, EstadoCarga, FranjaResumen, IndicadorVivo, Lista, Pagina, Paginacion, PestanasGoo, nf, toast } from '@/kit';
+import { usePapeleraDe } from '../papelera/enlace';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { descargarArchivo } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
@@ -21,6 +22,7 @@ import { PESTANAS } from './util';
  */
 const CLAVES = ['q', 'tipo', 'estado', 'medico', 'empresa', 'paciente', 'desde', 'hasta', 'fecha', 'apostilla'] as const;
 export default function PaginaCertificados() {
+  const papelera = usePapeleraDe('certificados');
   const [sp, setSp] = useSearchParams();
   const enApps = useNavegacion() === 'apps'; // map-4: la acción principal ya está en el menú propio de arriba
   const a = useAccCert(), oe = useOpcEstado();
@@ -66,7 +68,7 @@ export default function PaginaCertificados() {
           { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: csv },
           { ico: 'package', txt: 'Descarga masiva ZIP…', fn: () => abrirZip(null) },
           p.editar && { ico: 'layout-template', txt: 'Plantillas', href: '/plantillas?pestana=certificados' },
-          p.eliminar && '-',
+          papelera, p.eliminar && '-',
           p.eliminar && { ico: 'trash-2', txt: 'Eliminar los de esta página…', danger: true, fn: borrarPagina }]}>
           {p.editar && <BotonEnlace href="/plantillas?pestana=certificados" variante="ghost" icono="layout-template">Plantillas</BotonEnlace>}
           {p.crear && !enApps && <Boton variante="primary" icono="plus" onClick={() => abrirCert({ modo: 'nuevo' })}>Nuevo certificado</Boton>}

@@ -17,7 +17,7 @@ export const crear = (d: EntradaEmpresa) => enviar<{ id: number; mensaje: string
 export const editar = (id: number, d: EntradaEmpresa) => enviar<{ id: number; mensaje: string }>(`/api/empresas/${id}`, 'PUT', d);
 export const activo = (id: number) => enviar<{ activo: boolean; mensaje: string }>(`/api/empresas/${id}/activo`, 'POST');
 export const eliminar = (o: { ids?: number[]; todo?: Pick<FiltrosEmp, 'q' | 'sector' | 'activo' | 'correo'>; motivo?: string }) =>
-  enviar<{ eliminadas: number; mensaje: string }>('/api/empresas/eliminar', 'POST', o);
+  enviar<{ eliminadas: number; ids: number[]; mensaje: string }>('/api/empresas/eliminar', 'POST', o);
 export const refrescar = () => invalidar('/api/empresas');
 
 /** Reporte de salud: todavía en el CRM (su ronda viene después); se abre en otra pestaña. */

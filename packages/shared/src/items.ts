@@ -29,7 +29,6 @@ export interface ItemCat {
   /** map-6: región del Doppler (null = no es un estudio vascular); el mapeo usa mapeo_region. */ vascular_region?: 'mi' | 'cuello' | 'ms' | 'abdomen' | null;
   /** map-6: sistema del Doppler o del mapeo, para pegar cada mapeo a su Doppler. */ vascular_sistema?: 'arterial' | 'venoso' | 'ambos' | null;
   actualizado_en: string | null; categoria: string; subcategoria: string; unidad: string; unidad_abrev: string; inventariable: boolean;
-  borrado_en?: string | null; borrado_por?: string; motivo?: string;
 }
 export interface ItemDet extends ItemCat {
   cuenta_compra_id: number | null; cuenta_venta_id: number | null; cuenta_costo_id: number | null;
@@ -38,7 +37,7 @@ export interface ItemDet extends ItemCat {
 export interface PaginaItems { items: ItemCat[]; total: number; page: number; per_page: number; pages: number; desde_n: number; hasta_n: number }
 export interface PulsoItems {
   n: { total: number; servicios: number; productos: number; activos: number; inactivos: number; sin_precio: number; stock_bajo: number; agotados: number;
-    inv_total: number; valor_inv: number; precio_prom: number; papelera: number; actualizado: string | null };
+    inv_total: number; valor_inv: number; precio_prom: number; actualizado: string | null };
   categorias: { id: number; nombre: string; n: number }[]; sin_categoria: number;
 }
 export interface CategoriaItem { id: number; nombre: string; tipo_item: TipoItem; orden: number; activo: boolean; items: number }

@@ -154,7 +154,7 @@ export async function anular(q: Quien, i: I, p: Peticion) {
   return { ok: true, msg: `Certificado ${a.n} anulado correctamente.` };
 }
 
-/** Mover a la papelera (uno o varios, máx. 200): se marcan con deleted_at (60 días para restaurar). */
+/** Mover a la papelera (uno o varios, máx. 200): se marcan con deleted_at y se restauran en la Papelera general. */
 export async function papelera(q: Quien, i: I, p: Peticion) {
   exigir(puede(q, 'puede_eliminar_certificados'));
   const ids = [...new Set(String(i.ids ?? i.cert_id ?? '').split(',').map(Number).filter((x) => x > 0))].slice(0, 200);
@@ -167,17 +167,11 @@ export async function papelera(q: Quien, i: I, p: Peticion) {
   return { ok: true, eliminados: rows.length, ids: rows.map((r) => r.id), msg: rows.length > 1 ? `${rows.length} certificado(s) movido(s) a la papelera.` : `Certificado ${rows[0]!.n} movido a la papelera.` };
 }
 
-export async function restaurar(q: Quien, i: I, p: Peticion) {
-  exigir(puede(q, 'puede_restaurar_certificados') || puede(q, 'puede_eliminar_certificados'));
-  const ids = (Array.isArray(i.ids) ? i.ids : String(i.ids ?? '').split(',')).map(Number).filter((x) => x > 0).slice(0, 200);
-  const rows = await devolverCertificados(q, ids, p, 60);
-  return { ok: true, msg: rows.length ? `${rows.length} certificado(s) restaurado(s).` : 'No hay nada que restaurar: ya no está en la papelera o su consulta se descartó.' };
-}
-/** Sin revisar permisos. `dias`: ventana de esta papelera; la general (pap-2) no la usa, su plazo es el de la pestaña. */
-export async function devolverCertificados(q: Quien, ids: number[], p: Peticion, dias = 0) {
+/** Restaurar desde la Papelera general (pap-2). Sin revisar permisos: los revisa quien llama. */
+export async function devolverCertificados(q: Quien, ids: number[], p: Peticion) {
   const rows = await sel<{ id: number; n: string }>(`UPDATE documentos.certificados SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL WHERE id IN (:ids) AND deleted_at IS NOT NULL
-    AND (:dias = 0 OR deleted_at > now() - make_interval(days => :dias)) AND legacy_tabla IS DISTINCT FROM 'papelera_certificados'
-    AND (consulta_id IS NULL OR EXISTS (SELECT 1 FROM clinico.hc_consultas k WHERE k.id = consulta_id AND k.deleted_at IS NULL)) RETURNING id::int, coalesce(numero_certificado, 'en borrador') AS n`, { ids: ids.length ? ids : [0], dias });
+    AND legacy_tabla IS DISTINCT FROM 'papelera_certificados'
+    AND (consulta_id IS NULL OR EXISTS (SELECT 1 FROM clinico.hc_consultas k WHERE k.id = consulta_id AND k.deleted_at IS NULL)) RETURNING id::int, coalesce(numero_certificado, 'en borrador') AS n`, { ids: ids.length ? ids : [0] });
   for (const r of rows) await log(q, 'restaurar_certificado', `Certificado ${r.n} restaurado de la papelera`, p, r.id);
   return rows;
 }

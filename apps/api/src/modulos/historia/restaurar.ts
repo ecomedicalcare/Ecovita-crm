@@ -5,8 +5,7 @@ import { registrarLog } from '../perfil/registro';
 import { tocar, yaAplica } from './escribir';
 
 /**
- * Devolver al expediente lo que está en la papelera (pap-2, Papelera general). Alergias y vacunas usan además `quitar`, el
- * «Deshacer» del módulo. Sin revisar permisos: los revisa quien llama.
+ * Devolver al expediente lo que está en la papelera (pap-2, Papelera general), también con el «Deshacer» del módulo. Sin revisar permisos: los revisa quien llama.
  */
 const PARTES = {
   consulta: ['hc_consultas', 'Consulta', 'x.historia_clinica_id'], historia: ['historias_clinicas', 'Historia clínica', 'x.id'],

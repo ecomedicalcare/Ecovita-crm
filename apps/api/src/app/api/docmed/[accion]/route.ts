@@ -10,8 +10,8 @@ import { archivoCrm } from '@/modulos/docmed/archivo';
 import { datosEnvio, enviar as enviarDoc } from '@/modulos/docmed/envio';
 import { buscarMeds, buscarPacientes, documento, documentos, expediente, idsFiltro, opciones, pacientes } from '@/modulos/docmed/leer';
 import { prellenar } from '@/modulos/docmed/recibo';
-import { anular, editar, emitir, papelera, repetir, restaurar } from '@/modulos/docmed/escribir';
-import { enPapelera, pulso } from '@/modulos/docmed/pulso';
+import { anular, editar, emitir, papelera, repetir } from '@/modulos/docmed/escribir';
+import { pulso } from '@/modulos/docmed/pulso';
 import { datosPdf } from '@/modulos/docmed/pdf';
 import { versiones } from '@/modulos/docmed/versiones';
 
@@ -36,7 +36,6 @@ export const GET = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { accio
     versiones: () => leerYAnotar(q.uid, 'documento_ver', peticionDe(req), versiones(id), () => id),
     buscar_pacientes: async () => ({ rows: await buscarPacientes(s.get('q') ?? '') }),
     buscar_meds: async () => ({ rows: await buscarMeds(s.get('q') ?? '') }),
-    papelera: async () => { exigir(puede(q, 'puede_ver_papelera_indicaciones') || puede(q, 'puede_restaurar_indicaciones'), 'No puedes ver la papelera.'); return { rows: await enPapelera(s.get('ambito') ?? '') }; },
     envio_datos: () => datosEnvio(Number(s.get('id')) || 0, u.origin),
     prellenar: () => prellenar(s),
     ids: async () => { exigir(puede(q, 'puede_imprimir_indicaciones'), 'No tienes permiso para descargar documentos.'); return idsFiltro(f); },
@@ -52,7 +51,7 @@ export const POST = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { acci
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
     emitir: () => emitir(q, i, p), editar: () => editar(q, i, p), repetir: () => repetir(q, i, p), anular: () => anular(q, i, p),
-    papelera: () => papelera(q, i, p), restaurar: () => restaurar(q, i, p), enviar: () => enviarDoc(q, i, p, new URL(req.url).origin),
+    papelera: () => papelera(q, i, p), enviar: () => enviarDoc(q, i, p, new URL(req.url).origin),
     // ZIP de PDF: lo arma el navegador; aquí queda en la bitácora
     zip: async () => { exigir(puede(q, 'puede_imprimir_indicaciones'), 'No tienes permiso para descargar documentos.'); await log(q, 'exportar_zip', `ZIP con ${Number(i.n) || 0} documento(s)`, p); return { ok: true }; },
   };

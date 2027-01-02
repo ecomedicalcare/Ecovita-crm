@@ -54,8 +54,3 @@ export async function devolverCita(q: Quien, id: number, p: Peticion, cuidarHora
   return [r.aviso, insumos].filter(Boolean).join(' ');
 }
 
-export async function restaurarCita(q: Quien, i: Record<string, unknown>, p: Peticion) {
-  exigir(puede(q, 'puede_eliminar_citas'));
-  const aviso = await devolverCita(q, Number(i.id) || 0, p);
-  return { ok: true as const, msg: `Cita restaurada.${aviso ? ` ${aviso}` : ''}` };
-}

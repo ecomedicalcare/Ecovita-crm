@@ -9,7 +9,8 @@ import { Vacio } from '@/components/ecognia/Vacio';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { FiltrosItems, type PonerItem } from './Filtros';
-import { ModalPapelera } from './ModalPapelera';
+import { usePapeleraDe } from '../papelera/enlace';
+import { avisarPapelera } from '../papelera/deshacer';
 import { PanelItem } from './PanelItem';
 import { PulsoItemsCard, cifrasItems } from './Pulso';
 import { TablaItems, type AccionesItem } from './TablaItems';
@@ -27,6 +28,7 @@ const leer = (k: string) => { try { return localStorage.getItem(k); } catch { re
 const guardar = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
 
 export default function PaginaItems() {
+  const papelera = usePapeleraDe('items');
   const [sp, setSp] = useSearchParams(), nav = useNavigate();
   const enApps = useNavegacion() === 'apps'; // map-4: «Nuevo ítem» ya está en el menú propio de arriba
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
@@ -71,8 +73,8 @@ export default function PaginaItems() {
   };
   const eliminar = async (ids: number[], nombre?: string) => {
     if (!(await confirmar({ title: ids.length === 1 ? `¿Eliminar «${nombre ?? 'el ítem'}»?` : `¿Eliminar ${ids.length} ítems?`, text: 'Se moverán a la papelera.', icon: 'warning', confirmButtonText: 'Sí, mover a la papelera' })).isConfirmed) return false;
-    try { const r = await api.enviar<{ msg: string }>('eliminar', { ids }); setSel((s) => s.filter((x) => !ids.includes(x)));
-      toast('ok', r.msg, { accion: { txt: 'Deshacer', fn: () => void api.enviar<{ msg: string }>('restaurar', { ids }).then((x) => toast('ok', x.msg)).catch((x) => toast('error', err(x))) } }); return true;
+    try { const r = await api.enviar<{ msg: string; ids: number[] }>('eliminar', { ids }); setSel((s) => s.filter((x) => !ids.includes(x)));
+      avisarPapelera(r.msg, 'item', r.ids); return true;
     } catch (x) { toast('error', err(x)); return false; }
   };
   const masivo = async (e: 'activo' | 'inactivo') => { try { const r = await api.enviar<{ msg: string }>('estatus', { ids: sel, estatus: e }); toast('ok', r.msg); } catch (x) { toast('error', err(x)); } };
@@ -82,7 +84,7 @@ export default function PaginaItems() {
     void import('./pdf/ficha').then((m) => m.zipFichas(ids, ids.length ? null : f, () => undefined)).then((n) => toast('ok', `ZIP con ${n} ficha(s).`)).catch((e: Error) => toast('error', e.message)); };
   const mas = [{ ico: 'file-spreadsheet', txt: 'Exportar a Excel (filtro actual)', fn: () => void import('./masivos/excel').then((m) => m.exportarExcel(f)).then((n) => toast('ok', `Excel con ${n} ítem(s).`)).catch((e: Error) => toast('error', e.message)) },
     { ico: 'package', txt: 'Fichas PDF del filtro actual (ZIP)', fn: () => zip([]) }, '-' as const,
-    { ico: 'folder-tree', txt: 'Clasificación, numeración y preferencias', fn: () => nav('/configuracion/maestros?s=items') }, p?.editar && { ico: 'trash-2', txt: 'Abrir la papelera de ítems', fn: () => setPap(true) }, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => api.refrescar() }];
+    { ico: 'folder-tree', txt: 'Clasificación, numeración y preferencias', fn: () => nav('/configuracion/maestros?s=items') }, papelera, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => api.refrescar() }];
   const vistas = VISTAS_ITEM.map(([val, l, ico, c, kc]) => ({ valor: val, etiqueta: l, icono: ico, color: c, contador: pul?.n[kc] as number | undefined || undefined,
     aviso: val === 'stock_bajo' && pul?.n.stock_bajo ? 'danger' as const : val === 'sin_precio' && pul?.n.sin_precio ? 'warn' as const : undefined }));
   const pag = d && d.total > 0 ? <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(x) => urlSet({ p: x > 1 ? x : null })} /> : null;
@@ -90,7 +92,6 @@ export default function PaginaItems() {
     <Pagina>
       <CabeceraPagina icono="layers" titulo="Ítems" sub="Catálogo maestro de servicios médicos e inventario facturable: precios, ITBIS, duración en la agenda y stock."
         acciones={<AccionesCabecera mas={mas} etiquetaMas="Más opciones" celular={[{ ico: 'repeat', txt: 'Cambios masivos', fn: () => nav('/item/masivos') }]}>
-          {p?.editar && <Boton variante="ghost" icono="trash-2" onClick={() => setPap(true)}>Papelera{pul?.n.papelera ? <Conteo tono="acento">{nf(pul.n.papelera)}</Conteo> : null}</Boton>}
           <Boton variante="ghost" icono="repeat" onClick={() => nav('/item/masivos')}>Cambios masivos</Boton>
           {p?.crear && !enApps && <Boton variante="primary" icono="plus" onClick={() => nav('/item/nuevo')}>Nuevo ítem</Boton>}
         </AccionesCabecera>} />
@@ -125,7 +126,6 @@ export default function PaginaItems() {
       </Apilado>
       <PanelItem id={id} op={op} onCerrar={() => ver(null)} editar={acc.editar} estatus={(it) => void estatus(it, it.estatus === 'activo' ? 'inactivo' : 'activo')}
         eliminar={(it) => void eliminar([it.id], it.nombre).then((ok) => ok && ver(null))} pdf={acc.pdf} />
-      <ModalPapelera abierto={pap} editar={!!p?.editar} onCerrar={() => setPap(false)} />
       <ModalCodigo it={cod} max={pul?.n.total ?? 99999} modo0={op?.prefs.modo ?? 'intercambiar'} onCerrar={() => setCod(null)} cambiar={(x) => arr.codigo(x)} />
       <DockCategorias e={arr.dock} op={op} conteo={new Map((pul?.categorias ?? []).map((c) => [c.id, c.n]))} />
     </Pagina>

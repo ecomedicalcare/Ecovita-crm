@@ -159,8 +159,8 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] Pie interactivo (`#agLeyenda`): citas de la vista, barra por estado, chips con su número que resaltan (pasar) o
       fijan (clic) esas citas en el calendario; Festivo y No laborable resaltan esos días.
 - [x] Zafacón: aparece grande al arrastrar una cita y se abre la tapa; al soltarla cae dentro y va a la papelera (con
-      confirmación). Mejora: siempre a mano en pequeño; al tocarlo lista las citas borradas hoy y se sacan con «Sacar».
-      API `papelera_hoy`.
+      confirmación). En la computadora queda a mano en pequeño; al tocarlo abre la pestaña Agenda de la Papelera
+      general (pap-5; antes listaba aquí las borradas).
 
 ## agenda-5b
 - [x] Recibo de cierre completo en el panel lateral (agenda-cierre.js): períodos con ‹ Hoy ›, totales que cuentan hacia

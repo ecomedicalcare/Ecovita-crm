@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { useNavegacion } from '@/marco/navegacion';
 import type { EvalFila } from '@ecovita/shared';
 import { AccionesCabecera, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, EstadoCarga, FalloLinea, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, hayCapaAbierta, nf, useYaAbierto, type ItemMenu } from '@/kit';
+import { usePapeleraDe } from '../papelera/enlace';
 import { Actualizado } from '@/components/ecognia/Actualizado';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -30,6 +31,7 @@ const CLAVES = ['q', 'tab', 'desde', 'hasta', 'medico', 'empresa', 'evolucion', 
 const TABS = PESTANAS.map((t) => t.valor) as string[];
 
 export default function PaginaEvaluaciones() {
+  const papelera = usePapeleraDe('evaluacion');
   const [sp, setSp] = useSearchParams();
   const tab0 = sp.get('tab') || sp.get('estado') || '';
   const f: api.FiltrosEval = { ...api.FILTROS0, ...Object.fromEntries(CLAVES.map((k) => [k, sp.get(k) ?? ''])),
@@ -83,7 +85,7 @@ export default function PaginaEvaluaciones() {
     { ico: 'package', txt: 'Descargar todo el filtro (ZIP)', fn: zip },
     p.empresas && p.entregar && { ico: 'mail', txt: 'Enviar a empresas (todo el filtro)', fn: () => pedirEnvio({ tipo: 'empresas', origen: todoFiltro }) },
     { ico: 'calendar-plus', txt: 'Evaluaciones desde la Agenda…', fn: () => setAgenda(true) },
-    p.eliminar && '-',
+    papelera, p.eliminar && '-',
     p.eliminar && { ico: 'trash-2', txt: 'Eliminar todo el filtro…', danger: true, fn: () => void eliminarTodo(f, d?.total ?? 0).then((ok) => ok && poner({}, true)) },
   ];
   const irTab = (t: string) => { poner({ tab: t }); irLista(); };

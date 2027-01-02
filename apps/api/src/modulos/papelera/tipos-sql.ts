@@ -7,6 +7,10 @@
 export interface TipoSql {
   desde: string;
   titulo: string; subtitulo: string; codigo: string;
+  /** Otros datos por los que se busca y que la lista no enseña (SKU, código de barras, correo). */
+  busca?: string;
+  /** Datos extra del panel Ver: etiqueta → texto SQL sobre `x`. */
+  datos?: Record<string, string>;
   /** Nombre escrito en la propia fila, para cuando no tiene ficha de paciente (la cita que se agendó solo con el nombre). */
   nombrePaciente?: string;
   /** Cuando se cumple, la fila es expediente: se conserva ANIOS_CONSERVACION desde `desde` (fecha SQL: la más reciente) o desde que se borró, lo último. */
@@ -165,6 +169,7 @@ export const TIPOS_SQL: Record<string, TipoSql> = {
   },
   item: {
     desde: 'finanzas.items x LEFT JOIN clinico.pacientes p ON false', titulo: 'x.nombre', subtitulo: "nullif(x.tipo_item, '')", codigo: 'x.codigo',
+    busca: "concat_ws(' ', x.sku, x.codigo_barra, x.referencia)",
     nunca: {
       si: 'EXISTS (SELECT 1 FROM ventas.lineas l WHERE l.item_id = x.id)',
       motivo: 'Se usó en facturas: es parte de la contabilidad y no se borra.',
@@ -190,7 +195,8 @@ export const TIPOS_SQL: Record<string, TipoSql> = {
     choques: { 'Ya hay una ARS activa con el mismo nombre.': igual('finanzas.ars', 'nombre') },
   },
   usuario: {
-    desde: 'seguridad.usuarios x LEFT JOIN clinico.pacientes p ON false', titulo: "coalesce(nullif(x.nombre, ''), x.usuario)", subtitulo: 'x.rol', codigo: 'x.usuario',
+    desde: 'seguridad.usuarios x LEFT JOIN clinico.pacientes p ON false', titulo: "coalesce(nullif(x.nombre, ''), x.usuario)", subtitulo: 'x.rol', codigo: 'x.usuario', busca: 'x.email',
+    datos: { Correo: 'x.email', Teléfono: 'x.telefono', 'Último acceso': FECHA('x.ultimo_acceso') },
     nunca: { si: 'EXISTS (SELECT 1 FROM sistema.auditoria a WHERE a.usuario_id = x.id)', motivo: 'Sus acciones firman la bitácora: la cuenta no se borra.' },
     choques: { 'Ya hay un usuario activo con el mismo nombre de usuario.': igual('seguridad.usuarios', 'usuario'), 'Ya hay un usuario activo con el mismo correo.': igual('seguridad.usuarios', 'email') },
   },

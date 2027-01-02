@@ -4,7 +4,7 @@ import { leerObjeto } from '@/lib/cuerpo';
 import { porAccion } from '@/lib/esquema';
 import { esquemasSeguros, TOPE_LOTE } from '@/modulos/seguros/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
-import { guardarArs, listarArs, segurosDe } from '@/modulos/seguros/ars';
+import { eliminarArs, guardarArs, listarArs, segurosDe } from '@/modulos/seguros/ars';
 import { guardarTarifas, planesDe, tarifasDe } from '@/modulos/seguros/tarifas';
 import { crearLote, detalleLote, listarLotes } from '@/modulos/seguros/lotes';
 import { pagarLote } from '@/modulos/seguros/pagos';
@@ -38,7 +38,7 @@ export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }
   const crudo = await leerObjeto(req, accion === 'lote_envio' ? TOPE_LOTE : 500_000), q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const i = porAccion(esquemasSeguros, accion, accion === 'lote_envio' || accion === 'lote_pago' ? await idsLote(q, crudo, p) : crudo); // N3-03
   const w: Record<string, () => Promise<unknown>> = { guardar: () => guardarArs(q, i, p), tarifas: () => guardarTarifas(q, i, p), lote: () => crearLote(q, i, p),
-    lote_envio: () => enviarLote(q, i, p), lote_pago: () => pagarLote(q, i, p) };
+    lote_envio: () => enviarLote(q, i, p), lote_pago: () => pagarLote(q, i, p), eliminar: () => eliminarArs(q, i, p) };
   return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, crudo, w[accion]!)); // fin-9b a fin-9e
 });
 

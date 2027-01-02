@@ -50,7 +50,7 @@ export interface OpcionesDocs {
   tipos: TipoDoc[]; medicos: { id: number; nombre: string; especialidad: string | null }[]; medicoDef: number | null; hoy: string;
   /** Médicos a nombre de los que puede emitir; null = todos (1-ene-2027). `medicos` sigue completo para los filtros. */
   firmables: number[] | null;
-  perm: { crear: boolean; editar: boolean; eliminar: boolean; imprimir: boolean; restaurar: boolean };
+  perm: { crear: boolean; editar: boolean; eliminar: boolean; imprimir: boolean };
   opc: { maxMeds: number; pideDx: boolean; alertaCtrl: boolean; instr: string; vigencia: number };
 }
 export interface MedVademecum {

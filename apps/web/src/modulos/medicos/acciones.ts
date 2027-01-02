@@ -24,7 +24,7 @@ export async function alternar(m: Pick<FilaMedico, 'id' | 'nombreCompleto' | 'ac
 
 export async function papelera(m: Pick<FilaMedico, 'id' | 'nombreCompleto'>, listo?: () => void) {
   const r = await confirmar({
-    title: `¿Mover a ${m.nombreCompleto} a la papelera?`, input: 'text', inputLabel: 'Se puede restaurar durante 60 días desde la Papelera.',
+    title: `¿Mover a ${m.nombreCompleto} a la papelera?`, input: 'text', inputLabel: 'Por ahora no se puede restaurar desde Ecognia; si solo dejó de atender, desactívalo.',
     inputPlaceholder: 'Motivo (opcional)', inputAttributes: { maxlength: '500' }, confirmButtonText: 'Mover a la papelera', confirmButtonColor: '#dc2626',
   });
   if (!r.isConfirmed) return;

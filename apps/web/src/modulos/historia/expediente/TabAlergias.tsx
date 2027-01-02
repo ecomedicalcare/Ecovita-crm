@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SEVERIDADES, TIPOS_ALERGIA, type AlergiaHc, type ExpedienteHc } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Interruptor, Modal, Vacio, confirmar, fecha, toast } from '@/kit';
+import { avisarPapelera } from '../../papelera/deshacer';
 import { Campo, CampoArea } from '@/components/ecognia/Campos';
 import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
@@ -26,7 +27,7 @@ export function TabAlergias({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
     if (!(await confirmar({ title: `¿Quitar «${a.agente}»?`, text: 'Hazlo solo si se registró por error o se descartó la alergia.', icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
     try {
       const r = await enviar('alergia_eliminar', { id: a.id });
-      toast('ok', r.msg ?? 'Alergia quitada.', { accion: { txt: 'Deshacer', fn: () => void enviar('alergia_restaurar', { id: a.id }).catch((e) => toast('error', errorDe(e))) } });
+      avisarPapelera(r.msg ?? 'Alergia quitada.', 'alergia', [a.id]);
     } catch (e) { toast('error', errorDe(e)); }
   };
   return (

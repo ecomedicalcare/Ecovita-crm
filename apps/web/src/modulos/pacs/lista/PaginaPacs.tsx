@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useNavegacion } from '@/marco/navegacion';
 import { FILTROS_PACS0, MODALIDADES_PACS, PESTANAS_PACS, type FilaPacs, type FiltrosPacs, type ModalidadPacs, type PestanaPacs } from '@ecovita/shared';
 import { Alternar, Apilado, BarraHerramientas, Boton, BotonIcono, CabeceraPagina, ConteoElegidos, EnVivoFijo, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, abrirMenu, hayCapaAbierta, nf, plural, toast, type ItemMenu } from '@/kit';
+import { usePapeleraDe } from '../../papelera/enlace';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
@@ -31,6 +32,7 @@ const CLAVES = ['q', 'tab', 'modalidad', 'medico', 'urgente', 'critico', 'desde'
 const leerVista = () => { try { return localStorage.getItem('pacs_vista') ?? ''; } catch { return ''; } };
 
 export default function PaginaPacs() {
+  const papelera = usePapeleraDe('pacs');
   const [sp, setSp] = useSearchParams(), ir = useNavigate();
   const enApps = useNavegacion() === 'apps'; // map-4: «Nuevo estudio» ya está en el menú propio de arriba
   const { datos: op, error: eOp, recargar: rOp } = useConsulta(api.CLAVE_OPC, api.opciones);
@@ -92,7 +94,7 @@ export default function PaginaPacs() {
     p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas },
     p.editar && { ico: 'inbox', txt: 'Imágenes sin asignar (de los equipos)', href: api.rutas.sinAsignar },
     p.config && { ico: 'settings', txt: 'Configuración de PACS (retención, correo, IA…)', fn: () => ir('/configuracion/servicios?s=pacs') },
-    '-',
+    papelera, '-',
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },
   ];
   return (

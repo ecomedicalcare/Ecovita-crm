@@ -1,5 +1,6 @@
 import type { FilaPacs, OpcionesPacs } from '@ecovita/shared';
 import { abrirMenu, confirmar, nf, toast } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
 import { apiBlob } from '@/lib/api';
 import { abrir, enviar, rutas } from './api';
 import * as pdf from './pdf';
@@ -37,8 +38,8 @@ export async function eliminarEstudios(ids: number[], titulo?: string) {
     icon: 'warning', confirmButtonText: 'Enviar a la papelera', confirmButtonColor: ROJO });
   if (!r.isConfirmed) return false;
   try {
-    const d = await enviar<{ msg: string }>('eliminar', { ids }, uno ? ids[0] : undefined);
-    toast('ok', d.msg);
+    const d = await enviar<{ msg: string; ids: number[] }>('eliminar', { ids }, uno ? ids[0] : undefined);
+    avisarPapelera(d.msg, 'estudio_pacs', d.ids);
     return true;
   } catch (x) { toast('error', (x as Error).message); return false; }
 }

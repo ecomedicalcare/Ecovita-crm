@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { Ars } from '@ecovita/shared';
 import { AccionesCabecera, BarraLista, Boton, Buscador, CabeceraPagina, Cargando, confirmar, Lista, nf, Pagina, PestanasGoo, TarjetaCifra, toast, Vacio } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
+import { usePapeleraDe } from '../papelera/enlace';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -17,6 +19,7 @@ import { Antiguedad } from './Antiguedad';
 type Vista = 'activas' | 'privadas' | 'publicas' | 'inactivas';
 
 export default function PaginaArs() {
+  const papelera = usePapeleraDe('seguros');
   const { puede } = useAuth(), editable = puede('puede_crear_facturas');
   const { datos: d, error, recargar } = useConsulta(api.claveLista, api.lista, { mantener: true });
   const [vista, setVista] = useState<Vista>('activas'), [q, setQ] = useState(''), [form, setForm] = useState<Partial<Ars> | null>(null);
@@ -30,10 +33,16 @@ export default function PaginaArs() {
     if (a.activa && !(await confirmar({ title: `¿Desactivar «${a.nombre}»?`, text: 'No se podrá elegir en las citas nuevas; lo que ya debe se sigue cobrando.', icon: 'question', confirmButtonText: 'Desactivar' })).isConfirmed) return;
     try { toast('ok', (await api.guardar({ ...a, activa: !a.activa })).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
+  const eliminar = async (a: Ars) => {
+    const r = await confirmar({ title: `¿Enviar «${a.nombre}» a la papelera?`, text: 'Es para una ARS creada por error o repetida. Si ya tiene pacientes, citas o reclamos, desactívala.', icon: 'warning',
+      input: 'text', inputPlaceholder: 'Motivo (opcional)', inputAttributes: { maxlength: '300' }, confirmButtonText: 'Enviar a la papelera', confirmButtonColor: 'danger' });
+    if (!r.isConfirmed) return;
+    try { const x = await api.eliminar(a.id, String(r.value ?? '')); avisarPapelera(x.mensaje, 'ars', x.ids); recargar(); } catch (e) { toast('error', (e as Error).message); }
+  };
   return (
     <Pagina>
       <CabeceraPagina icono="shield-plus" titulo="Seguros (ARS)" sub="Las ARS con las que trabaja la clínica y lo que cada una debe por las citas que cubrió."
-        acciones={<AccionesCabecera celular={[{ ico: 'calendar-clock', txt: 'Antigüedad', fn: () => setAntAb(true) }, { ico: 'files', txt: 'Reclamaciones', fn: () => setLotesAb(true) }]}>
+        acciones={<AccionesCabecera mas={[papelera]} celular={[{ ico: 'calendar-clock', txt: 'Antigüedad', fn: () => setAntAb(true) }, { ico: 'files', txt: 'Reclamaciones', fn: () => setLotesAb(true) }]}>
           <Boton icono="calendar-clock" onClick={() => setAntAb(true)}>Antigüedad</Boton><Boton icono="files" onClick={() => setLotesAb(true)}>Reclamaciones</Boton>
           {editable && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva ARS</Boton>}
         </AccionesCabecera>} />
@@ -52,7 +61,7 @@ export default function PaginaArs() {
         {error && !d ? <Vacio error icono="circle-x" titulo="No se pudo cargar" detalle={String(error)} extra={<Boton tamano="sm" variante="soft" icono="rotate-ccw" onClick={recargar}>Reintentar</Boton>} />
           : !d ? <Cargando clase="p-4" />
             : !items.length ? <Vacio icono="shield-plus" titulo={q ? 'Nada coincide con la búsqueda' : 'No hay ARS en esta vista'} detalle={q ? 'Prueba con otra palabra o con el RNC sin guiones.' : 'Agrega la ARS con «Nueva ARS».'} />
-              : <ListaArs items={items} editable={editable} abrir={setForm} alternar={(a) => void alternar(a)} tarifario={setTar} />}
+              : <ListaArs items={items} editable={editable} abrir={setForm} alternar={(a) => void alternar(a)} tarifario={setTar} eliminar={(a) => void eliminar(a)} />}
       </Lista>
       <Lotes abierto={lotesAb} ars={d ?? []} editable={editable} onCerrar={() => { setLotesAb(false); recargar(); }} />
       <Antiguedad abierto={antAb} onCerrar={() => setAntAb(false)} onLotes={() => { setAntAb(false); setLotesAb(true); }} />

@@ -179,16 +179,10 @@ export async function papelera(q: Quien, i: I, p: Peticion) {
   let ids = (Array.isArray(i.ids) ? i.ids : s(i.ids ?? i.doc_id).split(',')).map(Number).filter((x) => x > 0);
   if (i.todos) { const { where, p: fp } = filtros(i as Record<string, string>); ids = (await sel<{ id: number }>(`SELECT d.id::int ${JOINS} WHERE ${where}`, fp)).map((r) => r.id); }
   if (!ids.length) throw err('No se recibieron documentos.');
-  const rows = await sel<{ id: number }>(`UPDATE documentos.medico_legales SET deleted_at = now(), deleted_by = :u WHERE id IN (:ids) AND deleted_at IS NULL RETURNING id::int`, { ids, u: q.uid });
+  const rows = await sel<{ id: number }>(`UPDATE documentos.medico_legales SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m WHERE id IN (:ids) AND deleted_at IS NULL RETURNING id::int`, { ids, u: q.uid, m: s(i.motivo).trim().slice(0, 300) || null });
   for (const r of rows) await evento(r.id, 'papelera', 'Enviado a la papelera', q.uid);
   await log(q, ids.length > 1 ? 'eliminar_masivo' : 'eliminar', `${rows.length} documento(s) legales enviados a la papelera`, p, rows.length === 1 ? rows[0]!.id : undefined);
   return { ok: true, ids: rows.map((r) => r.id), msg: rows.length === 1 ? 'Documento enviado a la papelera.' : `${rows.length} documento(s) enviado(s) a la papelera.` };
-}
-export async function restaurar(q: Quien, i: I, p: Peticion) {
-  exigir(puede(q, 'puede_eliminar_documentos_legales'));
-  const ids = (Array.isArray(i.ids) ? i.ids : s(i.ids).split(',')).map(Number).filter((x) => x > 0);
-  const n = await devolverLegales(q, ids, p);
-  return { ok: true, msg: `${n} documento(s) restaurado(s).` };
 }
 /** Sin revisar permisos: los revisa quien llama (esta papelera o la general, pap-2). */
 export async function devolverLegales(q: Quien, ids: number[], p: Peticion) {

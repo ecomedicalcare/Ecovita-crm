@@ -99,8 +99,10 @@ test('los avisos se leen en la conversación y los canales de una persona se une
   await expect(chat.getByLabel('Tu respuesta')).toHaveValue('');
   await chat.getByLabel('Tu respuesta').fill('Le llamamos ahora.');
   await chat.getByRole('button', { name: 'Enviar' }).click();
+  // Primero que salga: el texto ya se ve en el campo mientras se escribe, así que verlo no dice que se mandó
+  await expect.poll(() => enviados.length).toBe(antes + 1);
+  await expect(chat.getByLabel('Tu respuesta')).toHaveValue('');
   await expect(chat.getByText('Le llamamos ahora.')).toBeVisible();
-  expect(enviados.length).toBe(antes + 1);
   expect(JSON.parse(enviados.at(-1)!.c)).toMatchObject({ to: TEL });
   // La de Instagram sigue esperando respuesta: contestar por uno no da por atendido el otro
   expect((await s.leer(`conversaciones/abrir?id=${ids.instagram}`)).pendiente).toBe(true);

@@ -119,7 +119,7 @@ Barra lote:  N elegidos → Restaurar · Borrar para siempre
 | **pap-2** ✅ | Restaurar en todas las pestañas (cascada y choques); lo que falta en Evaluación, Notas, Consultorio, Historia, Inventario, Seguros y Contactos | Prueba por tipo: borrar → restaurar → queda igual (e2e `89-papelera-restaurar` y `90-papelera-efectos`) |
 | **pap-3** ✅ | Página `/papelera`: pestañas, filtros, lista, lote, panel Ver, estados; menú y contador | Responsive 240–1440, claro y oscuro; `auditar-kit` sin ✗ |
 | **pap-4** ✅ | Borrar para siempre y vaciar (con archivos y confirmación escrita), solo superadministrador; lo protegido a los 5 años, lo fiscal nunca | Prueba de que lo protegido no ofrece el botón ni la API lo acepta |
-| **pap-5** | Cada módulo: aviso «Deshacer», botón a su pestaña, se quitan las papeleras propias | Ninguna papelera propia queda; `css-tope` baja |
+| **pap-5** ✅ | Cada módulo: aviso «Deshacer», botón a su pestaña, se quitan las papeleras propias | Ninguna papelera propia queda; `css-tope` baja |
 | **pap-6** | Plazos en Configuración, cron de vencidos con resumen al administrador, aviso «vence pronto» | Prueba con fechas simuladas |
 
 Al cerrar: `probador-botones`, `escritor-pruebas-modulo`, `auditor-contratos`, `guardian-espaciado`, `perfeccionador-ecognia`

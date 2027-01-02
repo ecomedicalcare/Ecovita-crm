@@ -39,11 +39,3 @@ export async function pulso(ambito: string): Promise<ResumenDocs> {
   };
 }
 
-/** Papelera de Recetas u Órdenes: lo borrado de los últimos 90 días, para restaurar. */
-export async function enPapelera(ambito: string) {
-  const tipos = await tiposDe(ambito === 'ordenes' || ambito === 'recetas' ? ambito : '');
-  return sel<Record<string, unknown>>(`SELECT i.id::int, i.numero_indicacion AS numero, coalesce(i.tipo, 'general') AS tipo, i.fecha_emision::text AS fecha, i.motivo_borrado AS motivo,
-      to_char(i.deleted_at, 'YYYY-MM-DD HH24:MI') AS borrado, u.nombre AS por, trim(coalesce(p.nombre,'') || ' ' || coalesce(p.apellido,'')) AS paciente
-    FROM documentos.indicaciones i LEFT JOIN clinico.pacientes p ON p.id = i.paciente_id LEFT JOIN seguridad.usuarios u ON u.id = i.deleted_by
-    WHERE i.deleted_at IS NOT NULL AND i.deleted_at > now() - interval '90 days' AND coalesce(i.tipo, 'general') IN (:tipos) ORDER BY i.deleted_at DESC LIMIT 200`, { tipos });
-}

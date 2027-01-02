@@ -99,32 +99,4 @@ export const solicitudSchema = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('rechazar'), avisar: z.boolean().default(true) }),
 ]);
 
-/** Papelera de usuarios: 90 días de retención. */
-export interface FilaPapelera {
-  id: number;
-  usuarioId: number;
-  username: string;
-  email: string;
-  nombre: string;
-  rol: string;
-  eliminado: string | null;
-  eliminadoPor: string | null;
-  motivo: string;
-  expira: string | null;
-  dias: number;
-}
-export interface ListaPapelera {
-  filas: FilaPapelera[];
-  total: number;
-  enPapelera: number;
-  expiranPronto: number;
-  pagina: number;
-  paginas: number;
-}
-export interface DetallePapelera {
-  usuario: FilaPapelera & { telefono: string; creado: string | null; ultimoAcceso: string | null };
-  /** Permisos que tenía (solo los encendidos, con su etiqueta). */
-  permisos: string[];
-}
-export const papeleraSchema = z.object({ accion: z.literal('restaurar'), ids: z.array(z.number().int().positive()).min(1).max(200) });
 export const moverPapeleraSchema = z.object({ motivo: z.string().trim().max(255).default('') });

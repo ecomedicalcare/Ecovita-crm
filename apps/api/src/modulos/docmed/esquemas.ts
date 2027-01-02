@@ -19,7 +19,6 @@ export const esquemasDocmed = {
   repetir: soloId,
   anular: z.object({ id: idOpcional, motivo: texto(5000) }),
   papelera: z.object({ id: idOpcional, ids, motivo: texto(5000) }),
-  restaurar: z.object({ id: idOpcional, ids }),
   enviar: z.object({ id: idOpcional, canal: corto, destino: corto, confirmar: siViene(idOpcional), pdf: texto(TOPE_PDF) }),
   zip: z.object({ n: idOpcional }),
 };

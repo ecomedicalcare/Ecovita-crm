@@ -55,10 +55,6 @@ test('la cita que paga la ARS vuelve con su reclamo, su orden y su estudio', asy
     expect(queda()).toEqual({ reclamos: 0, ordenes: 0, estudios: 0 });
     expect((await s.enviar('papelera/restaurar', { elementos: [{ tipo: 'cita', id: cita }] })).restaurados).toHaveLength(1);
     expect(queda()).toEqual({ reclamos: 1, ordenes: 1, estudios: 1 });
-    // El «Deshacer» de la Agenda hace lo mismo
-    await s.enviar('agenda/eliminar', { id: cita, motivo: 'PAPE prueba' });
-    await s.enviar('agenda/restaurar', { id: cita });
-    expect(queda()).toEqual({ reclamos: 1, ordenes: 1, estudios: 1 });
   } finally {
     sql("DELETE FROM sistema.configuracion WHERE clave = 'fin13_desde'");
     await releerAjustes(s);
@@ -70,13 +66,11 @@ test('al volver una alergia, el expediente deja de decir «Niega alergias»', as
   const h = inserta(`INSERT INTO clinico.historias_clinicas (paciente_id, numero_expediente) VALUES (${nuevoPaciente('Alergia')}, 'PAPE-HC-A')`);
   const secciones = () => sql(`SELECT coalesce(secciones_no_aplica::text, '') FROM clinico.historias_clinicas WHERE id = ${h}`);
   const { id } = await s.enviar('historia/alergia_guardar', { hc_id: h, agente: 'PAPE penicilina', severidad: 'severa' });
-  for (const volver of [() => s.enviar('papelera/restaurar', { elementos: [{ tipo: 'alergia', id }] }), () => s.enviar('historia/alergia_restaurar', { id })]) {
-    await s.enviar('historia/alergia_eliminar', { id });
-    await s.enviar('historia/no_aplica', { hc_id: h, seccion: 'alergias', valor: true });
-    expect(secciones()).toContain('alergias');
-    await volver();
-    expect(secciones()).toBe('');
-  }
+  await s.enviar('historia/alergia_eliminar', { id });
+  await s.enviar('historia/no_aplica', { hc_id: h, seccion: 'alergias', valor: true });
+  expect(secciones()).toContain('alergias');
+  await s.enviar('papelera/restaurar', { elementos: [{ tipo: 'alergia', id }] });
+  expect(secciones()).toBe('');
 });
 
 test('una evaluación anulada vuelve aunque su orden esté anulada; un artículo no vuelve sin su proveedor', async ({ request }) => {

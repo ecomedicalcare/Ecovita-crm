@@ -168,7 +168,17 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 - [ ] Todo a la bitácora (enviar, restaurar, borrar, vaciar, exportar).
 
 ### En cada módulo (pap-5)
-- [ ] Aviso con «Deshacer» al borrar; el botón «Papelera» lleva a su pestaña; se quitan las papeleras propias (P4).
+- [x] Aviso con «Deshacer» al borrar; «Ver la papelera» del «⋯» lleva a su pestaña; se quitan las papeleras propias (P4).
+  - **Deshacer** (`modulos/papelera/deshacer.ts`, `avisarPapelera`) va por `papelera/restaurar`: mismos choques, permisos y 24 h de quien
+    borró. Una cita con la hora tomada pregunta por el sobrecupo. En lote dice cuántos volvieron y cuántos siguen, con el motivo.
+  - **Ver la papelera** (`enlace.ts`, `usePapeleraDe`) sale solo a quien ve esa pestaña.
+  - **Nuevo:** ARS se elimina si nadie la usa (`seguros/eliminar`; si no, 409 «desactívala»); médico-legales guarda el motivo.
+  - **Un solo plazo:** «Citas en la papelera» de Configuración › Horarios lee y guarda el de la pestaña Agenda.
+  - **Siguen aparte**, porque no tienen pestaña en el registro: tareas, cuentas de Tesorería, médicos y especialidades, plantillas
+    de PACS, collages y adjuntos de una evaluación.
+    Médicos no se restaura hoy desde ninguna pantalla (su aviso ya no lo promete): se le propuso a Carlos sumarlo al registro.
+  - La búsqueda también mira SKU, código de barras y referencia (ítems) y el correo (usuarios); el panel Ver de una cuenta dice sus permisos.
+  - Al pasar el plazo nada se archiva todavía: lo hará el cron de pap-6. Los textos ya no dicen «queda archivada».
 
 ### Diseño
 - [x] Celular · [x] Tablet · [x] Escritorio · [x] Claro · [x] Oscuro

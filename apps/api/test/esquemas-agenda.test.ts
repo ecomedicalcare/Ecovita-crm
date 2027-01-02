@@ -40,7 +40,7 @@ describe('qué deja pasar', () => {
   });
   it('Certificados: la papelera acepta «1,2» y una lista; el PDF pasa entero', () => {
     expect(porAccion(esquemasCertificados, 'papelera', { ids: '1,2' }).ids).toBe('1,2');
-    expect(porAccion(esquemasCertificados, 'restaurar', { ids: [1, 2] }).ids).toEqual([1, 2]);
+    expect(porAccion(esquemasCertificados, 'papelera', { ids: [1, 2] }).ids).toEqual([1, 2]);
     expect((porAccion(esquemasCertificados, 'enviar', { cert_id: 1, pdf: 'A'.repeat(900_000) }).pdf as string).length).toBe(900_000);
   });
   it('Plantillas: un ajuste que no viene sigue sin venir', () => {

@@ -4,7 +4,6 @@ import { faltantesDia } from '@/modulos/inventario/consumo';
 import { listar as listarTareas } from '@/modulos/tareas/leer';
 import { hoyRd, type Quien } from './comun';
 import { eventos, kpis, opciones } from './leer';
-import { papeleraHoy } from './papelera';
 import { porRevisar } from './porRevisar';
 
 /**
@@ -27,8 +26,8 @@ export async function pantallaAgenda(q: Quien, s: URLSearchParams): Promise<Pant
   const p = (x: Parameters<typeof tienePermiso>[2]) => tienePermiso(q.claims.permisos, q.claims.rol, x);
   const insumos = s.get('insumos');
   const conTareas = s.get('tareas') === '1' && p('puede_ver_tareas');
-  const [o, ev, k, pr, pap, falt] = await Promise.all([
-    opciones(q), eventosDe(s), kpisHoy(), porRevisar(q), papeleraHoy(q),
+  const [o, ev, k, pr, falt] = await Promise.all([
+    opciones(q), eventosDe(s), kpisHoy(), porRevisar(q),
     insumos && p('puede_ver_inventario') ? faltantesDia(insumos) : Promise.resolve(null),
   ]);
   let tareas: PantallaAgenda['tareas'] = null;
@@ -37,5 +36,5 @@ export async function pantallaAgenda(q: Quien, s: URLSearchParams): Promise<Pant
     const [desde, hasta] = [ev.desde, ev.hasta] as [string, string];
     tareas = await listarTareas(q, new URLSearchParams({ desde, hasta, vista: 'cargo' }));
   }
-  return { opciones: o, eventos: ev, kpis: k, por_revisar: pr, papelera_hoy: pap, faltantes: falt, tareas };
+  return { opciones: o, eventos: ev, kpis: k, por_revisar: pr, faltantes: falt, tareas };
 }

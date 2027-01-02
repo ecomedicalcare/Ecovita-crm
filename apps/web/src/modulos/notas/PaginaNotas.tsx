@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FILTROS_NOTAS0, type FiltrosNotas, type NotaFila, type OrigenBusca, type PeriodoNotas } from '@ecovita/shared';
 import { AccionesCabecera, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, EstadoCarga, FalloLinea, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, hayCapaAbierta, nf, toast, useYaAbierto, type ItemMenu } from '@/kit';
+import { usePapeleraDe } from '../papelera/enlace';
 import { Actualizado } from '@/components/ecognia/Actualizado';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -33,6 +34,7 @@ function deUrl(sp: URLSearchParams): FiltrosNotas {
 }
 
 export default function PaginaNotas() {
+  const papelera = usePapeleraDe('notas');
   const [sp, setSp] = useSearchParams(), nav = useNavigate();
   const f = deUrl(sp), page = Number(sp.get('p')) || 1;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]), [periodo, setPeriodo] = useState<PeriodoNotas>('6m');
@@ -82,7 +84,7 @@ export default function PaginaNotas() {
     { ico: 'file-down', txt: 'Exportar el filtro a CSV (Excel)', fn: csv },
     (!f.estado || f.estado === 'finalizado') && { ico: 'package', txt: 'Descargar las firmadas del filtro (ZIP)', fn: zip },
     p.evaluaciones && { ico: 'stethoscope', txt: 'Ir a Evaluación médica', href: '/evaluacion_medica' },
-    p.eliminar && '-',
+    papelera, p.eliminar && '-',
     p.eliminar && { ico: 'trash-2', txt: hayFiltro ? 'Eliminar todo el filtro…' : 'Enviar todas a la papelera…', danger: true, fn: () => void eliminarTodo(f, hayFiltro).then((ok) => ok && listo()) },
   ];
   const cerrarNueva = () => { setNueva(false); if (pacNueva) url({ nueva_paciente: '' }); };

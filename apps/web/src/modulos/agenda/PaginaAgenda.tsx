@@ -11,7 +11,8 @@ import { sembrarAgenda } from './pantalla';
 import { ejecutar, moverCita } from './acciones';
 import { Filtros, Franja } from './Cabecera';
 import { Pie, type ClaveLg } from './Pie';
-import { SIN_FAB, Zafacon, useBorradas } from './Zafacon';
+import { usePapeleraDe } from '../papelera/enlace';
+import { Zafacon } from './Zafacon';
 import { Detalle } from './Detalle';
 import type { PedidoCita } from './cita/ModalCita';
 import { separar } from './cita/estado';
@@ -79,8 +80,7 @@ export function PaginaAgenda() {
   const [foco, setFoco] = useState<ClaveLg | null>(null);
   const [fijo, setFijo] = useState<ClaveLg | null>(null);
   const [sel, setSel] = useState<CitaAgenda | null>(null);
-  const [borradasAb, setBorradasAb] = useState(false);
-  const sinFab = useMedia(SIN_FAB), nBorradas = useBorradas().rows.length;
+  const papelera = usePapeleraDe('agenda');
   const [rapida, setRapida] = useState<Rapida | null>(null);
   const verRapida = useCallback((c: CitaAgenda, el?: HTMLElement | null) => setRapida({ c, el: el ?? null }), []);
   const cerrarRapida = useCallback(() => setRapida(null), []);
@@ -163,8 +163,7 @@ export function PaginaAgenda() {
 
   const mas = (b: HTMLElement) => abrirMenu(b, [
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
-    op?.perm.eliminar && sinFab && { ico: 'trash-2', txt: `Zafacón${nBorradas ? ` (${nBorradas})` : ''}`, fn: () => setBorradasAb(true) },
-    '-',
+    papelera, '-',
     puede('puede_ver_facturas') && { ico: 'calendar-range', txt: 'Reporte anual sin conexión', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
     { ico: 'download', txt: 'Exportar o imprimir', fn: () => setExpAb(true) },
   ]);
@@ -246,7 +245,7 @@ export function PaginaAgenda() {
       }} />}
       {ya.cobro && <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />}
       {op && ya.cierre && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
-      {op?.perm.eliminar && <Zafacon lista={borradasAb} onLista={setBorradasAb} />}
+      {op?.perm.eliminar && <Zafacon />}
       {op?.perm.tareas && <AvisoTareas enAgenda />}
       {ya.exp && <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
         desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />}

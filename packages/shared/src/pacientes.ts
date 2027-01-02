@@ -145,4 +145,4 @@ export const papeleraPacientesSchema = z.object({
   ids: z.array(z.number().int().positive()).min(1).max(200),
   motivo: z.string().trim().max(255).default(''),
 });
-export type RespuestaPacientes = { success: true; mensaje: string; movidos?: number } | { success: false; error: string };
+export type RespuestaPacientes = { success: true; mensaje: string; movidos?: number; /** Los que se fueron a la papelera, para «Deshacer». */ ids?: number[] } | { success: false; error: string };

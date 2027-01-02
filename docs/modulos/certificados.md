@@ -6,6 +6,8 @@ Fuentes: `certificados.php` (879), `certificados-actions.php` (1622), `certifica
 `assets/css/components/certificados.css` (1423), `certificados-pdf-mpdf.css`, `certificados-pdf-pantalla.css`.
 Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del módulo `#0284c7` (`--ck-acc2 #38bdf8`).
 
+> **Papelera (pap-5, 2-ene-2027):** donde abajo dice «60 días» manda la Papelera general, pestaña Certificados, con su plazo.
+
 ## Inventario del CRM (lo que hay que tener)
 ### Lista (certificados.php · modo lista)
 - Tipos: escolar 🎒 backpack #2563eb · académico 🎓 graduation-cap #7c3aed · laboral 💼 briefcase #0f766e · viaje ✈️ plane #0284c7 ·

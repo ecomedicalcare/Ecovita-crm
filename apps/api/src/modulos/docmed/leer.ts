@@ -19,7 +19,7 @@ export async function opciones(q: Quien): Promise<OpcionesDocs> {
   return {
     tipos: await tiposDoc(), medicos: medicos.map(({ usuario_id: _u, ...m }) => m), medicoDef: medicos.find((m) => m.usuario_id === q.uid)?.id ?? null, firmables: await firmables(q).then((x) => (x ? [...x] : null)), hoy: hoyRd(),
     perm: { crear: puede(q, 'puede_crear_indicaciones'), editar: puede(q, 'puede_editar_indicaciones'), eliminar: puede(q, 'puede_eliminar_indicaciones'),
-      imprimir: puede(q, 'puede_imprimir_indicaciones'), restaurar: puede(q, 'puede_restaurar_indicaciones') },
+      imprimir: puede(q, 'puede_imprimir_indicaciones') },
     opc: { maxMeds: await cfgNum('indicacion_max_medicamentos', 30, 1, 30), pideDx: await cfgBool('indicacion_requiere_diagnostico', true),
       alertaCtrl: await cfgBool('indicacion_alerta_controlados', true), instr: (await cfgTexto('indicacion_instrucciones_default', '')).trim(), vigencia: await vigDefecto() },
   };

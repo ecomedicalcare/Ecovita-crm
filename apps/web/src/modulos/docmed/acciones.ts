@@ -1,5 +1,6 @@
 import type { OpcionesDocs } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast } from '@/kit';
+import { avisarPapelera } from '../papelera/deshacer';
 import { api } from '@/lib/api';
 import type { DatosEnvio } from '@ecovita/shared';
 import { enviar } from './api';
@@ -24,7 +25,7 @@ export async function aPapelera(ids: number[], etiqueta: string) {
   if (!r.isConfirmed) return false;
   try {
     const x = await enviar<{ msg: string; ids: number[] }>('papelera', { ids, motivo: r.value ?? '' });
-    toast('ok', x.msg, { accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { ids: x.ids }).then((y) => toast('ok', y.msg)).catch(err) } });
+    avisarPapelera(x.msg, 'indicacion', x.ids);
     return true;
   } catch (e) { err(e); return false; }
 }

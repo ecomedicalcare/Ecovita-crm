@@ -56,7 +56,7 @@ export const PACIENTES: Tema[] = [
     acciones: [IR], relacionadas: ['pacientes.historia'] },
   { ...base, id: 'pacientes.eliminar', titulo: 'Desactivar o eliminar un paciente', permiso: 'puede_eliminar_pacientes',
     frases: ['eliminar un paciente', 'borrar un paciente', 'desactivar un paciente', 'paciente en la papelera', 'recuperar un paciente borrado', 'restaurar un paciente'],
-    texto: 'En el menú **⋯** del paciente están **Desactivar** y **Mover a la papelera**. En los dos casos sale de la lista, pero su historia no se borra. Si lo moviste por error, avisa a quien administra el sistema para que lo restaure.',
+    texto: 'En el menú **⋯** del paciente están **Desactivar** y **Mover a la papelera**. En los dos casos sale de la lista, pero su historia no se borra. Si lo moviste por error, pulsa **Deshacer** en el aviso; más tarde, abre el menú **⋯** de Pacientes y elige **Ver la papelera**. Si no te sale, avisa a quien administra el sistema.',
     acciones: [IR], relacionadas: ['pacientes.duplicado', 'pacientes.editar'] },
   { ...base, id: 'pacientes.agendar', titulo: 'Agendar desde el paciente', permiso: 'puede_crear_citas',
     frases: ['agendar cita desde el expediente', 'dar cita a un paciente ya registrado', 'cita desde la lista de pacientes'],

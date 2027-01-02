@@ -17,9 +17,8 @@ export const esquemasMedicoLegales = {
   evento: z.object({ doc_id: idOpcional, tipo: corto }),
   revocar: motivo, anular: motivo,
   // Un filtro que no se conozca sigue hasta el servicio: quitarlo en silencio ampliaría lo que se borra
-  papelera: z.object({ ids, doc_id: idOpcional, todos: celda, q: corto, estado: corto, tipo: celda, proc: corto, medico: celda, desde: corto, hasta: corto, firmante: corto, modo: corto, paciente: celda })
+  papelera: z.object({ ids, doc_id: idOpcional, motivo: texto(5000), todos: celda, q: corto, estado: corto, tipo: celda, proc: corto, medico: celda, desde: corto, hasta: corto, firmante: corto, modo: corto, paciente: celda })
     .catchall(celda),
-  restaurar: z.object({ ids }),
   correo: z.object({ doc_id: idOpcional, email: corto, pdf: texto(TOPE_PDF_DL) }),
   zip_log: z.object({ n: idOpcional }),
   guardar_plantilla: z.object({ id: idOpcional, nombre: corto, slug: corto, orden: celda, descripcion: texto(5000), palabras_clave: texto(5000), puntos: lista, puntos_confirmar: texto(100_000),

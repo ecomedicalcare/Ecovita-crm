@@ -10,7 +10,7 @@ import { log, type Quien } from '@/modulos/certificados/comun';
 import { detalle, fila, pdfDatos } from '@/modulos/certificados/detalle';
 import { enviar } from '@/modulos/certificados/envio';
 import * as apostilla from '@/modulos/certificados/apostilla';
-import { anular, cambiarIdioma, crear, editar, firmaSelloPdf, papelera, restaurar } from '@/modulos/certificados/escribir';
+import { anular, cambiarIdioma, crear, editar, firmaSelloPdf, papelera } from '@/modulos/certificados/escribir';
 import { emitir } from '@/modulos/certificados/emision';
 import { borrarIdioma, crearIdioma, guardarIdioma, listarIdiomas } from '@/modulos/certificados/idiomas';
 import { estadisticas, exportarCsv, guardarPlantilla, idsZip, plantillas, traducir } from '@/modulos/certificados/extra';
@@ -65,7 +65,7 @@ export const POST = conAuth<P>('puede_ver_certificados', async (req, ctx, { acci
   const i = porAccion(esquemasCertificados, accion, await leerObjeto(req, topeCertificados(accion))); // N3-03
   const w: Record<string, () => Promise<unknown>> = {
     crear: () => crear(q, i, p), emitir: () => emitir(q, i, p), editar: () => editar(q, i, p), anular: () => anular(q, i, p), papelera: () => papelera(q, i, p),
-    restaurar: () => restaurar(q, i, p), idioma: () => cambiarIdioma(q, i, p), enviar: () => enviar(q, i, p, new URL(req.url).origin),
+    idioma: () => cambiarIdioma(q, i, p), enviar: () => enviar(q, i, p, new URL(req.url).origin),
     plantilla: () => guardarPlantilla(q, i, p), traducir: () => traducir(q, i), firma_sello: () => firmaSelloPdf(q, i, p),
     idioma_crear: () => crearIdioma(q, i, p), idioma_guardar: () => guardarIdioma(q, i, p), idioma_borrar: () => borrarIdioma(q, i, p),
     correo_plantilla: () => apostilla.guardarPlantillaCorreo(q, i, p), quitar_apostilla: () => apostilla.quitar(q, Number(i.cert_id) || 0, p),

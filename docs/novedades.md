@@ -20,6 +20,14 @@
   de la conversación del paciente, y se ve si alguno no salió.
 - Nuevo · Comunicación: si una persona escribe por WhatsApp y también por Instagram o Messenger, se pueden unir sus conversaciones para
   leerlas juntas. Se elige por dónde contestar y se pueden separar.
+- Mejora · Papelera: 16 módulos mandan lo eliminado a la Papelera de Gestión. En el menú «⋯» de cada módulo, «Ver la papelera»
+  abre su pestaña; las papeleras sueltas de Empresas, Ítems, Recetas y Órdenes, y la lista del zafacón de la Agenda ya no hacen falta.
+- Mejora · Todo Ecognia: al eliminar, el aviso trae «Deshacer» en todos esos módulos, también cuando eliminas varios a la vez.
+- Mejora · Agenda: si deshaces y otra cita ya tomó esa hora, Ecognia pregunta si la devuelves como sobrecupo.
+- Mejora · Papelera: la búsqueda encuentra un ítem por su SKU, referencia o código de barras, y una cuenta por su correo. Al abrir una
+  cuenta eliminada se ven los permisos que recupera.
+- Nuevo · ARS: se puede eliminar una ARS creada por error o repetida. Si ya tiene pacientes, citas o reclamos, se desactiva.
+- Mejora · Médico-legales: al enviar un documento a la papelera puedes escribir el motivo.
 - Arreglo · Papelera: al buscar enseguida de cambiar de pestaña, la búsqueda ya no vuelve sola a «Todo».
 
 ## 1-ene-2027

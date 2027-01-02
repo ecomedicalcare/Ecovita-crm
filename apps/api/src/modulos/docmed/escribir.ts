@@ -176,13 +176,6 @@ export async function papelera(q: Quien, i: In, p: Peticion) {
   return { ok: true as const, msg: r.length === 1 ? `${r[0]!.numero_indicacion} movido a la papelera.` : `${r.length} documentos movidos a la papelera.`, ids: r.map((x) => x.id) };
 }
 
-export async function restaurar(q: Quien, i: In, p: Peticion) {
-  exigir(puede(q, 'puede_restaurar_indicaciones'), 'No tienes permiso para restaurar documentos.');
-  const ids = [...new Set((Array.isArray(i.ids) ? i.ids : [i.id]).map(Number).filter((x) => x > 0))].slice(0, 200);
-  const r = await devolverIndicaciones(q, ids, p);
-  if (!r.length) throw err('No se puede restaurar: ya no está en la papelera o su consulta se descartó.', 409, 'sin_consulta');
-  return { ok: true as const, msg: r.length === 1 ? `${r[0]!.numero_indicacion} restaurado.` : `${r.length} documentos restaurados.` };
-}
 /** Sin revisar permisos: los revisa quien llama (esta papelera o la general, pap-2). */
 export async function devolverIndicaciones(q: Quien, ids: number[], p: Peticion) {
   const r = await sel<{ id: number; numero_indicacion: string }>(`UPDATE documentos.indicaciones SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL, archivado_en = NULL

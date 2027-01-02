@@ -30,7 +30,7 @@ export const PARAMS_AGENDA = {
   appointment_duration: [5, 240, 30], slot_interval_minutos: [5, 120, 30], min_booking_days: [0, 30, 1], max_booking_days: [1, 365, 90],
   // lim-3b: hasta cuántas horas antes de la cita el paciente puede cambiarla o cancelarla desde su enlace (0 = hasta la hora)
   mi_cita_horas_antes: [0, 168, 2],
-  // Carlos, 30-dic-2026: días que el zafacón de la Agenda guarda las citas borradas para sacarlas (después quedan archivadas)
+  // Carlos, 30-dic-2026: días que la Papelera guarda las citas borradas. pap-5: el valor que manda es el de sistema.papelera_plazos
   papelera_citas_dias: [1, 365, 30],
 } as const satisfies Record<string, readonly [number, number, number]>;
 export type ParamAgenda = keyof typeof PARAMS_AGENDA;

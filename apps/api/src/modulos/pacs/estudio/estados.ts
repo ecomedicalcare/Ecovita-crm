@@ -1,7 +1,7 @@
 import { fin13Activo } from '../../clinico/ordenes';
 import { exigirNoAnulado } from '../../clinico/anular';
 import { ESTADOS_PACS, ESTADO_PACS, type EstadoPacs } from '@ecovita/shared';
-import { ej, num, tx, uno } from '@/lib/pg';
+import { ej, num, sel, tx, uno } from '@/lib/pg';
 import { volverDeLaPapelera } from '@/lib/borrado';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
@@ -75,11 +75,11 @@ export async function eliminar(q: Quien, i: Entrada, p: Peticion) {
   exigir(puede(q, 'puede_eliminar_pacs'), 'No tienes permiso para eliminar estudios.');
   const ids = (Array.isArray(i.ids) ? i.ids : [i.estudio_id]).map(id).filter(Boolean).slice(0, 200);
   if (!ids.length) throw err('ID inválido.');
-  const borrados = await num(`WITH b AS (UPDATE pacs.estudios SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m
-      WHERE id = ANY(:ids) AND deleted_at IS NULL RETURNING numero_estudio) SELECT count(*) FROM b`, { u: q.uid, m: texto(i.motivo, 300) || 'Eliminado desde PACS', ids });
+  const fuera = (await sel<{ id: number }>(`UPDATE pacs.estudios SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m
+      WHERE id = ANY(:ids) AND deleted_at IS NULL RETURNING id::int`, { u: q.uid, m: texto(i.motivo, 300) || 'Eliminado desde PACS', ids })).map((x) => x.id), borrados = fuera.length;
   if (!borrados) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   await log(q, 'pacs_estudio_papelera', `${borrados} estudio(s) enviado(s) a la papelera`, p, ids.length === 1 ? ids[0] : undefined);
-  return { ok: true, eliminados: borrados, msg: borrados === 1 ? 'Estudio enviado a la papelera.' : `${borrados} estudios enviados a la papelera.` };
+  return { ok: true, eliminados: borrados, ids: fuera, msg: borrados === 1 ? 'Estudio enviado a la papelera.' : `${borrados} estudios enviados a la papelera.` };
 }
 
 /** pacs-m1 (PAC-6): entregado a mano (impreso o en persona) queda en las entregas con quién y cuándo, igual que un envío. */

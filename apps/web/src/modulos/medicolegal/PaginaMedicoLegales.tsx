@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useNavegacion } from '@/marco/navegacion';
 import { useAuth } from '@/auth/AuthContext';
 import { AccionesCabecera, Apilado, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, FranjaResumen, IndicadorVivo, Lista as ListaKit, Pagina, Paginacion, PestanasGoo, nf, toast } from '@/kit';
+import { usePapeleraDe } from '../papelera/enlace';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { papelera } from './acciones';
@@ -28,6 +29,7 @@ const PREF = 'dlg_pref';
 const pref = (): { per?: string; orden?: string } => { try { return JSON.parse(localStorage.getItem(PREF) || '{}'); } catch { return {}; } };
 
 export default function PaginaMedicoLegales() {
+  const verPapelera = usePapeleraDe('medico_legales');
   const [sp, setSp] = useSearchParams();
   const enApps = useNavegacion() === 'apps'; // map-4: la acción principal ya está en el menú propio de arriba
   const { usuario } = useAuth();
@@ -83,7 +85,7 @@ export default function PaginaMedicoLegales() {
           { ico: 'file-spreadsheet', txt: 'Exportar Excel (filtro actual)', fn: () => { toast('info', 'Generando el Excel del filtro actual…'); void excelDl(filtroExp, usuario?.nombreCompleto ?? '').catch(err); } },
           { ico: 'download', txt: 'Exportar CSV (filtro actual)', fn: () => void csvDl(filtroExp).catch(err) },
           { ico: 'archive', txt: 'ZIP de PDFs del filtro', fn: () => setZip({ ids: null }) },
-          p.eliminar && '-',
+          verPapelera, p.eliminar && '-',
           p.eliminar && { ico: 'trash-2', txt: 'Enviar todo el filtro a la papelera', danger: true, fn: () => void papelera([], '', filtroExp, d?.total ?? 0).then((ok) => ok && setSel([])) }]}>
           {p.crear && !enApps && <Boton variante="primary" icono="plus" onClick={() => setNuevo({ paciente: null })}>Nuevo documento</Boton>}
         </AccionesCabecera>} />

@@ -25,7 +25,6 @@ export const esquemasCertificados = {
   emitir: o(cert),
   anular: o({ ...cert, motivo: celda }),
   papelera: o({ ...cert, ids, motivo: celda }),
-  restaurar: o({ ids }),
   idioma: o({ ...cert, idioma_certificado: celda, texto_personalizado: celda }),
   enviar: o({ ...cert, canal: celda, destino: celda, lote: celda, pdf: z.string({ error: DATOS_INVALIDOS }).nullish() }),
   plantilla: o({ tipo: celda, idioma: celda, contenido_base: celda }),

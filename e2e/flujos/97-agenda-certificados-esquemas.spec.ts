@@ -31,7 +31,7 @@ test('Agenda: cita, mover, espera, serie, cobro corregido y anulado, y la config
   expect(ver('pagado_at IS NULL')).toBe('t');
   await s.enviar('agenda/estado', { id: c.id, estado: 'cancelada', notificar_noshow: false });
   await s.enviar('agenda/eliminar', { id: c.id, motivo: 'N307' });
-  await s.enviar('agenda/restaurar', { id: c.id });
+  await s.enviar('papelera/restaurar', { elementos: [{ tipo: 'cita', id: c.id }] });
   await s.enviar('agenda/eliminar', { id: c.id, motivo: 'N307' });
 
   await s.enviar('agenda/espera_guardar', { nombre: `N307 ${marca}`, telefono: '809-555-0108', email: '', estudio: 'Consulta', notas: 'N307', preferencia: 'tarde', medico_id: null });

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useNavegacion } from '@/marco/navegacion';
 import { FILTROS_INV0, ORDENES_INV, VISTAS_INV, type ArticuloInv, type FiltrosInv, type OrdenCompraDet, type VistaInv } from '@ecovita/shared';
 import { AccionesCabecera, Apilado, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, FranjaResumen, IndicadorVivo, Lista, nf, Pagina, Paginacion, PestanasGoo, hayCapaAbierta, toast, type ItemMenu } from '@/kit';
+import { usePapeleraDe } from '../papelera/enlace';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -42,6 +43,7 @@ function deUrl(sp: URLSearchParams): FiltrosInv {
 const comprobante = (n: string) => void import('./pdf/acciones').then((m) => m.verComprobante(n)).catch((e: Error) => toast('error', e.message));
 
 export default function PaginaInventario() {
+  const papelera = usePapeleraDe('inventario');
   const [sp, setSp] = useSearchParams(), f = deUrl(sp), page = Number(sp.get('p')) || 1, kid = Number(sp.get('id')) || null;
   const enApps = useNavegacion() === 'apps'; // map-4: la acción principal ya está en el menú propio de arriba
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
@@ -96,7 +98,7 @@ export default function PaginaInventario() {
     { ico: 'scan-line', txt: 'Insumos por estudio…', fn: () => setIns(true) },
     p.editar && { ico: 'clipboard-list', txt: 'Nueva orden de compra…', fn: () => setOc({}) },
     p.editar && '-', p.editar && { ico: 'library-big', txt: 'Cargar catálogo sugerido…', fn: () => setCat(true) },
-    '-', { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: listo },
+    '-', papelera, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: listo },
   ];
   const vistas = VISTAS_INV.map(([v, l, ico, c]) => ({ valor: v, etiqueta: l, icono: ico, color: c, contador: v === 'movimientos' ? undefined : cuenta?.[v] || undefined,
     aviso: (v === 'agotados' && cuenta?.agotados) || (v === 'vencer' && cuenta?.vencer) ? 'danger' as const : v === 'reponer' && cuenta?.reponer ? 'warn' as const : undefined }))

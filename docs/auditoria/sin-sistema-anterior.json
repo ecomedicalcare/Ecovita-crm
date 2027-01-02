@@ -1,5 +1,5 @@
 {
- "total": 473,
+ "total": 471,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -286,7 +286,6 @@
   "apps/api/src/modulos/usuarios/alta.ts": 1,
   "apps/api/src/modulos/usuarios/edicion.ts": 2,
   "apps/api/src/modulos/usuarios/lista.ts": 1,
-  "apps/api/src/modulos/usuarios/papelera.ts": 2,
   "apps/api/src/modulos/usuarios/permisos.ts": 1,
   "apps/api/src/modulos/usuarios/solicitudes.ts": 1,
   "packages/shared/src/agenda.ts": 1,

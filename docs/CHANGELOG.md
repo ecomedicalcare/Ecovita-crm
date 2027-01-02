@@ -9,6 +9,10 @@
   `puede_ver_citas` y respetan al médico; un documento sale como «Documento»); `conversaciones/unir.ts` une y separa hilos de canales distintos
   (`candidatas`, `unir`, `separar`, a la bitácora); `conversaciones/hilo.ts` junta las ayudas de SQL. La IA recibe solo lo del canal abierto.
   Web `Hilos.tsx`, `Mensajes.tsx`. Pruebas `comunicacion-hilo.test.ts` y flujo 93.
+- Papelera pap-5: cada módulo usa la general. `modulos/papelera/deshacer.ts` (`avisarPapelera`: aviso con «Deshacer» por `papelera/restaurar`,
+  con la pregunta de sobrecupo) y `enlace.ts` (`usePapeleraDe`: «Ver la papelera» en el «⋯»). Los borrados devuelven `ids`. Se quitan
+  `empresas/papelera`, `usuarios/papelera`, `agenda/papelera_hoy` y los `restaurar` de Agenda, Ítems, Recetas, Médico-legales, Certificados
+  e Historia. `seguros/eliminar` (ARS sin uso). `papelera_citas_dias` se guarda en `sistema.papelera_plazos`. Flujo `93-papelera-modulos`.
 - Auditoría de seguridad, N3-03 (primera parte): `lib/esquema.ts` (`leerCon`, `exigirEsquema`) lee el cuerpo con tope y lo valida con
   Zod. Lo usan `auth/*`, `perfil/*`, `preferencias`, `marco`, `publico/espera`, `dashboard/exportar`, la foto de usuario y, de Empresas,
   logo, papelera y plantillas. Un tipo equivocado o un texto enorme responde 400 `datos_invalidos`; los campos no declarados no siguen. Sin migración.

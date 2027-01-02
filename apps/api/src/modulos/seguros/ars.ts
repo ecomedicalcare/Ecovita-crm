@@ -43,6 +43,30 @@ export async function guardarArs(q: Quien, i: Record<string, unknown>, p: Petici
   return { id: r, mensaje: id ? 'ARS guardada.' : `ARS ${nombre} creada.` };
 }
 
+/**
+ * A la papelera (pap-5). Solo la que nadie usa (creada por error o repetida): con citas, pacientes, médicos o reclamos se desactiva,
+ * para no dejar sin nombre lo que ya la menciona. Cuentan también las citas de la papelera, que pueden volver con su ARS.
+ */
+export async function eliminarArs(q: Quien, i: Record<string, unknown>, p: Peticion) {
+  exigir(q, 'puede_crear_facturas', 'No tienes permiso para eliminar las ARS.');
+  const id = Number(i.id) || 0;
+  const nombre = await tx(async (t) => {
+    const a = await uno<{ nombre: string }>('SELECT nombre FROM finanzas.ars WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, t);
+    if (!a) throw err('Esa ARS ya no existe.', 404, 'no_encontrado');
+    const uso = await uno<Record<'citas' | 'pacientes' | 'medicos' | 'reclamos', boolean>>(`SELECT
+        EXISTS (SELECT 1 FROM agenda.citas c WHERE c.ars_id = :id) AS citas,
+        EXISTS (SELECT 1 FROM clinico.paciente_seguros s WHERE s.ars_id = :id AND s.deleted_at IS NULL) AS pacientes,
+        EXISTS (SELECT 1 FROM clinico.medico_ars m WHERE m.ars_id = :id AND m.deleted_at IS NULL) AS medicos,
+        EXISTS (SELECT 1 FROM finanzas.ars_reclamos r WHERE r.ars_id = :id) OR EXISTS (SELECT 1 FROM finanzas.ars_lotes l WHERE l.ars_id = :id) AS reclamos`, { id }, t);
+    const con = [uso?.citas && 'citas', uso?.pacientes && 'pacientes', uso?.medicos && 'médicos', uso?.reclamos && 'reclamos'].filter(Boolean);
+    if (con.length) throw err(`«${a.nombre}» tiene ${con.join(', ').replace(/, ([^,]+)$/, ' y $1')}: desactívala en lugar de eliminarla.`, 409, 'en_uso');
+    await ej('UPDATE finanzas.ars SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m WHERE id = :id', { id, u: q.uid, m: s(i.motivo).trim().slice(0, 300) || null }, t);
+    return a.nombre;
+  });
+  await registrarLog(q.uid, 'eliminar_ars', 'finanzas', `ARS a la papelera: ${nombre}`, p, { referencia: id });
+  return { ids: [id], mensaje: `«${nombre}» enviada a la papelera.` };
+}
+
 /** Seguros del paciente (el principal primero), para la cita y su ficha. */
 export async function segurosDe(pacienteId: number, c?: Cliente): Promise<SeguroPaciente[]> {
   return sel<SeguroPaciente>(`SELECT s.id::int AS id, s.ars_id::int AS ars_id, a.nombre AS ars, coalesce(s.plan, '') AS plan, s.numero_afiliado AS afiliado, s.principal,
