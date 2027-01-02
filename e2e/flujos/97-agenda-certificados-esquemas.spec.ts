@@ -4,7 +4,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { sesion } from './api';
+import { asegurarCaja, sesion } from './api';
 
 const sql = (q: string) => execFileSync('psql', ['-qAt', '-v', 'ON_ERROR_STOP=1', '-d', process.env.PGDATABASE!, '-c', q], { encoding: 'utf8' }).trim();
 const marca = String(Date.now()).slice(-8);
@@ -22,6 +22,7 @@ test('Agenda: cita, mover, espera, serie, cobro corregido y anulado, y la config
   expect((await s.enviar<{ fechas: unknown[] }>('agenda/serie_previa', { fecha: dia, hora: '09:00', medico_id: 9001, duracion: 30, recursos: '', repetir: { cada: 1, unidad: 'semanas', veces: 3, hasta: null } })).fechas.length).toBeGreaterThan(1);
   await s.enviar('agenda/guardar', { nombre: { raro: 1 } }, 400);
 
+  await asegurarCaja(s);
   const pago = { id: c.id, metodo_pago_id: 1, cuenta_destino_tipo: 'caja', cuenta_destino_id: 1 };
   expect((await s.enviar<{ ok: boolean }>('agenda/cobrar', { ...pago, completar: false, facturar: false, vendedor_id: null, sucursal_id: null, no_es_duplicado: true })).ok).toBe(true);
   const hoy = sql("SELECT to_char((now() AT TIME ZONE 'America/Santo_Domingo'), 'YYYY-MM-DD')");

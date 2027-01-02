@@ -33,7 +33,8 @@ test('Médico-legales: pendiente, firma del representante con sus puntos, y borr
 
 test('Evaluación médica y Reporte de salud: borrar por filtro, emitir con sus filtros y dar seguimiento', async ({ request }) => {
   const s = await sesion(request), total = () => Number(sql('SELECT count(*) FROM clinico.evaluaciones WHERE deleted_at IS NULL'));
-  const emp = Number(sql('SELECT id FROM ocupacional.empresas WHERE deleted_at IS NULL ORDER BY id LIMIT 1'));
+  await s.enviar('empresas', { nombre: `N306 Empresa ${marca}` });
+  const emp = Number(sql(`SELECT id FROM ocupacional.empresas WHERE nombre = 'N306 Empresa ${marca}'`));
   const cuerpo = { paciente_id: 1, medico_firma_id: 9001, vigencia_dias: 90, valores: { impresion_clinica: `N306 ${marca}`, firma_paciente_img: FIRMA }, extra: {}, motivo: { cat: ['laboral'], op: [], txt: {} },
     peso_unidad: 'kg', empresa_id: emp, actividad_fisica: '', aptitud: 'apto', estado: 'finalizado' };
   const ev = await s.enviar<{ id: number; codigo: string }>('evaluaciones/guardar', cuerpo);
