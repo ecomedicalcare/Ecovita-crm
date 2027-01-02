@@ -57,13 +57,14 @@ export async function ultimosCambios(q: Quien, limite = 8): Promise<CambioCfg[]>
 }
 
 /** Deshacer un cambio: vuelve a poner los valores de antes, si nadie los cambió después. */
-export async function deshacerCambio(q: Quien, id: unknown, p: Peticion) {
+export async function deshacerCambio(q: Quien, id: unknown, p: Peticion, antes?: (tab: string) => Promise<void>) {
   const a = await uno<Fila>(`SELECT id::int, '' AS fecha, '' AS por, accion, descripcion, antes, despues FROM sistema.auditoria
     WHERE id = :id AND modulo = 'configuracion' AND accion LIKE 'cfg:%' AND deleted_at IS NULL`, { id: Number(id) || 0 });
   if (!a || !a.antes || !a.despues) throw err('Ese cambio ya no se puede deshacer.', 404, 'no_encontrado');
   const tab = a.accion.slice(4);
   if (Object.keys(a.despues).some(esSecreto)) throw err('Un cambio de contraseña o token no se puede deshacer: vuelve a escribirlo.', 409, 'conflicto');
   if (!cfgPuede(q, tab)) throw err('No tienes permiso para configurar esta sección. Contacta al superadministrador.', 403, 'sin_permiso');
+  await antes?.(tab);
   const claves = Object.keys(a.despues);
   const hoy = new Map((await sel<{ clave: string; valor: string | null; tipo: string }>('SELECT clave, valor, tipo FROM sistema.configuracion WHERE clave IN (:c)',
     { c: claves })).map((r) => [r.clave, r]));

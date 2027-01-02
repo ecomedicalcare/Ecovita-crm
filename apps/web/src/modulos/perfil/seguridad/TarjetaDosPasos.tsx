@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { DatosPerfil } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
@@ -16,9 +17,13 @@ import { Codigos } from './Codigos';
  */
 export function TarjetaDosPasos({ d, accion, recargar }: { d: DatosPerfil; accion: ReturnType<typeof useAccion>; recargar: () => void }) {
   const s = d.seguridad;
-  const [asistente, setAsistente] = useState(false);
   const [codigos, setCodigos] = useState<string[] | null>(null);
   const [pedir, setPedir] = useState<null | 'codigos' | 'desactivar'>(null);
+  const navegar = useNavigate();
+  const [params] = useSearchParams();
+  // La pidió la entrada o un módulo delicado: al terminar, sigue su camino (solo a una pantalla de Ecognia)
+  const alEntrar = params.get('configurar_2fa') === '1', pedida = params.get('volver') ?? '/', volver = /^\/(?![/\\])/.test(pedida) ? pedida : '/';
+  const [asistente, setAsistente] = useState(params.has('volver') && !s.dosPasos); // «Activar ahora» abre el asistente de una vez
   const cancelar = useCallback(() => setAsistente(false), []);
 
   return (
@@ -29,7 +34,7 @@ export function TarjetaDosPasos({ d, accion, recargar }: { d: DatosPerfil; accio
       {codigos ? (
         <Codigos codigos={codigos} usuario={d.usuario.username} onListo={() => setCodigos(null)} />
       ) : asistente ? (
-        <Asistente2fa usuario={d.usuario.username} accion={accion} onCancelar={cancelar} onListo={() => { setAsistente(false); recargar(); }} />
+        <Asistente2fa usuario={d.usuario.username} accion={accion} onCancelar={cancelar} onListo={() => { setAsistente(false); recargar(); if (alEntrar) navegar(volver, { replace: true }); }} />
       ) : s.dosPasos ? (
         <>
           <Aviso tono="ok">Tu cuenta pide un código de tu teléfono al entrar.</Aviso>

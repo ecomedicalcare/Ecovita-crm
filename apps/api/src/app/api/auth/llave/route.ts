@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     if (!r.ok) return json(r);
     const user = await buscarUsuario(r.uid);
     if (!user) return json({ ok: false, error: 'No se pudo entrar con la llave.' });
-    const sesion = await emitirSesion(user, { ip: p.ip, userAgent: p.ua });
+    const sesion = await emitirSesion(user, { ip: p.ip, userAgent: p.ua, dosPasos: true });
     await anotarEntrada(r.uid, 'llave de acceso', p);
     return json({ ok: true, ir: destinoDe(sesion.usuario.pasos), ...sesion }, SIN_CACHE);
   } catch (e) {

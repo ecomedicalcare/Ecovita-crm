@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { sel, type Cliente } from '../pg';
 import { PERMISOS, esSuperAdmin, resolverPermisos, type LoginResponse, type PasosObligatorios, type Permiso, type UsuarioSesion } from '@ecovita/shared';
+import { marcarDosPasos } from '@/modulos/acceso/delicados';
 import { pasosDe } from '@/modulos/acceso/pasos';
 import { crearSesion, revocarFamiliaPg, type Usuario } from './cuenta';
 import { env } from '../env';
@@ -38,12 +39,13 @@ export function usuarioSesion(user: Usuario, permisos: Permiso[], pasos: PasosOb
 /** Emite access + refresh, guarda el refresh (hash) en `seguridad.sesiones` y lo pone en cookie httpOnly. */
 export async function emitirSesion(
   user: Usuario,
-  meta: { ip: string | null; userAgent: string | null; familia?: string; cliente?: Cliente },
+  meta: { ip: string | null; userAgent: string | null; familia?: string; cliente?: Cliente; /** Entró con un código o una llave: abre los módulos delicados */ dosPasos?: boolean },
 ): Promise<LoginResponse> {
   const e = env();
   const permisos = await permisosDe(user);
-  const pasos = await pasosDe(user.id);
   const familia = meta.familia ?? randomUUID();
+  if (meta.dosPasos) await marcarDosPasos(user.id, familia);
+  const pasos = await pasosDe(user.id, familia);
 
   const accessToken = await firmarAccess({
     sub: String(user.id),

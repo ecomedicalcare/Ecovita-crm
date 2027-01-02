@@ -1,4 +1,4 @@
-import { tienePermiso, type AccessClaims, type PermisoPedido } from '@ecovita/shared';
+import { delicadoDeApi, tienePermiso, type AccessClaims, type PermisoPedido } from '@ecovita/shared';
 import { conTope } from '../cuerpo';
 import { HttpError, ipDe, responderError } from '../http';
 import { estadoSesion } from './estado';
@@ -52,6 +52,7 @@ export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null
         const nombre = permiso.replace(/^puede_/, '').replaceAll('_', ' ');
         throw new HttpError(403, `No tienes el permiso «${nombre}». Pídeselo a un administrador.`, 'sin_permiso');
       }
+      if (delicadoDeApi(ruta)) await (await import('../../modulos/acceso/delicados')).exigirDosPasos(Number(claims.sub), claims.fam);
       tAuth = performance.now() - t0;
       return await handler(await conTope(req, ruta), { usuarioId: Number(claims.sub), claims }, await segmento.params);
     } catch (e) {

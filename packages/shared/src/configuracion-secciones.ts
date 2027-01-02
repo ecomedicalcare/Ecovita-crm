@@ -92,7 +92,7 @@ export const ESQUEMAS_CFG = {
     session_lifetime: n(3600, 300, 86400), seg_sesion_max_horas: n(12, 0, 72), seg_sesiones_default: n(0, 0, 10),
     max_login_attempts: n(5, 3, 20), login_timeout: n(900, 60, 86400), seg_ip_max_intentos: n(20, 5, 200),
     pwd_min_length: n(10, 8, 64), password_expiry_days: n(0, 0, 365), pwd_require_uppercase: b(true), pwd_require_numbers: b(true), pwd_require_special: b(false), seg_pwd_sin_datos: b(true),
-    seg_2fa_obligatorio: x('ninguno', 16, ['ninguno', 'superadmin', 'administradores', 'todos']), seg_confianza_dias: n(30, 0, 90),
+    seg_2fa_obligatorio: x('administradores', 16, ['ninguno', 'superadmin', 'administradores', 'todos']), seg_confianza_dias: n(30, 0, 90),
     seg_registro_publico: b(true), seg_avisar_registro: b(true), seg_avisar_cambios: b(true), seg_reset_minutos: n(30, 10, 120),
   },
   smtp: {

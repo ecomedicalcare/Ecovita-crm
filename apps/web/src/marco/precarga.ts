@@ -1,4 +1,5 @@
 import { pantallaLista, traerPantalla } from '@/modulos/cargarPantalla';
+import { dosPasos } from '@/lib/dosPasos';
 import { tokens } from '@/lib/api';
 import { moduloDe } from './arranque';
 
@@ -7,7 +8,7 @@ export function precargarRuta(pathname: string) {
   const m = moduloDe(pathname.replace(/\/+$/, '') || '/');
   if (!m) return;
   traerPantalla(m.Pagina);
-  m.datos?.();
+  if (!dosPasos.cierra(pathname)) m.datos?.();
 }
 
 /** ¿La pantalla de esa ruta ya bajó? */

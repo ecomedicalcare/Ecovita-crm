@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { DosPasosSesion } from './modulos-delicados.js';
 import type { Permiso } from './permisos.js';
 
 export const loginSchema = z.object({
@@ -25,6 +26,8 @@ export interface PasosObligatorios {
   configurar2fa: boolean;
   /** 3. El usuario principal (dueño, no invitado) elige o crea la empresa al entrar (pedido de Carlos, 25-nov-2026). */
   elegirEmpresa?: boolean;
+  /** Cómo está la sesión para los módulos delicados y, si aún no activa los dos pasos, cuántos días le quedan. */
+  dosPasos?: DosPasosSesion;
 }
 
 /** La empresa que usa el sistema (los datos de Configuración › Mi empresa). */

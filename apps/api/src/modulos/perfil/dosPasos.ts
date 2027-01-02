@@ -4,6 +4,8 @@ import type { Inicio2fa, RespuestaPerfil } from '@ecovita/shared';
 import { ej, uno } from '@/lib/pg';
 import { env } from '@/lib/env';
 import { hashPassword } from '@/lib/auth/password';
+import { limpiarFallos } from '../acceso/bloqueo';
+import { avisarRespaldo, gastarCodigo } from '../acceso/codigo2fa';
 import { avisarUsuario } from '../acceso/correo';
 import { dosFaRequerido, politica } from '../acceso/politica';
 import { segLog, type Peticion } from '../acceso/registro';
@@ -109,6 +111,17 @@ async function verificarAmbos(uid: number, pwd: string, codigo: string, p: Petic
   if (await verificarTotp(uid, descifrarSecreto(u?.s ?? ''), codigo)) return null;
   if (codigo.trim() && u?.r && (await verificarRespaldo(codigo, u.r)) !== null) return null;
   return fallo(await codigoFallido(uid, p), 'Código incorrecto. Si lo acabas de usar para entrar, espera al siguiente.');
+}
+
+/** El código que pide un módulo delicado a quien entró sin él (equipo de confianza) o lo puso hace más de 12 horas. */
+export async function verificarCodigo(uid: number, codigo: string, p: Peticion): Promise<RespuestaPerfil> {
+  const u = await uno<{ activo: boolean; s: string | null; r: string | null }>('SELECT dosfa_activo AS activo, dosfa_secreto AS s, dosfa_respaldo::text AS r FROM seguridad.usuarios WHERE id = :uid', { uid });
+  if (!u?.activo) return { success: false, error: 'La verificación en dos pasos no está activa.' };
+  const usado = await gastarCodigo(uid, u.s, u.r, codigo);
+  if (!usado) return fallo(await codigoFallido(uid, p), 'Código incorrecto. Si lo acabas de usar para entrar, espera al siguiente.');
+  await limpiarFallos(uid);
+  if (usado === 'respaldo') await avisarRespaldo(uid, p, 'Se abrió un módulo delicado en tu cuenta');
+  return { success: true, mensaje: 'Listo, ya puedes seguir.' };
 }
 
 export async function desactivar2fa(uid: number, pwd: string, codigo: string, p: Peticion): Promise<RespuestaPerfil> {

@@ -1,4 +1,5 @@
 /** A1: ayudas de las pruebas de punta a punta. Usuario y datos FICTICIOS (e2e/semilla.sql). */
+import { createHmac } from 'node:crypto';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 export const USUARIO = process.env.E2E_USUARIO ?? 'e2e';
@@ -35,6 +36,15 @@ export async function asegurarCaja(s: Sesion) {
 
 /** Trazo ficticio (PNG de 1 px): toda evaluación se firma con la firma del paciente. */
 export const FIRMA_PACIENTE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+/** El código de 6 dígitos que daría la app del teléfono con ese secreto (TOTP). */
+export const totp = (b32: string, paso = Math.floor(Date.now() / 30_000)) => {
+  const bits = [...b32].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const k = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => Number.parseInt(b, 2))), m = Buffer.alloc(8);
+  m.writeUInt32BE(paso, 4);
+  const h = createHmac('sha1', k).update(m).digest(), o = h[19]! & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0');
+};
 
 /** Entra por la pantalla de login, como una persona. */
 export async function entrar(page: Page, usuario = USUARIO) {
