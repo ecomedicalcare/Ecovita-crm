@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { MAX_MENSAJE_CHAT, MAX_NOTA_CHAT, NOMBRE_CHAT, type DetalleConversacion } from '@ecovita/shared';
-import { Alternar, Boton, CampoArea, toast } from '@/kit';
+import { useEffect, useRef, useState } from 'react';
+import { MAX_MENSAJE_CHAT, MAX_NOTA_CHAT, NOMBRE_CHAT, nombrarCanales, type DetalleConversacion } from '@ecovita/shared';
+import { Alternar, Boton, CampoArea, Icono, toast } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useVista } from '@/lib/consulta';
 import * as api from './api';
@@ -46,7 +46,7 @@ function AlPaciente({ d }: { d: DetalleConversacion }) {
       {idea && <Sugerencia s={idea} usar={() => { sumar(idea.texto); setIdea(null); }} quitar={() => setIdea(null)} />}
       <div className="flex flex-col gap-2">
       <Rapidas poner={sumar} />
-      <CampoArea etiqueta="Tu respuesta" rows={3} maxLength={MAX_MENSAJE_CHAT} contador="cerca" value={texto} error={error} onChange={(e) => poner(e.target.value)}
+      <CampoArea etiqueta={d.unidas.length ? `Tu respuesta por ${NOMBRE_CHAT[d.canal]}` : 'Tu respuesta'} rows={3} maxLength={MAX_MENSAJE_CHAT} contador="cerca" value={texto} error={error} onChange={(e) => poner(e.target.value)}
         ayuda={`${d.estado === 'auto' ? 'Al contestar, la recepcionista se calla en esta conversación. ' : ''}Puedes escribirle hasta ${diaDe(d.hasta).toLowerCase()} a las ${hora(d.hasta)}`}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void mandar(); } }} />
       <div className="flex flex-wrap justify-end gap-2 max-sm:*:w-full pointer-coarse:*:min-h-12">
@@ -74,13 +74,18 @@ function NotaNueva({ id, listo }: { id: number; listo: () => void }) {
 }
 
 /** Escribirle al paciente o dejar una nota para los compañeros: dos sitios distintos, para que una nota nunca salga como mensaje. */
-export function Contestar({ d, ver }: { d: DetalleConversacion; ver: (id: number) => void }) {
-  const [modo, setModo] = useState('paciente'), hilos = [d, ...d.unidas].sort((a, b) => a.id - b.id);
+export function Contestar({ d, ver, enfocar }: { d: DetalleConversacion; ver: (id: number) => void; /** Se llegó cambiando de canal: el foco sigue en el canal elegido. */ enfocar: boolean }) {
+  const [modo, setModo] = useState('paciente'), hilos = [d, ...d.unidas].sort((a, b) => a.id - b.id), canales = useRef<HTMLDivElement>(null);
+  const esperan = d.unidas.filter((u) => u.pendiente).map((u) => u.canal);
+  useEffect(() => { if (enfocar) canales.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus({ preventScroll: true }); }, [enfocar]);
   return (
     <div className="flex flex-col gap-4 border-t border-border p-4">
-      <Alternar className="self-start" etiqueta="Qué vas a escribir" valor={modo} onCambiar={setModo} opciones={[{ valor: 'paciente', etiqueta: 'Mensaje' }, { valor: 'nota', etiqueta: 'Nota' }]} />
       {/* Unida a otros canales: se contesta por uno, con sus 24 horas y su borrador */}
-      {!!d.unidas.length && modo === 'paciente' && <Alternar className="self-start" etiqueta="Por dónde contestar" valor={String(d.id)} onCambiar={(v) => ver(Number(v))} opciones={hilos.map((h) => ({ valor: String(h.id), etiqueta: NOMBRE_CHAT[h.canal] }))} />}
+      <div className="flex flex-wrap gap-2">
+        <Alternar etiqueta="Qué vas a escribir" valor={modo} onCambiar={setModo} opciones={[{ valor: 'paciente', etiqueta: 'Mensaje' }, { valor: 'nota', etiqueta: 'Nota' }]} />
+        {!!d.unidas.length && modo === 'paciente' && <div ref={canales}><Alternar etiqueta="Por dónde contestar" valor={String(d.id)} onCambiar={(v) => ver(Number(v))} opciones={hilos.map((h) => ({ valor: String(h.id), etiqueta: NOMBRE_CHAT[h.canal] }))} /></div>}
+      </div>
+      {!!esperan.length && modo === 'paciente' && <p className="m-0 flex items-start gap-2 text-sm text-aviso-texto"><Icono n="clock" className="mt-0.5 size-4 flex-none" /> Por {nombrarCanales(esperan)} también espera respuesta.</p>}
       {/* Queda montada: cambiar a la nota no borra lo que se estaba contestando */}
       <div hidden={modo !== 'paciente'}><div className="flex flex-col gap-4"><AlPaciente d={d} /></div></div>
       {modo === 'nota' && <NotaNueva id={d.id} listo={() => setModo('paciente')} />}

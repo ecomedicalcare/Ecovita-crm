@@ -22,13 +22,13 @@ const LARGA = 12;
 const quienLleva = (d: DetalleConversacion) =>
   d.estado === 'auto' ? (d.pendiente ? 'La recepcionista contesta, pero espera a alguien de la clínica' : 'La recepcionista contesta') : d.atiende ? `La lleva ${d.atiende}` : 'Espera a alguien de la clínica';
 
-export function Chat({ id, lista, ancha, cita, agendarle, volver, ver }: { /** Pasar a otra conversación de la misma persona. */ ver: (id: number) => void; /** Hay una cita abierta al lado. */ cita: boolean; agendarle: (d: DetalleConversacion, paciente?: number) => void; id: number; lista?: ListaConversaciones; ancha: boolean; volver: () => void }) {
+export function Chat({ id, lista, ancha, cita, agendarle, volver, ver, porCanal }: { /** Se llegó desde otro canal de la misma persona. */ porCanal: boolean; /** Pasar a otra conversación de la misma persona. */ ver: (id: number) => void; /** Hay una cita abierta al lado. */ cita: boolean; agendarle: (d: DetalleConversacion, paciente?: number) => void; id: number; lista?: ListaConversaciones; ancha: boolean; volver: () => void }) {
   const clave = api.claveDetalle(id), { datos: d, error, recargar } = useConsulta(clave, () => api.abrir(clave), { cadaMs: 30_000 }), { usuario } = useAuth();
   const zona = useRef<HTMLDivElement>(null), titulo = useRef<HTMLHeadingElement>(null), [ocupado, setOcupado] = useState('');
   const [verFicha, setVerFicha] = useState(false), [resumen, setResumen] = useState<string[] | null>(null);
   const ultimo = `${d?.mensajes.at(-1)?.id}-${d?.notas.at(-1)?.id}-${d?.envios.at(-1)?.id}`, listo = !!d, crea = tienePermiso(usuario?.permisos ?? [], usuario?.rol, 'puede_crear_citas');
   useEffect(() => { if (zona.current) zona.current.scrollTop = zona.current.scrollHeight; }, [ultimo]);
-  useEffect(() => { if (listo) titulo.current?.focus({ preventScroll: true }); }, [listo]);
+  useEffect(() => { if (listo && !porCanal) titulo.current?.focus({ preventScroll: true }); }, [listo]); // eslint-disable-line react-hooks/exhaustive-deps
   const resumir = async (callado = false) => {
     setOcupado('resumir');
     try { setResumen((await api.resumir(id)).puntos); } catch (e) { if (!callado) toast('error', (e as Error).message); } finally { setOcupado(''); }
@@ -68,7 +68,7 @@ export function Chat({ id, lista, ancha, cita, agendarle, volver, ver }: { /** P
         {resumen && <div className="border-b border-border p-4" aria-live="polite"><Aviso tono="info" icono="sparkles" titulo="Resumen de la IA" accion={<Boton tamano="sm" variante="ghost" aria-label="Cerrar el resumen" className="pointer-coarse:min-h-12" onClick={() => setResumen(null)}>Cerrar</Boton>}>
           <ul className="m-0 flex list-disc flex-col gap-1 pl-4">{resumen.map((r) => <li key={r}>{r}</li>)}</ul></Aviso></div>}
         <div ref={zona} className="max-h-112 min-h-64 overflow-y-auto overscroll-contain p-4 scroll-oculto" role="log" aria-label="Mensajes" tabIndex={0}><Mensajes d={d} /></div>
-        <Contestar d={d} ver={ver} />
+        <Contestar d={d} ver={ver} enfocar={porCanal} />
       </Card>
       {ancha && <Card className="min-w-0 self-start p-4" role="region" aria-label="Ficha del paciente">{ficha}</Card>}
       {!ancha && <Panel abierto={verFicha} onCerrar={() => setVerFicha(false)} sinAvisoCambios nombre={nombreDe(d)} meta={NOMBRE_CHAT[d.canal]}>{ficha}</Panel>}

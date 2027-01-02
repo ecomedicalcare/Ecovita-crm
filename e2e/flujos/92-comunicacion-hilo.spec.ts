@@ -80,7 +80,7 @@ test('los avisos se leen en la conversación y los canales de una persona se une
   await expect(chat.getByText('Necesito que me llame una persona, por favor')).toBeVisible();
   await expect(chat.getByText('Recordatorio de la cita')).toHaveCount(0);
   await ficha.getByRole('button', { name: 'Unir conversación' }).click();
-  const unir = page.getByRole('dialog', { name: 'Unir con otra conversación' });
+  const unir = page.getByRole('dialog', { name: 'Unir canales' });
   await expect(unir.getByText('Con el mismo nombre')).toBeVisible();
   await unir.getByRole('button', { name: `Unir con ${NOMBRE}, WhatsApp` }).click();
   await page.getByRole('button', { name: 'Sí, unir' }).click();
@@ -94,6 +94,8 @@ test('los avisos se leen en la conversación y los canales de una persona se une
   await chat.getByLabel('Tu respuesta').fill('Borrador para Instagram');
   await canales.getByRole('radio', { name: 'WhatsApp' }).click();
   await expect(page).toHaveURL(new RegExp(`ver=${ids.whatsapp}`));
+  await expect(canales.getByRole('radio', { name: 'WhatsApp' })).toBeFocused();
+  await expect(chat.getByText('Por Instagram también espera respuesta.')).toBeVisible();
   await expect(chat.getByLabel('Tu respuesta')).toHaveValue('');
   await chat.getByLabel('Tu respuesta').fill('Le llamamos ahora.');
   await chat.getByRole('button', { name: 'Enviar' }).click();
@@ -106,6 +108,12 @@ test('los avisos se leen en la conversación y los canales de una persona se une
   await canales.getByRole('radio', { name: 'Instagram' }).click();
   await expect(chat.getByLabel('Tu respuesta')).toHaveValue('Borrador para Instagram');
 
+  // La separa otra persona desde su equipo: aquí tampoco queda a la vista el paciente del otro canal
+  await expect(ficha.getByText(CITA)).toBeVisible();
+  await s.enviar('conversaciones/separar', { id: ids.instagram });
+  await expect(ficha.getByText(CITA)).toHaveCount(0, { timeout: 15_000 });
+  await s.enviar('conversaciones/unir', { id: ids.instagram, con: ids.whatsapp });
+  await expect(ficha.getByText(CITA)).toBeVisible({ timeout: 15_000 });
   await ficha.getByRole('button', { name: 'Separar la de WhatsApp' }).click();
   await page.getByRole('dialog').or(page.getByRole('alertdialog')).getByRole('button', { name: 'Separar', exact: true }).click();
   await expect(chat.getByText('Quiero hablar con una persona')).toHaveCount(0);

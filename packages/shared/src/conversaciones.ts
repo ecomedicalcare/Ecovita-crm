@@ -41,8 +41,9 @@ export interface NotaChat { id: number; quien: string | null; mia: boolean; text
 /** Lo que Ecognia le envió solo (Comunicación, ronda 3): recordatorios, cambios de cita… `cita`: para abrirla en la Agenda. */
 export interface EnvioChat { id: number; canal: 'whatsapp' | 'sms' | 'correo'; que: string; texto: string | null; ok: boolean; en: string; cita: number | null }
 /** Otra conversación de la misma persona, confirmada por alguien de la clínica. */
-export interface HiloUnido { id: number; canal: CanalChat; nombre: string; telefono: string | null }
-export interface CandidataChat extends HiloUnido { en: string }
+export interface HiloUnido { id: number; canal: CanalChat; nombre: string; telefono: string | null; /** Por ese canal todavía espera respuesta. */ pendiente: boolean }
+/** `con`: los canales que ya tiene unidos, que entran con ella. */
+export interface CandidataChat extends HiloUnido { en: string; con: CanalChat[] }
 export interface CitaChat { id: number; fecha: string; estado: string; que: string; medico: string | null }
 /** Los pacientes con ese teléfono: una familia puede compartirlo. Lo que la persona no tiene permiso de ver viene en null. */
 export interface PacienteChat { id: number; nombre: string; edad: number | null; seguro: string | null; proximas: CitaChat[] | null; ultima: CitaChat | null }

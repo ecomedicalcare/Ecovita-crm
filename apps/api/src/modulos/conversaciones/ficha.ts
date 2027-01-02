@@ -11,9 +11,10 @@ import { personaDe } from './unir';
  */
 type Cita = CitaChat & { paciente_id: number | null; futura: boolean };
 const limpia = ({ paciente_id: _p, futura: _f, ...c }: Cita): CitaChat => c;
-export async function ficha(q: Quien, id: number): Promise<FichaConversacion> {
-  // Si escribió por Instagram y alguien la unió con su WhatsApp, el teléfono es el de ese WhatsApp
-  const { d } = await personaDe(id), verP = puede(q, 'puede_ver_pacientes'), citas = puede(q, 'puede_ver_citas');
+export async function ficha(q: Quien, id: number, con: number[] = []): Promise<FichaConversacion> {
+  // Si escribió por Instagram y alguien la unió con su WhatsApp, el teléfono es el de ese WhatsApp. Solo cuentan las unidas que la
+  // pantalla nombra: así lo guardado de «sin unir» nunca trae el paciente del otro canal
+  const { d } = await personaDe(id, con), verP = puede(q, 'puede_ver_pacientes'), citas = puede(q, 'puede_ver_citas');
   if (!d) return { pacientes: [], sueltas: [], citas };
   const gente = await sel<Omit<PacienteChat, 'proximas' | 'ultima'>>(`SELECT p.id::int, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS nombre, date_part('year', age(current_date, p.fecha_nacimiento))::int AS edad,
       (SELECT a.nombre FROM clinico.paciente_seguros s JOIN finanzas.ars a ON a.id = s.ars_id WHERE s.paciente_id = p.id AND s.deleted_at IS NULL ORDER BY s.principal DESC, s.id DESC LIMIT 1) AS seguro

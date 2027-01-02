@@ -34,7 +34,7 @@ function Paciente({ p, agendar }: { p: PacienteChat; agendar?: () => void }) {
 
 /** Ronda 3 · Al lado de la conversación: de quién es, sus etiquetas y el paciente con sus citas. */
 export function Ficha({ d, lista, agendar }: { d: DetalleConversacion; lista?: ListaConversaciones; agendar?: (paciente?: number) => void }) {
-  const clave = api.claveFicha(d.id), { datos: f, error, recargar } = useConsulta(clave, () => api.ficha(clave), { frescoMs: 60_000 }), [ocupado, setOcupado] = useState(false);
+  const clave = api.claveFicha(d), { datos: f, error, recargar } = useConsulta(clave, () => api.ficha(clave), { frescoMs: 0 }), [ocupado, setOcupado] = useState(false);
   const cambiar = async (a: 'asignar' | 'etiquetar', x: Record<string, unknown>) => {
     setOcupado(true);
     try { const m = await api.enviar(a, { id: d.id, ...x }); if (a === 'asignar') toast('ok', m); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }

@@ -64,8 +64,10 @@ export async function abrir(quien: Quien, id: number): Promise<DetalleConversaci
   // Ronda 3 de Comunicación: el hilo es de la persona, con lo que escribió por sus otros canales y lo que Ecognia le envió
   const { unidas, d } = await personaDe(id);
   const [mensajes, notas, ia, envios, paciente] = await Promise.all([
-    sel<MensajeChat>(`SELECT * FROM (SELECT m.id::int, c.canal, m.autor, ${QUIEN} AS quien, m.texto, m.estado, m.error, m.creado_en AS en
-      FROM sistema.conversaciones c JOIN sistema.conversacion_mensajes m ON m.conversacion_id = c.id LEFT JOIN seguridad.usuarios u ON u.id = m.usuario_id WHERE ${GRUPO_DE} ORDER BY m.id DESC LIMIT 200) z ORDER BY id`, { id }),
+    // Hasta 200 de cada canal: uno muy hablado no deja fuera lo último del otro, que es lo que decide si queda por contestar
+    sel<MensajeChat>(`SELECT m.id::int, c.canal, m.autor, ${QUIEN} AS quien, m.texto, m.estado, m.error, m.creado_en AS en
+      FROM sistema.conversaciones c CROSS JOIN LATERAL (SELECT * FROM sistema.conversacion_mensajes z WHERE z.conversacion_id = c.id ORDER BY z.id DESC LIMIT 200) m
+      LEFT JOIN seguridad.usuarios u ON u.id = m.usuario_id WHERE ${GRUPO_DE} ORDER BY m.id`, { id }),
     sel<NotaChat>(`SELECT n.id::int, ${QUIEN} AS quien, n.usuario_id IS NOT DISTINCT FROM :uid AS mia, n.texto, n.creado_en AS en
       FROM sistema.conversaciones c JOIN sistema.conversacion_notas n ON n.conversacion_id = c.id LEFT JOIN seguridad.usuarios u ON u.id = n.usuario_id WHERE ${GRUPO_DE} AND n.deleted_at IS NULL ORDER BY n.id DESC LIMIT 100`, { id, uid: quien.uid }),
     iaBandeja(), enviosDe(quien, d),

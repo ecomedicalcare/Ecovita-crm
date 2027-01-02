@@ -102,6 +102,23 @@ describe('lo que encontró la revisión', () => {
     expect(sql).toMatch(/autor = 'paciente' AND id > :visto/);
     expect(sql).toMatch(/urgente = c\.urgente AND n\.en IS NOT NULL/);
   });
+  it('con canales unidos se leen hasta 200 mensajes de cada uno, no entre todos', async () => {
+    const pg = await import('@/lib/pg'), { abrir } = await vi.importActual<typeof import('../src/modulos/conversaciones/bandeja')>('../src/modulos/conversaciones/bandeja');
+    vi.mocked(pg.uno).mockResolvedValueOnce({ id: 1, canal: 'instagram', contacto: '77', nombre: '', ultimo: '', entrante: null } as never);
+    vi.mocked(pg.sel).mockClear();
+    vi.mocked(pg.sel).mockResolvedValueOnce([{ id: 1, canal: 'instagram', contacto: '77', nombre: '', pendiente: false }] as never);
+    await abrir({ uid: 5, claims: {} } as never, 1);
+    expect(vi.mocked(pg.sel).mock.calls.find(([s]) => s.includes('conversacion_mensajes'))![0]).toMatch(/LATERAL \(SELECT \* FROM sistema\.conversacion_mensajes z WHERE z\.conversacion_id = c\.id ORDER BY z\.id DESC LIMIT 200\)/);
+  });
+  it('la ficha solo cuenta los canales unidos que la pantalla nombra', async () => {
+    const pg = await import('@/lib/pg'), { ficha } = await vi.importActual<typeof import('../src/modulos/conversaciones/ficha')>('../src/modulos/conversaciones/ficha');
+    const q = { uid: 5, claims: { rol: 'recepcion', permisos: [] } } as never;
+    vi.mocked(pg.sel).mockImplementation(async (sql: string) => (sql.includes('FROM sistema.conversaciones') ? [{ id: 1, canal: 'whatsapp', contacto: '18095550100', nombre: '' }, { id: 2, canal: 'instagram', contacto: '77', nombre: '' }] : []) as never);
+    const busco = () => vi.mocked(pg.sel).mock.calls.some(([s]) => s.includes('clinico.pacientes'));
+    vi.mocked(pg.sel).mockClear(); await ficha(q, 2); expect(busco()).toBe(false);
+    vi.mocked(pg.sel).mockClear(); await ficha(q, 2, [1]); expect(busco()).toBe(true);
+    vi.mocked(pg.sel).mockImplementation(async () => []);
+  });
   it('un médico solo ve sus citas en la ficha, como en la Agenda', async () => {
     const pg = await import('@/lib/pg'), { ficha } = await vi.importActual<typeof import('../src/modulos/conversaciones/ficha')>('../src/modulos/conversaciones/ficha');
     const q = (rol: string) => ({ uid: 5, claims: { rol, permisos: ['puede_ver_citas'] } }) as never;

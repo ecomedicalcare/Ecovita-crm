@@ -18,13 +18,13 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
 /**
- * GET /api/conversaciones/listar?ver=pendientes|mias|sin_asignar|todas&q=&canal=&etiqueta=&pagina=, /abrir?id=, /ficha?id=, /candidatas?id=&q= (con cuáles se puede unir), /rapidas, /plantillas y
+ * GET /api/conversaciones/listar?ver=pendientes|mias|sin_asignar|todas&q=&canal=&etiqueta=&pagina=, /abrir?id=, /ficha?id=&con= (las unidas, 1-2), /candidatas?id=&q= (con cuáles se puede unir), /rapidas, /plantillas y
  * /semana — lo que escriben los pacientes por WhatsApp, Instagram y Messenger (eco-8b). /novedades?v= se queda abierta hasta 25 segundos y
  * contesta en cuanto algo cambia (ronda 3): no lleva datos.
  */
 export const GET = conAuth<P>('puede_atender_conversaciones', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams, q = { uid: ctx.usuarioId, claims: ctx.claims };
-  const r: Record<string, () => Promise<unknown>> = { listar: () => listar(q, s), abrir: () => abrir(q, idDe(s.get('id'))), ficha: () => ficha(q, idDe(s.get('id'))), rapidas: () => respuestasRapidas(q), candidatas: () => candidatas(idDe(s.get('id')), s.get('q') ?? ''),
+  const r: Record<string, () => Promise<unknown>> = { listar: () => listar(q, s), abrir: () => abrir(q, idDe(s.get('id'))), ficha: () => ficha(q, idDe(s.get('id')), (s.get('con') ?? '').split('-').map(Number).filter(Boolean)), rapidas: () => respuestasRapidas(q), candidatas: () => candidatas(idDe(s.get('id')), s.get('q') ?? ''),
     plantillas: () => leerPlantillas(), semana: () => semana(), novedades: () => novedades((s.get('v') ?? '').slice(0, 60), req.signal) };
   if (!Object.hasOwn(r, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion]!(), SIN_CACHE);

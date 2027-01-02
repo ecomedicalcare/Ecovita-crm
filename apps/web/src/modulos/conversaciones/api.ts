@@ -9,7 +9,8 @@ export const claveLista = (f: Filtros) => `${B}listar?ver=${f.ver}&q=${encodeURI
 export const listar = (clave: string) => api<ListaConversaciones>(clave);
 export const claveDetalle = (id: number) => `${B}abrir?id=${id}`;
 export const abrir = (clave: string) => api<DetalleConversacion>(clave);
-export const claveFicha = (id: number) => `${B}ficha?id=${id}`;
+/** Con sus conversaciones unidas: si alguien la une o la separa desde otro equipo, se pide otra vez y no queda a la vista otro paciente. */
+export const claveFicha = (d: Pick<DetalleConversacion, 'id' | 'unidas'>) => `${B}ficha?id=${d.id}&con=${d.unidas.map((u) => u.id).join('-')}`;
 export const ficha = (clave: string) => api<FichaConversacion>(clave);
 export const claveCandidatas = (id: number, q: string) => `${B}candidatas?id=${id}&q=${encodeURIComponent(q)}`;
 export const candidatas = (clave: string) => api<CandidataChat[]>(clave);
