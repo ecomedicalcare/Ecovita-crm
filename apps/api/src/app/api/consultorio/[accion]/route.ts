@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasConsultorio } from '@/modulos/consultorio/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { abrir, atender, descartar, finalizar, guardar } from '@/modulos/consultorio/atender';
 import { bandeja } from '@/modulos/consultorio/bandeja';
@@ -26,7 +29,7 @@ export const GET = conAuth<P>('puede_ver_consultorio', async (req, ctx, { accion
 
 /** POST /api/consultorio/:accion — cada una exige puede_atender_consultorio y que la cita o la consulta sea suya. */
 export const POST = conAuth<P>('puede_ver_consultorio', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const i = porAccion(esquemasConsultorio, accion, await leerObjeto(req, 2_000_000));
   const q = await quien(ctx);
   const p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
@@ -36,6 +39,5 @@ export const POST = conAuth<P>('puede_ver_consultorio', async (req, ctx, { accio
     descartar: () => descartar(q, i, p),
     evaluacion: () => evaluacionConsulta(q, i, p),
   };
-  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await w[accion]!(), SIN_CACHE);
 });

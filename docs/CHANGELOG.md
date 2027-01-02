@@ -15,6 +15,8 @@
   un ítem no se tocan), y un costo o un contado vacío no se guarda como 0. Sin migración.
 - N3-03 (quinta parte): Configuración, Empresa, Reportes, Vademécum y el ticket de Visitas. Los `ajustes` siguen llegando solo con lo que
   cambió (`z.record`, con tope de claves). Flujo `95-configuracion-esquemas`. Sin migración.
+- N3-03 (sexta parte): Consultorio, Recetas y Órdenes, y Notas de evolución. Una casilla que la pantalla no manda cuenta como «no» en vez de
+  dar error (`marcada`). Sin migración.
 
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).
