@@ -3,6 +3,13 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 2-ene-2027
+- Comunicación, ronda 3 «Todo en el mismo hilo» (migración 194: `sistema.conversaciones.grupo`, único por canal, e índice de
+  `notificaciones_log`): `conversaciones/envios.ts` pone los avisos de `notificaciones_log` en el hilo (sin enlaces; los de citas piden
+  `puede_ver_citas` y respetan al médico; un documento sale como «Documento»); `conversaciones/unir.ts` une y separa hilos de canales distintos
+  (`candidatas`, `unir`, `separar`, a la bitácora); `conversaciones/hilo.ts` junta las ayudas de SQL. La IA recibe solo lo del canal abierto.
+  Web `Hilos.tsx`, `Mensajes.tsx`. Pruebas `comunicacion-hilo.test.ts` y flujo 92.
+
 ## 1-ene-2027
 - Papelera pap-3: pantalla `/papelera` (`modulos/papelera/`), menú y ruta con `PERMISOS_VER_PAPELERA`, `papelera_total` por persona,
   `sobrecupo` en `restaurar`, migración 193 (`activo_antes`, `estatus_antes`). Esquemas Zod en `papelera-esquemas.ts` para que el

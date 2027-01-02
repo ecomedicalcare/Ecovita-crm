@@ -106,7 +106,8 @@ describe('lo que encontró la revisión', () => {
     const pg = await import('@/lib/pg'), { ficha } = await vi.importActual<typeof import('../src/modulos/conversaciones/ficha')>('../src/modulos/conversaciones/ficha');
     const q = (rol: string) => ({ uid: 5, claims: { rol, permisos: ['puede_ver_citas'] } }) as never;
     for (const [rol, limita] of [['medico', true], ['recepcion', false]] as const) {
-      vi.mocked(pg.uno).mockImplementation(async (sql: string) => (sql.includes('clinico.medicos') ? { id: 33 } : { canal: 'whatsapp', contacto: '18095550100' }) as never);
+      vi.mocked(pg.uno).mockImplementation(async (sql: string) => (sql.includes('clinico.medicos') ? { id: 33 } : null) as never);
+      vi.mocked(pg.sel).mockImplementation(async (sql: string) => (sql.includes('FROM sistema.conversaciones') ? [{ id: 1, canal: 'whatsapp', contacto: '18095550100', nombre: '' }] : []) as never);
       vi.mocked(pg.sel).mockClear();
       await ficha(q(rol), 1);
       const citas = vi.mocked(pg.sel).mock.calls.find(([s]) => s.includes('agenda.citas'))!;
@@ -114,5 +115,6 @@ describe('lo que encontró la revisión', () => {
       expect((citas[1] as { m?: number }).m).toBe(limita ? 33 : undefined);
     }
     vi.mocked(pg.uno).mockImplementation(async () => null);
+    vi.mocked(pg.sel).mockImplementation(async () => []);
   });
 });

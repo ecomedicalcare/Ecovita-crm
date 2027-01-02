@@ -24,7 +24,7 @@ export function Agendar({ d, paciente, onCerrar }: { d: DetalleConversacion; pac
   const pedido = useMemo<PedidoCita | null>(() => {
     if (!listo || sinEl) return null;
     const [nombre = '', ...resto] = d.nombre.trim().split(/\s+/);
-    return { fecha: op.hoy, canal: 'conversaciones', prefill: p ? prefillDe(p) : { nombre, apellido: resto.join(' '), telefono: d.telefono ?? '' } };
+    return { fecha: op.hoy, canal: 'conversaciones', prefill: p ? prefillDe(p) : { nombre, apellido: resto.join(' '), telefono: d.telefono ?? d.unidas.find((u) => u.telefono)?.telefono ?? '' } };
   }, [listo]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!op) return null;
   return <ModalCita lateral pedido={pedido} op={op} onCerrar={onCerrar} alGuardar={() => invalidar(claveFicha(d.id))} />;

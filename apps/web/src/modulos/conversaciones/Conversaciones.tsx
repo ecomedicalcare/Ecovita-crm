@@ -43,7 +43,7 @@ export function Conversaciones() {
       </div>
       <div data-cfg-sucio={cita ? '' : undefined} className="grid min-w-0 gap-6 lg:grid-cols-3 xl:grid-cols-4">
         <ListaChats f={f} poner={setF} d={d} error={error} recargar={() => void recargar()} abierta={abierta} ver={ver} className={cn(abierta && 'max-lg:hidden')} />
-        {abierta ? <Chat key={abierta} id={abierta} lista={d} ancha={ancha} cita={!!cita} agendarle={agendarle} volver={() => ver(0)} />
+        {abierta ? <Chat key={abierta} id={abierta} lista={d} ancha={ancha} cita={!!cita} agendarle={agendarle} volver={() => ver(0)} ver={ver} />
           : <Card className="min-w-0 self-start p-6 max-lg:hidden lg:col-span-2 xl:col-span-3"><Vacio icono="message-circle" titulo="Elige una conversación" detalle="Aquí se lee completa y se contesta." /></Card>}
       </div>
       {cita && <Suspense fallback={null}><Agendar d={cita.d} paciente={cita.paciente} onCerrar={() => setCita(null)} /></Suspense>}

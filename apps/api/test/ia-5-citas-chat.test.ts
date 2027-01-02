@@ -16,7 +16,8 @@ vi.mock('../src/modulos/agenda/web/miCita', () => ({ filaCita: m.fila, motivoBlo
 vi.mock('../src/modulos/agenda/web/miCitaAcciones', () => ({ accionMiCita: m.accion }));
 vi.mock('../src/modulos/agenda/web/publico', () => ({ semanaReserva: m.semana, configReserva: vi.fn(), horasReserva: vi.fn() }));
 vi.mock('../src/modulos/recepcion/responder', async () => ({ contestar: m.contestar, arsDe: (c: ConfigReserva, t: string) => c.ars.find((a) => t.toLowerCase().includes(a.nombre.toLowerCase())) }));
-vi.mock('../src/modulos/conversaciones/bandeja', () => ({ ES_SU_TELEFONO: () => 'true', personasChat: vi.fn() }));
+vi.mock('../src/modulos/conversaciones/bandeja', () => ({ personasChat: vi.fn() }));
+vi.mock('../src/modulos/conversaciones/unir', () => ({ personaDe: vi.fn() }));
 const HttpError = m.Falla;
 const { atenderCita, empezarMiCita, pideAlgo } = await import('../src/modulos/conversaciones/citas');
 const { leerAccion } = await import('../src/modulos/conversaciones/formato');

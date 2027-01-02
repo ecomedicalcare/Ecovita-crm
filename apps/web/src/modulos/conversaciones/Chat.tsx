@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NOMBRE_CHAT, tienePermiso, type DetalleConversacion, type ListaConversaciones } from '@ecovita/shared';
+import { NOMBRE_CHAT, nombrarCanales, tienePermiso, type DetalleConversacion, type ListaConversaciones } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Boton, BotonIcono, Icono, Panel, abrirMenu, toast } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
@@ -22,11 +22,11 @@ const LARGA = 12;
 const quienLleva = (d: DetalleConversacion) =>
   d.estado === 'auto' ? (d.pendiente ? 'La recepcionista contesta, pero espera a alguien de la clínica' : 'La recepcionista contesta') : d.atiende ? `La lleva ${d.atiende}` : 'Espera a alguien de la clínica';
 
-export function Chat({ id, lista, ancha, cita, agendarle, volver }: { /** Hay una cita abierta al lado. */ cita: boolean; agendarle: (d: DetalleConversacion, paciente?: number) => void; id: number; lista?: ListaConversaciones; ancha: boolean; volver: () => void }) {
+export function Chat({ id, lista, ancha, cita, agendarle, volver, ver }: { /** Pasar a otra conversación de la misma persona. */ ver: (id: number) => void; /** Hay una cita abierta al lado. */ cita: boolean; agendarle: (d: DetalleConversacion, paciente?: number) => void; id: number; lista?: ListaConversaciones; ancha: boolean; volver: () => void }) {
   const clave = api.claveDetalle(id), { datos: d, error, recargar } = useConsulta(clave, () => api.abrir(clave), { cadaMs: 30_000 }), { usuario } = useAuth();
   const zona = useRef<HTMLDivElement>(null), titulo = useRef<HTMLHeadingElement>(null), [ocupado, setOcupado] = useState('');
   const [verFicha, setVerFicha] = useState(false), [resumen, setResumen] = useState<string[] | null>(null);
-  const ultimo = `${d?.mensajes.at(-1)?.id}-${d?.notas.at(-1)?.id}`, listo = !!d, crea = tienePermiso(usuario?.permisos ?? [], usuario?.rol, 'puede_crear_citas');
+  const ultimo = `${d?.mensajes.at(-1)?.id}-${d?.notas.at(-1)?.id}-${d?.envios.at(-1)?.id}`, listo = !!d, crea = tienePermiso(usuario?.permisos ?? [], usuario?.rol, 'puede_crear_citas');
   useEffect(() => { if (zona.current) zona.current.scrollTop = zona.current.scrollHeight; }, [ultimo]);
   useEffect(() => { if (listo) titulo.current?.focus({ preventScroll: true }); }, [listo]);
   const resumir = async (callado = false) => {
@@ -39,6 +39,7 @@ export function Chat({ id, lista, ancha, cita, agendarle, volver }: { /** Hay un
     catch (e) { toast('error', (e as Error).message); setOcupado(''); }
   };
   if (!d) return <Card className="min-w-0 gap-4 self-start p-4 lg:col-span-2 xl:col-span-3">{error ? <Vacio caso="error" titulo="No se pudo abrir la conversación" detalle={error} onReintentar={recargar} accion={<Boton onClick={volver}>Volver a la lista</Boton>} /> : <div aria-busy="true" className="flex flex-col gap-4"><Skeleton className="h-12" /><Skeleton className="h-64" /></div>}</Card>;
+  const suTelefono = d.telefono ?? d.unidas.find((u) => u.telefono)?.telefono;
   const agendar = crea ? (paciente?: number) => { setVerFicha(false); agendarle(d, paciente); } : undefined, ficha = <Ficha d={d} lista={lista} agendar={agendar} />;
   return (
     <>
@@ -48,7 +49,7 @@ export function Chat({ id, lista, ancha, cita, agendarle, volver }: { /** Hay un
           <BotonIcono icono="arrow-left" etiqueta="Volver a la lista" className="lg:hidden pointer-coarse:size-12" onClick={volver} />
           <div className="min-w-0 flex-1 basis-40">
             <h2 ref={titulo} tabIndex={-1} className="m-0 text-base font-semibold break-words outline-none">{nombreDe(d)}</h2>
-            <p className="m-0 text-sm text-muted-foreground">{NOMBRE_CHAT[d.canal]}{d.nombre && d.telefono ? ` · ${d.telefono}` : ''}</p>
+            <p className="m-0 text-sm text-muted-foreground">{nombrarCanales([d.canal, ...d.unidas.map((u) => u.canal)])}{d.nombre && suTelefono ? ` · ${suTelefono}` : ''}</p>
           </div>
           <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:flex-auto pointer-coarse:*:min-h-12">
             {d.estado === 'persona' ? <Boton tamano="sm" ocupado={ocupado === 'devolver'} onClick={() => void hacer('devolver')}>Devolver a la recepcionista</Boton> : <Boton tamano="sm" variante="soft" ocupado={ocupado === 'tomar'} onClick={() => void hacer('tomar')}>Contestar yo</Boton>}
@@ -67,7 +68,7 @@ export function Chat({ id, lista, ancha, cita, agendarle, volver }: { /** Hay un
         {resumen && <div className="border-b border-border p-4" aria-live="polite"><Aviso tono="info" icono="sparkles" titulo="Resumen de la IA" accion={<Boton tamano="sm" variante="ghost" aria-label="Cerrar el resumen" className="pointer-coarse:min-h-12" onClick={() => setResumen(null)}>Cerrar</Boton>}>
           <ul className="m-0 flex list-disc flex-col gap-1 pl-4">{resumen.map((r) => <li key={r}>{r}</li>)}</ul></Aviso></div>}
         <div ref={zona} className="max-h-112 min-h-64 overflow-y-auto overscroll-contain p-4 scroll-oculto" role="log" aria-label="Mensajes" tabIndex={0}><Mensajes d={d} /></div>
-        <Contestar d={d} />
+        <Contestar d={d} ver={ver} />
       </Card>
       {ancha && <Card className="min-w-0 self-start p-4" role="region" aria-label="Ficha del paciente">{ficha}</Card>}
       {!ancha && <Panel abierto={verFicha} onCerrar={() => setVerFicha(false)} sinAvisoCambios nombre={nombreDe(d)} meta={NOMBRE_CHAT[d.canal]}>{ficha}</Panel>}

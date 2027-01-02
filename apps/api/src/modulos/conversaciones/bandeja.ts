@@ -1,11 +1,13 @@
 import { CANALES_CHAT, idDe, HORAS_VENTANA, VISTAS_CHAT, tienePermiso, type DetalleConversacion, type FilaConversacion, type ListaConversaciones, type MensajeChat, type NotaChat, type VistaChat } from '@ecovita/shared';
-import { HttpError } from '@/lib/http';
 import { num, sel, uno } from '@/lib/pg';
 import type { Quien } from '../agenda/comun';
 import { encendidos } from './ajustes';
 import { telefonoDe } from './atender';
 import { sinEnlaceCita } from './formato';
+import { enviosDe } from './envios';
+import { ES_SU_TELEFONO, NO_ESTA } from './hilo';
 import { ajustesBandeja, iaBandeja } from './panel';
+import { GRUPO_DE, personaDe } from './unir';
 
 /** eco-8b · Conversaciones: lo que lee el personal con permiso. Ronda 3: de quién es cada una, cuánto espera, etiquetas y buscar en lo que se dijo. */
 const POR_PAGINA = 25;
@@ -56,24 +58,20 @@ export async function listar(quien: Quien, s: URLSearchParams): Promise<ListaCon
     etiquetas: [...a.etiquetas.map((nombre) => ({ nombre, n: tags.find((t) => t.nombre === nombre)?.n ?? 0 })), ...tags.filter((t) => !a.etiquetas.includes(t.nombre))] };
 }
 
-export const NO_ESTA = () => new HttpError(404, 'Esa conversación ya no está. Las de más de 90 días se borran.', 'id');
-/** Los 10 últimos números, para encontrar al paciente; vacío en Instagram, Messenger o si esconde su teléfono. */
-export const diezDe = (canal: string, contacto: string) => { const d = canal === 'whatsapp' ? contacto.replace(/\D/g, '').slice(-10) : ''; return d.length === 10 ? d : ''; };
-export const ES_SU_TELEFONO = (t: string, cols: readonly string[] = ['telefono', 'telefono2']) => `(${cols.map((c) => `right(regexp_replace(coalesce(${t}.${c}, ''), '\\D', '', 'g'), 10) = :d`).join(' OR ')})`;
-
 export async function abrir(quien: Quien, id: number): Promise<DetalleConversacion> {
   const c = await uno<Fila & { entrante: Date | null }>(`SELECT x.*, y.ultima_entrante_en AS entrante FROM (${campos()} WHERE c.id = :id) x JOIN sistema.conversaciones y ON y.id = x.id`, { id });
   if (!c) throw NO_ESTA();
-  const d = diezDe(c.canal, c.contacto);
-  const [mensajes, notas, ia, paciente] = await Promise.all([
-    sel<MensajeChat>(`SELECT * FROM (SELECT m.id::int, m.autor, ${QUIEN} AS quien, m.texto, m.estado, m.error, m.creado_en AS en
-      FROM sistema.conversacion_mensajes m LEFT JOIN seguridad.usuarios u ON u.id = m.usuario_id WHERE m.conversacion_id = :id ORDER BY m.id DESC LIMIT 200) z ORDER BY id`, { id }),
+  // Ronda 3 de Comunicación: el hilo es de la persona, con lo que escribió por sus otros canales y lo que Ecognia le envió
+  const { unidas, d } = await personaDe(id);
+  const [mensajes, notas, ia, envios, paciente] = await Promise.all([
+    sel<MensajeChat>(`SELECT * FROM (SELECT m.id::int, c.canal, m.autor, ${QUIEN} AS quien, m.texto, m.estado, m.error, m.creado_en AS en
+      FROM sistema.conversaciones c JOIN sistema.conversacion_mensajes m ON m.conversacion_id = c.id LEFT JOIN seguridad.usuarios u ON u.id = m.usuario_id WHERE ${GRUPO_DE} ORDER BY m.id DESC LIMIT 200) z ORDER BY id`, { id }),
     sel<NotaChat>(`SELECT n.id::int, ${QUIEN} AS quien, n.usuario_id IS NOT DISTINCT FROM :uid AS mia, n.texto, n.creado_en AS en
-      FROM sistema.conversacion_notas n LEFT JOIN seguridad.usuarios u ON u.id = n.usuario_id WHERE n.conversacion_id = :id AND n.deleted_at IS NULL ORDER BY n.id DESC LIMIT 100`, { id, uid: quien.uid }),
-    iaBandeja(),
+      FROM sistema.conversaciones c JOIN sistema.conversacion_notas n ON n.conversacion_id = c.id LEFT JOIN seguridad.usuarios u ON u.id = n.usuario_id WHERE ${GRUPO_DE} AND n.deleted_at IS NULL ORDER BY n.id DESC LIMIT 100`, { id, uid: quien.uid }),
+    iaBandeja(), enviosDe(quien, d),
     // Tanda L (29-dic-2026): el paciente con ese teléfono, para abrir su ficha o agendarle desde aquí
     d ? uno<{ id: number; nombre: string; otros: number }>(`SELECT p.id::int AS id, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS nombre, (count(*) OVER ())::int - 1 AS otros FROM clinico.pacientes p
       WHERE p.deleted_at IS NULL AND ${ES_SU_TELEFONO('p')} ORDER BY p.activo DESC, p.id DESC LIMIT 1`, { d }) : null]);
   const { entrante, ...f } = c, hasta = entrante ? new Date(entrante.getTime() + HORAS_VENTANA * 3600_000) : null;
-  return { ...fila(f, false), mensajes: mensajes.map((m) => ({ ...m, texto: sinEnlaceCita(m.texto) })), notas: notas.reverse(), ia, paciente: paciente ?? null, hasta: hasta && hasta.getTime() > Date.now() ? hasta.toISOString() : null };
+  return { ...fila(f, false), mensajes: mensajes.map((m) => ({ ...m, texto: sinEnlaceCita(m.texto) })), notas: notas.reverse(), envios, unidas, ia, paciente: paciente ?? null, hasta: hasta && hasta.getTime() > Date.now() ? hasta.toISOString() : null };
 }

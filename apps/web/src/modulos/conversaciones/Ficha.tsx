@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { fechaCita } from './fechas';
+import { Hilos } from './Hilos';
 
 const TACTIL = 'pointer-coarse:inline-flex pointer-coarse:min-h-12 pointer-coarse:items-center';
 const TITULO = 'm-0 text-xs font-semibold normal-case tracking-normal text-muted-foreground';
@@ -51,10 +52,11 @@ export function Ficha({ d, lista, agendar }: { d: DetalleConversacion; lista?: L
       <SeccionPanel titulo={f && f.pacientes.length > 1 ? 'Pacientes con este teléfono' : 'Paciente'} icono="user-round">
         {!f ? (error ? <p className="m-0 text-sm text-muted-foreground">{error} <Boton tamano="sm" variante="ghost" onClick={() => void recargar()}>Intentar de nuevo</Boton></p> : <Skeleton className="h-24" />)
           : f.pacientes.length ? <div className="flex flex-col gap-6">{f.pacientes.map((p) => <Paciente key={p.id} p={p} agendar={agendar && (() => agendar(p.id))} />)}</div>
-            : <p className="m-0 text-sm text-muted-foreground">{d.telefono ? 'Ningún paciente tiene este teléfono.' : 'No se sabe su teléfono, así que no se puede buscar en Pacientes.'}</p>}
+            : <p className="m-0 text-sm text-muted-foreground">{d.telefono || d.unidas.some((u) => u.telefono) ? 'Ningún paciente tiene este teléfono.' : 'No se sabe su teléfono. Si también escribió por WhatsApp, une las dos conversaciones y saldrá aquí.'}</p>}
         {!!f?.sueltas.length && <><h4 className={TITULO}>Citas con este teléfono, sin expediente</h4><Citas l={f.sueltas} nombre="Citas sin expediente" /></>}
         {agendar && f && !f.pacientes.length && <Boton tamano="sm" icono="calendar-plus" className="self-start pointer-coarse:min-h-12" onClick={() => agendar()}>Agendar cita</Boton>}
       </SeccionPanel>
+      <Hilos d={d} />
     </div>
   );
 }

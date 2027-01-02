@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MAX_MENSAJE_CHAT, MAX_NOTA_CHAT, type DetalleConversacion } from '@ecovita/shared';
+import { MAX_MENSAJE_CHAT, MAX_NOTA_CHAT, NOMBRE_CHAT, type DetalleConversacion } from '@ecovita/shared';
 import { Alternar, Boton, CampoArea, toast } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useVista } from '@/lib/consulta';
@@ -74,11 +74,13 @@ function NotaNueva({ id, listo }: { id: number; listo: () => void }) {
 }
 
 /** Escribirle al paciente o dejar una nota para los compañeros: dos sitios distintos, para que una nota nunca salga como mensaje. */
-export function Contestar({ d }: { d: DetalleConversacion }) {
-  const [modo, setModo] = useState('paciente');
+export function Contestar({ d, ver }: { d: DetalleConversacion; ver: (id: number) => void }) {
+  const [modo, setModo] = useState('paciente'), hilos = [d, ...d.unidas].sort((a, b) => a.id - b.id);
   return (
     <div className="flex flex-col gap-4 border-t border-border p-4">
       <Alternar className="self-start" etiqueta="Qué vas a escribir" valor={modo} onCambiar={setModo} opciones={[{ valor: 'paciente', etiqueta: 'Mensaje' }, { valor: 'nota', etiqueta: 'Nota' }]} />
+      {/* Unida a otros canales: se contesta por uno, con sus 24 horas y su borrador */}
+      {!!d.unidas.length && modo === 'paciente' && <Alternar className="self-start" etiqueta="Por dónde contestar" valor={String(d.id)} onCambiar={(v) => ver(Number(v))} opciones={hilos.map((h) => ({ valor: String(h.id), etiqueta: NOMBRE_CHAT[h.canal] }))} />}
       {/* Queda montada: cambiar a la nota no borra lo que se estaba contestando */}
       <div hidden={modo !== 'paciente'}><div className="flex flex-col gap-4"><AlPaciente d={d} /></div></div>
       {modo === 'nota' && <NotaNueva id={d.id} listo={() => setModo('paciente')} />}

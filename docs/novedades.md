@@ -15,6 +15,12 @@
 - Nuevo · PACS: visor avanzado de imágenes en la nube, con su propia dirección y avisos al administrador.
 - Mejora · Todo Ecognia: prueba de carga para confirmar que todo responde rápido con 1.000 personas conectadas.
 
+## 2-ene-2027
+- Nuevo · Comunicación: los recordatorios, confirmaciones y cambios de cita que Ecognia envía por WhatsApp, SMS o correo se leen dentro
+  de la conversación del paciente, y se ve si alguno no salió.
+- Nuevo · Comunicación: si una persona escribe por WhatsApp y también por Instagram o Messenger, se pueden unir sus conversaciones para
+  leerlas juntas. Se elige por dónde contestar y se pueden separar.
+
 ## 1-ene-2027
 - Nuevo · Papelera: en el menú, Gestión, un solo lugar con lo eliminado en cada módulo, una pestaña para cada uno. Se busca por nombre,
   código o paciente, se ve quién lo borró, cuándo y por qué, y se restaura uno o varios a la vez.

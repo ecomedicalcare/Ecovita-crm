@@ -1,4 +1,4 @@
-import type { CanalChat, DetalleConversacion, FichaConversacion, ListaConversaciones, PlantillasChat, SemanaConversaciones, VistaChat } from '@ecovita/shared';
+import type { CandidataChat, CanalChat, DetalleConversacion, FichaConversacion, ListaConversaciones, PlantillasChat, SemanaConversaciones, VistaChat } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -11,6 +11,8 @@ export const claveDetalle = (id: number) => `${B}abrir?id=${id}`;
 export const abrir = (clave: string) => api<DetalleConversacion>(clave);
 export const claveFicha = (id: number) => `${B}ficha?id=${id}`;
 export const ficha = (clave: string) => api<FichaConversacion>(clave);
+export const claveCandidatas = (id: number, q: string) => `${B}candidatas?id=${id}&q=${encodeURIComponent(q)}`;
+export const candidatas = (clave: string) => api<CandidataChat[]>(clave);
 export const CLAVE_PLANTILLAS = `${B}plantillas`;
 export const plantillas = () => api<PlantillasChat>(CLAVE_PLANTILLAS);
 export const CLAVE_SEMANA = `${B}semana`;
@@ -21,16 +23,18 @@ export const refrescar = () => { invalidar(`${B}listar`); invalidar(`${B}abrir`)
 /** Petición que se queda abierta: el servidor contesta en cuanto algo cambia (ronda 3). */
 export const novedades = (v: string, signal: AbortSignal) => api<{ v: string }>(`${B}novedades?v=${encodeURIComponent(v)}`, { signal });
 
-/** El último mensaje del paciente que está en pantalla: si llega otro mientras se contesta, sigue por contestar. */
-export const visto = (d: DetalleConversacion) => d.mensajes.filter((m) => m.autor === 'paciente').at(-1)?.id ?? 0;
+/** El último mensaje del paciente que está en pantalla, por este canal: si llega otro mientras se contesta, sigue por contestar. */
+export const visto = (d: DetalleConversacion) => d.mensajes.filter((m) => m.autor === 'paciente' && m.canal === d.canal).at(-1)?.id ?? 0;
 
-type Accion = 'contestar' | 'plantilla' | 'tomar' | 'devolver' | 'atendida' | 'asignar' | 'etiquetar' | 'nota' | 'nota_quitar';
+type Accion = 'contestar' | 'plantilla' | 'tomar' | 'devolver' | 'atendida' | 'asignar' | 'etiquetar' | 'nota' | 'nota_quitar' | 'unir' | 'separar';
 export async function enviar(accion: Accion, datos: Record<string, unknown>): Promise<string> {
   try {
     return (await api<{ mensaje: string }>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) })).mensaje;
   } finally {
     // También si falla: el mensaje que no salió queda en la conversación
     refrescar();
+    // Al unir o separar cambia el teléfono que se conoce y, con él, el paciente
+    if (accion === 'unir' || accion === 'separar') invalidar(`${B}ficha`);
     invalidar('/api/marco');
   }
 }
