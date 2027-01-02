@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DATOS_INVALIDOS, idOpcional, numero, numeroSiViene, siNo, siViene, texto } from '../../lib/esquema';
+import { celda, idOpcional, numero, numeroSiViene, siNo, siViene, texto } from '../../lib/esquema';
 
 /**
  * N3-03 · Lo que acepta cada acción de /api/items. Lo obligatorio y sus mensajes los da el servicio. Los campos con `siViene` solo
@@ -9,8 +9,6 @@ export const TOPE_ITEM = 8 * 1024 * 1024; // la imagen en base64; su peso y su f
 const ids = z.array(idOpcional).max(5000).nullish();
 const soloId = z.object({ id: idOpcional });
 const varios = z.object({ id: idOpcional, ids });
-/** Celda de un Excel: el servicio dice qué fila está mal y sigue con las demás. */
-const celda = z.union([z.string().max(5000, 'Una de las celdas es demasiado larga.'), z.number(), z.boolean()], { error: DATOS_INVALIDOS }).nullish();
 
 export const esquemasItems = {
   guardar: z.object({ id: idOpcional, nombre: texto(1000), tipo_item: texto(20), descripcion: texto(20_000), categoria_id: idOpcional, subcategoria_id: idOpcional, unidad_id: idOpcional,

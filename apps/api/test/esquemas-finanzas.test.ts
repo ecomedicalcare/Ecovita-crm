@@ -4,22 +4,28 @@ import { describe, expect, it } from 'vitest';
 import type { ZodObject } from 'zod';
 import { porAccion } from '../src/lib/esquema';
 import { esquemasCompras } from '../src/modulos/compras/esquemas';
+import { esquemasConfiguracion } from '../src/modulos/configuracion/esquemas';
 import { esquemasContabilidad } from '../src/modulos/contabilidad/esquemas';
 import { esquemasEcf } from '../src/modulos/fiscal/ecf/esquemas';
 import { esquemasGasto } from '../src/modulos/gastoexpress/esquemas';
 import { esquemasInventario } from '../src/modulos/inventario/esquemas';
 import { esquemasItems } from '../src/modulos/items/esquemas';
 import { esquemasContactos } from '../src/modulos/maestros/esquemas';
+import { esquemasReportes } from '../src/modulos/reportes/esquemas';
 import { esquemasSeguros } from '../src/modulos/seguros/esquemas';
 import { esquemasTesoreria } from '../src/modulos/tesoreria/esquemas';
+import { esquemasVademecum } from '../src/modulos/vademecum/esquemas';
 import { esquemasVentas } from '../src/modulos/ventas/esquemas';
 
-/** N3-03: los módulos de Finanzas, Inventario e Ítems validan el cuerpo con el esquema de cada acción. */
+/** N3-03: cada ruta con acciones valida el cuerpo con el esquema de cada acción. */
 const SRC = path.join(__dirname, '../src');
 const TODOS = { compras: esquemasCompras, tesoreria: esquemasTesoreria, contabilidad: esquemasContabilidad,
-  ventas: esquemasVentas, seguros: esquemasSeguros, contactos: esquemasContactos, 'gasto-express': esquemasGasto, ecf: esquemasEcf, inventario: esquemasInventario, items: esquemasItems } as unknown as Record<string, Record<string, ZodObject>>;
+  ventas: esquemasVentas, seguros: esquemasSeguros, contactos: esquemasContactos, 'gasto-express': esquemasGasto, ecf: esquemasEcf, inventario: esquemasInventario, items: esquemasItems,
+  configuracion: esquemasConfiguracion, vademecum: esquemasVademecum, reportes: esquemasReportes } as unknown as Record<string, Record<string, ZodObject>>;
 /** La carpeta de los servicios, cuando no se llama como la ruta. */
 const CARPETA: Record<string, string> = { contactos: 'maestros', 'gasto-express': 'gastoexpress', ecf: 'fiscal/ecf' };
+/** Servicios de la ruta que viven en la carpeta de otro módulo. */
+const APARTE: Record<string, string[]> = { configuracion: ['fiscal/ncfEscribir.ts', 'comunicacion/estado.ts'] };
 /** Campos del servicio que no llegan por esta ruta: la cita la pone el servidor (flu-1) y el e-CF se reemite desde Ventas. */
 const DE_OTRO: Record<string, string[]> = { ventas: ['cita_id'], ecf: ['id', 'rnc', 'nombre'] };
 const falla = (f: () => unknown) => { try { f(); } catch (e) { return e; } return null; };
@@ -33,8 +39,9 @@ describe.each(Object.entries(TODOS))('%s', (modulo, esquemas) => {
   it('todo campo que usa el servicio está declarado: uno olvidado llegaría vacío', () => {
     const declarados = new Set(Object.values(esquemas).flatMap((e) => Object.keys(e.shape)));
     const dir = path.join(SRC, 'modulos', CARPETA[modulo] ?? modulo);
-    const usados = readdirSync(dir).filter((f) => f.endsWith('.ts')).flatMap((f) => readFileSync(path.join(dir, f), 'utf8').split(/\n(?=(?:export )?(?:async )?function )/)
-      .filter((b) => /^(export )?(async )?function \w+\([^)]*\bi: (?:Record<string, unknown>|I\b)/.test(b)).flatMap((b) => [...b.replace(/`[^`]*`/g, '').matchAll(/\bi\.(\w+)|'(\w+)' in i\b/g)].map((m) => m[1] ?? m[2]!)));
+    const archivos = [...readdirSync(dir).filter((f) => f.endsWith('.ts')).map((f) => path.join(dir, f)), ...(APARTE[modulo] ?? []).map((f) => path.join(SRC, 'modulos', f))];
+    const usados = archivos.flatMap((f) => readFileSync(f, 'utf8').split(/\n(?=(?:export )?(?:async )?function )/)
+      .filter((b) => /^(export )?(async )?function \w+\([^)]*\bi: (?:Record<string, unknown>|I\b)/.test(b)).flatMap((b) => [...b.replace(/`[^`]*`/g, (m) => [...m.matchAll(/\$\{([^}]*)\}/g)].map((x) => x[1]).join(';')).matchAll(/(?<!\/)\bi\.(\w+)|'(\w+)' in i\b/g)].map((m) => m[1] ?? m[2]!)));
     expect(usados.length).toBeGreaterThan(3);
     expect([...new Set(usados)].filter((c) => !declarados.has(c) && !DE_OTRO[modulo]?.includes(c))).toEqual([]);
   });
@@ -73,6 +80,12 @@ describe('montos y acciones', () => {
   });
   it('un Excel con números y textos mezclados entra: cada fila se revisa después', () => {
     expect(porAccion(esquemasItems, 'importar', { filas: [{ fila: 4, id: 'x', codigo: 'ITM-1', nombre: 123, precio: '1,500', otra: 1 }] }).filas).toMatchObject([{ id: 'x', nombre: 123, precio: '1,500' }]);
+  });
+  it('Configuración guarda solo las claves que cambiaron, con su valor tal como llegó', () => {
+    const aj = { clinic_name: 'Centro', lista: ['a', 1], on: false, vacio: null };
+    expect(porAccion(esquemasConfiguracion, 'guardar_seccion', { tab: 'smtp', ajustes: aj, otra: 1 })).toEqual({ tab: 'smtp', ajustes: aj });
+    expect(porAccion(esquemasConfiguracion, 'accion_seguridad', { accion: 'cerrar', id: '0b0f' })).toMatchObject({ id: '0b0f' });
+    for (const ajustes of ['x', [1], { ['k'.repeat(101)]: 1 }]) expect(falla(() => porAccion(esquemasConfiguracion, 'guardar_clinica', { ajustes }))).toMatchObject({ status: 400 });
   });
   it('una venta guardada sin conexión llega completa, sin lo que solo usa la pantalla', () => {
     const cliente = { tipo: 'final', id: null, nombre: 'Consumidor final', rnc: '', correo: '', telefono: '', tipo_ncf: 'B02', dias_credito: 0 };

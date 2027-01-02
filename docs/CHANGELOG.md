@@ -13,6 +13,8 @@
   `numeroSiViene` deja sin valor lo que no se manda (el pago de un lote sin monto sigue cobrando el saldo). Sin migración.
 - N3-03 (cuarta parte): Inventario e Ítems. `siViene` conserva lo que la pantalla no manda (la sala, la reserva en línea y el mapeo de
   un ítem no se tocan), y un costo o un contado vacío no se guarda como 0. Sin migración.
+- N3-03 (quinta parte): Configuración, Empresa, Reportes, Vademécum y el ticket de Visitas. Los `ajustes` siguen llegando solo con lo que
+  cambió (`z.record`, con tope de claves). Flujo `95-configuracion-esquemas`. Sin migración.
 
 ## 1-ene-2027
 - Papelera pap-4b: `borrar_paciente_prueba` responde 409 si el paciente tiene algo firmado o emitido (`bloqueoFirmado`).

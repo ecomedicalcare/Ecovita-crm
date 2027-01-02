@@ -1,5 +1,8 @@
 import { conAuth } from '@/lib/auth/guard';
+import { leerObjeto } from '@/lib/cuerpo';
+import { porAccion } from '@/lib/esquema';
 import { HttpError, json } from '@/lib/http';
+import { esquemasReportes } from '@/modulos/reportes/esquemas';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { datosRep, excelRep, pdfRep } from '@/modulos/reportes/datos';
 import { comercialRep, csvRep } from '@/modulos/reportes/comercialRep';
@@ -25,10 +28,7 @@ export const GET = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion })
 
 /** POST /api/reportes/pdf — el PDF se imprime en la pantalla; aquí se registra en la bitácora. */
 export const POST = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion }) => {
-  const q = { uid: ctx.usuarioId, claims: ctx.claims }, i = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-  if (accion === 'pdf') return json(await pdfRep(q, i, peticionDe(req)));
-  if (accion === 'csv') return json(await csvRep(q, i, peticionDe(req)));
-  if (accion === 'csv_inventario') return json(await csvConciliacion(q, i, peticionDe(req)));
-  if (accion === 'csv_produccion') return json(await csvProduccion(q, i, peticionDe(req)));
-  throw new HttpError(404, 'Acción no encontrada', 'no_encontrado');
+  const q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req), i = porAccion(esquemasReportes, accion, await leerObjeto(req));
+  const w: Record<string, () => Promise<unknown>> = { pdf: () => pdfRep(q, i, p), csv: () => csvRep(q, i, p), csv_inventario: () => csvConciliacion(q, i, p), csv_produccion: () => csvProduccion(q, i, p) };
+  return json(await w[accion]!());
 });
