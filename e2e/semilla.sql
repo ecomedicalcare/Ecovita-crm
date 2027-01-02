@@ -5,7 +5,7 @@ VALUES ('e2e', 'e2e@ejemplo.test', 'Prueba Automática', 'superadmin', :'hash', 
 -- Queda como invitado (creado_por). Desde el 7-dic-2026 todos eligen la empresa al entrar: entrar() de e2e/flujos/api.ts la toca
 UPDATE seguridad.usuarios SET creado_por = id WHERE usuario = 'e2e';
 
--- Los dos pasos obligatorios (migración 194) se apagan aquí para que las pruebas entren con la clave; los prueba el flujo 92
+-- Los dos pasos obligatorios (migración 194) se apagan aquí para que las pruebas entren con la clave; los prueba el flujo 93
 UPDATE sistema.configuracion SET valor = 'ninguno' WHERE clave = 'seg_2fa_obligatorio';
 
 -- Secuencias de comprobantes ficticias: consumo (B02), crédito fiscal (B01) y sus electrónicos (E32, E31)

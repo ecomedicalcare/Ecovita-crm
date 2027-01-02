@@ -34,7 +34,7 @@
   (web y API): la API la exige en `conAuth` (`acceso/delicados.ts`, 403 `pedir_codigo` o `activar_dos_pasos`) y la web pone `PuertaDelicada` antes de montar la pantalla. El
   segundo paso se anota por sesión (`seguridad.sesion_dos_pasos`, 12 horas) y el plazo por cuenta (`usuarios.dosfa_plazo`). `superadmin` y `admin` lo necesitan para entrar cuando vence. La
   migración sube `seg_2fa_obligatorio` si estaba vacío, en `ninguno` o en `superadmin`; no toca `todos`. Al activarlos en la entrada, `RequireAuth` ya no manda a «Seleccionar empresa» antes de enseñar los códigos de respaldo, que salen una sola vez. En las pruebas, la
-  semilla los apaga y `preparar-base.sh` anota la 194. Flujo 92.
+  semilla los apaga y `preparar-base.sh` anota la 194. Flujo 93.
 - Papelera pap-1 (solo lectura, sin pantalla todavía): registro `TIPOS_PAPELERA` en `packages/shared/src/papelera.ts` (16
   pestañas, 21 tipos, permisos por pestaña), SQL de cada tipo en `apps/api/src/modulos/papelera/tipos-sql.ts` (protección por
   estado: `expediente`, `plazo_anios`, `ninguna`) y `GET /api/papelera/{resumen,lista,detalle}`. Migración **190**:

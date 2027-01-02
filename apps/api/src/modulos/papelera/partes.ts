@@ -22,7 +22,7 @@ export const PARTES: Record<string, readonly string[]> = {
   articulo: ['inventario.lotes'],
   ars: ['finanzas.ars_tarifas', 'clinico.medico_ars'],
   // Lo propio de la cuenta (permisos, sesiones, preferencias). Lo demás que hizo la frena
-  usuario: ['seguridad.usuario_preferencias', 'seguridad.dispositivos_confianza', 'seguridad.sesiones', 'seguridad.sesion_nombres', 'seguridad.tokens',
+  usuario: ['seguridad.usuario_preferencias', 'seguridad.dispositivos_confianza', 'seguridad.sesiones', 'seguridad.sesion_nombres', 'seguridad.sesion_dos_pasos', 'seguridad.tokens',
     'seguridad.usuario_panel.usuario_id', 'seguridad.cambios_password', 'seguridad.llaves_acceso', 'seguridad.usuario_permisos', 'sistema.avisos_envios',
     'sistema.avisos_suscripciones', 'sistema.avisos_push', 'sistema.eco_avisos', 'sistema.eco_recorridos', 'sistema.eco_recuerdos', 'sistema.eco_saludos'],
   contacto: [],
