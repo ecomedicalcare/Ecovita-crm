@@ -83,16 +83,15 @@ test('Contactos, Ventas, Seguros y Gasto Express guardan todo lo que mandan sus 
 
   const ars = (await s.enviar('seguros/guardar', { nombre: `N303 ARS ${marca}`, rnc: '', publica: true, telefono: '809-555-0304', correo: 'ars@prueba.test', glosa_asume: 'paciente', notas: 'N303', activa: true })).id as number;
   expect(sql(`SELECT concat_ws('|', publica, telefono, correo, glosa_asume, notas, activa) FROM finanzas.ars WHERE id = ${ars}`)).toBe('t|809-555-0304|ars@prueba.test|paciente|N303|t');
-  const item = Number(sql(`SELECT id FROM finanzas.items WHERE deleted_at IS NULL AND activo ORDER BY id LIMIT 1`));
+  const categoria = await s.enviar('items/guardar_categoria', { nombre: `N303 ${marca}`, tipo_item: 'servicio' }), unidad = await s.enviar('items/guardar_unidad', { nombre: `N303 ${marca}`, abreviatura: 'est' });
+  const item = (await s.enviar('items/guardar', { nombre: `N303 Estudio ${marca}`, tipo_item: 'servicio', categoria_id: categoria.id, unidad_id: unidad.id, precio_venta: 1000, costo: 0, activo: true })).id as number;
   await s.enviar('seguros/tarifas', { ars_id: ars, plan: '', tarifas: [{ item_id: item, tipo: 'monto', valor: 850.5, requiere_autorizacion: true }] });
   expect(sql(`SELECT concat_ws('|', item_id, tipo, valor::float, requiere_autorizacion) FROM finanzas.ars_tarifas WHERE ars_id = ${ars} AND deleted_at IS NULL`)).toBe(`${item}|monto|850.5|t`);
 
-  const concepto = Number(sql(`SELECT coalesce(min(id), 0) FROM contabilidad.conceptos WHERE deleted_at IS NULL`));
-  if (concepto) {
-    const regla = `n303 ${marca}`;
-    await s.enviar('gasto-express/regla_guardar', { palabra: regla, concepto_id: concepto });
-    const r = (await s.leer('gasto-express/reglas')).reglas.find((x: { palabra: string }) => x.palabra === regla);
-    await s.enviar('gasto-express/regla_borrar', { id: r.id });
-  }
+  await s.enviar('contabilidad/catalogo', { codigo: marca, nombre: `N303 Concepto ${marca}`, tipo: 'gasto', cuenta_id: 0, restringe: 'cualquiera', requiere_referencia: false, catalogo: 'conceptos', id: 0 });
+  const concepto = (await s.leer('contabilidad/catalogo?cat=conceptos')).items.find((x: { nombre: string }) => x.nombre === `N303 Concepto ${marca}`).id, regla = `n303 ${marca}`;
+  await s.enviar('gasto-express/regla_guardar', { palabra: regla, concepto_id: concepto });
+  const r = (await s.leer('gasto-express/reglas')).reglas.find((x: { palabra: string }) => x.palabra === regla);
+  await s.enviar('gasto-express/regla_borrar', { id: r.id });
   for (const m of ['ventas', 'seguros', 'contactos', 'gasto-express', 'ecf']) await s.enviar(`${m}/no_existe`, {}, 404);
 });
