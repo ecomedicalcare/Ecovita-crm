@@ -1,6 +1,7 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { exigirConfirmacion } from '@/modulos/acceso/confirmacion';
+import { exigirEnSeccion } from '@/modulos/acceso/delicados';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { centroCfg } from '@/modulos/configuracion/centro';
 import { guardarClinica, leerClinica, quitarImagenClinica, selloLegal, subirImagenClinica } from '@/modulos/configuracion/clinica';
@@ -28,6 +29,7 @@ type P = { accion: string };
 /** GET /api/configuracion/:accion — entrar a Configuraciones pide «Configurar el sistema»; cada sección, su permiso. */
 export const GET = conAuth<P>('puede_ver_configuracion', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
+  if (accion === 'seccion') await exigirEnSeccion(q.uid, ctx.claims.fam, sp.get('tab'));
   const r: Record<string, () => Promise<unknown>> = { centro: () => centroCfg(q), clinica: () => leerClinica(q), horarios: () => leerHorarios(q), turnos: () => leerTurnos(q), seccion: () => leerSeccion(q, new URL(req.url).searchParams.get('tab') ?? ''),
     monitor_seguridad: () => monitorSeg(q), bitacora: () => leerBitacora(q, sp), bitacora_detalle: () => detalleBitacora(q, Number(sp.get('id')) || 0),
     bitacora_exportar: () => exportarBitacora(q, sp, peticionDe(req)), prefijos: () => leerPrefijos(q),
@@ -39,10 +41,11 @@ export const GET = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acci
 /** POST /api/configuracion/:accion — cada guardado revisa el permiso de su sección y queda en la bitácora. */
 export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { accion }) => {
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  if (accion === 'guardar_seccion') await exigirEnSeccion(q.uid, ctx.claims.fam, i.tab);
   const w: Record<string, () => Promise<unknown>> = {
     guardar_clinica: () => guardarClinica(q, i, p), subir_imagen: () => subirImagenClinica(q, i, p), quitar_imagen: () => quitarImagenClinica(q, i, p),
     sello_legal: () => selloLegal(q, i, p), guardar_horarios: () => guardarHorarios(q, i, p),
-    guardar_turnos: () => guardarTurnos(q, i, p), enlace_turnos: () => enlaceTurnos(q, p), prueba_turnos: () => pruebaTurnos(q, p), guardar_seccion: () => guardarSeccion(q, i, p), deshacer: () => deshacerCambio(q, i.id, p),
+    guardar_turnos: () => guardarTurnos(q, i, p), enlace_turnos: () => enlaceTurnos(q, p), prueba_turnos: () => pruebaTurnos(q, p), guardar_seccion: () => guardarSeccion(q, i, p), deshacer: () => deshacerCambio(q, i.id, p, (tab) => exigirEnSeccion(q.uid, ctx.claims.fam, tab)),
     accion_seguridad: async () => { if (i.accion === 'cerrar_todas') await exigirConfirmacion(req, ctx); return accionSeg(q, i, p); }, probar_canal: () => probarCanal(q, i, p), guardar_prefijos: () => guardarPrefijos(q, i, p),
     verificar_whatsapp: () => verificarWhatsapp(q, p), probar_resumen: () => resumenDiarioPrueba(q, p),
     probar_proveedor: () => probarProveedor(q, i, p), reactivar_proveedor: () => reactivarProveedor(q, i, p),

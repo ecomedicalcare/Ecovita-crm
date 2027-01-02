@@ -95,13 +95,13 @@ test('sin permisos de papelera no entra; con el de un módulo ve solo esa pesta�
 });
 
 /** Carlos, 1-ene-2027: mientras el abogado valida, el superadministrador borra para siempre los pacientes de PRUEBA. */
-test('borrar para siempre un paciente de prueba: solo superadmin, con contraseña y nombre, y nunca lo fiscal', async ({ request }) => {
+test('borrar para siempre un paciente de prueba: solo superadmin, con contraseña y nombre, y nunca lo fiscal ni lo firmado', async ({ request }) => {
   const pid = sql(`WITH p AS (INSERT INTO clinico.pacientes (nombre, apellido) VALUES ('PAP-E2E Prueba', 'Borrar') RETURNING id),
     h AS (INSERT INTO clinico.historias_clinicas (paciente_id, numero_expediente) SELECT id, 'PAP-E2E-HC2' FROM p RETURNING id),
-    c AS (INSERT INTO clinico.hc_consultas (historia_clinica_id, motivo_consulta, estado) SELECT id, 'PAP-E2E consulta 2', 'cerrada' FROM h RETURNING id),
+    c AS (INSERT INTO clinico.hc_consultas (historia_clinica_id, motivo_consulta, estado) SELECT id, 'PAP-E2E consulta 2', 'borrador' FROM h RETURNING id),
     a AS (INSERT INTO clinico.hc_alergias (historia_clinica_id, agente) SELECT id, 'PAP-E2E polen' FROM h),
     x AS (INSERT INTO agenda.citas (paciente_id, estudio, fecha, estado) SELECT id, 'PAP-E2E cita 2', now(), 'completada' FROM p),
-    e AS (INSERT INTO clinico.evaluaciones (paciente_id, codigo, estado) SELECT id, 'PAP-E2E-EV2', 'finalizado' FROM p)
+    e AS (INSERT INTO clinico.evaluaciones (paciente_id, codigo, estado) SELECT id, 'PAP-E2E-EV2', 'borrador' FROM p)
     SELECT id FROM p`);
   const m = await sesion(request, SIN);
   expect((await request.post('/api/papelera/borrar_paciente_prueba', { headers: m.headers, data: { id: pid, nombre: 'PAP-E2E Prueba Borrar' } })).status()).toBe(403);
@@ -118,6 +118,24 @@ test('borrar para siempre un paciente de prueba: solo superadmin, con contraseñ
     + (SELECT count(*) FROM clinico.hc_consultas WHERE motivo_consulta = 'PAP-E2E consulta 2') + (SELECT count(*) FROM agenda.citas WHERE estudio = 'PAP-E2E cita 2')
     + (SELECT count(*) FROM clinico.evaluaciones WHERE codigo = 'PAP-E2E-EV2') + (SELECT count(*) FROM clinico.hc_alergias WHERE agente = 'PAP-E2E polen')`)).toBe('0');
   expect(sql(`SELECT count(*) FROM sistema.auditoria WHERE accion = 'paciente_borrado_definitivo' AND referencia_id = ${pid}`)).toBe('1');
+  // Con algo firmado o emitido, tampoco (Carlos, 1-ene-2027)
+  const firma = sql(`INSERT INTO clinico.pacientes (nombre, apellido) VALUES ('PAP-E2E Firmado', 'NoBorrar') RETURNING id`);
+  const hc = sql(`INSERT INTO clinico.historias_clinicas (paciente_id, numero_expediente) VALUES (${firma}, 'PAP-E2E-HC') RETURNING id`);
+  const FIRMADOS: [RegExp, string, string][] = [
+    [/evaluaciones firmadas/, 'clinico.evaluaciones', `(paciente_id, codigo, estado) VALUES (${firma}, 'PAP-E2E-EV3', 'finalizado')`],
+    [/consultas cerradas/, 'clinico.hc_consultas', `(historia_clinica_id, motivo_consulta, estado) VALUES (${hc}, 'PAP-E2E consulta 3', 'cerrada')`],
+    [/recetas u órdenes emitidas/, 'documentos.indicaciones', `(paciente_id, numero_indicacion, tipo, estado) VALUES (${firma}, 'PAP-E2E-IND3', 'receta', 'activa')`],
+    [/certificados emitidos/, 'documentos.certificados', `(paciente_id, tipo_certificado, estado) VALUES (${firma}, 'PAP-E2E cert 3', 'activo')`],
+    [/notas firmadas/, 'clinico.notas_evolucion', `(paciente_id, codigo, estado) VALUES (${firma}, 'PAP-E2E-NE3', 'finalizado')`],
+    [/documentos firmados/, 'documentos.medico_legales', `(paciente_id, procedimiento, estado) VALUES (${firma}, 'PAP-E2E legal 3', 'firmado')`],
+  ];
+  for (const [texto, tabla, fila] of FIRMADOS) {
+    const x = sql(`INSERT INTO ${tabla} ${fila} RETURNING id`);
+    const r = await request.post('/api/papelera/borrar_paciente_prueba', { headers: h, data: { id: firma, nombre: 'PAP-E2E Firmado NoBorrar' } });
+    expect([r.status(), await r.text()]).toEqual([409, expect.stringMatching(texto)]);
+    expect(sql(`SELECT count(*) FROM ${tabla} WHERE id = ${x}`)).toBe('1');
+    sql(`DELETE FROM ${tabla} WHERE id = ${x}`);
+  }
   // Con una factura, no se borra nada
   const fid = sql(`INSERT INTO clinico.pacientes (nombre, apellido) VALUES ('PAP-E2E Fiscal', 'NoBorrar') RETURNING id`);
   sql(`INSERT INTO ventas.documentos (tipo, estado, paciente_id) VALUES ('cotizacion', 'borrador', ${fid})`);

@@ -279,7 +279,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > las 87 `@keyframes` únicas de módulo.
 >
 > **Comunicación, ronda 3 · Todo en el mismo hilo (2-ene-2027).** Los avisos que envía Ecognia se ven en la conversación del paciente y los hilos
-> de una misma persona se unen cuando alguien lo confirma (migración 194, `docs/modulos/conversaciones.md`). Sigue la ronda 4, Automatizaciones, con el sí de Carlos.
+> de una misma persona se unen cuando alguien lo confirma (migración 195, `docs/modulos/conversaciones.md`). Sigue la ronda 4, Automatizaciones, con el sí de Carlos.
 >
 > **Comunicación, ronda 2 · Un solo menú (1-ene-2027).** «Conversaciones» pasa a «Comunicación» (`/comunicacion`) con las pestañas Conversaciones,
 > Recepcionista y Canales; las dos últimas, solo del superadministrador. Sin migración. Detalle en `docs/modulos/conversaciones.md`.
@@ -1366,7 +1366,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-4 (borrar para siempre) en la rama
+- **Papelera general (1-ene-2027, hilo «Continuar módulo de papelera»):** pap-4 publicada (PR 747); pap-4b (paciente de prueba solo sin nada firmado) en la rama
   `claude/project-thread-osglvr`, sin migración.
   Trampas: los tipos de la general llevan sufijo `General` porque `shared/usuarios.ts` ya usa `FilaPapelera`; las pruebas de la API
   importan con ruta relativa y mockean `@/lib/pg` y `@/lib/http`; una tabla nueva va en `tools/limpiar/tablas.mjs`; un tipo nuevo

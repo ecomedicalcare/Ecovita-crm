@@ -134,7 +134,7 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
 - **Permisos viejos:** `puede_eliminar_permanente`, `puede_vaciar_papelera` y los `…_perm_…` de cada módulo ya no abren nada en esta
   Papelera. Las papeleras propias de Ítems y Usuarios ya no borran para siempre (ni en pantalla ni en la API): solo esta.
 - **Paciente de prueba:** ahora tampoco se borra si tiene pagos de citas, y la imagen de otra persona propuesta para su estudio solo se
-  suelta. Por decidir con Carlos: cuándo se retira esa opción, porque borra también evaluaciones anuladas y expedientes recientes.
+  suelta. Desde pap-4b tampoco si tiene algo firmado o emitido (abajo).
 - **Pendiente:** que el abogado confirme los 5 años (`papelera-plazos-legales.md`).
 
 ## Borrar pacientes de prueba (Carlos, 1-ene-2027)
@@ -142,6 +142,9 @@ Configuración. Lo fiscal (facturas, e-CF, NCF, asientos, pagos) nunca entra: se
   P2: menú ⋯ de la fila en Pacientes › «Borrar para siempre (prueba)», contraseña confirmada y nombre completo escrito.
 - Borra el paciente y todo lo que cuelga de él (citas, historia, consultas, estudios, documentos) y sus archivos del disco.
   Nunca lo fiscal: si tiene documentos de venta, citas con asiento o reclamos a la ARS, no borra nada. La bitácora lo guarda.
+- **Solo sin nada firmado (Carlos, 1-ene-2027, pap-4b):** con una evaluación, consulta, receta, orden, certificado, nota, documento o
+  informe de imágenes firmado o emitido (también anulado, reabierto o en la papelera) no se borra, y se dice qué tiene. Usa la misma
+  condición que lo protege en la Papelera (`expediente.si` de `tipos-sql.ts`).
 
 ## Lista de lo aprobado
 ### Pantalla (boceto en /kit)

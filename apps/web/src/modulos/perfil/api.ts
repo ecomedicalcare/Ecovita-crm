@@ -12,6 +12,7 @@ export const cambiarPassword = (actual: string, nueva: string, confirmar: string
 
 export const iniciar2fa = () => api<Inicio2fa | { success: false; error: string }>('/api/perfil/2fa', { method: 'POST', body: JSON.stringify({ accion: 'iniciar' }) });
 export const confirmar2fa = (token: string, codigo: string) => enviar('/api/perfil/2fa', 'POST', { accion: 'confirmar', token, codigo });
+export const verificar2fa = (codigo: string) => enviar('/api/perfil/2fa', 'POST', { accion: 'verificar', codigo });
 export const desactivar2fa = (password: string, codigo: string) => enviar('/api/perfil/2fa', 'POST', { accion: 'desactivar', password, codigo });
 export const regenerarCodigos = (password: string, codigo: string) => enviar('/api/perfil/2fa', 'POST', { accion: 'codigos', password, codigo });
 

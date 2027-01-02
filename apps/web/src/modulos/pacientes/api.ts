@@ -20,7 +20,7 @@ export const opciones = () => api<OpcionesPacientes>(CLAVE_OPCIONES);
 export const rapido = (id: number) => api<RapidoPaciente>(`/api/pacientes/${id}/rapido`);
 export const desactivar = (id: number) => api<RespuestaPacientes>(`/api/pacientes/${id}/desactivar`, { method: 'POST' });
 export const papelera = (ids: number[], motivo: string) => api<RespuestaPacientes>('/api/pacientes/papelera', { method: 'POST', body: JSON.stringify({ ids, motivo }) });
-/** Solo superadmin: borra para siempre un paciente de prueba y todo lo suyo (pide la contraseña; nunca lo fiscal). */
+/** Solo superadmin: borra para siempre un paciente de prueba y todo lo suyo (pide la contraseña; nunca lo fiscal ni lo firmado). */
 export const borrarPrueba = (id: number, nombre: string) =>
   api<{ ok: boolean; msg: string }>('/api/papelera/borrar_paciente_prueba', { method: 'POST', body: JSON.stringify({ id, nombre }) });
 export const exportarCsv = (f: FiltrosPacientes) => descargarArchivo(`/api/pacientes/exportar?${qs({ ...f, page: 1 })}`, 'pacientes.csv');

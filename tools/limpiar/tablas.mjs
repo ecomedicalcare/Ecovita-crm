@@ -16,7 +16,7 @@ export const QUEDA = {
     'isr_escala', 'parametros', 'salarios', 'conceptos', 'dispositivos_ponche', 'empleado_turnos', 'honorario_acuerdos', 'honorario_reglas', 'ponche_config', 'relojes_ponche', 'tabletas_ponche', 'turnos'],
   ocupacional: ['plantillas_correo', 'tipos_examen'],
   pacs: ['plantillas_categorias', 'plantillas_informe', 'tipo_categoria', 'equipos', 'frases', 'ia_memoria', 'plantillas_versiones', 'puentes'],
-  seguridad: ['aceptaciones_legales', 'cambios_password', 'dispositivos_confianza', 'llaves_acceso', 'rol_permisos', 'sesion_nombres', 'sesiones',
+  seguridad: ['aceptaciones_legales', 'cambios_password', 'dispositivos_confianza', 'llaves_acceso', 'rol_permisos', 'sesion_dos_pasos', 'sesion_nombres', 'sesiones',
     'panel_perfil', 'usuario_panel', 'usuario_permisos', 'usuario_preferencias', 'usuarios'],
   sistema: ['avisos_perfiles', 'avisos_push', 'avisos_suscripciones', 'configuracion', 'dias_festivos', 'eco_avisos', 'eco_frases', 'eco_guias', 'eco_ia_uso', 'eco_mensajes', 'eco_oido_uso', 'eco_recorridos', 'eco_recuerdos', 'eco_voz_uso', 'feriados', 'horarios_atencion', 'migraciones', 'papelera_plazos', 'recepcion_respuestas', 'respaldo_archivos', 'respaldo_claves', 'respaldo_nube', 'respaldos'],
   ventas: ['numeracion', 'pos_bloques', 'pos_equipos'],

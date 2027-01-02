@@ -18,8 +18,8 @@ function Num({ s, k, l, min, max, h, div = 1, suf }: { s: Seccion; k: string; l:
   );
 }
 const sw = (s: Seccion, k: string, t: string, d: string) => <Fila key={k} titulo={t} desc={d}><Interruptor checked={s.b<boolean>(k)} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></Fila>;
-const DOSFA: [string, string, string][] = [['ninguno', 'Nadie', 'Cada quien decide'], ['superadmin', 'Superadministrador', 'Recomendado como mínimo'],
-  ['administradores', 'Administradores', 'Superadministrador y administradores'], ['todos', 'Todo el personal', 'Máxima protección de datos de pacientes']];
+const DOSFA: [string, string, string][] = [['ninguno', 'Nadie', 'Cada quien decide'], ['superadmin', 'Superadministrador', 'Solo quien tiene todos los permisos'],
+  ['administradores', 'Administradores', 'Superadministrador y administradores. Recomendado como mínimo'], ['todos', 'Todo el personal', 'Máxima protección de datos de pacientes']];
 
 export function Seguridad() {
   const s = useSeccion('seguridad');
@@ -67,7 +67,7 @@ export function Seguridad() {
             <Tarjeta id="cfgSeg2fa" icono="smartphone" tinte="violet" titulo="Verificación en dos pasos" desc="Código de una app del teléfono además de la contraseña">
               <GrupoOpciones etiqueta="Obligatoria para" columnas={2}>{DOSFA.map(([v, t, d]) => (
                 <Opcion key={v} seleccionado={df === v} detalle={d} onClick={() => s.poner('seg_2fa_obligatorio', v)}>{t}</Opcion>))}</GrupoOpciones>
-              <small className={AYUDA}>Quien la necesite y no la tenga deberá configurarla al entrar: Ecognia no le deja seguir hasta hacerlo.</small>
+              <small className={AYUDA}>Cada persona tiene 7 días de aviso para activarla. Después, quien la necesite la configura al entrar, y a los demás se les pide solo al abrir un módulo delicado (Contabilidad, Tesorería, Compras, Nómina, Reportes, Certificación e-CF, Usuarios, Seguridad y Base de datos). Con «Nadie» no se pide en ninguna parte.</small>
               <Num s={s} k="seg_confianza_dias" l="«Confiar en este dispositivo» durante" min={0} max={90} suf="días" h="En ese equipo no se vuelve a pedir el código. 0 = pedirlo siempre." />
             </Tarjeta>
           </div>

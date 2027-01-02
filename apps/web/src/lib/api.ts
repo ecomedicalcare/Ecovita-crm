@@ -1,5 +1,6 @@
 import type { ApiError, LoginResponse } from '@ecovita/shared';
 import { confirmacion } from './confirmacion';
+import { dosPasos } from './dosPasos';
 import { nuevoUuid } from './uuid';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -93,6 +94,7 @@ export function refrescar(): Promise<LoginResponse | null> {
       falloDeRed = res.status >= 500;
       if (!res.ok) return null;
       const datos = (await res.json()) as LoginResponse;
+      dosPasos.poner(datos.usuario?.pasos?.dosPasos);
       tokens.set(datos.accessToken); // por tokens.set: así avisa a alEntrar (arranque.ts) apenas hay sesión
       return datos;
     })

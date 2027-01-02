@@ -28,7 +28,7 @@ export const cuerpo = async (req: Request) => (await req.json().catch(() => ({})
  * Respuesta de una acción. Si la cuenta se bloqueó, se borra la cookie (la web vuelve al login); si se pide `renovar`,
  * va la sesión nueva (nombre actualizado, o ya sin el paso «activar 2FA»), en la misma familia de este dispositivo.
  */
-export async function responder(r: RespuestaPerfil, ctx: { usuarioId: number; p: Peticion; familia?: string }, renovar = false) {
+export async function responder(r: RespuestaPerfil, ctx: { usuarioId: number; p: Peticion; familia?: string }, renovar = false, dosPasos = false) {
   if (!r.success) {
     if (r.ir) await borrarCookieRefresh();
     return json(r);
@@ -36,6 +36,6 @@ export async function responder(r: RespuestaPerfil, ctx: { usuarioId: number; p:
   if (!renovar) return json(r);
   const user = await buscarUsuario(ctx.usuarioId);
   if (!user) return json(r);
-  const sesion = await emitirSesion(user, { ip: ctx.p.ip, userAgent: ctx.p.ua, familia: ctx.familia });
+  const sesion = await emitirSesion(user, { ip: ctx.p.ip, userAgent: ctx.p.ua, familia: ctx.familia, dosPasos });
   return json({ ...r, sesion });
 }

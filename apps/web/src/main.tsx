@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Navigate, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
 import { AuthProvider, EsperaSesion } from '@/auth/AuthContext';
+import { PuertaDelicada } from '@/auth/PuertaDelicada';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import type { FormaEsqueleto } from '@/kit/EsqueletoModulo';
@@ -110,10 +111,12 @@ const router = createBrowserRouter(
             <Route
               path={ruta}
               element={
-                <Suspense fallback={<EsqueletoRuta ruta={ruta} />}>
-                  <Pagina />
-                  <FinDeNavegacion />
-                </Suspense>
+                <PuertaDelicada>
+                  <Suspense fallback={<EsqueletoRuta ruta={ruta} />}>
+                    <Pagina />
+                    <FinDeNavegacion />
+                  </Suspense>
+                </PuertaDelicada>
               }
             />
           </Route>
